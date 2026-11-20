@@ -1,0 +1,40 @@
+# BMAD 课程作业
+
+本仓库用于 BMAD 课程作业。当前处于环境准备阶段，业务选题、需求和技术栈待后续确认。
+
+## 当前进度
+
+- Git、Node.js、npm、Python 和 uv 已验证可用。
+- BMad Core 和 BMad Method 均已安装，版本固定为 **6.12.1**。
+- 已集成 Codex，安装了 29 个技能。
+- BMAD 的聊天语言和文档语言均为中文。
+- 本地 Git 仓库已初始化，主分支为 `main`。
+- 当前采用逐步确认的操作方式，不启动并行子 agent。
+
+环境检查记录见 [evidence/environment.txt](evidence/environment.txt)。业务需求、实现、测试和验收尚未开展。
+
+## 目录说明
+
+| 路径 | 用途 |
+| --- | --- |
+| `_bmad/` | BMAD 安装文件、配置、脚本和工作流目录 |
+| `.agents/skills/` | Codex 使用的 BMAD 技能入口 |
+| `_bmad-output/` | BMAD 产物的输出目录；后续生成文档后纳入版本管理 |
+| `evidence/` | 实际环境检查和后续验证证据 |
+| `BMAD作业_单人逐步操作手册.md` | 本地提供的课程操作指南，不代表其中的任务已完成 |
+
+## 复现 BMAD 开发环境
+
+1. 准备 Git、Node.js（包含 npm/npx）、Python 和 uv，已验证版本见环境记录。
+2. 在项目根目录运行指定版本的安装命令：
+
+   ```powershell
+   npx.cmd bmad-method@6.12.1 install
+   ```
+
+3. 核对安装目录；选择官方 BMad Method 模块和 Codex 集成。聊天与文档语言选中文，不安装额外社区模块和旧版兼容技能。
+4. 安装完成后，让 Codex 读取 `.agents/skills/bmad-help/SKILL.md`，核对安装记录和实际工作流入口。
+
+`_bmad/config.user.toml` 和 `_bmad/custom/config.user.toml` 属于本机个人配置，已被 Git 忽略。重建环境时应重新填写称呼和语言等个人选项。
+
+教师讲义 `BMAD讲义+作业.pptx` 和临时分析目录 `.analysis/` 仅保留在本机。项目范围确定并完成实现后，再补充应用启动、测试和验收方法。
