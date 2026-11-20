@@ -1,6 +1,6 @@
 # BMAD 课程作业
 
-本仓库用于 BMAD 课程作业。当前处于环境准备阶段，业务选题、需求和技术栈待后续确认。
+本仓库用于 BMAD 课程作业。已完成环境准备与产品简报，题目为“跨课题组服务器资源使用登记与协调系统”。正式需求、技术架构与实现留待后续阶段。
 
 ## 当前进度
 
@@ -10,8 +10,19 @@
 - BMAD 的聊天语言和文档语言均为中文。
 - 本地 Git 仓库已初始化，主分支为 `main`。
 - 当前采用逐步确认的操作方式，不启动并行子 agent。
+- 产品简报已于 2026-11-20 由本人最终确认，状态为 `approved`；他人使用价值、管理员参与和 12 个独立故事的需求支撑仍待验证或核对。
 
-环境检查记录见 [evidence/environment.txt](evidence/environment.txt)。业务需求、实现、测试和验收尚未开展。
+环境检查记录见 [evidence/environment.txt](evidence/environment.txt)。尚未编写正式 PRD、确定最终架构或实现业务代码，未开展软件测试与业务验收。
+
+## 产品简报与过程材料
+
+| 材料 | 路径 |
+| --- | --- |
+| 已确认产品简报 | [brief.md](_bmad-output/planning-artifacts/briefs/brief-软件工程项目-2026-11-20/brief.md) |
+| 事实细节、范围比较与课程评估 | [addendum.md](_bmad-output/planning-artifacts/briefs/brief-软件工程项目-2026-11-20/addendum.md) |
+| 逐轮事实、假设与决定 | [.memlog.md](_bmad-output/planning-artifacts/briefs/brief-软件工程项目-2026-11-20/.memlog.md) |
+| 人工判断与关键取舍 | [decision-log.md](decision-log.md) |
+| 顺序文档检查与记录审计 | [editorial-review.md](_bmad-output/planning-artifacts/briefs/brief-软件工程项目-2026-11-20/editorial-review.md) |
 
 ## 目录说明
 
@@ -19,7 +30,7 @@
 | --- | --- |
 | `_bmad/` | BMAD 安装文件、配置、脚本和工作流目录 |
 | `.agents/skills/` | Codex 使用的 BMAD 技能入口 |
-| `_bmad-output/` | BMAD 产物的输出目录；后续生成文档后纳入版本管理 |
+| `_bmad-output/` | 产品简报及后续 BMAD 产物的输出目录 |
 | `evidence/` | 实际环境检查和后续验证证据 |
 | `BMAD作业_单人逐步操作手册.md` | 本地提供的课程操作指南，不代表其中的任务已完成 |
 
