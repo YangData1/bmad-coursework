@@ -1,0 +1,178 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>UX文档检查报告</title><style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --muted: #78716c;
+
+    --verdict-strong: #16a34a;
+    --verdict-adequate: #65a30d;
+    --verdict-thin: #d97706;
+    --verdict-broken: #dc2626;
+
+    --sev-low: #64748b;
+    --sev-medium: #ca8a04;
+    --sev-high: #ea580c;
+    --sev-critical: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  header.report-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .title h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .title .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .synthesis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--muted);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    font-size: 15.5px;
+  }
+  .synthesis p { margin: 0 0 10px; }
+  .synthesis p:last-child { margin-bottom: 0; }
+
+  .dimension-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .dim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .dim-card .dim-name { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .dim-card .dim-verdict { font-size: 14px; font-weight: 600; }
+
+  section.dimension, section.reviewer-section { margin-bottom: 14px; }
+  section.dimension details, section.reviewer-section details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  section summary {
+    padding: 14px 20px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section summary::-webkit-details-marker { display: none; }
+  section summary::before {
+    content: "▸";
+    display: inline-block;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+  section details[open] summary::before { transform: rotate(90deg); }
+  section summary h2 {
+    display: inline;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    flex: 1;
+  }
+  .verdict-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: white;
+  }
+  .verdict-strong { background: var(--verdict-strong); }
+  .verdict-adequate { background: var(--verdict-adequate); }
+  .verdict-thin { background: var(--verdict-thin); }
+  .verdict-broken { background: var(--verdict-broken); }
+
+  .dim-body { padding: 4px 20px 18px; }
+  .dim-judgment { color: var(--text); font-size: 14.5px; }
+  .dim-judgment p { margin: 0 0 10px; }
+
+  .findings-list { padding: 0 20px 4px; }
+  article.finding {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  article.finding:first-child { border-top: none; }
+  article.finding header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+  .badge-sev-low { background: rgba(100, 116, 139, 0.12); color: var(--sev-low); }
+  .badge-sev-medium { background: rgba(202, 138, 4, 0.14); color: var(--sev-medium); }
+  .badge-sev-high { background: rgba(234, 88, 12, 0.14); color: var(--sev-high); }
+  .badge-sev-critical { background: rgba(220, 38, 38, 0.14); color: var(--sev-critical); }
+  .finding-title { margin: 0; font-size: 15px; font-weight: 500; flex: 1; min-width: 200px; }
+  .finding-location { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--muted); }
+  .finding-note, .finding-fix { margin-top: 6px; font-size: 14px; }
+  .finding-fix strong { color: var(--muted); font-weight: 500; }
+
+  .reviewer-source {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  .mechanical {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 24px;
+    font-size: 14px;
+  }
+  .mechanical h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mechanical ul { margin: 0; padding-left: 20px; }
+  .mechanical li { margin-bottom: 4px; color: var(--text); }
+
+  footer.report-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  footer .meta { display: flex; gap: 24px; flex-wrap: wrap; }
+</style><body><div class="container"><header class="report-header"><div class="title"><h1>跨课题组服务器登记系统 — UX文档检查报告</h1><div class="subtitle">2026-11-21 · Asia/Shanghai · 同一助手顺序完成</div></div></header><div class="synthesis"><p>两份主文可交付给后续规划与实现使用。三项由同一助手顺序完成，发现的1处资格撤销提醒后本人事务入口细节已补齐；没有剩余阻塞项。文档与静态检查不代表软件、会话权限、并发、无障碍或用户测试通过。</p></div><div class="dimension-summary"><div class="dim-card"><div class="dim-name">Flow coverage</div><div class="dim-verdict" style="color:var(--verdict-strong)">strong</div></div><div class="dim-card"><div class="dim-name">Token completeness</div><div class="dim-verdict" style="color:var(--verdict-strong)">strong</div></div><div class="dim-card"><div class="dim-name">Component coverage</div><div class="dim-verdict" style="color:var(--verdict-strong)">strong</div></div><div class="dim-card"><div class="dim-name">State coverage</div><div class="dim-verdict" style="color:var(--verdict-strong)">strong</div></div><div class="dim-card"><div class="dim-name">Visual reference coverage</div><div class="dim-verdict" style="color:var(--verdict-adequate)">adequate</div></div><div class="dim-card"><div class="dim-name">Bloat & overspecification</div><div class="dim-verdict" style="color:var(--verdict-adequate)">adequate</div></div><div class="dim-card"><div class="dim-name">Inheritance discipline</div><div class="dim-verdict" style="color:var(--verdict-strong)">strong</div></div><div class="dim-card"><div class="dim-name">Shape fit</div><div class="dim-verdict" style="color:var(--verdict-strong)">strong</div></div></div><section class="dimension"><details><summary><h2>1. Flow coverage</h2><span class="verdict-pill verdict-strong">strong</span></summary><div class="dim-body"><div class="dim-judgment"><p>15项FR均映射到12页及7条有主体、步骤、完成点和失败处理的流程；原NFR验收尚未执行。</p></div></div></details></section><section class="dimension"><details><summary><h2>2. Token completeness</h2><span class="verdict-pill verdict-strong">strong</span></summary><div class="dim-body"><div class="dim-judgment"><p>17个颜色均有hex，73个跨文档/组件参数引用可解析；文字与控件对比目标明确。</p></div></div></details></section><section class="dimension"><details><summary><h2>3. Component coverage</h2><span class="verdict-pill verdict-strong">strong</span></summary><div class="dim-body"><div class="dim-judgment"><p>8个共用组件在视觉与体验中同名，分别有视觉和行为规则。</p></div></div></details></section><section class="dimension"><details><summary><h2>4. State coverage</h2><span class="verdict-pill verdict-strong">strong</span></summary><div class="dim-body"><div class="dim-judgment"><p>加载、失败、空、资格/角色、提交、冲突、结束、停用与启用状态有对应处理。</p></div></div></details></section><section class="dimension"><details><summary><h2>5. Visual reference coverage</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>3个完整页面静态参考及2种窗口状态；其他页面依表格和共用组件实现，没有整套原型承诺。</p></div></div></details></section><section class="dimension"><details><summary><h2>6. Bloat & overspecification</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>重复逐轮稿已合并；保留必要规则与查询表，未绑定技术或用页面数证明工期。</p></div></div></details></section><section class="dimension"><details><summary><h2>7. Inheritance discipline</h2><span class="verdict-pill verdict-strong">strong</span></summary><div class="dim-body"><div class="dim-judgment"><p>sources、最终PRD及D-045/D-052来源保留，降级与资格撤销/密码失效分开。</p></div></div></details></section><section class="dimension"><details><summary><h2>8. Shape fit</h2><span class="verdict-pill verdict-strong">strong</span></summary><div class="dim-body"><div class="dim-judgment"><p>DESIGN八节有序，EXPERIENCE必需部分与窗口、责任清单齐全。</p></div></div></details></section><section class="reviewer-section"><details><summary><h2>权限与异常核对</h2><span class="reviewer-source">review-permissions.md</span></summary><div class="dim-body"><p>已修正：资格撤销提醒中，登录有效可查看成员资格，失效先登录原账号，均不恢复共享访问。管理员降级保留普通成员登录态，密码重置才使旧登录全面失效。</p><p>剩余未解决发现：0；实际请求与并发测试尚未执行。</p></div></details></section>
+<section class="reviewer-section"><details><summary><h2>视觉可读性核对</h2><span class="reviewer-source">review-visual.md</span></summary><div class="dim-body"><p>4组静态参考1440px渲染无横向溢出，指定文字对比7.73至16.53:1，输入边界对比4.25:1。新补正页只显示本人事务入口。尚未执行真实键盘、读屏、窄窗口或用户测试。</p></div></details></section><div class="mechanical"><h3>检查与限制</h3><ul><li>用户D-066选择完整性、权限异常、视觉可读性三项；无子agent或独立评审。</li><li>发现1处medium细节已修正；未解决critical/high/medium/low均为0。</li><li>输入限制、验证码用途隔离、浏览器/时区及实现机制仍有下游负责人，不能当成软件已就绪。</li><li>静态参考只使用虚构数据，没有登录、审核、保存、邮件、路由或真实数据连接。</li></ul></div><footer class="report-footer"><div class="meta"><span>Generated: 2026-11-21 · Asia/Shanghai</span><span>Rubric: review-rubric.md</span></div><p>DESIGN: D:\UserData\Documents\ChatGPT\软件工程项目\_bmad-output\planning-artifacts\ux-designs\ux-软件工程项目-2026-11-21\DESIGN.md<br>EXPERIENCE: D:\UserData\Documents\ChatGPT\软件工程项目\_bmad-output\planning-artifacts\ux-designs\ux-软件工程项目-2026-11-21\EXPERIENCE.md</p><p><a href="DESIGN.md">视觉规则</a> · <a href="EXPERIENCE.md">体验规则</a> · <a href="review-rubric.md">完整性</a> · <a href="review-permissions.md">权限异常</a> · <a href="review-visual.md">视觉可读性</a></p></footer></div></body></html>
