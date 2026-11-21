@@ -1,6 +1,6 @@
 # BMAD 课程作业
 
-本仓库用于 BMAD 课程作业。已完成环境准备与产品简报，题目为“跨课题组服务器资源使用登记与协调系统”。正式需求、技术架构与实现留待后续阶段。
+本仓库用于 BMAD 课程作业。题目为“跨课题组服务器资源使用登记与协调系统”。产品简报与PRD均已由本人批准；技术架构与实现留待后续阶段。
 
 ## 当前进度
 
@@ -10,9 +10,22 @@
 - BMAD 的聊天语言和文档语言均为中文。
 - 本地 Git 仓库已初始化，主分支为 `main`。
 - 当前采用逐步确认的操作方式，不启动并行子 agent。
-- 产品简报已于 2026-11-20 由本人最终确认，状态为 `approved`；他人使用价值、管理员参与和 12 个独立故事的需求支撑仍待验证或核对。
+- 产品简报已于 2026-11-20 由本人最终确认，状态为 `approved`。
+- PRD已于2026-11-21由本人最终批准，状态为 `final`；收口规则已纳入，已顺序核对输入及检查文稿，没有独立或并行评审。
+- 已辨认三个业务方向、十二类候选完整目标，正式史诗和故事尚未拆分，课程数量未记为最终达标；他人使用价值、管理员参与及持续更新意愿仍未验证。
 
-环境检查记录见 [evidence/environment.txt](evidence/environment.txt)。尚未编写正式 PRD、确定最终架构或实现业务代码，未开展软件测试与业务验收。
+环境检查记录见 [evidence/environment.txt](evidence/environment.txt)。PRD中的验证条件是计划，不是通过结果；尚未确定最终架构、实现业务代码或开展软件测试、业务验收。历史环境记录与当前会话PATH可能不同，本轮通过已有Python运行BMAD脚本。
+
+## PRD与过程材料
+
+| 材料 | 路径 |
+| --- | --- |
+| 已批准的PRD | [prd.md](_bmad-output/planning-artifacts/prds/prd-软件工程项目-2026-11-20/prd.md) |
+| 选项影响、证据及十二目标承载分析 | [addendum.md](_bmad-output/planning-artifacts/prds/prd-软件工程项目-2026-11-20/addendum.md) |
+| 逐轮过程记录 | [.memlog.md](_bmad-output/planning-artifacts/prds/prd-软件工程项目-2026-11-20/.memlog.md) |
+| 记忆审计及四份输入核对入口 | [memlog-audit.md](_bmad-output/planning-artifacts/prds/prd-软件工程项目-2026-11-20/memlog-audit.md) |
+| 七维质量检查 | [review-rubric.md](_bmad-output/planning-artifacts/prds/prd-软件工程项目-2026-11-20/review-rubric.md) |
+| 顺序结构与文字检查 | [editorial-review.md](_bmad-output/planning-artifacts/prds/prd-软件工程项目-2026-11-20/editorial-review.md) |
 
 ## 产品简报与过程材料
 
