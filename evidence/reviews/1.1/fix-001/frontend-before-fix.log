@@ -1,0 +1,113 @@
+命令：npm.cmd --prefix frontend test
+退出码：1
+
+> server-resource-coordination-ui@0.1.0 test
+> node --test tests/*.test.js
+
+✔ 修改请求取得真实格式的CSRF并只保存在内存，请求保持同源 (15.5264ms)
+✔ 结果不明不自动重放修改请求 (0.7269ms)
+✔ 服务错误保留code和request_id，HTML响应不冒充空数据 (0.4521ms)
+✔ 拒绝跨源地址 (0.1422ms)
+✔ 密码按Unicode码点，保留空格，数字Nd与边界校验 (1.2643ms)
+✔ 登录名和邮箱就近校验，邮件反馈区分三种结果 (0.1754ms)
+✔ 邮箱域接受IDNA等价分隔符 .，原始地址及本地部分不改写 (0.1538ms)
+✖ 邮箱域接受IDNA等价分隔符 。，原始地址及本地部分不改写 (0.7508ms)
+✖ 邮箱域接受IDNA等价分隔符 ．，原始地址及本地部分不改写 (0.1917ms)
+✖ 邮箱域接受IDNA等价分隔符 ｡，原始地址及本地部分不改写 (0.1414ms)
+✔ 邮箱明显非法输入仍给出字段错误 "" (0.0828ms)
+✔ 邮箱明显非法输入仍给出字段错误 "abc" (0.0623ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子" (0.055ms)
+✔ 邮箱明显非法输入仍给出字段错误 "@例子。中国" (0.0983ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@@例子。中国" (0.0526ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test @例子。中国" (0.0376ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子。中 国" (0.06ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@。中国" (0.0524ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子。" (0.0285ms)
+✔ 邮箱明显非法输入仍给出字段错误 "\nTest@例子。中国" (0.0255ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子。中国\r\nBcc:other@example.org" (0.045ms)
+✔ 接口保留字段错误和重发时刻供注册页面纠错 (13.6619ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 19
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.8437
+
+✖ failing tests:
+
+test at tests\registration.test.js:24:3
+✖ 邮箱域接受IDNA等价分隔符 。，原始地址及本地部分不改写 (0.7508ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + {
+  +   email: '请输入有效的完整邮箱地址。'
+  + }
+  - {}
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/registration.test.js:27:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { email: '请输入有效的完整邮箱地址。' },
+    expected: {},
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\registration.test.js:24:3
+✖ 邮箱域接受IDNA等价分隔符 ．，原始地址及本地部分不改写 (0.1917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + {
+  +   email: '请输入有效的完整邮箱地址。'
+  + }
+  - {}
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/registration.test.js:27:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { email: '请输入有效的完整邮箱地址。' },
+    expected: {},
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\registration.test.js:24:3
+✖ 邮箱域接受IDNA等价分隔符 ｡，原始地址及本地部分不改写 (0.1414ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + {
+  +   email: '请输入有效的完整邮箱地址。'
+  + }
+  - {}
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/registration.test.js:27:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { email: '请输入有效的完整邮箱地址。' },
+    expected: {},
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

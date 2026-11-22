@@ -1,0 +1,31 @@
+命令：项目Python/pytest，仅test_registration_idna.py，SMTP构造阻断
+退出码：0
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+backend/tests/test_registration_idna.py::test_idna_domain_separators_keep_local_part_and_complete_registration[.] PASSED
+backend/tests/test_registration_idna.py::test_idna_domain_separators_keep_local_part_and_complete_registration[\u3002] PASSED
+backend/tests/test_registration_idna.py::test_idna_domain_separators_keep_local_part_and_complete_registration[\uff0e] PASSED
+backend/tests/test_registration_idna.py::test_idna_domain_separators_keep_local_part_and_complete_registration[\uff61] PASSED
+backend/tests/test_registration_idna.py::test_idna_equivalent_domains_share_cooldown_and_registered_email_uniqueness PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[abc] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[@\u4f8b\u5b50\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@@\u4f8b\u5b50\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test @\u4f8b\u5b50\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50\u3002\u4e2d \u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50\u3002] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[\nTest@\u4f8b\u5b50\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50\u3002\u4e2d\u56fd\r\nBcc:other@example.org] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50\u3002\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@-\u4f8b\u5b50\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50\u3002-\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50\u3002\u4e2d\u56fd\x00] PASSED
+
+============================= 20 passed in 0.88s ==============================
+unexpected_real_smtp_attempts=0

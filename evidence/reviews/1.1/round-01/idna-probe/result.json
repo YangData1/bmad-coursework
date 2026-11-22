@@ -1,0 +1,40 @@
+{
+  "recorded_at": "2026-11-23T00:26:07.875268+08:00",
+  "observed_defect": true,
+  "backend_parser": [
+    {
+      "input": "Test@例子。中国",
+      "key": "Test@xn--fsqu00a.xn--fiqs8s"
+    },
+    {
+      "input": "Test@例子．中国",
+      "key": "Test@xn--fsqu00a.xn--fiqs8s"
+    },
+    {
+      "input": "Test@例子｡中国",
+      "key": "Test@xn--fsqu00a.xn--fiqs8s"
+    },
+    {
+      "input": "Test@例子.中国",
+      "key": "Test@xn--fsqu00a.xn--fiqs8s"
+    }
+  ],
+  "third_connection": {
+    "account_count": 0,
+    "flows": [
+      {
+        "target_email": "Test@例子。中国",
+        "target_email_key": "Test@xn--fsqu00a.xn--fiqs8s",
+        "current_generation": 1
+      },
+      {
+        "target_email": "Control@例子.中国",
+        "target_email_key": "Control@xn--fsqu00a.xn--fiqs8s",
+        "current_generation": 1
+      }
+    ]
+  },
+  "expected": "合法IDNA域分隔符与普通点号应可进入发码/验证步骤",
+  "actual": "三种IDNA分隔符均被页面拒绝且无start请求；直接API接受；ASCII点号对照进入第二步",
+  "scope": "真实Edge页面及CSRF/API；临时文件库；强制MockSMTP；无真实发信"
+}

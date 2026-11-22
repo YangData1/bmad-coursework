@@ -17,11 +17,11 @@ def chain_at(tmp_path):
 
 def test_empty_initialization_is_idempotent(tmp_path):
     path = tmp_path / "empty.sqlite3"
-    assert upgrade(path)["applied"] == 1
+    assert upgrade(path)["applied"] == len(scripts())
     assert upgrade(path)["applied"] == 0
     with opened(path) as db:
-        assert validate(db) == 1
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert validate(db) == len(scripts())
+        assert db.execute("PRAGMA user_version").fetchone()[0] == len(scripts())
         assert db.execute("PRAGMA foreign_keys").fetchone()[0] == 1
 
 
@@ -31,14 +31,14 @@ def test_upgrade_backs_up_and_preserves_existing_data(tmp_path):
     upgrade(path, directory=directory)
     with opened(path) as db:
         original = tuple(db.execute("SELECT * FROM schema_migrations").fetchone())
-    (directory / "0002_probe.sql").write_text("CREATE TABLE probe(id INTEGER PRIMARY KEY, value TEXT); INSERT INTO probe VALUES(1, 'fictional');", encoding="utf-8")
+    (directory / "0003_probe.sql").write_text("CREATE TABLE probe(id INTEGER PRIMARY KEY, value TEXT); INSERT INTO probe VALUES(1, 'fictional');", encoding="utf-8")
     result = upgrade(path, directory=directory)
-    assert result["version"] == 2 and result["applied"] == 1
+    assert result["version"] == 3 and result["applied"] == 1
     with opened(path) as db:
         assert db.execute("SELECT value FROM probe").fetchone()[0] == "fictional"
         assert tuple(db.execute("SELECT * FROM schema_migrations WHERE version=1").fetchone()) == original
     with opened(result["backup"]) as backup:
-        assert backup.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert backup.execute("PRAGMA user_version").fetchone()[0] == len(scripts())
         assert backup.execute("SELECT name FROM sqlite_master WHERE name='probe'").fetchone() is None
         assert tuple(backup.execute("SELECT * FROM schema_migrations").fetchone()) == original
 
@@ -47,18 +47,18 @@ def test_migration_failure_rolls_back_schema_and_version(tmp_path):
     directory = chain_at(tmp_path)
     path = tmp_path / "failure.sqlite3"
     upgrade(path, directory=directory)
-    (directory / "0002_broken.sql").write_text("CREATE TABLE partial(id INTEGER); INSERT INTO nonexistent VALUES(1);", encoding="utf-8")
+    (directory / "0003_broken.sql").write_text("CREATE TABLE partial(id INTEGER); INSERT INTO nonexistent VALUES(1);", encoding="utf-8")
     with pytest.raises(sqlite3.DatabaseError):
         upgrade(path, directory=directory)
     with opened(path) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 1
-        assert db.execute("SELECT count(*) FROM schema_migrations").fetchone()[0] == 1
+        assert db.execute("PRAGMA user_version").fetchone()[0] == len(scripts())
+        assert db.execute("SELECT count(*) FROM schema_migrations").fetchone()[0] == len(scripts())
         assert db.execute("SELECT name FROM sqlite_master WHERE name='partial'").fetchone() is None
         with pytest.raises(MigrationError, match="尚未完成"):
             validate(db, directory)
     # 修复尚未应用的脚本并重测；已应用脚本不得改写。
-    (directory / "0002_broken.sql").write_text("CREATE TABLE recovered(id INTEGER);", encoding="utf-8")
-    assert upgrade(path, directory=directory)["version"] == 2
+    (directory / "0003_broken.sql").write_text("CREATE TABLE recovered(id INTEGER);", encoding="utf-8")
+    assert upgrade(path, directory=directory)["version"] == 3
 
 
 def test_changed_applied_script_and_bad_version_refuse(tmp_path):
@@ -105,7 +105,7 @@ def test_unsafe_or_incomplete_script_rolls_back(tmp_path, sql):
     directory = chain_at(tmp_path)
     path = tmp_path / "unsafe.sqlite3"
     upgrade(path, directory=directory)
-    (directory / "0002_unsafe.sql").write_text(sql, encoding="utf-8")
+    (directory / "0003_unsafe.sql").write_text(sql, encoding="utf-8")
     with pytest.raises(MigrationError):
         upgrade(path, directory=directory)
     with opened(path) as db:
@@ -119,6 +119,6 @@ def test_unknown_database_and_number_gap_refuse(tmp_path):
     with pytest.raises(MigrationError, match="拒绝覆盖"):
         upgrade(path)
     directory = chain_at(tmp_path)
-    (directory / "0003_gap.sql").write_text("SELECT 1;", encoding="utf-8")
+    (directory / "0004_gap.sql").write_text("SELECT 1;", encoding="utf-8")
     with pytest.raises(MigrationError, match="连续递增"):
         scripts(directory)

@@ -1,0 +1,32 @@
+{
+  "recorded_at": "2026-11-23T00:10:59.929930+08:00",
+  "source": "A对上一轮明确的两个显示检查逐项回复",
+  "user_report": {
+    "1": "是",
+    "2": "是"
+  },
+  "checks": [
+    {
+      "case": "100%缩放及约半屏窄窗的第1步注册页面",
+      "instructions": "Ctrl+0恢复100%，将窗口缩到约半屏，检查导航、标签、错误提示、获取按钮均可滚动查看且无遮挡",
+      "actual": "A回复第1项是",
+      "result": "符合预期，精确CSS视口宽高未测量"
+    },
+    {
+      "case": "长邮箱完整查看",
+      "input": "very.long.registration.address.for.layout.check@example.org",
+      "instructions": "只输入，不点击获取；使用Home、End、方向键移动光标查看完整地址",
+      "actual": "A回复第2项是",
+      "result": "符合预期"
+    }
+  ],
+  "unmeasured": [
+    "精确点击时刻",
+    "精确CSS视口宽高",
+    "A个人投入分钟",
+    "验证码第2步全键盘/窄窗的人工操作"
+  ],
+  "boundary": "只记录本批两个实际显示结果；不推断全AC、新聊天评审、最终接受或重复真实邮件测试已完成",
+  "story_status": "review，不标done",
+  "implementation_change": "本轮无应用/测试/依赖修改，无业务写请求、无发信、无Git暂存提交推送"
+}

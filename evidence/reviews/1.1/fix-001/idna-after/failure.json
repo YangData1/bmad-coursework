@@ -1,0 +1,68 @@
+{
+  "error": "页面回归等待超时",
+  "cases": [
+    {
+      "email": "Bad@例子",
+      "kind": "frontend_rejection",
+      "start_requests": 0,
+      "step2": false
+    },
+    {
+      "email": "Bad@@例子。中国",
+      "kind": "frontend_rejection",
+      "start_requests": 0,
+      "step2": false
+    },
+    {
+      "email": "Bad@例子。中 国",
+      "kind": "frontend_rejection",
+      "start_requests": 0,
+      "step2": false
+    },
+    {
+      "email": "Bad@例子。。中国",
+      "kind": "independent_backend_rejection",
+      "start_requests": 1,
+      "status": 422,
+      "step2": false
+    },
+    {
+      "email": "Test@例子。中国",
+      "kind": "accepted",
+      "start_requests": 1,
+      "status": 200,
+      "step2": true,
+      "displayed_email": "Test@例子。中国",
+      "submitted_email": "Test@例子。中国",
+      "completed_registration": true
+    }
+  ],
+  "requests": [
+    {
+      "email": "Bad@例子。。中国",
+      "request_id": "281616.23"
+    },
+    {
+      "email": "Test@例子。中国",
+      "request_id": "281616.30"
+    },
+    {
+      "email": "ASCII@例子.中国",
+      "request_id": "281616.38"
+    }
+  ],
+  "responses": [
+    {
+      "status": 422,
+      "request_id": "281616.23"
+    },
+    {
+      "status": 200,
+      "request_id": "281616.30"
+    },
+    {
+      "status": 409,
+      "request_id": "281616.38"
+    }
+  ]
+}

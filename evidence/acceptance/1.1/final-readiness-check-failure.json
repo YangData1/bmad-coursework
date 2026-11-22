@@ -1,0 +1,17 @@
+{
+  "recorded_at": "2026-11-23T02:02:21.187208+08:00",
+  "scope": "最终机械核对工具的失败，不是产品代码或正式规则变更",
+  "first_record": "final-readiness-checks.json",
+  "temporary_override": "git -c core.autocrlf=false diff --check",
+  "repository_core_autocrlf": "true",
+  "override_exit_code": 2,
+  "override_first_diagnostic": [
+    "evidence/issues.csv:1: trailing whitespace."
+  ],
+  "additional_failure": "Python subprocess text=True按GBK读取Git的UTF-8输出发生UnicodeDecodeError，原记录stdout为null，未伪造命令成功。",
+  "correction": "保持仓库实际Git配置，命令输出按字节捕获后显式UTF-8解码；未更改全局或本地Git配置、任何文件换行或迁移摘要。",
+  "retest_command": "git diff --check",
+  "retest_exit_code": 0,
+  "product_changed": false,
+  "A_minutes": null
+}

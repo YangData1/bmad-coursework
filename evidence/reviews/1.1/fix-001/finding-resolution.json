@@ -1,0 +1,29 @@
+{
+  "recorded_at": "2026-11-23T00:44:03.335933+08:00",
+  "event_id": "S11-REVIEW-001",
+  "priority": "P2",
+  "first_review_result": "需修改（不改写）",
+  "development_result": "最小修复及开发自检通过",
+  "review_reverification": "待新聊天复验",
+  "closed": false,
+  "resolved_at": null,
+  "first_review_evidence": "../round-01/report.md",
+  "fix_evidence": "report.md",
+  "regression": {
+    "before_frontend": {
+      "passed": 19,
+      "failed": 3
+    },
+    "after_frontend": {
+      "passed": 22,
+      "failed": 0
+    },
+    "backend_targeted": 20,
+    "backend_full": 150,
+    "unexpected_real_smtp_attempts": 0,
+    "idna_browser": "合法5项到第2步，1项完成模拟注册；明显非法3项前端拒绝，1项非法标签后端拒绝",
+    "existing_runtime": "通过"
+  },
+  "original_failure_kept": "idna-after/验证登录名复用前置失败；idna-retest-01独立登录名重测通过",
+  "story": "review，不done；最终接受仍未发生"
+}

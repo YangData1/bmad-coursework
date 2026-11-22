@@ -81,7 +81,7 @@ def load_config(overrides=None):
         **values, "APP_MODE": mode, "TESTING": False,
         "DATABASE_PATH": db_path, "DB_BUSY_TIMEOUT_MS": busy,
         "SMTP_PORT": port, "SMTP_TIMEOUT_SECONDS": timeout,
-        "SMTP_CONFIGURED": configured, "MAIL_TRANSPORT": "smtp-unimplemented",
+        "SMTP_CONFIGURED": configured, "MAIL_TRANSPORT": "qq-smtp" if configured else "unconfigured",
         "SESSION_COOKIE_HTTPONLY": True, "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": secure, "SESSION_COOKIE_PATH": "/",
         "WTF_CSRF_ENABLED": True, "MAX_CONTENT_LENGTH": 1024 * 1024,

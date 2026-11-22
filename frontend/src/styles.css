@@ -13,7 +13,8 @@ body { margin: 0; }
 .layout { display: grid; grid-template-columns: 202px minmax(0, 1fr); min-height: 100vh; }
 aside { padding: 24px 12px; background: var(--navigation); border-right: 1px solid var(--border); }
 .brand { font-weight: 600; padding: 0 12px; margin: 0 0 24px; }
-.navigation { display: block; color: var(--text); text-decoration: none; padding: 12px; border-radius: 6px; background: var(--selected); border-left: 3px solid var(--primary); }
+.navigation { display: block; color: var(--text); text-decoration: none; padding: 12px; border-radius: 6px; border-left: 3px solid transparent; }
+.navigation.selected { background: var(--selected); border-left-color: var(--primary); }
 main { padding: 28px; min-width: 0; }
 header { margin-bottom: 24px; }
 h1 { font-size: 27px; line-height: 1.4; font-weight: 600; margin: 8px 0 12px; }
@@ -29,6 +30,23 @@ button:disabled { cursor: wait; opacity: .7; }
 button:hover:not(:disabled) { outline: 1px solid var(--primary); }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .boundary { max-width: 850px; margin-top: 24px; }
+a { color: var(--primary); overflow-wrap: anywhere; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.registration-panel { max-width: 760px; }
+.steps { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 0; list-style: none; color: var(--muted); margin: 0 0 20px; }
+.steps [aria-current] { color: var(--primary); font-weight: 600; }
+.form-field { margin-top: 16px; }
+label { display: block; margin-bottom: 8px; }
+input { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; color: var(--text); background: var(--background); border: 1px solid var(--input-border); border-radius: 8px; }
+input[aria-invalid="true"] { border-color: var(--danger); }
+.field-hint, .field-error { font-size: 13px; margin: 6px 0 0; }
+.field-error { color: var(--danger); }
+.secondary { background: var(--raised); color: var(--text); margin-right: 12px; }
+.resend-area { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px; }
+.identity { margin: 16px 0; }
+.identity dt { color: var(--muted); font-size: 13px; }
+.identity dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+.button-link { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; padding: 10px 20px; color: var(--primary-text); background: var(--primary); text-decoration: none; }
 @media (max-width: 700px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   aside { border-right: 0; border-bottom: 1px solid var(--border); padding: 16px; }

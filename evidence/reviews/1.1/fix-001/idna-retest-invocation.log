@@ -1,0 +1,53 @@
+{
+  "recorded_at": "2026-11-23T00:40:28.954348+08:00",
+  "baseline_commit": "8c3177de7754025502783871d8eae2a6eae4944c",
+  "code_state": "故事1.1修复后的未提交工作区；文件指纹见delivery/manifest.json",
+  "smtp_isolation": {
+    "mode": "test",
+    "csrf_enabled": true,
+    "transport": "MockSMTP",
+    "real_smtp_attempts": 0,
+    "mock_delivery_count": 5
+  },
+  "third_connection": {
+    "account_count": 1,
+    "flows": [
+      {
+        "target_email": "Test@例子。中国",
+        "target_email_key": "Test@xn--fsqu00a.xn--fiqs8s",
+        "current_generation": 1,
+        "closed_at": 1795365628137
+      },
+      {
+        "target_email": "ASCII@例子.中国",
+        "target_email_key": "ASCII@xn--fsqu00a.xn--fiqs8s",
+        "current_generation": 1,
+        "closed_at": null
+      },
+      {
+        "target_email": "Fullwidth@例子．中国",
+        "target_email_key": "Fullwidth@xn--fsqu00a.xn--fiqs8s",
+        "current_generation": 1,
+        "closed_at": null
+      },
+      {
+        "target_email": "Halfwidth@例子｡中国",
+        "target_email_key": "Halfwidth@xn--fsqu00a.xn--fiqs8s",
+        "current_generation": 1,
+        "closed_at": null
+      },
+      {
+        "target_email": "A。B+Tag@例子。中国",
+        "target_email_key": "A。B+Tag@xn--fsqu00a.xn--fiqs8s",
+        "current_generation": 1,
+        "closed_at": null
+      }
+    ],
+    "send_states": {
+      "accepted": 5
+    },
+    "consumed_count": 1
+  },
+  "result": "页面合法输入5项均原样发给start并到第2步，其中1项继续用模拟码注册；前端明显错误及后端非法标签独立拒绝",
+  "scope": "实际Edge/真实CSRF和API；test强制临时库及MockSMTP，构造阻断；没有真实发信、没有A人工操作或新评审结论"
+}

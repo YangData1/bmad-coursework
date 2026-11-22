@@ -1,0 +1,10 @@
+命令：uv run --frozen python evidence/reviews/1.1/fix-001/verify_idna.py --output evidence/reviews/1.1/fix-001/idna-after
+退出码：1
+Traceback (most recent call last):
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\evidence\reviews\1.1\fix-001\verify_idna.py", line 112, in <module>
+    verify(Path(args.output).resolve())
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\evidence\reviews\1.1\fix-001\verify_idna.py", line 67, in verify
+    assert result.returncode == 0, '页面回归失败，详见browser.log'
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 页面回归失败，详见browser.log

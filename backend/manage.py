@@ -33,7 +33,7 @@ def main():
         if args.command == "init-db":
             config = load_config(overrides)
             result = upgrade(config["DATABASE_PATH"], config["DB_BUSY_TIMEOUT_MS"])
-            print(f"结构版本={result['version']}，本次迁移={result['applied']}；未创建任何业务账号或业务表。")
+            print(f"结构版本={result['version']}，本次迁移={result['applied']}；仅升级结构，不创建业务账号或授予资格。")
             if result["backup"]:
                 print("升级前备份已写入同一本机数据目录。")
             return 0

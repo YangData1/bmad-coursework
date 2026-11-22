@@ -1,0 +1,41 @@
+{
+  "recorded_at": "2026-11-22T16:26:07.510Z",
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.33",
+    "revision": "@56b8f691820060b6e15f702165117f203442943f",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.3"
+  },
+  "cases": [
+    {
+      "email": "Test@例子。中国",
+      "error": "请输入有效的完整邮箱地址。",
+      "step2": false,
+      "focused": "email",
+      "start_requests": 0
+    },
+    {
+      "email": "Test@例子．中国",
+      "error": "请输入有效的完整邮箱地址。",
+      "step2": false,
+      "focused": "email",
+      "start_requests": 0
+    },
+    {
+      "email": "Test@例子｡中国",
+      "error": "请输入有效的完整邮箱地址。",
+      "step2": false,
+      "focused": "email",
+      "start_requests": 0
+    }
+  ],
+  "direct_api": {
+    "status": 200,
+    "code": "MAIL_ACCEPTED",
+    "state": "accepted"
+  },
+  "ascii_dot_control_reached_step2": true,
+  "classification": "已复现当前缺陷，以上是观察断言；不表示AC通过",
+  "boundary": "仅自动化、临时库、MockSMTP、虚构地址；没有真实邮件或A人工操作"
+}

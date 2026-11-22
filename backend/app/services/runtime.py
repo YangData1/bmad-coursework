@@ -21,5 +21,5 @@ def status(config, schema_version):
     return {
         "mode": config["APP_MODE"], "schema_version": schema_version,
         "mail_configured": config["SMTP_CONFIGURED"],
-        "mail_message": "邮件配置已填写，发送能力尚未交付。" if config["SMTP_CONFIGURED"] else "邮件依赖未配置",
+        "mail_message": "邮件配置已填写，实际收信仍须验证。" if config["SMTP_CONFIGURED"] else "邮件依赖未配置",
     }

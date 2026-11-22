@@ -2,10 +2,12 @@
 let csrfToken = null
 
 export class ApiError extends Error {
-  constructor(message, code, requestId = null) {
+  constructor(message, code, requestId = null, fieldErrors = {}, data = null) {
     super(message)
     this.code = code
     this.requestId = requestId
+    this.fieldErrors = fieldErrors
+    this.data = data
   }
 }
 
@@ -35,7 +37,7 @@ export async function request(path, { method = 'GET', body } = {}) {
   }
   if (!response.ok || payload.ok !== true) {
     if (payload.code === 'CSRF_INVALID') clearCsrf()
-    throw new ApiError(payload.message || '请求未能完成。', payload.code || 'REQUEST_FAILED', payload.request_id)
+    throw new ApiError(payload.message || '请求未能完成。', payload.code || 'REQUEST_FAILED', payload.request_id, payload.field_errors || {}, payload.data)
   }
   return payload.data
 }

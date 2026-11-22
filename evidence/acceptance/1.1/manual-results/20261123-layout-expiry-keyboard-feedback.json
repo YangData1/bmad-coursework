@@ -1,0 +1,259 @@
+{
+  "recorded_at": "2026-11-23T01:34:23.708409+08:00",
+  "actual_personal_operation_at": null,
+  "baseline_commit": "8c3177de7754025502783871d8eae2a6eae4944c",
+  "thread_id": "01a20383-990f-7d61-bdd7-d18a408198f7",
+  "initial_user_reply": "1.符合\n2.请输入六位数字验证码，保留开头的0。，同时我的邮箱并没用收到验证码\n3.我的邮箱为什么没有收到验证码。你的模拟邮箱是什么",
+  "subsequent_user_reply": "1.符合\n2.符合\n3.符合",
+  "scope": "本人反馈与工具记录分别保存；原首次异常描述不覆盖，不推断未报告原因。",
+  "checks": [
+    {
+      "item": 1,
+      "AC": [
+        "AC-1.1-13"
+      ],
+      "result": "A确认1440参考和640窄窗页面显示符合；既有两尺寸测量有效"
+    },
+    {
+      "item": 2,
+      "AC": [
+        "AC-1.1-06",
+        "AC-1.1-12"
+      ],
+      "user_result": "最新回复符合；此前描述是六位格式错误",
+      "observed_result": "没有CODE_UNAVAILABLE请求；原flow1自然过期且未消费、未提交完成；另一个flow出现一次CODE_INCORRECT",
+      "conclusion": "保留A反馈；到期拒绝的对应服务端证据不一致，待一次受控到期检查；不代填通过"
+    },
+    {
+      "item": 3,
+      "AC": [
+        "AC-1.1-01",
+        "AC-1.1-05",
+        "AC-1.1-07",
+        "AC-1.1-12",
+        "AC-1.1-13"
+      ],
+      "user_result": "符合，按上轮指定键盘重发及完成动作记录",
+      "observed_result": "flow2 generation4完成；1个none/member测试账号，账号创建/码消费/flow关闭时刻一致；1280x720记录到/login",
+      "conclusion": "本人键盘完成反馈与成功落库/返回相符；没有据此声称整套重发或到期条件已通过"
+    }
+  ],
+  "environment": {
+    "mode": "test",
+    "transport": "MockSMTP",
+    "real_smtp_attempts": 0,
+    "test_clock_offset_ms": 0,
+    "mock_mail_count": 5
+  },
+  "events": [
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:12:17.508811+08:00",
+      "status": 200
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:27:27.074840+08:00",
+      "status": 200
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:29:48.292561+08:00",
+      "status": 200
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:30:51.869219+08:00",
+      "status": 200
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:32:13.472168+08:00",
+      "status": 422
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:32:24.620652+08:00",
+      "status": 200
+    },
+    {
+      "code": "REGISTERED",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:32:31.096370+08:00",
+      "status": 200
+    }
+  ],
+  "flow_states_without_addresses": [
+    {
+      "id": 1,
+      "current_generation": 1,
+      "closed_at": null,
+      "account_id": null
+    },
+    {
+      "id": 2,
+      "current_generation": 4,
+      "closed_at": 1795368751093,
+      "account_id": 1
+    }
+  ],
+  "challenges_without_mac": [
+    {
+      "flow_id": 1,
+      "generation": 1,
+      "failed_attempts": 0,
+      "send_state": "accepted",
+      "created_at": 1795367535504,
+      "expires_at": 1795368135504,
+      "invalidated_at": null,
+      "consumed_at": null
+    },
+    {
+      "flow_id": 2,
+      "generation": 1,
+      "failed_attempts": 0,
+      "send_state": "accepted",
+      "created_at": 1795368445069,
+      "expires_at": 1795369045069,
+      "invalidated_at": 1795368586285,
+      "consumed_at": null
+    },
+    {
+      "flow_id": 2,
+      "generation": 2,
+      "failed_attempts": 0,
+      "send_state": "accepted",
+      "created_at": 1795368586285,
+      "expires_at": 1795369186285,
+      "invalidated_at": 1795368649863,
+      "consumed_at": null
+    },
+    {
+      "flow_id": 2,
+      "generation": 3,
+      "failed_attempts": 1,
+      "send_state": "accepted",
+      "created_at": 1795368649863,
+      "expires_at": 1795369249863,
+      "invalidated_at": 1795368742614,
+      "consumed_at": null
+    },
+    {
+      "flow_id": 2,
+      "generation": 4,
+      "failed_attempts": 0,
+      "send_state": "accepted",
+      "created_at": 1795368742614,
+      "expires_at": 1795369342614,
+      "invalidated_at": null,
+      "consumed_at": 1795368751093
+    }
+  ],
+  "accounts_without_identifiers_or_secrets": [
+    {
+      "id": 1,
+      "membership_status": "none",
+      "management_role": "member",
+      "created_at": 1795368751093
+    }
+  ],
+  "measurements_latest": [
+    {
+      "inner_height": 722,
+      "inner_width": 1282,
+      "path": "/register",
+      "ratio": 1.25,
+      "recorded_at": "2026-11-23T01:26:51.187610+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 718,
+      "inner_width": 1280,
+      "path": "/register",
+      "ratio": 1.25,
+      "recorded_at": "2026-11-23T01:26:51.397729+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 720,
+      "inner_width": 1280,
+      "path": "/register",
+      "ratio": 1.25,
+      "recorded_at": "2026-11-23T01:26:51.612958+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 722,
+      "inner_width": 1280,
+      "path": "/register",
+      "ratio": 1.25,
+      "recorded_at": "2026-11-23T01:29:11.531975+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 722,
+      "inner_width": 1282,
+      "path": "/register",
+      "ratio": 1.25,
+      "recorded_at": "2026-11-23T01:29:11.571582+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 718,
+      "inner_width": 1280,
+      "path": "/register",
+      "ratio": 1.25,
+      "recorded_at": "2026-11-23T01:29:11.941767+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 720,
+      "inner_width": 1280,
+      "path": "/register",
+      "ratio": 1.25,
+      "recorded_at": "2026-11-23T01:29:12.157324+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 720,
+      "inner_width": 1280,
+      "path": "/login",
+      "ratio": 1.25,
+      "recorded_at": "2026-11-23T01:32:31.570110+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    }
+  ],
+  "privacy_note": "A在Mock表单输入过真实邮箱字符串，该字符串仅用于test临时库和模拟投递；真实SMTP尝试0。收件地址/登录名/密码/完整哈希/MAC/能力和模拟码均不导出本证据。不能说全部输入均为虚构，也不能将模拟注册当另一轮真实收信。",
+  "active_minutes": null,
+  "external_wait_minutes": null,
+  "accepted_at": null
+}

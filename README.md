@@ -1,7 +1,8 @@
 # 跨课题组服务器资源使用登记与协调系统
 
-T-01应用基础已于2026-11-22经复审通过并由A明确接受，接受记录时间21:04:04 +08:00。首轮1项P2需修改的历史保留，修复后第二轮通过并关闭；人工M-01—M-08逐项完成。仅交付运行准备页、连接/迁移/配置、JSON/CSRF及同源基础；注册、登录、申请和管理员引导均未实施。没有合法head，所以当前使用**显式bootstrap**；正常development/demo拒绝启动是正确结果。T-01不计用户故事点，本轮不开始1.1。
+T-01已复审并由A明确接受，基线为`8c3177de7754025502783871d8eae2a6eae4944c`。故事1.1邮箱验证注册已完成开发、修复、复验和分批人工检查，A于2026-11-23明确回复“接受”（接受记录时间02:04:11 +08:00，D-134），故事和规格同步done。本故事实现仍是该基线上的未提交工作区。继续使用**显式bootstrap**；密码登录、成员申请、T-02尚未交付，1.7/2.1保持实验冻结。
 
+当前结果见[最终收口](evidence/acceptance/1.1/closeout.md)、[14项AC验收汇总](evidence/acceptance/1.1/final-acceptance-summary.md)和[接受决定](evidence/acceptance/1.1/acceptance-decision.json)。首轮需修改1项P2、[最小修复](evidence/reviews/1.1/fix-001/report.md)、[第二轮通过并关闭](evidence/reviews/1.1/round-02/report.md)分别保留；最新后端150项、前端22项通过，构建成功。完整差异/逐文件清单入口见[当前交接](evidence/reviews/1.1/handoff.md)。没有自动登录/授予资格，没有Git暂存、提交或推送。
 ## 第一次启动（Windows PowerShell）
 
 先安装本机工具种子：Python 3.14.5、uv 0.13.9、Node 24.16.0（npm 11.13.0）。不需要安装BMAD才能运行应用。以下所有命令从项目根执行：
@@ -16,9 +17,11 @@ npm.cmd --prefix frontend run build
 uv run python backend/manage.py serve --mode bootstrap
 ```
 
-打开 **http://127.0.0.1:8000/**，应看到“运行准备”“应用基础已连接”“当前为初始化准备模式”和“邮件依赖未配置”。点击“重新检查”应恢复相同连接结果。**没有注册、服务器或管理按钮是本阶段的正确范围。** 深链接 http://127.0.0.1:8000/setup 刷新也可打开；`/api/missing`和`/assets/missing.js`返回JSON404。终端按Ctrl+C停止。
+打开 **http://127.0.0.1:8000/register**：先填写系统登录名、本人可收信邮箱和密码，再在同页填写验证码。注册成功自动回到 **/login**，明确提示邮箱已验证、须由本人登录且尚无成员资格；这里只是登录返回承载，密码登录留故事1.2。未配置邮件时给出“邮件依赖未配置”，不会创建正式账号或假发码。
 
-`configure-local`只在首次运行：在已忽略的`instance/config.toml`生成两个独立随机秘密，不输出秘密；重复执行退出1并拒绝覆盖，已有配置时跳过此步。`init-db`只创建`schema_migrations`，重复执行显示本次迁移0；它不会创建账号或head。构建产物`frontend/dist`被忽略，不加入Git，源码修改后需要重新构建。源码演示包应带锁并按上面的构建命令生成产物。
+首页和`/setup`仍是运行准备，注册/登录入口均可深链接刷新；未知API/静态资源保持JSON404。终端按Ctrl+C停止。
+
+`configure-local`仅首次使用，在已忽略的`instance/config.toml`生成两个独立随机秘密，不输出秘密、不覆盖旧文件；已有配置时跳过。`init-db`应用0001元数据及0002注册三表，不创建账号或head。本机原0001库已通过自动backup后升级，证据见[local-upgrade.json](evidence/acceptance/1.1/local-upgrade.json)。请先停止已有旧服务再串行运行迁移。构建产物`frontend/dist`被忽略，UI改后重新构建。
 
 ## 开发两终端
 
@@ -40,13 +43,31 @@ npm.cmd --prefix frontend run dev
 
 后端先读固定的`instance/config.toml`，再读同名进程环境变量，代码内测试覆盖仅用于测试。`.env.example`是脱敏键名示例，**应用不自动读取.env**；TOML示例见[config.example.toml](config.example.toml)。`DATABASE_PATH`相对项目根解析，默认`instance/app.sqlite3`，不放前端目录或网络共享盘。必需秘密缺失、过短、相同或仍是占位符会拒绝。两个秘密需长期保留；改动会分别影响会话/未完成验证流程。
 
-SMTP_HOST/PORT/TLS_MODE/USERNAME/FROM/APP_PASSWORD均未配置。后续按QQ账号实际TLS/端口设置，在本机`instance/config.toml`填写；授权码不要发到聊天、截图、日志或Git。T-01只有配置入口，尚无真实邮件发送实现，即使填写配置也只提示“发送能力尚未交付”。测试只使用MockSMTP，没有真实发信。
+本轮起QQ SMTP适配已实现，配置仍只在本机`instance/config.toml`填写。QQ网页版先到设置中的账号/账号与安全，启用IMAP/SMTP或POP3/SMTP服务，按QQ当前身份核验流程生成授权码。只在本机保存，不发到聊天、截图、日志或Git。
 
-`test`必须显式设置，工厂先分配临时文件库和模拟SMTP，忽略传入的真实数据库目标/发送通道且强制CSRF启用。`bootstrap`目前只交付运行准备和CSRF基础；原公共/本人步骤随对应故事加入。无head时`development`和`demo`均退出1，不能为启动成功改掉保护。T-02须在1.1—1.3之后按原契约建立合法head，才可进入正常模式；本任务没有该命令。未来demo还必须存在前端构建。
+确认QQ账号设置支持后，在本机配置末尾填写（同名键只能出现一次）：
+
+```toml
+SMTP_HOST = "smtp.qq.com"
+SMTP_PORT = 465
+SMTP_TLS_MODE = "ssl"
+SMTP_USERNAME = "在本机填发件QQ邮箱"
+SMTP_FROM = "在本机填相同发件QQ邮箱"
+SMTP_APP_PASSWORD = "只在本机填QQ邮箱授权码"
+SMTP_TIMEOUT_SECONDS = 15
+```
+
+465/SSL使用证书验证；也支持账号实际允许的STARTTLS配置，不使用明文SMTP。不要把QQ登录密码当授权码。配置后重启bootstrap服务；只显示配置是否齐备，未发送前不能声称真实可用。自动测试强制MockSMTP，不会使用此配置。
+
+**真实发信另需确认收件地址和“故事1.1注册验证”用途后才进行。** 配置完成不等于授权助手发信；页面“获取注册验证码”和“重新获取验证码”都会发起真实SMTP。六十秒前服务器拒绝不发新码；合法生成新码即废旧，发送失败也不恢复。接受仅说明邮件服务接受，真正收信和用码完成另留证。
+
+重发时需再次填写注册密码用于本次资料；直接输入已收验证码完成无需再填密码。返回修改资料/刷新会丢失页面流程能力，重新办理仍受同邮箱60秒限制。最终提交结果不明时先点“核对注册结果”，不自动重复注册。
+
+`test`必须显式设置，工厂先分配临时文件库和模拟SMTP，忽略传入的真实数据库目标/发送通道且强制CSRF启用。`bootstrap`目前提供运行准备、CSRF及故事1.1注册；其余公共/本人步骤随对应故事加入。无head时`development`和`demo`均退出1，不能为启动成功改掉保护。T-02须在1.1—1.3之后按原契约建立合法head，才可进入正常模式；本任务没有该命令。未来demo还必须存在前端构建。
 
 ## 迁移和故障处理
 
-停掉所有应用进程后，**单个终端串行**执行`uv run python backend/manage.py init-db`。迁移按连续编号校验SHA-256，校验已有脚本与SQLite user_version；后续旧库升级先用SQLite backup写同目录带UTC时刻的`.bak`，整批DDL/版本元数据在显式事务中共同提交或回滚。不要改已应用脚本、手工改版本或删库来“修好启动”。此阶段迁移链仅0001，测试中的探针升级不属于业务表。
+停掉所有应用进程后，**单个终端串行**执行`uv run python backend/manage.py init-db`。迁移按连续编号校验SHA-256，校验已有脚本与SQLite user_version；后续旧库升级先用SQLite backup写同目录带UTC时刻的`.bak`，整批DDL/版本元数据在显式事务中共同提交或回滚。不要改已应用脚本、手工改版本或删库来“修好启动”。当前迁移链为0001/0002；测试里的0003探针只在临时目录，不属于应用迁移。
 
 结构不一致、脚本失败或库损坏时，保存原库/备份和错误，停止正常服务并核对迁移。恢复须在停服后先备份当前状态，将已有备份恢复到另一本机路径，用该路径运行校验并核对当期业务关系后再切换DATABASE_PATH。T-01只验证元数据备份/恢复；账号、head和登记的真实恢复验收按后续故事接续，尚无全业务恢复命令。
 
@@ -57,19 +78,19 @@ SMTP_HOST/PORT/TLS_MODE/USERNAME/FROM/APP_PASSWORD均未配置。后续按QQ账�
 ## 实际验证与人工验收
 
 ```powershell
-uv run --frozen python -m pytest -v
+uv run --frozen python -m pytest -v -s
 npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
-uv run python scripts/verify_runtime.py --edge --output .analysis/t01-local-check
-# 干净目录复现（会复制必要源码到.analysis并安装各自隔离依赖）
-uv run python scripts/verify_runtime.py --clean --edge --output .analysis/t01-clean-check
+# 每次指定新的输出目录，失败证据不覆盖
+uv run --frozen python scripts/verify_registration_runtime.py --output .analysis/registration-new-check
+uv run --frozen python scripts/verify_runtime.py --clean --output .analysis/clean-new-check
 ```
 
-运行脚本会启动并停止它创建的本机进程，使用专用临时库，不触碰个人库或发信；`--edge`使用已安装Edge的独立临时配置和无界面模式。证据输出路径每次使用新目录，以保留失败/修复重测。工具安装和依赖下载需要网络。
+注册验证脚本仅在隔离进程中强制MockSMTP、固定虚构码和临时数据，不连接真实SMTP；正式应用没有测试收件API或固定验证码。使用已安装稳定Edge的独立无界面配置，验证页面和键盘，并实际丢弃最终响应再核对已保存结果。该自检不能代替A亲自操作或真实QQ收信。
 
-本机应用程序控制曾阻止干净环境新生成的`pytest.exe`启动（os error 4551），所以采用相同已锁定pytest的`python -m pytest`入口；不关闭或修改系统策略。
+最新结果、失败与重测入口为[1.1最终收口](evidence/acceptance/1.1/closeout.md)及[第二轮复验](evidence/reviews/1.1/round-02/report.md)，[原开发报告](evidence/acceptance/1.1/report.md)保留原时点结果。原T-01的38项后端/4项前端、两轮评审、人工接受均保留在[原收口](evidence/acceptance/T-01/closeout.md)，不重写历史。Windows若阻止`pytest.exe`，用相同锁定pytest的`python -m pytest`入口，不更改系统策略。
 
-当前收口结论见[最终验收交付](evidence/acceptance/T-01/closeout.md)、[人工操作与明确接受](evidence/acceptance/T-01/manual-acceptance.md)和[交接记录](evidence/reviews/T-01/handoff.md)。原[首次交付报告](evidence/acceptance/T-01/report.md)保留送评审时点的事实；实际安装/构建/38项后端、4项前端和两轮评审分别留证，不把旧报告的“待验收”解释成当前状态。当前CONCERNS、SMTP真实条件、T-02及1.7/2.1实验冻结继续保留；业务故事全为backlog，本轮不进入下一任务。准确待提交路径见[commit-paths.txt](evidence/acceptance/T-01/commit-paths.txt)，提交命令见[Git交付说明](evidence/acceptance/T-01/git-delivery.md)；尚未暂存、提交或推送。
+真实QQ收信并用码完成记录见[真实邮件结果](evidence/acceptance/1.1/real-mail-summary.md)。A的[逐批人工记录](evidence/acceptance/1.1/manual-acceptance.md)包括精确1280×720/100%、1440px参考及640窄窗、两步键盘、长地址、到期/五错、刷新/重发/旧新码、失败/未知及结果不明后核对；已按实际反馈验收并明确接受。异常检查使用[独立test/MockSMTP验收工具](evidence/acceptance/1.1/manual-tools/README.md)，其模拟收件箱不会向真实邮箱投递，不属于正式产品页面。原不完整尝试和补验分别留证，无需无理由重复真实收信或已通过项目。完整NFR-1、E1-R1—R4及1.8/1.9各自真实邮件按后续故事接续；NFR-2不适用1.1。课程CONCERNS、T-02、实验门禁及外部价值验证继续保留。
 
 ## 原规划阶段资料（历史背景）
 

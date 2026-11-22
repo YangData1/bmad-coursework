@@ -1,0 +1,160 @@
+{
+  "recorded_at": "2026-11-23T01:44:01.924106+08:00",
+  "baseline_commit": "8c3177de7754025502783871d8eae2a6eae4944c",
+  "thread_id": "01a20383-990f-7d61-bdd7-d18a408198f7",
+  "raw_user_reply": "1.符合\n2.符合\n3.符合",
+  "checks": [
+    {
+      "item": 1,
+      "AC": [
+        "AC-1.1-07",
+        "AC-1.1-12",
+        "AC-1.1-13"
+      ],
+      "A_result": "符合",
+      "scope": "返回修改保留普通登录名/邮箱并清空密码；指定虚构新资料获取后F5回第一步且密码/码/流程不恢复",
+      "conclusion": "本人对应指引的实际反馈符合，浏览器内存部分按本人结果记录"
+    },
+    {
+      "item": 2,
+      "AC": [
+        "AC-1.1-07"
+      ],
+      "A_result": "符合",
+      "observed": "两次409/RESEND_TOO_EARLY；指定scope当前仍generation1、无账号，Mock邮件未因此新增",
+      "conclusion": "60秒前拒绝已有证据；60秒后新代次/新邮件尚未观察到，暂不填该部分通过"
+    },
+    {
+      "item": 3,
+      "AC": [
+        "AC-1.1-05",
+        "AC-1.1-07"
+      ],
+      "A_result": "符合",
+      "observed": "指定scope尚无旧码提交/REGISTERED；当前没有新代次可用于旧新对照",
+      "conclusion": "保留本人反馈；等待从现有页面继续的明确提交记录，不以旧正常成功替代本用例"
+    }
+  ],
+  "test_scope_without_address": {
+    "flow": {
+      "id": 5,
+      "current_generation": 1,
+      "created_at": 1795369902737,
+      "resend_at": 1795369962737,
+      "closed_at": null,
+      "account_id": null
+    },
+    "challenges": [
+      {
+        "generation": 1,
+        "failed_attempts": 0,
+        "send_state": "accepted",
+        "created_at": 1795369902737,
+        "expires_at": 1795370502737,
+        "invalidated_at": null,
+        "consumed_at": null
+      }
+    ]
+  },
+  "observed_tail_events": [
+    {
+      "code": "CODE_UNAVAILABLE",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:04.549577+08:00",
+      "status": 409
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:37:44.447324+08:00",
+      "status": 200
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:49.608028+08:00",
+      "status": 422
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:51.367438+08:00",
+      "status": 422
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:52.904809+08:00",
+      "status": 422
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:54.807143+08:00",
+      "status": 422
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:56.735300+08:00",
+      "status": 422
+    },
+    {
+      "code": "CODE_UNAVAILABLE",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:58.173186+08:00",
+      "status": 409
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:41:13.302131+08:00",
+      "status": 200
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:41:44.743842+08:00",
+      "status": 200
+    },
+    {
+      "code": "RESEND_TOO_EARLY",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:42:11.917286+08:00",
+      "status": 409
+    },
+    {
+      "code": "RESEND_TOO_EARLY",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:42:38.968925+08:00",
+      "status": 409
+    }
+  ],
+  "server_now_ms": 1795370041922,
+  "cooldown_has_elapsed_at_observation": true,
+  "environment": {
+    "mode": "test",
+    "transport": "MockSMTP",
+    "real_smtp_attempts": 0,
+    "test_clock_offset_ms": 600000,
+    "temporary_account_count": 1,
+    "mock_mail_count": 9
+  },
+  "personal_operation_at": null,
+  "active_minutes": null,
+  "external_wait_minutes": null,
+  "accepted_at": null,
+  "note": "不认定实现缺陷或推断A原因；A反馈与截至读取时的服务端事实分别保存。接续只做尚无记录的合法获取及旧新码，不让A重头重复已通过项。没有导出真实邮箱、密码、验证码、哈希、MAC或流程能力。"
+}

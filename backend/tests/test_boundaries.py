@@ -21,14 +21,14 @@ def normal_config(tmp_path, **extra):
     }
 
 
-def test_bootstrap_only_metadata_and_no_business_routes(tmp_path, monkeypatch):
+def test_bootstrap_only_current_registration_tables_and_no_future_routes(tmp_path, monkeypatch):
     import app.config as config
     monkeypatch.setattr(config, "PROJECT_ROOT", tmp_path)
     settings = normal_config(tmp_path)
     upgrade(settings["DATABASE_PATH"])
     application = create_app(settings)
     with opened(settings["DATABASE_PATH"]) as db:
-        assert [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")] == ["schema_migrations"]
+        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges"}
     client = application.test_client()
     assert client.get("/api/system/status").json["data"]["mode"] == "bootstrap"
     assert client.get("/api/system/status").json["data"]["mail_message"] == "邮件依赖未配置"
@@ -213,9 +213,8 @@ def test_built_page_deep_link_and_missing_build(app, client, tmp_path, monkeypat
     bootstrap = create_app(settings)
     assert bootstrap.test_client().get("/").status_code == 503
     with opened(settings["DATABASE_PATH"]) as db:
-        db.execute("CREATE TABLE accounts(id INTEGER PRIMARY KEY, membership_status TEXT, management_role TEXT)")
         db.execute("CREATE TABLE administration_head(slot INTEGER, account_id INTEGER, version INTEGER)")
-        db.execute("INSERT INTO accounts VALUES(1, 'active', 'admin')")
+        db.execute("INSERT INTO accounts(id,login_name,login_key,email,email_key,password_hash,membership_status,management_role,created_at) VALUES(1,'fictional','fictional','fictional@example.org','fictional@example.org','test-hash','active','admin',0)")
         db.execute("INSERT INTO administration_head VALUES(1, 1, 1)")
     with pytest.raises(ConfigurationError, match="前端构建"):
         create_app({**settings, "APP_MODE": "demo"})

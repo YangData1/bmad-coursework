@@ -1,0 +1,89 @@
+{
+  "recorded_at": "2026-11-23T02:00:19.013692+08:00",
+  "baseline_commit": "8c3177de7754025502783871d8eae2a6eae4944c",
+  "thread_id": "01a20383-990f-7d61-bdd7-d18a408198f7",
+  "raw_user_reply": "邮件发送明确失败，本次码不可用；旧码不恢复，请在60秒限制结束后重新获取",
+  "AC": [
+    "AC-1.1-07",
+    "AC-1.1-08",
+    "AC-1.1-12"
+  ],
+  "precondition": "flow7首代accepted且未过期，助手确认并设置下一次Mock失败，额外推进测试时钟60秒，A从原页面合法获取",
+  "expected": "新代明确失败，旧码不恢复，不创建账号",
+  "A_result": "提供明确失败/旧码不恢复/60秒规则的完整提示文字",
+  "observed": "generation2 failed；generation1在到期前已作废且未消费；flow未关闭、无关联账号；全库仍3账号",
+  "conclusion": "指定失败重发前置及替代结果实际符合，旧码没有恢复",
+  "button_observation_scope": "本次A未额外答复按钮状态，未代填；此前同一失败页面的按钮禁用/发送中禁重复已有A对应指引的符合反馈，沿用且不无理由重复。",
+  "flow_without_address": {
+    "id": 7,
+    "current_generation": 2,
+    "created_at": 1795371532416,
+    "resend_at": 1795371780815,
+    "closed_at": null,
+    "account_id": null
+  },
+  "challenges_without_mac": [
+    {
+      "generation": 1,
+      "created_at": 1795371532416,
+      "expires_at": 1795372132416,
+      "failed_attempts": 0,
+      "send_state": "accepted",
+      "invalidated_at": 1795371720815,
+      "consumed_at": null
+    },
+    {
+      "generation": 2,
+      "created_at": 1795371720815,
+      "expires_at": 1795372320815,
+      "failed_attempts": 0,
+      "send_state": "failed",
+      "invalidated_at": null,
+      "consumed_at": null
+    }
+  ],
+  "events": [
+    {
+      "code": "REGISTRATION_STATUS",
+      "method": "POST",
+      "path": "/api/auth/register/status",
+      "recorded_at": "2026-11-23T01:55:12.901370+08:00",
+      "status": 200
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:55:54.421880+08:00",
+      "status": 200
+    },
+    {
+      "recorded_at": "2026-11-23T01:57:00.834675+08:00",
+      "tool_control": {
+        "advance_seconds": 60,
+        "mail_state": "failed"
+      }
+    },
+    {
+      "code": "MAIL_FAILED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:58:02.821155+08:00",
+      "status": 200
+    }
+  ],
+  "environment": {
+    "mode": "test",
+    "transport": "MockSMTP",
+    "real_smtp_attempts": 0,
+    "test_clock_offset_ms": 1440000,
+    "temporary_accounts": 3,
+    "mock_mail_count": 15
+  },
+  "earlier_missing_precondition_preserved": "20261123-mail-failure-unknown-response-feedback.json",
+  "personal_operation_at": null,
+  "active_minutes": null,
+  "external_wait_minutes": null,
+  "accepted_at": null,
+  "note": "本次未通过页面/API重新提交旧码：failed新代的完成入口不可用按原UI设计；旧代作废且未恢复由独立只读状态与既有自动直接请求测试共同覆盖。未将SQL核对冒充A注入故障/绕过UI的操作。"
+}

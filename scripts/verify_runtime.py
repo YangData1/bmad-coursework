@@ -1,4 +1,4 @@
-"""T-01真实进程验证。只操作专用临时库，不连接SMTP，不生成业务数据。"""
+"""当前应用基础真实进程验证。专用临时库，不连接SMTP，不生成账号数据。"""
 
 import argparse
 from contextlib import contextmanager
@@ -83,7 +83,7 @@ def verify(root, evidence, clean=False, edge=False):
     evidence.mkdir(parents=True, exist_ok=True)
     uv, npm, node = shutil.which("uv"), shutil.which("npm.cmd" if os.name == "nt" else "npm"), shutil.which("node")
     env = dict(os.environ, PYTHONIOENCODING="utf-8", UV_LINK_MODE="copy")
-    # 不继承任何个人应用/SMTP配置；专用bootstrap库只含迁移元数据。
+    # 不继承个人应用/SMTP配置；专用bootstrap库仅应用当前迁移，无账号数据。
     for key in list(env):
         if key.startswith("SMTP_") or key in {"APP_MODE", "DATABASE_PATH", "SECRET_KEY", "OTP_HMAC_KEY", "UV_PROJECT_ENVIRONMENT", "VIRTUAL_ENV"}:
             env.pop(key)
@@ -158,11 +158,11 @@ def verify(root, evidence, clean=False, edge=False):
     state = {
         "recorded_at": datetime.now(timezone(timedelta(hours=8))).isoformat(),
         "code_baseline": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
-        "code_state": "基线上的T-01未提交工作区；文件指纹见交付manifest，不以HEAD冒充当前源码",
+        "code_state": "当前未提交工作区；文件指纹见本次交付manifest，不以HEAD冒充当前源码",
         "clean_directory": str(runroot) if clean else None,
         "python": sys.version, "sqlite": sqlite3.sqlite_version,
         "checks": checks, "normal_mode_without_head": "按约拒绝（退出1）",
-        "tables": ["schema_migrations"], "mail": "未配置；未发信；test使用MockSMTP",
+        "tables": ["schema_migrations", "accounts", "email_flows", "email_challenges"], "mail": "未配置；未发信；test使用MockSMTP",
         "locks": {name: hashlib.sha256((runroot / name).read_bytes()).hexdigest() for name in ("uv.lock", "frontend/package-lock.json")},
     }
     (evidence / "runtime-results.json").write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")

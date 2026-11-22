@@ -1,0 +1,56 @@
+{
+  "kind": "验收工具独立Edge自动自检，不是A操作",
+  "started_at": "2026-11-22T17:20:08.360Z",
+  "real_mail_sent": false,
+  "geometry_source": "模拟外框固定2px报告偏差，仅验证校准逻辑",
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.33",
+    "revision": "@56b8f691820060b6e15f702165117f203442943f",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.3"
+  },
+  "old_two_adjustment_result": [
+    1282,
+    720
+  ],
+  "dimensions": [
+    {
+      "requested": [
+        1280,
+        720
+      ],
+      "width": 1280,
+      "height": 720,
+      "dpr": 1.25,
+      "path": "/register",
+      "trace": "本次实际校准序列：1282×720 → 1282×720 → 1280×720。仅以最终实测是否相等判断尺寸，不自动计人工通过。"
+    },
+    {
+      "requested": [
+        1440,
+        720
+      ],
+      "width": 1440,
+      "height": 720,
+      "dpr": 1.25,
+      "path": "/register",
+      "trace": "本次实际校准序列：1280×720 → 1442×720 → 1440×720。仅以最终实测是否相等判断尺寸，不自动计人工通过。"
+    },
+    {
+      "requested": [
+        640,
+        720
+      ],
+      "width": 640,
+      "height": 720,
+      "dpr": 1.25,
+      "path": "/register",
+      "trace": "本次实际校准序列：1440×720 → 642×720 → 640×720。仅以最终实测是否相等判断尺寸，不自动计人工通过。"
+    }
+  ],
+  "reconnected_without_reload": true,
+  "outcome": "passed",
+  "finished_at": "2026-11-22T17:20:11.533Z",
+  "scope": "只GET原页面；阻断自动探针的测量POST；不填写/提交注册表，不把脚本结果当A人工操作。geometry_source是模拟时只验证校准逻辑，不声称A窗口或真实弹窗尺寸通过。强制DPR1.25是本独立浏览器测试参数，不是A的Windows缩放结论。"
+}

@@ -1,0 +1,67 @@
+{
+  "recorded_at": "2026-11-23T01:57:00.807878+08:00",
+  "baseline_commit": "8c3177de7754025502783871d8eae2a6eae4944c",
+  "thread_id": "01a20383-990f-7d61-bdd7-d18a408198f7",
+  "raw_user_reply": "1.注册成功，邮箱已验证。请由本人登录；当前尚未获得成员资格。\n\n使用本人原账号继续\n\n账号注册和邮箱验证已可办理。密码登录将在故事1.2交付，找回密码将在故事1.9交付。\n\n邮箱已经注册时，请保留原账号，后续从此处登录或找回；注册不会授予成员资格。\n\n2.是",
+  "checks": [
+    {
+      "item": 1,
+      "AC": [
+        "AC-1.1-12"
+      ],
+      "A_result": "提供核对后成功提示及登录承载原文",
+      "observed": "REGISTRATION_STATUS/HTTP200；与此前已保存的flow6结果一致",
+      "result": "手动核对后的成功返回符合预期；不重新发码或提交"
+    },
+    {
+      "item": 2,
+      "AC": [
+        "AC-1.1-07",
+        "AC-1.1-08"
+      ],
+      "A_result": "新的指定虚构地址模拟邮件已出现",
+      "observed": "flow7 generation1 accepted、未消费未作废且仍有效；尚无账号",
+      "result": "失败重发用例的有效旧码前置已实际建立，替代步骤未执行"
+    }
+  ],
+  "status_events": [
+    {
+      "code": "REGISTRATION_STATUS",
+      "method": "POST",
+      "path": "/api/auth/register/status",
+      "recorded_at": "2026-11-23T01:55:12.901370+08:00",
+      "status": 200
+    }
+  ],
+  "valid_old_flow_without_address": {
+    "id": 7,
+    "current_generation": 1,
+    "created_at": 1795371532416,
+    "resend_at": 1795371592416,
+    "closed_at": null,
+    "account_id": null
+  },
+  "valid_old_challenge_without_mac": {
+    "generation": 1,
+    "created_at": 1795371532416,
+    "expires_at": 1795372132416,
+    "failed_attempts": 0,
+    "send_state": "accepted",
+    "invalidated_at": null,
+    "consumed_at": null
+  },
+  "observed_server_now_ms": 1795371600806,
+  "preparation_keeps_old_code_unexpired_after_60s": true,
+  "environment": {
+    "mode": "test",
+    "transport": "MockSMTP",
+    "real_smtp_attempts": 0,
+    "test_clock_offset_ms": 1380000,
+    "temporary_accounts": 3
+  },
+  "previous_gap_preserved": "20261123-mail-failure-unknown-response-feedback.json",
+  "personal_operation_at": null,
+  "active_minutes": null,
+  "external_wait_minutes": null,
+  "accepted_at": null
+}

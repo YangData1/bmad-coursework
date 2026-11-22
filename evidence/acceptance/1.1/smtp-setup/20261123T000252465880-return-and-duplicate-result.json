@@ -1,0 +1,23 @@
+{
+  "recorded_at": "2026-11-23T00:02:52.440180+08:00",
+  "baseline_commit": "8c3177de7754025502783871d8eae2a6eae4944c",
+  "source": "A本开发聊天续答",
+  "user_report": "是的，我现在用同一个邮箱再次注册已经被提示该邮箱已经注册了",
+  "confirmed_human_results": [
+    "对上一轮问题明确回答是的：注册后回到登录入口并显示注册成功、邮箱已验证、尚未获得成员资格提示",
+    "再次使用同一邮箱注册，页面提示该邮箱已经注册了"
+  ],
+  "database_access": "mode=ro独立只读事务，只查状态与比较结果，无写入、无邮件请求",
+  "counts": {
+    "accounts": 1,
+    "email_flows": 1,
+    "email_challenges": 1
+  },
+  "account_state_matches_previous_observation": true,
+  "flow_challenge_state_matches_previous_observation": true,
+  "stable_account_id": 1,
+  "target_account_count": 1,
+  "scope_boundary": "只记录本次正常返回提示和重复邮箱拒绝；不推断重复登录名/键盘/窄窗/其他异常人工操作、新聊天评审或最终接受通过",
+  "story_status": "review；未done、未开始1.2",
+  "git_action": "无暂存/提交/推送"
+}

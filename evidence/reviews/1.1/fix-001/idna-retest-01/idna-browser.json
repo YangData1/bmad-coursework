@@ -1,0 +1,144 @@
+{
+  "recorded_at": "2026-11-22T16:40:28.912Z",
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.33",
+    "revision": "@56b8f691820060b6e15f702165117f203442943f",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.3"
+  },
+  "cases": [
+    {
+      "email": "Bad@例子",
+      "kind": "frontend_rejection",
+      "start_requests": 0,
+      "step2": false
+    },
+    {
+      "email": "Bad@@例子。中国",
+      "kind": "frontend_rejection",
+      "start_requests": 0,
+      "step2": false
+    },
+    {
+      "email": "Bad@例子。中 国",
+      "kind": "frontend_rejection",
+      "start_requests": 0,
+      "step2": false
+    },
+    {
+      "email": "Bad@例子。。中国",
+      "kind": "independent_backend_rejection",
+      "start_requests": 1,
+      "status": 422,
+      "step2": false
+    },
+    {
+      "email": "Test@例子。中国",
+      "kind": "accepted",
+      "start_requests": 1,
+      "status": 200,
+      "step2": true,
+      "displayed_email": "Test@例子。中国",
+      "submitted_email": "Test@例子。中国",
+      "completed_registration": true
+    },
+    {
+      "email": "ASCII@例子.中国",
+      "kind": "accepted",
+      "start_requests": 1,
+      "status": 200,
+      "step2": true,
+      "displayed_email": "ASCII@例子.中国",
+      "submitted_email": "ASCII@例子.中国"
+    },
+    {
+      "email": "Fullwidth@例子．中国",
+      "kind": "accepted",
+      "start_requests": 1,
+      "status": 200,
+      "step2": true,
+      "displayed_email": "Fullwidth@例子．中国",
+      "submitted_email": "Fullwidth@例子．中国"
+    },
+    {
+      "email": "Halfwidth@例子｡中国",
+      "kind": "accepted",
+      "start_requests": 1,
+      "status": 200,
+      "step2": true,
+      "displayed_email": "Halfwidth@例子｡中国",
+      "submitted_email": "Halfwidth@例子｡中国"
+    },
+    {
+      "email": "A。B+Tag@例子。中国",
+      "kind": "accepted",
+      "start_requests": 1,
+      "status": 200,
+      "step2": true,
+      "displayed_email": "A。B+Tag@例子。中国",
+      "submitted_email": "A。B+Tag@例子。中国"
+    }
+  ],
+  "requests": [
+    {
+      "email": "Bad@例子。。中国",
+      "request_id": "270300.23"
+    },
+    {
+      "email": "Test@例子。中国",
+      "request_id": "270300.30"
+    },
+    {
+      "email": "ASCII@例子.中国",
+      "request_id": "270300.38"
+    },
+    {
+      "email": "Fullwidth@例子．中国",
+      "request_id": "270300.45"
+    },
+    {
+      "email": "Halfwidth@例子｡中国",
+      "request_id": "270300.52"
+    },
+    {
+      "email": "A。B+Tag@例子。中国",
+      "request_id": "270300.59"
+    }
+  ],
+  "responses": [
+    {
+      "status": 422,
+      "request_id": "270300.23"
+    },
+    {
+      "status": 200,
+      "request_id": "270300.30"
+    },
+    {
+      "status": 200,
+      "request_id": "270300.38"
+    },
+    {
+      "status": 200,
+      "request_id": "270300.45"
+    },
+    {
+      "status": 200,
+      "request_id": "270300.52"
+    },
+    {
+      "status": 200,
+      "request_id": "270300.59"
+    }
+  ],
+  "safety": {
+    "persistent_storage": 0,
+    "viewport": [
+      1280,
+      720
+    ],
+    "ratio": 1
+  },
+  "scope": "test临时库/MockSMTP，仅自动化；不是A人工或独立评审"
+}

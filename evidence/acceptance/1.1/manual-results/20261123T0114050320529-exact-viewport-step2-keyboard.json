@@ -1,0 +1,146 @@
+{
+  "recorded_at": "2026-11-23T01:14:05.0537660+08:00",
+  "actual_operation_at": null,
+  "baseline_commit": "8c3177de7754025502783871d8eae2a6eae4944c",
+  "thread_id": "01a20383-990f-7d61-bdd7-d18a408198f7",
+  "raw_user_reply": "1.符合\n2.符合\n3.符合",
+  "source": "上一轮明确的三个项目及A本轮原话",
+  "checks": [
+    {
+      "item": 1,
+      "ac": [
+        "AC-1.1-13"
+      ],
+      "action": "Ctrl+0/精确1280×720 CSS视口",
+      "user_report": "符合",
+      "recorded_result": "A确认符合；工具当前尚无1280×720测量，尺寸数值待核对",
+      "measurement_confirmed": false
+    },
+    {
+      "item": 2,
+      "ac": [
+        "AC-1.1-04",
+        "AC-1.1-12",
+        "AC-1.1-13"
+      ],
+      "action": "用指定虚构IDNA长邮箱获取模拟验证码；观察准备状态、同页第二步、完整地址和模拟收件箱",
+      "user_report": "符合",
+      "recorded_result": "符合预期"
+    },
+    {
+      "item": 3,
+      "ac": [
+        "AC-1.1-13"
+      ],
+      "action": "第二步Tab/Shift+Tab、焦点、禁用控件跳过、倒计时结束后重发按钮可聚焦；不激活、不提交",
+      "user_report": "符合",
+      "recorded_result": "符合预期；键盘完成注册尚未执行"
+    }
+  ],
+  "environment": {
+    "mode": "test",
+    "transport": "MockSMTP",
+    "real_smtp_attempts": 0,
+    "mock_mail_count": 1,
+    "temporary_account_count": 0,
+    "test_clock_offset_ms": 0
+  },
+  "observed_measurements": [
+    {
+      "inner_height": 802,
+      "inner_width": 1422,
+      "path": "/register",
+      "ratio": 1.125,
+      "recorded_at": "2026-11-23T01:11:34.264624+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 722,
+      "inner_width": 1282,
+      "path": "/register",
+      "ratio": 1.125,
+      "recorded_at": "2026-11-23T01:11:34.994464+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 590,
+      "inner_width": 1049,
+      "path": "/register",
+      "ratio": 1.375,
+      "recorded_at": "2026-11-23T01:11:39.262472+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 722,
+      "inner_width": 1282,
+      "path": "/register",
+      "ratio": 1.125,
+      "recorded_at": "2026-11-23T01:11:40.271325+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 650,
+      "inner_width": 1154,
+      "path": "/register",
+      "ratio": 1.25,
+      "recorded_at": "2026-11-23T01:11:41.268281+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 722,
+      "inner_width": 1282,
+      "path": "/register",
+      "ratio": 1.125,
+      "recorded_at": "2026-11-23T01:11:42.256733+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    },
+    {
+      "inner_height": 866,
+      "inner_width": 1538,
+      "path": "/register",
+      "ratio": 0.9375,
+      "recorded_at": "2026-11-23T01:11:43.258307+08:00",
+      "requested_height": 720,
+      "requested_width": 1280,
+      "visual_scale": 1
+    }
+  ],
+  "observed_events": [
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:12:17.508811+08:00",
+      "status": 200
+    }
+  ],
+  "observed_test_flows": [
+    {
+      "closed_at": null,
+      "consumed_at": null,
+      "current_generation": 1,
+      "expires_at": 1795368135504,
+      "failed_attempts": 0,
+      "id": 1,
+      "invalidated_at": null,
+      "send_state": "accepted",
+      "target_email": "manual.keyboard.long.address.for.viewport.check@例子。中国"
+    }
+  ],
+  "accepted_at": null,
+  "active_minutes": null,
+  "external_wait_minutes": null,
+  "note": "测量与本人反馈分开记录。工具最后读数不一致原因未证实，不归咎A或擅自填精确尺寸通过。接续仅补读数及未做参考/窄窗；未重发真实邮件、不改状态或旧评审。"
+}

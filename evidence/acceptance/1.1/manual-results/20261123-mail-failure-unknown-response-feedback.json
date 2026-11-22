@@ -1,0 +1,221 @@
+{
+  "recorded_at": "2026-11-23T01:53:36.315103+08:00",
+  "earlier_user_reply": "1.符合",
+  "latest_user_reply": "1.符合\n2.符合\n3.符合",
+  "checks": [
+    {
+      "item": 1,
+      "AC": [
+        "AC-1.1-07",
+        "AC-1.1-08",
+        "AC-1.1-12"
+      ],
+      "A_result": "符合",
+      "scope": "模拟明确失败的提示、处理中按钮禁用、完成按钮不可用、旧码不恢复",
+      "observed": "MAIL_FAILED存在；对应旧代已作废、failed代未消费，后续unknown代完成；具体推进与起始状态按原事件/库保存，不按指引猜造",
+      "result": "本人页面反馈符合；实际技术前置边界见note"
+    },
+    {
+      "item": 2,
+      "AC": [
+        "AC-1.1-08",
+        "AC-1.1-12"
+      ],
+      "A_result": "符合",
+      "observed": "MAIL_UNKNOWN存在，最终unknown当前代仍成功消费并创建none/member账号",
+      "result": "符合预期"
+    },
+    {
+      "item": 3,
+      "AC": [
+        "AC-1.1-12"
+      ],
+      "A_result": "符合",
+      "observed": "已实际保存，随后响应替换为空502；有模拟事件，无之后的/status请求或/login测量",
+      "result": "结果不明提示按本人反馈保留；手动核对及返回部分待工具记录，暂不填最终全部通过"
+    }
+  ],
+  "flow_without_address": {
+    "id": 6,
+    "current_generation": 3,
+    "created_at": 1795371149120,
+    "resend_at": 1795371368656,
+    "closed_at": 1795371326925,
+    "account_id": 3
+  },
+  "challenges_without_mac": [
+    {
+      "generation": 1,
+      "failed_attempts": 0,
+      "send_state": "failed",
+      "created_at": 1795371149120,
+      "expires_at": 1795371749120,
+      "invalidated_at": 1795371237015,
+      "consumed_at": null
+    },
+    {
+      "generation": 2,
+      "failed_attempts": 0,
+      "send_state": "unknown",
+      "created_at": 1795371237015,
+      "expires_at": 1795371837015,
+      "invalidated_at": 1795371308656,
+      "consumed_at": null
+    },
+    {
+      "generation": 3,
+      "failed_attempts": 0,
+      "send_state": "unknown",
+      "created_at": 1795371308656,
+      "expires_at": 1795371908656,
+      "invalidated_at": null,
+      "consumed_at": 1795371326925
+    }
+  ],
+  "account_without_identity_or_secrets": {
+    "id": 3,
+    "membership_status": "none",
+    "management_role": "member",
+    "created_at": 1795371326925
+  },
+  "events": [
+    {
+      "code": "RESEND_TOO_EARLY",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:42:38.968925+08:00",
+      "status": 409
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:45:39.316259+08:00",
+      "status": 200
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:45:48.015769+08:00",
+      "status": 422
+    },
+    {
+      "code": "REGISTERED",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:45:56.383576+08:00",
+      "status": 200
+    },
+    {
+      "recorded_at": "2026-11-23T01:50:02.556233+08:00",
+      "tool_control": {
+        "mail_state": "failed"
+      }
+    },
+    {
+      "recorded_at": "2026-11-23T01:50:08.116078+08:00",
+      "tool_control": {
+        "advance_seconds": 600
+      }
+    },
+    {
+      "recorded_at": "2026-11-23T01:50:09.212145+08:00",
+      "tool_control": {
+        "advance_seconds": 60
+      }
+    },
+    {
+      "recorded_at": "2026-11-23T01:50:09.924292+08:00",
+      "tool_control": {
+        "advance_seconds": 60
+      }
+    },
+    {
+      "code": "MAIL_FAILED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:50:31.125803+08:00",
+      "status": 200
+    },
+    {
+      "recorded_at": "2026-11-23T01:50:39.227990+08:00",
+      "tool_control": {
+        "mail_state": "unknown"
+      }
+    },
+    {
+      "recorded_at": "2026-11-23T01:50:44.771337+08:00",
+      "tool_control": {
+        "advance_seconds": 60
+      }
+    },
+    {
+      "code": "MAIL_UNKNOWN",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:50:59.021111+08:00",
+      "status": 200
+    },
+    {
+      "recorded_at": "2026-11-23T01:51:20.811926+08:00",
+      "tool_control": {
+        "interrupt_complete_once": true
+      }
+    },
+    {
+      "code": "RESEND_TOO_EARLY",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:51:55.672162+08:00",
+      "status": 409
+    },
+    {
+      "recorded_at": "2026-11-23T01:52:01.675615+08:00",
+      "tool_control": {
+        "interrupt_complete_once": true
+      }
+    },
+    {
+      "code": "MAIL_UNKNOWN",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:52:10.664224+08:00",
+      "status": 200
+    },
+    {
+      "code": "REGISTERED",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:52:26.928074+08:00",
+      "status": 200
+    },
+    {
+      "simulation": "提交处理后将响应变为空502，页面无法解析；不冒充实际网络断线"
+    }
+  ],
+  "status_requests_after_simulated_complete": [],
+  "last_measurement": {
+    "inner_height": 720,
+    "inner_width": 1280,
+    "path": "/register",
+    "ratio": 1.25,
+    "recorded_at": "2026-11-23T01:49:29.844179+08:00",
+    "requested_height": 720,
+    "requested_width": 1280,
+    "visual_scale": 1
+  },
+  "environment": {
+    "mode": "test",
+    "transport": "MockSMTP",
+    "real_smtp_attempts": 0,
+    "test_clock_offset_ms": 1380000,
+    "temporary_accounts": 3,
+    "mock_mail_count": 13
+  },
+  "note": "A实际额外推进含600秒及多个60秒，总偏移1380秒，不能记成指引预期720秒；当前scope并无初始accepted代，起始已failed，未进行“有效accepted旧码再失败重发”的专门人工对照。普通旧码替代已在flow5验证，失败生成废旧/不恢复的内部规则沿既有自动测试，不能冒称本次具备未发生的前置。所有控制均为test时钟，无真实发信/实等十分钟。",
+  "personal_operation_at": null,
+  "active_minutes": null,
+  "external_wait_minutes": null,
+  "accepted_at": null
+}

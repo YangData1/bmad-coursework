@@ -1,0 +1,167 @@
+{
+  "recorded_at": "2026-11-23T01:39:32.366059+08:00",
+  "baseline_commit": "8c3177de7754025502783871d8eae2a6eae4944c",
+  "thread_id": "01a20383-990f-7d61-bdd7-d18a408198f7",
+  "raw_user_reply": "1.符合\n2.符合",
+  "checks": [
+    {
+      "item": 1,
+      "AC": [
+        "AC-1.1-06",
+        "AC-1.1-12"
+      ],
+      "precondition": "独立虚构flow，当前正确Mock码，额外推进测试时钟600秒；非真实等待十分钟",
+      "expected": "到期拒绝，保持第二步，不创建账号",
+      "A_result": "符合",
+      "observed": "推进控制之后HTTP409/CODE_UNAVAILABLE；未消费未关闭，无关联账号，错误计数仍0",
+      "conclusion": "符合预期"
+    },
+    {
+      "item": 2,
+      "AC": [
+        "AC-1.1-06",
+        "AC-1.1-12"
+      ],
+      "precondition": "另一独立虚构flow，当前未到期码，连续提交999999五次，然后正确Mock码",
+      "expected": "剩余次数递减，第五错失效，正确码仍拒绝，不注册",
+      "A_result": "符合",
+      "observed": "五次HTTP422/CODE_INCORRECT之后HTTP409/CODE_UNAVAILABLE；最终计数5、作废、未消费未关闭，无关联账号",
+      "conclusion": "符合预期"
+    }
+  ],
+  "environment": {
+    "mode": "test",
+    "transport": "MockSMTP",
+    "real_smtp_attempts": 0,
+    "test_clock_offset_ms": 600000,
+    "temporary_account_count": 1,
+    "mock_mail_count": 7
+  },
+  "cases_without_addresses_or_secrets": {
+    "expiry": {
+      "flow": {
+        "id": 3,
+        "current_generation": 1,
+        "closed_at": null,
+        "account_id": null
+      },
+      "challenges": [
+        {
+          "generation": 1,
+          "created_at": 1795368995601,
+          "expires_at": 1795369595601,
+          "failed_attempts": 0,
+          "send_state": "accepted",
+          "invalidated_at": null,
+          "consumed_at": null
+        }
+      ]
+    },
+    "five_wrong": {
+      "flow": {
+        "id": 4,
+        "current_generation": 1,
+        "closed_at": null,
+        "account_id": null
+      },
+      "challenges": [
+        {
+          "generation": 1,
+          "created_at": 1795369662441,
+          "expires_at": 1795370262441,
+          "failed_attempts": 5,
+          "send_state": "accepted",
+          "invalidated_at": 1795369676732,
+          "consumed_at": null
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "code": "REGISTERED",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:32:31.096370+08:00",
+      "status": 200
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:36:37.606864+08:00",
+      "status": 200
+    },
+    {
+      "recorded_at": "2026-11-23T01:36:49.787612+08:00",
+      "tool_control": {
+        "advance_seconds": 600
+      }
+    },
+    {
+      "code": "CODE_UNAVAILABLE",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:04.549577+08:00",
+      "status": 409
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:37:44.447324+08:00",
+      "status": 200
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:49.608028+08:00",
+      "status": 422
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:51.367438+08:00",
+      "status": 422
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:52.904809+08:00",
+      "status": 422
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:54.807143+08:00",
+      "status": 422
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:56.735300+08:00",
+      "status": 422
+    },
+    {
+      "code": "CODE_UNAVAILABLE",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:37:58.173186+08:00",
+      "status": 409
+    }
+  ],
+  "earlier_expiry_feedback_discrepancy": {
+    "preserved": "20261123-layout-expiry-keyboard-feedback.json",
+    "resolution": "本轮另建flow3并按明确测试时钟推进验证到期；不回写旧flow1为已提交到期请求"
+  },
+  "personal_operation_at": null,
+  "active_minutes": null,
+  "external_wait_minutes": null,
+  "accepted_at": null,
+  "note": "每次字段提示按A本轮对应指引的符合反馈记录；本只读核对是最终状态，未冒称独立连接在每次人工点击后逐一查库。未输出真实邮箱/登录名/密码/码/哈希/MAC/流程能力。"
+}

@@ -1,0 +1,51 @@
+{
+  "review_result": "需修改",
+  "accepted_findings": [
+    {
+      "event_id": "S11-REVIEW-001",
+      "review_id": "S11-ROUND-01",
+      "story_id": "1.1",
+      "priority": "P2",
+      "severity": "medium",
+      "status": "open",
+      "discovered_at": "2026-11-23T00:26:07.875268+08:00",
+      "discovered_at_note": "浏览器复现确证记录时刻；最初观察未单独计时",
+      "title": "前端拒绝后端合法接受的IDNA域分隔符",
+      "source_lenses": [
+        "edge-case-hunter",
+        "verification-gap",
+        "acceptance-auditor"
+      ],
+      "location": {
+        "file": "frontend/src/registration.js",
+        "line": 15
+      },
+      "consumer": {
+        "file": "frontend/src/views/RegisterView.vue",
+        "line": 45
+      },
+      "requirements": [
+        "AC-1.1-04",
+        "technical-contract §2 邮箱"
+      ],
+      "pc_violations": [],
+      "adr_conflicts": [],
+      "trigger": "用Test@例子。中国等合法IDNA域分隔符在P02申请注册码",
+      "expected": "前端允许请求后端权威解析器并进入验证步骤",
+      "actual": "三个IDNA等价分隔符均被页面拒绝，start请求为0；相同虚构输入直接API200/MAIL_ACCEPTED，普通点号页面对照进入第二步",
+      "impact": "用户无法用原契约允许的等价域写法从页面开始注册；未发现覆盖、越权或泄露",
+      "evidence": [
+        "idna-probe/idna-browser.json",
+        "idna-probe/result.json",
+        "idna-probe/idna-rejected.png"
+      ],
+      "disposition": "patch（仅记录，待明确修复任务）",
+      "suggested_verification": "覆盖U+3002/U+FF0E/U+FF61与ASCII点号的前端和实际页面/API对照；保留本地部分及换行拒绝语义",
+      "resolved_at": null,
+      "retest_evidence": null
+    }
+  ],
+  "rejected_findings": [],
+  "independent_finding_count": 1,
+  "fixed_count": 0
+}

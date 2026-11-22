@@ -1,0 +1,263 @@
+{
+  "recorded_at": "2026-11-23T02:02:21.187632+08:00",
+  "thread_id": "01a20383-990f-7d61-bdd7-d18a408198f7",
+  "baseline_commit": "8c3177de7754025502783871d8eae2a6eae4944c",
+  "reviewed_snapshot": "evidence/reviews/1.1/fix-001/delivery/manifest.json",
+  "reviewed_snapshot_manifest_sha256": "6dc0e0e67a938445f07693b22523b393feeaa02dce1f07ddb86cea1edcd074fe",
+  "compared_product_inputs": 34,
+  "product_drift": [],
+  "extra_product_changes": [],
+  "review_history_integrity": {
+    "round-01": {
+      "compared_files": 30,
+      "drift": []
+    },
+    "round-02": {
+      "compared_files": 19,
+      "drift": []
+    }
+  },
+  "protected_paths_same_as_HEAD": {
+    "AGENTS.md": true,
+    "_bmad-output/project-context.md": true,
+    ".gitattributes": true,
+    "backend/migrations/0001_schema_metadata.sql": true,
+    "_bmad-output/planning-artifacts/epics.md": true,
+    "_bmad-output/implementation-artifacts/sprint-plan-v1-baseline.md": true
+  },
+  "whitespace_check": {
+    "command": "git diff --check",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of '_bmad-output/implementation-artifacts/preparation-tasks.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of '_bmad-output/implementation-artifacts/sprint-plan.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of '_bmad-output/implementation-artifacts/sprint-status.yaml', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/__init__.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/config.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/infrastructure/mail.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/services/runtime.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/manage.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_boundaries.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_git_checkout.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_migrations.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'decision-log.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/App.vue', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/api.js', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/router.js', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/styles.css', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/views/SetupView.vue', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'pyproject.toml', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'scripts/verify_runtime.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'uv.lock', LF will be replaced by CRLF the next time Git touches it\n"
+  },
+  "staged_paths": [],
+  "applicable_technical_tests": "已有round-02实际150后端/22前端及构建通过；产品输入一致，本轮未无理由重跑整套测试",
+  "contrast": {
+    "method": "WCAG sRGB相对亮度及(L高+.05)/(L低+.05)，从当前实际styles.css读取tokens，禁用按钮按surface/.7合成；是数学核对，不冒称A逐像素测量或完整辅助技术验收",
+    "css_sha256": "5da6dadfb8db601c40745642dcfef14946b47a2063d5269c88597aae378e3ca9",
+    "checks": [
+      {
+        "pair": "text on background",
+        "foreground": "#f1f5fc",
+        "background": "#101624",
+        "ratio": 16.5252,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "text on surface",
+        "foreground": "#f1f5fc",
+        "background": "#192338",
+        "ratio": 14.3457,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "text on raised",
+        "foreground": "#f1f5fc",
+        "background": "#202d45",
+        "ratio": 12.6136,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "text on navigation",
+        "foreground": "#f1f5fc",
+        "background": "#151d2e",
+        "ratio": 15.4014,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "muted on background",
+        "foreground": "#b5c1d7",
+        "background": "#101624",
+        "ratio": 9.9581,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "muted on surface",
+        "foreground": "#b5c1d7",
+        "background": "#192338",
+        "ratio": 8.6447,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "muted on raised",
+        "foreground": "#b5c1d7",
+        "background": "#202d45",
+        "ratio": 7.601,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "muted on navigation",
+        "foreground": "#b5c1d7",
+        "background": "#151d2e",
+        "ratio": 9.2809,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "primary on background",
+        "foreground": "#b4b9ff",
+        "background": "#101624",
+        "ratio": 9.7432,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "primary on surface",
+        "foreground": "#b4b9ff",
+        "background": "#192338",
+        "ratio": 8.4582,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "primary on raised",
+        "foreground": "#b4b9ff",
+        "background": "#202d45",
+        "ratio": 7.4369,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "primary on navigation",
+        "foreground": "#b4b9ff",
+        "background": "#151d2e",
+        "ratio": 9.0806,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "danger on background",
+        "foreground": "#ffb4bd",
+        "background": "#101624",
+        "ratio": 10.768,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "danger on surface",
+        "foreground": "#ffb4bd",
+        "background": "#192338",
+        "ratio": 9.3478,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "danger on raised",
+        "foreground": "#ffb4bd",
+        "background": "#202d45",
+        "ratio": 8.2191,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "danger on navigation",
+        "foreground": "#ffb4bd",
+        "background": "#151d2e",
+        "ratio": 10.0357,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "primary button text",
+        "foreground": "#171b42",
+        "background": "#b4b9ff",
+        "ratio": 8.9036,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "notice text",
+        "foreground": "#bbddf6",
+        "background": "#1e3046",
+        "ratio": 9.4395,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "notice error text",
+        "foreground": "#ffb4bd",
+        "background": "#1e3046",
+        "ratio": 7.9897,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "input border on background",
+        "foreground": "#7386a6",
+        "background": "#101624",
+        "ratio": 4.8953,
+        "minimum": 3,
+        "passed": true
+      },
+      {
+        "pair": "focus outline on background",
+        "foreground": "#b4b9ff",
+        "background": "#101624",
+        "ratio": 9.7432,
+        "minimum": 3,
+        "passed": true
+      },
+      {
+        "pair": "input border on surface",
+        "foreground": "#7386a6",
+        "background": "#192338",
+        "ratio": 4.2496,
+        "minimum": 3,
+        "passed": true
+      },
+      {
+        "pair": "focus outline on surface",
+        "foreground": "#b4b9ff",
+        "background": "#192338",
+        "ratio": 8.4582,
+        "minimum": 3,
+        "passed": true
+      },
+      {
+        "pair": "input border on raised",
+        "foreground": "#7386a6",
+        "background": "#202d45",
+        "ratio": 3.7365,
+        "minimum": 3,
+        "passed": true
+      },
+      {
+        "pair": "focus outline on raised",
+        "foreground": "#b4b9ff",
+        "background": "#202d45",
+        "ratio": 7.4369,
+        "minimum": 3,
+        "passed": true
+      },
+      {
+        "pair": "disabled primary button on surface at opacity .7",
+        "ratio": 5.0782,
+        "minimum": 4.5,
+        "passed": true
+      },
+      {
+        "pair": "disabled raised button on surface at opacity .7",
+        "ratio": 7.0514,
+        "minimum": 4.5,
+        "passed": true
+      }
+    ],
+    "all_passed": true
+  },
+  "S11_REVIEW_001_closed": true,
+  "first_review_result": "需修改",
+  "story_status": "review",
+  "spec_status": "in-review",
+  "accepted_at": null,
+  "note": "旧完整patch仅代表复验时的封存输入；之后新增人工工具/证据，未用旧patch冒充当前完整工作区。用户接受后再同步正式文档并生成新的完整交付差异及准确清单。无提交推送。",
+  "previous_failure_preserved": "final-readiness-checks.json;final-readiness-check-failure.json",
+  "outcome": "passed"
+}

@@ -1,0 +1,48 @@
+{
+  "recorded_at": "2026-11-23T01:18:47.536537+08:00",
+  "kind": "验收工具自检，不是A人工验收",
+  "baseline": "8c3177de7754025502783871d8eae2a6eae4944c",
+  "checks": [
+    "验收面板可打开",
+    "面板渲染后的JavaScript语法检查通过",
+    "原Vue注册页由同一隔离应用提供",
+    "工具控制请求也独立要求CSRF",
+    "工具控制生效：delay_seconds",
+    "虚构IDNA地址进入验证码步骤：Smoke_01",
+    "第一封仅模拟验证码包含前导零",
+    "原注册服务使用模拟邮件完成",
+    "虚构IDNA地址进入验证码步骤：Smoke_02",
+    "工具控制生效：advance_seconds",
+    "测试时钟推进后原有效期检查拒绝",
+    "工具控制生效：mail_state",
+    "虚构IDNA地址进入验证码步骤：Smoke_03",
+    "模拟明确失败不提供可用Mock邮件",
+    "工具控制生效：mail_state",
+    "虚构IDNA地址进入验证码步骤：Smoke_04",
+    "模拟提交无确认返回unknown",
+    "工具控制生效：interrupt_complete_once",
+    "仅测试响应模拟为空502",
+    "模拟丢失可解析响应后可手动核对已保存结果",
+    "工具控制生效：mail_configured",
+    "未配置分支如实拒绝且未假发码",
+    "test临时库与MockSMTP；真实SMTP尝试0",
+    "仅两个预期完成的虚构账号，独立于真实库",
+    "自检没有冒记A的视口/键盘验收"
+  ],
+  "real_mail_sent": false,
+  "manual_acceptance": null,
+  "missing_csrf_response": {
+    "status": 422,
+    "code": "CSRF_INVALID"
+  },
+  "outcome": "passed",
+  "real_smtp_attempts": 0,
+  "mock_mail_count": 4,
+  "temporary_account_count": 2,
+  "finished_at": "2026-11-23T01:18:48.151214+08:00",
+  "tool_sha256": {
+    "server.py": "e26cb9e79f9d898022eb7799e5433b779da45db4559aca56f631bec0a6c81162",
+    "panel.html": "9ebb214c2ffb6f855e9d480b4563ab929f31d85536c67f9173912d532a0409ce",
+    "smoke_check.py": "543fa266e95cc942d96865b1da52a992be104d93b4ecca6c23efba67dc3670b6"
+  }
+}

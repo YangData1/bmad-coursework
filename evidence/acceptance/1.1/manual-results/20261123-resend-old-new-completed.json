@@ -1,0 +1,145 @@
+{
+  "recorded_at": "2026-11-23T01:47:11.869906+08:00",
+  "baseline_commit": "8c3177de7754025502783871d8eae2a6eae4944c",
+  "thread_id": "01a20383-990f-7d61-bdd7-d18a408198f7",
+  "raw_user_reply": "1.符合\n2.符合\n3，符合",
+  "AC": [
+    "AC-1.1-01",
+    "AC-1.1-05",
+    "AC-1.1-07",
+    "AC-1.1-12"
+  ],
+  "checks": [
+    {
+      "item": 1,
+      "expected": "已过60秒后再次获取，新代次及一封新Mock邮件",
+      "A_result": "符合",
+      "observed": "flow5 generation2、MAIL_ACCEPTED、同scope恰两次模拟发送，两个模拟码值不同",
+      "result": "符合预期"
+    },
+    {
+      "item": 2,
+      "expected": "第一封旧码在新代次流程中拒绝",
+      "A_result": "符合",
+      "observed": "CODE_INCORRECT；旧代在到期前即作废，未消费；新代计数1",
+      "result": "符合预期"
+    },
+    {
+      "item": 3,
+      "expected": "第二封新码完成，返回登录入口",
+      "A_result": "符合",
+      "observed": "REGISTERED、/login、当前代消费/flow关闭/账号创建同刻且none/member",
+      "result": "符合预期"
+    }
+  ],
+  "flow_without_address": {
+    "id": 5,
+    "current_generation": 2,
+    "created_at": 1795369902737,
+    "resend_at": 1795370197310,
+    "closed_at": 1795370156381,
+    "account_id": 2
+  },
+  "challenges_without_mac": [
+    {
+      "generation": 1,
+      "failed_attempts": 0,
+      "send_state": "accepted",
+      "created_at": 1795369902737,
+      "expires_at": 1795370502737,
+      "invalidated_at": 1795370137310,
+      "consumed_at": null
+    },
+    {
+      "generation": 2,
+      "failed_attempts": 1,
+      "send_state": "accepted",
+      "created_at": 1795370137310,
+      "expires_at": 1795370737310,
+      "invalidated_at": null,
+      "consumed_at": 1795370156381
+    }
+  ],
+  "account_without_identity_or_secrets": {
+    "id": 2,
+    "membership_status": "none",
+    "management_role": "member",
+    "created_at": 1795370156381
+  },
+  "observed_events": [
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:41:13.302131+08:00",
+      "status": 200
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:41:44.743842+08:00",
+      "status": 200
+    },
+    {
+      "code": "RESEND_TOO_EARLY",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:42:11.917286+08:00",
+      "status": 409
+    },
+    {
+      "code": "RESEND_TOO_EARLY",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:42:38.968925+08:00",
+      "status": 409
+    },
+    {
+      "code": "MAIL_ACCEPTED",
+      "method": "POST",
+      "path": "/api/auth/register/start",
+      "recorded_at": "2026-11-23T01:45:39.316259+08:00",
+      "status": 200
+    },
+    {
+      "code": "CODE_INCORRECT",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:45:48.015769+08:00",
+      "status": 422
+    },
+    {
+      "code": "REGISTERED",
+      "method": "POST",
+      "path": "/api/auth/register/complete",
+      "recorded_at": "2026-11-23T01:45:56.383576+08:00",
+      "status": 200
+    }
+  ],
+  "observed_last_measurement": {
+    "inner_height": 720,
+    "inner_width": 1280,
+    "path": "/login",
+    "ratio": 1.25,
+    "recorded_at": "2026-11-23T01:45:56.843942+08:00",
+    "requested_height": 720,
+    "requested_width": 1280,
+    "visual_scale": 1
+  },
+  "environment": {
+    "mode": "test",
+    "transport": "MockSMTP",
+    "real_smtp_attempts": 0,
+    "test_clock_offset_ms": 600000,
+    "temporary_account_count": 2,
+    "mock_mail_count": 10
+  },
+  "previous_incomplete_observation_preserved": "20261123-refresh-cooldown-feedback.json",
+  "resolution": "接续原flow5后补足合法获取/旧码拒绝/新码完成；不倒改前批读取时尚无这些请求的事实。",
+  "personal_operation_at": null,
+  "active_minutes": null,
+  "external_wait_minutes": null,
+  "accepted_at": null,
+  "note": "旧码实际输入依据本人对应指引的符合反馈与拒绝请求，未记录完整请求体；最终只读状态与模拟码不同值断言另作技术证据。不输出收件地址/登录名/密码/验证码/哈希/MAC/能力。"
+}

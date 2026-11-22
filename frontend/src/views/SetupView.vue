@@ -22,7 +22,7 @@ onMounted(check)
   <header>
     <p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p>
     <h1>运行准备</h1>
-    <p class="muted">当前交付应用基础，注册和业务功能尚未开放。</p>
+    <p class="muted">可从左侧办理邮箱验证注册。当前仍为初始化准备，密码登录尚未交付。</p>
   </header>
   <section class="panel" aria-labelledby="connection-title" :aria-busy="loading">
     <h2 id="connection-title">本机连接</h2>

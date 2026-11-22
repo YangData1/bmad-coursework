@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>故事1.1 · 隔离人工验收工具</title>
+<style>
+body{font:16px/1.6 'Microsoft YaHei',sans-serif;max-width:1040px;margin:24px auto;padding:0 20px;background:#101624;color:#f1f5fc}
+section{padding:20px;margin:20px 0;border:1px solid #7386a6;border-radius:10px;background:#192338}
+button,select{font:inherit;min-height:44px;margin:6px;padding:8px 14px;color:#171b42;background:#b4b9ff;border:1px solid #b4b9ff;border-radius:8px}
+button{cursor:pointer}:focus-visible{outline:3px solid #bbddf6;outline-offset:3px}
+code{overflow-wrap:anywhere}p{overflow-wrap:anywhere}.hint{color:#b5c1d7}table{border-collapse:collapse;width:100%}td,th{border:1px solid #7386a6;padding:8px;overflow-wrap:anywhere;text-align:left}
+</style>
+<h1>故事1.1 · 隔离人工验收工具</h1>
+<p>只运行新临时数据库和 <strong>MockSMTP</strong>，没有真实邮件。本页是验收工具；弹出的注册窗口使用原Vue应用。</p>
+<p class="hint">只填虚构邮箱和测试密码。先按 Ctrl+0 保持浏览器100%缩放。每轮只执行聊天中当前指定的项目；不要提前切换后续异常。</p>
+<section>
+<h2>注册窗口及精确CSS视口</h2>
+<button type="button" onclick="resizeRegistration(1280,720)">打开/设置1280×720</button>
+<button type="button" onclick="resizeRegistration(1440,720)">设置1440×720参考</button>
+<button type="button" onclick="resizeRegistration(640,720)">设置640×720窄窗</button>
+<button type="button" onclick="registrationWindow?.focus()">切回注册窗口</button>
+<p id="measurement">尚未打开注册窗口；不是通过结果。</p>
+<p id="calibration" class="hint"></p>
+<p class="hint">读数是实际窗口的innerWidth/innerHeight，外框大小不算。若浏览器或屏幕未允许目标尺寸，先报告实际值，不按目标值填写通过。窗口按Ctrl+0后再看读数。</p>
+</section>
+<section>
+<h2>虚构的模拟收件箱</h2>
+<p>以下验证码仅用于本临时库，不能用于真实账号。failed表示模拟明确失败，无可用邮件。</p>
+<table><thead><tr><th>虚构收件地址</th><th>仅测试验证码</th><th>模拟发送结果</th></tr></thead><tbody id="mail"></tbody></table>
+<p id="isolation"></p>
+</section>
+<section>
+<h2>后续批次的模拟控制（现在先保持默认）</h2>
+<label>模拟邮件结果 <select id="mail-state"><option value="accepted">accepted：已提交发送</option><option value="failed">failed：明确失败</option><option value="unknown">unknown：发送结果未确认</option></select></label>
+<button type="button" onclick="control({mail_state:document.getElementById('mail-state').value})">应用邮件模拟状态</button>
+<button type="button" onclick="control({advance_seconds:60})">仅测试时钟推进60秒</button>
+<button type="button" onclick="control({advance_seconds:600})">仅测试时钟推进600秒</button>
+<button type="button" onclick="control({interrupt_complete_once:true})">下次最终提交模拟无法解析响应</button>
+<button type="button" onclick="control({mail_state:'accepted',mail_configured:true,delay_seconds:2,interrupt_complete_once:false})">恢复普通模拟发送/响应</button>
+<p class="hint">时钟推进不修改600秒/60秒/五错规则，也不代表实等十分钟。响应模拟在原业务处理后返回空502，不能被记为实际网络断线。</p>
+<p id="control-result" role="status"></p>
+<p id="clock"></p>
+</section>
+<script>
+let csrf=null, isolated=false
+let registrationWindow=null, requested=null, lastMeasurement='', calibrationRun=0
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+async function post(path,body){
+ if(!csrf){
+  const response=await fetch('/api/auth/csrf',{cache:'no-store'})
+  csrf=(await response.json()).data.csrf_token
+ }
+ const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf},body:JSON.stringify(body),cache:'no-store'})
+ if(!response.ok)throw new Error('工具操作未完成：'+response.status)
+ return response.json()
+}
+async function control(body){
+ try{await post('/__manual/control',body);document.getElementById('control-result').textContent='模拟控制已应用，仅影响本临时test进程。';await refresh()}
+ catch(error){document.getElementById('control-result').textContent=error.message}
+}
+async function resizeRegistration(width,height){
+ if(!isolated){document.getElementById('measurement').textContent='尚未确认test/MockSMTP隔离，不能打开注册窗口。';return}
+ requested=[width,height]
+ const run=++calibrationRun
+ if(!registrationWindow||registrationWindow.closed){
+  // 空URL连接已有命名窗口，避免重载原Vue并丢失仍有效的流程。
+  registrationWindow=window.open('','story11-manual-register',`popup=yes,width=${width},height=${height},resizable=yes,scrollbars=yes`)
+  if(registrationWindow&&registrationWindow.location.href==='about:blank')registrationWindow.location.replace('/register')
+ }
+ if(!registrationWindow){document.getElementById('measurement').textContent='浏览器拦截了点击打开窗口，请允许本机站点弹窗后再点击。';return}
+ registrationWindow.focus()
+ await pause(250)
+ let outerRequest=null, previous=null, gains=[1,1]
+ const trace=[]
+ for(let attempt=0;attempt<12&&run===calibrationRun&&!registrationWindow.closed;attempt++){
+  const actual=[registrationWindow.innerWidth,registrationWindow.innerHeight]
+  trace.push(actual.join('×'))
+  await measure()
+  if(actual[0]===width&&actual[1]===height)break
+  const error=[width-actual[0],height-actual[1]]
+  if(previous){
+   for(let axis=0;axis<2;axis++){
+    const moved=actual[axis]-previous.actual[axis]
+    const command=outerRequest[axis]-previous.outer[axis]
+    if(moved&&command)gains[axis]=Math.max(.25,Math.min(4,Math.abs(command/moved)))
+   }
+  }
+  const base=outerRequest||[registrationWindow.outerWidth,registrationWindow.outerHeight]
+  const next=error.map((delta,axis)=>base[axis]+(delta?Math.sign(delta)*Math.max(1,Math.round(Math.abs(delta)*gains[axis])):0))
+  previous={actual,outer:outerRequest||[registrationWindow.outerWidth,registrationWindow.outerHeight]}
+  // 累积修正请求值，避免Windows外框报告/缩放舍入造成固定2px残差。
+  outerRequest=next
+  try{registrationWindow.resizeTo(next[0],next[1])}catch{break}
+  await pause(200)
+ }
+ document.getElementById('calibration').textContent='本次实际校准序列：'+trace.join(' → ')+'。仅以最终实测是否相等判断尺寸，不自动计人工通过。'
+ await measure()
+}
+async function measure(){
+ if(!registrationWindow||registrationWindow.closed||!requested)return
+ try{
+  const m={requested_width:requested[0],requested_height:requested[1],inner_width:registrationWindow.innerWidth,inner_height:registrationWindow.innerHeight,ratio:registrationWindow.devicePixelRatio,visual_scale:registrationWindow.visualViewport?.scale||1,path:registrationWindow.location.pathname}
+  const matches=m.inner_width===m.requested_width&&m.inner_height===m.requested_height
+  document.getElementById('measurement').textContent=`目标${requested[0]}×${requested[1]}；实测${m.inner_width}×${m.inner_height} CSS像素；visualViewport.scale=${m.visual_scale}；devicePixelRatio=${m.ratio}。${matches?'尺寸匹配；仍需本人操作反馈。':'尺寸未匹配，先报告实际值，不算通过。'}`
+  const encoded=JSON.stringify(m)
+  if(encoded!==lastMeasurement){await post('/__manual/measurement',m);lastMeasurement=encoded}
+ }catch{document.getElementById('measurement').textContent='窗口还未就绪或已离开本机页面，请先切回注册窗口。'}
+}
+async function refresh(){
+ try{
+  const data=await(await fetch('/__manual/state',{cache:'no-store'})).json()
+  isolated=data.audit.mode==='test'&&data.audit.transport==='MockSMTP'&&data.audit.real_smtp_attempts===0
+  const tbody=document.getElementById('mail');tbody.replaceChildren()
+  for(const mail of data.audit.mock_mail.slice(-12)){
+   const row=document.createElement('tr')
+   for(const value of [mail.recipient,mail.test_code||'无可用邮件',mail.state]){const cell=document.createElement('td');cell.textContent=value;row.append(cell)}
+   tbody.append(row)
+  }
+  document.getElementById('isolation').textContent=`模式：${data.audit.mode}；通道：${data.audit.transport}；真实SMTP尝试：${data.audit.real_smtp_attempts}。`
+  document.getElementById('clock').textContent=`测试时钟额外推进：${data.options.offset_ms/1000}秒；当前邮件模拟：${data.options.mail_state}。`
+ }catch{isolated=false;document.getElementById('isolation').textContent='工具连接未成功，请报告，不算通过。'}
+}
+setInterval(()=>{refresh();measure()},1000)
+refresh()
+</script>
+</html>

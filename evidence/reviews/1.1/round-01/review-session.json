@@ -1,0 +1,42 @@
+{
+  "recorded_at": "2026-11-23T00:31:04.835694+08:00",
+  "thread_id": "01a2040b-a2b6-7603-8d88-42d8709c5bc5",
+  "source": "本进程CODEX_THREAD_ID",
+  "development_thread_id": "01a20383-990f-7d61-bdd7-d18a408198f7",
+  "new_chat": true,
+  "review_id": "S11-ROUND-01",
+  "skill": ".agents/skills/bmad-code-review/SKILL.md",
+  "mode": "full；按用户指令顺序执行，无子agent/并行评审员",
+  "spec_file": "_bmad-output/implementation-artifacts/spec-1-1-email-registration.md",
+  "baseline_commit": "8c3177de7754025502783871d8eae2a6eae4944c",
+  "input_manifest": "evidence/reviews/1.1/after-manual-03/manifest.json",
+  "input_sha256": "9c5e445faca837d6d7e6c7c657676351519d62fb7f4bfdb0a88b338db48b0d45",
+  "diff_stats": {
+    "files": 109,
+    "insertions": 3732,
+    "deletions": 70,
+    "binary_files": 12,
+    "patch_lines": 15370
+  },
+  "review_result": "需修改",
+  "first_review_result": "需修改",
+  "confirmed_findings": 1,
+  "confirmed_pc_violations_in_scope": 0,
+  "confirmed_adr_conflicts_in_scope": 0,
+  "started_at": null,
+  "ended_at": null,
+  "message_count": null,
+  "active_minutes": null,
+  "external_wait_minutes": null,
+  "accepted_at": null,
+  "post_done_rework": null,
+  "story_status": "review",
+  "spec_status": "in-review",
+  "skill_adaptations": [
+    "依照用户禁止子agent，四类视角由同一助手顺序应用；不宣称独立盲审",
+    "不使用最低发现数",
+    "整轮已授权，不额外暂停确认",
+    "仅报告，不自动修复，不更新done/in-progress，不开始下一故事"
+  ],
+  "metrics_note": "范围内确证的PC/ADR事件为0；普通AC输入缺陷为1，不能相加或混为一项。首轮通过率未计算，未测投入留空。"
+}
