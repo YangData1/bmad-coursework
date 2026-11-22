@@ -1,0 +1,31 @@
+{
+  "recorded_at": "2026-11-22T20:38:16+08:00",
+  "performed_at": null,
+  "performer": "A",
+  "source_text": "1.2.3项都符合预期",
+  "context": "本聊天上一轮给出的缺失静态资源、无head正常模式拒绝、停止后bootstrap重启三项指令",
+  "checks": [
+    {
+      "id": "M-05",
+      "expected": "/assets/missing.js返回HTTP404和NOT_FOUND JSON",
+      "actual": "用户确认与预期一致",
+      "result": "符合预期"
+    },
+    {
+      "id": "M-06",
+      "expected": "正常demo启动因无合法主管理员被拒绝，退出码1",
+      "actual": "用户确认与预期一致",
+      "result": "符合预期"
+    },
+    {
+      "id": "M-08",
+      "expected": "停止8000服务后bootstrap重新启动，首页重新检查再次连接成功并显示初始化模式",
+      "actual": "用户确认与预期一致",
+      "result": "符合预期",
+      "limit": "本步骤未要求人工读库，不记录人工核对数据库内容/版本已完成；已有自动测试及复审的持久化证据另存"
+    }
+  ],
+  "remaining_manual_check": "M-07开发代理",
+  "rule_refresh_approved": false,
+  "t01_accepted": false
+}

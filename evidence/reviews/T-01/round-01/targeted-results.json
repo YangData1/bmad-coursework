@@ -1,0 +1,83 @@
+{
+  "recorded_at": "2026-11-22T19:48:09.191599+08:00",
+  "checks": [
+    {
+      "case": "CSRF-POST",
+      "expected": [
+        422,
+        422,
+        200
+      ],
+      "actual": [
+        422,
+        422,
+        200
+      ]
+    },
+    {
+      "case": "CSRF-PUT",
+      "expected": [
+        422,
+        422,
+        200
+      ],
+      "actual": [
+        422,
+        422,
+        200
+      ]
+    },
+    {
+      "case": "CSRF-PATCH",
+      "expected": [
+        422,
+        422,
+        200
+      ],
+      "actual": [
+        422,
+        422,
+        200
+      ]
+    },
+    {
+      "case": "CSRF-DELETE",
+      "expected": [
+        422,
+        422,
+        200
+      ],
+      "actual": [
+        422,
+        422,
+        200
+      ]
+    },
+    {
+      "case": "CSRF-session-binding",
+      "actual": 422
+    },
+    {
+      "case": "exception-rollback-close",
+      "actual": "500 JSON, original value preserved, all five request connections closed"
+    },
+    {
+      "case": "backup-restore-to-another-path",
+      "actual": "restored copy validates at v1, original metadata unchanged, no v2 probe table"
+    },
+    {
+      "case": "fresh-whole-chain-failure",
+      "actual": "all DDL including metadata rolled back; user_version=0"
+    }
+  ],
+  "line_endings": {
+    "git_core_autocrlf": "true",
+    "attributes": "backend/migrations/0001_schema_metadata.sql: text: unspecified\nbackend/migrations/0001_schema_metadata.sql: eol: unspecified",
+    "source_crlf_count": 0,
+    "checkout_crlf_count": 6,
+    "same_sql_after_normalizing_line_endings": true,
+    "original_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115",
+    "checkout_sha256": "65e6e90909134a66c37c05e04c9f45d8ca781d78c5f0570a08680e7b5a44867e",
+    "validate_after_git_checkout_filter": "结构版本或迁移脚本校验值不一致。"
+  }
+}

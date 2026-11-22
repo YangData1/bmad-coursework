@@ -1,0 +1,32 @@
+命令：uv run --frozen python -m pytest backend/tests/test_git_checkout.py backend/tests/test_migrations.py -v -s
+退出码：0
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\����������Ŀ\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\����������Ŀ
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[true] {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[input] {"autocrlf": "input", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[false] {"autocrlf": "false", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_unprotected_checkout_reproduces_mismatch {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": false, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "65e6e90909134a66c37c05e04c9f45d8ca781d78c5f0570a08680e7b5a44867e", "checkout_crlf_count": 6}
+PASSED
+backend/tests/test_git_checkout.py::test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": true, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_migrations.py::test_empty_initialization_is_idempotent PASSED
+backend/tests/test_migrations.py::test_upgrade_backs_up_and_preserves_existing_data PASSED
+backend/tests/test_migrations.py::test_migration_failure_rolls_back_schema_and_version PASSED
+backend/tests/test_migrations.py::test_changed_applied_script_and_bad_version_refuse PASSED
+backend/tests/test_migrations.py::test_startup_refuses_bad_hash PASSED
+backend/tests/test_migrations.py::test_foreign_key_violation_and_nested_transaction PASSED
+backend/tests/test_migrations.py::test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id); COMMIT;] PASSED
+backend/tests/test_migrations.py::test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id)] PASSED
+backend/tests/test_migrations.py::test_unknown_database_and_number_gap_refuse PASSED
+
+============================= 15 passed in 2.38s ==============================

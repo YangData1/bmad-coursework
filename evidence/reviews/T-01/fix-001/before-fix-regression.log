@@ -1,0 +1,69 @@
+命令：uv run --frozen python -m pytest backend/tests/test_git_checkout.py -v -s
+退出码：1
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\����������Ŀ\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\����������Ŀ
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[true] {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "65e6e90909134a66c37c05e04c9f45d8ca781d78c5f0570a08680e7b5a44867e", "checkout_crlf_count": 6}
+FAILED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[input] {"autocrlf": "input", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[false] {"autocrlf": "false", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_unprotected_checkout_reproduces_mismatch {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": false, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "65e6e90909134a66c37c05e04c9f45d8ca781d78c5f0570a08680e7b5a44867e", "checkout_crlf_count": 6}
+PASSED
+backend/tests/test_git_checkout.py::test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": true, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "65e6e90909134a66c37c05e04c9f45d8ca781d78c5f0570a08680e7b5a44867e", "checkout_crlf_count": 6}
+FAILED
+
+================================== FAILURES ===================================
+___________ test_existing_database_survives_real_git_checkout[true] ___________
+
+tmp_path = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-14/test_existing_database_survive0')
+autocrlf = 'true'
+
+    @pytest.mark.parametrize("autocrlf", ["true", "input", "false"])
+    def test_existing_database_survives_real_git_checkout(tmp_path, autocrlf):
+        database = tmp_path / "existing.sqlite3"
+        upgrade(database)
+        before_rows = metadata(database)
+        before_bytes = database.read_bytes()
+        checkout, details = git_checkout(tmp_path, autocrlf)
+        print(json.dumps(details, ensure_ascii=False))
+>       assert (checkout / SQL_PATH).read_bytes() == (ROOT / SQL_PATH).read_bytes(), details
+E       AssertionError: {'autocrlf': 'true', 'core_eol': 'crlf', 'attributes_enabled': True, 'incoming_crlf': False, ...}
+E       assert b'-- T-01\xe4...ULL\r\n);\r\n' == b'-- T-01\xe4...OT NULL\n);\n'
+E         
+E         At index 73 diff: b'\r' != b'\n'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (b'-- T-01\xe4\xbb\x85\xe5\xbb\xba\xe7\xab\x8b\xe7\xbb\x93\xe6\x9e\x84\xe7\x89'
+E            b'\x88\xe6\x9c\xac\xe5\x85\x83\xe6\x95\xb0\xe6\x8d\xae\xe3\x80\x82'
+E            b'\xe4\xb8\x9a\xe5\x8a\xa1\xe8\xa1\xa8\xe9\x9a\x8f\xe5\xaf\xb9\xe5'...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+backend\tests\test_git_checkout.py:94: AssertionError
+_ test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected __
+
+tmp_path = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-14/test_new_crlf_sql_is_normalize0')
+
+    def test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected(tmp_path):
+        database = tmp_path / "existing.sqlite3"
+        upgrade(database)
+        before_bytes = database.read_bytes()
+        checkout, details = git_checkout(tmp_path, "true", incoming_crlf=True)
+        print(json.dumps(details, ensure_ascii=False))
+>       assert details["checkout_sha256"] == details["source_sha256"] == details["blob_sha256"]
+E       AssertionError: assert '65e6e9090913...80e7b5a44867e' == 'fc28bbd44dde...cc77140b2c115'
+E         
+E         - fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115
+E         + 65e6e90909134a66c37c05e04c9f45d8ca781d78c5f0570a08680e7b5a44867e
+
+backend\tests\test_git_checkout.py:124: AssertionError
+=========================== short test summary info ===========================
+FAILED backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[true]
+FAILED backend/tests/test_git_checkout.py::test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected
+========================= 2 failed, 3 passed in 1.76s =========================

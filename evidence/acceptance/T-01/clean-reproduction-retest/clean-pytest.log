@@ -1,0 +1,44 @@
+命令：C:\Users\A\.local\bin\uv.EXE run --frozen python -m pytest -v
+退出码：0
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.analysis\t01-clean-20261122T105011695888Z\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目\.analysis\t01-clean-20261122T105011695888Z
+configfile: pyproject.toml
+testpaths: backend/tests
+collecting ... collected 32 items
+
+backend/tests/test_boundaries.py::test_bootstrap_only_metadata_and_no_business_routes PASSED [  3%]
+backend/tests/test_boundaries.py::test_normal_mode_without_head_refuses[development] PASSED [  6%]
+backend/tests/test_boundaries.py::test_normal_mode_without_head_refuses[demo] PASSED [  9%]
+backend/tests/test_boundaries.py::test_head_validation_rejects_invalid_pointer PASSED [ 12%]
+backend/tests/test_boundaries.py::test_test_mode_forces_temporary_database_and_mock_mail PASSED [ 15%]
+backend/tests/test_boundaries.py::test_missing_secret_refuses_without_disclosing_value[SECRET_KEY] PASSED [ 18%]
+backend/tests/test_boundaries.py::test_missing_secret_refuses_without_disclosing_value[OTP_HMAC_KEY] PASSED [ 21%]
+backend/tests/test_boundaries.py::test_missing_mode_and_equal_keys_refuse PASSED [ 25%]
+backend/tests/test_boundaries.py::test_csrf_is_real_and_rejections_do_not_write PASSED [ 28%]
+backend/tests/test_boundaries.py::test_unknown_write_api_is_csrf_protected_and_remains_json_404 PASSED [ 31%]
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/api] PASSED [ 34%]
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/api/missing] PASSED [ 37%]
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/assets/missing.js] PASSED [ 40%]
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/missing.png] PASSED [ 43%]
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/unknown-page] PASSED [ 46%]
+backend/tests/test_boundaries.py::test_http_errors_keep_json_contract[Unauthorized-401] PASSED [ 50%]
+backend/tests/test_boundaries.py::test_http_errors_keep_json_contract[Forbidden-403] PASSED [ 53%]
+backend/tests/test_boundaries.py::test_http_errors_keep_json_contract[Conflict-409] PASSED [ 56%]
+backend/tests/test_boundaries.py::test_http_errors_keep_json_contract[UnprocessableEntity-422] PASSED [ 59%]
+backend/tests/test_boundaries.py::test_unexpected_error_is_sanitized PASSED [ 62%]
+backend/tests/test_boundaries.py::test_busy_returns_503_and_closes_request_connection PASSED [ 65%]
+backend/tests/test_boundaries.py::test_request_connection_foreign_keys_rollback_and_explicit_close PASSED [ 68%]
+backend/tests/test_boundaries.py::test_built_page_deep_link_and_missing_build PASSED [ 71%]
+backend/tests/test_migrations.py::test_empty_initialization_is_idempotent PASSED [ 75%]
+backend/tests/test_migrations.py::test_upgrade_backs_up_and_preserves_existing_data PASSED [ 78%]
+backend/tests/test_migrations.py::test_migration_failure_rolls_back_schema_and_version PASSED [ 81%]
+backend/tests/test_migrations.py::test_changed_applied_script_and_bad_version_refuse PASSED [ 84%]
+backend/tests/test_migrations.py::test_startup_refuses_bad_hash PASSED   [ 87%]
+backend/tests/test_migrations.py::test_foreign_key_violation_and_nested_transaction PASSED [ 90%]
+backend/tests/test_migrations.py::test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id); COMMIT;] PASSED [ 93%]
+backend/tests/test_migrations.py::test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id)] PASSED [ 96%]
+backend/tests/test_migrations.py::test_unknown_database_and_number_gap_refuse PASSED [100%]
+
+============================= 32 passed in 0.51s ==============================

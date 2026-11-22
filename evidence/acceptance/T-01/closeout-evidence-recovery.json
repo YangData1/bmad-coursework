@@ -1,0 +1,14 @@
+{
+  "event": "收口检查发现文件命名冲突后恢复原证据",
+  "original_path": "evidence/acceptance/T-01/delivery-checks.json",
+  "restore_source": ".analysis/t01-fix-001-review/complete.patch（已封存且与round-02输入一致）",
+  "expected_sha256": "5225c78c050693aec0da731a35f2876f50702dedb8ab50c12d8eb373d794acee",
+  "restored_sha256": "5225c78c050693aec0da731a35f2876f50702dedb8ab50c12d8eb373d794acee",
+  "restored_exact_bytes": true,
+  "original_review_evidence_changed": false,
+  "new_closeout_paths": [
+    "evidence/acceptance/T-01/accepted-delivery-checks.json",
+    "evidence/acceptance/T-01/accepted-delivery-manifest.json"
+  ],
+  "note": "文件写入错误发生于本次收口文档生成，与已验收应用源码无关；不是新增用户业务或人工否决。已恢复后重新执行所有保护检查。"
+}

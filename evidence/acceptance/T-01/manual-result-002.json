@@ -1,0 +1,34 @@
+{
+  "recorded_at": "2026-11-22T20:28:22+08:00",
+  "performer": "A",
+  "source": "本聊天用户后续回复",
+  "source_text": "1.2和预期一致，3你看看我输入的是否有问题",
+  "checks": [
+    {
+      "id": "M-02",
+      "action": "按上一轮第1项核对首页模式、范围和邮件提示",
+      "actual": "用户确认和预期一致",
+      "result": "符合预期"
+    },
+    {
+      "id": "M-03",
+      "action": "按上一轮第2项打开/setup并刷新",
+      "actual": "用户确认和预期一致",
+      "result": "符合预期"
+    },
+    {
+      "id": "M-04",
+      "action": "curl请求http://127.0.0.1:8000/api/missing",
+      "command_as_reported": "curl.exe -i http\\://127.0.0.1:8000/api/missing",
+      "response_as_reported": "HTTP/1.1 404 NOT FOUND\nCache-Control: no-store\nContent-Length: 157\nContent-Type: application/json\nDate: Sun, 22 Nov 2026 12:27:17 GMT\nServer: waitress\nX-Content-Type-Options: nosniff\nX-Request-Id: fec7ca63b6c92645e2f055b5\n\n{\"code\":\"NOT_FOUND\",\"field_errors\":{},\"message\":\"\\u8bf7\\u6c42\\u7684\\u5185\\u5bb9\\u4e0d\\u5b58\\u5728\\u3002\",\"ok\":false,\"request_id\":\"fec7ca63b6c92645e2f055b5\"}",
+      "http_status": 404,
+      "request_id": "fec7ca63b6c92645e2f055b5",
+      "server_response_at": "2026-11-22T20:27:17+08:00",
+      "decoded_message": "请求的内容不存在。",
+      "result": "符合预期",
+      "note": "原消息中的反斜杠按收到的文本保存；不据此假定用户终端实际输入了转义。真实HTTP响应已证明请求到达预期API错误路径。"
+    }
+  ],
+  "other_checks": "M-05—M-08仍未报告",
+  "t01_accepted": false
+}

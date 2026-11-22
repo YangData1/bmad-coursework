@@ -1,0 +1,15 @@
+# 脱敏参考。configure-local会生成instance/config.toml，无须复制占位密钥。
+APP_MODE = "bootstrap"
+DATABASE_PATH = "instance/app.sqlite3"
+SECRET_KEY = "CHANGE_GENERATE_LOCALLY"
+OTP_HMAC_KEY = "CHANGE_GENERATE_SEPARATELY"
+DB_BUSY_TIMEOUT_MS = 5000
+COOKIE_SECURE = false
+# 后续如需发信，在本机config.toml填写以下值；不要发送授权码到聊天或Git。
+# SMTP_HOST = "smtp.qq.com"
+# SMTP_PORT = 这里填写当时实际设置的整数端口
+# SMTP_TLS_MODE = "ssl或starttls"
+# SMTP_USERNAME = ""
+# SMTP_FROM = ""
+# SMTP_APP_PASSWORD = ""
+# SMTP_TIMEOUT_SECONDS = 15

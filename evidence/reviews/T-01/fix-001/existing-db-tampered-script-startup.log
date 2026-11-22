@@ -1,0 +1,14 @@
+有意改动隔离检出SQL后，应用工厂使用原本机数据库
+退出码：1
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from app import create_app; app=create_app({'APP_MODE': 'bootstrap', 'DATABASE_PATH': 'D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\instance\\app.sqlite3', 'SECRET_KEY': 'test-signing-key-test-signing-key-test-signing-key-test-signing-key-', 'OTP_HMAC_KEY': 'test-otp-key-test-otp-key-test-otp-key-test-otp-key-test-otp-key-'}); response=app.test_client().get('/api/system/status'); assert response.status_code==200; print(response.get_json()['data']['schema_version'])
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\A\AppData\Local\Temp\t01-fix-tamper-02qr2y5x\checkout\backend\app\__init__.py", line 27, in create_app
+    app.extensions["schema_version"] = validate(connection)
+                                       ~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\A\AppData\Local\Temp\t01-fix-tamper-02qr2y5x\checkout\backend\app\data\migrations.py", line 52, in validate
+    rows = history(connection, chain)
+  File "C:\Users\A\AppData\Local\Temp\t01-fix-tamper-02qr2y5x\checkout\backend\app\data\migrations.py", line 42, in history
+    raise MigrationError("结构版本或迁移脚本校验值不一致。")
+app.data.migrations.MigrationError: 结构版本或迁移脚本校验值不一致。

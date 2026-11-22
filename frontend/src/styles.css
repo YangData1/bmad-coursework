@@ -1,0 +1,37 @@
+:root {
+  color-scheme: dark;
+  --background: #101624; --navigation: #151d2e; --surface: #192338;
+  --raised: #202d45; --border: #354560; --input-border: #7386a6;
+  --text: #f1f5fc; --muted: #b5c1d7; --primary: #b4b9ff;
+  --primary-text: #171b42; --selected: #2b355c;
+  --notice: #1e3046; --notice-text: #bbddf6; --danger: #ffb4bd;
+  font: 15px/1.6 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, sans-serif;
+  color: var(--text); background: var(--background);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.layout { display: grid; grid-template-columns: 202px minmax(0, 1fr); min-height: 100vh; }
+aside { padding: 24px 12px; background: var(--navigation); border-right: 1px solid var(--border); }
+.brand { font-weight: 600; padding: 0 12px; margin: 0 0 24px; }
+.navigation { display: block; color: var(--text); text-decoration: none; padding: 12px; border-radius: 6px; background: var(--selected); border-left: 3px solid var(--primary); }
+main { padding: 28px; min-width: 0; }
+header { margin-bottom: 24px; }
+h1 { font-size: 27px; line-height: 1.4; font-weight: 600; margin: 8px 0 12px; }
+h2 { font-size: 18px; font-weight: 600; margin: 0 0 16px; }
+p { overflow-wrap: anywhere; }
+.eyebrow, .muted { color: var(--muted); }
+.eyebrow { margin: 0; font-size: 13px; }
+.panel { max-width: 850px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.notice { padding: 12px 16px; border-radius: 8px; background: var(--notice); color: var(--notice-text); }
+.notice.error { color: var(--danger); }
+button { min-height: 44px; padding: 10px 20px; border: 1px solid var(--primary); border-radius: 8px; margin-top: 16px; font: inherit; background: var(--primary); color: var(--primary-text); cursor: pointer; }
+button:disabled { cursor: wait; opacity: .7; }
+button:hover:not(:disabled) { outline: 1px solid var(--primary); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.boundary { max-width: 850px; margin-top: 24px; }
+@media (max-width: 700px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  aside { border-right: 0; border-bottom: 1px solid var(--border); padding: 16px; }
+  .brand { padding: 0; margin-bottom: 12px; }
+  main { padding: 20px; }
+}
