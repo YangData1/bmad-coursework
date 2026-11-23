@@ -1,0 +1,44 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\����������Ŀ\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\����������Ŀ
+configfile: pyproject.toml
+collecting ... collected 29 items
+
+backend/tests/test_auth.py::test_dual_identifier_stable_identity_independent_sessions_and_logout AC01/07/11: ˫����ȶ�ID������ע���˺Ÿ��룻�˳����Ŀ⡢��ע����һ�ˣ�ģ��SMTP��
+PASSED
+backend/tests/test_auth.py::test_email_domain_only_normalized[  A.B+X@EXAMPLE.ORG  ] PASSED
+backend/tests/test_auth.py::test_email_domain_only_normalized[A.B+X@example.org] PASSED
+backend/tests/test_auth.py::test_login_preserves_idna_separator_fix[.] PASSED
+backend/tests/test_auth.py::test_login_preserves_idna_separator_fix[\u3002] PASSED
+backend/tests/test_auth.py::test_login_preserves_idna_separator_fix[\uff0e] PASSED
+backend/tests/test_auth.py::test_login_preserves_idna_separator_fix[\uff61] PASSED
+backend/tests/test_auth.py::test_password_never_trimmed_or_case_folded[\u5bc6\u7801Abcdef] PASSED
+backend/tests/test_auth.py::test_password_never_trimmed_or_case_folded[  \u5bc6\u7801abcdef  ] PASSED
+backend/tests/test_auth.py::test_password_never_trimmed_or_case_folded[  \u5bc6\u7801ABCDEF  ] PASSED
+backend/tests/test_auth.py::test_password_never_trimmed_or_case_folded[  \u5bc6\u7801Abcdef ] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[a b-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[a@b-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[foo@example.org\r\nBcc:x@example.org-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[None-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[good--password] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[good-\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18-password] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[good-        -password] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[good-password8-password] PASSED
+backend/tests/test_auth.py::test_unfinished_flow_unknown_identifier_and_extra_fields PASSED
+backend/tests/test_auth.py::test_csrf_rotation_minimal_cookie_and_rejections_preserve_session PASSED
+backend/tests/test_auth.py::test_cookie_tamper_version_and_forged_role PASSED
+backend/tests/test_auth.py::test_login_password_version_race_real_independent_connection[hash] AC06 hash: ��ϣ��֤��ͣʱ�������ӿ�д���ƽ������֤�ܾ�����ƾ�ݿ��á�����ʵ�һء�
+PASSED
+backend/tests/test_auth.py::test_login_password_version_race_real_independent_connection[version] AC06 version: ��ϣ��֤��ͣʱ�������ӿ�д���ƽ������֤�ܾ�����ƾ�ݿ��á�����ʵ�һء�
+PASSED
+backend/tests/test_auth.py::test_login_password_version_race_real_independent_connection[both] AC06 both: ��ϣ��֤��ͣʱ�������ӿ�д���ƽ������֤�ܾ�����ƾ�ݿ��á�����ʵ�һء�
+PASSED
+backend/tests/test_auth.py::test_old_version_new_request_and_current_roles_from_database AC05/06���ܿس������汾�ƽ�������״̬��δʵ�ֳ���/�һ�ҵ��
+PASSED
+backend/tests/test_auth.py::test_scope_head_parse_and_bootstrap_boundary_using_labelled_fixture AC05����test�о�ģ��active/admin/head������bootstrap����/�����Ծܾ�������ʵ��˻�T-02��
+PASSED
+backend/tests/test_auth.py::test_context_database_failure_not_empty_or_revoked PASSED
+
+============================= 29 passed in 3.94s ==============================

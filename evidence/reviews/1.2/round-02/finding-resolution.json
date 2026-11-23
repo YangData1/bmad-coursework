@@ -1,0 +1,47 @@
+{
+  "review_id": "S12-ROUND-02",
+  "recorded_at": "2026-11-23T12:51:11.500248+08:00",
+  "verdict": "通过；关闭原两项",
+  "first_review_result_preserved": "需修改",
+  "resolutions": [
+    {
+      "event_id": "S12-REVIEW-001",
+      "severity": "P2",
+      "status": "closed",
+      "resolved_at": "2026-11-23T12:51:11.500248+08:00",
+      "basis": [
+        "AC-1.2-08",
+        "AC-1.2-09",
+        "PC-08",
+        "PC-13",
+        "T§3.2"
+      ],
+      "verification": "两路径各5场景，准确延迟POST之后context；废旧/新GET/POST一次，失败与再次挂起可键盘核对、不刷新恢复。",
+      "evidence": [
+        "context-return/waitress/result.json",
+        "context-return/vite/result.json",
+        "frontend-first.log"
+      ]
+    },
+    {
+      "event_id": "S12-REVIEW-002",
+      "severity": "P3",
+      "status": "closed",
+      "resolved_at": "2026-11-23T12:51:11.500248+08:00",
+      "basis": [
+        "故事1.2可运行范围",
+        "EXPERIENCE Voice and Tone"
+      ],
+      "verification": "两路径首页/别名共4次页面读取，已交付能力说明准确，bootstrap共享/管理关闭保留。",
+      "evidence": [
+        "context-return/waitress/result.json",
+        "context-return/vite/result.json"
+      ]
+    }
+  ],
+  "new_findings": [],
+  "new_pc_events": 0,
+  "new_adr_conflicts": 0,
+  "product_edits_by_reviewer": 0,
+  "human_acceptance": null
+}

@@ -1,0 +1,86 @@
+import { reactive } from 'vue'
+import { advanceIdentity, request } from './api.js'
+import { emailError, loginNameError, passwordError } from './registration.js'
+
+export function validateLogin(identifier, password) {
+  // 与注册共用预校验，域分隔符IDNA修复也同步用于登录。
+  return Object.fromEntries(Object.entries({ identifier: identifier.includes('@') ? emailError(identifier) : loginNameError(identifier),
+    password: passwordError(password) }).filter(([, value]) => value))
+}
+
+const unauthenticated = code => ['LOGIN_REQUIRED', 'SESSION_RESET'].includes(code)
+const knownRejection = code => ['VALIDATION_ERROR', 'INVALID_CREDENTIALS', 'LOGIN_CHANGED', 'CSRF_INVALID'].includes(code)
+
+export function createAuth(send = request, invalidate = advanceIdentity) {
+  const state = reactive({ status: 'idle', account: null, permissions: null, error: '',
+    notice: '', fields: {}, busy: false, uncertain: false })
+  let operation = 0
+  function clear() { state.account = null; state.permissions = null }
+  async function check() {
+    const id = ++operation
+    const hadIdentity = state.account !== null
+    state.error = ''
+    clear()
+    state.status = 'checking'
+    try {
+      const result = await send('/api/auth/context')
+      if (id !== operation) return false
+      state.account = result.account
+      state.permissions = result.permissions
+      state.status = 'authenticated'
+      state.uncertain = false
+      return true
+    } catch (error) {
+      if (id !== operation) return false
+      clear()
+      if (unauthenticated(error.code)) {
+        if (hadIdentity || error.code === 'SESSION_RESET') invalidate()
+        state.status = 'anonymous'
+        state.uncertain = false
+        if (error.code === 'SESSION_RESET') state.notice = error.message
+      } else {
+        state.status = 'error'
+        state.error = '未能核实当前身份，请重试。'
+      }
+      return false
+    }
+  }
+  async function submit(kind, body) {
+    if (state.busy) return false
+    state.busy = true
+    state.error = ''; state.fields = {}; state.notice = ''; state.uncertain = false
+    invalidate(); ++operation; clear(); state.status = 'checking'
+    try {
+      await send(`/api/auth/${kind}`, { method: 'POST', body })
+      invalidate()
+      if (kind === 'logout') {
+        state.status = 'anonymous'
+        state.notice = '当前浏览器已退出登录。'
+        return true
+      }
+      return await check()
+    } catch (error) {
+      if (kind === 'login' && knownRejection(error.code)) {
+        state.status = 'anonymous'; state.fields = error.fieldErrors || {}; state.error = error.message
+        return false
+      }
+      state.uncertain = true
+      const loggedIn = await check()
+      if (state.status === 'error') {
+        state.uncertain = true
+        state.error = '暂未确认登录或退出结果，请先核对当前登录状态。'
+      } else if (loggedIn) {
+        state.notice = kind === 'login' ? '已核对当前登录身份。' : '已核对：当前仍处于登录状态，可重试退出。'
+      } else {
+        state.notice = kind === 'logout' ? '已核对：当前未登录。' : '已核对：当前未登录，请重新输入密码登录。'
+      }
+      return kind === 'login' ? loggedIn : state.status === 'anonymous'
+    } finally { state.busy = false }
+  }
+  function suspend() {
+    ++operation; invalidate(); clear(); state.status = 'checking'
+  }
+  return { state, check, suspend, login: body => submit('login', body), logout: () => submit('logout', {}) }
+}
+
+export const auth = createAuth()

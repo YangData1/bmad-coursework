@@ -1,0 +1,28 @@
+{
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.33",
+    "revision": "@56b8f691820060b6e15f702165117f203442943f",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.3"
+  },
+  "reproduced": true,
+  "page": {
+    "path": "/login",
+    "text": "跨课题组服务器资源使用登记与协调系统\n\n登录\n使用本人系统账号登录\n\n邮箱或唯一系统登录名使用同一密码。AutoDL账号不是系统登录入口。\n\n邮箱或系统登录名\n密码\n登录本人账号\n\n注册、邮箱验证和登录均不授予成员资格。\n\n注册本人系统账号\n\n找回密码尚未开放。",
+    "disabled": true,
+    "retry": false,
+    "personal": false,
+    "password": "",
+    "mask": true,
+    "loginPosts": 1
+  },
+  "server": {
+    "status": 200,
+    "cache": "no-store"
+  },
+  "interpretation": "登录POST和context成功；context返回应用前pagehide/pageshow；busy结束但checking未退出，表单禁用且无重试入口。",
+  "isolation": "verify_auth_runtime --worker：真实注册API准备两个虚构none/member账号；临时库/MockSMTP/CSRF。",
+  "simulation": "仅延迟context交给应用并派发生命周期事件；不是A人工切换标签验收。",
+  "humanAcceptance": null
+}

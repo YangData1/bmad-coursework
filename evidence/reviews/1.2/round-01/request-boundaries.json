@@ -1,0 +1,44 @@
+{
+  "tests": [
+    {
+      "case": "no-csrf",
+      "status": 422,
+      "code": "CSRF_INVALID",
+      "identity_preserved": true,
+      "error_contains_account_data": false,
+      "cache_control": "no-store"
+    },
+    {
+      "case": "bad-csrf",
+      "status": 422,
+      "code": "CSRF_INVALID",
+      "identity_preserved": true,
+      "error_contains_account_data": false,
+      "cache_control": "no-store"
+    },
+    {
+      "case": "wrong-password",
+      "status": 401,
+      "code": "INVALID_CREDENTIALS",
+      "identity_preserved": true,
+      "error_contains_account_data": false,
+      "cache_control": "no-store"
+    },
+    {
+      "case": "forged-identity",
+      "status": 422,
+      "code": "VALIDATION_ERROR",
+      "identity_preserved": true,
+      "error_contains_account_data": false,
+      "cache_control": "no-store"
+    }
+  ],
+  "same_account_other_session_retained": true,
+  "database_accounts_unchanged": true,
+  "test_mode": "test",
+  "csrf_enabled": true,
+  "mail_transport": "mock",
+  "scope": "两个独立客户端登录同一真实注册的虚构账号；拒绝不切身份；退出只清当前客户端。",
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

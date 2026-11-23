@@ -32,8 +32,11 @@ def test_bootstrap_only_current_registration_tables_and_no_future_routes(tmp_pat
     client = application.test_client()
     assert client.get("/api/system/status").json["data"]["mode"] == "bootstrap"
     assert client.get("/api/system/status").json["data"]["mail_message"] == "邮件依赖未配置"
-    for path in ("/api/servers", "/api/management/members", "/api/auth/register", "/api/auth/login"):
+    for path in ("/api/servers", "/api/management/members", "/api/auth/register"):
         assert client.get(path).status_code == 404
+    # 1.2正式引入POST登录；GET必须拒绝，不回退成页面。
+    response = client.get('/api/auth/login')
+    assert response.status_code == 404 and response.json['code'] == 'NOT_FOUND'
 
 
 @pytest.mark.parametrize("mode", ["development", "demo"])

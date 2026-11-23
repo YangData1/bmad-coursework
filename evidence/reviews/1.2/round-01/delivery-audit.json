@@ -1,0 +1,1434 @@
+{
+  "input_manifest": "evidence/reviews/1.2/delivery-01/manifest.json",
+  "baseline_commit": "ff10927b0a1a5063864b91fe88a4106eacad82e3",
+  "patch_files": 149,
+  "additions_text": 45945,
+  "deletions_text": 44,
+  "binary_entries": 55,
+  "patch_paths_match_manifest": true,
+  "scratch": "C:\\Users\\A\\AppData\\Local\\Temp\\review-1.2-reconstruct-0dq9ajhn",
+  "patch_apply_exit": 0,
+  "raw_exact_count": 107,
+  "git_text_eol_only": [
+    "backend/app/__init__.py",
+    "backend/app/api/auth.py",
+    "backend/app/data/auth.py",
+    "backend/app/services/auth.py",
+    "backend/app/services/registration_inputs.py",
+    "backend/tests/test_auth.py",
+    "backend/tests/test_boundaries.py",
+    "decision-log.md",
+    "evidence/acceptance/1.2/manual-check-guide.md",
+    "evidence/acceptance/1.2/registration-regression-01/edge-results.json",
+    "evidence/acceptance/1.2/registration-regression-01/vite.log",
+    "evidence/acceptance/1.2/registration-regression-02/edge-results.json",
+    "evidence/acceptance/1.2/registration-regression-02/vite.log",
+    "evidence/acceptance/1.2/report.md",
+    "evidence/acceptance/1.2/runtime-01/vite-edge/results.json",
+    "evidence/acceptance/1.2/runtime-01/vite.log",
+    "evidence/acceptance/1.2/runtime-01/waitress-edge/results.json",
+    "evidence/acceptance/1.2/runtime-02/vite-edge/results.json",
+    "evidence/acceptance/1.2/runtime-02/vite.log",
+    "evidence/acceptance/1.2/runtime-02/waitress-edge/results.json",
+    "evidence/acceptance/1.2/runtime-03/vite-edge/results.json",
+    "evidence/acceptance/1.2/runtime-03/vite.log",
+    "evidence/acceptance/1.2/runtime-03/waitress-edge/results.json",
+    "evidence/acceptance/1.2/runtime-04/vite-edge/results.json",
+    "evidence/acceptance/1.2/runtime-04/vite.log",
+    "evidence/acceptance/1.2/runtime-04/waitress-edge/results.json",
+    "evidence/reviews/1.2/developer-input-01/complete.patch",
+    "evidence/reviews/1.2/new-review-request.md",
+    "evidence/reviews/1.2/self-check.md",
+    "frontend/src/App.vue",
+    "frontend/src/api.js",
+    "frontend/src/auth.js",
+    "frontend/src/registration.js",
+    "frontend/src/router.js",
+    "frontend/src/styles.css",
+    "frontend/src/views/AccountView.vue",
+    "frontend/src/views/LoginView.vue",
+    "frontend/tests/auth.test.js",
+    "scripts/capture_auth_review.py",
+    "scripts/verify_auth_edge.mjs",
+    "scripts/verify_auth_runtime.py",
+    "scripts/verify_registration_edge.mjs"
+  ],
+  "mismatch": [],
+  "category_counts": {
+    "文档或度量": 14,
+    "产品源码": 13,
+    "测试": 3,
+    "原始日志": 38,
+    "执行证据": 19,
+    "截图": 54,
+    "旧派生封存": 4,
+    "验证工具": 4
+  },
+  "old_snapshot_count": 140,
+  "old_snapshot_hash_mismatch": [],
+  "old_patch_hash_matches": true,
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "496d5bb65a8b568f08851e055a00e0ab833d808198a337ac3b87090932d7d912",
+      "kind": "文档或度量",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/preparation-tasks.md",
+      "sha256": "2e3203225630d2a6166c00a1e5458d88683593d73440fd99e126fd6b95b21b4d",
+      "kind": "文档或度量",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/spec-1-2-login-logout.md",
+      "sha256": "06c724a6dc545ec32d17928801b7b402023115e0a5b040e27397be03613b969c",
+      "kind": "文档或度量",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/sprint-plan.md",
+      "sha256": "cba03dfeebb147e476af5903e1a9027b3629603d7e34e2abec2b645036c69f79",
+      "kind": "文档或度量",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/sprint-status.yaml",
+      "sha256": "3133e4c09654399555941890fd6de7a10a3bc55bba1df3139bd7f6441d7127e9",
+      "kind": "文档或度量",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "sha256": "88cb2a32d94c6cc75072b96521b0b8ab9e63671d00781579503c54e374f50fa6",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "backend/app/api/auth.py",
+      "sha256": "e0f2e92d7f51c8418c604d4c64fb3a8766bb1c048323e9fb5952b1c3d0ec75b3",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "backend/app/data/auth.py",
+      "sha256": "c3210232a6aa09de01b33f1c577ec1c27a54fcaf5ce6e66b4ec37db666a12443",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "backend/app/services/auth.py",
+      "sha256": "a86174496ccf12b690f6d5d4233ac71f6abaf89fb42b2a394779d1a228313b5b",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "backend/app/services/registration_inputs.py",
+      "sha256": "e65b4a18d292a3e0e6d6105c8d9836cf7ef87d0e761df273f21636ae2bc58423",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "backend/tests/test_auth.py",
+      "sha256": "3a6d3decbd0b9c600283363e0623409fb5cbc66196fd4b878a0fcfdb7848f816",
+      "kind": "测试",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "backend/tests/test_boundaries.py",
+      "sha256": "700cb1049303a6dff6a7d2312dc9f5444571f383e87388c4c348aa81c772f570",
+      "kind": "测试",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "decision-log.md",
+      "sha256": "10bb2dea92d8c9de4ad5c7835fb10e7e3ce9057119ff373ad6931b193e33ee30",
+      "kind": "文档或度量",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/backend-auth-first.log",
+      "sha256": "560637b52b6bcd2b555e91602ffe814d66e230f3fdb8e7eee2126a1a95aa46d3",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/backend-auth-retest-01.log",
+      "sha256": "8e3b0ab7f97d32a58752a89a86b0f1665e0ad70b94ec31efc9e3f6db5f80a60a",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/backend-full-first.log",
+      "sha256": "f8f2635d29ccd1d5e1924327bd6d5c21678abcd5c13e891b5a42518e690ef910",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/backend-full-retest-01.log",
+      "sha256": "9432637a434dda0284778eb51ae1dbdcbcf81383c566319400b774701e44e9f3",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/build-first.log",
+      "sha256": "d349736ecd863ae52faa4cfb345eee164c41001096ef9ff8081a426e0fdfc93a",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/environment.json",
+      "sha256": "141b2d684bdf5c69f176bf0c3e32d647d130e0254035a056df99e0ad5c3d9fdc",
+      "kind": "执行证据",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/frontend-first.log",
+      "sha256": "e10e71f40b183d59f02130cb045677bc128ba0791f625a7e7d96f722b015c734",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/frontend-retest-01.log",
+      "sha256": "15d955d06f8fdb32c656300fb517dd34e0a24020f153c77717c90173991c2394",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/frontend-retest-02.log",
+      "sha256": "1fefc9a68225aab1a84c89e99a2aef91e5bdd3248aa70271e0a966f2ab0bca03",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/preflight.json",
+      "sha256": "b9d316fb314ab7bbe8a1d550898e1ac33164194988a7d3b9a44d9205ae32b083",
+      "kind": "执行证据",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/manual-check-guide.md",
+      "sha256": "40a09326b09d9fa2183c54f3f5382cd3168e383757363edfe367dd2b99db8b1b",
+      "kind": "文档或度量",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/build.log",
+      "sha256": "f6b19bd179b793f03053d3d741dea592121ae21125798d2dc69116204d117b5f",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/edge-results.json",
+      "sha256": "607047ee61372b5bb723a07e5478f41df698f7bd9fdb11d19156dc4b925cb4a1",
+      "kind": "执行证据",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/edge-step1-1280.png",
+      "sha256": "7307b738bcb2a663e2a3952b49b36d537d7f6d89cc2eeeab2a39211368320761",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/edge-step2-1280.png",
+      "sha256": "ed34850c1caae68260061a920bbaaafaa34dbdd95adca35f0075e402aff871c1",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/edge-step2-1440.png",
+      "sha256": "3f33f2ba263ae2e02fdf9c2070fce64e6b7c6212cf9b14e5341a8582e03bcc78",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/edge-step2-640.png",
+      "sha256": "e68b37c82428426517407c9da47a69847b7ebac5378942d3e1d9ecb15500c428",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/edge-success.png",
+      "sha256": "15137cb13bae460324702b2d73de5d129efd9a6c61ae75abbe0d991223dc1dd2",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/edge.log",
+      "sha256": "519d7eed085ede6206d47de2ad1ebcda3c2d65a22ce5ad1e8fe9ad03e262e133",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/restart.log",
+      "sha256": "6245ec610de6012f55fa017b218852275c2e7a35c78e360eb793162a4e1f847a",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/runtime-results.json",
+      "sha256": "ec7fde1ea5a0bbd185a413814678b1b6acfbf94b42733cf95af26f643694c97c",
+      "kind": "执行证据",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/vite.log",
+      "sha256": "5459971b7678c136908a06031d9f5ba96dd329b0e436bff8ac0b420f72fcde48",
+      "kind": "原始日志",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/waitress.log",
+      "sha256": "426c4971fa6b3a25498c00e64ce7bda07f91934260507f3e420aab6624a6d3ab",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/build.log",
+      "sha256": "0fe350757b025da7604fc30f36876986c467cf48b698672680a97d0a1cc1da07",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/edge-results.json",
+      "sha256": "f163add6d67e539c2b615827f786b27e98a5e4b7d12128c651bdb9851bc521d0",
+      "kind": "执行证据",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/edge-step1-1280.png",
+      "sha256": "7307b738bcb2a663e2a3952b49b36d537d7f6d89cc2eeeab2a39211368320761",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/edge-step2-1280.png",
+      "sha256": "ed34850c1caae68260061a920bbaaafaa34dbdd95adca35f0075e402aff871c1",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/edge-step2-1440.png",
+      "sha256": "3f33f2ba263ae2e02fdf9c2070fce64e6b7c6212cf9b14e5341a8582e03bcc78",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/edge-step2-640.png",
+      "sha256": "e68b37c82428426517407c9da47a69847b7ebac5378942d3e1d9ecb15500c428",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/edge-success.png",
+      "sha256": "bb6793eaf74b5b53009d7c9ff9746584753f38ffd45c2f69e00abb0abf0ff9a0",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/edge.log",
+      "sha256": "570baec919a922ee620be07a7a582e9b19fcca0d2186adfae3267ab9a6b602b5",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/restart.log",
+      "sha256": "7ee2752add37f44817279ab926a00ccf9345f162bd87329a878f14631690f7e2",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/runtime-results.json",
+      "sha256": "688acb70194d622f78ef6bda307c9dc557d9b9a12d07a62b5b8ad989ec1ec086",
+      "kind": "执行证据",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/vite.log",
+      "sha256": "f01b9af9c3a3184441db355c1c808aa97c289869fe4cf3ea6a5d8db33416876a",
+      "kind": "原始日志",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/waitress.log",
+      "sha256": "063671a783294f8ca4eae6871538a0bffeabd172dbb33aa4ba95c8ccd4bd1b38",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/report.md",
+      "sha256": "67168195989f2e334a53c9d282b1a25cd5c5dfd8b385b4feff5c490bf72f7179",
+      "kind": "文档或度量",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/build.log",
+      "sha256": "c375e6d14ff0d07fcc4ce083fcbab834acecf4007c8fcae8b26f2ee4661fb11f",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/runtime-results.json",
+      "sha256": "ace684c2dcd1b9f8135a581104bf4354603b68a78f8bcd5ff568c744e700e96f",
+      "kind": "执行证据",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/vite-edge.log",
+      "sha256": "21732e25861fe7880c8c8d42afa8b3b163aaab7b294db849bf937eb98a1ecd42",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/vite-edge/login-error-1280.png",
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/vite-edge/logout-login.png",
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/vite-edge/results.json",
+      "sha256": "983511f63a4dbd1a9bf8d0ef114729fdc5a96fe59f2903623d117294701e76a1",
+      "kind": "执行证据",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/vite.log",
+      "sha256": "5b6ff7d031c33cdf9b272cbbb5edda592868ed61193bb83ff4fc121f2a477c48",
+      "kind": "原始日志",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/waitress-edge.log",
+      "sha256": "f497108a889fe806623c8c1fae83370611b2a9dd00ed01290d983589fe0d83b9",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/waitress-edge/account-1280.png",
+      "sha256": "d9038e9e8580ff79ef831f0154bc87eef13aaab30083e9b6695f637f2a69363b",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/waitress-edge/account-1440.png",
+      "sha256": "f2ffcc4dfd5b036238f3ad22bd460f64571a75489841ac974814d6f512e67490",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/waitress-edge/account-640.png",
+      "sha256": "380e94e80a701a705d2b3dfc0326caf108b528bf09e05907366e74f07900dc16",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/waitress-edge/context-network-failure.png",
+      "sha256": "6fa42174ae1b5870a0188898f3451596559e709dff72a8ce57c049e20150e181",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/waitress-edge/login-error-1280.png",
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/waitress-edge/logout-login.png",
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/waitress-edge/results.json",
+      "sha256": "183de1a34ea31b80a5b8ea876a28df63d872367c20b6cdb04f7cef3e8b0aadec",
+      "kind": "执行证据",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/waitress.log",
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/build.log",
+      "sha256": "462842f52c00743274373fa33fd8bc6425cb05860c7e4d967f00e01991a57d48",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/runtime-results.json",
+      "sha256": "87db5fa969c6106386fce1c313dee8f16953719d8999799b6dfb355ec6f6e2db",
+      "kind": "执行证据",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/vite-edge.log",
+      "sha256": "7e9be87bfa6a737939128d3b975d436c07b018ded7437dc03ed144d84878dd8c",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/vite-edge/login-error-1280.png",
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/vite-edge/logout-login.png",
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/vite-edge/results.json",
+      "sha256": "983511f63a4dbd1a9bf8d0ef114729fdc5a96fe59f2903623d117294701e76a1",
+      "kind": "执行证据",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/vite.log",
+      "sha256": "1e23fe57241afc3cbc256790304c53bdf127c61d54da3ce3260e2b5781513c92",
+      "kind": "原始日志",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/waitress-edge.log",
+      "sha256": "e276d7ebc5827f9e53b9ee07d4a7957a1d8b99c692c3d33326d2816f7534f610",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/waitress-edge/account-1280.png",
+      "sha256": "d9038e9e8580ff79ef831f0154bc87eef13aaab30083e9b6695f637f2a69363b",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/waitress-edge/account-1440.png",
+      "sha256": "f2ffcc4dfd5b036238f3ad22bd460f64571a75489841ac974814d6f512e67490",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/waitress-edge/account-640.png",
+      "sha256": "380e94e80a701a705d2b3dfc0326caf108b528bf09e05907366e74f07900dc16",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/waitress-edge/context-network-failure.png",
+      "sha256": "17784234c2c9622593a3b79e13218dea6daefd092571ef5509f74e7e2b4609e6",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/waitress-edge/login-error-1280.png",
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/waitress-edge/logout-login.png",
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/waitress-edge/results.json",
+      "sha256": "183de1a34ea31b80a5b8ea876a28df63d872367c20b6cdb04f7cef3e8b0aadec",
+      "kind": "执行证据",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/waitress.log",
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/build.log",
+      "sha256": "7cb6cd5dd125754d789ea26226c7a2c86dc5c034eea3a694888f1e045af42574",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/runtime-results.json",
+      "sha256": "416780380738c9d952da99d37ab018ace7eb1fd2c97a89b228ca0a5ee88f71d2",
+      "kind": "执行证据",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/vite-edge.log",
+      "sha256": "d8d2dc30f8405f16877fbc66272e99c28c257d2918d61c23cba1a90ed5d78714",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/vite-edge/login-1280.png",
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/vite-edge/login-1440.png",
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/vite-edge/login-640.png",
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/vite-edge/login-error-1280.png",
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/vite-edge/logout-login.png",
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/vite-edge/results.json",
+      "sha256": "983511f63a4dbd1a9bf8d0ef114729fdc5a96fe59f2903623d117294701e76a1",
+      "kind": "执行证据",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/vite.log",
+      "sha256": "ce9a1ffe7f7423cc21b367713097e76f34c7e787bc4855c7d6c4333a16fde816",
+      "kind": "原始日志",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge.log",
+      "sha256": "e41c53631434f90d070e01c1624da3eff68ee80ae74514166e51d7557d7c893d",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge/account-1280.png",
+      "sha256": "d9038e9e8580ff79ef831f0154bc87eef13aaab30083e9b6695f637f2a69363b",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge/account-1440.png",
+      "sha256": "f2ffcc4dfd5b036238f3ad22bd460f64571a75489841ac974814d6f512e67490",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge/account-640.png",
+      "sha256": "380e94e80a701a705d2b3dfc0326caf108b528bf09e05907366e74f07900dc16",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge/context-network-failure.png",
+      "sha256": "17784234c2c9622593a3b79e13218dea6daefd092571ef5509f74e7e2b4609e6",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge/login-1280.png",
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge/login-1440.png",
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge/login-640.png",
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge/login-error-1280.png",
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge/logout-login.png",
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge/results.json",
+      "sha256": "2fcb02245a753f8d952ae8fb7802ada54168831626d3e4a1706f6880cbcc0256",
+      "kind": "执行证据",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress.log",
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/build.log",
+      "sha256": "0fe350757b025da7604fc30f36876986c467cf48b698672680a97d0a1cc1da07",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/runtime-results.json",
+      "sha256": "2285807e9a2381af2c61e3d27ba6bb509613403a07bddf2e20e55efe2fb26869",
+      "kind": "执行证据",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/vite-edge.log",
+      "sha256": "8d08e5f84b1d316d438482d4547a4048cef243ed4719d538b62fe5911438185f",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/vite-edge/login-1280.png",
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/vite-edge/login-1440.png",
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/vite-edge/login-640.png",
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/vite-edge/login-error-1280.png",
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/vite-edge/logout-login.png",
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/vite-edge/results.json",
+      "sha256": "983511f63a4dbd1a9bf8d0ef114729fdc5a96fe59f2903623d117294701e76a1",
+      "kind": "执行证据",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/vite.log",
+      "sha256": "348e85f669dd8214b40c6804a9ae162d70399e07f1e628cd83fd38b07c3ffb42",
+      "kind": "原始日志",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge.log",
+      "sha256": "138a16bf4128c0eccf98cb37b121bcd264d91dfcd207f0a5e361b8861535222e",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge/account-1280.png",
+      "sha256": "d9038e9e8580ff79ef831f0154bc87eef13aaab30083e9b6695f637f2a69363b",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge/account-1440.png",
+      "sha256": "f2ffcc4dfd5b036238f3ad22bd460f64571a75489841ac974814d6f512e67490",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge/account-640.png",
+      "sha256": "380e94e80a701a705d2b3dfc0326caf108b528bf09e05907366e74f07900dc16",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge/context-network-failure.png",
+      "sha256": "6fa42174ae1b5870a0188898f3451596559e709dff72a8ce57c049e20150e181",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge/login-1280.png",
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge/login-1440.png",
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge/login-640.png",
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge/login-error-1280.png",
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge/logout-login.png",
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "kind": "截图",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge/results.json",
+      "sha256": "d80bc4a86feb8aeacd4d78bac4de594ecd16de8764b22d8f8b6c7ff227c26897",
+      "kind": "执行证据",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress.log",
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "kind": "原始日志",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/issues.csv",
+      "sha256": "69aaa5eef5f38854e0b9294154548f6c6b5064cdf2195c4a7e618583bf6bc1f2",
+      "kind": "文档或度量",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/metrics.csv",
+      "sha256": "1d8117daa91d7b1086d3f0c99a0ba260d87fd76172536d42787a9aaaa484dd44",
+      "kind": "文档或度量",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/reviews/1.2/developer-input-01/complete.patch",
+      "sha256": "05d8359794a1735c6e447f830de2201b436b6de7158b39cfe6b782a02fb3d161",
+      "kind": "旧派生封存",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/reviews/1.2/developer-input-01/files.txt",
+      "sha256": "5f4786ae61ddbc58901a85af7749e7a6f6056f9076d8487f5e73792ee9b10a04",
+      "kind": "旧派生封存",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/reviews/1.2/developer-input-01/manifest.json",
+      "sha256": "6688ba0c6908fea3bfcfd867db0c76b846e72fe61aefab02fda30a82ab6d90fc",
+      "kind": "旧派生封存",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/reviews/1.2/developer-input-01/review-input.zip",
+      "sha256": "428e3445a4aee540331d9088a83ae8f00b3319dde546d8a1aa29601b647f9472",
+      "kind": "旧派生封存",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/reviews/1.2/final-readiness.json",
+      "sha256": "f7933bf7333e813f63cb9ddf97221beb42be209db66afaa5e486985205b714b6",
+      "kind": "执行证据",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/reviews/1.2/new-review-request.md",
+      "sha256": "e380404e07a07432d42f98b3cdb1595d7fa2246dc36f87a41abd74b12e6fdf6c",
+      "kind": "文档或度量",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/reviews/1.2/self-check.md",
+      "sha256": "5e3426c2ba6f92abeb8c4ed3b65ba81485063b85859c9ac0f88f6ba51d0a3132",
+      "kind": "文档或度量",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "evidence/work-sessions.csv",
+      "sha256": "ed3c6c48ebd8595f1204c942210dcd4f34d5bcc0764909e96463cf6efbcab60d",
+      "kind": "文档或度量",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "evidence/worklog.csv",
+      "sha256": "108b68148dd9037e3f21525ad7c06a598debf2da566e28304dc488bf799a9b91",
+      "kind": "文档或度量",
+      "patch_reconstruction": "exact"
+    },
+    {
+      "path": "frontend/src/App.vue",
+      "sha256": "5cf6e8dee2eb93c4f95f55381ae2970bd36e73808830327b7d8297604c66b21a",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "frontend/src/api.js",
+      "sha256": "4d7c96002a47fb1b7bca216c22c03ae5923ea960f704fa5ed551badbc55b458a",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "frontend/src/auth.js",
+      "sha256": "f7d0ca69993ee66e68ffd0f7cfe40b818b4a693b33f76f19f7889b8ccb6d6303",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "frontend/src/registration.js",
+      "sha256": "6772d218407bfeec9b94e8bf969490c1a4093acc3a17d09b6529ea6ccbe2cc9e",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "frontend/src/router.js",
+      "sha256": "8e8092de1e58e54dc56a4bf2a8ca90fb952e8526f1806154dd5eff86bad58b52",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "frontend/src/styles.css",
+      "sha256": "35c4733977519c9dbebee61e8e7b2c350819214d85cf6061eb614e54243fefb3",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "frontend/src/views/AccountView.vue",
+      "sha256": "46ee11e5b10be12fc7402a80a8633bf121e1a563a8b2ee19129df965d951e1b2",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "frontend/src/views/LoginView.vue",
+      "sha256": "24a47a9f06f888f0c316c3e9b61a81b5df76f7cc8f5b7f6a85a12b6a8982245d",
+      "kind": "产品源码",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "frontend/tests/auth.test.js",
+      "sha256": "69fcb7389b2faf15dd0ee5199e5590093eb08903b30813791f294fc0b84c5795",
+      "kind": "测试",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "scripts/capture_auth_review.py",
+      "sha256": "1661a4b5ca675e005f8b9444c3edde777528779df8ce61ca096c1e65ef24a3c1",
+      "kind": "验证工具",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "scripts/verify_auth_edge.mjs",
+      "sha256": "16054fef3d6bebe375c8a1cbb23bdb7b16477fde069b787c71d216a776ff2254",
+      "kind": "验证工具",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "scripts/verify_auth_runtime.py",
+      "sha256": "f6f938929b7575b5e813b7c37a4046997bcb99805112ea1b2fe13b2a9709ba57",
+      "kind": "验证工具",
+      "patch_reconstruction": "git-text-eol-only"
+    },
+    {
+      "path": "scripts/verify_registration_edge.mjs",
+      "sha256": "ae42dcf6fc6e3740a1633d5e7d563f9282c8cbb0e99760aa30607c3b6247587c",
+      "kind": "验证工具",
+      "patch_reconstruction": "git-text-eol-only"
+    }
+  ],
+  "historical_logs": [
+    {
+      "path": "evidence/acceptance/1.2/development-01/backend-auth-first.log",
+      "results": [
+        ">           raise AssertionError(",
+        "E           AssertionError: The setup method 'get' can no longer be called on the application. It has already handled its first request, any changes will not be applied consistently.",
+        ".venv\\Lib\\site-packages\\flask\\sansio\\app.py:415: AssertionError",
+        "======================== 1 failed, 28 passed in 4.00s ========================="
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/backend-auth-retest-01.log",
+      "results": [
+        "============================= 29 passed in 3.94s =============================="
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/backend-full-first.log",
+      "results": [
+        "backend\\tests\\test_boundaries.py:39: AssertionError",
+        "======================= 1 failed, 178 passed in 11.63s ========================"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/backend-full-retest-01.log",
+      "results": [
+        "============================ 179 passed in 11.36s ============================="
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/build-first.log",
+      "results": [
+        "✓ built in 206ms"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/frontend-first.log",
+      "results": [
+        "ℹ pass 34",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/frontend-retest-01.log",
+      "results": [
+        "ℹ pass 34",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/frontend-retest-02.log",
+      "results": [
+        "ℹ pass 35",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/build.log",
+      "results": [
+        "退出码：0",
+        "✓ built in 111ms"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/edge.log",
+      "results": [
+        "退出码：0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/restart.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/vite.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/waitress.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/build.log",
+      "results": [
+        "退出码：0",
+        "✓ built in 106ms"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/edge.log",
+      "results": [
+        "退出码：0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/restart.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/vite.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/waitress.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/build.log",
+      "results": [
+        "退出码：0",
+        "✓ built in 105ms"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/vite-edge.log",
+      "results": [
+        "退出码：0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/vite.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/waitress-edge.log",
+      "results": [
+        "退出码：0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/waitress.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/build.log",
+      "results": [
+        "退出码：0",
+        "✓ built in 103ms"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/vite-edge.log",
+      "results": [
+        "退出码：0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/vite.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/waitress-edge.log",
+      "results": [
+        "退出码：0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/waitress.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/build.log",
+      "results": [
+        "退出码：0",
+        "✓ built in 110ms"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/vite-edge.log",
+      "results": [
+        "退出码：0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/vite.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge.log",
+      "results": [
+        "退出码：0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/build.log",
+      "results": [
+        "退出码：0",
+        "✓ built in 106ms"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/vite-edge.log",
+      "results": [
+        "退出码：0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/vite.log",
+      "results": []
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge.log",
+      "results": [
+        "退出码：0"
+      ]
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress.log",
+      "results": []
+    }
+  ],
+  "json_evidence": [
+    {
+      "path": "evidence/acceptance/1.2/development-01/environment.json",
+      "top_level_keys": [
+        "recorded_at",
+        "python",
+        "sqlite",
+        "packages",
+        "node",
+        "npm",
+        "uv",
+        "head",
+        "origin_main_tracking_ref",
+        "note"
+      ],
+      "recorded_code_state": null
+    },
+    {
+      "path": "evidence/acceptance/1.2/development-01/preflight.json",
+      "top_level_keys": [
+        "recorded_at",
+        "workspace",
+        "baseline_commit",
+        "thread_id",
+        "skill",
+        "initial_status",
+        "protected",
+        "notes"
+      ],
+      "recorded_code_state": null
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/edge-results.json",
+      "top_level_keys": [
+        "version",
+        "checks",
+        "safety",
+        "mode"
+      ],
+      "recorded_code_state": null
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-01/runtime-results.json",
+      "top_level_keys": [
+        "recorded_at",
+        "baseline_commit",
+        "state",
+        "python",
+        "sqlite",
+        "mail",
+        "checks",
+        "third_connection",
+        "locks"
+      ],
+      "recorded_code_state": "故事1.1未提交工作区，指纹见评审manifest"
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/edge-results.json",
+      "top_level_keys": [
+        "version",
+        "checks",
+        "safety",
+        "mode"
+      ],
+      "recorded_code_state": null
+    },
+    {
+      "path": "evidence/acceptance/1.2/registration-regression-02/runtime-results.json",
+      "top_level_keys": [
+        "recorded_at",
+        "baseline_commit",
+        "state",
+        "python",
+        "sqlite",
+        "mail",
+        "checks",
+        "third_connection",
+        "locks"
+      ],
+      "recorded_code_state": "故事1.1未提交工作区，指纹见评审manifest"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/runtime-results.json",
+      "top_level_keys": [
+        "recorded_at",
+        "baseline_commit",
+        "code_state",
+        "python",
+        "locks",
+        "checks",
+        "real_mail_attempts",
+        "independent_review",
+        "human_acceptance"
+      ],
+      "recorded_code_state": "1.2未提交工作区，准确指纹见本轮review manifest"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/vite-edge/results.json",
+      "top_level_keys": [
+        "version",
+        "checks",
+        "safety",
+        "httpStatus",
+        "mode"
+      ],
+      "recorded_code_state": null
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-01/waitress-edge/results.json",
+      "top_level_keys": [
+        "version",
+        "checks",
+        "safety",
+        "httpStatus",
+        "mode"
+      ],
+      "recorded_code_state": null
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/runtime-results.json",
+      "top_level_keys": [
+        "recorded_at",
+        "baseline_commit",
+        "code_state",
+        "python",
+        "locks",
+        "checks",
+        "real_mail_attempts",
+        "independent_review",
+        "human_acceptance"
+      ],
+      "recorded_code_state": "1.2未提交工作区，准确指纹见本轮review manifest"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/vite-edge/results.json",
+      "top_level_keys": [
+        "version",
+        "checks",
+        "safety",
+        "httpStatus",
+        "mode"
+      ],
+      "recorded_code_state": null
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-02/waitress-edge/results.json",
+      "top_level_keys": [
+        "version",
+        "checks",
+        "safety",
+        "httpStatus",
+        "mode"
+      ],
+      "recorded_code_state": null
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/runtime-results.json",
+      "top_level_keys": [
+        "recorded_at",
+        "baseline_commit",
+        "code_state",
+        "python",
+        "locks",
+        "checks",
+        "real_mail_attempts",
+        "independent_review",
+        "human_acceptance"
+      ],
+      "recorded_code_state": "1.2未提交工作区，准确指纹见本轮review manifest"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/vite-edge/results.json",
+      "top_level_keys": [
+        "version",
+        "checks",
+        "safety",
+        "httpStatus",
+        "mode"
+      ],
+      "recorded_code_state": null
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-03/waitress-edge/results.json",
+      "top_level_keys": [
+        "version",
+        "checks",
+        "safety",
+        "httpStatus",
+        "mode"
+      ],
+      "recorded_code_state": null
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/runtime-results.json",
+      "top_level_keys": [
+        "recorded_at",
+        "baseline_commit",
+        "code_state",
+        "python",
+        "locks",
+        "checks",
+        "real_mail_attempts",
+        "independent_review",
+        "human_acceptance"
+      ],
+      "recorded_code_state": "1.2未提交工作区，准确指纹见本轮review manifest"
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/vite-edge/results.json",
+      "top_level_keys": [
+        "version",
+        "checks",
+        "safety",
+        "httpStatus",
+        "mode"
+      ],
+      "recorded_code_state": null
+    },
+    {
+      "path": "evidence/acceptance/1.2/runtime-04/waitress-edge/results.json",
+      "top_level_keys": [
+        "version",
+        "checks",
+        "safety",
+        "httpStatus",
+        "mode"
+      ],
+      "recorded_code_state": null
+    },
+    {
+      "path": "evidence/reviews/1.2/final-readiness.json",
+      "top_level_keys": [
+        "recorded_at",
+        "baseline",
+        "status",
+        "protected_unchanged_from_first_observation",
+        "source_unchanged_from_developer_diff",
+        "unrelated_file_unchanged",
+        "story_1_1_evidence_unchanged",
+        "other_backlog_stories",
+        "index_empty",
+        "git_diff_check",
+        "markdown_links_missing",
+        "planned_capture_outputs",
+        "backend",
+        "frontend",
+        "runtime",
+        "self_exclusion"
+      ],
+      "recorded_code_state": "开发自检结束；原生review，规格in-review，无新聊天评审/人工接受/提交推送"
+    }
+  ],
+  "scope_note": "全部149个输入纳入；二进制/旧封存以摘要、ZIP和补丁重建验证；历史报告不替代本轮实测。"
+}

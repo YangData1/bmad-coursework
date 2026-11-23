@@ -24,25 +24,58 @@ def email_address(value):
     return address, f'{local}@{parsed.ascii_domain.lower()}'
 
 
+def login_name(value):
+    login = value.strip() if isinstance(value, str) else ''
+    if not re.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9_-]{2,32}', login):
+        raise ValueError('登录名须为2—32个汉字、英文字母、数字、下划线或短横线。')
+    return login, login.lower()
+
+
+def password_value(value):
+    if (not isinstance(value, str) or not 8 <= len(value) <= 128
+            or value.isspace() or value.isdecimal()):
+        raise ValueError('密码须为8—128个字符，不能全为空白或全为数字。')
+    return value
+
+
 def registration_details(payload):
     if not isinstance(payload, dict) or set(payload) - {'login_name', 'email', 'password'}:
         raise RegistrationError('VALIDATION_ERROR', '注册字段无效。')
     errors = {}
-    login = payload.get('login_name')
-    login = login.strip() if isinstance(login, str) else ''
-    if not re.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9_-]{2,32}', login):
-        errors['login_name'] = '登录名须为2—32个汉字、英文字母、数字、下划线或短横线。'
-    password = payload.get('password')
-    if (not isinstance(password, str) or not 8 <= len(password) <= 128
-            or password.isspace() or password.isdecimal()):
-        errors['password'] = '密码须为8—128个字符，不能全为空白或全为数字。'
+    try:
+        login, key = login_name(payload.get('login_name'))
+    except ValueError as error:
+        errors['login_name'] = str(error)
+    try:
+        password = password_value(payload.get('password'))
+    except ValueError as error:
+        errors['password'] = str(error)
     try:
         address, email_key = email_address(payload.get('email'))
     except ValueError as error:
         errors['email'] = str(error)
     if errors:
         raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段。', field_errors=errors)
-    return login, login.lower(), address, email_key, password
+    return login, key, address, email_key, password
+
+
+def login_details(payload):
+    if not isinstance(payload, dict) or set(payload) != {'identifier', 'password'}:
+        raise RegistrationError('VALIDATION_ERROR', '登录字段无效。')
+    identifier = payload.get('identifier')
+    is_email = isinstance(identifier, str) and '@' in identifier
+    errors = {}
+    try:
+        _, key = email_address(identifier) if is_email else login_name(identifier)
+    except ValueError as error:
+        errors['identifier'] = str(error)
+    try:
+        password = password_value(payload.get('password'))
+    except ValueError as error:
+        errors['password'] = str(error)
+    if errors:
+        raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段。', field_errors=errors)
+    return ('email_key' if is_email else 'login_key', key), password
 
 
 def flow_request(payload, *, with_code=False):

@@ -1,8 +1,26 @@
 # 跨课题组服务器资源使用登记与协调系统
 
-T-01已复审并由A明确接受，基线为`8c3177de7754025502783871d8eae2a6eae4944c`。故事1.1邮箱验证注册已完成开发、修复、复验和分批人工检查，A于2026-11-23明确回复“接受”（接受记录时间02:04:11 +08:00，D-134），故事和规格同步done。本故事实现仍是该基线上的未提交工作区。继续使用**显式bootstrap**；密码登录、成员申请、T-02尚未交付，1.7/2.1保持实验冻结。
+T-01、故事1.1已接受并提交；故事1.2“双入口登录与退出”完成修复、独立复验及三批九项本人检查，A明确回复“接受故事1.2”（D-139），规格与原生状态 **done**，计5点；1.1/1.2累计已接受18点，另18条故事仍backlog。接受记录时间为2026-11-23T13:24:09.410830+08:00，是收到决定后首次落盘观测，不倒填个人点击时刻。
 
-当前结果见[最终收口](evidence/acceptance/1.1/closeout.md)、[14项AC验收汇总](evidence/acceptance/1.1/final-acceptance-summary.md)和[接受决定](evidence/acceptance/1.1/acceptance-decision.json)。首轮需修改1项P2、[最小修复](evidence/reviews/1.1/fix-001/report.md)、[第二轮通过并关闭](evidence/reviews/1.1/round-02/report.md)分别保留；最新后端150项、前端22项通过，构建成功。完整差异/逐文件清单入口见[当前交接](evidence/reviews/1.1/handoff.md)。没有自动登录/授予资格，没有Git暂存、提交或推送。
+本故事真实Git基线/当前HEAD仍为`ff10927b0a1a5063864b91fe88a4106eacad82e3`，实现/修复/收口尚未提交。继续显式bootstrap，登录不授成员资格或管理身份，无head时正常模式保护保持；T-02、1.3及其他故事不自动开工，1.7/2.1保持冻结，不自动提交推送。
+
+当前[1.2最终收口](evidence/acceptance/1.2/closeout.md)、[11项AC汇总](evidence/acceptance/1.2/final-acceptance-summary.md)、[本人反馈/接受](evidence/acceptance/1.2/manual-acceptance.md)、[接受原话](evidence/acceptance/1.2/acceptance-decision.json)及[准确Git清单](evidence/acceptance/1.2/commit-paths.txt)是最新入口。独立复验179后端/45前端、构建、Waitress/Vite原登录/注册回归及各5个精确context时序均通过；A实际Edge158.0.4370.33正式64位的九项反馈另记。技术时序不冒称A手工控制，未提供的逐值测量/恢复点击细节不补造。
+
+首轮“需修改”P2/P3各1项、[fix-001修复](evidence/reviews/1.2/fix-001/report.md)、[round-02通过并关闭](evidence/reviews/1.2/round-02/report.md)原件均保持，见[评审历史](evidence/reviews/1.2/review-history-summary.md)。旧报告中review/未接受是当时时点，不是当前状态。原[1.1收口](evidence/acceptance/1.1/closeout.md)、真实邮件及本人接受证据不改。
+
+两份1.2历史派生封存超过GitHub单文件上限，原件本机不删不改；提交清单使用可还原gzip分片。克隆后需要这些原大文件时，按[Git交付说明](evidence/acceptance/1.2/git-delivery.md)运行`uv run --frozen python scripts/restore_evidence_artifacts.py --restore`；正常运行应用不需要还原派生封存。
+
+## 不使用个人数据的1.2人工检查
+
+已有依赖时，从项目根执行：
+
+```powershell
+npm.cmd --prefix frontend run build
+uv run --frozen python scripts/verify_auth_runtime.py --worker --port 8012
+```
+
+打开[隔离登录页](http://127.0.0.1:8012/login)。工具强制临时库/MockSMTP/CSRF，经真实注册API创建`Login_甲`和`Login_乙`两个虚构none/member账号；仅工具测试密码为`FictionalAuth_甲`。不是生产默认账号，无成员或管理权，不发真实邮件、不触碰个人库；Ctrl+C停止，重启重新准备。邮箱、独立窗口、逐步预期及未执行人工记录见[指南](evidence/acceptance/1.2/manual-check-guide.md)。
+
 ## 第一次启动（Windows PowerShell）
 
 先安装本机工具种子：Python 3.14.5、uv 0.13.9、Node 24.16.0（npm 11.13.0）。不需要安装BMAD才能运行应用。以下所有命令从项目根执行：
@@ -17,9 +35,9 @@ npm.cmd --prefix frontend run build
 uv run python backend/manage.py serve --mode bootstrap
 ```
 
-打开 **http://127.0.0.1:8000/register**：先填写系统登录名、本人可收信邮箱和密码，再在同页填写验证码。注册成功自动回到 **/login**，明确提示邮箱已验证、须由本人登录且尚无成员资格；这里只是登录返回承载，密码登录留故事1.2。未配置邮件时给出“邮件依赖未配置”，不会创建正式账号或假发码。
+打开 **http://127.0.0.1:8000/register**：先填写系统登录名、本人可收信邮箱和密码，再在同页填写验证码。注册成功自动回到 **/login**，明确提示邮箱已验证、须由本人登录且尚无成员资格。现在可用邮箱或系统登录名与同一当前密码登录，进入 **/account**“我的账号”只读摘要，再点“退出登录”回登录页。已有注册账号可直接打开 **http://127.0.0.1:8000/login**，不必再次真实注册。登录、读取和退出不发邮件。未配置邮件时给出“邮件依赖未配置”，不会创建正式账号或假发码。
 
-首页和`/setup`仍是运行准备，注册/登录入口均可深链接刷新；未知API/静态资源保持JSON404。终端按Ctrl+C停止。
+首页和`/setup`仍是运行准备，注册/登录/我的账号入口均可深链接刷新；未知API/静态资源保持JSON404。终端按Ctrl+C停止。
 
 `configure-local`仅首次使用，在已忽略的`instance/config.toml`生成两个独立随机秘密，不输出秘密、不覆盖旧文件；已有配置时跳过。`init-db`应用0001元数据及0002注册三表，不创建账号或head。本机原0001库已通过自动backup后升级，证据见[local-upgrade.json](evidence/acceptance/1.1/local-upgrade.json)。请先停止已有旧服务再串行运行迁移。构建产物`frontend/dist`被忽略，UI改后重新构建。
 
@@ -63,7 +81,7 @@ SMTP_TIMEOUT_SECONDS = 15
 
 重发时需再次填写注册密码用于本次资料；直接输入已收验证码完成无需再填密码。返回修改资料/刷新会丢失页面流程能力，重新办理仍受同邮箱60秒限制。最终提交结果不明时先点“核对注册结果”，不自动重复注册。
 
-`test`必须显式设置，工厂先分配临时文件库和模拟SMTP，忽略传入的真实数据库目标/发送通道且强制CSRF启用。`bootstrap`目前提供运行准备、CSRF及故事1.1注册；其余公共/本人步骤随对应故事加入。无head时`development`和`demo`均退出1，不能为启动成功改掉保护。T-02须在1.1—1.3之后按原契约建立合法head，才可进入正常模式；本任务没有该命令。未来demo还必须存在前端构建。
+`test`必须显式设置，工厂先分配临时文件库和模拟SMTP，忽略传入的真实数据库目标/发送通道且强制CSRF启用。`bootstrap`目前提供运行准备、CSRF、故事1.1注册和1.2登录/本人摘要/退出；其余公共/本人步骤随对应故事加入。无head时`development`和`demo`均退出1，不能为启动成功改掉保护。T-02须在1.1—1.3之后按原契约建立合法head，才可进入正常模式；本任务没有该命令。未来demo还必须存在前端构建。
 
 ## 迁移和故障处理
 
@@ -82,6 +100,7 @@ uv run --frozen python -m pytest -v -s
 npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
 # 每次指定新的输出目录，失败证据不覆盖
+uv run --frozen python scripts/verify_auth_runtime.py --output .analysis/auth-new-check
 uv run --frozen python scripts/verify_registration_runtime.py --output .analysis/registration-new-check
 uv run --frozen python scripts/verify_runtime.py --clean --output .analysis/clean-new-check
 ```

@@ -1,0 +1,75 @@
+{
+  "recorded_at": "2026-11-23T12:25:28.229265+08:00",
+  "review_id": "S12-ROUND-01",
+  "verdict": "需修改",
+  "independent_new_chat": true,
+  "sequential_no_subagents": true,
+  "findings": [
+    {
+      "event_id": "S12-REVIEW-001",
+      "severity": "P2",
+      "verdict": "medium",
+      "bucket": "patch",
+      "status": "open",
+      "title": "登录后context在途切走/切回导致P01持续checking禁用",
+      "source": "edge-case-hunter+verification-gap+acceptance-auditor（本评审者顺序执行）",
+      "location": {
+        "file": "frontend/src/App.vue",
+        "start": 12,
+        "end": 14
+      },
+      "related_locations": [
+        "frontend/src/auth.js:27/34/61/78-81",
+        "frontend/src/views/LoginView.vue:38-44"
+      ],
+      "requirements": [
+        "AC-1.2-08",
+        "AC-1.2-09",
+        "T§3.2",
+        "PC-08",
+        "PC-13"
+      ],
+      "pc_ids": [
+        "PC-08",
+        "PC-13"
+      ],
+      "adr_ids": [],
+      "evidence": [
+        "context-return-module.json",
+        "context-return-retest-01/result.json",
+        "context-return-retest-01/stuck-login.png"
+      ],
+      "proposed_minimum": "busy期间标记待核实，操作settle后完成新context核实和遮挡终态；不接收旧响应、不重放密码。"
+    },
+    {
+      "event_id": "S12-REVIEW-002",
+      "severity": "P3",
+      "verdict": "low",
+      "bucket": "patch",
+      "status": "open",
+      "title": "默认首页仍称密码登录尚未交付",
+      "source": "acceptance-auditor+verification-gap（本评审者顺序执行）",
+      "location": {
+        "file": "frontend/src/views/SetupView.vue",
+        "start": 26,
+        "end": 26
+      },
+      "requirements": [
+        "故事1.2范围/P01-P05闭环",
+        "EXPERIENCE Voice and Tone"
+      ],
+      "pc_ids": [],
+      "adr_ids": [],
+      "evidence": [
+        "home-copy-first/result.json",
+        "home-copy-first/home.png"
+      ],
+      "proposed_minimum": "直接校正已交付功能说明；保留bootstrap共享/管理尚未开放边界。"
+    }
+  ],
+  "rejected": [],
+  "fixed_count": 0,
+  "pc_event_pair_count": 2,
+  "adr_conflict_count": 0,
+  "human_acceptance": null
+}

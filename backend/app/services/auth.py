@@ -1,0 +1,70 @@
+"""登录、当前身份和授权的共用入口；没有资格/角色变更能力。"""
+
+from flask import current_app, session
+from werkzeug.security import check_password_hash
+
+from ..data import auth as data
+from ..data.database import get_db, transaction
+from .registration_inputs import RegistrationError, login_details
+
+
+def current_account(db):
+    account_id, version = session.get('account_id'), session.get('auth_version')
+    if type(account_id) is not int or type(version) is not int:
+        raise RegistrationError('LOGIN_REQUIRED', '请先登录本人系统账号。', 401)
+    account = data.by_id(db, account_id)
+    if account is None:
+        raise RegistrationError('LOGIN_REQUIRED', '登录已失效，请重新登录。', 401)
+    if account['auth_version'] != version:
+        raise RegistrationError('SESSION_RESET', '原登录已失效，请使用当前密码重新登录。', 401)
+    return account
+
+
+def identity(db, account):
+    head = data.head_id(db)
+    role = 'head' if head == account['id'] else account['management_role']
+    shared = current_app.config['APP_MODE'] != 'bootstrap' and account['membership_status'] == 'active'
+    return {
+        'account': {key: account[key] for key in ('login_name', 'email', 'membership_status', 'management_role')}
+                   | {'account_id': account['id'], 'role': role},
+        'permissions': {'own_account': True, 'shared': shared,
+                        'management': shared and role in {'admin', 'head'}, 'head': shared and role == 'head'},
+    }
+
+
+def require_scope(db, scope):
+    """未来业务在自己的同一事务中复用；隐藏导航不能代替本检查。"""
+    account = current_account(db)
+    if not identity(db, account)['permissions'].get(scope, False):
+        raise RegistrationError('FORBIDDEN', '当前无权执行此操作。', 403)
+    return account
+
+
+def context():
+    db = get_db()
+    with transaction(db, write=False):
+        return identity(db, current_account(db))
+
+
+def login(payload):
+    (column, key), password = login_details(payload)
+    db = get_db()
+    # 此查询不持事务；慢哈希验证期间不占SQLite写锁。
+    original = data.by_identifier(db, column, key)
+    if original is None or not check_password_hash(original['password_hash'], password):
+        raise RegistrationError('INVALID_CREDENTIALS', '邮箱或系统登录名与密码不匹配。', 401)
+    with transaction(db):
+        latest = data.by_id(db, original['id'])
+        if (latest is None or latest['password_hash'] != original['password_hash']
+                or latest['auth_version'] != original['auth_version']):
+            raise RegistrationError('LOGIN_CHANGED', '验证期间账号凭据已变化，请使用当前密码重新登录。', 409)
+        result = identity(db, latest)
+        session.clear()
+        session.update(account_id=latest['id'], auth_version=latest['auth_version'],
+                       seen_revocation_seq=latest['revocation_seq'], seen_demotion_seq=latest['demotion_seq'])
+    return result
+
+
+def logout():
+    # 幂等清理当前浏览器；不改变auth_version或其他设备会话。
+    session.clear()

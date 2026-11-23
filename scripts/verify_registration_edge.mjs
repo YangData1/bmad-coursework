@@ -83,9 +83,16 @@ try {
   await writeFile(path.join(output, 'edge-step1-1280.png'), Buffer.from((await call('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
   await key('Tab', 'Tab', 9)
   if (!await evaluate("document.activeElement.type === 'submit'")) throw new Error('Tab未到提交按钮')
+  // 1.2新增身份核实后，公共注册的在途响应不能因普通切回被丢弃。
+  await evaluate(`window.originalFetch=window.fetch;window.registerHeld=false;window.contextChecked=false;
+    window.fetch=async (...args)=>{const r=await window.originalFetch(...args);if(args[0]==='/api/auth/register/start'){window.registerHeld=true;await new Promise(resolve=>window.releaseRegistration=resolve)}if(args[0]==='/api/auth/context')window.contextChecked=true;return r}`)
   await key('Enter', 'Enter', 13)
+  await until(() => evaluate('window.registerHeld'))
+  await evaluate("window.dispatchEvent(new Event('focus'))")
+  await until(() => evaluate('window.contextChecked'))
+  await evaluate('window.releaseRegistration();window.fetch=window.originalFetch')
   await readyStep2()
-  const checks = ['键盘Tab依次资料输入、Enter提交、字段错误关联和首错误聚焦']
+  const checks = ['键盘Tab依次资料输入、Enter提交、字段错误关联和首错误聚焦','公共注册发码响应在途时切回核实身份，注册流程仍正常继续']
   if (!await evaluate("document.getElementById('password').value === '' && [...document.querySelectorAll('button')].find(b => b.textContent.includes('重新获取验证码')).disabled")) throw new Error('密码未清空或未限制重发')
   for (const [width, height] of [[1280, 720], [1440, 900], [640, 720]]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
@@ -100,7 +107,7 @@ try {
   await evaluate("document.getElementById('code').focus()")
   await text('001234'); await key('Enter', 'Enter', 13)
   await until(() => evaluate("location.pathname === '/login' && document.body.innerText.includes('注册成功')"))
-  checks.push('错误码反馈和计数、前导零正确码完成、回登录提示、无密码登录表单')
+  checks.push('错误码反馈和计数、前导零正确码完成、回登录提示；1.2已接入密码登录表单')
   await writeFile(path.join(output, 'edge-success.png'), Buffer.from((await call('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
   await call('Page.navigate', { url: base + '/register' })
   await until(() => evaluate("!!document.getElementById('login_name')"))

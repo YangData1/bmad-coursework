@@ -1,0 +1,2339 @@
+{
+  "recorded_at": "2026-11-23T13:31:28.680538+08:00",
+  "baseline_commit": "ff10927b0a1a5063864b91fe88a4106eacad82e3",
+  "current_head": "ff10927b0a1a5063864b91fe88a4106eacad82e3",
+  "state": "故事1.2已明确接受done；实现/修复/收口未暂存、提交或推送",
+  "accepted_at": "2026-11-23T13:24:09.410830+08:00",
+  "file_count": 464,
+  "files": {
+    ".gitignore": {
+      "sha256": "99d89268a0be349ba178b7dcb2f314975130a6d30eb81e4efd29a7d35b6f8aa9",
+      "size": 720,
+      "new_untracked": false
+    },
+    "README.md": {
+      "sha256": "23957d3f58c4b37db429f87a5f500a0cb5cc78f30be3f2e359cce1aa09a71d73",
+      "size": 20316,
+      "new_untracked": false
+    },
+    "_bmad-output/implementation-artifacts/preparation-tasks.md": {
+      "sha256": "652b6a4bd7be5573bc13aa824732c1ee624aedb8d4409a1bc997bdd3e9d18198",
+      "size": 5465,
+      "new_untracked": false
+    },
+    "_bmad-output/implementation-artifacts/spec-1-2-login-logout.md": {
+      "sha256": "84d4ca7605c66d5adb549bbd70bb787ee029e533235845ab43a83984f4d292c1",
+      "size": 8788,
+      "new_untracked": true
+    },
+    "_bmad-output/implementation-artifacts/sprint-plan.md": {
+      "sha256": "0ec4f952b44de6d6b4c0aac98b8fe53a8ef9956d5ca1a8d7b79c07f265d88c4f",
+      "size": 18353,
+      "new_untracked": false
+    },
+    "_bmad-output/implementation-artifacts/sprint-status.yaml": {
+      "sha256": "a247411187f6a57acf81fa8266bbf81c9055f0deb0cd98dc976a720b68221244",
+      "size": 3373,
+      "new_untracked": false
+    },
+    "backend/app/__init__.py": {
+      "sha256": "88cb2a32d94c6cc75072b96521b0b8ab9e63671d00781579503c54e374f50fa6",
+      "size": 2943,
+      "new_untracked": false
+    },
+    "backend/app/api/auth.py": {
+      "sha256": "e0f2e92d7f51c8418c604d4c64fb3a8766bb1c048323e9fb5952b1c3d0ec75b3",
+      "size": 881,
+      "new_untracked": true
+    },
+    "backend/app/data/auth.py": {
+      "sha256": "c3210232a6aa09de01b33f1c577ec1c27a54fcaf5ce6e66b4ec37db666a12443",
+      "size": 936,
+      "new_untracked": true
+    },
+    "backend/app/services/auth.py": {
+      "sha256": "a86174496ccf12b690f6d5d4233ac71f6abaf89fb42b2a394779d1a228313b5b",
+      "size": 3163,
+      "new_untracked": true
+    },
+    "backend/app/services/registration_inputs.py": {
+      "sha256": "e65b4a18d292a3e0e6d6105c8d9836cf7ef87d0e761df273f21636ae2bc58423",
+      "size": 4385,
+      "new_untracked": false
+    },
+    "backend/tests/test_auth.py": {
+      "sha256": "3a6d3decbd0b9c600283363e0623409fb5cbc66196fd4b878a0fcfdb7848f816",
+      "size": 11897,
+      "new_untracked": true
+    },
+    "backend/tests/test_boundaries.py": {
+      "sha256": "700cb1049303a6dff6a7d2312dc9f5444571f383e87388c4c348aa81c772f570",
+      "size": 11142,
+      "new_untracked": false
+    },
+    "decision-log.md": {
+      "sha256": "ad66342e3fe735a877e43c4e0cba62ffde833534de35ad2a7ad2a50f9b711ac2",
+      "size": 195989,
+      "new_untracked": false
+    },
+    "evidence/acceptance/1.2/acceptance-decision.json": {
+      "sha256": "444fef2db8dc3474465400685b20208238e60e192c35e86b0ba7fe93aa83bb2c",
+      "size": 58512,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/closeout.md": {
+      "sha256": "bdf00608045f936ce6cbc82130dd67cfda4748cbb97e846c47f96b885ad45355",
+      "size": 5711,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/commit-paths.txt": {
+      "sha256": "a877ff1c14ac6eb2664ab21b2caa2f119b323fb126933e396b45851d0e982199",
+      "size": 28569,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/development-01/backend-auth-first.log": {
+      "sha256": "560637b52b6bcd2b555e91602ffe814d66e230f3fdb8e7eee2126a1a95aa46d3",
+      "size": 6000,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/development-01/backend-auth-retest-01.log": {
+      "sha256": "8e3b0ab7f97d32a58752a89a86b0f1665e0ad70b94ec31efc9e3f6db5f80a60a",
+      "size": 4139,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/development-01/backend-full-first.log": {
+      "sha256": "f8f2635d29ccd1d5e1924327bd6d5c21678abcd5c13e891b5a42518e690ef910",
+      "size": 26521,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/development-01/backend-full-retest-01.log": {
+      "sha256": "9432637a434dda0284778eb51ae1dbdcbcf81383c566319400b774701e44e9f3",
+      "size": 24498,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/development-01/build-first.log": {
+      "sha256": "d349736ecd863ae52faa4cfb345eee164c41001096ef9ff8081a426e0fdfc93a",
+      "size": 423,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/development-01/environment.json": {
+      "sha256": "141b2d684bdf5c69f176bf0c3e32d647d130e0254035a056df99e0ad5c3d9fdc",
+      "size": 708,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/development-01/frontend-first.log": {
+      "sha256": "e10e71f40b183d59f02130cb045677bc128ba0791f625a7e7d96f722b015c734",
+      "size": 2992,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/development-01/frontend-retest-01.log": {
+      "sha256": "15d955d06f8fdb32c656300fb517dd34e0a24020f153c77717c90173991c2394",
+      "size": 2992,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/development-01/frontend-retest-02.log": {
+      "sha256": "1fefc9a68225aab1a84c89e99a2aef91e5bdd3248aa70271e0a966f2ab0bca03",
+      "size": 3118,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/development-01/preflight.json": {
+      "sha256": "b9d316fb314ab7bbe8a1d550898e1ac33164194988a7d3b9a44d9205ae32b083",
+      "size": 1415,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/final-acceptance-summary.md": {
+      "sha256": "5144f7d04577f7d3fbd3a823046d07065ea2c56f0c5a6b9c8a2d4a5aaae7b0b3",
+      "size": 8721,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/final-summary-checks-first-failure.json": {
+      "sha256": "bf447f5028efc2795dbca9440e8b4988630385b64f1204fe28566941bcfd7a99",
+      "size": 485,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/final-summary-checks.json": {
+      "sha256": "dba72221886cfdb98facdded88e80ffb0290ebdfd3fc1e6dbc1e73b6490c2e52",
+      "size": 2381,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/git-delivery.md": {
+      "sha256": "c85a0f73a73e374fb8d1f35cf621becadc68d956327f6e2e37c980b26dd80488",
+      "size": 3263,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/large-artifacts-restore.log": {
+      "sha256": "0fef588b366fcf7790d606f082c25b54d65a2f2e398ec6c93c17285a264293c1",
+      "size": 789,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/large-artifacts-verify.log": {
+      "sha256": "14c73b08fb6e0d3e8742faaa0035e2c1fcbd7af0a3334bb37244de37e914de68",
+      "size": 667,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/large-artifacts.json": {
+      "sha256": "769e9b1bf6aa84fb1beca078d473b07e2b98a8108dd9c903b2f3db3468acf5ff",
+      "size": 7542,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/manual-acceptance.md": {
+      "sha256": "0021db4574f581f0fb43928792f57f969def3d870722f3b2cc3cb41421305401",
+      "size": 7107,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/manual-check-guide.md": {
+      "sha256": "40a09326b09d9fa2183c54f3f5382cd3168e383757363edfe367dd2b99db8b1b",
+      "size": 4872,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/manual-preparation-01.json": {
+      "sha256": "1805b5bc3575b03c2f6273198d354c1c174a011951f101140cd0b6c98c6446fc",
+      "size": 2156,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/manual-results/batch-01.json": {
+      "sha256": "c9b847bb93b52cef18383269a21c682ba813b722c948f734388a9e17737cb689",
+      "size": 1659,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/manual-results/batch-02.json": {
+      "sha256": "f651a992aba8d5647aac3fbe464f152250f4732df04fa54049472926e6d5af85",
+      "size": 1461,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/manual-results/batch-03.json": {
+      "sha256": "3c876cd0aac0e87ae05b5f9739bb883132543957bdd7d32d31e7e3a8a297c43d",
+      "size": 2126,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-01/build.log": {
+      "sha256": "f6b19bd179b793f03053d3d741dea592121ae21125798d2dc69116204d117b5f",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-01/edge-results.json": {
+      "sha256": "607047ee61372b5bb723a07e5478f41df698f7bd9fdb11d19156dc4b925cb4a1",
+      "size": 1132,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-01/edge-step1-1280.png": {
+      "sha256": "7307b738bcb2a663e2a3952b49b36d537d7f6d89cc2eeeab2a39211368320761",
+      "size": 56609,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-01/edge-step2-1280.png": {
+      "sha256": "ed34850c1caae68260061a920bbaaafaa34dbdd95adca35f0075e402aff871c1",
+      "size": 52096,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-01/edge-step2-1440.png": {
+      "sha256": "3f33f2ba263ae2e02fdf9c2070fce64e6b7c6212cf9b14e5341a8582e03bcc78",
+      "size": 65715,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-01/edge-step2-640.png": {
+      "sha256": "e68b37c82428426517407c9da47a69847b7ebac5378942d3e1d9ecb15500c428",
+      "size": 41723,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-01/edge-success.png": {
+      "sha256": "15137cb13bae460324702b2d73de5d129efd9a6c61ae75abbe0d991223dc1dd2",
+      "size": 32151,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-01/edge.log": {
+      "sha256": "519d7eed085ede6206d47de2ad1ebcda3c2d65a22ce5ad1e8fe9ad03e262e133",
+      "size": 1367,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-01/restart.log": {
+      "sha256": "6245ec610de6012f55fa017b218852275c2e7a35c78e360eb793162a4e1f847a",
+      "size": 84,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-01/runtime-results.json": {
+      "sha256": "ec7fde1ea5a0bbd185a413814678b1b6acfbf94b42733cf95af26f643694c97c",
+      "size": 999,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-01/vite.log": {
+      "sha256": "5459971b7678c136908a06031d9f5ba96dd329b0e436bff8ac0b420f72fcde48",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-01/waitress.log": {
+      "sha256": "426c4971fa6b3a25498c00e64ce7bda07f91934260507f3e420aab6624a6d3ab",
+      "size": 84,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-02/build.log": {
+      "sha256": "0fe350757b025da7604fc30f36876986c467cf48b698672680a97d0a1cc1da07",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-02/edge-results.json": {
+      "sha256": "f163add6d67e539c2b615827f786b27e98a5e4b7d12128c651bdb9851bc521d0",
+      "size": 1221,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-02/edge-step1-1280.png": {
+      "sha256": "7307b738bcb2a663e2a3952b49b36d537d7f6d89cc2eeeab2a39211368320761",
+      "size": 56609,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-02/edge-step2-1280.png": {
+      "sha256": "ed34850c1caae68260061a920bbaaafaa34dbdd95adca35f0075e402aff871c1",
+      "size": 52096,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-02/edge-step2-1440.png": {
+      "sha256": "3f33f2ba263ae2e02fdf9c2070fce64e6b7c6212cf9b14e5341a8582e03bcc78",
+      "size": 65715,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-02/edge-step2-640.png": {
+      "sha256": "e68b37c82428426517407c9da47a69847b7ebac5378942d3e1d9ecb15500c428",
+      "size": 41723,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-02/edge-success.png": {
+      "sha256": "bb6793eaf74b5b53009d7c9ff9746584753f38ffd45c2f69e00abb0abf0ff9a0",
+      "size": 33910,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-02/edge.log": {
+      "sha256": "570baec919a922ee620be07a7a582e9b19fcca0d2186adfae3267ab9a6b602b5",
+      "size": 1457,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-02/restart.log": {
+      "sha256": "7ee2752add37f44817279ab926a00ccf9345f162bd87329a878f14631690f7e2",
+      "size": 84,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-02/runtime-results.json": {
+      "sha256": "688acb70194d622f78ef6bda307c9dc557d9b9a12d07a62b5b8ad989ec1ec086",
+      "size": 999,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-02/vite.log": {
+      "sha256": "f01b9af9c3a3184441db355c1c808aa97c289869fe4cf3ea6a5d8db33416876a",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/registration-regression-02/waitress.log": {
+      "sha256": "063671a783294f8ca4eae6871538a0bffeabd172dbb33aa4ba95c8ccd4bd1b38",
+      "size": 84,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/report.md": {
+      "sha256": "67168195989f2e334a53c9d282b1a25cd5c5dfd8b385b4feff5c490bf72f7179",
+      "size": 8785,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/build.log": {
+      "sha256": "c375e6d14ff0d07fcc4ce083fcbab834acecf4007c8fcae8b26f2ee4661fb11f",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/runtime-results.json": {
+      "sha256": "ace684c2dcd1b9f8135a581104bf4354603b68a78f8bcd5ff568c744e700e96f",
+      "size": 752,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/vite-edge.log": {
+      "sha256": "21732e25861fe7880c8c8d42afa8b3b163aaab7b294db849bf937eb98a1ecd42",
+      "size": 961,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/vite-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/vite-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/vite-edge/results.json": {
+      "sha256": "983511f63a4dbd1a9bf8d0ef114729fdc5a96fe59f2903623d117294701e76a1",
+      "size": 832,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/vite.log": {
+      "sha256": "5b6ff7d031c33cdf9b272cbbb5edda592868ed61193bb83ff4fc121f2a477c48",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/waitress-edge.log": {
+      "sha256": "f497108a889fe806623c8c1fae83370611b2a9dd00ed01290d983589fe0d83b9",
+      "size": 1323,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/waitress-edge/account-1280.png": {
+      "sha256": "d9038e9e8580ff79ef831f0154bc87eef13aaab30083e9b6695f637f2a69363b",
+      "size": 39445,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/waitress-edge/account-1440.png": {
+      "sha256": "f2ffcc4dfd5b036238f3ad22bd460f64571a75489841ac974814d6f512e67490",
+      "size": 41724,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/waitress-edge/account-640.png": {
+      "sha256": "380e94e80a701a705d2b3dfc0326caf108b528bf09e05907366e74f07900dc16",
+      "size": 37234,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/waitress-edge/context-network-failure.png": {
+      "sha256": "6fa42174ae1b5870a0188898f3451596559e709dff72a8ce57c049e20150e181",
+      "size": 23728,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/waitress-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/waitress-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/waitress-edge/results.json": {
+      "sha256": "183de1a34ea31b80a5b8ea876a28df63d872367c20b6cdb04f7cef3e8b0aadec",
+      "size": 1195,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-01/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/build.log": {
+      "sha256": "462842f52c00743274373fa33fd8bc6425cb05860c7e4d967f00e01991a57d48",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/runtime-results.json": {
+      "sha256": "87db5fa969c6106386fce1c313dee8f16953719d8999799b6dfb355ec6f6e2db",
+      "size": 752,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/vite-edge.log": {
+      "sha256": "7e9be87bfa6a737939128d3b975d436c07b018ded7437dc03ed144d84878dd8c",
+      "size": 961,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/vite-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/vite-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/vite-edge/results.json": {
+      "sha256": "983511f63a4dbd1a9bf8d0ef114729fdc5a96fe59f2903623d117294701e76a1",
+      "size": 832,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/vite.log": {
+      "sha256": "1e23fe57241afc3cbc256790304c53bdf127c61d54da3ce3260e2b5781513c92",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/waitress-edge.log": {
+      "sha256": "e276d7ebc5827f9e53b9ee07d4a7957a1d8b99c692c3d33326d2816f7534f610",
+      "size": 1323,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/waitress-edge/account-1280.png": {
+      "sha256": "d9038e9e8580ff79ef831f0154bc87eef13aaab30083e9b6695f637f2a69363b",
+      "size": 39445,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/waitress-edge/account-1440.png": {
+      "sha256": "f2ffcc4dfd5b036238f3ad22bd460f64571a75489841ac974814d6f512e67490",
+      "size": 41724,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/waitress-edge/account-640.png": {
+      "sha256": "380e94e80a701a705d2b3dfc0326caf108b528bf09e05907366e74f07900dc16",
+      "size": 37234,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/waitress-edge/context-network-failure.png": {
+      "sha256": "17784234c2c9622593a3b79e13218dea6daefd092571ef5509f74e7e2b4609e6",
+      "size": 23726,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/waitress-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/waitress-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/waitress-edge/results.json": {
+      "sha256": "183de1a34ea31b80a5b8ea876a28df63d872367c20b6cdb04f7cef3e8b0aadec",
+      "size": 1195,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-02/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/build.log": {
+      "sha256": "7cb6cd5dd125754d789ea26226c7a2c86dc5c034eea3a694888f1e045af42574",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/runtime-results.json": {
+      "sha256": "416780380738c9d952da99d37ab018ace7eb1fd2c97a89b228ca0a5ee88f71d2",
+      "size": 752,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/vite-edge.log": {
+      "sha256": "d8d2dc30f8405f16877fbc66272e99c28c257d2918d61c23cba1a90ed5d78714",
+      "size": 961,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/vite-edge/login-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/vite-edge/login-1440.png": {
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "size": 44070,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/vite-edge/login-640.png": {
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "size": 32473,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/vite-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/vite-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/vite-edge/results.json": {
+      "sha256": "983511f63a4dbd1a9bf8d0ef114729fdc5a96fe59f2903623d117294701e76a1",
+      "size": 832,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/vite.log": {
+      "sha256": "ce9a1ffe7f7423cc21b367713097e76f34c7e787bc4855c7d6c4333a16fde816",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/waitress-edge.log": {
+      "sha256": "e41c53631434f90d070e01c1624da3eff68ee80ae74514166e51d7557d7c893d",
+      "size": 1443,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/waitress-edge/account-1280.png": {
+      "sha256": "d9038e9e8580ff79ef831f0154bc87eef13aaab30083e9b6695f637f2a69363b",
+      "size": 39445,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/waitress-edge/account-1440.png": {
+      "sha256": "f2ffcc4dfd5b036238f3ad22bd460f64571a75489841ac974814d6f512e67490",
+      "size": 41724,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/waitress-edge/account-640.png": {
+      "sha256": "380e94e80a701a705d2b3dfc0326caf108b528bf09e05907366e74f07900dc16",
+      "size": 37234,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/waitress-edge/context-network-failure.png": {
+      "sha256": "17784234c2c9622593a3b79e13218dea6daefd092571ef5509f74e7e2b4609e6",
+      "size": 23726,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/waitress-edge/login-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/waitress-edge/login-1440.png": {
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "size": 44070,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/waitress-edge/login-640.png": {
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "size": 32473,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/waitress-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/waitress-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/waitress-edge/results.json": {
+      "sha256": "2fcb02245a753f8d952ae8fb7802ada54168831626d3e4a1706f6880cbcc0256",
+      "size": 1314,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-03/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/build.log": {
+      "sha256": "0fe350757b025da7604fc30f36876986c467cf48b698672680a97d0a1cc1da07",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/runtime-results.json": {
+      "sha256": "2285807e9a2381af2c61e3d27ba6bb509613403a07bddf2e20e55efe2fb26869",
+      "size": 752,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/vite-edge.log": {
+      "sha256": "8d08e5f84b1d316d438482d4547a4048cef243ed4719d538b62fe5911438185f",
+      "size": 961,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/vite-edge/login-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/vite-edge/login-1440.png": {
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "size": 44070,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/vite-edge/login-640.png": {
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "size": 32473,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/vite-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/vite-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/vite-edge/results.json": {
+      "sha256": "983511f63a4dbd1a9bf8d0ef114729fdc5a96fe59f2903623d117294701e76a1",
+      "size": 832,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/vite.log": {
+      "sha256": "348e85f669dd8214b40c6804a9ae162d70399e07f1e628cd83fd38b07c3ffb42",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/waitress-edge.log": {
+      "sha256": "138a16bf4128c0eccf98cb37b121bcd264d91dfcd207f0a5e361b8861535222e",
+      "size": 1564,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/waitress-edge/account-1280.png": {
+      "sha256": "d9038e9e8580ff79ef831f0154bc87eef13aaab30083e9b6695f637f2a69363b",
+      "size": 39445,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/waitress-edge/account-1440.png": {
+      "sha256": "f2ffcc4dfd5b036238f3ad22bd460f64571a75489841ac974814d6f512e67490",
+      "size": 41724,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/waitress-edge/account-640.png": {
+      "sha256": "380e94e80a701a705d2b3dfc0326caf108b528bf09e05907366e74f07900dc16",
+      "size": 37234,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/waitress-edge/context-network-failure.png": {
+      "sha256": "6fa42174ae1b5870a0188898f3451596559e709dff72a8ce57c049e20150e181",
+      "size": 23728,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/waitress-edge/login-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/waitress-edge/login-1440.png": {
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "size": 44070,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/waitress-edge/login-640.png": {
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "size": 32473,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/waitress-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/waitress-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/waitress-edge/results.json": {
+      "sha256": "d80bc4a86feb8aeacd4d78bac4de594ecd16de8764b22d8f8b6c7ff227c26897",
+      "size": 1434,
+      "new_untracked": true
+    },
+    "evidence/acceptance/1.2/runtime-04/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/issues.csv": {
+      "sha256": "7df7aefe95b7fcde7f20748d054294d60230ddda4a4ff857daddfe34ff927cc7",
+      "size": 14327,
+      "new_untracked": false
+    },
+    "evidence/metrics.csv": {
+      "sha256": "8adc4bd48cb9d570d733ba113a3e86f96ecdd579549b8e6eaa1aaae66f6d8176",
+      "size": 5574,
+      "new_untracked": false
+    },
+    "evidence/reviews/1.2/delivery-01/complete.patch": {
+      "sha256": "bfed61bb61c557cf21a507780fcb90d8c9428ecc28729a1225b9e1a6f89a2354",
+      "size": 11362342,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/delivery-01/files.txt": {
+      "sha256": "02c47225a026b6f8ffa9848cc4af3d03ecb7bf6a51a403f2beeaab4009c303c1",
+      "size": 8427,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/delivery-01/manifest.json": {
+      "sha256": "272745a2b9efa859d58d8c068a25ddfef87bb0f963c73f944d0424cf021a37a5",
+      "size": 31182,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/delivery-01/review-input.zip": {
+      "sha256": "47b076b44a0f6bc9aa2cc3d12edd8924af4ebd14118bffb2c41e41142e970a96",
+      "size": 17667801,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/developer-input-01/complete.patch": {
+      "sha256": "05d8359794a1735c6e447f830de2201b436b6de7158b39cfe6b782a02fb3d161",
+      "size": 2828432,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/developer-input-01/files.txt": {
+      "sha256": "5f4786ae61ddbc58901a85af7749e7a6f6056f9076d8487f5e73792ee9b10a04",
+      "size": 8056,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/developer-input-01/manifest.json": {
+      "sha256": "6688ba0c6908fea3bfcfd867db0c76b846e72fe61aefab02fda30a82ab6d90fc",
+      "size": 29686,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/developer-input-01/review-input.zip": {
+      "sha256": "428e3445a4aee540331d9088a83ae8f00b3319dde546d8a1aa29601b647f9472",
+      "size": 4369282,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/final-readiness.json": {
+      "sha256": "f7933bf7333e813f63cb9ddf97221beb42be209db66afaa5e486985205b714b6",
+      "size": 2041,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/backend-regression.log": {
+      "sha256": "0df7ad1ed25a9a70e75d76f3e121061f955ab7d24255d601d52c2b2e0f98f6b8",
+      "size": 24562,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-edge/build.log": {
+      "sha256": "449f8c4a5331c253ef1b4a500f91359cb06c24b68df30876c17676a7ef04e74c",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-edge/edge-waitress.log": {
+      "sha256": "0f8c8cd8601b8a58a8a2b519698074b40cbcc41a1689cdadf2bb87a39f1e6aaf",
+      "size": 1125,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-edge/helper-provenance.json": {
+      "sha256": "1aa9007141091c4ff50c23ee2c4734ad801749422ebf81505266f65492eb7255",
+      "size": 164,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-edge/probe.mjs": {
+      "sha256": "5417d06d408643f8fe657c5d575508b336300494161050e53b348fbddb0b6fbc",
+      "size": 11776,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-edge/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-edge/waitress/before-stuck-login.png": {
+      "sha256": "2e7327ee631e6388f93e80e9d695ab5f02f3e755e378f1514e20ee2197ad219f",
+      "size": 36875,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-edge/waitress/home.png": {
+      "sha256": "229118e3074e34d1873323a20a3440b0352bcea76feac892aa0149678916001e",
+      "size": 36552,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-edge/waitress/result.json": {
+      "sha256": "cce6c9141ba02afaf3f65f21dc0cf18976e2c9bfa7c31236360ed58c4a63f363",
+      "size": 2099,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-edge/waitress/setup.png": {
+      "sha256": "229118e3074e34d1873323a20a3440b0352bcea76feac892aa0149678916001e",
+      "size": 36552,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-sources/frontend/src/App.vue": {
+      "sha256": "5cf6e8dee2eb93c4f95f55381ae2970bd36e73808830327b7d8297604c66b21a",
+      "size": 2428,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-sources/frontend/src/auth.js": {
+      "sha256": "f7d0ca69993ee66e68ffd0f7cfe40b818b4a693b33f76f19f7889b8ccb6d6303",
+      "size": 3583,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-sources/frontend/src/views/SetupView.vue": {
+      "sha256": "d7b74b1d148d7a5db43b4120d0b1f21330e692072c8cfb0c4866404bb499d0e4",
+      "size": 1605,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-sources/frontend/tests/auth.test.js": {
+      "sha256": "69fcb7389b2faf15dd0ee5199e5590093eb08903b30813791f294fc0b84c5795",
+      "size": 5443,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-sources/scripts/verify_auth_edge.mjs": {
+      "sha256": "16054fef3d6bebe375c8a1cbb23bdb7b16477fde069b787c71d216a776ff2254",
+      "size": 14280,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/before-sources/scripts/verify_auth_runtime.py": {
+      "sha256": "f6f938929b7575b5e813b7c37a4046997bcb99805112ea1b2fe13b2a9709ba57",
+      "size": 4603,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/build.log": {
+      "sha256": "7f0b80c926e8c6fca596417300c2fe9922efa9c85be5c6988b3e72cd5544c2f2",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/edge-vite.log": {
+      "sha256": "9c3519875b7304cb2b44ad5e188e98190cd76da579beaa7ff376f447ac876ac0",
+      "size": 2667,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/edge-waitress.log": {
+      "sha256": "8339a47eaa940cdaa9ebdf2b14aeba822983870a4e4b0bf26ac396cd4be22bf2",
+      "size": 2671,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/helper-provenance.json": {
+      "sha256": "1aa9007141091c4ff50c23ee2c4734ad801749422ebf81505266f65492eb7255",
+      "size": 164,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/probe.mjs": {
+      "sha256": "5417d06d408643f8fe657c5d575508b336300494161050e53b348fbddb0b6fbc",
+      "size": 11776,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/vite.log": {
+      "sha256": "81ff308c3df87d6d3c9139ad58b90aa525474973f1a3b53a8895b05450fb894b",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/vite/fresh-failure-recovered.png": {
+      "sha256": "604c68eac5818c55f15cc77994716762097b2a9dcb954ef79033c28ca659291f",
+      "size": 38983,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/vite/fresh-failure-retry.png": {
+      "sha256": "d08f2cb7c423d6181f408035b3c224291ed83e2e8e54936e9870676e2bdf6dbc",
+      "size": 31193,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/vite/home.png": {
+      "sha256": "955bd5b744f24728e5e5819cd3904cd1f5bfa7439be5021ba1ae988229420560",
+      "size": 39627,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/vite/result.json": {
+      "sha256": "160a5824a43ec61ec4c58355274eb3f2af0540bb293f5126e498997d84f54976",
+      "size": 3739,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/vite/setup.png": {
+      "sha256": "955bd5b744f24728e5e5819cd3904cd1f5bfa7439be5021ba1ae988229420560",
+      "size": 39627,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/vite/success-recovered.png": {
+      "sha256": "604c68eac5818c55f15cc77994716762097b2a9dcb954ef79033c28ca659291f",
+      "size": 38983,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/vite/twice-suspended-recovered.png": {
+      "sha256": "86281cbde040f4255c9e6155efa2a64b269fe337fcec9f3a2aea628985717a62",
+      "size": 38984,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/vite/twice-suspended-retry.png": {
+      "sha256": "d34b55e24d897445485b24973ef3ca99e68713970b1615f0d2c385e54429f6ef",
+      "size": 32459,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/vite/unknown-login-recovered.png": {
+      "sha256": "3fed6ccc5aa70b63fed8afce9d590e2a12d3df24815e6515576b63e6892da627",
+      "size": 41232,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/vite/unknown-logout-recovered.png": {
+      "sha256": "23c4d34486493b92f53c4d16a55d7dc8f42d5e223ecc7ecc838bca934bf2d9a1",
+      "size": 39085,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/waitress/fresh-failure-recovered.png": {
+      "sha256": "604c68eac5818c55f15cc77994716762097b2a9dcb954ef79033c28ca659291f",
+      "size": 38983,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/waitress/fresh-failure-retry.png": {
+      "sha256": "654b82d3610901632347d9acac362170158962fa85d3571b53c9853486abfd49",
+      "size": 31195,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/waitress/home.png": {
+      "sha256": "955bd5b744f24728e5e5819cd3904cd1f5bfa7439be5021ba1ae988229420560",
+      "size": 39627,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/waitress/result.json": {
+      "sha256": "160a5824a43ec61ec4c58355274eb3f2af0540bb293f5126e498997d84f54976",
+      "size": 3739,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/waitress/setup.png": {
+      "sha256": "955bd5b744f24728e5e5819cd3904cd1f5bfa7439be5021ba1ae988229420560",
+      "size": 39627,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/waitress/success-recovered.png": {
+      "sha256": "604c68eac5818c55f15cc77994716762097b2a9dcb954ef79033c28ca659291f",
+      "size": 38983,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/waitress/twice-suspended-recovered.png": {
+      "sha256": "86281cbde040f4255c9e6155efa2a64b269fe337fcec9f3a2aea628985717a62",
+      "size": 38984,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/waitress/twice-suspended-retry.png": {
+      "sha256": "65562e0363d3a0958593dcbea4e05ad857e84d0ab96edde81e482964975d16a6",
+      "size": 32459,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/waitress/unknown-login-recovered.png": {
+      "sha256": "3fed6ccc5aa70b63fed8afce9d590e2a12d3df24815e6515576b63e6892da627",
+      "size": 41232,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-01/waitress/unknown-logout-recovered.png": {
+      "sha256": "23c4d34486493b92f53c4d16a55d7dc8f42d5e223ecc7ecc838bca934bf2d9a1",
+      "size": 39085,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/build.log": {
+      "sha256": "d61754aff8ee8aa41d67cc654fa40d8c9bb6fe3a9342324f342784a7ce6d2c41",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/edge-vite.log": {
+      "sha256": "8157f148bcc79cd8a0fc51aacb215841571a89a56247372acec80c1b4e35aa33",
+      "size": 2667,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/edge-waitress.log": {
+      "sha256": "64fabdd9549adfeea676cade552d41c58123b3908737fb58e389a04ae9e7ff92",
+      "size": 2671,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/helper-provenance.json": {
+      "sha256": "1aa9007141091c4ff50c23ee2c4734ad801749422ebf81505266f65492eb7255",
+      "size": 164,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/probe.mjs": {
+      "sha256": "5417d06d408643f8fe657c5d575508b336300494161050e53b348fbddb0b6fbc",
+      "size": 11776,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/vite.log": {
+      "sha256": "652d5f75607a9108f4ce3732950c30131ce5c1c4b2cc9d6bd42f283762761663",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/vite/fresh-failure-recovered.png": {
+      "sha256": "604c68eac5818c55f15cc77994716762097b2a9dcb954ef79033c28ca659291f",
+      "size": 38983,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/vite/fresh-failure-retry.png": {
+      "sha256": "d08f2cb7c423d6181f408035b3c224291ed83e2e8e54936e9870676e2bdf6dbc",
+      "size": 31193,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/vite/home.png": {
+      "sha256": "955bd5b744f24728e5e5819cd3904cd1f5bfa7439be5021ba1ae988229420560",
+      "size": 39627,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/vite/result.json": {
+      "sha256": "160a5824a43ec61ec4c58355274eb3f2af0540bb293f5126e498997d84f54976",
+      "size": 3739,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/vite/setup.png": {
+      "sha256": "955bd5b744f24728e5e5819cd3904cd1f5bfa7439be5021ba1ae988229420560",
+      "size": 39627,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/vite/success-recovered.png": {
+      "sha256": "604c68eac5818c55f15cc77994716762097b2a9dcb954ef79033c28ca659291f",
+      "size": 38983,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/vite/twice-suspended-recovered.png": {
+      "sha256": "86281cbde040f4255c9e6155efa2a64b269fe337fcec9f3a2aea628985717a62",
+      "size": 38984,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/vite/twice-suspended-retry.png": {
+      "sha256": "0a5b124d79f30bdb5f11a679d1bf5a6c262592588538c16ba9a46888ecaf612f",
+      "size": 32461,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/vite/unknown-login-recovered.png": {
+      "sha256": "d5a563dbf345da1bf3021b85ccf10fe10911bb1034e39bb0f8c0dfea8b4cc4f9",
+      "size": 41230,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/vite/unknown-logout-recovered.png": {
+      "sha256": "23c4d34486493b92f53c4d16a55d7dc8f42d5e223ecc7ecc838bca934bf2d9a1",
+      "size": 39085,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/waitress/fresh-failure-recovered.png": {
+      "sha256": "604c68eac5818c55f15cc77994716762097b2a9dcb954ef79033c28ca659291f",
+      "size": 38983,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/waitress/fresh-failure-retry.png": {
+      "sha256": "d08f2cb7c423d6181f408035b3c224291ed83e2e8e54936e9870676e2bdf6dbc",
+      "size": 31193,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/waitress/home.png": {
+      "sha256": "955bd5b744f24728e5e5819cd3904cd1f5bfa7439be5021ba1ae988229420560",
+      "size": 39627,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/waitress/result.json": {
+      "sha256": "160a5824a43ec61ec4c58355274eb3f2af0540bb293f5126e498997d84f54976",
+      "size": 3739,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/waitress/setup.png": {
+      "sha256": "955bd5b744f24728e5e5819cd3904cd1f5bfa7439be5021ba1ae988229420560",
+      "size": 39627,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/waitress/success-recovered.png": {
+      "sha256": "604c68eac5818c55f15cc77994716762097b2a9dcb954ef79033c28ca659291f",
+      "size": 38983,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/waitress/twice-suspended-recovered.png": {
+      "sha256": "86281cbde040f4255c9e6155efa2a64b269fe337fcec9f3a2aea628985717a62",
+      "size": 38984,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/waitress/twice-suspended-retry.png": {
+      "sha256": "d34b55e24d897445485b24973ef3ca99e68713970b1615f0d2c385e54429f6ef",
+      "size": 32459,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/waitress/unknown-login-recovered.png": {
+      "sha256": "d5a563dbf345da1bf3021b85ccf10fe10911bb1034e39bb0f8c0dfea8b4cc4f9",
+      "size": 41230,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/context-return-after-02/waitress/unknown-logout-recovered.png": {
+      "sha256": "23c4d34486493b92f53c4d16a55d7dc8f42d5e223ecc7ecc838bca934bf2d9a1",
+      "size": 39085,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/complete.patch.parts/part-001.gz": {
+      "sha256": "475f64ef3fab0e463b51c0f23f7ce9ff7e2ca961b8e4aa99d5bcaa9d59215f9a",
+      "size": 26889882,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/complete.patch.parts/part-002.gz": {
+      "sha256": "8e3c102882f882d56b551973f5036fd358b58b5124a1da11290462ef79ab68d4",
+      "size": 26459553,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/complete.patch.parts/part-003.gz": {
+      "sha256": "2ce42509fc4b2dbe7e8ca59a4885fd0a9bedfb6d4bed00470d18764a08cfc64a",
+      "size": 26707960,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/complete.patch.parts/part-004.gz": {
+      "sha256": "73ad6bec52164837775ef8b0bb2f64590b26b3d4bb5a06b45286edac1c8a55da",
+      "size": 27426054,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/complete.patch.parts/part-005.gz": {
+      "sha256": "1b8c6e13b07e20a5a8dabfc2ee0325fb6b48c98bed4e53109bd2854bde7c100d",
+      "size": 27425992,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/complete.patch.parts/part-006.gz": {
+      "sha256": "a468b58325706307efc38e83e909334bc59b3ca73c7010de7b2470de3e9cff3a",
+      "size": 27284855,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/complete.patch.parts/part-007.gz": {
+      "sha256": "f67dc28f8bd3b7bd061b87868aa21496822db436f0339c674982958cd39c7bc8",
+      "size": 571069,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/files.txt": {
+      "sha256": "e9f635d61462eb04783435a11ba23e9227f6b0ce02d611de093b25d299cce82c",
+      "size": 21427,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/manifest.json": {
+      "sha256": "a3cd4b8fd1e5e5aafcccc7a5b4d0b2049ab0b9f0bc6047e66420ca3679554d05",
+      "size": 73313,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/review-input.zip.parts/part-001.gz": {
+      "sha256": "b4d0066346a189ece298f7c5d0d316cb018ae55fdc8ccbe98f6dc1c4ecc9e070",
+      "size": 33560585,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/review-input.zip.parts/part-002.gz": {
+      "sha256": "bfc92f69c28946b2cf41a6a4831de8b628025e2b2c6980f91cec58d21c940fee",
+      "size": 33561934,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/review-input.zip.parts/part-003.gz": {
+      "sha256": "e1d9ada85a446dec26988d874b6438029f956d6616816c0e58096a48c05f651d",
+      "size": 33564607,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/review-input.zip.parts/part-004.gz": {
+      "sha256": "a27e0d5e4209610cdd9051d92366a956bb1e1758cf33dd505637726ba4dfcc9e",
+      "size": 33564645,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/review-input.zip.parts/part-005.gz": {
+      "sha256": "4e9313a841da76dbe7e82230e9709cbc4ff9d94b744d5334d6b1702f86935b71",
+      "size": 33559461,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/review-input.zip.parts/part-006.gz": {
+      "sha256": "d02c779588b0686fafbc2b9387b6b82ce44e10920905d2665e885dafddcc9b8f",
+      "size": 33564264,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/review-input.zip.parts/part-007.gz": {
+      "sha256": "3423b453187c700a66de2085d7d6a6fbeb13dde55b524ccf9d233b9e6045e872",
+      "size": 33564572,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/review-input.zip.parts/part-008.gz": {
+      "sha256": "c339106c0f10b51ee60c989c38f85c8d37c5302b4522e1e74adfbc831c94ffc0",
+      "size": 33564645,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/review-input.zip.parts/part-009.gz": {
+      "sha256": "e5b1a8ef82de2b942b08950dee8365395ed24b29d865a0cd976433ccdfb3eca9",
+      "size": 33564645,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/review-input.zip.parts/part-010.gz": {
+      "sha256": "1dc656d978a96d614732cd72d63afc3c405c425f99a50e0d426118de7f3ba539",
+      "size": 16229666,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery/complete.patch": {
+      "sha256": "afceef6ca13a533bba772bf5be70f39de7a52f1e14d6bf697e9b6ed15443d12f",
+      "size": 50157562,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery/files.txt": {
+      "sha256": "e0b5b0700495841552567ebe6de558ccaa204bf25956036807608be705ea97d9",
+      "size": 21093,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery/manifest.json": {
+      "sha256": "1e0ec769ae063a3bb8643191d75990fda77bf62b1dca3efaae452b8eaaa07646",
+      "size": 72177,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/delivery/review-input.zip": {
+      "sha256": "a7298528c733efe19402b67607abac4cc909c1639cd816f67ea7497789faac6a",
+      "size": 78350034,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/final-checks-first-failure.json": {
+      "sha256": "63ad5784a91b1d6140d7e84d5cc33053c21ec263620c7e6cedb34483f58c4a6e",
+      "size": 800,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/final-checks.json": {
+      "sha256": "71f1000cc2f6b549e1b5c7941f7a75e61f853c765474e1ce92f70184a382b0e8",
+      "size": 2559,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/fix-only.patch": {
+      "sha256": "9536de4d264a5d1985a4aa692a96abb76936b548f7a09987274aa9ef7fbea12b",
+      "size": 19096,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/frontend-after-fix-02.log": {
+      "sha256": "3276a64f044f10d83491bc1742c30a1ff73de6340ff84082f85e9ef7f6313faf",
+      "size": 4108,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/frontend-after-fix.log": {
+      "sha256": "11c94a97e5b925ea43e63f8a033d1b3c8ede902bcba344806c8021585fd04122",
+      "size": 4109,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/frontend-before-fix-02.log": {
+      "sha256": "abb98900e151ef3898cc0530cdebd2e28c9dec78f84b201f7a3bf9606a254b90",
+      "size": 11060,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/frontend-before-fix.log": {
+      "sha256": "1bff6277b3e75d33f10a38b3755562a235b6a424ba278c3d64f97675a55ca105",
+      "size": 2358,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/preflight.json": {
+      "sha256": "480f1a1f947c75f1f6cef910cb9318ad284d34811b052750f00c3ee925465bcd",
+      "size": 41126,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/recheck-request.md": {
+      "sha256": "a9b7a4a88670001934ced0c1b63c4e3ab4faba5eb3deee1f60a4fc17d096164e",
+      "size": 3626,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/registration-runtime/build.log": {
+      "sha256": "7608189cfcbb49a2829d0216907f5d9c1b11536424d7a7b4cad18dfc44e9cb06",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/registration-runtime/edge-results.json": {
+      "sha256": "f163add6d67e539c2b615827f786b27e98a5e4b7d12128c651bdb9851bc521d0",
+      "size": 1221,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/registration-runtime/edge-step1-1280.png": {
+      "sha256": "7307b738bcb2a663e2a3952b49b36d537d7f6d89cc2eeeab2a39211368320761",
+      "size": 56609,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/registration-runtime/edge-step2-1280.png": {
+      "sha256": "ed34850c1caae68260061a920bbaaafaa34dbdd95adca35f0075e402aff871c1",
+      "size": 52096,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/registration-runtime/edge-step2-1440.png": {
+      "sha256": "3f33f2ba263ae2e02fdf9c2070fce64e6b7c6212cf9b14e5341a8582e03bcc78",
+      "size": 65715,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/registration-runtime/edge-step2-640.png": {
+      "sha256": "e68b37c82428426517407c9da47a69847b7ebac5378942d3e1d9ecb15500c428",
+      "size": 41723,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/registration-runtime/edge-success.png": {
+      "sha256": "15137cb13bae460324702b2d73de5d129efd9a6c61ae75abbe0d991223dc1dd2",
+      "size": 32151,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/registration-runtime/edge.log": {
+      "sha256": "182dbd806e9d6ff0e1ecc13bd87372c9ffc6b3f84ca9afffba203928cff327b2",
+      "size": 1456,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/registration-runtime/restart.log": {
+      "sha256": "3f57f107b7ac27aecfe1cb5432627e7175e0fa20415139d6eeb43b729a91fe65",
+      "size": 84,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/registration-runtime/runtime-results.json": {
+      "sha256": "656cc6e73c1e0fea54c56e9dd15d53a03c919176155e7125a1ad0f437ac90d28",
+      "size": 999,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/registration-runtime/vite.log": {
+      "sha256": "6454e01e8df4c9b784d33f0b3a3b3556f07179d01e69006d15dafee220ed88ca",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/registration-runtime/waitress.log": {
+      "sha256": "de5e30cbbbc1de35a53e3324ff14cbeaf57352d164042b628864fe2b8d28e2e5",
+      "size": 84,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/report.md": {
+      "sha256": "242b104eed76e0042c8b6c9fbf924a11c612d2bf767e412d7e6897bf314d20c4",
+      "size": 8479,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/build.log": {
+      "sha256": "a5deb75f1a486feac285a33fe215df37e64ee4f2acbb30ae1d5a2325ad888179",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/runtime-results.json": {
+      "sha256": "3e31d0e5708f1851f066ba01300b55673a3c7e400d20f695dc65849b9b506b5f",
+      "size": 752,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/vite-edge.log": {
+      "sha256": "474d3ac4532a000bf564ae64b991bbf651fb1e799599f79795b8d0d3e548115f",
+      "size": 963,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/vite-edge/login-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/vite-edge/login-1440.png": {
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "size": 44070,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/vite-edge/login-640.png": {
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "size": 32473,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/vite-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/vite-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/vite-edge/results.json": {
+      "sha256": "983511f63a4dbd1a9bf8d0ef114729fdc5a96fe59f2903623d117294701e76a1",
+      "size": 832,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/vite.log": {
+      "sha256": "a71091f7d9c72791973d37c33d4b100b10f09ced92346ef63c863235b6007c41",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/waitress-edge.log": {
+      "sha256": "db7125d542afc5f86c5eb59fc2b3df7b149186d9300414f2c87d887cba6e13fd",
+      "size": 1566,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/waitress-edge/account-1280.png": {
+      "sha256": "22dcfe8483a1c5ca7f64255be42cdec8586b5d744682c2f431d48941fffedef3",
+      "size": 39447,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/waitress-edge/account-1440.png": {
+      "sha256": "f2ffcc4dfd5b036238f3ad22bd460f64571a75489841ac974814d6f512e67490",
+      "size": 41724,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/waitress-edge/account-640.png": {
+      "sha256": "380e94e80a701a705d2b3dfc0326caf108b528bf09e05907366e74f07900dc16",
+      "size": 37234,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/waitress-edge/context-network-failure.png": {
+      "sha256": "17784234c2c9622593a3b79e13218dea6daefd092571ef5509f74e7e2b4609e6",
+      "size": 23726,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/waitress-edge/login-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/waitress-edge/login-1440.png": {
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "size": 44070,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/waitress-edge/login-640.png": {
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "size": 32473,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/waitress-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/waitress-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/waitress-edge/results.json": {
+      "sha256": "d80bc4a86feb8aeacd4d78bac4de594ecd16de8764b22d8f8b6c7ff227c26897",
+      "size": 1434,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/runtime/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/fix-001/source-changes.json": {
+      "sha256": "50d5ac3869723a9a7bb83f0f218a9e86363ef3cc504e2e900c3fa1abd552fa7b",
+      "size": 1279,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/handoff.md": {
+      "sha256": "c6b70ac321a0a7f264c8e11958f7693aab31d4960dc3651ae0db927772e7dfd0",
+      "size": 1108,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/new-review-request.md": {
+      "sha256": "e380404e07a07432d42f98b3cdb1595d7fa2246dc36f87a41abd74b12e6fdf6c",
+      "size": 4464,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/review-history-summary.md": {
+      "sha256": "a023dea82032eedeb720adab95f5554849256d9171b7b2093a1aff62b73a2051",
+      "size": 1630,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/audit_delivery.py": {
+      "sha256": "6819dbf9c3ba98ec54dc69aef64ec3e034e18a457a5d93aade26676d76128a4f",
+      "size": 4708,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/auth-runtime-first.log": {
+      "sha256": "aa48dad7074d7a3b49dcfcd334300dffafd24a2c900e1996d2c33de6436910c6",
+      "size": 754,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/backend-first.log": {
+      "sha256": "711f2e35846d47426d76b52bed8aba1345a1c00415d0254d8ce509ae0942c53b",
+      "size": 24498,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/build-first.log": {
+      "sha256": "98c8094f85804f877769c677650f45715b87873a3f5aad78f3ab890cb21a22aa",
+      "size": 423,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/context-return-first.log": {
+      "sha256": "f53b5364c300d4d529f9d220c6445525c5687f4c384283f4d8d617427270380f",
+      "size": 295,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/context-return-module.json": {
+      "sha256": "9d9594175e08cb58175a459295caa43325ab743923d36aa471f0e16cd452219c",
+      "size": 452,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/context-return-retest-01.log": {
+      "sha256": "f5134bfc5dac6f9eed4e31ca2be3db3423d60911641a893d9e0a379953ca2cfd",
+      "size": 1418,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/context-return-retest-01/helper-provenance.json": {
+      "sha256": "1aa9007141091c4ff50c23ee2c4734ad801749422ebf81505266f65492eb7255",
+      "size": 164,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/context-return-retest-01/probe.log": {
+      "sha256": "72bb6eaec1a506bd1f1beb7f611829de60dce213e002e2e4e831152c40f29a56",
+      "size": 933,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/context-return-retest-01/probe.mjs": {
+      "sha256": "54a3f7968784c4f93310b4c8f3ed12927ce57d7069e70534f283772492b6000e",
+      "size": 7359,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/context-return-retest-01/result.json": {
+      "sha256": "b7f571410c3e91426e81276414f58b111d6c8f68fb06b99e99bf7dd3d40a0f81",
+      "size": 1389,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/context-return-retest-01/stuck-login.png": {
+      "sha256": "2e7327ee631e6388f93e80e9d695ab5f02f3e755e378f1514e20ee2197ad219f",
+      "size": 36875,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/context-return-retest-01/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/context-return-runner-first-source.txt": {
+      "sha256": "823772f1f538356c08ae9dc3fbc2f72a6a05bd781bd515eee09778e1e90ca4fe",
+      "size": 4347,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/delivery-audit-first.log": {
+      "sha256": "517738b0008f3c806f61d18f5f51aacc66923c2649587564cd4d5f6a7de8ed7f",
+      "size": 3185,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/delivery-audit.json": {
+      "sha256": "ed96594bb31f639c2f21c7890000279f97185d93a39bfb3cdcca43c8b78e36e4",
+      "size": 51804,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/final-checks.json": {
+      "sha256": "dc83bc1a3bad7284d1f441d90de902f2f99ff544831bdb382a265cb0da67dcf2",
+      "size": 2296,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/findings.json": {
+      "sha256": "03765d1feeaadea316e805ae33cfd589e280a5a0cb8b2d41f79e07f3a5b5338f",
+      "size": 2274,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/frontend-first.log": {
+      "sha256": "f01ef29d3a9d290186d22a981493145bbc71ed6857be1a11aadaf4bf17a36596",
+      "size": 3116,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/home-copy-first.log": {
+      "sha256": "161cf673527d66a84c532b482f4232431425ac4bb80365b730d41279020a16bb",
+      "size": 1020,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/home-copy-first/home.png": {
+      "sha256": "67fa82efce36c189b9db3848d50180a9c5fe2b31086f3c34f8f8bb21f30eb877",
+      "size": 37520,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/home-copy-first/probe.log": {
+      "sha256": "aaf7fbeedaa69472de62f6b14b015ef1cf8f1ddece2cc21bf815a617c63a2a8f",
+      "size": 771,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/home-copy-first/probe.mjs": {
+      "sha256": "a244a15c15da46d00e1f3b79cace6ea73b6766e75603517868e5898cc534d71a",
+      "size": 5435,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/home-copy-first/result.json": {
+      "sha256": "e17a3ab2b8ddc5a0ca31cf4a00ff512474327e76b4423d2d393a2d875602c695",
+      "size": 1003,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/home-copy-first/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/input-screenshot-contact-sheet.png": {
+      "sha256": "fb08d0bd194222b004c2fa2dc8d59a06bbd97e715b09bbc305b6c91a5a734584",
+      "size": 257362,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/input-screenshot-index.json": {
+      "sha256": "4eaa6ce12db2eb6e723901c11ee90b403922424b1665ffe44d870f041d89867c",
+      "size": 2918,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/input-verification.json": {
+      "sha256": "c24aa0048af450953dc586e3c70c5a3f78c4e5a5fb568ff64d7c8620d9cae988",
+      "size": 3060,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/record_review.py": {
+      "sha256": "d186a6c4788ae2a4737021373dd326780694ec75765132cf60339da756561d16",
+      "size": 10328,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime-first.log": {
+      "sha256": "b3b403245dbd6c9d95d808620e2c86559279cbc30094d2438c7802db29a4ca41",
+      "size": 1001,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime/build.log": {
+      "sha256": "449f8c4a5331c253ef1b4a500f91359cb06c24b68df30876c17676a7ef04e74c",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime/edge-results.json": {
+      "sha256": "f163add6d67e539c2b615827f786b27e98a5e4b7d12128c651bdb9851bc521d0",
+      "size": 1221,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime/edge-step1-1280.png": {
+      "sha256": "7307b738bcb2a663e2a3952b49b36d537d7f6d89cc2eeeab2a39211368320761",
+      "size": 56609,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime/edge-step2-1280.png": {
+      "sha256": "ed34850c1caae68260061a920bbaaafaa34dbdd95adca35f0075e402aff871c1",
+      "size": 52096,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime/edge-step2-1440.png": {
+      "sha256": "3f33f2ba263ae2e02fdf9c2070fce64e6b7c6212cf9b14e5341a8582e03bcc78",
+      "size": 65715,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime/edge-step2-640.png": {
+      "sha256": "e68b37c82428426517407c9da47a69847b7ebac5378942d3e1d9ecb15500c428",
+      "size": 41723,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime/edge-success.png": {
+      "sha256": "15137cb13bae460324702b2d73de5d129efd9a6c61ae75abbe0d991223dc1dd2",
+      "size": 32151,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime/edge.log": {
+      "sha256": "9b58cad25066fe839ccb7f8765dc46ec1d1d5123c31395189a794047bf18f937",
+      "size": 1457,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime/restart.log": {
+      "sha256": "943cb3c85171c0d467d3e0ec5af40e3220d9a8c11a99db7aa03b59bf46663664",
+      "size": 84,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime/runtime-results.json": {
+      "sha256": "f41ebdfe973cf751c10df37a1aefdd089a3adf1dbafdc7456b91c4684e70470a",
+      "size": 999,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime/vite.log": {
+      "sha256": "0aa50a3f4590400fae3743cefc02ddce4cbee1c0398c2a311206d726a9eb62da",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/registration-runtime/waitress.log": {
+      "sha256": "c8312cc62d78d40dc72c589c641be4c16af7b28feda277bd6b1788ed72f6741b",
+      "size": 84,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/report.md": {
+      "sha256": "b352171772bdd44f55c80ef65594f1ed1d0781450e004cf0ccf25c43d77ad4a4",
+      "size": 15878,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/request-boundaries-first.log": {
+      "sha256": "ec95fa49446186b8d4473975b3dfc797930963d5fc9378f6d5ff01a274d5d1dc",
+      "size": 1240,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/request-boundaries.json": {
+      "sha256": "bf53fc08d37d99f60c6dcaa9ad98bf5148d63e8a06d1d3d8586d2ae1881a254b",
+      "size": 1238,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/review-outputs.json": {
+      "sha256": "1b4b9fd9a7478be2785ebdf7a5e6bf2c336f7c7b0e60ac35a1a01e29b75b184d",
+      "size": 11679,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/review-session.json": {
+      "sha256": "80fc2891c54b3d2b5e79dee1d85cb5275f380be58d8e9e7bdcb812797ec98d66",
+      "size": 1215,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/run_context_return_probe.py": {
+      "sha256": "5a775f005215342820f6c2a4bc68408b5a6460c38121810759e9fe21131ee8ca",
+      "size": 4351,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/run_home_copy_probe.py": {
+      "sha256": "bd5944e60f86656470c9731058b440080590845f715b2f3f9473481b9d49f568",
+      "size": 1969,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/build.log": {
+      "sha256": "1b2168d5116ddd2ac2b35d712facc7b9cb98f736136c9db2011d9856d5acd7b1",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/runtime-results.json": {
+      "sha256": "174a37007fe70bcc336735d23edb51102077f0c49bb6dfb184fced9ae59ae1a2",
+      "size": 752,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/vite-edge.log": {
+      "sha256": "60a3cdb6a55c64c13d0228f1cda1d93db15a86eb9399a779b7381fc1cb78fe91",
+      "size": 964,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/vite-edge/login-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/vite-edge/login-1440.png": {
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "size": 44070,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/vite-edge/login-640.png": {
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "size": 32473,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/vite-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/vite-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/vite-edge/results.json": {
+      "sha256": "983511f63a4dbd1a9bf8d0ef114729fdc5a96fe59f2903623d117294701e76a1",
+      "size": 832,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/vite.log": {
+      "sha256": "60ab7ef485017b7fc932064b1c3efc7677657461c64e536e8b770590d1e22666",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/waitress-edge.log": {
+      "sha256": "125ceb28ded3defa8d6b43bee1713a98f842bcb30bfcfc7ab7739267bc3d0256",
+      "size": 1567,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/waitress-edge/account-1280.png": {
+      "sha256": "d9038e9e8580ff79ef831f0154bc87eef13aaab30083e9b6695f637f2a69363b",
+      "size": 39445,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/waitress-edge/account-1440.png": {
+      "sha256": "f2ffcc4dfd5b036238f3ad22bd460f64571a75489841ac974814d6f512e67490",
+      "size": 41724,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/waitress-edge/account-640.png": {
+      "sha256": "380e94e80a701a705d2b3dfc0326caf108b528bf09e05907366e74f07900dc16",
+      "size": 37234,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/waitress-edge/context-network-failure.png": {
+      "sha256": "17784234c2c9622593a3b79e13218dea6daefd092571ef5509f74e7e2b4609e6",
+      "size": 23726,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/waitress-edge/login-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/waitress-edge/login-1440.png": {
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "size": 44070,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/waitress-edge/login-640.png": {
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "size": 32473,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/waitress-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/waitress-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/waitress-edge/results.json": {
+      "sha256": "d80bc4a86feb8aeacd4d78bac4de594ecd16de8764b22d8f8b6c7ff227c26897",
+      "size": 1434,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/runtime/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/verify_request_boundaries.py": {
+      "sha256": "dc3227b3bf620e57a747f176db0950a9a9f4758cdb8122d948e40c0df85ee0f0",
+      "size": 2839,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-01/visual-token-check.json": {
+      "sha256": "a3621bca705ff0cd245d511d93ecba675f053fe08722d5bb0b3d6e8ad552c0b3",
+      "size": 2992,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/auth-runtime-first.log": {
+      "sha256": "64159f520327740677fb090f9d41b65b9b2c60564fbec4b43c25903f1d8f3888",
+      "size": 754,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/backend-first.log": {
+      "sha256": "d88cef6504fc9834ef438765a237777deebd8bb52061e04267a2337f9c31af2f",
+      "size": 24498,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/build-first.log": {
+      "sha256": "204b277252ec129fc91c8e32383249cc290879b246488e910f81bdabc3bbb2e3",
+      "size": 423,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return-first.log": {
+      "sha256": "4963c7a356b6735b99487080f82b6e9c747953c994dda85237e039371da49756",
+      "size": 57,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/build.log": {
+      "sha256": "d61754aff8ee8aa41d67cc654fa40d8c9bb6fe3a9342324f342784a7ce6d2c41",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/edge-vite.log": {
+      "sha256": "b3d5cc74760546558b7538792724295126ccb5bd100d7da6385dde8fced7ef97",
+      "size": 2651,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/edge-waitress.log": {
+      "sha256": "1de7d39f0214f44a44c40f4b916cc2860a7a13ce3d74a5e71f1bb341925e561a",
+      "size": 2655,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/helper-provenance.json": {
+      "sha256": "1aa9007141091c4ff50c23ee2c4734ad801749422ebf81505266f65492eb7255",
+      "size": 164,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/probe.mjs": {
+      "sha256": "5417d06d408643f8fe657c5d575508b336300494161050e53b348fbddb0b6fbc",
+      "size": 11776,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/vite.log": {
+      "sha256": "5a8ff9d4c35e7347ce9f9dcfbfbd39ccb662428b36bb856f75426b24f6e1c5a2",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/vite/fresh-failure-recovered.png": {
+      "sha256": "604c68eac5818c55f15cc77994716762097b2a9dcb954ef79033c28ca659291f",
+      "size": 38983,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/vite/fresh-failure-retry.png": {
+      "sha256": "d08f2cb7c423d6181f408035b3c224291ed83e2e8e54936e9870676e2bdf6dbc",
+      "size": 31193,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/vite/home.png": {
+      "sha256": "955bd5b744f24728e5e5819cd3904cd1f5bfa7439be5021ba1ae988229420560",
+      "size": 39627,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/vite/result.json": {
+      "sha256": "160a5824a43ec61ec4c58355274eb3f2af0540bb293f5126e498997d84f54976",
+      "size": 3739,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/vite/setup.png": {
+      "sha256": "955bd5b744f24728e5e5819cd3904cd1f5bfa7439be5021ba1ae988229420560",
+      "size": 39627,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/vite/success-recovered.png": {
+      "sha256": "604c68eac5818c55f15cc77994716762097b2a9dcb954ef79033c28ca659291f",
+      "size": 38983,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/vite/twice-suspended-recovered.png": {
+      "sha256": "86281cbde040f4255c9e6155efa2a64b269fe337fcec9f3a2aea628985717a62",
+      "size": 38984,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/vite/twice-suspended-retry.png": {
+      "sha256": "0a5b124d79f30bdb5f11a679d1bf5a6c262592588538c16ba9a46888ecaf612f",
+      "size": 32461,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/vite/unknown-login-recovered.png": {
+      "sha256": "3fed6ccc5aa70b63fed8afce9d590e2a12d3df24815e6515576b63e6892da627",
+      "size": 41232,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/vite/unknown-logout-recovered.png": {
+      "sha256": "23c4d34486493b92f53c4d16a55d7dc8f42d5e223ecc7ecc838bca934bf2d9a1",
+      "size": 39085,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/waitress/fresh-failure-recovered.png": {
+      "sha256": "604c68eac5818c55f15cc77994716762097b2a9dcb954ef79033c28ca659291f",
+      "size": 38983,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/waitress/fresh-failure-retry.png": {
+      "sha256": "654b82d3610901632347d9acac362170158962fa85d3571b53c9853486abfd49",
+      "size": 31195,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/waitress/home.png": {
+      "sha256": "955bd5b744f24728e5e5819cd3904cd1f5bfa7439be5021ba1ae988229420560",
+      "size": 39627,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/waitress/result.json": {
+      "sha256": "160a5824a43ec61ec4c58355274eb3f2af0540bb293f5126e498997d84f54976",
+      "size": 3739,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/waitress/setup.png": {
+      "sha256": "955bd5b744f24728e5e5819cd3904cd1f5bfa7439be5021ba1ae988229420560",
+      "size": 39627,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/waitress/success-recovered.png": {
+      "sha256": "86281cbde040f4255c9e6155efa2a64b269fe337fcec9f3a2aea628985717a62",
+      "size": 38984,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/waitress/twice-suspended-recovered.png": {
+      "sha256": "604c68eac5818c55f15cc77994716762097b2a9dcb954ef79033c28ca659291f",
+      "size": 38983,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/waitress/twice-suspended-retry.png": {
+      "sha256": "0a5b124d79f30bdb5f11a679d1bf5a6c262592588538c16ba9a46888ecaf612f",
+      "size": 32461,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/waitress/unknown-login-recovered.png": {
+      "sha256": "d5a563dbf345da1bf3021b85ccf10fe10911bb1034e39bb0f8c0dfea8b4cc4f9",
+      "size": 41230,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/context-return/waitress/unknown-logout-recovered.png": {
+      "sha256": "23c4d34486493b92f53c4d16a55d7dc8f42d5e223ecc7ecc838bca934bf2d9a1",
+      "size": 39085,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/final-checks.json": {
+      "sha256": "9f0c5f98bd107bdc87e92a6d1cad0df0ef3178764382e694057edee058d7969a",
+      "size": 3149,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/finding-resolution.json": {
+      "sha256": "5bd8c6c2c516b3758513b8328a801017593ef2d287d1c3c711b756f66416b329",
+      "size": 1470,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/fix-patch-verification.json": {
+      "sha256": "9e3a2a39fe0ab7d7396d92f000edb3a525bbac8d74365cf4920e34654566f018",
+      "size": 420,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/fix-source-verification.json": {
+      "sha256": "fa0c41a6348592e557a6478c03b33b3494b0753eeaa82658f63f37b0d300bcdc",
+      "size": 916,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/frontend-first.log": {
+      "sha256": "6545474ca54010678a28b58a6a4cbd582e209a3d7e5a86ced78f4c976ec31faa",
+      "size": 4052,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/input-verification.json": {
+      "sha256": "545654e9ab38a7747924f22b37aee33b54867b792239b67df3e96adbd47632f7",
+      "size": 11222,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/record_recheck.py": {
+      "sha256": "6ec2bdda884601da740b00465a9522adafe7105abcb3dbbac96370a813d04f1e",
+      "size": 6072,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime-first.log": {
+      "sha256": "730159085d6bbfc39e9969535fc58e958f007d8b2d80e8e51feb5ab4fc8205f8",
+      "size": 1001,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime/build.log": {
+      "sha256": "22a4f71215ad060707daf13697e19594e3f000cd7cadaf063096a3e1f931d1ff",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime/edge-results.json": {
+      "sha256": "f163add6d67e539c2b615827f786b27e98a5e4b7d12128c651bdb9851bc521d0",
+      "size": 1221,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime/edge-step1-1280.png": {
+      "sha256": "7307b738bcb2a663e2a3952b49b36d537d7f6d89cc2eeeab2a39211368320761",
+      "size": 56609,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime/edge-step2-1280.png": {
+      "sha256": "ed34850c1caae68260061a920bbaaafaa34dbdd95adca35f0075e402aff871c1",
+      "size": 52096,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime/edge-step2-1440.png": {
+      "sha256": "3f33f2ba263ae2e02fdf9c2070fce64e6b7c6212cf9b14e5341a8582e03bcc78",
+      "size": 65715,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime/edge-step2-640.png": {
+      "sha256": "e68b37c82428426517407c9da47a69847b7ebac5378942d3e1d9ecb15500c428",
+      "size": 41723,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime/edge-success.png": {
+      "sha256": "15137cb13bae460324702b2d73de5d129efd9a6c61ae75abbe0d991223dc1dd2",
+      "size": 32151,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime/edge.log": {
+      "sha256": "65a55c5f436e93c54d2bd4230b21cfec152dfe1c5493c97f1389e481acbd6155",
+      "size": 1457,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime/restart.log": {
+      "sha256": "5275155794ad170f4280b785b16639c8725bdfb9dfdf8c2781ffd7c4c091208b",
+      "size": 84,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime/runtime-results.json": {
+      "sha256": "81cbe342ebe5dd27196460face5adceffed721959a94c9ecd1bd474cce014b3a",
+      "size": 999,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime/vite.log": {
+      "sha256": "222c8279bb9ed0a88b8e44d8debb4d09d1190b0ea6f4273d999870f8a24cd494",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/registration-runtime/waitress.log": {
+      "sha256": "2bfa3cc8aa39ceacdc9d3caeead19fdf8b6a183cb8f544e83426a7cc942ddfe4",
+      "size": 84,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/report.md": {
+      "sha256": "3d864ba1a2799091ef70e979179324dd72c1164bf5e3c5040dc9642305dc2f83",
+      "size": 11710,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/review-outputs.json": {
+      "sha256": "fab4172413a131048519b8745f801d8afc333d0ce48d65c53765473d1db1f1ac",
+      "size": 12148,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/review-session.json": {
+      "sha256": "f3a3fe66f841236b6290e2e6a9950114c040e72de468d79e4412824f8b95c9e4",
+      "size": 1077,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/build.log": {
+      "sha256": "d61754aff8ee8aa41d67cc654fa40d8c9bb6fe3a9342324f342784a7ce6d2c41",
+      "size": 494,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/runtime-results.json": {
+      "sha256": "4edac9197b7036a3aa0102b0fc86f44ec5e265f23f1101a712f9459a0b580d1c",
+      "size": 752,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/vite-edge.log": {
+      "sha256": "37d1bfd4d3458383edb0ce0455cad4a2123a3ba3a02bb926ecfa4858864f6ee3",
+      "size": 964,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/vite-edge/login-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/vite-edge/login-1440.png": {
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "size": 44070,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/vite-edge/login-640.png": {
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "size": 32473,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/vite-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/vite-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/vite-edge/results.json": {
+      "sha256": "983511f63a4dbd1a9bf8d0ef114729fdc5a96fe59f2903623d117294701e76a1",
+      "size": 832,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/vite.log": {
+      "sha256": "4bcf6fed46a5f0c340d3cc6f45cb59a66efa3ec8ac95fbae283173bfa6c4af4a",
+      "size": 139,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/waitress-edge.log": {
+      "sha256": "248d399ad468d3fd768365972eb3f95386805967d88a5937a547a3fcbb3f242b",
+      "size": 1567,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/waitress-edge/account-1280.png": {
+      "sha256": "d9038e9e8580ff79ef831f0154bc87eef13aaab30083e9b6695f637f2a69363b",
+      "size": 39445,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/waitress-edge/account-1440.png": {
+      "sha256": "f2ffcc4dfd5b036238f3ad22bd460f64571a75489841ac974814d6f512e67490",
+      "size": 41724,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/waitress-edge/account-640.png": {
+      "sha256": "380e94e80a701a705d2b3dfc0326caf108b528bf09e05907366e74f07900dc16",
+      "size": 37234,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/waitress-edge/context-network-failure.png": {
+      "sha256": "17784234c2c9622593a3b79e13218dea6daefd092571ef5509f74e7e2b4609e6",
+      "size": 23726,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/waitress-edge/login-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/waitress-edge/login-1440.png": {
+      "sha256": "d969c4f0a06bad1ac7a2ba0c52ec07257bed94481c87bfea475ca174a155574a",
+      "size": 44070,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/waitress-edge/login-640.png": {
+      "sha256": "4274f8e0ce282948917c9fe3bbdfdc170e4c0b3404bd6e3b52a0116bfa15031d",
+      "size": 32473,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/waitress-edge/login-error-1280.png": {
+      "sha256": "d0bab513f14f2930f39bb474bbb29eff5fe8b05c8ecef4f3af2829cfd78c9972",
+      "size": 42308,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/waitress-edge/logout-login.png": {
+      "sha256": "13f15f3561a9ceb9cb8ca94a2d29930d8f033f5191c08899a00c6422ed468d44",
+      "size": 36375,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/waitress-edge/results.json": {
+      "sha256": "d80bc4a86feb8aeacd4d78bac4de594ecd16de8764b22d8f8b6c7ff227c26897",
+      "size": 1434,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/round-02/runtime/waitress.log": {
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29",
+      "size": 103,
+      "new_untracked": true
+    },
+    "evidence/reviews/1.2/self-check.md": {
+      "sha256": "5e3426c2ba6f92abeb8c4ed3b65ba81485063b85859c9ac0f88f6ba51d0a3132",
+      "size": 3810,
+      "new_untracked": true
+    },
+    "evidence/work-sessions.csv": {
+      "sha256": "7a588dd6be9f8eb167ec61cbca63d2cc871851a375f7ee2b1738bf5337f70b0b",
+      "size": 4814,
+      "new_untracked": false
+    },
+    "evidence/worklog.csv": {
+      "sha256": "4de567b51685a342e787c68f71507d6ae343c6db66400d9d09a1f77eb8b3b97c",
+      "size": 6794,
+      "new_untracked": false
+    },
+    "frontend/src/App.vue": {
+      "sha256": "c0c214f327a345ac69bdf73b4d0ab57f3bc55f62a570e70d08f6d2e1ba9f4571",
+      "size": 2445,
+      "new_untracked": false
+    },
+    "frontend/src/api.js": {
+      "sha256": "4d7c96002a47fb1b7bca216c22c03ae5923ea960f704fa5ed551badbc55b458a",
+      "size": 2036,
+      "new_untracked": false
+    },
+    "frontend/src/auth.js": {
+      "sha256": "22c02e51a0ef4f09dab040094478fc024e141f762d663cbda47f95cb25409a54",
+      "size": 5036,
+      "new_untracked": true
+    },
+    "frontend/src/registration.js": {
+      "sha256": "6772d218407bfeec9b94e8bf969490c1a4093acc3a17d09b6529ea6ccbe2cc9e",
+      "size": 1646,
+      "new_untracked": false
+    },
+    "frontend/src/router.js": {
+      "sha256": "8e8092de1e58e54dc56a4bf2a8ca90fb952e8526f1806154dd5eff86bad58b52",
+      "size": 860,
+      "new_untracked": false
+    },
+    "frontend/src/styles.css": {
+      "sha256": "35c4733977519c9dbebee61e8e7b2c350819214d85cf6061eb614e54243fefb3",
+      "size": 3771,
+      "new_untracked": false
+    },
+    "frontend/src/views/AccountView.vue": {
+      "sha256": "46ee11e5b10be12fc7402a80a8633bf121e1a563a8b2ee19129df965d951e1b2",
+      "size": 2144,
+      "new_untracked": true
+    },
+    "frontend/src/views/LoginView.vue": {
+      "sha256": "24a47a9f06f888f0c316c3e9b61a81b5df76f7cc8f5b7f6a85a12b6a8982245d",
+      "size": 2729,
+      "new_untracked": false
+    },
+    "frontend/src/views/SetupView.vue": {
+      "sha256": "bbd98cbd714f71b37b986585c2c6a80b8a91a910f3eec2be5db5909562ed78b4",
+      "size": 1689,
+      "new_untracked": false
+    },
+    "frontend/tests/auth.test.js": {
+      "sha256": "67fef82ac90906d07138e9d09e3cf2a167fa896e5d9df93abbaaee7de66add2b",
+      "size": 9108,
+      "new_untracked": true
+    },
+    "scripts/capture_accepted_auth_delivery.py": {
+      "sha256": "888266e459b9165ac90aa086836c074b761a672bad4097e308b5687e0db46cd0",
+      "size": 9652,
+      "new_untracked": true
+    },
+    "scripts/capture_auth_review.py": {
+      "sha256": "1661a4b5ca675e005f8b9444c3edde777528779df8ce61ca096c1e65ef24a3c1",
+      "size": 4959,
+      "new_untracked": true
+    },
+    "scripts/restore_evidence_artifacts.py": {
+      "sha256": "58636409898cf0f13c4195202a0c1ff8401ed0c3cf58bd6b56768418df63fb23",
+      "size": 4280,
+      "new_untracked": true
+    },
+    "scripts/verify_auth_context_return.py": {
+      "sha256": "1044c86662f747e8eda86490d50b4bb033b6e0cefabb2c8ddcc41cdd0b4be2b8",
+      "size": 9517,
+      "new_untracked": true
+    },
+    "scripts/verify_auth_edge.mjs": {
+      "sha256": "16054fef3d6bebe375c8a1cbb23bdb7b16477fde069b787c71d216a776ff2254",
+      "size": 14280,
+      "new_untracked": true
+    },
+    "scripts/verify_auth_runtime.py": {
+      "sha256": "f6f938929b7575b5e813b7c37a4046997bcb99805112ea1b2fe13b2a9709ba57",
+      "size": 4603,
+      "new_untracked": true
+    },
+    "scripts/verify_registration_edge.mjs": {
+      "sha256": "ae42dcf6fc6e3740a1633d5e7d563f9282c8cbb0e99760aa30607c3b6247587c",
+      "size": 10213,
+      "new_untracked": false
+    }
+  },
+  "excluded_unrelated": {
+    " finalize UX design and related PRD amendments": "857885587a33875f44a8ec72e792a5c8748b91d7e2732206b8339af2daf86e8a"
+  },
+  "local_large_originals_preserved": {
+    "evidence/reviews/1.2/fix-001/delivery-02/complete.patch": {
+      "size": 202088703,
+      "sha256": "3ef55f0ec8d9ff6435bdac068f79579fbc63c0af1e33e3582fe13e0520a798bb"
+    },
+    "evidence/reviews/1.2/fix-001/delivery-02/review-input.zip": {
+      "size": 318246639,
+      "sha256": "a56c2e3eb9858699d21981c318676165ea3cc682fe079780d75df921b55f1eab"
+    }
+  },
+  "all_other_untracked_inputs_included": true,
+  "self_exclusion": [
+    "evidence/acceptance/1.2/accepted-delivery-checks.json",
+    "evidence/acceptance/1.2/accepted-delivery-manifest.json"
+  ],
+  "self_exclusion_reason": "manifest与最终checks不循环自哈希；二者仍在准确提交清单中。原大文件本机保留，Git用索引/分片无损交付。"
+}
