@@ -1,20 +1,30 @@
 # 跨课题组服务器资源使用登记与协调系统
 
-**A已明确回复“接受故事1.3”（D-144），故事规格与原生冲刺状态为done，计5点。** 接受落盘观测为2026-11-23T16:13:19.729966+08:00，不是个人点击或消息发送精确时刻。T-01及1.1/1.2已接受并上传，1.1—1.3累计已接受23点；另17条故事backlog，史诗1仍in-progress，不是冲刺结束。
+**A已明确接受T-02，并批准完整规则拟文（D-147）；准备任务验收完成。** T-01及故事1.1—1.3已接受并上传，累计已验收业务故事23点；T-02单列准备任务，不计点。其余17条故事保持backlog，1.7/2.1冻结，不开始1.4或下一任务。接受首次工具观测为2026-11-23T17:56:34.4408937+08:00，不是用户点击/消息发送精确时刻。
 
-故事1.3交付本人申请、本人结果/原因、未通过补正和撤销后原账号重申；复用已有注册/登录/退出及当前身份。申请不写资格/角色或已核对资料。当前仍显式bootstrap，无head正常模式保护不变；T-02未开始，1.7/2.1冻结，审核/撤销正式业务及后续联合回归按原故事接续。
+本次基线与当前HEAD为 `c448a20bbc70f538f0e40d687d1456eaa6aa5fde`、main；T-02工作区尚未暂存、提交或推送。实现本机首次引导、0004唯一head/保护约束及正常模式检查；复用原账号、注册验证证据、本人申请和profile，一次短事务完成资料/active/admin/approved/head。已有归属拒绝覆盖；没有默认万能账号、网页提权、任命或交接业务。
 
-真实基线/HEAD仍是 `49c0d668d1ad6ad13bc99ae3f665d8616e708598`、main。1.3尚未暂存、提交或推送；本轮只整理准确交付。最新入口：
+当前已交付本人注册、登录/退出、身份摘要和本人申请。主管理员身份包含有效成员和管理员能力；**日常审核、成员管理、服务器/登记、任免和交接尚未交付**，建立head不代表这些操作已经可用。
 
-- [1.3最终收口](evidence/acceptance/1.3/closeout.md)、[接受原话/汇总指纹](evidence/acceptance/1.3/acceptance-decision.json)、[接受前11项AC/DOD完整汇总](evidence/acceptance/1.3/final-acceptance-summary.md)及[本人分批反馈](evidence/acceptance/1.3/manual-acceptance.md)。
-- [准确Git提交路径](evidence/acceptance/1.3/commit-paths.txt)、[交付说明](evidence/acceptance/1.3/git-delivery.md)、[最终文件指纹](evidence/acceptance/1.3/accepted-delivery-manifest.json)和[最终校验](evidence/acceptance/1.3/accepted-delivery-checks.json)。完整当前源码差异含未跟踪新文件，见[source.patch](evidence/reviews/1.3/accepted-delivery/source.patch)；证据正文不拼入源码差异。
-- [评审历史](evidence/reviews/1.3/review-history-summary.md)：[round-01需修改1项P2](evidence/reviews/1.3/round-01/report.md)→[fix-001及原失败/重测](evidence/reviews/1.3/fix-001/report.md)→[round-02独立复验关闭](evidence/reviews/1.3/round-02/report.md)，首轮结论不改。
+- [T-02最终收口](evidence/acceptance/T-02/closeout.md)、[接受决定](evidence/acceptance/T-02/acceptance-decision.json)、[10项本人记录](evidence/acceptance/T-02/manual-acceptance.md)、[接受前四项条件汇总](evidence/acceptance/T-02/final-acceptance-summary.md)、[逐步操作指南](evidence/acceptance/T-02/operator-guide.md)。
+- [首轮独立评审通过](evidence/reviews/T-02/round-01/report.md)、[准确Git提交清单](evidence/acceptance/T-02/commit-paths.txt)、[提交指导](evidence/acceptance/T-02/git-delivery.md)、[完整源码差异](evidence/reviews/T-02/accepted-delivery/source.patch)、[全部修改/新增文件](evidence/reviews/T-02/accepted-delivery/files.txt)及[最终原字节指纹](evidence/reviews/T-02/accepted-delivery/manifest.json)。原开发delivery-01/02和新评审请求保留原字节。
+- [隔离演示结果](evidence/acceptance/T-02/runtime-03/results.json)：原API注册/登录/本人申请→真实本机交互命令→停止bootstrap→demo/重启/development→原密码/原ID/Edge角色与退出。没有审批fixture冒充成功引导，真实发信0，个人库未使用。
+- [历史接受1.1](evidence/acceptance/1.1/closeout.md)、[1.2](evidence/acceptance/1.2/closeout.md)、[1.3](evidence/acceptance/1.3/closeout.md)及[T-01](evidence/acceptance/T-01/closeout.md)保持原记录，不改写首轮评审/失败历史。
 
-最新已执行后端221/前端70、构建、两路径Edge状态/申请/登录精确时序与注册回归通过，源码与复验一致；本次只收口文档，不重复已通过测试。A实际Edge158.0.4370.33正式64位，M-01—M-11均按本人反馈符合预期，包括修复后同页资格/提示一致。未提供的逐值视口/操作时刻/个人分钟不补造，自动故障/并发/响应时序不冒充A亲手操作。
+当前后端266项、前端70项及构建通过；原注册、登录、申请Edge回归通过。首轮T-02工具文字断言/连接清理失败保留，修正后runtime-02/03通过；首轮独立评审通过/0待修改，A实际Edge158.0.4370.33正式64位，M-01—M-10已确认符合并在最终汇总后明确接受；原反馈与首次无head差异核对、随后实际引导证据均保留。数据库约束、短事务锁内重验、启动/正常受保护请求检查共同防护head，不仅靠slot主键。
 
-获批、未通过、撤销及长文本状态使用明确标注的test临时库前置，不算正式审核/撤销、T-02或完整F1；个人数据库未使用，真实发信0次。0001/0002/0003、SQL LF属性、锁、原IDNA和登录身份核心保持；1.3新增0003只在隔离/复现库验过，个人库升级仍按下文停服串行命令。
+个人数据库仍未升级或首次初始化；真实候选和现实核对未指定。已有QQ配置保留，不读取/输出授权码，不为本任务真实发信。需要操作个人库时，先确认具体数据库、迁移/备份、指定原账号、申请及核对依据，并等待A明确确认；不要把下方运维命令当作已经执行。规则主文已按A批准的[完整拟文](_bmad-output/implementation-artifacts/project-context-t02-acceptance-refresh-proposal.md)原字节保存；根AGENTS与PC-01—PC-16正文保持。审批前主文及旧开发提案保留，批准原话/摘要见接受决定。
 
-不生成新ZIP/源码快照/分片，不递归打包历史补丁或整个evidence。[当期证据清单和大小](evidence/reviews/1.3/accepted-delivery/evidence-index.md)只列真实路径/指纹。旧[1.1](evidence/acceptance/1.1/closeout.md)、[1.2收口](evidence/acceptance/1.2/closeout.md)及历史大文件表示均保持原字节；如需还原1.2派生归档，沿其[原说明](evidence/acceptance/1.2/git-delivery.md)，应用运行不需要还原。
+## T-02隔离自动演示
+
+从项目根执行（已有锁定依赖时）：
+
+```powershell
+npm.cmd --prefix frontend run build
+uv run --frozen python scripts/verify_bootstrap_runtime.py --output .analysis/t02-new-check
+```
+
+输出目录须为新目录。工具把当期源码和构建复制到.analysis下临时目录，仅该目录配置/数据库参与演示；MockSMTP准备虚构账号，停止bootstrap后运行真实CLI及正常模式。随机工具密码只在临时私有文件/子进程内存，输出不含密码；结束清理临时应用目录。它是开发自动验证，不等于A人工验收，也不用于个人库。
 
 ## 不使用个人数据的1.3人工前置
 
@@ -56,7 +66,7 @@ uv run python backend/manage.py serve --mode bootstrap
 
 首页和`/setup`仍是运行准备，注册/登录/我的账号/成员资格入口均可深链接刷新；未知API/静态资源保持JSON404。终端按Ctrl+C停止。
 
-`configure-local`仅首次使用，在已忽略的`instance/config.toml`生成两个独立随机秘密，不输出秘密、不覆盖旧文件；已有配置时跳过。`init-db`应用0001元数据、0002账号/注册和0003当前申请/最小已核对资料，不创建账号或head。1.3仅在隔离库验证升级，本轮未改个人库。本机原0001库已通过自动backup后升级，证据见[local-upgrade.json](evidence/acceptance/1.1/local-upgrade.json)。请先停止已有旧服务再串行运行迁移。构建产物`frontend/dist`被忽略，UI改后重新构建。
+`configure-local`仅首次使用，在已忽略的`instance/config.toml`生成两个独立随机秘密，不输出秘密、不覆盖旧文件；已有配置时跳过。`init-db`应用0001元数据、0002账号/注册、0003当前申请/最小已核对资料和0004唯一head/保护约束，只升级结构，不创建账号或head。0003/0004仅在隔离库验证升级，本轮未改个人库。本机原0001库已通过自动backup后升级，证据见[local-upgrade.json](evidence/acceptance/1.1/local-upgrade.json)。请先停止已有旧服务再串行运行迁移。构建产物`frontend/dist`被忽略，UI改后重新构建。
 
 ## 开发两终端
 
@@ -98,13 +108,13 @@ SMTP_TIMEOUT_SECONDS = 15
 
 重发时需再次填写注册密码用于本次资料；直接输入已收验证码完成无需再填密码。返回修改资料/刷新会丢失页面流程能力，重新办理仍受同邮箱60秒限制。最终提交结果不明时先点“核对注册结果”，不自动重复注册。
 
-`test`必须显式设置，工厂先分配临时文件库和模拟SMTP，忽略传入的真实数据库目标/发送通道且强制CSRF启用。`bootstrap`目前提供运行准备、CSRF、故事1.1注册、1.2登录/本人摘要/退出及1.3本人申请/结果/补正/重申；其余步骤随对应故事加入。无head时`development`和`demo`均退出1，不能为启动成功改掉保护。T-02须在1.1—1.3之后按原契约建立合法head，才可进入正常模式；本任务没有该命令。未来demo还必须存在前端构建。
+`test`必须显式设置，工厂先分配临时文件库和模拟SMTP，忽略传入的真实数据库目标/发送通道且强制CSRF启用。`bootstrap`提供运行准备、CSRF、故事1.1注册、1.2登录/本人摘要/退出及1.3本人申请/结果/补正/重申；共享/管理能力在bootstrap保持关闭。T-02本机命令为`uv run --frozen python backend/manage.py bootstrap-head --mode bootstrap --login 指定系统登录名`，显示实际目标并交互核对版本/平台账号/课题组/脱敏来源，默认不确认。已有head拒绝覆盖。完成后停止bootstrap，用`serve --mode demo`正常启动并以原密码登录。无效/缺失head时development/demo退出1；demo还必须存在前端构建。个人库执行前须按T-02指南单独确认。
 
 ## 迁移和故障处理
 
-停掉所有应用进程后，**单个终端串行**执行`uv run python backend/manage.py init-db`。迁移按连续编号校验SHA-256，校验已有脚本与SQLite user_version；后续旧库升级先用SQLite backup写同目录带UTC时刻的`.bak`，整批DDL/版本元数据在显式事务中共同提交或回滚。不要改已应用脚本、手工改版本或删库来“修好启动”。当前迁移链为0001/0002/0003；测试里的0004未来迁移探针只在临时目录，不属于应用迁移。
+停掉所有应用进程后，**单个终端串行**执行`uv run python backend/manage.py init-db`。迁移按连续编号校验SHA-256，校验已有脚本与SQLite user_version；后续旧库升级先用SQLite backup写同目录带UTC时刻的`.bak`，整批DDL/版本元数据在显式事务中共同提交或回滚。不要改已应用脚本、手工改版本或删库来“修好启动”。当前迁移链为0001/0002/0003/0004；测试里的0005未来迁移探针只在临时目录，不属于应用迁移。
 
-结构不一致、脚本失败或库损坏时，保存原库/备份和错误，停止正常服务并核对迁移。恢复须在停服后先备份当前状态，将已有备份恢复到另一本机路径，用该路径运行校验并核对当期业务关系后再切换DATABASE_PATH。T-01只验证元数据备份/恢复；账号、head和登记的真实恢复验收按后续故事接续，尚无全业务恢复命令。
+结构不一致、脚本失败或库损坏时，保存原库/备份和错误，停止正常服务并核对迁移。恢复须在停服后先备份当前状态，将已有备份恢复到另一本机路径，用该路径运行校验并核对当期业务关系后再切换DATABASE_PATH。T-02另验证了隔离账号/申请/profile/head的backup与另路径恢复；个人库及未来登记完整恢复仍待对应范围验收，尚无全业务恢复命令。
 
 编号迁移由根`.gitattributes`的`/backend/migrations/*.sql text eol=lf`固定Git提交规范化与后续检出为LF，覆盖后续同目录SQL，不改全局`core.autocrlf`。迁移仍严格计算原始字节SHA-256，SQL内容、空白或注释被改动也会拒绝。请编辑器保存SQL为UTF-8/LF；属性不会立即改写已存在的CRLF工作区文件，`.gitattributes`必须与源码一起交付。当前0001本来就是LF，现有本机库保存相同摘要，无需改SQL或库。将来如遇已有CRLF工作区，先保存本地改动并核对原始LF文件/库摘要，再重新检出对应的已核验版本；不要直接批量转换历史脚本、运行`git add --renormalize .`或改库摘要掩盖异常。仅凭本属性不能保证兼容历史上用CRLF摘要初始化的数据库；本次未发现该类库，也未自动转换任何库。
 
@@ -127,7 +137,7 @@ uv run --frozen python scripts/verify_runtime.py --clean --output .analysis/clea
 
 最新结果、失败与重测入口为[1.1最终收口](evidence/acceptance/1.1/closeout.md)及[第二轮复验](evidence/reviews/1.1/round-02/report.md)，[原开发报告](evidence/acceptance/1.1/report.md)保留原时点结果。原T-01的38项后端/4项前端、两轮评审、人工接受均保留在[原收口](evidence/acceptance/T-01/closeout.md)，不重写历史。Windows若阻止`pytest.exe`，用相同锁定pytest的`python -m pytest`入口，不更改系统策略。
 
-真实QQ收信并用码完成记录见[真实邮件结果](evidence/acceptance/1.1/real-mail-summary.md)。A的[逐批人工记录](evidence/acceptance/1.1/manual-acceptance.md)包括精确1280×720/100%、1440px参考及640窄窗、两步键盘、长地址、到期/五错、刷新/重发/旧新码、失败/未知及结果不明后核对；已按实际反馈验收并明确接受。异常检查使用[独立test/MockSMTP验收工具](evidence/acceptance/1.1/manual-tools/README.md)，其模拟收件箱不会向真实邮箱投递，不属于正式产品页面。原不完整尝试和补验分别留证，无需无理由重复真实收信或已通过项目。完整NFR-1、E1-R1—R4及1.8/1.9各自真实邮件按后续故事接续；NFR-2不适用1.1。课程CONCERNS、T-02、实验门禁及外部价值验证继续保留。
+真实QQ收信并用码完成记录见[真实邮件结果](evidence/acceptance/1.1/real-mail-summary.md)。A的[逐批人工记录](evidence/acceptance/1.1/manual-acceptance.md)包括精确1280×720/100%、1440px参考及640窄窗、两步键盘、长地址、到期/五错、刷新/重发/旧新码、失败/未知及结果不明后核对；已按实际反馈验收并明确接受。异常检查使用[独立test/MockSMTP验收工具](evidence/acceptance/1.1/manual-tools/README.md)，其模拟收件箱不会向真实邮箱投递，不属于正式产品页面。原不完整尝试和补验分别留证，无需无理由重复真实收信或已通过项目。完整NFR-1、E1-R1—R4及1.8/1.9各自真实邮件按后续故事接续；NFR-2不适用1.1。T-02已按本轮范围接受；课程CONCERNS、实验门禁及外部价值验证继续保留。
 
 ## 原规划阶段资料（历史背景）
 

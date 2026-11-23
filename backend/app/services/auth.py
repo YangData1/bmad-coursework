@@ -3,9 +3,11 @@
 from flask import current_app, session
 from werkzeug.security import check_password_hash
 
+from ..config import ConfigurationError
 from ..data import auth as data
 from ..data.database import get_db, transaction
 from .registration_inputs import RegistrationError, login_details
+from .runtime import require_head
 
 
 def current_account(db):
@@ -21,6 +23,11 @@ def current_account(db):
 
 
 def identity(db, account):
+    if current_app.config['APP_MODE'] in {'development', 'demo'}:
+        try:
+            require_head(db)
+        except ConfigurationError:
+            raise RegistrationError('HEAD_INVALID', '主管理员归属无效，服务已拒绝本次操作；请停止服务并核对。', 503) from None
     head = data.head_id(db)
     role = 'head' if head == account['id'] else account['management_role']
     shared = current_app.config['APP_MODE'] != 'bootstrap' and account['membership_status'] == 'active'

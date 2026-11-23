@@ -198,7 +198,6 @@ def test_scope_head_parse_and_bootstrap_boundary_using_labelled_fixture(app, cli
     assert client.get('/api/test-scope?scope=shared').status_code == 403
     with opened(app.config['DATABASE_PATH']) as db, transaction(db):
         db.execute("UPDATE accounts SET membership_status='active',management_role='admin' WHERE id=?", (account['id'],))
-        db.execute('CREATE TABLE administration_head(slot INTEGER PRIMARY KEY,account_id INTEGER,version INTEGER)')
         db.execute('INSERT INTO administration_head VALUES(1,?,1)', (account['id'],))
     context = client.get('/api/auth/context').json['data']
     assert context['account']['role'] == 'head' and context['permissions']['head'] is True

@@ -11,7 +11,7 @@ import sys
 import pytest
 
 from app.data.database import opened
-from app.data.migrations import MIGRATIONS, MigrationError, upgrade, validate
+from app.data.migrations import MIGRATIONS, MigrationError, upgrade, validate, scripts
 
 ROOT = Path(__file__).resolve().parents[2]
 SQL_PATH = "backend/migrations/0001_schema_metadata.sql"
@@ -46,7 +46,7 @@ def git_checkout(tmp_path, autocrlf, *, attributes=True, incoming_crlf=False, ex
         if migration.name != Path(SQL_PATH).name:
             (repo / "backend/migrations" / migration.name).write_bytes(migration.read_bytes())
     if extra_sql:
-        (repo / "backend/migrations/0004_probe.sql").write_bytes(extra_sql)
+        (repo / "backend/migrations/0005_probe.sql").write_bytes(extra_sql)
     # 只在隔离仓库构造索引，不产生任何commit；add实际运行Git clean过滤。
     git("add", "--", *([".gitattributes"] if (repo / ".gitattributes").exists() else []), "backend/migrations")
     blob = git("show", f":{SQL_PATH}")
@@ -98,11 +98,11 @@ def test_existing_database_survives_real_git_checkout(tmp_path, autocrlf):
     print(json.dumps(details, ensure_ascii=False))
     assert (checkout / SQL_PATH).read_bytes() == (ROOT / SQL_PATH).read_bytes(), details
     with opened(database) as db:
-        assert validate(db, checkout / "backend/migrations") == 3
+        assert validate(db, checkout / "backend/migrations") == len(scripts())
     assert upgrade(database, directory=checkout / "backend/migrations")["applied"] == 0
     started = start_checked_out_app(checkout, database)
     assert started.returncode == 0, started.stderr
-    assert started.stdout.strip() == "3"
+    assert started.stdout.strip() == str(len(scripts()))
     assert metadata(database) == before_rows
     assert database.read_bytes() == before_bytes
 
@@ -129,7 +129,7 @@ def test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected(t
     assert details["checkout_sha256"] == details["source_sha256"] == details["blob_sha256"]
     assert details["checkout_crlf_count"] == 0
     with opened(database) as db:
-        assert validate(db, checkout / "backend/migrations") == 3
+        assert validate(db, checkout / "backend/migrations") == len(scripts())
     sql = checkout / SQL_PATH
     sql.write_bytes(sql.read_bytes() + b"\n-- deliberate content change\n")
     with opened(database) as db, pytest.raises(MigrationError, match="校验值"):
@@ -148,12 +148,12 @@ def test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database(tmp_
     probe = b"-- fictional test only\r\nCREATE TABLE checkout_probe(value TEXT);\r\n"
     checkout, details = git_checkout(tmp_path, "true", extra_sql=probe)
     print(json.dumps(details, ensure_ascii=False))
-    assert (checkout / "backend/migrations/0004_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
+    assert (checkout / "backend/migrations/0005_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
     result = upgrade(database, directory=checkout / "backend/migrations")
-    assert result["version"] == 4 and result["applied"] == 1
+    assert result["version"] == len(scripts()) + 1 and result["applied"] == 1
     assert metadata(database)[0] == original
     with opened(result["backup"]) as backup:
-        assert validate(backup) == 3
+        assert validate(backup) == len(scripts())
         assert tuple(backup.execute("SELECT * FROM schema_migrations").fetchone()) == original
     with opened(database) as db:
-        assert validate(db, checkout / "backend/migrations") == 4
+        assert validate(db, checkout / "backend/migrations") == len(scripts()) + 1

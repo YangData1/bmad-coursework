@@ -1,0 +1,32 @@
+{
+  "recorded_at": "2026-11-23T17:31:59.162204+08:00",
+  "time_basis": "收到用户粘贴输出后落盘观测，不是用户执行精确时刻",
+  "check_ids": [
+    "M-05",
+    "M-06"
+  ],
+  "evidence_kind": "A粘贴本机只读status命令输出",
+  "command": "uv run --frozen python evidence/acceptance/T-02/manual-tools/manual_runtime.py status",
+  "user_provided_status_normalized": {
+    "database_path": "D:/UserData/Documents/ChatGPT/软件工程项目/.analysis/t02-isolated-manual-20261123T091559Z-c7c4d9/instance/app.sqlite3",
+    "account": {
+      "id": 1,
+      "login_name": "T02_虚构演示",
+      "email": "t02-fictional@example.org",
+      "membership_status": "none",
+      "management_role": "member"
+    },
+    "application": {
+      "proposed_platform_account": "T02_FictionalPlatform",
+      "proposed_research_group": "T02明确虚构课题组",
+      "status": "pending",
+      "version": 1
+    },
+    "heads": [],
+    "schema_version": 4
+  },
+  "conclusion": "A提供的status与助手只读一致：当前隔离库尚未完成首次引导；原因未确定，不推断产品缺陷或操作原因。M-05/M-06仍待实际结果核对。",
+  "personal_database_used": false,
+  "real_mail_attempts": 0,
+  "accepted_at": null
+}

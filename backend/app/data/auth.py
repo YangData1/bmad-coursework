@@ -12,7 +12,7 @@ def by_id(db, account_id):
 
 
 def head_id(db):
-    # T-02尚未引入对象时按无head解析，不能因此授予权限。
+    # bootstrap尚无归属时不能因此授予权限；正常模式另有强制核验。
     if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='administration_head'").fetchone():
         return None
     row = db.execute(

@@ -1,0 +1,75 @@
+"""显式bootstrap的一次初始化；最外层唯一事务负责人。"""
+
+import sqlite3
+
+from ..data import administration as data, auth, membership
+from ..data.database import transaction
+from .registration import now_ms
+from .registration_inputs import login_name
+from .runtime import require_head
+
+
+class BootstrapError(Exception):
+    def __init__(self, code, message):
+        self.code = code
+        super().__init__(message)
+
+
+def candidate(db, mode, login):
+    if mode != 'bootstrap':
+        raise BootstrapError('BOOTSTRAP_REQUIRED', '首次引导只能在显式 bootstrap 模式执行。')
+    if data.has_head(db):
+        raise BootstrapError('HEAD_EXISTS', '已有主管理员归属，拒绝覆盖；更换须走后续正式交接。')
+    try:
+        _, key = login_name(login)
+    except ValueError as error:
+        raise BootstrapError('INVALID_LOGIN', str(error)) from None
+    account = auth.by_identifier(db, 'login_key', key)
+    if account is None:
+        raise BootstrapError('ACCOUNT_NOT_FOUND', '指定系统登录名不存在；请由本人完成原注册流程。')
+    if not data.verified_email(db, account):
+        raise BootstrapError('EMAIL_NOT_VERIFIED', '缺少与当前邮箱绑定的成功注册验证记录，拒绝初始化。')
+    application = membership.application(db, account['id'])
+    if application is None:
+        raise BootstrapError('APPLICATION_REQUIRED', '指定账号尚未本人申请；请先登录并提交成员资格申请。')
+    if application['status'] != 'pending' or account['management_role'] != 'member':
+        raise BootstrapError('APPLICATION_STATE_CONFLICT', '需核对当前待审核申请和原普通账号状态。')
+    return account, application
+
+
+def preview(db, mode, login):
+    with transaction(db, write=False):
+        account, application = candidate(db, mode, login)
+        return dict(account_id=account['id'], login_name=account['login_name'],
+                    application_version=application['version'],
+                    platform_account=application['proposed_platform_account'],
+                    research_group=application['proposed_research_group'])
+
+
+def initialize(db, mode, login, *, application_version, platform_account, research_group, verification_source):
+    for value in (platform_account, research_group, verification_source):
+        if not isinstance(value, str) or not value.strip():
+            raise BootstrapError('VERIFICATION_REQUIRED', '平台账号、课题组及脱敏核对来源均须完整填写。')
+    platform, group, source = (v.strip() for v in (platform_account, research_group, verification_source))
+    if type(application_version) is not int or application_version < 1:
+        raise BootstrapError('APPLICATION_VERSION_REQUIRED', '请核对当前申请版本。')
+    try:
+        with transaction(db):
+            # 取写锁后重验全部前置，不能沿用命令预览或等待之前的状态。
+            account, application = candidate(db, mode, login)
+            if application['version'] != application_version:
+                raise BootstrapError('APPLICATION_VERSION_CONFLICT', '申请已变化；请重新核对，不自动覆盖。')
+            if (platform != application['proposed_platform_account'] or group != application['proposed_research_group']):
+                raise BootstrapError('VERIFICATION_MISMATCH', '核对资料与当前本人申请不一致，拒绝初始化；请先核对实际申请与依据。')
+            if membership.occupied(db, platform, account['id']):
+                raise BootstrapError('PLATFORM_ACCOUNT_LINKED', '平台关联冲突；请通过现实渠道核对，不覆盖其他账号。')
+            now = now_ms()
+            data.save_profile(db, account['id'], platform, group, now)
+            data.activate(db, account['id'])
+            data.approve(db, account['id'], now)
+            data.establish(db, account['id'])
+            require_head(db)
+            result = dict(account_id=account['id'], verification_source=source)
+        return result
+    except sqlite3.IntegrityError:
+        raise BootstrapError('INITIALIZATION_CONFLICT', '初始化约束冲突，所有相关修改已回滚；请重新核对。') from None

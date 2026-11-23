@@ -1,0 +1,2025 @@
+diff --git a/backend/app/__init__.py b/backend/app/__init__.py
+index 066eb35..c01e164 100644
+--- a/backend/app/__init__.py
++++ b/backend/app/__init__.py
+@@ -15,6 +15,7 @@ from .data.migrations import upgrade, validate
+ from .infrastructure.mail import init_mail
+ from .responses import register_errors
+ from .services.runtime import require_head
++from .cli import register_cli
+ 
+ 
+ def create_app(overrides=None):
+@@ -41,6 +42,7 @@ def create_app(overrides=None):
+     CSRFProtect(app)
+     register_errors(app)
+     init_mail(app)
++    register_cli(app)
+     app.register_blueprint(api)
+     app.register_blueprint(registration_api)
+     app.register_blueprint(auth_api)
+diff --git a/backend/app/data/auth.py b/backend/app/data/auth.py
+index 8a0664d..047f855 100644
+--- a/backend/app/data/auth.py
++++ b/backend/app/data/auth.py
+@@ -12,7 +12,7 @@ def by_id(db, account_id):
+ 
+ 
+ def head_id(db):
+-    # T-02尚未引入对象时按无head解析，不能因此授予权限。
++    # bootstrap尚无归属时不能因此授予权限；正常模式另有强制核验。
+     if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='administration_head'").fetchone():
+         return None
+     row = db.execute(
+diff --git a/backend/app/services/auth.py b/backend/app/services/auth.py
+index 959cf02..020a274 100644
+--- a/backend/app/services/auth.py
++++ b/backend/app/services/auth.py
+@@ -3,9 +3,11 @@
+ from flask import current_app, session
+ from werkzeug.security import check_password_hash
+ 
++from ..config import ConfigurationError
+ from ..data import auth as data
+ from ..data.database import get_db, transaction
+ from .registration_inputs import RegistrationError, login_details
++from .runtime import require_head
+ 
+ 
+ def current_account(db):
+@@ -21,6 +23,11 @@ def current_account(db):
+ 
+ 
+ def identity(db, account):
++    if current_app.config['APP_MODE'] in {'development', 'demo'}:
++        try:
++            require_head(db)
++        except ConfigurationError:
++            raise RegistrationError('HEAD_INVALID', '主管理员归属无效，服务已拒绝本次操作；请停止服务并核对。', 503) from None
+     head = data.head_id(db)
+     role = 'head' if head == account['id'] else account['management_role']
+     shared = current_app.config['APP_MODE'] != 'bootstrap' and account['membership_status'] == 'active'
+diff --git a/backend/manage.py b/backend/manage.py
+index c7e214d..533a1f6 100644
+--- a/backend/manage.py
++++ b/backend/manage.py
+@@ -4,6 +4,7 @@ import argparse
+ from pathlib import Path
+ import secrets
+ import sqlite3
++import click
+ 
+ from app import create_app
+ from app.config import ConfigurationError, PROJECT_ROOT, load_config
+@@ -12,9 +13,10 @@ from app.data.migrations import MigrationError, upgrade
+ 
+ def main():
+     parser = argparse.ArgumentParser(description="本机应用基础维护与启动")
+-    parser.add_argument("command", choices=("configure-local", "init-db", "dev", "serve"))
++    parser.add_argument("command", choices=("configure-local", "init-db", "bootstrap-head", "dev", "serve"))
+     parser.add_argument("--mode", choices=("bootstrap", "development", "demo"))
+     parser.add_argument("--port", type=int)
++    parser.add_argument("--login", help="首次引导的指定系统登录名；其他核对参数由本机交互输入。")
+     args = parser.parse_args()
+     try:
+         if args.command == "configure-local":
+@@ -38,6 +40,11 @@ def main():
+                 print("升级前备份已写入同一本机数据目录。")
+             return 0
+         app = create_app(overrides)
++        if args.command == 'bootstrap-head':
++            if not args.login:
++                parser.error('bootstrap-head 必须明确指定 --login 系统登录名。')
++            app.cli.main(args=['bootstrap-head', '--login', args.login], standalone_mode=False)
++            return 0
+         if args.command == "dev":
+             app.run(host="127.0.0.1", port=args.port or 5000, debug=False)
+         else:
+@@ -45,11 +52,13 @@ def main():
+             print(f"Waitress 启动于 http://127.0.0.1:{args.port or 8000}，模式={app.config['APP_MODE']}", flush=True)
+             serve(app, host="127.0.0.1", port=args.port or 8000)
+         return 0
+-    except (ConfigurationError, MigrationError, sqlite3.DatabaseError, OSError):
++    except (ConfigurationError, MigrationError, sqlite3.DatabaseError, OSError, click.ClickException, click.Abort):
+         # 配置错误本身只含键名和指导；数据库/IO异常不打印路径或原始文本。
+         import sys
+         error = sys.exception()
+-        if isinstance(error, (ConfigurationError, MigrationError)):
++        if isinstance(error, click.Abort):
++            print('已取消；未执行初始化。')
++        elif isinstance(error, (ConfigurationError, MigrationError, click.ClickException)):
+             print(f"启动/维护已拒绝：{error}")
+         elif isinstance(error, FileExistsError) and args.command == "configure-local":
+             print("本机配置已存在，拒绝覆盖。")
+diff --git a/backend/tests/test_auth.py b/backend/tests/test_auth.py
+index 3633eec..85e5214 100644
+--- a/backend/tests/test_auth.py
++++ b/backend/tests/test_auth.py
+@@ -198,7 +198,6 @@ def test_scope_head_parse_and_bootstrap_boundary_using_labelled_fixture(app, cli
+     assert client.get('/api/test-scope?scope=shared').status_code == 403
+     with opened(app.config['DATABASE_PATH']) as db, transaction(db):
+         db.execute("UPDATE accounts SET membership_status='active',management_role='admin' WHERE id=?", (account['id'],))
+-        db.execute('CREATE TABLE administration_head(slot INTEGER PRIMARY KEY,account_id INTEGER,version INTEGER)')
+         db.execute('INSERT INTO administration_head VALUES(1,?,1)', (account['id'],))
+     context = client.get('/api/auth/context').json['data']
+     assert context['account']['role'] == 'head' and context['permissions']['head'] is True
+diff --git a/backend/tests/test_boundaries.py b/backend/tests/test_boundaries.py
+index 9017538..3eb8938 100644
+--- a/backend/tests/test_boundaries.py
++++ b/backend/tests/test_boundaries.py
+@@ -28,7 +28,7 @@ def test_bootstrap_only_current_registration_tables_and_no_future_routes(tmp_pat
+     upgrade(settings["DATABASE_PATH"])
+     application = create_app(settings)
+     with opened(settings["DATABASE_PATH"]) as db:
+-        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges", "membership_applications", "verified_profiles"}
++        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges", "membership_applications", "verified_profiles", "administration_head"}
+     client = application.test_client()
+     assert client.get("/api/system/status").json["data"]["mode"] == "bootstrap"
+     assert client.get("/api/system/status").json["data"]["mail_message"] == "邮件依赖未配置"
+@@ -216,7 +216,6 @@ def test_built_page_deep_link_and_missing_build(app, client, tmp_path, monkeypat
+     bootstrap = create_app(settings)
+     assert bootstrap.test_client().get("/").status_code == 503
+     with opened(settings["DATABASE_PATH"]) as db:
+-        db.execute("CREATE TABLE administration_head(slot INTEGER, account_id INTEGER, version INTEGER)")
+         db.execute("INSERT INTO accounts(id,login_name,login_key,email,email_key,password_hash,membership_status,management_role,created_at) VALUES(1,'fictional','fictional','fictional@example.org','fictional@example.org','test-hash','active','admin',0)")
+         db.execute("INSERT INTO administration_head VALUES(1, 1, 1)")
+     with pytest.raises(ConfigurationError, match="前端构建"):
+diff --git a/backend/tests/test_git_checkout.py b/backend/tests/test_git_checkout.py
+index a573f82..4622c10 100644
+--- a/backend/tests/test_git_checkout.py
++++ b/backend/tests/test_git_checkout.py
+@@ -11,7 +11,7 @@ import sys
+ import pytest
+ 
+ from app.data.database import opened
+-from app.data.migrations import MIGRATIONS, MigrationError, upgrade, validate
++from app.data.migrations import MIGRATIONS, MigrationError, upgrade, validate, scripts
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+ SQL_PATH = "backend/migrations/0001_schema_metadata.sql"
+@@ -46,7 +46,7 @@ def git_checkout(tmp_path, autocrlf, *, attributes=True, incoming_crlf=False, ex
+         if migration.name != Path(SQL_PATH).name:
+             (repo / "backend/migrations" / migration.name).write_bytes(migration.read_bytes())
+     if extra_sql:
+-        (repo / "backend/migrations/0004_probe.sql").write_bytes(extra_sql)
++        (repo / "backend/migrations/0005_probe.sql").write_bytes(extra_sql)
+     # 只在隔离仓库构造索引，不产生任何commit；add实际运行Git clean过滤。
+     git("add", "--", *([".gitattributes"] if (repo / ".gitattributes").exists() else []), "backend/migrations")
+     blob = git("show", f":{SQL_PATH}")
+@@ -98,11 +98,11 @@ def test_existing_database_survives_real_git_checkout(tmp_path, autocrlf):
+     print(json.dumps(details, ensure_ascii=False))
+     assert (checkout / SQL_PATH).read_bytes() == (ROOT / SQL_PATH).read_bytes(), details
+     with opened(database) as db:
+-        assert validate(db, checkout / "backend/migrations") == 3
++        assert validate(db, checkout / "backend/migrations") == len(scripts())
+     assert upgrade(database, directory=checkout / "backend/migrations")["applied"] == 0
+     started = start_checked_out_app(checkout, database)
+     assert started.returncode == 0, started.stderr
+-    assert started.stdout.strip() == "3"
++    assert started.stdout.strip() == str(len(scripts()))
+     assert metadata(database) == before_rows
+     assert database.read_bytes() == before_bytes
+ 
+@@ -129,7 +129,7 @@ def test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected(t
+     assert details["checkout_sha256"] == details["source_sha256"] == details["blob_sha256"]
+     assert details["checkout_crlf_count"] == 0
+     with opened(database) as db:
+-        assert validate(db, checkout / "backend/migrations") == 3
++        assert validate(db, checkout / "backend/migrations") == len(scripts())
+     sql = checkout / SQL_PATH
+     sql.write_bytes(sql.read_bytes() + b"\n-- deliberate content change\n")
+     with opened(database) as db, pytest.raises(MigrationError, match="校验值"):
+@@ -148,12 +148,12 @@ def test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database(tmp_
+     probe = b"-- fictional test only\r\nCREATE TABLE checkout_probe(value TEXT);\r\n"
+     checkout, details = git_checkout(tmp_path, "true", extra_sql=probe)
+     print(json.dumps(details, ensure_ascii=False))
+-    assert (checkout / "backend/migrations/0004_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
++    assert (checkout / "backend/migrations/0005_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
+     result = upgrade(database, directory=checkout / "backend/migrations")
+-    assert result["version"] == 4 and result["applied"] == 1
++    assert result["version"] == len(scripts()) + 1 and result["applied"] == 1
+     assert metadata(database)[0] == original
+     with opened(result["backup"]) as backup:
+-        assert validate(backup) == 3
++        assert validate(backup) == len(scripts())
+         assert tuple(backup.execute("SELECT * FROM schema_migrations").fetchone()) == original
+     with opened(database) as db:
+-        assert validate(db, checkout / "backend/migrations") == 4
++        assert validate(db, checkout / "backend/migrations") == len(scripts()) + 1
+diff --git a/backend/tests/test_membership_migration.py b/backend/tests/test_membership_migration.py
+index 8a7bb9f..fbb2b2e 100644
+--- a/backend/tests/test_membership_migration.py
++++ b/backend/tests/test_membership_migration.py
+@@ -19,12 +19,12 @@ def test_0002_upgrade_preserves_old_account_hashes_backup_and_new_constraints(tm
+         before=[tuple(r) for r in db.execute('SELECT * FROM accounts')]
+         history=[tuple(r) for r in db.execute('SELECT * FROM schema_migrations ORDER BY version')]
+     result=upgrade(path)
+-    assert result['version']==3 and result['applied']==1
++    assert result['version']==4 and result['applied']==2
+     with opened(result['backup']) as backup:
+         assert validate(backup,old_chain)==2
+         assert [tuple(r) for r in backup.execute('SELECT * FROM accounts')]==before
+     with opened(path) as db:
+-        assert validate(db)==3
++        assert validate(db)==4
+         assert [tuple(r) for r in db.execute('SELECT * FROM accounts')]==before
+         assert [tuple(r) for r in db.execute('SELECT * FROM schema_migrations WHERE version<3 ORDER BY version')]==history
+         assert db.execute('PRAGMA foreign_keys').fetchone()[0]==1
+diff --git a/backend/tests/test_migrations.py b/backend/tests/test_migrations.py
+index cc9bc0d..3664997 100644
+--- a/backend/tests/test_migrations.py
++++ b/backend/tests/test_migrations.py
+@@ -31,9 +31,9 @@ def test_upgrade_backs_up_and_preserves_existing_data(tmp_path):
+     upgrade(path, directory=directory)
+     with opened(path) as db:
+         original = tuple(db.execute("SELECT * FROM schema_migrations").fetchone())
+-    (directory / "0004_probe.sql").write_text("CREATE TABLE probe(id INTEGER PRIMARY KEY, value TEXT); INSERT INTO probe VALUES(1, 'fictional');", encoding="utf-8")
++    (directory / "0005_probe.sql").write_text("CREATE TABLE probe(id INTEGER PRIMARY KEY, value TEXT); INSERT INTO probe VALUES(1, 'fictional');", encoding="utf-8")
+     result = upgrade(path, directory=directory)
+-    assert result["version"] == 4 and result["applied"] == 1
++    assert result["version"] == 5 and result["applied"] == 1
+     with opened(path) as db:
+         assert db.execute("SELECT value FROM probe").fetchone()[0] == "fictional"
+         assert tuple(db.execute("SELECT * FROM schema_migrations WHERE version=1").fetchone()) == original
+@@ -47,7 +47,7 @@ def test_migration_failure_rolls_back_schema_and_version(tmp_path):
+     directory = chain_at(tmp_path)
+     path = tmp_path / "failure.sqlite3"
+     upgrade(path, directory=directory)
+-    (directory / "0004_broken.sql").write_text("CREATE TABLE partial(id INTEGER); INSERT INTO nonexistent VALUES(1);", encoding="utf-8")
++    (directory / "0005_broken.sql").write_text("CREATE TABLE partial(id INTEGER); INSERT INTO nonexistent VALUES(1);", encoding="utf-8")
+     with pytest.raises(sqlite3.DatabaseError):
+         upgrade(path, directory=directory)
+     with opened(path) as db:
+@@ -57,8 +57,8 @@ def test_migration_failure_rolls_back_schema_and_version(tmp_path):
+         with pytest.raises(MigrationError, match="尚未完成"):
+             validate(db, directory)
+     # 修复尚未应用的脚本并重测；已应用脚本不得改写。
+-    (directory / "0004_broken.sql").write_text("CREATE TABLE recovered(id INTEGER);", encoding="utf-8")
+-    assert upgrade(path, directory=directory)["version"] == 4
++    (directory / "0005_broken.sql").write_text("CREATE TABLE recovered(id INTEGER);", encoding="utf-8")
++    assert upgrade(path, directory=directory)["version"] == 5
+ 
+ 
+ def test_changed_applied_script_and_bad_version_refuse(tmp_path):
+@@ -105,7 +105,7 @@ def test_unsafe_or_incomplete_script_rolls_back(tmp_path, sql):
+     directory = chain_at(tmp_path)
+     path = tmp_path / "unsafe.sqlite3"
+     upgrade(path, directory=directory)
+-    (directory / "0004_unsafe.sql").write_text(sql, encoding="utf-8")
++    (directory / "0005_unsafe.sql").write_text(sql, encoding="utf-8")
+     with pytest.raises(MigrationError):
+         upgrade(path, directory=directory)
+     with opened(path) as db:
+@@ -119,6 +119,6 @@ def test_unknown_database_and_number_gap_refuse(tmp_path):
+     with pytest.raises(MigrationError, match="拒绝覆盖"):
+         upgrade(path)
+     directory = chain_at(tmp_path)
+-    (directory / "0005_gap.sql").write_text("SELECT 1;", encoding="utf-8")
++    (directory / "0006_gap.sql").write_text("SELECT 1;", encoding="utf-8")
+     with pytest.raises(MigrationError, match="连续递增"):
+         scripts(directory)
+diff --git a/backend/tests/test_registration_migration.py b/backend/tests/test_registration_migration.py
+index 844cf92..f1c20d1 100644
+--- a/backend/tests/test_registration_migration.py
++++ b/backend/tests/test_registration_migration.py
+@@ -15,12 +15,12 @@ def test_real_0001_database_upgrade_backup_and_registration_constraints(tmp_path
+     with opened(path) as db:
+         metadata=tuple(db.execute('SELECT * FROM schema_migrations').fetchone())
+     result=upgrade(path)
+-    assert result['applied']==2 and result['version']==3
++    assert result['applied']==3 and result['version']==4
+     assert hashlib.sha256(original.read_bytes()).hexdigest()==metadata[1]
+     with opened(path) as db:
+         assert tuple(db.execute('SELECT * FROM schema_migrations WHERE version=1').fetchone())==metadata
+-        assert validate(db)==3
+-        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}=={'schema_migrations','accounts','email_flows','email_challenges','membership_applications','verified_profiles'}
++        assert validate(db)==4
++        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}=={'schema_migrations','accounts','email_flows','email_challenges','membership_applications','verified_profiles','administration_head'}
+     with opened(result['backup']) as db:
+         assert validate(db,old_chain)==1
+     # 0001历史字节和SQL LF保护真实Git读取核对。
+diff --git a/frontend/src/views/AccountView.vue b/frontend/src/views/AccountView.vue
+index 2e68e8e..1f6793b 100644
+--- a/frontend/src/views/AccountView.vue
++++ b/frontend/src/views/AccountView.vue
+@@ -35,6 +35,8 @@ async function retry() {
+       <StatusNotice>登录只确认当前本人身份。共享及管理能力须以当前资格和权限为准。</StatusNotice>
+       <p><RouterLink to="/membership" class="text-link">查看或办理本人成员资格</RouterLink></p>
+       <p class="muted">换邮箱及共享功能将按后续功能开放。</p>
++      <p v-if="state.account.role === 'head'" class="muted">主管理员同时具备有效成员和管理员能力。当前可办理本人账号、成员资格事务；日常审核、成员管理、管理员任免和主管理员交接尚未交付。</p>
++      <p v-else-if="state.account.role === 'admin'" class="muted">管理员同时具备有效成员能力。日常审核、成员管理、管理员任免和主管理员交接尚未交付。</p>
+       <button :disabled="state.busy" @click="logout">退出登录</button>
+     </template>
+     <p v-else>当前未登录。<RouterLink to="/login">前往登录</RouterLink></p>
+diff --git a/frontend/src/views/SetupView.vue b/frontend/src/views/SetupView.vue
+index 6a15880..367dbf4 100644
+--- a/frontend/src/views/SetupView.vue
++++ b/frontend/src/views/SetupView.vue
+@@ -30,7 +30,7 @@ onMounted(check)
+     <StatusNotice v-else-if="error" error>{{ error }}</StatusNotice>
+     <template v-else-if="result">
+       <StatusNotice>应用基础已连接</StatusNotice>
+-      <p v-if="result.mode === 'bootstrap'">当前为初始化准备模式。尚未建立主管理员，共享与管理功能保持关闭。</p>
++      <p v-if="result.mode === 'bootstrap'">当前为初始化准备模式，共享与管理功能保持关闭。完成本机首次引导后，须停止准备模式并正常启动。</p>
+       <p>{{ result.mail_message }}</p>
+     </template>
+     <button type="button" :disabled="loading" @click="check">{{ loading ? '检查中……' : '重新检查' }}</button>
+diff --git a/backend/app/cli.py b/backend/app/cli.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/cli.py
+@@ -0,0 +1,40 @@
++"""仅本机CLI；没有对应网页或HTTP提权接口。"""
++
++import click
++from flask import current_app
++
++from .data.database import opened
++from .services.administration import BootstrapError, initialize, preview
++
++
++def register_cli(app):
++    @app.cli.command('bootstrap-head')
++    @click.option('--login', required=True, help='负责人明确指定的现有系统登录名；不是邮箱。')
++    @click.option('--application-version', type=click.IntRange(min=1))
++    @click.option('--platform-account')
++    @click.option('--research-group')
++    @click.option('--verification-source', help='仅填脱敏核对来源，不填秘密或现实个人资料。')
++    @click.option('--confirm', is_flag=True, help='已人工核对并明确确认本次目标；脚本调用须提供全部核对参数。')
++    def bootstrap_head(login, application_version, platform_account, research_group, verification_source, confirm):
++        config = current_app.config
++        try:
++            with opened(config['DATABASE_PATH'], config['DB_BUSY_TIMEOUT_MS']) as db:
++                target = preview(db, config['APP_MODE'], login)
++                click.echo(f"本机目标数据库：{config['DATABASE_PATH']}")
++                click.echo(f"指定账号ID={target['account_id']}，系统登录名={target['login_name']}；申请版本={target['application_version']}")
++                click.echo(f"当前申请平台账号={target['platform_account']}；课题组={target['research_group']}")
++                click.echo('将共同写入已核对资料、active/admin、批准申请及唯一head；原账号和密码保留。不代表日常管理功能已交付。')
++                if confirm and any(v is None for v in (application_version, platform_account, research_group, verification_source)):
++                    raise BootstrapError('VERIFICATION_REQUIRED', '--confirm 仍须明确提供全部核对参数。')
++                version = application_version if application_version is not None else click.prompt('人工核对的申请版本', type=click.IntRange(min=1))
++                platform = platform_account if platform_account is not None else click.prompt('人工核对的平台账号')
++                group = research_group if research_group is not None else click.prompt('人工核对的课题组')
++                source = verification_source if verification_source is not None else click.prompt('脱敏核对来源（不填秘密或现实个人资料）')
++                if not confirm:
++                    click.confirm('已确认上述数据库、指定账号与核对依据，执行首次初始化？', abort=True, default=False)
++                result = initialize(db, config['APP_MODE'], login, application_version=version,
++                                    platform_account=platform, research_group=group, verification_source=source)
++                click.echo(f"初始化成功：原账号ID={result['account_id']}。核对来源：{result['verification_source']}")
++                click.echo('请停止bootstrap服务，使用 --mode demo 或 --mode development 正常启动；以原账号原密码登录。')
++        except BootstrapError as error:
++            raise click.ClickException(f'{error.code}：{error}') from None
+diff --git a/backend/app/data/administration.py b/backend/app/data/administration.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/data/administration.py
+@@ -0,0 +1,41 @@
++"""一次本机引导的数据操作；不提交，不创建或复制账号。"""
++
++
++def has_head(db):
++    return db.execute('SELECT 1 FROM administration_head LIMIT 1').fetchone() is not None
++
++
++def verified_email(db, account):
++    # 1.1仅在正确消费注册验证码时创建账号并绑定关闭的flow。
++    # prepared/unknown也可用正确码完成；SMTP的accepted本身不是验证证明。
++    return db.execute(
++        "SELECT 1 FROM email_flows f JOIN email_challenges c "
++        "ON c.flow_id=f.id AND c.generation=f.current_generation "
++        "WHERE f.purpose='register' AND f.account_id=? AND f.target_email_key=? "
++        "AND f.closed_at IS NOT NULL AND c.consumed_at IS NOT NULL LIMIT 1",
++        (account['id'], account['email_key']),
++    ).fetchone() is not None
++
++
++def save_profile(db, account_id, platform, group, now):
++    db.execute(
++        'INSERT INTO verified_profiles(account_id,platform_account,platform_key,research_group,version,verified_by,verified_at) '
++        'VALUES(?,?,?,?,1,?,?) ON CONFLICT(account_id) DO UPDATE SET '
++        'platform_account=excluded.platform_account,platform_key=excluded.platform_key,'
++        'research_group=excluded.research_group,version=verified_profiles.version+1,'
++        'verified_by=excluded.verified_by,verified_at=excluded.verified_at',
++        (account_id, platform, platform, group, account_id, now),
++    )
++
++
++def activate(db, account_id):
++    db.execute("UPDATE accounts SET membership_status='active',management_role='admin' WHERE id=?", (account_id,))
++
++
++def approve(db, account_id, now):
++    db.execute("UPDATE membership_applications SET status='approved',reason=NULL,version=version+1,reviewer_id=?,reviewed_at=? WHERE account_id=?",
++               (account_id, now, account_id))
++
++
++def establish(db, account_id):
++    db.execute('INSERT INTO administration_head(slot,account_id,version) VALUES(1,?,1)', (account_id,))
+diff --git a/backend/app/services/administration.py b/backend/app/services/administration.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/services/administration.py
+@@ -0,0 +1,75 @@
++"""显式bootstrap的一次初始化；最外层唯一事务负责人。"""
++
++import sqlite3
++
++from ..data import administration as data, auth, membership
++from ..data.database import transaction
++from .registration import now_ms
++from .registration_inputs import login_name
++from .runtime import require_head
++
++
++class BootstrapError(Exception):
++    def __init__(self, code, message):
++        self.code = code
++        super().__init__(message)
++
++
++def candidate(db, mode, login):
++    if mode != 'bootstrap':
++        raise BootstrapError('BOOTSTRAP_REQUIRED', '首次引导只能在显式 bootstrap 模式执行。')
++    if data.has_head(db):
++        raise BootstrapError('HEAD_EXISTS', '已有主管理员归属，拒绝覆盖；更换须走后续正式交接。')
++    try:
++        _, key = login_name(login)
++    except ValueError as error:
++        raise BootstrapError('INVALID_LOGIN', str(error)) from None
++    account = auth.by_identifier(db, 'login_key', key)
++    if account is None:
++        raise BootstrapError('ACCOUNT_NOT_FOUND', '指定系统登录名不存在；请由本人完成原注册流程。')
++    if not data.verified_email(db, account):
++        raise BootstrapError('EMAIL_NOT_VERIFIED', '缺少与当前邮箱绑定的成功注册验证记录，拒绝初始化。')
++    application = membership.application(db, account['id'])
++    if application is None:
++        raise BootstrapError('APPLICATION_REQUIRED', '指定账号尚未本人申请；请先登录并提交成员资格申请。')
++    if application['status'] != 'pending' or account['management_role'] != 'member':
++        raise BootstrapError('APPLICATION_STATE_CONFLICT', '需核对当前待审核申请和原普通账号状态。')
++    return account, application
++
++
++def preview(db, mode, login):
++    with transaction(db, write=False):
++        account, application = candidate(db, mode, login)
++        return dict(account_id=account['id'], login_name=account['login_name'],
++                    application_version=application['version'],
++                    platform_account=application['proposed_platform_account'],
++                    research_group=application['proposed_research_group'])
++
++
++def initialize(db, mode, login, *, application_version, platform_account, research_group, verification_source):
++    for value in (platform_account, research_group, verification_source):
++        if not isinstance(value, str) or not value.strip():
++            raise BootstrapError('VERIFICATION_REQUIRED', '平台账号、课题组及脱敏核对来源均须完整填写。')
++    platform, group, source = (v.strip() for v in (platform_account, research_group, verification_source))
++    if type(application_version) is not int or application_version < 1:
++        raise BootstrapError('APPLICATION_VERSION_REQUIRED', '请核对当前申请版本。')
++    try:
++        with transaction(db):
++            # 取写锁后重验全部前置，不能沿用命令预览或等待之前的状态。
++            account, application = candidate(db, mode, login)
++            if application['version'] != application_version:
++                raise BootstrapError('APPLICATION_VERSION_CONFLICT', '申请已变化；请重新核对，不自动覆盖。')
++            if (platform != application['proposed_platform_account'] or group != application['proposed_research_group']):
++                raise BootstrapError('VERIFICATION_MISMATCH', '核对资料与当前本人申请不一致，拒绝初始化；请先核对实际申请与依据。')
++            if membership.occupied(db, platform, account['id']):
++                raise BootstrapError('PLATFORM_ACCOUNT_LINKED', '平台关联冲突；请通过现实渠道核对，不覆盖其他账号。')
++            now = now_ms()
++            data.save_profile(db, account['id'], platform, group, now)
++            data.activate(db, account['id'])
++            data.approve(db, account['id'], now)
++            data.establish(db, account['id'])
++            require_head(db)
++            result = dict(account_id=account['id'], verification_source=source)
++        return result
++    except sqlite3.IntegrityError:
++        raise BootstrapError('INITIALIZATION_CONFLICT', '初始化约束冲突，所有相关修改已回滚；请重新核对。') from None
+diff --git a/backend/migrations/0004_administration_head.sql b/backend/migrations/0004_administration_head.sql
+new file mode 100644
+--- /dev/null
++++ b/backend/migrations/0004_administration_head.sql
+@@ -0,0 +1,46 @@
++CREATE TABLE administration_head (
++    slot INTEGER PRIMARY KEY CHECK (slot = 1),
++    account_id INTEGER NOT NULL UNIQUE REFERENCES accounts(id),
++    version INTEGER NOT NULL CHECK (version >= 1)
++);
++
++CREATE TRIGGER head_insert_guard BEFORE INSERT ON administration_head
++BEGIN
++    SELECT RAISE(ABORT, 'head already exists')
++    WHERE EXISTS (SELECT 1 FROM administration_head);
++    SELECT RAISE(ABORT, 'head requires active admin')
++    WHERE NOT EXISTS (SELECT 1 FROM accounts WHERE id = NEW.account_id
++                      AND membership_status = 'active' AND management_role = 'admin');
++END;
++
++CREATE TRIGGER head_update_guard BEFORE UPDATE ON administration_head
++BEGIN
++    SELECT RAISE(ABORT, 'head requires active admin')
++    WHERE NOT EXISTS (SELECT 1 FROM accounts WHERE id = NEW.account_id
++                      AND membership_status = 'active' AND management_role = 'admin');
++END;
++
++CREATE TRIGGER head_delete_guard BEFORE DELETE ON administration_head
++BEGIN
++    SELECT RAISE(ABORT, 'head cannot be deleted');
++END;
++
++CREATE TRIGGER head_account_update_guard BEFORE UPDATE ON accounts
++WHEN EXISTS (SELECT 1 FROM administration_head WHERE account_id = OLD.id)
++     AND (NEW.id != OLD.id OR NEW.membership_status != 'active' OR NEW.management_role != 'admin')
++BEGIN
++    SELECT RAISE(ABORT, 'current head cannot be demoted or revoked');
++END;
++
++CREATE TRIGGER head_account_delete_guard BEFORE DELETE ON accounts
++WHEN EXISTS (SELECT 1 FROM administration_head WHERE account_id = OLD.id)
++BEGIN
++    SELECT RAISE(ABORT, 'current head cannot be deleted');
++END;
++
++CREATE TRIGGER head_account_replace_guard BEFORE INSERT ON accounts
++WHEN EXISTS (SELECT 1 FROM administration_head WHERE account_id = NEW.id)
++     AND (NEW.membership_status != 'active' OR NEW.management_role != 'admin')
++BEGIN
++    SELECT RAISE(ABORT, 'current head must remain active admin');
++END;
+diff --git a/backend/tests/test_bootstrap_head.py b/backend/tests/test_bootstrap_head.py
+new file mode 100644
+--- /dev/null
++++ b/backend/tests/test_bootstrap_head.py
+@@ -0,0 +1,324 @@
++"""T-02：正常前置走原注册/登录/申请；异常fixture明确独立说明。"""
++
++from concurrent.futures import ThreadPoolExecutor, TimeoutError
++import json
++from pathlib import Path
++import shutil
++import sqlite3
++from threading import Barrier, Event
++
++import pytest
++
++from app import create_app
++from app.config import ConfigurationError
++from app.data.database import opened, transaction
++from app.data.migrations import MIGRATIONS, upgrade, validate
++from app.services import administration as service
++from app.services.runtime import require_head
++from test_auth import register, login, auth_post
++from test_registration import DETAILS
++
++PLATFORM = 'Fictional_T02_Platform'
++GROUP = '明确虚构T02课题组'
++SOURCE = '虚构隔离演示；依据本人测试申请核对，不代表现实管理员参与'
++TABLES = ('accounts', 'membership_applications', 'verified_profiles', 'administration_head', 'email_flows', 'email_challenges')
++
++
++@pytest.fixture(autouse=True)
++def isolate_local_config(monkeypatch, tmp_path):
++    # 正常工厂验证也不读取个人config.toml。
++    import app.config as config
++    monkeypatch.setattr(config, 'PROJECT_ROOT', tmp_path)
++
++
++def post_application(client, platform=PLATFORM):
++    token = client.get('/api/auth/csrf').json['data']['csrf_token']
++    return client.post('/api/me/membership-application', json=dict(platform_account=platform, research_group=GROUP, expected_version=None), headers={'X-CSRFToken': token})
++
++
++def prepare(app, client, name='User_甲', email='fictional@example.org', platform=PLATFORM):
++    account = register(app, client, login_name=name, email=email)
++    assert login(client, name).status_code == 200
++    assert post_application(client, platform).status_code == 200
++    return account
++
++
++def initialize(db, **changes):
++    values = dict(application_version=1, platform_account=PLATFORM, research_group=GROUP, verification_source=SOURCE)
++    values.update(changes)
++    return service.initialize(db, 'bootstrap', DETAILS['login_name'], **values)
++
++
++def snapshot(path):
++    with opened(path) as db:
++        return {t: [tuple(r) for r in db.execute('SELECT * FROM ' + t)] for t in TABLES}
++
++
++def cli_args(**changes):
++    args = dict(login=DETAILS['login_name'], application_version='1', platform_account=PLATFORM, research_group=GROUP, verification_source=SOURCE)
++    args.update(changes)
++    return ['bootstrap-head', *[v for k, value in args.items() for v in ('--' + k.replace('_', '-'), value)], '--confirm']
++
++
++def normal(app, mode='development', **changes):
++    # 只指向test工厂已建立的临时库；屏蔽本机SMTP值，不触碰个人库。
++    return create_app(dict(APP_MODE=mode, DATABASE_PATH=app.config['DATABASE_PATH'],
++                           SECRET_KEY=app.config['SECRET_KEY'], OTP_HMAC_KEY=app.config['OTP_HMAC_KEY'],
++                           SMTP_HOST='', SMTP_USERNAME='', SMTP_FROM='', SMTP_APP_PASSWORD='', **changes))
++
++
++def test_first_bootstrap_original_identity_normal_start_login_and_logout(app, client):
++    account = prepare(app, client)
++    before = snapshot(app.config['DATABASE_PATH'])
++    app.config['APP_MODE'] = 'bootstrap'
++    result = app.test_cli_runner().invoke(args=cli_args())
++    assert result.exit_code == 0, result.output
++    assert '初始化成功' in result.output and SOURCE in result.output
++    after = snapshot(app.config['DATABASE_PATH'])
++    with opened(app.config['DATABASE_PATH']) as db:
++        saved = dict(db.execute('SELECT * FROM accounts').fetchone())
++        for key in account.keys() - {'membership_status', 'management_role'}:
++            assert saved[key] == account[key]
++        assert saved['membership_status'] == 'active' and saved['management_role'] == 'admin'
++        application = db.execute('SELECT * FROM membership_applications').fetchone()
++        profile = db.execute('SELECT * FROM verified_profiles').fetchone()
++        assert application['status'] == 'approved' and application['version'] == 2
++        assert application['reviewer_id'] == profile['verified_by'] == account['id']
++        assert application['reviewed_at'] == profile['verified_at']
++        assert profile['platform_key'] == PLATFORM and profile['research_group'] == GROUP
++        assert tuple(db.execute('SELECT * FROM administration_head').fetchone()) == (1, account['id'], 1)
++        require_head(db)
++    assert before['email_flows'] == after['email_flows'] and before['email_challenges'] == after['email_challenges']
++    ctx = client.get('/api/auth/context').json['data']
++    assert ctx['account']['role'] == 'head' and ctx['permissions']['head'] is False
++    running = normal(app)
++    for identifier in [DETAILS['login_name'], DETAILS['email']]:
++        current = running.test_client()
++        assert login(current, identifier).json['data']['account']['account_id'] == account['id']
++        ctx = current.get('/api/auth/context').json['data']
++        assert ctx['account']['role'] == 'head'
++        assert all(ctx['permissions'].values())
++        assert current.get('/api/me/membership-application').json['data']['application']['status'] == 'approved'
++        assert auth_post(current, 'logout').status_code == 200
++        assert current.get('/api/auth/context').status_code == 401
++    # 角色能力并不制造尚未交付的管理业务。
++    for route in ['/api/management/members', '/api/management/head/transfer', '/api/servers']:
++        assert running.test_client().get(route).status_code == 404
++    print('T02-C1/C2/C4：原API注册/登录/申请→CLI一次引导→关闭bootstrap正常工厂→双入口原密码同ID→退出；第三连接核对四对象。')
++
++
++@pytest.mark.parametrize('case,code', [
++    ('unknown', 'ACCOUNT_NOT_FOUND'), ('unfinished', 'ACCOUNT_NOT_FOUND'),
++    ('unverified', 'EMAIL_NOT_VERIFIED'), ('unbound', 'EMAIL_NOT_VERIFIED'),
++    ('wrong_email', 'EMAIL_NOT_VERIFIED'), ('no_application', 'APPLICATION_REQUIRED'),
++    ('rejected', 'APPLICATION_STATE_CONFLICT'), ('old_version', 'APPLICATION_VERSION_CONFLICT'),
++    ('platform_mismatch', 'VERIFICATION_MISMATCH'), ('group_mismatch', 'VERIFICATION_MISMATCH'),
++    ('platform_conflict', 'PLATFORM_ACCOUNT_LINKED'), ('blank_platform', 'VERIFICATION_REQUIRED'),
++    ('blank_group', 'VERIFICATION_REQUIRED'), ('blank_source', 'VERIFICATION_REQUIRED'),
++    ('missing_version', 'APPLICATION_VERSION_REQUIRED'),
++])
++def test_refusal_branches_no_partial_writes(app, client, case, code):
++    changes = {}
++    if case == 'unfinished':
++        from test_registration import start
++        start(app, client)  # 尚未消费验证码，不能当已注册账号。
++    elif case == 'no_application':
++        register(app, client); login(client)
++    elif case != 'unknown':
++        account = prepare(app, client)
++        # 下列SQL只用于异常/冲突注入，不冒充真实注册、申请或现实核对。
++        with opened(app.config['DATABASE_PATH']) as db:
++            if case == 'unverified': db.execute('UPDATE email_challenges SET consumed_at=NULL')
++            if case == 'unbound': db.execute('UPDATE email_flows SET account_id=NULL')
++            if case == 'wrong_email': db.execute("UPDATE email_flows SET target_email_key='other@example.org'")
++            if case == 'rejected': db.execute("UPDATE membership_applications SET status='rejected',reason='异常fixture',reviewer_id=?,reviewed_at=1", (account['id'],))
++        if case == 'old_version': changes['application_version'] = 2
++        if case == 'platform_mismatch': changes['platform_account'] = 'different'
++        if case == 'group_mismatch': changes['research_group'] = 'different'
++        if case == 'blank_platform': changes['platform_account'] = ' '
++        if case == 'blank_group': changes['research_group'] = ' '
++        if case == 'blank_source': changes['verification_source'] = ' '
++        if case == 'missing_version': changes['application_version'] = None
++        if case == 'platform_conflict':
++            other = register(app, app.test_client(), login_name='Other_乙', email='other@example.org')
++            with opened(app.config['DATABASE_PATH']) as db:
++                db.execute('INSERT INTO verified_profiles VALUES(?,?,?,?,1,?,1)', (other['id'], PLATFORM, PLATFORM, '明确标注冲突fixture', other['id']))
++    before = snapshot(app.config['DATABASE_PATH'])
++    with opened(app.config['DATABASE_PATH']) as db, pytest.raises(service.BootstrapError) as failure:
++        initialize(db, **changes)
++    assert failure.value.code == code
++    assert snapshot(app.config['DATABASE_PATH']) == before
++
++
++@pytest.mark.parametrize('mode', ['test', 'development', 'demo'])
++def test_explicit_bootstrap_required(app, client, mode):
++    prepare(app, client)
++    before = snapshot(app.config['DATABASE_PATH'])
++    with opened(app.config['DATABASE_PATH']) as db, pytest.raises(service.BootstrapError, match='显式'):
++        service.initialize(db, mode, DETAILS['login_name'], application_version=1, platform_account=PLATFORM, research_group=GROUP, verification_source=SOURCE)
++    assert snapshot(app.config['DATABASE_PATH']) == before
++
++
++def test_interactive_cancel_and_required_confirmation_fields(app, client):
++    prepare(app, client); app.config['APP_MODE'] = 'bootstrap'
++    before = snapshot(app.config['DATABASE_PATH'])
++    cancelled = app.test_cli_runner().invoke(args=['bootstrap-head', '--login', DETAILS['login_name']], input=f'1\n{PLATFORM}\n{GROUP}\n{SOURCE}\nn\n')
++    assert cancelled.exit_code != 0
++    missing = app.test_cli_runner().invoke(args=['bootstrap-head', '--login', DETAILS['login_name'], '--confirm'])
++    assert missing.exit_code != 0 and 'VERIFICATION_REQUIRED' in missing.output
++    assert snapshot(app.config['DATABASE_PATH']) == before
++
++
++def test_existing_head_refuses_repeat_and_replacement(app, client):
++    prepare(app, client)
++    prepare(app, app.test_client(), 'Other_乙', 'other@example.org', 'OtherPlatform')
++    app.config['APP_MODE'] = 'bootstrap'
++    assert app.test_cli_runner().invoke(args=cli_args()).exit_code == 0
++    before = snapshot(app.config['DATABASE_PATH'])
++    for name, platform in [(DETAILS['login_name'], PLATFORM), ('Other_乙', 'OtherPlatform')]:
++        result = app.test_cli_runner().invoke(args=cli_args(login=name, platform_account=platform))
++        assert result.exit_code != 0 and 'HEAD_EXISTS' in result.output
++    assert snapshot(app.config['DATABASE_PATH']) == before
++
++
++@pytest.mark.parametrize('stage', ['save_profile', 'activate', 'approve', 'establish'])
++def test_each_midpoint_failure_rolls_back_all_objects(app, client, monkeypatch, stage):
++    prepare(app, client)
++    before = snapshot(app.config['DATABASE_PATH'])
++    original = getattr(service.data, stage)
++    def fail(*args):
++        original(*args)
++        raise RuntimeError('测试故障注入')
++    monkeypatch.setattr(service.data, stage, fail)
++    with opened(app.config['DATABASE_PATH']) as db:
++        with pytest.raises(RuntimeError, match='故障'):
++            initialize(db)
++        assert not db.in_transaction
++    assert snapshot(app.config['DATABASE_PATH']) == before
++
++
++@pytest.mark.parametrize('round_number', range(3))
++def test_two_independent_connections_first_bootstrap_one_winner(app, client, round_number):
++    a = prepare(app, client)
++    b = prepare(app, app.test_client(), 'Other_乙', 'other@example.org', 'OtherPlatform')
++    barrier = Barrier(2); connections = []
++    def attempt(name, platform):
++        with opened(app.config['DATABASE_PATH']) as db:
++            connections.append(id(db))
++            barrier.wait(timeout=10)
++            try:
++                result = service.initialize(db, 'bootstrap', name, application_version=1, platform_account=platform, research_group=GROUP, verification_source=SOURCE)
++                return ('OK', result['account_id'])
++            except service.BootstrapError as error:
++                return (error.code, None)
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        pending = [pool.submit(attempt, DETAILS['login_name'], PLATFORM), pool.submit(attempt, 'Other_乙', 'OtherPlatform')]
++        results = [f.result(timeout=15) for f in pending]
++    assert len(set(connections)) == 2
++    assert sorted(r[0] for r in results) == ['HEAD_EXISTS', 'OK']
++    winner = next(r[1] for r in results if r[0] == 'OK')
++    with opened(app.config['DATABASE_PATH']) as third:
++        assert third.execute('SELECT account_id FROM administration_head').fetchone()[0] == winner
++        assert third.execute('SELECT count(*) FROM verified_profiles').fetchone()[0] == 1
++        assert third.execute("SELECT count(*) FROM accounts WHERE management_role='admin' AND membership_status='active'").fetchone()[0] == 1
++        assert third.execute("SELECT count(*) FROM membership_applications WHERE status='approved'").fetchone()[0] == 1
++        assert third.execute("SELECT management_role FROM accounts WHERE id=?", (b['id'] if winner == a['id'] else a['id'],)).fetchone()[0] == 'member'
++    print(json.dumps(dict(round=round_number, independent_connections=connections, outcomes=results, third_connection_checked=True)))
++
++
++def test_waiting_initializer_rechecks_profile_after_lock(app, client):
++    prepare(app, client)
++    other = register(app, app.test_client(), login_name='Other_乙', email='other@example.org')
++    entered = Event()
++    def waiting():
++        with opened(app.config['DATABASE_PATH']) as db:
++            db.set_trace_callback(lambda sql: entered.set() if sql == 'BEGIN IMMEDIATE' else None)
++            with pytest.raises(service.BootstrapError) as failure: initialize(db)
++            return failure.value.code
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        with opened(app.config['DATABASE_PATH']) as writer, transaction(writer):
++            future = pool.submit(waiting)
++            assert entered.wait(10)
++            with pytest.raises(TimeoutError): future.result(timeout=.05)
++            writer.execute('INSERT INTO verified_profiles VALUES(?,?,?,?,1,?,1)', (other['id'], PLATFORM, PLATFORM, '锁等待冲突fixture', other['id']))
++        assert future.result(timeout=10) == 'PLATFORM_ACCOUNT_LINKED'
++    with opened(app.config['DATABASE_PATH']) as third:
++        assert third.execute('SELECT count(*) FROM administration_head').fetchone()[0] == 0
++        assert third.execute("SELECT count(*) FROM membership_applications WHERE status='approved'").fetchone()[0] == 0
++
++
++@pytest.mark.parametrize('sql', [
++    'DELETE FROM administration_head', 'UPDATE administration_head SET account_id=NULL',
++    'UPDATE administration_head SET account_id=999', 'UPDATE administration_head SET slot=2',
++    'UPDATE administration_head SET version=0',
++    "UPDATE accounts SET management_role='member' WHERE id=1",
++    "UPDATE accounts SET membership_status='revoked',management_role='member' WHERE id=1",
++    'DELETE FROM accounts WHERE id=1', 'UPDATE accounts SET id=99 WHERE id=1',
++    'INSERT OR REPLACE INTO administration_head VALUES(1,1,2)',
++    "INSERT OR REPLACE INTO accounts(id,login_name,login_key,email,email_key,password_hash,created_at) VALUES(1,'x','x','x@example.org','x@example.org','fixture',1)",
++])
++def test_database_guards_prevent_empty_or_invalid_head(app, client, sql):
++    prepare(app, client)
++    with opened(app.config['DATABASE_PATH']) as db: initialize(db)
++    before = snapshot(app.config['DATABASE_PATH'])
++    with opened(app.config['DATABASE_PATH']) as db:
++        with pytest.raises(sqlite3.IntegrityError): db.execute(sql)
++        require_head(db)
++    assert snapshot(app.config['DATABASE_PATH']) == before
++
++
++def test_head_cannot_point_to_ordinary_account_or_duplicate_slot(app, client):
++    prepare(app, client)
++    with opened(app.config['DATABASE_PATH']) as db:
++        for sql in ['INSERT INTO administration_head VALUES(1,1,1)', 'INSERT INTO administration_head VALUES(1,999,1)']:
++            with pytest.raises(sqlite3.IntegrityError): db.execute(sql)
++        initialize(db)
++        with pytest.raises(sqlite3.IntegrityError): db.execute('INSERT INTO administration_head VALUES(2,1,1)')
++
++
++@pytest.mark.parametrize('mode', ['development', 'demo'])
++def test_missing_and_invalid_head_startup_refuses(app, client, mode):
++    prepare(app, client)
++    with pytest.raises(ConfigurationError, match='主管理员'): normal(app, mode)
++    with opened(app.config['DATABASE_PATH']) as db:
++        initialize(db)
++        # 故障fixture专门移除触发器模拟外部破坏；产品没有此入口。
++        db.execute('DROP TRIGGER head_account_update_guard')
++        db.execute("UPDATE accounts SET management_role='member' WHERE id=1")
++    with pytest.raises(ConfigurationError, match='主管理员'): normal(app, mode)
++
++
++def test_running_mode_identity_rejects_corruption_without_data(app, client):
++    prepare(app, client)
++    with opened(app.config['DATABASE_PATH']) as db: initialize(db)
++    running = normal(app); current = running.test_client()
++    assert login(current).status_code == 200
++    with opened(app.config['DATABASE_PATH']) as db:
++        db.execute('DROP TRIGGER head_delete_guard'); db.execute('DELETE FROM administration_head')
++    result = current.get('/api/auth/context')
++    assert result.status_code == 503 and result.json['code'] == 'HEAD_INVALID'
++    assert not result.json.get('data')
++
++
++def test_0003_upgrade_backup_restore_and_preserved_identity(tmp_path):
++    chain = tmp_path / 'old-chain'; chain.mkdir()
++    for p in sorted(MIGRATIONS.glob('*.sql'))[:3]: shutil.copy2(p, chain / p.name)
++    path = tmp_path / 'old.sqlite3'; upgrade(path, directory=chain)
++    with opened(path) as db:
++        # 迁移测试fixture：只核验已有业务数据保留，不称真实注册/核对。
++        db.execute("INSERT INTO accounts(id,login_name,login_key,email,email_key,password_hash,created_at) VALUES(7,'虚构','虚构','fictional@example.org','fictional@example.org','fictional-hash',1)")
++        before = [tuple(r) for r in db.execute('SELECT * FROM accounts')]
++        history = [tuple(r) for r in db.execute('SELECT * FROM schema_migrations')]
++    result = upgrade(path)
++    assert result['version'] == 4 and result['applied'] == 1
++    with opened(result['backup']) as backup:
++        assert validate(backup, chain) == 3
++        assert [tuple(r) for r in backup.execute('SELECT * FROM accounts')] == before
++    with opened(path) as db:
++        assert validate(db) == 4
++        assert [tuple(r) for r in db.execute('SELECT * FROM accounts')] == before
++        assert [tuple(r) for r in db.execute('SELECT * FROM schema_migrations WHERE version<4')] == history
++    restored = tmp_path / 'restored.sqlite3'
++    with opened(path) as db, opened(restored, create=True) as dest: db.backup(dest)
++    with opened(restored) as db: assert validate(db) == 4
++    assert b'\r' not in (MIGRATIONS / '0004_administration_head.sql').read_bytes()
+diff --git a/evidence/acceptance/T-02/manual-tools/manual_runtime.py b/evidence/acceptance/T-02/manual-tools/manual_runtime.py
+new file mode 100644
+--- /dev/null
++++ b/evidence/acceptance/T-02/manual-tools/manual_runtime.py
+@@ -0,0 +1,128 @@
++"""T-02人工验收辅助器；仅操作.analysis内的独立应用副本，不修改产品源码。"""
++
++import argparse
++from datetime import datetime, timedelta, timezone
++import hashlib
++import json
++import os
++from pathlib import Path
++import secrets
++import shutil
++import sqlite3
++import subprocess
++import sys
++
++ROOT = Path(__file__).resolve().parents[4]
++STATE = ROOT / '.analysis/t02-manual-current.json'
++PUBLIC = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / 'scripts'))
++from verify_runtime import server, wait_url, free_port, flags
++from verify_bootstrap_runtime import clean_env, LOGIN, PLATFORM, GROUP
++
++
++def load_state():
++    state = json.loads(STATE.read_text(encoding='utf-8'))
++    workspace = Path(state['workspace']).resolve()
++    if not workspace.is_relative_to((ROOT / '.analysis').resolve()) or not workspace.name.startswith('t02-isolated-manual-'):
++        raise RuntimeError('隔离工作区不符合路径限制。')
++    return state, workspace
++
++
++def snapshot(workspace):
++    path = (workspace / 'instance/app.sqlite3').resolve()
++    db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True)
++    db.row_factory = sqlite3.Row
++    try:
++        account = db.execute('SELECT id,login_name,email,membership_status,management_role FROM accounts').fetchone()
++        application = db.execute('SELECT proposed_platform_account,proposed_research_group,status,version FROM membership_applications').fetchone()
++        heads = [dict(r) for r in db.execute('SELECT * FROM administration_head')]
++        return dict(database_path=str(path), account=dict(account) if account else None,
++                    application=dict(application) if application else None, heads=heads,
++                    schema_version=db.execute('PRAGMA user_version').fetchone()[0])
++    finally:
++        db.close()
++
++
++def prepare():
++    if STATE.exists():
++        raise RuntimeError('已有本次人工验收工作区；不覆盖，请先查看status。')
++    manifest = json.loads((ROOT / 'evidence/reviews/T-02/delivery-02/manifest.json').read_text(encoding='utf-8'))
++    for entry in manifest['files']:
++        if entry['kind'] == 'source':
++            if hashlib.sha256((ROOT / entry['path']).read_bytes()).hexdigest() != entry['sha256']:
++                raise RuntimeError('产品/原工具相对已评审源码发生变化，请先核对。')
++    if not (ROOT / 'frontend/dist/index.html').is_file():
++        raise RuntimeError('请先在项目根运行npm.cmd --prefix frontend run build。')
++    stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
++    workspace = ROOT / '.analysis' / ('t02-isolated-manual-' + stamp + '-' + secrets.token_hex(3))
++    workspace.mkdir(parents=True)
++    shutil.copytree(ROOT / 'backend/app', workspace / 'backend/app', ignore=shutil.ignore_patterns('__pycache__'))
++    shutil.copytree(ROOT / 'backend/migrations', workspace / 'backend/migrations')
++    shutil.copy2(ROOT / 'backend/manage.py', workspace / 'backend/manage.py')
++    shutil.copytree(ROOT / 'frontend/dist', workspace / 'frontend/dist')
++    evidence = PUBLIC / ('manual-preparation-' + stamp)
++    evidence.mkdir()
++    env = clean_env()
++    for command in ('configure-local', 'init-db'):
++        result = subprocess.run([sys.executable, 'backend/manage.py', command], cwd=workspace,
++                                env=env, capture_output=True, text=True, encoding='utf-8', **flags())
++        (evidence / (command + '.log')).write_text(result.stdout + result.stderr, encoding='utf-8')
++        if result.returncode:
++            raise RuntimeError('隔离准备失败：' + command)
++    credential = workspace / 'private-test-login.json'
++    port = free_port()
++    # 原工具worker通过真实注册/验证/登录/本人申请API构造，全部MockSMTP。
++    with server([sys.executable, str(ROOT / 'scripts/verify_bootstrap_runtime.py'), '--worker',
++                 '--workspace', str(workspace), '--credentials-file', str(credential), '--port', str(port)],
++                workspace, env, evidence / 'prepare-original-api.log'):
++        wait_url(f'http://127.0.0.1:{port}/api/system/status')
++    state = dict(workspace=str(workspace), credentials_file=str(credential),
++                 prepared_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),
++                 baseline_commit=manifest['baseline_commit'], source_fingerprints_verified=20,
++                 copied_source_files={str(p.relative_to(workspace)).replace('\\', '/'): hashlib.sha256(p.read_bytes()).hexdigest()
++                                      for p in sorted((workspace / 'backend').rglob('*')) if p.is_file() and '__pycache__' not in p.parts},
++                 personal_database_used=False, real_mail_attempts=0, human_results=None)
++    observed = snapshot(workspace)
++    assert observed['account']['membership_status'] == 'none' and observed['account']['management_role'] == 'member'
++    assert observed['application']['status'] == 'pending' and observed['application']['version'] == 1
++    assert not observed['heads']
++    STATE.parent.mkdir(exist_ok=True)
++    STATE.write_text(json.dumps(state, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
++    # 不导出密码、cookie、验证码、签名密钥、密码hash。
++    report = {k: v for k, v in state.items() if k not in {'credentials_file', 'copied_source_files'}} | observed
++    (evidence / 'preparation.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
++    print('人工验收前置已准备；这是工具准备，尚无A人工通过或head。')
++    print(json.dumps(observed, ensure_ascii=False, indent=2))
++    print('随机演示密码仅在本机文件：' + str(credential))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('command', choices=('prepare', 'status', 'check-no-head', 'start-bootstrap', 'head', 'start-normal'))
++    parser.add_argument('--port', type=int, default=8020)
++    args = parser.parse_args()
++    if args.command == 'prepare':
++        prepare(); return 0
++    state, workspace = load_state()
++    for name, digest in state['copied_source_files'].items():
++        if hashlib.sha256((workspace / name).read_bytes()).hexdigest() != digest:
++            raise RuntimeError('隔离应用副本源码变化，拒绝继续：' + name)
++    if args.command == 'status':
++        print(json.dumps(snapshot(workspace), ensure_ascii=False, indent=2)); return 0
++    if args.command == 'check-no-head' and snapshot(workspace)['heads']:
++        raise RuntimeError('该检查仅用于尚无head的前置；已引导时不再运行。')
++    command = [sys.executable, str(workspace / 'backend/manage.py')]
++    if args.command == 'head':
++        command += ['bootstrap-head', '--mode', 'bootstrap', '--login', LOGIN]
++    else:
++        command += ['serve', '--mode', 'bootstrap' if args.command == 'start-bootstrap' else 'demo', '--port', str(args.port)]
++    print('仅使用隔离数据库：' + str(workspace / 'instance/app.sqlite3'), flush=True)
++    return subprocess.call(command, cwd=workspace, env=clean_env())
++
++
++if __name__ == '__main__':
++    try:
++        raise SystemExit(main())
++    except (OSError, ValueError, RuntimeError) as error:
++        print('人工验收辅助器已停止：' + str(error), file=sys.stderr)
++        raise SystemExit(1)
+diff --git a/evidence/reviews/T-02/round-01/finalize_review.py b/evidence/reviews/T-02/round-01/finalize_review.py
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/T-02/round-01/finalize_review.py
+@@ -0,0 +1,139 @@
++"""Append review-only process records and verify all other files stayed unchanged."""
++from datetime import datetime, timezone, timedelta
++from pathlib import Path
++import csv
++import hashlib
++import importlib.metadata
++import io
++import json
++import os
++import platform
++import sqlite3
++import subprocess
++import sys
++
++OUT = Path(__file__).resolve().parent
++ROOT = OUT.parents[3]
++BASE = 'c448a20bbc70f538f0e40d687d1456eaa6aa5fde'
++PREFIX = OUT.relative_to(ROOT).as_posix() + '/'
++env = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
++
++def git(*args):
++    return subprocess.check_output(['git', '-c', 'core.quotePath=false', *args], cwd=ROOT, env=env, stderr=subprocess.PIPE)
++
++def fingerprint(path):
++    data = path.read_bytes()
++    return dict(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
++
++def write(name, data):
++    (OUT / name).write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
++
++def append_csv(path, identity, values):
++    raw = path.read_bytes()
++    text = raw.decode('utf-8-sig')
++    reader = csv.DictReader(io.StringIO(text))
++    rows = list(reader)
++    if any(all(row[k] == v for k, v in identity.items()) for row in rows):
++        raise RuntimeError('Review record already exists; preserve it')
++    newline = '\r\n' if '\r\n' in text else '\n'
++    stream = io.StringIO(newline='')
++    writer = csv.DictWriter(stream, fieldnames=reader.fieldnames, lineterminator=newline)
++    writer.writerow(values)
++    with path.open('ab') as target:
++        if raw and not raw.endswith(b'\n'): target.write(newline.encode())
++        target.write(stream.getvalue().encode('utf-8'))
++    assert path.read_bytes().startswith(raw)
++
++def main():
++    if (OUT / 'final-verification.json').exists(): raise RuntimeError('Preserve prior final verification')
++    now = datetime.now(timezone(timedelta(hours=8))).isoformat()
++    session = json.loads((OUT / 'review-session.json').read_text(encoding='utf-8'))
++    before = json.loads((OUT / 'workspace-before.json').read_text(encoding='utf-8'))
++    assert session['session_id'] != session['development_session_id']
++    current_before_append = {p: fingerprint(ROOT / p) for p in before['files']}
++    assert current_before_append == before['files'], 'Existing file changed during review'
++    checks = [json.loads((OUT / (n + '.invocation.json')).read_text(encoding='utf-8'))
++              for n in ('backend', 'frontend', 'build', 'runtime', 'independent-probes')]
++    assert all(c['exit_code'] == 0 for c in checks)
++    probes = json.loads((OUT / 'independent-probes.json').read_text(encoding='utf-8'))
++    assert len(probes['cases']) == 12 and all(c['passed'] for c in probes['cases'])
++    source_paths = json.loads((OUT / 'input-verification.json').read_text(encoding='utf-8'))['source_paths']
++    session.update(observed_to=now, conclusion='本轮通过，未发现需要修改的产品问题；待A人工验收及明确接受',
++                   first_review_result='通过（仅T-02准备任务评审，不进入业务首轮通过率）',
++                   confirmed_product_findings=0, pc_events_in_reviewed_scope=0, ad_conflicts_in_reviewed_scope=0,
++                   checks_run=checks, independent_probe_cases=12, product_changes_by_reviewer=0,
++                   human_acceptance=None, specification_status_unchanged='in-review',
++                   native_story_key=None, accepted_business_points_unchanged=23,
++                   accurate_session_ended_at=None, personal_active_minutes=None, external_wait_minutes=None,
++                   on_complete_hook='Resolved during activation: empty; no action',
++                   workflow_overrides='Explicit user request overrides subagents, finding quota, extra confirmation checkpoints, automatic patches/status updates and next-task prompts. All review views ran sequentially in this one independent chat.')
++    write('review-session.json', session)
++    edge = json.loads((OUT / 'runtime/edge-demo/results.json').read_text(encoding='utf-8'))['version']
++    command_version = lambda command: subprocess.check_output(command, cwd=ROOT, text=True, env=env).strip()
++    frontend = {}
++    for package in ('vue', 'vue-router', 'vite', '@vitejs/plugin-vue'):
++        frontend[package] = json.loads((ROOT / 'frontend/node_modules' / package / 'package.json').read_text(encoding='utf-8'))['version']
++    write('environment.json', dict(recorded_at=now, timezone='Asia/Shanghai', cwd=str(ROOT),
++        session_id=session['session_id'], os=platform.platform(), python=sys.version, python_executable=sys.executable,
++        sqlite=sqlite3.sqlite_version, packages={p: importlib.metadata.version(p) for p in ('Flask', 'Werkzeug', 'Flask-WTF', 'Waitress', 'pytest', 'click')},
++        frontend=frontend, node=command_version(['node', '--version']), npm=command_version(['npm.cmd', '--version']),
++        uv=command_version(['uv', '--version']), git=command_version(['git', '--version']),
++        powershell=command_version(['pwsh', '-NoProfile', '-Command', '$PSVersionTable.PSVersion.ToString()']),
++        edge=edge, head=BASE, branch='main', locks={p: fingerprint(ROOT / p) for p in ('uv.lock', 'frontend/package-lock.json', '.python-version')},
++        isolation='test temporary database and MockSMTP; runtime copies only current application/build to temporary .analysis workspace; no personal database or real mail',
++        recorded_environment_variables='No secrets or full environment exported', real_smtp_attempts=0))
++    append_csv(ROOT / 'evidence/work-sessions.csv', {'session_id': session['session_id']}, dict(
++        work_item_id='T-02', story_id='', session_id=session['session_id'],
++        session_purpose='T-02首轮新聊天独立顺序评审；指纹/完整差异、隔离复跑及独立反例、问题表和报告，仅记录不修复',
++        condition='非实验', started_at='', ended_at='', message_count='',
++        evidence_path=PREFIX+'review-session.json;'+PREFIX+'report.md',
++        notes='与开发聊天不同，无子agent；266后端/70前端/构建/CLI及正常模式Edge、12组独立检查通过，0项确认产品问题。T-02仍待A本人检查和明确接受，不计点，业务23点不变。可靠观测范围另见review-session；准确聊天起止/个人有效分钟/等待/消息数缺测保持空。无个人库/真实邮件/产品修改/状态或Git索引历史写入。'))
++    append_csv(ROOT / 'evidence/worklog.csv', {'entry_id': 'T02-ROUND-01-OBS'}, dict(
++        entry_id='T02-ROUND-01-OBS', work_item_id='T-02', story_id='', condition='非实验', entry_kind='active',
++        activity='首轮独立顺序评审：原始契约/工作区指纹核对、源码追踪、隔离测试及真实CLI/Edge、反例和评审记录',
++        started_at=session['observed_from'], ended_at=now, actual_minutes='', evidence_path=PREFIX+'report.md',
++        notes='仅可靠AI协作观测范围，更早读取起点未计时；A个人有效投入与外部等待未分别测量，不将墙钟区间当工时，分钟保持空。准备任务不计故事点；本轮通过不代替人工接受，不开始下一任务。'))
++    current_paths = [p.decode('utf-8') for p in git('ls-files', '-c', '-o', '--exclude-standard', '-z').split(b'\0') if p]
++    current = {p: fingerprint(ROOT / p) for p in set(current_paths) if not p.startswith(PREFIX) and (ROOT / p).is_file()}
++    changed = sorted(p for p in before['files'] if current.get(p) != before['files'][p])
++    added = sorted(set(current)-set(before['files']))
++    allowed = ['evidence/work-sessions.csv', 'evidence/worklog.csv']
++    assert changed == allowed and added == [], (changed, added)
++    index_path = Path(git('rev-parse', '--git-path', 'index').decode().strip())
++    if not index_path.is_absolute(): index_path = ROOT / index_path
++    assert fingerprint(index_path) == before['index'], 'Git index changed'
++    assert git('rev-parse', 'HEAD').decode().strip() == BASE
++    assert not git('diff', '--cached', '--name-only').strip()
++    invariants = []
++    invariant_paths = ['AGENTS.md', '_bmad-output/project-context.md', '.gitattributes', 'uv.lock',
++                       'frontend/package-lock.json', '_bmad-output/implementation-artifacts/sprint-status.yaml']
++    invariant_paths += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / 'backend/migrations').glob('000[1-3]*.sql'))]
++    for p in invariant_paths:
++        data = (ROOT / p).read_bytes()
++        assert data == git('show', BASE + ':' + p), p
++        invariants.append(dict(path=p, **fingerprint(ROOT / p), matches_baseline_blob=True,
++                               sql_cr_bytes=data.count(b'\r') if p.endswith('.sql') else None))
++    source_unchanged = all(fingerprint(ROOT / p) == before['files'][p] for p in source_paths)
++    assert source_unchanged
++    whitespace = subprocess.run(['git', 'diff', '--check'], cwd=ROOT, env=env, capture_output=True)
++    assert whitespace.returncode == 0, whitespace.stderr.decode('utf-8')
++    (OUT / 'git-status-after.txt').write_bytes(git('status', '--porcelain=v1', '--untracked-files=all'))
++    final = dict(recorded_at=now, head=BASE, branch=git('branch', '--show-current').decode().strip(),
++        original_nonignored_files_checked=len(before['files']), changed_existing_paths=changed,
++        new_paths_outside_review_directory=added, process_csv_append_only=True,
++        old_evidence_and_delivery_files_unchanged=True, source_files_checked=len(source_paths), source_unchanged=source_unchanged,
++        git_index_before=before['index'], git_index_after=fingerprint(index_path), git_index_unchanged=True,
++        cached_diff_empty=True, git_diff_check_exit_code=whitespace.returncode, invariants=invariants,
++        story_spec_unchanged=True, acceptance_status_unchanged=True, original_issue_metrics_csv_unchanged=True,
++        accepted_business_points=23, t02_accepted=False, personal_database_used=False, real_smtp_attempts=0,
++        review_product_findings=0, personal_active_minutes=None, external_wait_minutes=None,
++        artifacts_created='Review directory and append-only work-sessions/worklog CSV records; ignored frontend build and temporary test/runtime outputs only')
++    write('final-verification.json', final)
++    files = [dict(path=p.relative_to(ROOT).as_posix(), **fingerprint(p)) for p in sorted(OUT.rglob('*')) if p.is_file() and p.name != 'review-manifest.json']
++    write('review-manifest.json', dict(recorded_at=now, files=files,
++          process_records=[dict(path=p, **fingerprint(ROOT / p)) for p in allowed],
++          self_hash_exclusion=PREFIX+'review-manifest.json', archive_created=False,
++          boundary='Lists only this review round and its two append-only process records; original delivery manifest stays unchanged'))
++    print(json.dumps({k: v for k, v in final.items() if k not in ('invariants', 'artifacts_created')}, ensure_ascii=False, indent=2))
++
++if __name__ == '__main__': main()
+diff --git a/evidence/reviews/T-02/round-01/independent_probes.py b/evidence/reviews/T-02/round-01/independent_probes.py
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/T-02/round-01/independent_probes.py
+@@ -0,0 +1,195 @@
++"""Review-only counterexamples. All successful prerequisites use original public APIs."""
++from concurrent.futures import ThreadPoolExecutor, TimeoutError
++from contextlib import contextmanager
++from datetime import datetime, timezone, timedelta
++from pathlib import Path
++from threading import Barrier, Event
++import json
++import re
++import secrets
++import smtplib
++import sys
++from unittest.mock import patch
++
++OUT = Path(__file__).resolve().parent
++ROOT = OUT.parents[3]
++sys.path.insert(0, str(ROOT / 'backend'))
++from app import create_app
++from app.data.database import opened, transaction
++from app.services import administration as service
++
++TABLES = ('accounts', 'membership_applications', 'verified_profiles', 'administration_head', 'email_flows', 'email_challenges')
++SOURCE = '独立评审虚构人选；只核对测试申请，不代表现实核对'
++GROUP = '独立评审虚构组'
++now = lambda: datetime.now(timezone(timedelta(hours=8))).isoformat()
++events = []
++
++def forbidden(*a, **k):
++    raise AssertionError('Real SMTP is forbidden')
++
++@contextmanager
++def isolated():
++    with patch.object(smtplib, 'SMTP', forbidden), patch.object(smtplib, 'SMTP_SSL', forbidden):
++        app = create_app({'APP_MODE': 'test'})
++        try:
++            yield app
++        finally:
++            app.extensions['test_directory'].cleanup()
++
++def post(client, route, payload):
++    token = client.get('/api/auth/csrf').json['data']['csrf_token']
++    result = client.post('/api/' + route, json=payload, headers={'X-CSRFToken': token})
++    assert result.status_code == 200, result.json
++    return result.json['data']
++
++def prepare(app, suffix):
++    client = app.test_client()
++    name, email, platform = 'Review_' + suffix, 'review-' + suffix + '@example.org', 'Fictional_' + suffix
++    password = secrets.token_urlsafe(24)
++    flow = post(client, 'auth/register/start', dict(login_name=name, email=email, password=password))
++    code = re.search(r'验证码：([0-9]{6})', app.extensions['mail'].deliveries[-1]['body']).group(1)
++    post(client, 'auth/register/complete', {k: flow[k] for k in ('flow_id', 'flow_token', 'generation', 'submission_version', 'email')} | {'code': code})
++    identity = post(client, 'auth/login', dict(identifier=name, password=password))
++    post(client, 'me/membership-application', dict(platform_account=platform, research_group=GROUP, expected_version=None))
++    return dict(id=identity['account']['account_id'], name=name, platform=platform, client=client)
++
++def initialize(db, person, name=None):
++    return service.initialize(db, 'bootstrap', name or person['name'], application_version=1,
++        platform_account=person['platform'], research_group=GROUP, verification_source=SOURCE)
++
++def snapshot(path):
++    with opened(path) as db:
++        return {t: [dict(r) for r in db.execute('SELECT * FROM ' + t + ' ORDER BY 1')] for t in TABLES}
++
++def redacted(state):
++    # Full rows are compared in memory. Credentials and flow capabilities are never exported.
++    return {t: [{k: v for k, v in row.items() if k not in {'password_hash', 'code_mac', 'flow_token_hash', 'draft_password_hash'}}
++                for row in rows] for t, rows in state.items() if t not in {'email_flows', 'email_challenges'}}
++
++def race(round_number):
++    with isolated() as app:
++        people = [prepare(app, 'a'), prepare(app, 'b')]
++        path = app.config['DATABASE_PATH']
++        before = snapshot(path)
++        barrier = Barrier(2)
++        def attempt(person):
++            with opened(path) as db:
++                entered = []
++                db.set_trace_callback(lambda sql: entered.append(now()) if sql == 'BEGIN IMMEDIATE' else None)
++                barrier.wait(timeout=10)
++                try:
++                    result = initialize(db, person)
++                    return {'id': person['id'], 'code': 'OK', 'result_id': result['account_id'], 'connection': id(db), 'begin': entered, 'finished': now()}
++                except service.BootstrapError as error:
++                    return {'id': person['id'], 'code': error.code, 'connection': id(db), 'begin': entered, 'finished': now()}
++        with ThreadPoolExecutor(max_workers=2) as pool:
++            futures = [pool.submit(attempt, p) for p in people]
++            results = [f.result(timeout=15) for f in futures]
++        assert len({r['connection'] for r in results}) == 2
++        assert sorted(r['code'] for r in results) == ['HEAD_EXISTS', 'OK']
++        assert all(r['begin'] for r in results)
++        winner = next(r['id'] for r in results if r['code'] == 'OK')
++        loser = next(r['id'] for r in results if r['code'] != 'OK')
++        after = snapshot(path)  # New third connection; exact identities and complete row comparisons.
++        assert after['administration_head'] == [dict(slot=1, account_id=winner, version=1)]
++        for person in people:
++            account = next(a for a in after['accounts'] if a['id'] == person['id'])
++            old_account = next(a for a in before['accounts'] if a['id'] == person['id'])
++            application = next(a for a in after['membership_applications'] if a['account_id'] == person['id'])
++            old_app = next(a for a in before['membership_applications'] if a['account_id'] == person['id'])
++            profiles = [p for p in after['verified_profiles'] if p['account_id'] == person['id']]
++            if person['id'] == loser:
++                assert account == old_account and application == old_app and profiles == []
++            else:
++                assert account == old_account | dict(membership_status='active', management_role='admin')
++                assert len(profiles) == 1 and profiles[0]['platform_key'] == person['platform']
++                assert profiles[0]['research_group'] == GROUP and profiles[0]['verified_by'] == winner
++                assert application == old_app | dict(status='approved', version=2, reviewer_id=winner, reviewed_at=profiles[0]['verified_at'])
++        assert after['email_flows'] == before['email_flows'] and after['email_challenges'] == before['email_challenges']
++        events.append(dict(case='race-' + str(round_number), results=results, winner=winner, loser=loser,
++                           full_winner_loser_rows_checked=True, state=redacted(after), passed=True))
++
++def locked_recheck(case, expected):
++    with isolated() as app:
++        person, other = prepare(app, 'a'), prepare(app, 'b')
++        path = app.config['DATABASE_PATH']
++        with opened(path) as db:
++            assert service.preview(db, 'bootstrap', person['name'])['account_id'] == person['id']
++        entered = Event()
++        times = {}
++        def waiting():
++            with opened(path) as db:
++                def trace(sql):
++                    if sql == 'BEGIN IMMEDIATE':
++                        times['waiter_begin'] = now(); entered.set()
++                db.set_trace_callback(trace)
++                try:
++                    initialize(db, person)
++                    return 'OK'
++                except service.BootstrapError as error:
++                    return error.code
++        with ThreadPoolExecutor(max_workers=1) as pool:
++            with opened(path) as writer, transaction(writer):
++                future = pool.submit(waiting)
++                assert entered.wait(10)
++                try:
++                    future.result(timeout=.05)
++                    raise AssertionError('Waiter did not block')
++                except TimeoutError:
++                    pass
++                if case == 'email-consumption': writer.execute('UPDATE email_challenges SET consumed_at=NULL WHERE flow_id IN (SELECT id FROM email_flows WHERE account_id=?)', (person['id'],))
++                elif case == 'closed-flow': writer.execute('UPDATE email_flows SET closed_at=NULL WHERE account_id=?', (person['id'],))
++                elif case == 'email-binding': writer.execute("UPDATE accounts SET email='changed@example.org',email_key='changed@example.org',email_version=email_version+1 WHERE id=?", (person['id'],))
++                elif case == 'application-missing': writer.execute('DELETE FROM membership_applications WHERE account_id=?', (person['id'],))
++                elif case == 'application-version': writer.execute('UPDATE membership_applications SET version=version+1 WHERE account_id=?', (person['id'],))
++                elif case == 'application-content': writer.execute("UPDATE membership_applications SET proposed_research_group='Changed fixture group' WHERE account_id=?", (person['id'],))
++                elif case == 'application-state': writer.execute("UPDATE membership_applications SET status='rejected',reason='review fixture',reviewer_id=?,reviewed_at=1 WHERE account_id=?", (other['id'], person['id']))
++                elif case == 'existing-head':
++                    writer.execute("UPDATE accounts SET membership_status='active',management_role='admin' WHERE id=?", (other['id'],))
++                    writer.execute('INSERT INTO administration_head VALUES(1,?,1)', (other['id'],))
++                else: raise AssertionError(case)
++                expected_state = {t: [dict(r) for r in writer.execute('SELECT * FROM ' + t + ' ORDER BY 1')] for t in TABLES}
++                times['writer_before_commit'] = now()
++            actual = future.result(timeout=10)
++        assert actual == expected, (case, actual)
++        assert snapshot(path) == expected_state
++        events.append(dict(case='lock-' + case, expected=expected, actual=actual, times=times,
++                           real_lock_wait_observed=True, all_tables_unchanged_after_other_commit=True, passed=True,
++                           fixture='Only the invalidating concurrent change uses labelled SQL fixture; initial candidate came through original APIs'))
++
++def extra_guards():
++    with isolated() as app:
++        person = prepare(app, 'alias')
++        path = app.config['DATABASE_PATH']
++        with opened(path) as db:
++            assert service.preview(db, 'bootstrap', '  rEVIEW_ALIAS  ')['account_id'] == person['id']
++            initialize(db, person, '  rEVIEW_ALIAS  ')
++            db.execute('DROP TRIGGER head_account_update_guard')
++            db.execute("UPDATE accounts SET management_role='member' WHERE id=?", (person['id'],))
++        before = snapshot(path)
++        with opened(path) as db:
++            try:
++                initialize(db, person)
++                raise AssertionError('Invalid existing head was overwritten')
++            except service.BootstrapError as error:
++                assert error.code == 'HEAD_EXISTS'
++        assert snapshot(path) == before
++        events.append(dict(case='normalized-login-and-invalid-existing-head', original_id=person['id'],
++                           normalized_login_resolved_original_id=True, invalid_existing_head_refused='HEAD_EXISTS', passed=True))
++
++def main():
++    result_path = OUT / 'independent-probes.json'
++    if result_path.exists(): raise RuntimeError('Preserve prior probe results')
++    for number in range(3): race(number)
++    for case, expected in [('email-consumption', 'EMAIL_NOT_VERIFIED'), ('closed-flow', 'EMAIL_NOT_VERIFIED'),
++            ('email-binding', 'EMAIL_NOT_VERIFIED'), ('application-missing', 'APPLICATION_REQUIRED'),
++            ('application-version', 'APPLICATION_VERSION_CONFLICT'), ('application-content', 'VERIFICATION_MISMATCH'),
++            ('application-state', 'APPLICATION_STATE_CONFLICT'), ('existing-head', 'HEAD_EXISTS')]:
++        locked_recheck(case, expected)
++    extra_guards()
++    result = dict(recorded_at=now(), cases=events, real_smtp_attempts=0, personal_database_used=False,
++                  human_acceptance=None, changed_product_files=0)
++    result_path.write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
++    print('Independent review probes:', len(events), 'passed; 3 races, 8 lock rechecks, normalized login and invalid existing head.')
++
++if __name__ == '__main__': main()
+diff --git a/evidence/reviews/T-02/round-01/run_check.py b/evidence/reviews/T-02/round-01/run_check.py
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/T-02/round-01/run_check.py
+@@ -0,0 +1,33 @@
++"""Run an explicitly selected review check and retain its raw output and exit code."""
++from pathlib import Path
++from datetime import datetime, timezone, timedelta
++import json
++import os
++import subprocess
++import sys
++import time
++
++OUT = Path(__file__).resolve().parent
++ROOT = OUT.parents[3]
++
++def main():
++    name, *command = sys.argv[1:]
++    log = OUT / (name + '.log')
++    meta = OUT / (name + '.invocation.json')
++    if log.exists() or meta.exists():
++        raise RuntimeError('Output exists; use a new name')
++    env = os.environ.copy()
++    env.update(PYTHONIOENCODING='utf-8', PYTHONUTF8='1', GIT_OPTIONAL_LOCKS='0')
++    now = lambda: datetime.now(timezone(timedelta(hours=8))).isoformat()
++    started, tick = now(), time.monotonic()
++    with log.open('wb') as stream:
++        result = subprocess.run(command, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT)
++    data = dict(command=command, cwd=str(ROOT), started_at=started, ended_at=now(),
++                wall_seconds=round(time.monotonic()-tick, 3), exit_code=result.returncode,
++                raw_output=log.relative_to(ROOT).as_posix(), personal_active_minutes=None)
++    meta.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
++    print(json.dumps(data, ensure_ascii=False, indent=2))
++    sys.exit(result.returncode)
++
++if __name__ == '__main__':
++    main()
+diff --git a/evidence/reviews/T-02/round-01/verify_inputs.py b/evidence/reviews/T-02/round-01/verify_inputs.py
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/T-02/round-01/verify_inputs.py
+@@ -0,0 +1,92 @@
++"""Independent read-only input audit; writes review records only."""
++from pathlib import Path
++import difflib
++import hashlib
++import json
++import os
++import subprocess
++import tempfile
++from datetime import datetime, timezone, timedelta
++
++ROOT = Path(__file__).resolve().parents[4]
++OUT = Path(__file__).resolve().parent
++DELIVERY = ROOT / 'evidence/reviews/T-02/delivery-02'
++BASE = 'c448a20bbc70f538f0e40d687d1456eaa6aa5fde'
++
++def git(*args):
++    return subprocess.check_output(['git', '-c', 'core.quotePath=false', *args], cwd=ROOT)
++
++def paths(raw):
++    return [p.decode('utf-8') for p in raw.split(b'\0') if p]
++
++def fingerprint(path):
++    data = path.read_bytes()
++    return {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
++
++def write(name, value):
++    (OUT / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
++
++def main():
++    if (OUT / 'input-verification.json').exists():
++        raise RuntimeError('Existing audit must be preserved')
++    manifest = json.loads((DELIVERY / 'manifest.json').read_text(encoding='utf-8'))
++    tracked = set(paths(git('diff', '--name-only', '-z', BASE)))
++    new = set(paths(git('ls-files', '--others', '--exclude-standard', '-z')))
++    review_prefix = OUT.relative_to(ROOT).as_posix() + '/'
++    current = {p for p in tracked | new if not p.startswith(review_prefix)}
++    expected = {e['path'] for e in manifest['files'] + manifest['derived']}
++    expected.add(manifest['self_hash_exclusion'])
++    checked = []
++    for entry in manifest['files'] + manifest['derived']:
++        actual = fingerprint(ROOT / entry['path'])
++        checked.append({'path': entry['path'], 'expected': {k: entry[k] for k in actual},
++                        'actual': actual, 'match': all(entry[k] == actual[k] for k in actual)})
++    generated = {}
++    for kind, name, context in [('source', 'source.patch', 3), ('documents', 'documents.patch', 0)]:
++        selected = [e['path'] for e in manifest['files'] if e['kind'] == kind]
++        existing = [p for p in selected if p in tracked]
++        patch = git('diff', '--no-ext-diff', '--no-color', f'--unified={context}', BASE, '--', *existing)
++        for p in selected:
++            if p not in new:
++                continue
++            lines = (ROOT / p).read_text(encoding='utf-8').splitlines(keepends=True)
++            patch += ('diff --git a/' + p + ' b/' + p + '\nnew file mode 100644\n' +
++                      ''.join(difflib.unified_diff([], lines, fromfile='/dev/null', tofile='b/' + p))).encode('utf-8')
++        generated[name] = {'matches_current': patch == (DELIVERY / name).read_bytes(),
++                           'bytes': len(patch), 'sha256': hashlib.sha256(patch).hexdigest()}
++    all_paths = sorted(set(paths(git('ls-files', '-c', '-o', '--exclude-standard', '-z'))))
++    snapshot = {p: fingerprint(ROOT / p) for p in all_paths if not p.startswith(review_prefix) and (ROOT / p).is_file()}
++    index = Path(git('rev-parse', '--git-path', 'index').decode().strip())
++    if not index.is_absolute():
++        index = ROOT / index
++    now = datetime.now(timezone(timedelta(hours=8))).isoformat()
++    status = git('status', '--porcelain=v1', '--untracked-files=all').decode('utf-8')
++    (OUT / 'git-status-before.txt').write_text(status, encoding='utf-8')
++    write('workspace-before.json', {'recorded_at': now, 'files': snapshot, 'index': fingerprint(index),
++                                   'head': git('rev-parse', 'HEAD').decode().strip()})
++    result = {'recorded_at': now, 'baseline': BASE, 'head': git('rev-parse', 'HEAD').decode().strip(),
++              'branch': git('branch', '--show-current').decode().strip(), 'manifest': fingerprint(DELIVERY / 'manifest.json'),
++              'declared_inputs': len(manifest['files']), 'derived': len(manifest['derived']),
++              'raw_fingerprints_checked': len(checked), 'mismatches': [e for e in checked if not e['match']],
++              'unexpected_paths': sorted(current - expected), 'missing_paths': sorted(expected - current),
++              'files_txt_matches': set((DELIVERY / 'files.txt').read_text(encoding='utf-8').splitlines()) == current,
++              'source_paths': manifest['source_paths'], 'patches': generated,
++              'cached_diff_empty': not git('diff', '--cached', '--name-only').strip(), 'checks': checked}
++    write('input-verification.json', result)
++    temp = Path(tempfile.mkdtemp(prefix='t02-review-'))
++    (temp / 'source.patch').write_bytes((DELIVERY / 'source.patch').read_bytes())
++    (temp / 'documents.patch').write_bytes((DELIVERY / 'documents.patch').read_bytes())
++    write('review-session.json', {'review_id': 'T02-ROUND-01', 'session_id': os.environ.get('CODEX_THREAD_ID'),
++          'development_session_id': '01a20787-d63a-7e62-8a26-4e3c48de97c2',
++          'observed_from': now, 'accurate_session_started_at': None, 'accurate_session_ended_at': None,
++          'personal_active_minutes': None, 'external_wait_minutes': None, 'message_count': None,
++          'baseline_commit': BASE, 'branch': result['branch'], 'review_mode': 'full',
++          'spec_file': '_bmad-output/implementation-artifacts/spec-t-02-bootstrap-head.md',
++          'workflow_skill': '.agents/skills/bmad-code-review/SKILL.md',
++          'sequential_no_subagents': True, 'workflow_overrides': 'User requires sequential review, no subagents, no finding quota, records only, proceed without extra checkpoints.',
++          'temp_diff_file': str(temp / 'source.patch'), 'human_acceptance': None,
++          'personal_database_used': False, 'real_smtp_attempts': 0, 'next_task_started': False})
++    print(json.dumps({k: v for k, v in result.items() if k not in ('checks', 'source_paths')}, ensure_ascii=False, indent=2))
++
++if __name__ == '__main__':
++    main()
+diff --git a/scripts/capture_accepted_bootstrap_delivery.py b/scripts/capture_accepted_bootstrap_delivery.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/capture_accepted_bootstrap_delivery.py
+@@ -0,0 +1,166 @@
++"""T-02接受后的准确路径/原字节指纹与源码差异；不写Git索引，不递归封存历史。"""
++
++from datetime import datetime, timedelta, timezone
++import difflib
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++from tempfile import TemporaryDirectory
++
++ROOT = Path(__file__).resolve().parents[1]
++BASELINE = 'c448a20bbc70f538f0e40d687d1456eaa6aa5fde'
++DESTINATION = ROOT / 'evidence/reviews/T-02/accepted-delivery'
++COMMIT_PATHS = 'evidence/acceptance/T-02/commit-paths.txt'
++OUTPUTS = ['source.patch', 'documents.patch', 'process.patch', 'verification.json',
++           'evidence-index.md', 'files.txt', 'manifest.json']
++
++
++def git(*args, cwd=ROOT):
++    return subprocess.check_output(['git', '-c', 'core.quotePath=false', *args], cwd=cwd, stderr=subprocess.PIPE)
++
++
++def paths(raw):
++    return {p.decode('utf-8') for p in raw.split(b'\0') if p}
++
++
++def digest(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def category(path):
++    if path.startswith(('backend/', 'frontend/', 'scripts/')) or Path(path).suffix in {'.py', '.js', '.mjs', '.ps1'}:
++        return 'source'
++    if path.startswith('evidence/'):
++        return 'process' if Path(path).suffix == '.csv' else 'evidence'
++    return 'documents'
++
++
++def capture():
++    if DESTINATION.exists() or (ROOT / COMMIT_PATHS).exists():
++        raise RuntimeError('最终输出已存在，拒绝覆盖；核对新变化后另定新捕获目录。')
++    if git('rev-parse', 'HEAD').decode().strip() != BASELINE or git('diff', '--cached', '--name-only').strip():
++        raise RuntimeError('HEAD或索引状态已变化，停止捕获。')
++    tracked = paths(git('diff', '--name-only', '-z', BASELINE))
++    untracked = paths(git('ls-files', '--others', '--exclude-standard', '-z'))
++    changed = sorted(tracked | untracked)
++    for p in changed:
++        if p.startswith('evidence/') and not p.startswith(('evidence/acceptance/T-02/', 'evidence/reviews/T-02/')) and p not in {'evidence/work-sessions.csv', 'evidence/worklog.csv'}:
++            raise RuntimeError('无关历史证据发生变化：' + p)
++        if p.startswith(('instance/', '.analysis/', '.venv/', 'frontend/dist/', 'frontend/node_modules/')) or Path(p).suffix.lower() in {'.sqlite3', '.bak', '.zip', '.gz'}:
++            raise RuntimeError('清单含不应交付的私有数据或归档：' + p)
++        if not (ROOT / p).is_file():
++            raise RuntimeError('清单含缺失文件：' + p)
++    entries = [dict(path=p, kind=category(p), git_state='tracked-modified' if p in tracked else 'untracked-new',
++                    bytes=(ROOT/p).stat().st_size, sha256=digest(ROOT/p)) for p in changed]
++    if sum(e['bytes'] for e in entries) > 25 * 1024 * 1024:
++        raise RuntimeError('当期载荷超过25MiB工具检查阈值，先检查重复范围。')
++    reviewed = json.loads((ROOT/'evidence/reviews/T-02/delivery-02/manifest.json').read_text(encoding='utf-8'))
++    reviewed_sources = [e for e in reviewed['files'] if e['kind'] == 'source']
++    for e in reviewed_sources:
++        if digest(ROOT/e['path']) != e['sha256']:
++            raise RuntimeError('已评审源码漂移：' + e['path'])
++    decision = json.loads((ROOT/'evidence/acceptance/T-02/acceptance-decision.json').read_text(encoding='utf-8'))
++    if not decision['acceptance']['accepted'] or not decision['rule_approval']['approved']:
++        raise RuntimeError('缺少明确接受或规则批准。')
++    if digest(ROOT/'_bmad-output/project-context.md') != decision['rule_approval']['approved_body_sha256']:
++        raise RuntimeError('生效规则与完整批准候选不一致。')
++    preserved = ['AGENTS.md', '.gitattributes', 'uv.lock', 'frontend/package-lock.json',
++                 '_bmad-output/implementation-artifacts/sprint-status.yaml', 'evidence/metrics.csv', 'evidence/issues.csv',
++                 'backend/migrations/0001_schema_metadata.sql', 'backend/migrations/0002_registration.sql', 'backend/migrations/0003_membership.sql']
++    final_review = json.loads((ROOT/'evidence/reviews/T-02/round-01/workspace-before.json').read_text(encoding='utf-8'))
++    for p in preserved:
++        # 既有CSV检出可以是CRLF；用评审前原字节指纹及Git内容差异共同核对，不能把它当产品漂移。
++        if p in {'evidence/metrics.csv', 'evidence/issues.csv'}:
++            if digest(ROOT/p) != final_review['files'][p]['sha256'] or git('diff', BASELINE, '--', p).strip():
++                raise RuntimeError('原CSV内容/原字节指纹变化：' + p)
++        elif (ROOT/p).read_bytes() != git('show', BASELINE + ':' + p):
++            raise RuntimeError('原不变文件漂移：' + p)
++    before = (ROOT/'evidence/acceptance/T-02/project-context-before-approved-refresh.md').read_text(encoding='utf-8')
++    current = (ROOT/'_bmad-output/project-context.md').read_text(encoding='utf-8')
++    if before[before.index('### PC-01'):before.index('## 5.')] != current[current.index('### PC-01'):current.index('## 5.')]:
++        raise RuntimeError('PC正文不一致。')
++    # 复核评审前已有的T-02证据；已批准更新的操作指南单列，其余原件保持。
++    preserved_evidence = []
++    for p, expected in final_review['files'].items():
++        if p.startswith(('evidence/acceptance/T-02/', 'evidence/reviews/T-02/')) and p != 'evidence/acceptance/T-02/operator-guide.md':
++            if digest(ROOT/p) != expected['sha256']:
++                raise RuntimeError('原T-02证据漂移：' + p)
++            preserved_evidence.append(p)
++    DESTINATION.mkdir(parents=True)
++    for kind, filename in [('source', 'source.patch'), ('documents', 'documents.patch'), ('process', 'process.patch')]:
++        selected = [e['path'] for e in entries if e['kind'] == kind]
++        existing = [p for p in selected if p in tracked]
++        patch = git('diff', '--no-ext-diff', '--no-color', '--unified=3', BASELINE, '--', *existing) if existing else b''
++        for p in selected:
++            if p in untracked:
++                body = (ROOT/p).read_bytes().decode('utf-8').splitlines(keepends=True)
++                patch += ('diff --git a/'+p+' b/'+p+'\nnew file mode 100644\n' +
++                          ''.join(difflib.unified_diff([], body, fromfile='/dev/null', tofile='b/'+p))).encode('utf-8')
++        (DESTINATION/filename).write_bytes(patch)
++    sources = [e for e in entries if e['kind'] == 'source']
++    normalized_only = []
++    with TemporaryDirectory(prefix='t02-accepted-replay-') as directory:
++        replay = Path(directory)
++        for e in sources:
++            if e['path'] in tracked:
++                target = replay/e['path']; target.parent.mkdir(parents=True, exist_ok=True)
++                target.write_bytes(git('show', BASELINE + ':' + e['path']))
++        for extra in [('--check',), ()]:
++            git('-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'apply', *extra, str(DESTINATION/'source.patch'), cwd=replay)
++        for e in sources:
++            actual = (replay/e['path']).read_bytes(); expected = (ROOT/e['path']).read_bytes()
++            if actual != expected:
++                if Path(e['path']).suffix == '.sql' or actual.replace(b'\r\n', b'\n') != expected.replace(b'\r\n', b'\n'):
++                    raise RuntimeError('源码补丁重放内容不一致：' + e['path'])
++                normalized_only.append(e['path'])
++    checks = dict(recorded_at=datetime.now(timezone(timedelta(hours=8))).isoformat(), baseline_commit=BASELINE,
++                  accepted=True, accepted_at=decision['accepted_at'], first_review_pass=True,
++                  unresolved_product_findings=0, human_check_count=10, business_points=23,
++                  reviewed_source_count=len(reviewed_sources), reviewed_sources_unchanged=True,
++                  all_current_source_count=len(sources), source_patch_replay=True,
++                  source_exact_raw_matches=len(sources)-len(normalized_only), non_sql_lf_equivalent_only=normalized_only,
++                  approved_rule_exact=True, pc_verbatim=True, preserved_files=preserved,
++                  original_t02_evidence_preserved=preserved_evidence,
++                  personal_database_used=False, real_mail_attempts=0, next_task_started=False,
++                  no_staged_files=True, archive_created=False, personal_minutes=None)
++    (DESTINATION/'verification.json').write_text(json.dumps(checks, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
++    prefix = DESTINATION.relative_to(ROOT).as_posix()+'/'
++    all_paths = sorted(changed + [COMMIT_PATHS] + [prefix+p for p in OUTPUTS])
++    (DESTINATION/'files.txt').write_text('\n'.join(all_paths)+'\n', encoding='utf-8')
++    (ROOT/COMMIT_PATHS).write_text('\n'.join(all_paths)+'\n', encoding='utf-8')
++    evidence = [e for e in entries if e['kind'] in {'evidence', 'process'}]
++    lines = ['# T-02最终证据路径/大小/指纹', '', f'完整基线：`{BASELINE}`；当前尚未暂存、提交或推送。', '',
++             '只列当期文件，原报告/截图/旧交付内容保留在原路径；不嵌入旧补丁/ZIP或整个evidence正文。', '',
++             '| 文件 | 字节 | SHA-256 |', '| --- | ---: | --- |']
++    lines += [f"| `{e['path']}` | {e['bytes']} | `{e['sha256']}` |" for e in evidence]
++    lines += ['', f"当期原证据/过程载荷共{sum(e['bytes'] for e in evidence):,}字节；独立探针/人工辅助器源码另含source.patch。", '',
++              '清单包含所有修改/未跟踪新增及派生输出；manifest不自哈希，其余原字节指纹齐备。',
++              '原开发delivery-01/02、独立首轮及所有失败/重测完整保留；本次无ZIP、完整源码快照或分片。']
++    (DESTINATION/'evidence-index.md').write_text('\n'.join(lines)+'\n', encoding='utf-8')
++    derived = [dict(path=prefix+p, bytes=(DESTINATION/p).stat().st_size, sha256=digest(DESTINATION/p)) for p in OUTPUTS if p != 'manifest.json']
++    derived += [dict(path=COMMIT_PATHS, bytes=(ROOT/COMMIT_PATHS).stat().st_size, sha256=digest(ROOT/COMMIT_PATHS))]
++    manifest = dict(recorded_at=checks['recorded_at'], baseline_commit=BASELINE, branch='main',
++                    code_state='T-02已接受；未暂存/提交/推送工作区', files=entries, derived=derived,
++                    source_paths=[e['path'] for e in sources], total_file_count=len(all_paths),
++                    evidence_payload_bytes=sum(e['bytes'] for e in evidence), input_total_bytes=sum(e['bytes'] for e in entries),
++                    self_hash_exclusion=prefix+'manifest.json', exact_source_fingerprints=True,
++                    source_patch_newline_equivalence=normalized_only, verification=prefix+'verification.json',
++                    archives_created=0, historical_archives_embedded=False)
++    (DESTINATION/'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
++    actual_paths = paths(git('diff', '--name-only', '-z', BASELINE)) | paths(git('ls-files', '--others', '--exclude-standard', '-z'))
++    if set(all_paths) != actual_paths:
++        raise RuntimeError('最终清单与Git候选集不一致。')
++    for e in entries+derived:
++        if digest(ROOT/e['path']) != e['sha256']:
++            raise RuntimeError('最终输入指纹变化：'+e['path'])
++    git('diff', '--check')
++    print(json.dumps(dict(files=len(all_paths), source_files=len(sources), reviewed_sources_preserved=len(reviewed_sources),
++                          source_patch_bytes=(DESTINATION/'source.patch').stat().st_size,
++                          evidence_payload_bytes=manifest['evidence_payload_bytes'], input_total_bytes=manifest['input_total_bytes'],
++                          exact_source_replay=not normalized_only, all_paths_match=True, all_hashes_valid=True,
++                          accepted=True, business_points=23, no_git_write=True), ensure_ascii=False, indent=2))
++
++
++if __name__ == '__main__':
++    capture()
+diff --git a/scripts/capture_bootstrap_review.py b/scripts/capture_bootstrap_review.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/capture_bootstrap_review.py
+@@ -0,0 +1,105 @@
++"""准备任务T-02精简评审输入：完整源码差异/新文件/证据指纹，不递归复制历史证据。"""
++import argparse
++from datetime import datetime, timezone, timedelta
++import difflib
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++import sys
++
++ROOT=Path(__file__).resolve().parents[1]
++BASELINE='c448a20bbc70f538f0e40d687d1456eaa6aa5fde'
++DESTINATION=ROOT/'evidence/reviews/T-02/delivery-01'
++GENERATED=['source.patch','documents.patch','evidence-index.md','files.txt','manifest.json']
++
++
++def git(*args):
++    return subprocess.check_output(['git','-c','core.quotePath=false',*args],cwd=ROOT,stderr=subprocess.PIPE)
++
++
++def paths(raw):
++    return [p.decode('utf-8') for p in raw.split(b'\0') if p]
++
++
++def digest(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def category(path):
++    if path.startswith(('backend/','frontend/','scripts/')) or path in {'pyproject.toml','uv.lock','.python-version','.gitattributes','frontend/package-lock.json'}:
++        return 'source'
++    if path.startswith('evidence/'): return 'evidence'
++    return 'documents'
++
++
++def capture():
++    if DESTINATION.exists(): raise RuntimeError('输出目录已存在；请使用--output指定新轮次，保留原捕获。')
++    if git('rev-parse','HEAD').decode().strip()!=BASELINE: raise RuntimeError('HEAD与故事真实基线不一致。')
++    if git('diff','--cached','--name-only').strip(): raise RuntimeError('存在已暂存内容；不修改索引，请先核对。')
++    tracked=set(paths(git('diff','--name-only','-z',BASELINE)))
++    untracked=set(paths(git('ls-files','--others','--exclude-standard','-z')))
++    prefix=DESTINATION.relative_to(ROOT).as_posix()+'/'
++    changed=sorted(p for p in tracked|untracked if not p.startswith(prefix))
++    allowed_csv={'evidence/metrics.csv','evidence/issues.csv','evidence/work-sessions.csv','evidence/worklog.csv'}
++    for p in changed:
++        if p.startswith('evidence/') and not p.startswith(('evidence/acceptance/T-02/','evidence/reviews/T-02/')) and p not in allowed_csv:
++            raise RuntimeError('检测到历史证据变化，停止捕获：'+p)
++        if not (ROOT/p).resolve().is_relative_to(ROOT) or not (ROOT/p).is_file():
++            raise RuntimeError('输入不是当前工作区文件：'+p)
++    entries=[dict(path=p,kind=category(p),git_state='tracked-modified' if p in tracked else 'untracked-new',bytes=(ROOT/p).stat().st_size,sha256=digest(ROOT/p)) for p in changed]
++    if sum(e['bytes'] for e in entries)>25*1024*1024:
++        raise RuntimeError('当期输入超过工具25MiB检查阈值；先检查范围，不能递归打包或分片掩盖。')
++    DESTINATION.mkdir(parents=True,exist_ok=True)
++    for kind,name in [('source','source.patch'),('documents','documents.patch')]:
++        selected=[e['path'] for e in entries if e['kind']==kind]
++        existing=[p for p in selected if p in tracked]
++        output=git('diff','--no-ext-diff','--no-color','--unified='+('3' if kind=='source' else '0'),BASELINE,'--',*existing) if existing else b''
++        for p in selected:
++            if p not in untracked: continue
++            body=(ROOT/p).read_text(encoding='utf-8').splitlines(keepends=True)
++            patch='diff --git a/'+p+' b/'+p+'\nnew file mode 100644\n'+''.join(difflib.unified_diff([],body,fromfile='/dev/null',tofile='b/'+p))
++            output+=patch.encode('utf-8')
++        (DESTINATION/name).write_bytes(output)
++    evidence=[e for e in entries if e['kind']=='evidence']
++    index=['# 准备任务T-02证据文件清单及大小','',f'真实基线：`{BASELINE}`。代码尚未提交。','',
++           '只列当期新增/修改证据；历史资料在该Git基线和原路径中保留。没有新建ZIP、源码快照包或分片。源码差异不包含历史证据正文。',
++           '','| 文件 | 字节 | SHA-256 |','| --- | ---: | --- |']
++    index += [f"| `{e['path']}` | {e['bytes']} | `{e['sha256']}` |" for e in evidence]
++    total=sum(e['bytes'] for e in evidence)
++    index += ['',f'当期证据载荷合计：{total:,}字节（{total/1024/1024:.3f}MiB），不含本delivery目录的派生索引/差异。',
++              '','本目录的source.patch含全部新增和已跟踪源码；documents.patch为当期文档差异；CSV及证据变化按本表列大小/指纹，原文在真实路径，不嵌入历史报告、ZIP或完整补丁。',
++              '','派生自哈希边界：manifest.json不散列自身；files.txt包含这五个输出的路径。源输入和其余派生文件均有原字节指纹，输出目录存在即拒绝；重新捕获须使用新目录，不改变任何原始报告。',
++              '','历史引用：evidence/acceptance/T-01/closeout.md、evidence/acceptance/1.1/closeout.md、1.2/closeout.md、1.3/closeout.md及各自reviews均由上述基线提供。']
++    (DESTINATION/'evidence-index.md').write_text('\n'.join(index)+'\n',encoding='utf-8')
++    all_paths=sorted(changed+[prefix+p for p in GENERATED])
++    (DESTINATION/'files.txt').write_text('\n'.join(all_paths)+'\n',encoding='utf-8')
++    derived=[dict(path=prefix+p,bytes=(DESTINATION/p).stat().st_size,sha256=digest(DESTINATION/p)) for p in GENERATED if p!='manifest.json']
++    manifest=dict(recorded_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),baseline_commit=BASELINE,
++                  code_state='main未提交工作区；未暂存/提交/推送',files=entries,derived=derived,
++                  source_paths=[e['path'] for e in entries if e['kind']=='source'],
++                  self_hash_exclusion=prefix+'manifest.json',
++                  archive='未创建ZIP/源码快照/分片；只生成完整源码差异、针对性文档差异和证据清单/指纹',
++                  excluded=['.analysis临时数据库/浏览器配置/随机口令及派生helper','个人instance配置/数据库/备份','.venv/node_modules/dist/缓存','既有历史ZIP/补丁/证据目录递归复制'],
++                  source_patch_bytes=(DESTINATION/'source.patch').stat().st_size,evidence_payload_bytes=total)
++    (DESTINATION/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    # 覆盖核对使用Git候选集，不能漏掉未跟踪新增源码。
++    source=(DESTINATION/'source.patch').read_text(encoding='utf-8')
++    missing=[p for p in manifest['source_paths'] if ('diff --git a/'+p+' b/'+p) not in source]
++    if missing: raise RuntimeError('源码差异遗漏：'+repr(missing))
++    git('diff','--check')
++    result=dict(changed_files=len(all_paths),source_files=len(manifest['source_paths']),source_patch_bytes=manifest['source_patch_bytes'],
++                evidence_payload_bytes=total,delivery_bytes=sum(p.stat().st_size for p in DESTINATION.iterdir() if p.is_file()),archives_created=0,missing_sources=missing)
++    print(json.dumps(result,ensure_ascii=False,indent=2))
++
++
++if __name__=='__main__':
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output',default=str(DESTINATION))
++    args=parser.parse_args()
++    DESTINATION=Path(args.output).resolve()
++    if not DESTINATION.is_relative_to(ROOT/'evidence/reviews/T-02'):
++        raise RuntimeError('捕获输出必须在本故事评审目录内。')
++    try:capture()
++    except Exception as error:
++        print(str(error),file=sys.stderr);raise
+diff --git a/scripts/verify_bootstrap_edge.mjs b/scripts/verify_bootstrap_edge.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_bootstrap_edge.mjs
+@@ -0,0 +1,84 @@
++// T-02：仅连接隔离工具，实际稳定Edge、原账号密码及当前角色/能力。
++import { spawn } from 'node:child_process'
++import { existsSync } from 'node:fs'
++import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++const [base, output, expectedId] = process.argv.slice(2)
++if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base) || !process.env.T02_TEST_PASSWORD) throw new Error('只支持隔离本机运行前置')
++const executable = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
++if (!executable) throw new Error('未找到稳定Edge')
++await mkdir(output, { recursive: true })
++const profile = await mkdtemp(path.resolve('.analysis/edge-t02-'))
++const edge = spawn(executable, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { windowsHide: true, stdio: 'ignore' })
++const pause = ms => new Promise(r => setTimeout(r, ms))
++async function until(fn) {
++  const end = Date.now() + 15000
++  while (Date.now() < end) { try { if (await fn()) return } catch {} await pause(100) }
++  throw new Error('等待页面状态超时')
++}
++function expect(value, message) { if (!value) throw new Error(message) }
++let socket, call
++try {
++  let port
++  await until(async () => { try { port = (await readFile(path.join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; return !!port } catch { return false } })
++  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(base + '/login')}`, { method: 'PUT' })).json()
++  socket = new WebSocket(target.webSocketDebuggerUrl)
++  await new Promise((r, j) => { socket.onopen = r; socket.onerror = j })
++  let next = 0; const pending = new Map()
++  socket.onmessage = event => {
++    const result = JSON.parse(event.data), entry = pending.get(result.id)
++    if (!entry) return
++    pending.delete(result.id); clearTimeout(entry.timer)
++    if (result.error) entry.reject(new Error(result.error.message)); else entry.resolve(result.result)
++  }
++  call = (method, params = {}) => new Promise((resolve, reject) => {
++    const id = ++next, timer = setTimeout(() => { pending.delete(id); reject(new Error(method + '超时')) }, 15000)
++    pending.set(id, { resolve, reject, timer }); socket.send(JSON.stringify({ id, method, params }))
++  })
++  async function evaluate(expression) {
++    const result = await call('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
++    if (result.exceptionDetails) throw new Error('浏览器检查失败')
++    return result.result.value
++  }
++  async function key(key, code, windowsVirtualKeyCode) {
++    await call('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode, ...(key === 'Enter' ? { text: '\r' } : {}) })
++    await call('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode })
++  }
++  const version = await call('Browser.getVersion')
++  await call('Page.enable'); await call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false })
++  await until(() => evaluate("!!document.getElementById('identifier') && !document.querySelector('fieldset').disabled"))
++  await evaluate("document.getElementById('identifier').focus()")
++  await call('Input.insertText', { text: 'T02_虚构演示' }); await key('Tab', 'Tab', 9)
++  expect(await evaluate("document.activeElement.id==='password'"), '密码焦点不符')
++  await call('Input.insertText', { text: process.env.T02_TEST_PASSWORD }); await key('Tab', 'Tab', 9); await key('Enter', 'Enter', 13)
++  await until(() => evaluate("location.pathname==='/account' && document.body.innerText.includes('主管理员')"))
++  const identity = await evaluate("fetch('/api/auth/context').then(r=>r.json()).then(r=>r.data)")
++  expect(identity.account.account_id === Number(expectedId) && identity.account.role === 'head', '稳定ID/角色不符')
++  expect(Object.values(identity.permissions).every(Boolean), '当前角色能力不符')
++  expect(await evaluate("document.body.innerText.includes('尚未交付')"), '未交付管理功能边界缺失')
++  expect(await evaluate("document.body.innerText.includes('主管理员同时具备有效成员和管理员能力')"), '角色能力说明缺失')
++  for (const width of [1280, 1440, 640]) {
++    await call('Emulation.setDeviceMetricsOverride', { width, height: 720, deviceScaleFactor: 1, mobile: false })
++    await writeFile(path.join(output, `account-${width}.png`), Buffer.from((await call('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
++  }
++  await evaluate("[...document.querySelectorAll('a')].find(a=>a.textContent.includes('查看或办理')).click()")
++  await until(() => evaluate("location.pathname==='/membership' && document.querySelector('.status-tag')?.textContent.trim()==='通过'"))
++  await writeFile(path.join(output, 'approved.png'), Buffer.from((await call('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
++  await call('Page.navigate', { url: base + '/account' })
++  await until(() => evaluate("!![...document.querySelectorAll('button')].find(b=>b.textContent==='退出登录')"))
++  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='退出登录').focus()")
++  await key('Enter', 'Enter', 13)
++  await until(() => evaluate("location.pathname==='/login' && !!document.getElementById('identifier')"))
++  expect(await evaluate("fetch('/api/auth/context').then(r=>r.status)") === 401, '退出未收回会话')
++  await writeFile(path.join(output, 'results.json'), JSON.stringify({ version, account_id: Number(expectedId), role: 'head', keyboard_login_original_password: true, current_permissions: identity.permissions, application_approved: true, logout: true, widths: [1280, 1440, 640], human_acceptance: null }, null, 2))
++  console.log('Edge：原密码登录原ID、主管理员/有效成员/当前角色能力、未交付说明、申请已通过及退出通过。')
++} catch (error) {
++  try {
++    if (call) await writeFile(path.join(output, 'failure.png'), Buffer.from((await call('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
++  } catch {}
++  throw error
++} finally {
++  try { if (call) await call('Browser.close') } catch {}
++  socket?.close()
++  if (edge.exitCode === null) edge.kill()
++}
+diff --git a/scripts/verify_bootstrap_runtime.py b/scripts/verify_bootstrap_runtime.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_bootstrap_runtime.py
+@@ -0,0 +1,161 @@
++"""T-02隔离演示：复制当期应用到临时目录，原API准备虚构前置，实跑本机CLI与正常模式。"""
++
++import argparse
++from contextlib import closing
++from datetime import datetime, timedelta, timezone
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import secrets
++import shutil
++import sqlite3
++import subprocess
++import sys
++from tempfile import TemporaryDirectory
++
++from verify_runtime import ROOT, free_port, http, run, server, wait_url, flags
++
++LOGIN = 'T02_虚构演示'
++EMAIL = 't02-fictional@example.org'
++PLATFORM = 'T02_FictionalPlatform'
++GROUP = 'T02明确虚构课题组'
++SOURCE = '虚构隔离演示：按本人测试申请核对；无现实管理员参与'
++
++
++def clean_env():
++    env = {k: v for k, v in os.environ.items() if not k.startswith('SMTP_') and k not in {'APP_MODE', 'DATABASE_PATH', 'SECRET_KEY', 'OTP_HMAC_KEY', 'PYTHONPATH'}}
++    env['PYTHONIOENCODING'] = 'utf-8'
++    return env
++
++
++def worker(workspace, port, credentials):
++    local = (ROOT / '.analysis').resolve()
++    if not workspace.is_relative_to(local) or not workspace.name.startswith('t02-isolated-') or not credentials.is_relative_to(workspace):
++        raise RuntimeError('隔离worker仅允许本工具.analysis下的临时工作区和内部口令文件。')
++    sys.path.insert(0, str(workspace / 'backend'))
++    from app import create_app
++    from app.config import PROJECT_ROOT
++    if PROJECT_ROOT != workspace:
++        raise RuntimeError('隔离应用根路径不匹配，拒绝运行。')
++    from app.data.database import opened
++    from app.infrastructure.mail import MockSMTP
++    import smtplib
++    def forbidden(*args, **kwargs): raise RuntimeError('隔离工具禁止真实SMTP')
++    smtplib.SMTP = smtplib.SMTP_SSL = forbidden
++    app = create_app({'APP_MODE': 'bootstrap'})
++    app.extensions['mail'] = MockSMTP()
++    password = secrets.token_urlsafe(24)
++    client = app.test_client()
++    def post(path, payload):
++        token = client.get('/api/auth/csrf').json['data']['csrf_token']
++        response = client.post('/api/' + path, json=payload, headers={'X-CSRFToken': token})
++        assert response.status_code == 200, response.json['code']
++        return response.json['data']
++    flow = post('auth/register/start', dict(login_name=LOGIN, email=EMAIL, password=password))
++    code = re.search(r'验证码：([0-9]{6})', app.extensions['mail'].deliveries[-1]['body']).group(1)
++    post('auth/register/complete', {k: flow[k] for k in ('flow_id', 'flow_token', 'generation', 'submission_version', 'email')} | {'code': code})
++    logged = post('auth/login', dict(identifier=LOGIN, password=password))
++    post('me/membership-application', dict(platform_account=PLATFORM, research_group=GROUP, expected_version=None))
++    with opened(app.config['DATABASE_PATH']) as db:
++        row = dict(db.execute('SELECT * FROM accounts').fetchone())
++        # 指纹只用于比较不变性；密码、验证码和Cookie不写入证据。
++        unchanged = {k: v for k, v in row.items() if k not in {'membership_status', 'management_role'}}
++        state = dict(account_id=row['id'], unchanged_fingerprint=hashlib.sha256(json.dumps(unchanged, sort_keys=True).encode()).hexdigest())
++    credentials.write_text(json.dumps(dict(password=password, **state), ensure_ascii=False), encoding='utf-8')
++    assert logged['account']['role'] == 'member'
++    print('隔离前置完成：原注册/验证/登录/本人申请；虚构账号、MockSMTP、没有审批fixture。', flush=True)
++    from waitress import serve
++    serve(app, host='127.0.0.1', port=port)
++
++
++def inspect_database(workspace, expected):
++    connection = sqlite3.connect(workspace / 'instance/app.sqlite3')
++    connection.row_factory = sqlite3.Row
++    try:
++        account = dict(connection.execute('SELECT * FROM accounts').fetchone())
++        unchanged = {k: v for k, v in account.items() if k not in {'membership_status', 'management_role'}}
++        assert hashlib.sha256(json.dumps(unchanged, sort_keys=True).encode()).hexdigest() == expected['unchanged_fingerprint']
++        assert account['id'] == expected['account_id'] and account['management_role'] == 'admin' and account['membership_status'] == 'active'
++        application = dict(connection.execute('SELECT * FROM membership_applications').fetchone())
++        profile = dict(connection.execute('SELECT * FROM verified_profiles').fetchone())
++        head = dict(connection.execute('SELECT * FROM administration_head').fetchone())
++        assert application['status'] == 'approved' and application['version'] == 2
++        assert profile['platform_key'] == PLATFORM and profile['research_group'] == GROUP
++        assert head == dict(slot=1, account_id=account['id'], version=1)
++        assert connection.execute('PRAGMA foreign_key_check').fetchall() == []
++        backup = workspace / 'instance/after-head-backup.sqlite3'
++        with closing(sqlite3.connect(backup)) as destination: connection.backup(destination)
++        # 恢复到另一路径；这里只验证T-02已有关系，不代表未来登记恢复。
++        restored = workspace / 'instance/restored.sqlite3'
++        with closing(sqlite3.connect(backup)) as source, closing(sqlite3.connect(restored)) as destination: source.backup(destination)
++        with closing(sqlite3.connect(restored)) as recovered:
++            assert recovered.execute('SELECT * FROM administration_head').fetchall() == [(1, account['id'], 1)]
++            assert recovered.execute('PRAGMA foreign_key_check').fetchall() == []
++            assert recovered.execute("SELECT status FROM membership_applications").fetchone()[0] == 'approved'
++        return dict(account_id=account['id'], unchanged_account_fields=True, application=application,
++                    verified_profile=profile, head=head, backup_restore_existing_relations=True)
++    finally:
++        connection.close()
++
++
++def verify(output):
++    if output.exists(): raise RuntimeError('输出已存在；请指定新目录保留前轮。')
++    output.mkdir(parents=True)
++    env = clean_env()
++    analysis = ROOT / '.analysis'; analysis.mkdir(exist_ok=True)
++    with TemporaryDirectory(prefix='t02-isolated-', dir=analysis) as directory:
++        workspace = Path(directory)
++        shutil.copytree(ROOT / 'backend/app', workspace / 'backend/app', ignore=shutil.ignore_patterns('__pycache__'))
++        shutil.copytree(ROOT / 'backend/migrations', workspace / 'backend/migrations')
++        shutil.copy2(ROOT / 'backend/manage.py', workspace / 'backend/manage.py')
++        shutil.copytree(ROOT / 'frontend/dist', workspace / 'frontend/dist')
++        run([sys.executable, 'backend/manage.py', 'configure-local'], workspace, env, output, 'configure-local')
++        run([sys.executable, 'backend/manage.py', 'init-db'], workspace, env, output, 'init-db')
++        run([sys.executable, 'backend/manage.py', 'serve', '--mode', 'demo'], workspace, env, output, 'no-head-refusal', expected=1)
++        credentials = workspace / 'private-test-login.json'
++        bootstrap_port = free_port()
++        with server([sys.executable, str(Path(__file__).resolve()), '--worker', '--workspace', str(workspace), '--credentials-file', str(credentials), '--port', str(bootstrap_port)], workspace, env, output / 'bootstrap.log'):
++            wait_url(f'http://127.0.0.1:{bootstrap_port}/api/system/status')
++            assert json.loads(http(f'http://127.0.0.1:{bootstrap_port}/api/system/status')[1])['data']['mode'] == 'bootstrap'
++        private = json.loads(credentials.read_text(encoding='utf-8'))
++        command = [sys.executable, 'backend/manage.py', 'bootstrap-head', '--mode', 'bootstrap', '--login', LOGIN]
++        completed = subprocess.run(command, cwd=workspace, env=env, input=f'1\n{PLATFORM}\n{GROUP}\n{SOURCE}\ny\n', capture_output=True, text=True, encoding='utf-8', timeout=30, **flags())
++        (output / 'bootstrap-head.log').write_text('实际manage.py本机交互命令；仅虚构数据。\n退出码：' + str(completed.returncode) + '\n' + completed.stdout + completed.stderr, encoding='utf-8')
++        assert completed.returncode == 0 and '初始化成功' in completed.stdout
++        state = inspect_database(workspace, private)
++        run(command, workspace, env, output, 'repeat-refusal', expected=1)
++        env['T02_TEST_PASSWORD'] = private['password']
++        for iteration, mode in enumerate(['demo', 'demo', 'development'], 1):
++            port = free_port()
++            with server([sys.executable, 'backend/manage.py', 'serve', '--mode', mode, '--port', str(port)], workspace, env, output / f'normal-{iteration}-{mode}.log'):
++                base = f'http://127.0.0.1:{port}'
++                wait_url(base + '/api/system/status')
++                assert json.loads(http(base + '/api/system/status')[1])['data']['mode'] == mode
++                if iteration in {1, 3}:
++                    run([shutil.which('node'), 'scripts/verify_bootstrap_edge.mjs', base, str(output / f'edge-{mode}'), str(private['account_id'])], ROOT, env, output, f'edge-{mode}')
++                else:
++                    assert http(base + '/login')[0] == 200
++                assert http(base + '/api/management/members')[0] == 404
++        assert inspect_database(workspace, private)['head'] == state['head']
++        result = dict(recorded_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),
++                      baseline_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
++                      python=sys.version, sqlite=sqlite3.sqlite_version, source_workspace='当期应用源码复制到临时隔离目录',
++                      locks={p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['uv.lock', 'frontend/package-lock.json']},
++                      verified=state, real_mail_attempts=0, mock_mail_deliveries=1, personal_database_used=False,
++                      fixture_limit='成功引导无审批fixture；故障/无效状态仅自动测试另标',
++                      normal_modes=['demo', 'demo重启', 'development'], bootstrap_stopped_before_normal=True,
++                      independent_review=False, human_acceptance=None)
++        (output / 'results.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
++        print('T-02隔离运行完成：原API前置、真实本机命令、正常模式和重启、Edge原密码同ID/角色/退出；真实邮件0，个人库未使用。')
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output'); parser.add_argument('--worker', action='store_true')
++    parser.add_argument('--workspace'); parser.add_argument('--credentials-file'); parser.add_argument('--port', type=int)
++    args = parser.parse_args()
++    if args.worker: worker(Path(args.workspace).resolve(), args.port, Path(args.credentials_file).resolve())
++    elif args.output: verify(Path(args.output).resolve())
++    else: parser.error('指定--output新目录。')

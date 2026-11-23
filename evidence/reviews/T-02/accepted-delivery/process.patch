@@ -1,0 +1,28 @@
+diff --git a/evidence/work-sessions.csv b/evidence/work-sessions.csv
+index 38c281c..b183491 100644
+--- a/evidence/work-sessions.csv
++++ b/evidence/work-sessions.csv
+@@ -7,3 +7,5 @@ T-01,,01a2030c-c782-72b3-aa65-9fd6b288b7d1,首轮独立于开发聊天的评审
+ 1.2,1.2,01a20699-6c4e-7f53-9d60-68ee237a7d3c,故事1.2首轮新聊天独立顺序代码评审；仅记录不修复；同聊天fix-001独立复验并关闭原两项,非实验,,,,evidence/reviews/1.2/round-01/review-session.json;evidence/reviews/1.2/round-01/report.md;evidence/reviews/1.2/round-02/report.md;evidence/reviews/1.2/round-02/review-session.json,与开发聊天不同；无子agent。实际执行179后端/35前端/构建及Waitress/Vite Edge、注册回归；发现P2/P3各1项未修复。首次落盘不是会话起点；准确起止/消息数/A投入等待未可靠测量，留空。review/in-review保持，无人工接受/提交推送。 2026-11-23T12:51:11.500248+08:00 同一评审聊天完成round-02，原两项复验关闭，首轮需修改不变；无新增独立会话、子agent、个人工时或人工接受，原起止/分钟缺测继续空缺。
+ 1.3,1.3,01a206f9-ccd0-75a1-bd2d-09987599cd18,故事1.3正式输入核对、顺序实施、开发自检与送评审；首轮P2开发修复与复验交接；分批本人检查及明确接受后的收口,非实验,2026-11-23T14:00:13.087384+08:00,,,evidence/acceptance/1.3/report.md;evidence/acceptance/1.3/development-01/preflight.json;evidence/reviews/1.3/fix-001/report.md;evidence/acceptance/1.3/manual-acceptance.md;evidence/acceptance/1.3/acceptance-decision.json;evidence/acceptance/1.3/closeout.md,起点是首次可靠观测，之前读取起点未计时；无子agent。会话结束/消息数/个人分钟缺测，留空。 2026-11-23T14:19:51.256106+08:00 开发自检送review：后端221/前端64及干净复现、Edge/注册/登录时序通过；两工具失败及自检修正/各轮重测保留。无独立评审或A接受，不计5点；个人分钟/等待/消息数缺测保持空。 2026-11-23T15:16:29.367428+08:00 同一开发聊天按A授权修复S13-REVIEW-001：新反例修复前65/5及Edge失败，修后70前端/221后端与两路径状态/申请/context通过；工具GET注入失败及重测保留。待原评审独立关闭，首轮需修改/会话2/PC1/ADR0保持，人工接受与个人分钟仍空；不是done后返工。 2026-11-23T16:13:19.729966+08:00 A完成M-01—M-11及最终11项AC/DOD汇总后明确接受故事1.3（D-144），正式done计5点、累计23点；原首轮需修改/2会话/PC1/ADR0保持。审核撤销仅隔离前置，未来真实回归不提前通过。个人分钟/等待/逐值视口/准确消息数及done后返工观察缺测仍空，不补造。
+ 1.3,1.3,01a2071c-c784-7793-8387-1cbba2b0d144,故事1.3首轮新聊天独立顺序代码评审；隔离验证与问题记录，不修复；同聊天fix-001独立复验并关闭原P2,非实验,,,,evidence/reviews/1.3/round-01/report.md;evidence/reviews/1.3/round-01/review-session.json;evidence/reviews/1.3/round-02/report.md;evidence/reviews/1.3/round-02/review-session.json,与开发聊天不同，无子agent；221后端/64前端/构建及两路径Edge/context/注册回归通过，另实际Edge新反例确认P2需修改。准确会话起止/消息数/A个人有效分钟/等待未测留空；首次落盘不冒充会话开始。不改人工结果、review/in-review或Git索引。 2026-11-23T15:35:48.143177+08:00 同一原评审聊天完成round-02，70前端/两路径状态转换及申请回归/原独立触发通过，关闭S13-REVIEW-001，无新增产品问题。准确聊天起止/消息数/分钟未测保持空，首轮需修改不改，不标done。
++T-02,,01a20787-d63a-7e62-8a26-4e3c48de97c2,T-02正式输入核对、顺序实施、隔离自检及新评审交接；同聊天逐批人工引导、差异核对、明确接受/规则批准及收口,非实验,2026-11-23T16:34:31.6849321+08:00,,,evidence/acceptance/T-02/preflight.json;evidence/acceptance/T-02/report.md;evidence/acceptance/T-02/manual-acceptance.md;evidence/acceptance/T-02/acceptance-decision.json;evidence/acceptance/T-02/closeout.md,同一实际聊天，不启动子agent；起点是首次可靠观测，更早读取未计时。个人有效分钟/等待/会话结束/消息数缺测；待新评审/人工接受，不计业务故事点。 2026-11-23T17:56:34.4408937+08:00 A在10项人工反馈和最终汇总后明确“1.接受 / 2.批准”（D-147）。两个准备聊天保持，首轮独立通过不进业务率；个人分钟/准确消息数/会话结束缺测不补造。不因状态差异核对或多次回复新增会话；个人库/真实邮件及后续任务未执行。
++T-02,,01a207a3-08ad-7e30-8805-f046bbffc7bc,T-02首轮新聊天独立顺序评审；指纹/完整差异、隔离复跑及独立反例、问题表和报告，仅记录不修复,非实验,,,,evidence/reviews/T-02/round-01/review-session.json;evidence/reviews/T-02/round-01/report.md,与开发聊天不同，无子agent；266后端/70前端/构建/CLI及正常模式Edge、12组独立检查通过，0项确认产品问题。T-02仍待A本人检查和明确接受，不计点，业务23点不变。可靠观测范围另见review-session；准确聊天起止/个人有效分钟/等待/消息数缺测保持空。无个人库/真实邮件/产品修改/状态或Git索引历史写入。
+diff --git a/evidence/worklog.csv b/evidence/worklog.csv
+index 9072aae..c828c98 100644
+--- a/evidence/worklog.csv
++++ b/evidence/worklog.csv
+@@ -18,3 +18,7 @@ S13-ROUND-01-OBS,1.3,1.3,非实验,active,新聊天独立评审：规则/差异/
+ S13-OBS-002,1.3,1.3,非实验,active,首轮P2开发修复：证据核查、反例失败、最小修正、隔离Edge/回归、复验交接,2026-11-23T15:07:52.452524+08:00,2026-11-23T15:16:29.367428+08:00,,evidence/reviews/1.3/fix-001/report.md,实际AI协作观测起止，不等于整段有效个人工时；开始前的读取及个人投入/等待未单独可靠测量，分钟/消息数保持空。不是done后返工或独立复验。
+ S13-ROUND-02-OBS,1.3,1.3,非实验,active,原评审聊天fix-001独立复验：交接/原字节核对、70前端及两路径Edge/原触发、问题关闭与报告,2026-11-23T15:26:34.982922+08:00,2026-11-23T15:35:48.143177+08:00,,evidence/reviews/1.3/round-02/report.md,仅可靠机器观测范围；更早读取起点、A个人有效投入/外部等待/消息数未分别测量，分钟保持空。不把墙钟区间当个人工时，不实施修复/代填人工验收/开始下一故事。
+ S13-OBS-003,1.3,1.3,非实验,active,人工验收隔离准备、逐批本人引导/反馈、最终汇总与明确接受收口,2026-11-23T15:41:29.586561+08:00,2026-11-23T16:14:55.257055+08:00,,evidence/acceptance/1.3/manual-acceptance.md;evidence/acceptance/1.3/acceptance-decision.json;evidence/acceptance/1.3/closeout.md,起止为AI协作实际观测，不等于A个人有效工时；长区间有用户等待，未分别可靠测量，actual_minutes仍空、不用墙钟推算。原开发同一聊天，不新增第三会话；不是done后返工。
++T02-OBS-001,T-02,,非实验,active,T-02输入核对、规格、实现、隔离测试/工具修正及证据整理,2026-11-23T16:34:31.6849321+08:00,2026-11-23T16:49:40.263380+08:00,,evidence/acceptance/T-02/report.md,AI协作可靠观测范围；更早读取未计时，后续封存时刻另见最终checks。A个人有效投入/外部等待未单独测量，不把墙钟转为工时。工具原失败和重测保留，不作产品缺陷或done后返工。
++T02-ROUND-01-OBS,T-02,,非实验,active,首轮独立顺序评审：原始契约/工作区指纹核对、源码追踪、隔离测试及真实CLI/Edge、反例和评审记录,2026-11-23T17:03:20.774718+08:00,2026-11-23T17:11:33.652026+08:00,,evidence/reviews/T-02/round-01/report.md,仅可靠AI协作观测范围，更早读取起点未计时；A个人有效投入与外部等待未分别测量，不将墙钟区间当工时，分钟保持空。准备任务不计故事点；本轮通过不代替人工接受，不开始下一任务。
++T02-OBS-002,T-02,,非实验,active,人工验收隔离准备、最多三项本人指导、原反馈/实际库差异核对、最终汇总及明确接受,2026-11-23T17:15:59+08:00,2026-11-23T17:56:34.4408937+08:00,,evidence/acceptance/T-02/manual-acceptance.md;evidence/acceptance/T-02/acceptance-decision.json,开始为隔离准备机器观测，不是聊天开始；期间含用户等待且未单独计时，actual_minutes空，不把墙钟算A工时。同一开发聊天，不新增会话。
++T02-OBS-003,T-02,,非实验,active,明确接受后批准规则原字节保存、准备跟踪/README/真实决定/过程度量同步及准确交付准备,2026-11-23T17:56:34.4408937+08:00,2026-11-23T17:59:53.028953+08:00,,evidence/acceptance/T-02/closeout.md;evidence/acceptance/T-02/git-delivery.md,AI协作可靠观测截至本次写入；后续最终捕获时刻见manifest。个人有效分钟/等待未分别可靠测量，留空，不计产品done后返工。
+diff --git a/evidence/reviews/T-02/round-01/findings.csv b/evidence/reviews/T-02/round-01/findings.csv
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/T-02/round-01/findings.csv
+@@ -0,0 +1 @@
++event_id,work_item_id,review_id,discovered_at,severity,location,trigger,expected,actual,database_result,pc_ids,ad_ids,evidence_path,disposition,status

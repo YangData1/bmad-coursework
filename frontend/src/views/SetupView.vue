@@ -30,7 +30,7 @@ onMounted(check)
     <StatusNotice v-else-if="error" error>{{ error }}</StatusNotice>
     <template v-else-if="result">
       <StatusNotice>应用基础已连接</StatusNotice>
-      <p v-if="result.mode === 'bootstrap'">当前为初始化准备模式。尚未建立主管理员，共享与管理功能保持关闭。</p>
+      <p v-if="result.mode === 'bootstrap'">当前为初始化准备模式，共享与管理功能保持关闭。完成本机首次引导后，须停止准备模式并正常启动。</p>
       <p>{{ result.mail_message }}</p>
     </template>
     <button type="button" :disabled="loading" @click="check">{{ loading ? '检查中……' : '重新检查' }}</button>

@@ -1,0 +1,56 @@
+{
+  "recorded_at": "2026-11-23T17:34:06.704647+08:00",
+  "time_basis": "收到用户终端证据后落盘观测，非初始化提交精确时刻",
+  "check_ids": [
+    "M-05"
+  ],
+  "user_evidence_kind": "A粘贴本机交互命令及输出；最新粘贴顺序为status在head之前",
+  "command": "uv run --frozen python evidence/acceptance/T-02/manual-tools/manual_runtime.py head",
+  "database_path": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\t02-isolated-manual-20261123T091559Z-c7c4d9\\instance\\app.sqlite3",
+  "user_terminal_success_line": "初始化成功：原账号ID=1。核对来源：虚构演示，按本人测试申请核对",
+  "user_terminal_confirm": "y",
+  "user_confirmed_values": {
+    "application_version": 1,
+    "platform_account": "T02_FictionalPlatform",
+    "research_group": "T02明确虚构课题组",
+    "verification_source": "虚构演示，按本人测试申请核对"
+  },
+  "user_visible_mail_warnings": "邮件依赖未配置（未发信）。",
+  "observed_read_only": {
+    "account": {
+      "id": 1,
+      "login_name": "T02_虚构演示",
+      "email": "t02-fictional@example.org",
+      "membership_status": "active",
+      "management_role": "admin"
+    },
+    "application": {
+      "account_id": 1,
+      "status": "approved",
+      "version": 2,
+      "reviewer_id": 1,
+      "reviewed_at": 1795426371728
+    },
+    "profile": {
+      "account_id": 1,
+      "platform_account": "T02_FictionalPlatform",
+      "platform_key": "T02_FictionalPlatform",
+      "research_group": "T02明确虚构课题组",
+      "version": 1,
+      "verified_by": 1,
+      "verified_at": 1795426371728
+    },
+    "heads": [
+      {
+        "slot": 1,
+        "account_id": 1,
+        "version": 1
+      }
+    ]
+  },
+  "result": "M-05用户实际终端成功且独立只读四对象一致；此前无head状态和反馈仍保留，原因不追溯补造",
+  "remaining": "M-06须在本次成功之后正常模式操作确认；M-07以后仍待反馈",
+  "accepted_at": null,
+  "personal_database_used": false,
+  "real_mail_attempts": 0
+}

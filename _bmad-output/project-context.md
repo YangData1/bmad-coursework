@@ -1,10 +1,10 @@
 ---
 project_name: 跨课题组服务器资源使用登记与协调系统
 document_role: 项目实现规则唯一正文
-verified_date: 2026-11-22
-verified_against_git: 45a61b4e83479b87593f5ac55a09a184e71625b2
-verified_worktree_manifest: ../evidence/reviews/T-01/round-02/current-manifest.json
-verification_scope: 复审时的未提交应用源码和依赖；人工进度另查manual-acceptance.md
+verified_date: 2026-11-23
+verified_against_git: c448a20bbc70f538f0e40d687d1456eaa6aa5fde
+verified_worktree_manifest: ../evidence/reviews/T-02/delivery-02/manifest.json
+verification_scope: T-02已评审源码及依赖按manifest复核；本人检查见T2，正式接受另查人工与接受记录
 ---
 
 # 项目实现规则
@@ -18,15 +18,20 @@ verification_scope: 复审时的未提交应用源码和依赖；人工进度另
 每条规则保留来源、约束和检查方式；详细字段、参数和验收标准回查原文。
 发现来源冲突时，指出具体文件及段落，不自行改变已批准决定。
 
-截至2026-11-22：正式拆分为3个史诗、20条故事、264项验收标准，
-业务故事均为backlog；已批准冲刺计划v1，原生状态文件已生成。
-T-01运行基础、项目依赖锁和隔离环境已建立，开发及干净复现通过。
-首轮评审需修改1项P2；修复后第二轮复验通过，T01-REVIEW-001已关闭。
-A已逐批确认M-01—M-08人工操作均符合预期。T-01是否正式接受及接受日期
-以H中A的明确答复为准；本文件不替代或推定该项决定。
-T-02及全部业务故事未实施。
+截至2026-11-23：正式拆分仍为3个史诗、20条故事、264项验收标准。
+T-01、故事1.1/1.2/1.3均已开发、评审修复、人工接受并上传；
+原生1.1—1.3为done，另17条为backlog，史诗1为in-progress；
+累计已验收业务故事23点。T-01/T-02不计故事点。
+T-02已按明确委托开发自检，首轮新聊天独立评审通过、
+没有待修改产品问题；A已逐批确认M-01—M-10本人检查符合预期。
+T-02是否正式接受及接受时刻，以T2的人工与接受记录为准；
+本文件不替代或推定该决定。不开始1.4，1.7/2.1继续冻结。
+本次基线为c448a20bbc70f538f0e40d687d1456eaa6aa5fde，
+T-02为未提交工作区，指纹见本文件frontmatter的manifest。
+实际状态以当前跟踪和接受证据为准，本文件不替代人工决定。
+本次引导仅在明确虚构的隔离演示库完成，个人库/现实人选未执行。
 当前状态入口为implementation-artifacts下sprint-plan.md、
-preparation-tasks.md和sprint-status.yaml；本文件不替代实际跟踪。
+preparation-tasks.md和sprint-status.yaml；历史失败和首轮需修改保留。
 
 ## 2. 来源索引
 
@@ -49,7 +54,8 @@ preparation-tasks.md和sprint-status.yaml；本文件不替代实际跟踪。
 | C | [课程操作手册](../BMAD作业_单人逐步操作手册.md)：§10项目规则、§11开发评审与人工验收 |
 | R0 | [实际运行README](../README.md)：当前可执行命令、配置和bootstrap运行边界 |
 | EV | [原交付证据](../evidence/acceptance/T-01/report.md)、[评审修复历史](../evidence/reviews/T-01/review-history-summary.md)、[round-02复验](../evidence/reviews/T-01/round-02/report.md)及其current-manifest.json：失败、修复、复审及代码状态 |
-| H | [人工操作与接受记录](../evidence/acceptance/T-01/manual-acceptance.md)：仅按A实际回复记录，最终接受另行确认 |
+| H | [T-01接受收口](../evidence/acceptance/T-01/closeout.md)、[1.1](../evidence/acceptance/1.1/closeout.md)、[1.2](../evidence/acceptance/1.2/closeout.md)、[1.3](../evidence/acceptance/1.3/closeout.md)及各自人工记录/acceptance-decision：只按A实际回复记录 |
+| T2 | [T-02开发报告](../evidence/acceptance/T-02/report.md)、[操作指南](../evidence/acceptance/T-02/operator-guide.md)、[首轮独立评审](../evidence/reviews/T-02/round-01/report.md)、[本人检查与接受记录](../evidence/acceptance/T-02/manual-acceptance.md)、[最终验收汇总](../evidence/acceptance/T-02/final-acceptance-summary.md)、[已评审源码指纹](../evidence/reviews/T-02/delivery-02/manifest.json)：开发、独立评审和A接受分开核对 |
 
 按具体事项接续已生效修订和批准后细化，不以旧阶段的“待细化”重新选型。
 特别保留D-080验证码异常、D-081—D-085输入及验收基线、
@@ -60,10 +66,12 @@ D-086浮动工期、D-103—D-105实际释放责任和D-112目标快照细化。
 
 来源：A的Stack、AD-1—AD-7及R§1。
 下表是已形成架构契约的技术方向与配套版本种子，
-不表示用户逐项投票。T-01已按下列版本安装并建立锁，
-Python/Waitress组合、Vue构建和两条本机运行路径已通过开发自检；
-第二轮新聊天复验也已通过。真实证据及未验收边界见R0/EV/H，
-测试/评审结论不替代H中的A明确接受，也不代表完整业务/NFR已通过。
+不表示用户逐项投票。T-01已安装并建立锁；
+Python/Waitress、Vue构建及开发/演示路径有实际证据。
+T-02又验证隔离引导后的正常demo/development及重启；
+A的实际Edge为158.0.4370.33正式64位。
+测试、独立评审、人工单项检查和最终接受分别核对R0/EV/H/T2，
+不代表完整业务/NFR已经通过。
 
 | 用途 | 架构约定 |
 | --- | --- |
@@ -78,14 +86,14 @@ Python/Waitress组合、Vue构建和两条本机运行路径已通过开发自�
 | 当前平台 | Windows本机；稳定版Edge；1280×720 CSS像素/100%基线及1440px参考 |
 
 开发采用Vite代理相对/api；演示构建Vue后由Flask经Waitress统一提供。
-T-01已实际运行Waitress3.0.2与Python3.14.5组合，
-后续依赖变化按相关影响复验。当前依赖由uv.lock、package-lock.json和EV记录，
-不依赖全局包，不静默升级整栈或替换批准路线。
+T-01及T-02已实际运行Waitress3.0.2与Python3.14.5组合，
+后续依赖变化按相关影响复验。当前依赖由uv.lock、package-lock.json
+和对应证据记录，不依赖全局包、不静默升级整栈或替换批准路线。
 
 ## 4. 编号实现规则
 
-以下检查方式是实施后的验证要求。T-01已有基础测试和复审证据，
-只覆盖当期运行基础，不表示下列业务规则已全部通过。
+以下检查方式是实施后的验证要求；T-01、1.1—1.3与T-02的
+实际覆盖范围见R0/EV/H/T2，不表示下列完整业务规则已全部通过。
 
 ### PC-01 当前授权与对象归属
 
@@ -319,7 +327,7 @@ AI自检、文档批准、截图认可和自动测试不替代人工验收；
 若工具自动标done，明确报告其与人工验收状态的差异，
 按工具支持方式同步，不声称课程人工验收已完成。
 T-01/T-02在preparation-tasks.md单独记录，不混入故事状态或故事点；
-当前原生20条故事均backlog，不因T-01开发自检标记故事完成。
+当前原生1.1—1.3为done，其余17条backlog；不因准备任务开发自检增加故事完成或点数。
 
 ### DOD-06 结果和剩余义务可交接
 
@@ -332,16 +340,19 @@ T-01/T-02在preparation-tasks.md单独记录，不混入故事状态或故事点
 
 | 事项 | 当前记录 |
 | --- | --- |
-| 应用依赖与锁文件 | T-01已建立pyproject/uv.lock、frontend/package/lock及项目隔离环境；按锁安装成功，见R0/EV |
-| 初始化、迁移及初始head | init-db已验证，仅建立schema_migrations；编号/摘要/版本/回滚/外键/关闭验证通过。初始head仍为T-02待办，当前无head |
-| 开发启动、构建及演示 | 显式bootstrap的Vite代理和Waitress同源实跑通过；正常development/demo无head时拒绝。实际命令见R0 |
-| 自动测试和应用验收 | T-01后端38项、前端4项及干净复现通过；首次Edge开发自检留证，修复复审未重做视觉操作。保留原三次失败、新Git回归失败及全部重测；首轮需修改、第二轮通过并关闭问题。A已确认M-01—M-08人工操作均符合预期，正式接受另以H中的明确答复为准，业务/NFR/真实SMTP未执行 |
-| 备份与恢复 | T-01元数据探针旧版本backup/数据保持及迁移失败回滚通过；后续真实账号/head/登记恢复按R/V和故事接续，未宣称全系统恢复通过 |
-| 规则自动检查 | 已有T-01迁移/配置/请求/连接和真实Git检出回归，详见backend/tests、R0及EV；.gitattributes将编号SQL固定LF，仍严格校验原始字节摘要。属性不自动改写历史CRLF文件/blob/摘要库；现有LF库已验证兼容。其余业务规则随故事落实 |
+| 应用依赖与锁文件 | T-01建立pyproject/uv.lock、frontend/package/lock及隔离环境，按锁安装/干净复现；T-02未升级依赖。运行命令及历史见R0/EV/H |
+| 迁移及原账号 | 编号0001元数据、0002账号/注册验证、0003本人申请/最小已核对资料、0004唯一head及约束；原0001—0003原字节/摘要与SQL LF保护保持。init-db只升级结构，旧库先backup；个人库未因1.3/T-02隔离测试自动升级 |
+| 首次head引导 | 显式bootstrap本机bootstrap-head命令，指定登录名原ID、注册验证证据、pending本人申请、核对版本/资料/脱敏来源和确认；四对象同短事务，已有任何head拒覆盖。数据库防护、正常启动与当前授权检查共同落实；没有网页自授/默认万能账号 |
+| 正常模式及当前业务 | 隔离真实CLI后已停止bootstrap，demo/重启/development实跑及原密码/原ID/当前角色/退出通过；A亲手完成本机引导、正常demo登录及重启保持。正常模式拒缺失/无效head。当前只有1.1—1.3本人业务，日常审核/成员管理、服务器/登记、任免/交接尚未交付 |
+| 自动测试与评审/接受 | T-02开发自检后端266/前端70、构建、三类原业务Edge回归及隔离CLI/正常模式通过；首轮工具失败与另轮重测保留。T-02首轮新聊天独立评审通过、0待修改产品问题，A已确认10项本人检查符合；正式接受另以T2为准。T-01及1.1—1.3已接受，各自原首轮需修改/修复/复验历史以H/EV为准，不回改首轮结论 |
+| 备份与恢复 | T-01元数据及后续隔离升级保留验证；T-02增加0003→0004的backup/保留与账号/申请/profile/head另路径恢复核对。个人库及未来服务器/登记完整恢复仍待原范围，不宣称全系统恢复通过 |
+| 邮件与现实人选 | 1.1原真实QQ收信/本人注册已接受，T-02注册准备全部MockSMTP，后续本机引导/登录不发信，真实发信0。个人库、现实初始人选和现实核对未执行；执行前先明确目标与人选并等待A确认；必要真实发信另说明地址/用途后确认，秘密不入聊天或Git |
+| 规则/验收后续 | 十项本人检查及初次反馈与落库差异核对过程见T2，先前反馈/无head观测与后来成功证据完整保留；个人有效分钟/等待缺测留空。PC规则按原契约继续；完整NFR-1共享正向对照/NFR-2登记竞争及E1-R1—R4在对应后续故事接续，冻结1.7/2.1不提前开工。T-02不增加原生故事状态或完成点数 |
 
 本节不复制一套可能漂移的命令。
-实现后从真实清单和脚本核对命令，实际运行并留证，
-再按维护约定更新运行说明和本节状态；不把历史环境可用等同应用可运行。
+实际命令见R0和T2指南；没有验证的安装、运行、维护或外部结果不补造。
+个人库迁移/初始化仍需按授权边界停服、备份、明确目标并确认；
+已应用脚本及摘要不能修改，不删库绕过失败。
 
 ## 7. 工作方式与维护
 

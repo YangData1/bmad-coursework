@@ -15,6 +15,7 @@ from .data.migrations import upgrade, validate
 from .infrastructure.mail import init_mail
 from .responses import register_errors
 from .services.runtime import require_head
+from .cli import register_cli
 
 
 def create_app(overrides=None):
@@ -41,6 +42,7 @@ def create_app(overrides=None):
     CSRFProtect(app)
     register_errors(app)
     init_mail(app)
+    register_cli(app)
     app.register_blueprint(api)
     app.register_blueprint(registration_api)
     app.register_blueprint(auth_api)

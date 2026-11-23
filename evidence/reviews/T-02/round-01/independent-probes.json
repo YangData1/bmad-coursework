@@ -1,0 +1,426 @@
+{
+  "recorded_at": "2026-11-23T17:07:21.066699+08:00",
+  "cases": [
+    {
+      "case": "race-0",
+      "results": [
+        {
+          "id": 1,
+          "code": "OK",
+          "result_id": 1,
+          "connection": 3040114257696,
+          "begin": [
+            "2026-11-23T17:07:16.527609+08:00"
+          ],
+          "finished": "2026-11-23T17:07:16.529631+08:00"
+        },
+        {
+          "id": 2,
+          "code": "HEAD_EXISTS",
+          "connection": 3040114257936,
+          "begin": [
+            "2026-11-23T17:07:16.527629+08:00"
+          ],
+          "finished": "2026-11-23T17:07:16.539563+08:00"
+        }
+      ],
+      "winner": 1,
+      "loser": 2,
+      "full_winner_loser_rows_checked": true,
+      "state": {
+        "accounts": [
+          {
+            "id": 1,
+            "login_name": "Review_a",
+            "login_key": "review_a",
+            "email": "review-a@example.org",
+            "email_key": "review-a@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "admin",
+            "revocation_seq": 0,
+            "demotion_seq": 0,
+            "created_at": 1795424836303
+          },
+          {
+            "id": 2,
+            "login_name": "Review_b",
+            "login_key": "review_b",
+            "email": "review-b@example.org",
+            "email_key": "review-b@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "none",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0,
+            "created_at": 1795424836451
+          }
+        ],
+        "membership_applications": [
+          {
+            "account_id": 1,
+            "proposed_platform_account": "Fictional_a",
+            "proposed_research_group": "独立评审虚构组",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1795424836375,
+            "reviewed_at": 1795424836527
+          },
+          {
+            "account_id": 2,
+            "proposed_platform_account": "Fictional_b",
+            "proposed_research_group": "独立评审虚构组",
+            "status": "pending",
+            "reason": null,
+            "version": 1,
+            "reviewer_id": null,
+            "submitted_at": 1795424836523,
+            "reviewed_at": null
+          }
+        ],
+        "verified_profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "Fictional_a",
+            "platform_key": "Fictional_a",
+            "research_group": "独立评审虚构组",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795424836527
+          }
+        ],
+        "administration_head": [
+          {
+            "slot": 1,
+            "account_id": 1,
+            "version": 1
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "race-1",
+      "results": [
+        {
+          "id": 1,
+          "code": "HEAD_EXISTS",
+          "connection": 3040114257696,
+          "begin": [
+            "2026-11-23T17:07:16.856096+08:00"
+          ],
+          "finished": "2026-11-23T17:07:16.865765+08:00"
+        },
+        {
+          "id": 2,
+          "code": "OK",
+          "result_id": 2,
+          "connection": 3040114258176,
+          "begin": [
+            "2026-11-23T17:07:16.856115+08:00"
+          ],
+          "finished": "2026-11-23T17:07:16.858109+08:00"
+        }
+      ],
+      "winner": 2,
+      "loser": 1,
+      "full_winner_loser_rows_checked": true,
+      "state": {
+        "accounts": [
+          {
+            "id": 1,
+            "login_name": "Review_a",
+            "login_key": "review_a",
+            "email": "review-a@example.org",
+            "email_key": "review-a@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "none",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0,
+            "created_at": 1795424836623
+          },
+          {
+            "id": 2,
+            "login_name": "Review_b",
+            "login_key": "review_b",
+            "email": "review-b@example.org",
+            "email_key": "review-b@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "admin",
+            "revocation_seq": 0,
+            "demotion_seq": 0,
+            "created_at": 1795424836776
+          }
+        ],
+        "membership_applications": [
+          {
+            "account_id": 1,
+            "proposed_platform_account": "Fictional_a",
+            "proposed_research_group": "独立评审虚构组",
+            "status": "pending",
+            "reason": null,
+            "version": 1,
+            "reviewer_id": null,
+            "submitted_at": 1795424836696,
+            "reviewed_at": null
+          },
+          {
+            "account_id": 2,
+            "proposed_platform_account": "Fictional_b",
+            "proposed_research_group": "独立评审虚构组",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 2,
+            "submitted_at": 1795424836851,
+            "reviewed_at": 1795424836856
+          }
+        ],
+        "verified_profiles": [
+          {
+            "account_id": 2,
+            "platform_account": "Fictional_b",
+            "platform_key": "Fictional_b",
+            "research_group": "独立评审虚构组",
+            "version": 1,
+            "verified_by": 2,
+            "verified_at": 1795424836856
+          }
+        ],
+        "administration_head": [
+          {
+            "slot": 1,
+            "account_id": 2,
+            "version": 1
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "race-2",
+      "results": [
+        {
+          "id": 1,
+          "code": "HEAD_EXISTS",
+          "connection": 3040114258656,
+          "begin": [
+            "2026-11-23T17:07:17.171534+08:00"
+          ],
+          "finished": "2026-11-23T17:07:17.177199+08:00"
+        },
+        {
+          "id": 2,
+          "code": "OK",
+          "result_id": 2,
+          "connection": 3040114258416,
+          "begin": [
+            "2026-11-23T17:07:17.171513+08:00"
+          ],
+          "finished": "2026-11-23T17:07:17.173510+08:00"
+        }
+      ],
+      "winner": 2,
+      "loser": 1,
+      "full_winner_loser_rows_checked": true,
+      "state": {
+        "accounts": [
+          {
+            "id": 1,
+            "login_name": "Review_a",
+            "login_key": "review_a",
+            "email": "review-a@example.org",
+            "email_key": "review-a@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "none",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0,
+            "created_at": 1795424836948
+          },
+          {
+            "id": 2,
+            "login_name": "Review_b",
+            "login_key": "review_b",
+            "email": "review-b@example.org",
+            "email_key": "review-b@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "admin",
+            "revocation_seq": 0,
+            "demotion_seq": 0,
+            "created_at": 1795424837095
+          }
+        ],
+        "membership_applications": [
+          {
+            "account_id": 1,
+            "proposed_platform_account": "Fictional_a",
+            "proposed_research_group": "独立评审虚构组",
+            "status": "pending",
+            "reason": null,
+            "version": 1,
+            "reviewer_id": null,
+            "submitted_at": 1795424837020,
+            "reviewed_at": null
+          },
+          {
+            "account_id": 2,
+            "proposed_platform_account": "Fictional_b",
+            "proposed_research_group": "独立评审虚构组",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 2,
+            "submitted_at": 1795424837168,
+            "reviewed_at": 1795424837171
+          }
+        ],
+        "verified_profiles": [
+          {
+            "account_id": 2,
+            "platform_account": "Fictional_b",
+            "platform_key": "Fictional_b",
+            "research_group": "独立评审虚构组",
+            "version": 1,
+            "verified_by": 2,
+            "verified_at": 1795424837171
+          }
+        ],
+        "administration_head": [
+          {
+            "slot": 1,
+            "account_id": 2,
+            "version": 1
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "lock-email-consumption",
+      "expected": "EMAIL_NOT_VERIFIED",
+      "actual": "EMAIL_NOT_VERIFIED",
+      "times": {
+        "waiter_begin": "2026-11-23T17:07:17.491950+08:00",
+        "writer_before_commit": "2026-11-23T17:07:17.550701+08:00"
+      },
+      "real_lock_wait_observed": true,
+      "all_tables_unchanged_after_other_commit": true,
+      "passed": true,
+      "fixture": "Only the invalidating concurrent change uses labelled SQL fixture; initial candidate came through original APIs"
+    },
+    {
+      "case": "lock-closed-flow",
+      "expected": "EMAIL_NOT_VERIFIED",
+      "actual": "EMAIL_NOT_VERIFIED",
+      "times": {
+        "waiter_begin": "2026-11-23T17:07:17.873822+08:00",
+        "writer_before_commit": "2026-11-23T17:07:17.938257+08:00"
+      },
+      "real_lock_wait_observed": true,
+      "all_tables_unchanged_after_other_commit": true,
+      "passed": true,
+      "fixture": "Only the invalidating concurrent change uses labelled SQL fixture; initial candidate came through original APIs"
+    },
+    {
+      "case": "lock-email-binding",
+      "expected": "EMAIL_NOT_VERIFIED",
+      "actual": "EMAIL_NOT_VERIFIED",
+      "times": {
+        "waiter_begin": "2026-11-23T17:07:18.277318+08:00",
+        "writer_before_commit": "2026-11-23T17:07:18.342272+08:00"
+      },
+      "real_lock_wait_observed": true,
+      "all_tables_unchanged_after_other_commit": true,
+      "passed": true,
+      "fixture": "Only the invalidating concurrent change uses labelled SQL fixture; initial candidate came through original APIs"
+    },
+    {
+      "case": "lock-application-missing",
+      "expected": "APPLICATION_REQUIRED",
+      "actual": "APPLICATION_REQUIRED",
+      "times": {
+        "waiter_begin": "2026-11-23T17:07:18.677583+08:00",
+        "writer_before_commit": "2026-11-23T17:07:18.731135+08:00"
+      },
+      "real_lock_wait_observed": true,
+      "all_tables_unchanged_after_other_commit": true,
+      "passed": true,
+      "fixture": "Only the invalidating concurrent change uses labelled SQL fixture; initial candidate came through original APIs"
+    },
+    {
+      "case": "lock-application-version",
+      "expected": "APPLICATION_VERSION_CONFLICT",
+      "actual": "APPLICATION_VERSION_CONFLICT",
+      "times": {
+        "waiter_begin": "2026-11-23T17:07:19.083966+08:00",
+        "writer_before_commit": "2026-11-23T17:07:19.134550+08:00"
+      },
+      "real_lock_wait_observed": true,
+      "all_tables_unchanged_after_other_commit": true,
+      "passed": true,
+      "fixture": "Only the invalidating concurrent change uses labelled SQL fixture; initial candidate came through original APIs"
+    },
+    {
+      "case": "lock-application-content",
+      "expected": "VERIFICATION_MISMATCH",
+      "actual": "VERIFICATION_MISMATCH",
+      "times": {
+        "waiter_begin": "2026-11-23T17:07:19.574410+08:00",
+        "writer_before_commit": "2026-11-23T17:07:19.633946+08:00"
+      },
+      "real_lock_wait_observed": true,
+      "all_tables_unchanged_after_other_commit": true,
+      "passed": true,
+      "fixture": "Only the invalidating concurrent change uses labelled SQL fixture; initial candidate came through original APIs"
+    },
+    {
+      "case": "lock-application-state",
+      "expected": "APPLICATION_STATE_CONFLICT",
+      "actual": "APPLICATION_STATE_CONFLICT",
+      "times": {
+        "waiter_begin": "2026-11-23T17:07:20.089945+08:00",
+        "writer_before_commit": "2026-11-23T17:07:20.143830+08:00"
+      },
+      "real_lock_wait_observed": true,
+      "all_tables_unchanged_after_other_commit": true,
+      "passed": true,
+      "fixture": "Only the invalidating concurrent change uses labelled SQL fixture; initial candidate came through original APIs"
+    },
+    {
+      "case": "lock-existing-head",
+      "expected": "HEAD_EXISTS",
+      "actual": "HEAD_EXISTS",
+      "times": {
+        "waiter_begin": "2026-11-23T17:07:20.738361+08:00",
+        "writer_before_commit": "2026-11-23T17:07:20.797243+08:00"
+      },
+      "real_lock_wait_observed": true,
+      "all_tables_unchanged_after_other_commit": true,
+      "passed": true,
+      "fixture": "Only the invalidating concurrent change uses labelled SQL fixture; initial candidate came through original APIs"
+    },
+    {
+      "case": "normalized-login-and-invalid-existing-head",
+      "original_id": 1,
+      "normalized_login_resolved_original_id": true,
+      "invalid_existing_head_refused": "HEAD_EXISTS",
+      "passed": true
+    }
+  ],
+  "real_smtp_attempts": 0,
+  "personal_database_used": false,
+  "human_acceptance": null,
+  "changed_product_files": 0
+}

@@ -1,0 +1,139 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\����������Ŀ\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\����������Ŀ
+configfile: pyproject.toml
+collecting ... collected 114 items
+
+backend/tests/test_bootstrap_head.py::test_first_bootstrap_original_identity_normal_start_login_and_logout T02-C1/C2/C4��ԭAPIע��/��¼/�����CLIһ���������ر�bootstrap����������˫���ԭ����ͬID���˳����������Ӻ˶��Ķ���
+PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[unknown-ACCOUNT_NOT_FOUND] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[unfinished-ACCOUNT_NOT_FOUND] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[unverified-EMAIL_NOT_VERIFIED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[unbound-EMAIL_NOT_VERIFIED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[wrong_email-EMAIL_NOT_VERIFIED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[no_application-APPLICATION_REQUIRED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[rejected-APPLICATION_STATE_CONFLICT] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[old_version-APPLICATION_VERSION_CONFLICT] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[platform_mismatch-VERIFICATION_MISMATCH] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[group_mismatch-VERIFICATION_MISMATCH] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[platform_conflict-PLATFORM_ACCOUNT_LINKED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[blank_platform-VERIFICATION_REQUIRED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[blank_group-VERIFICATION_REQUIRED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[blank_source-VERIFICATION_REQUIRED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[missing_version-APPLICATION_VERSION_REQUIRED] PASSED
+backend/tests/test_bootstrap_head.py::test_explicit_bootstrap_required[test] PASSED
+backend/tests/test_bootstrap_head.py::test_explicit_bootstrap_required[development] PASSED
+backend/tests/test_bootstrap_head.py::test_explicit_bootstrap_required[demo] PASSED
+backend/tests/test_bootstrap_head.py::test_interactive_cancel_and_required_confirmation_fields PASSED
+backend/tests/test_bootstrap_head.py::test_existing_head_refuses_repeat_and_replacement PASSED
+backend/tests/test_bootstrap_head.py::test_each_midpoint_failure_rolls_back_all_objects[save_profile] PASSED
+backend/tests/test_bootstrap_head.py::test_each_midpoint_failure_rolls_back_all_objects[activate] PASSED
+backend/tests/test_bootstrap_head.py::test_each_midpoint_failure_rolls_back_all_objects[approve] PASSED
+backend/tests/test_bootstrap_head.py::test_each_midpoint_failure_rolls_back_all_objects[establish] PASSED
+backend/tests/test_bootstrap_head.py::test_two_independent_connections_first_bootstrap_one_winner[0] {"round": 0, "independent_connections": [3106194643584, 3106194648864], "outcomes": [["HEAD_EXISTS", null], ["OK", 2]], "third_connection_checked": true}
+PASSED
+backend/tests/test_bootstrap_head.py::test_two_independent_connections_first_bootstrap_one_winner[1] {"round": 1, "independent_connections": [3106194645264, 3106194637344], "outcomes": [["HEAD_EXISTS", null], ["OK", 2]], "third_connection_checked": true}
+PASSED
+backend/tests/test_bootstrap_head.py::test_two_independent_connections_first_bootstrap_one_winner[2] {"round": 2, "independent_connections": [3106194643584, 3106194648384], "outcomes": [["HEAD_EXISTS", null], ["OK", 2]], "third_connection_checked": true}
+PASSED
+backend/tests/test_bootstrap_head.py::test_waiting_initializer_rechecks_profile_after_lock PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[DELETE FROM administration_head] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE administration_head SET account_id=NULL] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE administration_head SET account_id=999] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE administration_head SET slot=2] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE administration_head SET version=0] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE accounts SET management_role='member' WHERE id=1] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE accounts SET membership_status='revoked',management_role='member' WHERE id=1] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[DELETE FROM accounts WHERE id=1] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE accounts SET id=99 WHERE id=1] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[INSERT OR REPLACE INTO administration_head VALUES(1,1,2)] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[sql10] PASSED
+backend/tests/test_bootstrap_head.py::test_head_cannot_point_to_ordinary_account_or_duplicate_slot PASSED
+backend/tests/test_bootstrap_head.py::test_missing_and_invalid_head_startup_refuses[development] PASSED
+backend/tests/test_bootstrap_head.py::test_missing_and_invalid_head_startup_refuses[demo] PASSED
+backend/tests/test_bootstrap_head.py::test_running_mode_identity_rejects_corruption_without_data PASSED
+backend/tests/test_bootstrap_head.py::test_0003_upgrade_backup_restore_and_preserved_identity PASSED
+backend/tests/test_migrations.py::test_empty_initialization_is_idempotent PASSED
+backend/tests/test_migrations.py::test_upgrade_backs_up_and_preserves_existing_data PASSED
+backend/tests/test_migrations.py::test_migration_failure_rolls_back_schema_and_version PASSED
+backend/tests/test_migrations.py::test_changed_applied_script_and_bad_version_refuse PASSED
+backend/tests/test_migrations.py::test_startup_refuses_bad_hash PASSED
+backend/tests/test_migrations.py::test_foreign_key_violation_and_nested_transaction PASSED
+backend/tests/test_migrations.py::test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id); COMMIT;] PASSED
+backend/tests/test_migrations.py::test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id)] PASSED
+backend/tests/test_migrations.py::test_unknown_database_and_number_gap_refuse PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[true] {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[input] {"autocrlf": "input", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[false] {"autocrlf": "false", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_unprotected_checkout_reproduces_mismatch {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": false, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "65e6e90909134a66c37c05e04c9f45d8ca781d78c5f0570a08680e7b5a44867e", "checkout_crlf_count": 6}
+PASSED
+backend/tests/test_git_checkout.py::test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": true, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_boundaries.py::test_bootstrap_only_current_registration_tables_and_no_future_routes PASSED
+backend/tests/test_boundaries.py::test_normal_mode_without_head_refuses[development] PASSED
+backend/tests/test_boundaries.py::test_normal_mode_without_head_refuses[demo] PASSED
+backend/tests/test_boundaries.py::test_head_validation_rejects_invalid_pointer PASSED
+backend/tests/test_boundaries.py::test_test_mode_forces_temporary_database_and_mock_mail PASSED
+backend/tests/test_boundaries.py::test_missing_secret_refuses_without_disclosing_value[SECRET_KEY] PASSED
+backend/tests/test_boundaries.py::test_missing_secret_refuses_without_disclosing_value[OTP_HMAC_KEY] PASSED
+backend/tests/test_boundaries.py::test_missing_mode_and_equal_keys_refuse PASSED
+backend/tests/test_boundaries.py::test_csrf_is_real_and_rejections_do_not_write PASSED
+backend/tests/test_boundaries.py::test_unknown_write_api_is_csrf_protected_and_remains_json_404 PASSED
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/api] PASSED
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/api/missing] PASSED
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/assets/missing.js] PASSED
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/missing.png] PASSED
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/unknown-page] PASSED
+backend/tests/test_boundaries.py::test_http_errors_keep_json_contract[Unauthorized-401] PASSED
+backend/tests/test_boundaries.py::test_http_errors_keep_json_contract[Forbidden-403] PASSED
+backend/tests/test_boundaries.py::test_http_errors_keep_json_contract[Conflict-409] PASSED
+backend/tests/test_boundaries.py::test_http_errors_keep_json_contract[UnprocessableEntity-422] PASSED
+backend/tests/test_boundaries.py::test_unexpected_error_is_sanitized PASSED
+backend/tests/test_boundaries.py::test_busy_returns_503_and_closes_request_connection PASSED
+backend/tests/test_boundaries.py::test_request_connection_foreign_keys_rollback_and_explicit_close PASSED
+backend/tests/test_boundaries.py::test_built_page_deep_link_and_missing_build PASSED
+backend/tests/test_auth.py::test_dual_identifier_stable_identity_independent_sessions_and_logout AC01/07/11: ˫����ȶ�ID������ע���˺Ÿ��룻�˳����Ŀ⡢��ע����һ�ˣ�ģ��SMTP��
+PASSED
+backend/tests/test_auth.py::test_email_domain_only_normalized[  A.B+X@EXAMPLE.ORG  ] PASSED
+backend/tests/test_auth.py::test_email_domain_only_normalized[A.B+X@example.org] PASSED
+backend/tests/test_auth.py::test_login_preserves_idna_separator_fix[.] PASSED
+backend/tests/test_auth.py::test_login_preserves_idna_separator_fix[\u3002] PASSED
+backend/tests/test_auth.py::test_login_preserves_idna_separator_fix[\uff0e] PASSED
+backend/tests/test_auth.py::test_login_preserves_idna_separator_fix[\uff61] PASSED
+backend/tests/test_auth.py::test_password_never_trimmed_or_case_folded[\u5bc6\u7801Abcdef] PASSED
+backend/tests/test_auth.py::test_password_never_trimmed_or_case_folded[  \u5bc6\u7801abcdef  ] PASSED
+backend/tests/test_auth.py::test_password_never_trimmed_or_case_folded[  \u5bc6\u7801ABCDEF  ] PASSED
+backend/tests/test_auth.py::test_password_never_trimmed_or_case_folded[  \u5bc6\u7801Abcdef ] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[a b-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[a@b-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[foo@example.org\r\nBcc:x@example.org-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[None-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[good--password] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[good-\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18-password] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[good-        -password] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[good-password8-password] PASSED
+backend/tests/test_auth.py::test_unfinished_flow_unknown_identifier_and_extra_fields PASSED
+backend/tests/test_auth.py::test_csrf_rotation_minimal_cookie_and_rejections_preserve_session PASSED
+backend/tests/test_auth.py::test_cookie_tamper_version_and_forged_role PASSED
+backend/tests/test_auth.py::test_login_password_version_race_real_independent_connection[hash] AC06 hash: ��ϣ��֤��ͣʱ�������ӿ�д���ƽ������֤�ܾ�����ƾ�ݿ��á�����ʵ�һء�
+PASSED
+backend/tests/test_auth.py::test_login_password_version_race_real_independent_connection[version] AC06 version: ��ϣ��֤��ͣʱ�������ӿ�д���ƽ������֤�ܾ�����ƾ�ݿ��á�����ʵ�һء�
+PASSED
+backend/tests/test_auth.py::test_login_password_version_race_real_independent_connection[both] AC06 both: ��ϣ��֤��ͣʱ�������ӿ�д���ƽ������֤�ܾ�����ƾ�ݿ��á�����ʵ�һء�
+PASSED
+backend/tests/test_auth.py::test_old_version_new_request_and_current_roles_from_database AC05/06���ܿس������汾�ƽ�������״̬��δʵ�ֳ���/�һ�ҵ��
+PASSED
+backend/tests/test_auth.py::test_scope_head_parse_and_bootstrap_boundary_using_labelled_fixture AC05����test�о�ģ��active/admin/head������bootstrap����/�����Ծܾ�������ʵ��˻�T-02��
+PASSED
+backend/tests/test_auth.py::test_context_database_failure_not_empty_or_revoked PASSED
+backend/tests/test_membership_migration.py::test_0002_upgrade_preserves_old_account_hashes_backup_and_new_constraints PASSED
+backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints PASSED
+
+============================ 114 passed in 22.86s =============================
