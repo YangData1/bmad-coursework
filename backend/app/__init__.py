@@ -8,6 +8,7 @@ from flask_wtf.csrf import CSRFProtect
 from .api import api
 from .api.registration import registration_api
 from .api.auth import auth_api
+from .api.membership import membership_api
 from .config import ConfigurationError, PROJECT_ROOT, load_config
 from .data.database import opened, teardown_db
 from .data.migrations import upgrade, validate
@@ -43,6 +44,7 @@ def create_app(overrides=None):
     app.register_blueprint(api)
     app.register_blueprint(registration_api)
     app.register_blueprint(auth_api)
+    app.register_blueprint(membership_api)
     app.teardown_appcontext(teardown_db)
 
     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
@@ -63,7 +65,7 @@ def create_app(overrides=None):
     def frontend(path):
         if path == "api" or path.startswith("api/"):
             abort(404)
-        if path in {"", "setup", "register", "login", "account"}:
+        if path in {"", "setup", "register", "login", "account", "membership"}:
             if not (dist / "index.html").is_file():
                 abort(503)
             return send_from_directory(dist, "index.html")

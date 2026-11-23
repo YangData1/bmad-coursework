@@ -1,0 +1,29 @@
+{
+  "recorded_at": "2026-11-23T15:52:19.557210+08:00",
+  "user_reply": "1.2符合，3**已停留在上述页面**",
+  "steps": [
+    {
+      "id": "M-04",
+      "description": "未通过原因及补正后pending/清旧原因/无资格",
+      "actual": "A确认符合预期",
+      "result": "符合预期",
+      "fixture_only": true
+    },
+    {
+      "id": "M-05",
+      "description": "revoked/历史approved不等于当前有效，原账号重申仍revoked/pending",
+      "actual": "A确认符合预期",
+      "result": "符合预期",
+      "fixture_only": true
+    },
+    {
+      "id": "M-06-prepare",
+      "description": "Apply_开发真实提交pending，并在成功提示页面保持挂载",
+      "actual": "A确认已停留在上述页面",
+      "result": "前置已就绪；完整状态转换检查待反馈"
+    }
+  ],
+  "human_acceptance": null,
+  "exact_user_action_times": null,
+  "limits": "只记录A反馈；未把合法结果fixture计正式审核/撤销，未把第3项前置就绪当状态转换通过。"
+}

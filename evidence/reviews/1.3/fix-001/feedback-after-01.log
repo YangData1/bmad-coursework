@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_membership_feedback.py", line 129, in <module>
+    elif args.output: verify(Path(args.output).resolve(),args.paths)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_membership_feedback.py", line 108, in verify
+    if source=='waitress': execute(base,out,local,env)
+                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_membership_feedback.py", line 90, in execute
+    if process.wait(timeout=30): raise RuntimeError('Edge反馈回归未通过，查看failure.json。')
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Edge反馈回归未通过，查看failure.json。

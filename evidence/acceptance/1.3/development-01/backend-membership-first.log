@@ -1,0 +1,62 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\����������Ŀ\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\����������Ŀ
+configfile: pyproject.toml
+collecting ... collected 42 items
+
+backend/tests/test_membership.py::test_first_submission_persistent_read_relogin_whitelist_and_no_grant AC01/03/11����ʵMockע�����¼��POST��GET���ص�GET��ԭID/����/�ʸ�/��ɫ���֣��ݸ�δ�˶ԡ�
+PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[platform_account-] PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[platform_account- \u2003\t] PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[research_group-\n \u3000] PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[research_group-None] PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[platform_account-123] PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[expected_version-True] PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[expected_version-0] PASSED
+backend/tests/test_membership.py::test_long_text_case_internal_characters_and_parameterized_sql PASSED
+backend/tests/test_membership.py::test_correction_and_reapplication_preserve_stable_identity_profile_and_clear_review[none-rejected-False] AC04/05 fixture none/rejected����ʵ����/����POST��fixture�������/������δ���ǼǱ���
+PASSED
+backend/tests/test_membership.py::test_correction_and_reapplication_preserve_stable_identity_profile_and_clear_review[revoked-approved-True] AC04/05 fixture revoked/approved����ʵ����/����POST��fixture�������/������δ���ǼǱ���
+PASSED
+backend/tests/test_membership.py::test_correction_and_reapplication_preserve_stable_identity_profile_and_clear_review[revoked-rejected-True] AC04/05 fixture revoked/rejected����ʵ����/����POST��fixture�������/������δ���ǼǱ���
+PASSED
+backend/tests/test_membership.py::test_correction_and_reapplication_preserve_stable_identity_profile_and_clear_review[revoked-None-True] AC04/05 fixture revoked/None����ʵ����/����POST��fixture�������/������δ���ǼǱ���
+PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[none-None] PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[none-pending] PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[none-rejected] PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[active-approved] PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[revoked-approved] PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[revoked-pending] PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[revoked-rejected] PASSED
+backend/tests/test_membership.py::test_uniqueness_against_verified_profile_self_allowed_pending_not_reserved AC06�������Ѻ˶�ռ�þܾ�����й¶������ԭ��������������ͬpending�ݸ岻Ԥռ����Сд��ȷ��
+PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra0] PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra1] PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra2] PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra3] PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra4] PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra5] PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra6] PASSED
+backend/tests/test_membership.py::test_privacy_other_applicant_active_member_and_csrf_old_cookie PASSED
+backend/tests/test_membership.py::test_state_and_version_do_not_overwrite[pending-none-3-APPLICATION_PENDING] PASSED
+backend/tests/test_membership.py::test_state_and_version_do_not_overwrite[rejected-none-2-APPLICATION_VERSION_CONFLICT] PASSED
+backend/tests/test_membership.py::test_state_and_version_do_not_overwrite[approved-active-3-MEMBERSHIP_ACTIVE] PASSED
+backend/tests/test_membership.py::test_mid_write_fault_rolls_back_and_retest[None-none] PASSED
+backend/tests/test_membership.py::test_mid_write_fault_rolls_back_and_retest[rejected-none] PASSED
+backend/tests/test_membership.py::test_mid_write_fault_rolls_back_and_retest[approved-revoked] PASSED
+backend/tests/test_membership.py::test_busy_and_read_failure_distinct_not_empty PASSED
+backend/tests/test_membership.py::test_real_overlapping_independent_requests_only_one_current_winner[False] {"case": "˫�״�", "connections": [1602412185056, 1602412188176], "statuses": [409, 200], "winner": "Winner_1", "third_connection_checked": true}
+PASSED
+backend/tests/test_membership.py::test_real_overlapping_independent_requests_only_one_current_winner[True] {"case": "˫����", "connections": [1602412187456, 1602412189856], "statuses": [409, 200], "winner": "Winner_1", "third_connection_checked": true}
+PASSED
+backend/tests/test_membership.py::test_waiting_writer_rechecks_latest_account_and_profile[active-MEMBERSHIP_ACTIVE] AC08 fixture active���������ӳ�д�����������ȴ���ǰ�ñ仯�ύ����д�ܾ����������Ӻ˶ԡ�
+PASSED
+backend/tests/test_membership.py::test_waiting_writer_rechecks_latest_account_and_profile[version-SESSION_RESET] AC08 fixture version���������ӳ�д�����������ȴ���ǰ�ñ仯�ύ����д�ܾ����������Ӻ˶ԡ�
+PASSED
+backend/tests/test_membership.py::test_waiting_writer_rechecks_latest_account_and_profile[profile-PLATFORM_ACCOUNT_LINKED] AC08 fixture profile���������ӳ�д�����������ȴ���ǰ�ñ仯�ύ����д�ܾ����������Ӻ˶ԡ�
+PASSED
+backend/tests/test_membership_migration.py::test_0002_upgrade_preserves_old_account_hashes_backup_and_new_constraints PASSED
+
+============================= 42 passed in 12.44s =============================

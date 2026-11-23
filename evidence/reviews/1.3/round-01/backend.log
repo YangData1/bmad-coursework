@@ -1,0 +1,32 @@
+AC01/07/11: 双入口稳定ID；独立注册账号隔离；退出不改库、不注销另一人；模拟SMTP。
+.......................AC06 hash: 哈希验证暂停时独立连接可写；推进后旧验证拒绝，新凭据可用。非真实找回。
+.AC06 version: 哈希验证暂停时独立连接可写；推进后旧验证拒绝，新凭据可用。非真实找回。
+.AC06 both: 哈希验证暂停时独立连接可写；推进后旧验证拒绝，新凭据可用。非真实找回。
+.AC05/06：受控撤销及版本推进仅测试状态；未实现撤销/找回业务。
+.AC05：仅test夹具模拟active/admin/head解析；bootstrap共享/管理仍拒绝。非真实审核或T-02。
+.........................{"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+.{"autocrlf": "input", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+.{"autocrlf": "false", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+.{"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": false, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "65e6e90909134a66c37c05e04c9f45d8ca781d78c5f0570a08680e7b5a44867e", "checkout_crlf_count": 6}
+.{"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": true, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+.{"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+.................AC01/03/11：真实Mock注册→登录→POST→GET→重登GET，原ID/邮箱/资格/角色保持，草稿未核对。
+.........AC04/05 fixture none/rejected：真实补正/重申POST；fixture不算审核/撤销，未建登记表。
+.AC04/05 fixture revoked/approved：真实补正/重申POST；fixture不算审核/撤销，未建登记表。
+.AC04/05 fixture revoked/rejected：真实补正/重申POST；fixture不算审核/撤销，未建登记表。
+.AC04/05 fixture revoked/None：真实补正/重申POST；fixture不算审核/撤销，未建登记表。
+........AC06：他人已核对占用拒绝且无泄露；本人原关联允许；两相同pending草稿不预占；大小写精确。
+................{"case": "双首次", "connections": [1847458570752, 1847458570992], "statuses": [409, 200], "winner": "Winner_1", "third_connection_checked": true}
+.{"case": "双补正", "connections": [1847458571472, 1847458570752], "statuses": [200, 409], "winner": "Winner_0", "third_connection_checked": true}
+.AC08 fixture active：独立连接持写锁→请求进入等待→前置变化提交→旧写拒绝，第三连接核对。
+.AC08 fixture version：独立连接持写锁→请求进入等待→前置变化提交→旧写拒绝，第三连接核对。
+.AC08 fixture profile：独立连接持写锁→请求进入等待→前置变化提交→旧写拒绝，第三连接核对。
+...............................................................................{"case": "same_code", "connections": [{"thread": 279916, "connection": 1847456725840, "entered_ns": 714684727507200}, {"thread": 284896, "connection": 1847456725120, "entered_ns": 714684727526600}], "responses": [{"status": 200, "code": "REGISTERED", "finished_ns": 714684729727500}, {"status": 409, "code": "CODE_UNAVAILABLE", "finished_ns": 714684738009100}], "third_connection": {"account_id": 1, "login_key": "user_甲", "consumed_count": 1, "closed_count": 1}}
+.{"case": "same_login", "connections": [{"thread": 271688, "connection": 1847458570992, "entered_ns": 714684899690000}, {"thread": 291792, "connection": 1847458564992, "entered_ns": 714684899771900}], "responses": [{"status": 200, "code": "REGISTERED", "finished_ns": 714684902512300}, {"status": 409, "code": "LOGIN_NAME_EXISTS", "finished_ns": 714684908417200}], "third_connection": {"account_id": 1, "login_key": "user_甲", "consumed_count": 1, "closed_count": 1}}
+.{"case": "SMTP等待释放写锁和旧回调", "other_registration_completed_while_waiting": true, "current_generation": 2, "old_invalidated": true, "new_consumed_and_closed": true}
+.{"case": "受控竞争", "winner": "resend", "trace": [{"actor": "resend", "connection": 1847458573872, "arrived_ns": 714685225608500}, {"actor": "verify", "connection": 1847458569312, "arrived_ns": 714685225644700}], "responses": {"resend": "MAIL_ACCEPTED", "verify": "FLOW_INVALID"}}
+.{"case": "受控竞争", "winner": "verify", "trace": [{"actor": "resend", "connection": 1847458569312, "arrived_ns": 714685382168100}, {"actor": "verify", "connection": 1847458569792, "arrived_ns": 714685382199100}], "responses": {"resend": "EMAIL_REGISTERED", "verify": "REGISTERED"}}
+.{"case": "受控竞争", "winner": "fifth_wrong", "trace": [{"actor": "correct", "connection": 1847458567632, "arrived_ns": 714685481260400}, {"actor": "fifth_wrong", "connection": 1847458572912, "arrived_ns": 714685481301400}], "responses": {"correct": "CODE_UNAVAILABLE", "fifth_wrong": "CODE_INCORRECT"}}
+.{"case": "受控竞争", "winner": "correct", "trace": [{"actor": "correct", "connection": 1847461743488, "arrived_ns": 714685578016200}, {"actor": "fifth_wrong", "connection": 1847461743008, "arrived_ns": 714685578089900}], "responses": {"correct": "REGISTERED", "fifth_wrong": "CODE_UNAVAILABLE"}}
+......................
+221 passed in 20.90s

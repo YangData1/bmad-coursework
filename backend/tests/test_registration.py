@@ -268,8 +268,10 @@ def test_csrf_forged_authority_and_undelivered_routes(app,client):
     for extra in ({'membership_status':'active'},{'management_role':'admin'},{'account_id':1}):
         assert post(client,'start',{**DETAILS,**extra}).status_code == 422
     assert not rows(app,'email_flows')
-    for path in ('/api/servers','/api/management/members','/api/me/membership-application','/api/auth/login'):
+    for path in ('/api/servers','/api/management/members','/api/auth/login'):
         assert client.get(path).status_code == 404
+    # 1.3引入本人申请；未登录明确401，不能回退成网页。
+    assert client.get('/api/me/membership-application').status_code == 401
 
 
 def test_status_requires_current_capability_and_is_read_only(app,client):

@@ -1,0 +1,8 @@
+{
+  "recorded_at": "2026-11-23T15:11:26.958774+08:00",
+  "source_sha256": "543a8987509f527f088739cbd14fc9cb9cf2e89600ed1c64f6ec25f789cc92b3",
+  "failure": "读取故障注入只匹配未提供method；原fetch封装实际显式method=GET，故未注入，工具超时",
+  "evidence": "../feedback-after-01/waitress/failure.json",
+  "product_state_checks": "此前所有5个fixture状态检查通过，末尾故障场景未执行完成",
+  "fix": "匹配非POST读取；产品代码不因此修改"
+}

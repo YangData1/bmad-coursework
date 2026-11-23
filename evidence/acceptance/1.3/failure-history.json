@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-11-23T14:17:27.873389+08:00",
+  "failures": [
+    {
+      "phase": "runtime-01",
+      "classification": "工具前置不足",
+      "failure": "长原因fixture未达工具>400检查长度",
+      "original": "runtime-01/waitress-edge/failure.json",
+      "fix": "生成65段长原因，未放宽检查",
+      "retest": "runtime-02/runtime-results.json"
+    },
+    {
+      "phase": "registration-regression-01",
+      "classification": "工具schema旧断言",
+      "failure": "新schema3，旧脚本仍断言2",
+      "original": "development-01/registration-regression.log",
+      "fix": "按当前连续SQL链核对版本",
+      "retest": "registration-regression-02/runtime-results.json"
+    }
+  ],
+  "source_inspection_fixes": [
+    "读取恢复清旧错误",
+    "换账号后收口读取新本人"
+  ],
+  "no_claim_of_before_test_failures": true,
+  "first_output_encoding": "backend-membership-first中文stdout编码不正确；完整UTF-8全套日志后留"
+}

@@ -15,12 +15,12 @@ def test_real_0001_database_upgrade_backup_and_registration_constraints(tmp_path
     with opened(path) as db:
         metadata=tuple(db.execute('SELECT * FROM schema_migrations').fetchone())
     result=upgrade(path)
-    assert result['applied']==1 and result['version']==2
+    assert result['applied']==2 and result['version']==3
     assert hashlib.sha256(original.read_bytes()).hexdigest()==metadata[1]
     with opened(path) as db:
         assert tuple(db.execute('SELECT * FROM schema_migrations WHERE version=1').fetchone())==metadata
-        assert validate(db)==2
-        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}=={'schema_migrations','accounts','email_flows','email_challenges'}
+        assert validate(db)==3
+        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}=={'schema_migrations','accounts','email_flows','email_challenges','membership_applications','verified_profiles'}
     with opened(result['backup']) as db:
         assert validate(db,old_chain)==1
     # 0001历史字节和SQL LF保护真实Git读取核对。

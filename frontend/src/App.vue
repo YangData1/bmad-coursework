@@ -45,6 +45,7 @@ onBeforeUnmount(() => {
       <template v-if="state.status === 'authenticated'">
         <p class="nav-identity sensitive">当前登录：{{ state.account.login_name }}</p>
         <RouterLink to="/account" class="navigation" active-class="selected">我的账号</RouterLink>
+        <RouterLink to="/membership" class="navigation" active-class="selected">成员资格</RouterLink>
       </template>
       <template v-else>
         <RouterLink to="/" class="navigation" exact-active-class="selected">运行准备</RouterLink>

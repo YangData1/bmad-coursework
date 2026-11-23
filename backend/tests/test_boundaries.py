@@ -28,7 +28,7 @@ def test_bootstrap_only_current_registration_tables_and_no_future_routes(tmp_pat
     upgrade(settings["DATABASE_PATH"])
     application = create_app(settings)
     with opened(settings["DATABASE_PATH"]) as db:
-        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges"}
+        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges", "membership_applications", "verified_profiles"}
     client = application.test_client()
     assert client.get("/api/system/status").json["data"]["mode"] == "bootstrap"
     assert client.get("/api/system/status").json["data"]["mail_message"] == "邮件依赖未配置"

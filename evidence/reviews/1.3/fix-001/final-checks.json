@@ -1,0 +1,109 @@
+{
+  "observed_at": "2026-11-23T15:17:24.031271+08:00",
+  "head": "49c0d668d1ad6ad13bc99ae3f665d8616e708598",
+  "thread_id": "01a206f9-ccd0-75a1-bd2d-09987599cd18",
+  "changed_preexisting_inputs": [
+    "README.md",
+    "_bmad-output/implementation-artifacts/spec-1-3-membership-application.md",
+    "decision-log.md",
+    "evidence/issues.csv",
+    "evidence/metrics.csv",
+    "evidence/work-sessions.csv",
+    "evidence/worklog.csv",
+    "frontend/src/membership.js",
+    "frontend/tests/membership.test.js"
+  ],
+  "protected_files": {
+    "AGENTS.md": true,
+    "_bmad-output/project-context.md": true,
+    ".gitattributes": true,
+    "uv.lock": true,
+    "frontend/package-lock.json": true,
+    "frontend/src/auth.js": true,
+    "frontend/src/api.js": true,
+    "frontend/src/views/MembershipView.vue": true,
+    "backend/manage.py": true,
+    "backend/app/config.py": true,
+    "backend/app/responses.py": true,
+    "backend/app/__init__.py": true,
+    "backend/migrations/0001_schema_metadata.sql": true,
+    "backend/migrations/0002_registration.sql": true,
+    "backend/migrations/0003_membership.sql": true,
+    "backend/tests/conftest.py": true,
+    "backend/tests/test_auth.py": true,
+    "backend/tests/test_boundaries.py": true,
+    "backend/tests/test_git_checkout.py": true,
+    "backend/tests/test_mail.py": true,
+    "backend/tests/test_membership.py": true,
+    "backend/tests/test_membership_migration.py": true,
+    "backend/tests/test_migrations.py": true,
+    "backend/tests/test_registration.py": true,
+    "backend/tests/test_registration_concurrency.py": true,
+    "backend/tests/test_registration_idna.py": true,
+    "backend/tests/test_registration_migration.py": true,
+    "backend/app/api/auth.py": true,
+    "backend/app/api/membership.py": true,
+    "backend/app/api/registration.py": true,
+    "backend/app/api/__init__.py": true,
+    "backend/app/data/auth.py": true,
+    "backend/app/data/database.py": true,
+    "backend/app/data/membership.py": true,
+    "backend/app/data/migrations.py": true,
+    "backend/app/data/registration.py": true,
+    "backend/app/data/__init__.py": true,
+    "backend/app/infrastructure/mail.py": true,
+    "backend/app/infrastructure/__init__.py": true,
+    "backend/app/services/auth.py": true,
+    "backend/app/services/membership.py": true,
+    "backend/app/services/registration.py": true,
+    "backend/app/services/registration_inputs.py": true,
+    "backend/app/services/runtime.py": true,
+    "backend/app/services/__init__.py": true
+  },
+  "round_01_files_preserved": 100,
+  "other_immutable_inputs": 337,
+  "product_change_only": "frontend/src/membership.js新增清理notice两行",
+  "tests": {
+    "frontend_before": {
+      "passed": 65,
+      "failed": 5
+    },
+    "frontend_after": {
+      "passed": 70,
+      "failed": 0
+    },
+    "backend": {
+      "passed": 221
+    },
+    "edge": [
+      {
+        "source": "waitress",
+        "browser": "Edg/158.0.4370.33",
+        "feedback_observations": 10,
+        "fixture_steps": 5,
+        "context_cases": 5,
+        "passed": true
+      },
+      {
+        "source": "vite",
+        "browser": "Edg/158.0.4370.33",
+        "feedback_observations": 10,
+        "fixture_steps": 5,
+        "context_cases": 5,
+        "passed": true
+      }
+    ]
+  },
+  "first_review_result": "需修改",
+  "finding": "S13-REVIEW-001",
+  "finding_status": "开发修复，待原评审独立复验关闭",
+  "independent_recheck": false,
+  "human_acceptance": null,
+  "story_status": "review",
+  "spec_status": "in-review",
+  "real_smtp_attempts": 0,
+  "personal_database_used": false,
+  "git_index_empty": true,
+  "archive_created": false,
+  "capture_boundary": "后续delivery的manifest独立记录全部当前输入；本文件不散列自身或未来派生输出。"
+}

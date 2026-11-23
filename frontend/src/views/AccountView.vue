@@ -33,7 +33,8 @@ async function retry() {
         </dl>
       </div>
       <StatusNotice>登录只确认当前本人身份。共享及管理能力须以当前资格和权限为准。</StatusNotice>
-      <p class="muted">成员资格办理、换邮箱及共享功能将按后续功能开放。</p>
+      <p><RouterLink to="/membership" class="text-link">查看或办理本人成员资格</RouterLink></p>
+      <p class="muted">换邮箱及共享功能将按后续功能开放。</p>
       <button :disabled="state.busy" @click="logout">退出登录</button>
     </template>
     <p v-else>当前未登录。<RouterLink to="/login">前往登录</RouterLink></p>

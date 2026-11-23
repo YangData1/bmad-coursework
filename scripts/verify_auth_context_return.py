@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import time
 
 from verify_runtime import ROOT, free_port, run, server, wait_url
 
@@ -110,7 +111,8 @@ def verify(destination, before):
     destination.mkdir(parents=True, exist_ok=False)
     source = ROOT/'scripts/verify_auth_edge.mjs'
     helper = source.read_text(encoding='utf-8').split('let a,b\n')[0]
-    script = destination/'probe.mjs'
+    # 派生helper可从已提交源脚本重建；留本机，避免证据重复封存源码/测试口令。
+    script = ROOT/'.analysis'/f'auth-context-{time.time_ns()}.mjs'
     script.write_text(helper+PROBE, encoding='utf-8')
     (destination/'helper-provenance.json').write_text(json.dumps(dict(
         source='scripts/verify_auth_edge.mjs',source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),helper_end='let a,b'),indent=2),encoding='utf-8')

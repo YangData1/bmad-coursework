@@ -57,7 +57,8 @@ def verify(destination):
         with server([npm,'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,destination/'vite.log'):
             vite=f'http://127.0.0.1:{vite_port}'
             wait_url(vite)
-            assert json.loads(http(vite+'/api/system/status')[1])['data']['schema_version']==2
+            expected_schema=len(list((ROOT/'backend/migrations').glob('*.sql')))
+            assert json.loads(http(vite+'/api/system/status')[1])['data']['schema_version']==expected_schema
             assert http(vite+'/register')[0]==200
     def state():
         db=sqlite3.connect(database)

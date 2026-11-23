@@ -1,0 +1,33 @@
+{
+  "recorded_at": "2026-11-23T15:47:47.462302+08:00",
+  "user_reply": "3项全都符合预期",
+  "steps": [
+    {
+      "id": "M-01",
+      "description": "本人登录/成员资格未申请入口/空白输入提示及焦点",
+      "expected": "字段旁错误、焦点回平台账号、不产生申请",
+      "actual": "A确认符合预期",
+      "result": "符合预期"
+    },
+    {
+      "id": "M-02",
+      "description": "虚构平台账号/课题组、Tab/Enter提交",
+      "expected": "同页pending和保存内容、无有效资格、不能覆盖重提",
+      "actual": "A确认符合预期",
+      "result": "符合预期"
+    },
+    {
+      "id": "M-03",
+      "description": "刷新、退出重登、P05资格摘要与申请持久",
+      "expected": "同一份pending保留、资格仍未获得、摘要一致",
+      "actual": "A确认符合预期",
+      "result": "符合预期"
+    }
+  ],
+  "environment": "8013临时库/MockSMTP虚构账号；未记录个人密码",
+  "exact_user_action_times": null,
+  "viewport_measurement": null,
+  "browser_version_reported_by_user": null,
+  "human_acceptance": null,
+  "limits": "仅按A对三个已描述步骤的整体反馈记录；未补造逐值测量/点击时刻，不计正式审核或撤销。"
+}

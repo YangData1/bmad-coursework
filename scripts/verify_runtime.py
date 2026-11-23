@@ -87,6 +87,8 @@ def verify(root, evidence, clean=False, edge=False):
     for key in list(env):
         if key.startswith("SMTP_") or key in {"APP_MODE", "DATABASE_PATH", "SECRET_KEY", "OTP_HMAC_KEY", "UV_PROJECT_ENVIRONMENT", "VIRTUAL_ENV"}:
             env.pop(key)
+    # bootstrap运行也显式屏蔽本机文件里的SMTP配置；本工具不执行邮件业务。
+    env.update(SMTP_HOST='', SMTP_TLS_MODE='', SMTP_USERNAME='', SMTP_FROM='', SMTP_APP_PASSWORD='')
     runroot = root
     if clean:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -155,6 +157,11 @@ def verify(root, evidence, clean=False, edge=False):
                 run([node, "scripts/verify_edge.mjs", base, str(evidence)], runroot, env, evidence, "edge")
         assert database_state() == before
     checks.append("Python/Waitress构建同源、页面深链接、真实JS资源、API/静态404及重启持久化通过")
+    connection = sqlite3.connect(env['DATABASE_PATH'])
+    try:
+        actual_tables = [r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
+    finally:
+        connection.close()
     state = {
         "recorded_at": datetime.now(timezone(timedelta(hours=8))).isoformat(),
         "code_baseline": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
@@ -162,7 +169,7 @@ def verify(root, evidence, clean=False, edge=False):
         "clean_directory": str(runroot) if clean else None,
         "python": sys.version, "sqlite": sqlite3.sqlite_version,
         "checks": checks, "normal_mode_without_head": "按约拒绝（退出1）",
-        "tables": ["schema_migrations", "accounts", "email_flows", "email_challenges"], "mail": "未配置；未发信；test使用MockSMTP",
+        "tables": actual_tables, "mail": "未配置；未发信；test使用MockSMTP",
         "locks": {name: hashlib.sha256((runroot / name).read_bytes()).hexdigest() for name in ("uv.lock", "frontend/package-lock.json")},
     }
     (evidence / "runtime-results.json").write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")

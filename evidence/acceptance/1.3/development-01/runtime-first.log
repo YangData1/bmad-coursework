@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_membership_runtime.py", line 112, in <module>
+    elif args.output:verify(Path(args.output).resolve())
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_membership_runtime.py", line 90, in verify
+    run([node,'scripts/verify_membership_edge.mjs',base,str(destination/'waitress-edge')],ROOT,env,destination,'waitress-edge')
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_runtime.py", line 78, in run
+    raise RuntimeError(f"{name}退出码{result.returncode}，详见单独日志")
+RuntimeError: waitress-edge退出码1，详见单独日志

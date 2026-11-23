@@ -1,0 +1,138 @@
+{
+  "recorded_at": "2026-11-23T14:45:31.281976+08:00",
+  "checks": [
+    {
+      "case": "application_version",
+      "expected": "APPLICATION_VERSION_CONFLICT",
+      "request": {
+        "path": "/api/me/membership-application",
+        "method": "POST",
+        "expected_version": 3
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "APPLICATION_VERSION_CONFLICT",
+          "field_errors": {},
+          "message": "本次修改未保存；请核对最新申请后手动修改。",
+          "ok": false,
+          "request_id": "c85fcd878655c86453cdcb31"
+        }
+      },
+      "request_waiting_proven": true,
+      "writer_connection": 2192617804784,
+      "request_connections": [
+        2192617807424
+      ],
+      "before": {
+        "account_id": 1,
+        "proposed_platform_account": "Old_X",
+        "proposed_research_group": "旧课题组",
+        "status": "rejected",
+        "reason": "请核对原账号与课题组。",
+        "version": 3,
+        "reviewer_id": 2,
+        "submitted_at": 1000,
+        "reviewed_at": 2000
+      },
+      "fixture_after": {
+        "account_id": 1,
+        "proposed_platform_account": "Old_X",
+        "proposed_research_group": "旧课题组",
+        "status": "rejected",
+        "reason": "独立评审新版本原因",
+        "version": 4,
+        "reviewer_id": 2,
+        "submitted_at": 1000,
+        "reviewed_at": 2000
+      },
+      "third_connection_after": {
+        "account_id": 1,
+        "proposed_platform_account": "Old_X",
+        "proposed_research_group": "旧课题组",
+        "status": "rejected",
+        "reason": "独立评审新版本原因",
+        "version": 4,
+        "reviewer_id": 2,
+        "submitted_at": 1000,
+        "reviewed_at": 2000
+      },
+      "account_after": {
+        "id": 1,
+        "membership_status": "none",
+        "management_role": "member",
+        "auth_version": 1
+      },
+      "fixture_only": true,
+      "passed": true
+    },
+    {
+      "case": "active_admin_valid_profile",
+      "expected": "MEMBERSHIP_ACTIVE",
+      "request": {
+        "path": "/api/me/membership-application",
+        "method": "POST",
+        "expected_version": 3
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "code": "MEMBERSHIP_ACTIVE",
+          "field_errors": {},
+          "message": "当前成员资格有效；资料变更请联系管理员核对。",
+          "ok": false,
+          "request_id": "93e19229fb5809316af54445"
+        }
+      },
+      "request_waiting_proven": true,
+      "writer_connection": 2192617803824,
+      "request_connections": [
+        2192617806464
+      ],
+      "before": {
+        "account_id": 1,
+        "proposed_platform_account": "Old_X",
+        "proposed_research_group": "旧课题组",
+        "status": "rejected",
+        "reason": "请核对原账号与课题组。",
+        "version": 3,
+        "reviewer_id": 2,
+        "submitted_at": 1000,
+        "reviewed_at": 2000
+      },
+      "fixture_after": {
+        "account_id": 1,
+        "proposed_platform_account": "Old_X",
+        "proposed_research_group": "旧课题组",
+        "status": "approved",
+        "reason": null,
+        "version": 4,
+        "reviewer_id": 2,
+        "submitted_at": 1000,
+        "reviewed_at": 2000
+      },
+      "third_connection_after": {
+        "account_id": 1,
+        "proposed_platform_account": "Old_X",
+        "proposed_research_group": "旧课题组",
+        "status": "approved",
+        "reason": null,
+        "version": 4,
+        "reviewer_id": 2,
+        "submitted_at": 1000,
+        "reviewed_at": 2000
+      },
+      "account_after": {
+        "id": 1,
+        "membership_status": "active",
+        "management_role": "admin",
+        "auth_version": 1
+      },
+      "fixture_only": true,
+      "passed": true
+    }
+  ],
+  "real_smtp_attempts": 0,
+  "personal_database_used": false,
+  "fixture_limit": "仅合法申请人状态前置；不是1.4审核或T-02"
+}

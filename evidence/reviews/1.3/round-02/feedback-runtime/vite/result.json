@@ -1,0 +1,413 @@
+{
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.33",
+    "revision": "@56b8f691820060b6e15f702165117f203442943f",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.3"
+  },
+  "checks": [
+    {
+      "label": "首次真实提交pending成功提示可见",
+      "text": "服务器资源登记\n\n当前登录：Apply_新\n\n我的账号\n成员资格\n\n跨课题组服务器资源使用登记与协调系统\n\n成员资格\n本人申请已保存，待管理员人工核对；尚未授予成员资格。\n尚未获得成员资格\n系统登录名\nApply_新\n本人已验证邮箱\nfixture-0@example.org\n当前申请结果\n待审核\n申请中的平台账号\nFeedback_Fixture_X\n申请中的课题组\n虚构反馈组\n提交时间（北京时间）\n2026年11月23日 15:28:31\n本人申请待审核，请先查看当前内容。待审核不恢复或授予成员资格，不能覆盖重提。\n\n这里只显示本人的当前申请与结果；申请资料不会直接成为已核对关联。\n\n我的账号\n退出登录",
+      "path": "/membership",
+      "title": "尚未获得成员资格",
+      "notices": [
+        "本人申请已保存，待管理员人工核对；尚未授予成员资格。",
+        "本人申请待审核，请先查看当前内容。待审核不恢复或授予成员资格，不能覆盖重提。"
+      ],
+      "errors": [],
+      "identity": "当前登录：Apply_新",
+      "marker": "同页保持挂载",
+      "posts": 1,
+      "cache": "no-store",
+      "api": {
+        "account": {
+          "account_id": 1,
+          "email": "fixture-0@example.org",
+          "login_name": "Apply_新",
+          "management_role": "member",
+          "membership_status": "none",
+          "role": "member"
+        },
+        "application": {
+          "platform_account": "Feedback_Fixture_X",
+          "reason": null,
+          "research_group": "虚构反馈组",
+          "reviewed_at": null,
+          "status": "pending",
+          "submitted_at": "2026-11-23T07:28:31.768Z",
+          "version": 1
+        },
+        "permissions": {
+          "head": false,
+          "management": false,
+          "own_account": true,
+          "shared": false
+        }
+      }
+    },
+    {
+      "label": "fixture-1-active/approved",
+      "text": "服务器资源登记\n\n当前登录：Apply_新\n\n我的账号\n成员资格\n\n跨课题组服务器资源使用登记与协调系统\n\n成员资格\n当前成员资格有效\n系统登录名\nApply_新\n本人已验证邮箱\nfixture-0@example.org\n当前申请结果\n通过\n申请中的平台账号\nFeedback_Fixture_X\n申请中的课题组\n虚构反馈组\n提交时间（北京时间）\n2026年11月23日 15:28:31\n处理时间（北京时间）\n2026年11月23日 15:28:31\n当前资格有效。平台账号或课题组变更请通过现实已有渠道联系管理员核对，不能自行重申请变更已核对资料。\n\n这里只显示本人的当前申请与结果；申请资料不会直接成为已核对关联。\n\n我的账号\n退出登录",
+      "path": "/membership",
+      "title": "当前成员资格有效",
+      "notices": [
+        "当前资格有效。平台账号或课题组变更请通过现实已有渠道联系管理员核对，不能自行重申请变更已核对资料。"
+      ],
+      "errors": [],
+      "identity": "当前登录：Apply_新",
+      "marker": "同页保持挂载",
+      "posts": 1,
+      "cache": "no-store",
+      "api": {
+        "account": {
+          "account_id": 1,
+          "email": "fixture-0@example.org",
+          "login_name": "Apply_新",
+          "management_role": "member",
+          "membership_status": "active",
+          "role": "member"
+        },
+        "application": {
+          "platform_account": "Feedback_Fixture_X",
+          "reason": null,
+          "research_group": "虚构反馈组",
+          "reviewed_at": "2026-11-23T07:28:31.888Z",
+          "status": "approved",
+          "submitted_at": "2026-11-23T07:28:31.768Z",
+          "version": 2
+        },
+        "permissions": {
+          "head": false,
+          "management": false,
+          "own_account": true,
+          "shared": false
+        }
+      }
+    },
+    {
+      "label": "fixture-2-revoked/approved",
+      "text": "服务器资源登记\n\n当前登录：Apply_新\n\n我的账号\n成员资格\n\n跨课题组服务器资源使用登记与协调系统\n\n成员资格\n成员资格已撤销，当前无有效资格\n系统登录名\nApply_新\n本人已验证邮箱\nfixture-0@example.org\n当前申请结果\n通过\n申请中的平台账号\nFeedback_Fixture_X\n申请中的课题组\n虚构反馈组\n提交时间（北京时间）\n2026年11月23日 15:28:31\n处理时间（北京时间）\n2026年11月23日 15:28:31\n原账号和已核对资料保留。可以用原账号重新申请，重新获批前仍无共享及登记权限；旧申请通过不代表当前资格有效。\n原账号重新申请\n本人平台账号（AutoDL）\n\n去首尾空白，内部字符与大小写保留；请按原平台实际标识填写。\n\n课题组\n\n使用上方本人已验证邮箱；申请内容是待核对资料。管理员须依据现实加入关系和已有账号对应关系人工核对。邮箱验证和提交平台账号不证明归属，不自动入组，也不改变 AutoDL 权限。\n\n提交原账号重新申请\n\n这里只显示本人的当前申请与结果；申请资料不会直接成为已核对关联。\n\n我的账号\n退出登录",
+      "path": "/membership",
+      "title": "成员资格已撤销，当前无有效资格",
+      "notices": [
+        "原账号和已核对资料保留。可以用原账号重新申请，重新获批前仍无共享及登记权限；旧申请通过不代表当前资格有效。"
+      ],
+      "errors": [],
+      "identity": "当前登录：Apply_新",
+      "marker": "同页保持挂载",
+      "posts": 1,
+      "cache": "no-store",
+      "api": {
+        "account": {
+          "account_id": 1,
+          "email": "fixture-0@example.org",
+          "login_name": "Apply_新",
+          "management_role": "member",
+          "membership_status": "revoked",
+          "role": "member"
+        },
+        "application": {
+          "platform_account": "Feedback_Fixture_X",
+          "reason": null,
+          "research_group": "虚构反馈组",
+          "reviewed_at": "2026-11-23T07:28:31.888Z",
+          "status": "approved",
+          "submitted_at": "2026-11-23T07:28:31.768Z",
+          "version": 2
+        },
+        "permissions": {
+          "head": false,
+          "management": false,
+          "own_account": true,
+          "shared": false
+        }
+      }
+    },
+    {
+      "label": "重申响应不明保留核对提示",
+      "text": "服务器资源登记\n\n当前登录：Apply_新\n\n我的账号\n成员资格\n\n跨课题组服务器资源使用登记与协调系统\n\n成员资格\n暂未确认提交结果，请先核对本人当前申请；不会自动重提。\n核对本人当前申请\n我的账号\n退出登录",
+      "path": "/membership",
+      "notices": [],
+      "errors": [
+        "暂未确认提交结果，请先核对本人当前申请；不会自动重提。"
+      ],
+      "identity": "当前登录：Apply_新",
+      "marker": "同页保持挂载",
+      "posts": 2,
+      "cache": "no-store",
+      "api": {
+        "account": {
+          "account_id": 1,
+          "email": "fixture-0@example.org",
+          "login_name": "Apply_新",
+          "management_role": "member",
+          "membership_status": "revoked",
+          "role": "member"
+        },
+        "application": {
+          "platform_account": "Feedback_Fixture_X",
+          "reason": null,
+          "research_group": "虚构反馈组",
+          "reviewed_at": null,
+          "status": "pending",
+          "submitted_at": "2026-11-23T07:28:32.282Z",
+          "version": 3
+        },
+        "permissions": {
+          "head": false,
+          "management": false,
+          "own_account": true,
+          "shared": false
+        }
+      }
+    },
+    {
+      "label": "手动GET后本轮核对提示可见",
+      "text": "服务器资源登记\n\n当前登录：Apply_新\n\n我的账号\n成员资格\n\n跨课题组服务器资源使用登记与协调系统\n\n成员资格\n已核对当前保存内容，请查看本人的最新申请和状态后决定下一步。\n成员资格已撤销，当前无有效资格\n系统登录名\nApply_新\n本人已验证邮箱\nfixture-0@example.org\n当前申请结果\n待审核\n申请中的平台账号\nFeedback_Fixture_X\n申请中的课题组\n虚构反馈组\n提交时间（北京时间）\n2026年11月23日 15:28:32\n本人申请待审核，请先查看当前内容。待审核不恢复或授予成员资格，不能覆盖重提。\n\n这里只显示本人的当前申请与结果；申请资料不会直接成为已核对关联。\n\n我的账号\n退出登录",
+      "path": "/membership",
+      "title": "成员资格已撤销，当前无有效资格",
+      "notices": [
+        "已核对当前保存内容，请查看本人的最新申请和状态后决定下一步。",
+        "本人申请待审核，请先查看当前内容。待审核不恢复或授予成员资格，不能覆盖重提。"
+      ],
+      "errors": [],
+      "identity": "当前登录：Apply_新",
+      "marker": "同页保持挂载",
+      "posts": 2,
+      "cache": "no-store",
+      "api": {
+        "account": {
+          "account_id": 1,
+          "email": "fixture-0@example.org",
+          "login_name": "Apply_新",
+          "management_role": "member",
+          "membership_status": "revoked",
+          "role": "member"
+        },
+        "application": {
+          "platform_account": "Feedback_Fixture_X",
+          "reason": null,
+          "research_group": "虚构反馈组",
+          "reviewed_at": null,
+          "status": "pending",
+          "submitted_at": "2026-11-23T07:28:32.282Z",
+          "version": 3
+        },
+        "permissions": {
+          "head": false,
+          "management": false,
+          "own_account": true,
+          "shared": false
+        }
+      }
+    },
+    {
+      "label": "fixture-3-revoked/rejected",
+      "text": "服务器资源登记\n\n当前登录：Apply_新\n\n我的账号\n成员资格\n\n跨课题组服务器资源使用登记与协调系统\n\n成员资格\n成员资格已撤销，当前无有效资格\n系统登录名\nApply_新\n本人已验证邮箱\nfixture-0@example.org\n当前申请结果\n未通过\n申请中的平台账号\nFeedback_Fixture_X\n申请中的课题组\n虚构反馈组\n提交时间（北京时间）\n2026年11月23日 15:28:32\n处理时间（北京时间）\n2026年11月23日 15:28:32\n本轮未通过原因\n隔离前置：请补正课题组对应关系\n原账号和已核对资料保留。可以用原账号重新申请，重新获批前仍无共享及登记权限；旧申请通过不代表当前资格有效。\n原账号重新申请\n本人平台账号（AutoDL）\n\n去首尾空白，内部字符与大小写保留；请按原平台实际标识填写。\n\n课题组\n\n使用上方本人已验证邮箱；申请内容是待核对资料。管理员须依据现实加入关系和已有账号对应关系人工核对。邮箱验证和提交平台账号不证明归属，不自动入组，也不改变 AutoDL 权限。\n\n提交原账号重新申请\n\n这里只显示本人的当前申请与结果；申请资料不会直接成为已核对关联。\n\n我的账号\n退出登录",
+      "path": "/membership",
+      "title": "成员资格已撤销，当前无有效资格",
+      "notices": [
+        "原账号和已核对资料保留。可以用原账号重新申请，重新获批前仍无共享及登记权限；旧申请通过不代表当前资格有效。"
+      ],
+      "errors": [],
+      "identity": "当前登录：Apply_新",
+      "marker": "同页保持挂载",
+      "posts": 2,
+      "cache": "no-store",
+      "api": {
+        "account": {
+          "account_id": 1,
+          "email": "fixture-0@example.org",
+          "login_name": "Apply_新",
+          "management_role": "member",
+          "membership_status": "revoked",
+          "role": "member"
+        },
+        "application": {
+          "platform_account": "Feedback_Fixture_X",
+          "reason": "隔离前置：请补正课题组对应关系",
+          "research_group": "虚构反馈组",
+          "reviewed_at": "2026-11-23T07:28:32.469Z",
+          "status": "rejected",
+          "submitted_at": "2026-11-23T07:28:32.282Z",
+          "version": 4
+        },
+        "permissions": {
+          "head": false,
+          "management": false,
+          "own_account": true,
+          "shared": false
+        }
+      }
+    },
+    {
+      "label": "补正真实保存后新成功提示可见",
+      "text": "服务器资源登记\n\n当前登录：Apply_新\n\n我的账号\n成员资格\n\n跨课题组服务器资源使用登记与协调系统\n\n成员资格\n本人申请已保存，待管理员人工核对；尚未授予成员资格。\n成员资格已撤销，当前无有效资格\n系统登录名\nApply_新\n本人已验证邮箱\nfixture-0@example.org\n当前申请结果\n待审核\n申请中的平台账号\nFeedback_Fixture_X\n申请中的课题组\n补正后的虚构反馈组\n提交时间（北京时间）\n2026年11月23日 15:28:32\n本人申请待审核，请先查看当前内容。待审核不恢复或授予成员资格，不能覆盖重提。\n\n这里只显示本人的当前申请与结果；申请资料不会直接成为已核对关联。\n\n我的账号\n退出登录",
+      "path": "/membership",
+      "title": "成员资格已撤销，当前无有效资格",
+      "notices": [
+        "本人申请已保存，待管理员人工核对；尚未授予成员资格。",
+        "本人申请待审核，请先查看当前内容。待审核不恢复或授予成员资格，不能覆盖重提。"
+      ],
+      "errors": [],
+      "identity": "当前登录：Apply_新",
+      "marker": "同页保持挂载",
+      "posts": 3,
+      "cache": "no-store",
+      "api": {
+        "account": {
+          "account_id": 1,
+          "email": "fixture-0@example.org",
+          "login_name": "Apply_新",
+          "management_role": "member",
+          "membership_status": "revoked",
+          "role": "member"
+        },
+        "application": {
+          "platform_account": "Feedback_Fixture_X",
+          "reason": null,
+          "research_group": "补正后的虚构反馈组",
+          "reviewed_at": null,
+          "status": "pending",
+          "submitted_at": "2026-11-23T07:28:32.682Z",
+          "version": 5
+        },
+        "permissions": {
+          "head": false,
+          "management": false,
+          "own_account": true,
+          "shared": false
+        }
+      }
+    },
+    {
+      "label": "fixture-4-active/approved",
+      "text": "服务器资源登记\n\n当前登录：Apply_新\n\n我的账号\n成员资格\n\n跨课题组服务器资源使用登记与协调系统\n\n成员资格\n当前成员资格有效\n系统登录名\nApply_新\n本人已验证邮箱\nfixture-0@example.org\n当前申请结果\n通过\n申请中的平台账号\nFeedback_Fixture_X\n申请中的课题组\n补正后的虚构反馈组\n提交时间（北京时间）\n2026年11月23日 15:28:32\n处理时间（北京时间）\n2026年11月23日 15:28:32\n当前资格有效。平台账号或课题组变更请通过现实已有渠道联系管理员核对，不能自行重申请变更已核对资料。\n\n这里只显示本人的当前申请与结果；申请资料不会直接成为已核对关联。\n\n我的账号\n退出登录",
+      "path": "/membership",
+      "title": "当前成员资格有效",
+      "notices": [
+        "当前资格有效。平台账号或课题组变更请通过现实已有渠道联系管理员核对，不能自行重申请变更已核对资料。"
+      ],
+      "errors": [],
+      "identity": "当前登录：Apply_新",
+      "marker": "同页保持挂载",
+      "posts": 3,
+      "cache": "no-store",
+      "api": {
+        "account": {
+          "account_id": 1,
+          "email": "fixture-0@example.org",
+          "login_name": "Apply_新",
+          "management_role": "member",
+          "membership_status": "active",
+          "role": "member"
+        },
+        "application": {
+          "platform_account": "Feedback_Fixture_X",
+          "reason": null,
+          "research_group": "补正后的虚构反馈组",
+          "reviewed_at": "2026-11-23T07:28:32.760Z",
+          "status": "approved",
+          "submitted_at": "2026-11-23T07:28:32.682Z",
+          "version": 6
+        },
+        "permissions": {
+          "head": false,
+          "management": false,
+          "own_account": true,
+          "shared": false
+        }
+      }
+    },
+    {
+      "label": "fixture-5-none/rejected",
+      "text": "服务器资源登记\n\n当前登录：Apply_开发\n\n我的账号\n成员资格\n\n跨课题组服务器资源使用登记与协调系统\n\n成员资格\n尚未获得成员资格\n系统登录名\nApply_开发\n本人已验证邮箱\nfixture-6@example.org\n当前申请结果\n未通过\n申请中的平台账号\nFeedback_Another_X\n申请中的课题组\n虚构另一个组\n提交时间（北京时间）\n2026年11月23日 15:28:33\n处理时间（北京时间）\n2026年11月23日 15:28:33\n本轮未通过原因\n隔离前置：请补正课题组对应关系\n请根据本人未通过原因补正，下方修改后重新提交，仍需管理员重新核对。\n补正并重新提交\n本人平台账号（AutoDL）\n\n去首尾空白，内部字符与大小写保留；请按原平台实际标识填写。\n\n课题组\n\n使用上方本人已验证邮箱；申请内容是待核对资料。管理员须依据现实加入关系和已有账号对应关系人工核对。邮箱验证和提交平台账号不证明归属，不自动入组，也不改变 AutoDL 权限。\n\n补正后重新提交\n\n这里只显示本人的当前申请与结果；申请资料不会直接成为已核对关联。\n\n我的账号\n退出登录",
+      "path": "/membership",
+      "title": "尚未获得成员资格",
+      "notices": [
+        "请根据本人未通过原因补正，下方修改后重新提交，仍需管理员重新核对。"
+      ],
+      "errors": [],
+      "identity": "当前登录：Apply_开发",
+      "marker": "同页保持挂载",
+      "posts": 4,
+      "cache": "no-store",
+      "api": {
+        "account": {
+          "account_id": 7,
+          "email": "fixture-6@example.org",
+          "login_name": "Apply_开发",
+          "management_role": "member",
+          "membership_status": "none",
+          "role": "member"
+        },
+        "application": {
+          "platform_account": "Feedback_Another_X",
+          "reason": "隔离前置：请补正课题组对应关系",
+          "research_group": "虚构另一个组",
+          "reviewed_at": "2026-11-23T07:28:33.377Z",
+          "status": "rejected",
+          "submitted_at": "2026-11-23T07:28:33.302Z",
+          "version": 2
+        },
+        "permissions": {
+          "head": false,
+          "management": false,
+          "own_account": true,
+          "shared": false
+        }
+      }
+    },
+    {
+      "label": "读取失败后恢复，普通输入保留",
+      "text": "服务器资源登记\n\n当前登录：Apply_开发\n\n我的账号\n成员资格\n\n跨课题组服务器资源使用登记与协调系统\n\n成员资格\n尚未获得成员资格\n系统登录名\nApply_开发\n本人已验证邮箱\nfixture-6@example.org\n当前申请结果\n未通过\n申请中的平台账号\nFeedback_Another_X\n申请中的课题组\n虚构另一个组\n提交时间（北京时间）\n2026年11月23日 15:28:33\n处理时间（北京时间）\n2026年11月23日 15:28:33\n本轮未通过原因\n隔离前置：请补正课题组对应关系\n请根据本人未通过原因补正，下方修改后重新提交，仍需管理员重新核对。\n补正并重新提交\n本人平台账号（AutoDL）\n\n去首尾空白，内部字符与大小写保留；请按原平台实际标识填写。\n\n课题组\n\n使用上方本人已验证邮箱；申请内容是待核对资料。管理员须依据现实加入关系和已有账号对应关系人工核对。邮箱验证和提交平台账号不证明归属，不自动入组，也不改变 AutoDL 权限。\n\n补正后重新提交\n\n这里只显示本人的当前申请与结果；申请资料不会直接成为已核对关联。\n\n我的账号\n退出登录",
+      "path": "/membership",
+      "title": "尚未获得成员资格",
+      "notices": [
+        "请根据本人未通过原因补正，下方修改后重新提交，仍需管理员重新核对。"
+      ],
+      "errors": [],
+      "identity": "当前登录：Apply_开发",
+      "marker": "同页保持挂载",
+      "posts": 4,
+      "cache": "no-store",
+      "api": {
+        "account": {
+          "account_id": 7,
+          "email": "fixture-6@example.org",
+          "login_name": "Apply_开发",
+          "management_role": "member",
+          "membership_status": "none",
+          "role": "member"
+        },
+        "application": {
+          "platform_account": "Feedback_Another_X",
+          "reason": "隔离前置：请补正课题组对应关系",
+          "research_group": "虚构另一个组",
+          "reviewed_at": "2026-11-23T07:28:33.377Z",
+          "status": "rejected",
+          "submitted_at": "2026-11-23T07:28:33.302Z",
+          "version": 2
+        },
+        "permissions": {
+          "head": false,
+          "management": false,
+          "own_account": true,
+          "shared": false
+        }
+      }
+    }
+  ],
+  "safety": {
+    "storage": 0,
+    "width": 1280,
+    "height": 720,
+    "ratio": 1
+  },
+  "passed": true,
+  "fixture_only": true,
+  "independent_review": false,
+  "human_acceptance": null
+}

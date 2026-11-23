@@ -1,0 +1,114 @@
+{
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.33",
+    "revision": "@56b8f691820060b6e15f702165117f203442943f",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.3"
+  },
+  "checks": [
+    {
+      "variant": "success",
+      "during": {
+        "personal": false,
+        "mask": true,
+        "password": ""
+      },
+      "page": {
+        "path": "/account",
+        "login": "Login_甲",
+        "personal": true,
+        "mask": false,
+        "loginPosts": 1,
+        "logoutPosts": 0,
+        "contexts": 3
+      },
+      "recoveredWithoutRefresh": true
+    },
+    {
+      "variant": "unknown-login",
+      "during": {
+        "personal": false,
+        "mask": true,
+        "password": ""
+      },
+      "page": {
+        "path": "/account",
+        "login": "Login_甲",
+        "personal": true,
+        "mask": false,
+        "loginPosts": 1,
+        "logoutPosts": 0,
+        "contexts": 3
+      },
+      "recoveredWithoutRefresh": true
+    },
+    {
+      "variant": "unknown-logout",
+      "during": {
+        "personal": false,
+        "mask": true,
+        "password": ""
+      },
+      "page": {
+        "path": "/login",
+        "personal": false,
+        "mask": false,
+        "loginPosts": 0,
+        "logoutPosts": 1,
+        "contexts": 3
+      },
+      "recoveredWithoutRefresh": true
+    },
+    {
+      "variant": "fresh-failure",
+      "during": {
+        "personal": false,
+        "mask": true,
+        "password": ""
+      },
+      "page": {
+        "path": "/account",
+        "login": "Login_甲",
+        "personal": true,
+        "mask": false,
+        "loginPosts": 1,
+        "logoutPosts": 0,
+        "contexts": 4
+      },
+      "recoveredWithoutRefresh": true
+    },
+    {
+      "variant": "twice-suspended",
+      "during": {
+        "personal": false,
+        "mask": true,
+        "password": ""
+      },
+      "page": {
+        "path": "/account",
+        "login": "Login_甲",
+        "personal": true,
+        "mask": false,
+        "loginPosts": 1,
+        "logoutPosts": 0,
+        "contexts": 4
+      },
+      "recoveredWithoutRefresh": true
+    }
+  ],
+  "homes": [
+    {
+      "route": "/",
+      "text": "跨课题组服务器资源使用登记与协调系统\n\n运行准备\n\n可从左侧办理邮箱验证注册，或使用邮箱、系统登录名配合同一密码登录，查看本人身份摘要并退出登录。注册和登录不授予成员资格。\n\n本机连接\n应用基础已连接\n\n当前为初始化准备模式。尚未建立主管理员，共享与管理功能保持关闭。\n\n邮件依赖未配置\n\n重新检查\n\n系统用于人工登记与联系协调。实际资源使用仍需本人在 AutoDL 核实。"
+    },
+    {
+      "route": "/setup",
+      "text": "跨课题组服务器资源使用登记与协调系统\n\n运行准备\n\n可从左侧办理邮箱验证注册，或使用邮箱、系统登录名配合同一密码登录，查看本人身份摘要并退出登录。注册和登录不授予成员资格。\n\n本机连接\n应用基础已连接\n\n当前为初始化准备模式。尚未建立主管理员，共享与管理功能保持关闭。\n\n邮件依赖未配置\n\n重新检查\n\n系统用于人工登记与联系协调。实际资源使用仍需本人在 AutoDL 核实。"
+    }
+  ],
+  "expectedBefore": false,
+  "isolation": "test临时库/MockSMTP/真实注册API/CSRF，bootstrap本人范围；真实SMTP0次",
+  "simulation": "真实Edge/HTTP/Cookie/键盘；只延迟响应交给应用、模拟故障和pagehide/pageshow；非A人工切换验收",
+  "humanAcceptance": null
+}

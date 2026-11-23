@@ -1,14 +1,31 @@
 # 跨课题组服务器资源使用登记与协调系统
 
-T-01、故事1.1已接受并提交；故事1.2“双入口登录与退出”完成修复、独立复验及三批九项本人检查，A明确回复“接受故事1.2”（D-139），规格与原生状态 **done**，计5点；1.1/1.2累计已接受18点，另18条故事仍backlog。接受记录时间为2026-11-23T13:24:09.410830+08:00，是收到决定后首次落盘观测，不倒填个人点击时刻。
+**A已明确回复“接受故事1.3”（D-144），故事规格与原生冲刺状态为done，计5点。** 接受落盘观测为2026-11-23T16:13:19.729966+08:00，不是个人点击或消息发送精确时刻。T-01及1.1/1.2已接受并上传，1.1—1.3累计已接受23点；另17条故事backlog，史诗1仍in-progress，不是冲刺结束。
 
-本故事真实Git基线/当前HEAD仍为`ff10927b0a1a5063864b91fe88a4106eacad82e3`，实现/修复/收口尚未提交。继续显式bootstrap，登录不授成员资格或管理身份，无head时正常模式保护保持；T-02、1.3及其他故事不自动开工，1.7/2.1保持冻结，不自动提交推送。
+故事1.3交付本人申请、本人结果/原因、未通过补正和撤销后原账号重申；复用已有注册/登录/退出及当前身份。申请不写资格/角色或已核对资料。当前仍显式bootstrap，无head正常模式保护不变；T-02未开始，1.7/2.1冻结，审核/撤销正式业务及后续联合回归按原故事接续。
 
-当前[1.2最终收口](evidence/acceptance/1.2/closeout.md)、[11项AC汇总](evidence/acceptance/1.2/final-acceptance-summary.md)、[本人反馈/接受](evidence/acceptance/1.2/manual-acceptance.md)、[接受原话](evidence/acceptance/1.2/acceptance-decision.json)及[准确Git清单](evidence/acceptance/1.2/commit-paths.txt)是最新入口。独立复验179后端/45前端、构建、Waitress/Vite原登录/注册回归及各5个精确context时序均通过；A实际Edge158.0.4370.33正式64位的九项反馈另记。技术时序不冒称A手工控制，未提供的逐值测量/恢复点击细节不补造。
+真实基线/HEAD仍是 `49c0d668d1ad6ad13bc99ae3f665d8616e708598`、main。1.3尚未暂存、提交或推送；本轮只整理准确交付。最新入口：
 
-首轮“需修改”P2/P3各1项、[fix-001修复](evidence/reviews/1.2/fix-001/report.md)、[round-02通过并关闭](evidence/reviews/1.2/round-02/report.md)原件均保持，见[评审历史](evidence/reviews/1.2/review-history-summary.md)。旧报告中review/未接受是当时时点，不是当前状态。原[1.1收口](evidence/acceptance/1.1/closeout.md)、真实邮件及本人接受证据不改。
+- [1.3最终收口](evidence/acceptance/1.3/closeout.md)、[接受原话/汇总指纹](evidence/acceptance/1.3/acceptance-decision.json)、[接受前11项AC/DOD完整汇总](evidence/acceptance/1.3/final-acceptance-summary.md)及[本人分批反馈](evidence/acceptance/1.3/manual-acceptance.md)。
+- [准确Git提交路径](evidence/acceptance/1.3/commit-paths.txt)、[交付说明](evidence/acceptance/1.3/git-delivery.md)、[最终文件指纹](evidence/acceptance/1.3/accepted-delivery-manifest.json)和[最终校验](evidence/acceptance/1.3/accepted-delivery-checks.json)。完整当前源码差异含未跟踪新文件，见[source.patch](evidence/reviews/1.3/accepted-delivery/source.patch)；证据正文不拼入源码差异。
+- [评审历史](evidence/reviews/1.3/review-history-summary.md)：[round-01需修改1项P2](evidence/reviews/1.3/round-01/report.md)→[fix-001及原失败/重测](evidence/reviews/1.3/fix-001/report.md)→[round-02独立复验关闭](evidence/reviews/1.3/round-02/report.md)，首轮结论不改。
 
-两份1.2历史派生封存超过GitHub单文件上限，原件本机不删不改；提交清单使用可还原gzip分片。克隆后需要这些原大文件时，按[Git交付说明](evidence/acceptance/1.2/git-delivery.md)运行`uv run --frozen python scripts/restore_evidence_artifacts.py --restore`；正常运行应用不需要还原派生封存。
+最新已执行后端221/前端70、构建、两路径Edge状态/申请/登录精确时序与注册回归通过，源码与复验一致；本次只收口文档，不重复已通过测试。A实际Edge158.0.4370.33正式64位，M-01—M-11均按本人反馈符合预期，包括修复后同页资格/提示一致。未提供的逐值视口/操作时刻/个人分钟不补造，自动故障/并发/响应时序不冒充A亲手操作。
+
+获批、未通过、撤销及长文本状态使用明确标注的test临时库前置，不算正式审核/撤销、T-02或完整F1；个人数据库未使用，真实发信0次。0001/0002/0003、SQL LF属性、锁、原IDNA和登录身份核心保持；1.3新增0003只在隔离/复现库验过，个人库升级仍按下文停服串行命令。
+
+不生成新ZIP/源码快照/分片，不递归打包历史补丁或整个evidence。[当期证据清单和大小](evidence/reviews/1.3/accepted-delivery/evidence-index.md)只列真实路径/指纹。旧[1.1](evidence/acceptance/1.1/closeout.md)、[1.2收口](evidence/acceptance/1.2/closeout.md)及历史大文件表示均保持原字节；如需还原1.2派生归档，沿其[原说明](evidence/acceptance/1.2/git-delivery.md)，应用运行不需要还原。
+
+## 不使用个人数据的1.3人工前置
+
+从项目根依次执行：
+
+```powershell
+npm.cmd --prefix frontend run build
+uv run --frozen python scripts/verify_membership_runtime.py --worker --port 8013
+```
+
+打开 [隔离登录页](http://127.0.0.1:8013/login)。工具经真实注册API创建虚构账号，强制临时库/MockSMTP/CSRF，另用明确标注的合法fixture准备未通过/通过/撤销状态；无网页自批准，不发真实邮件、不碰个人库。随机工具口令只存被忽略的 `.analysis/membership-test-login.json`，用本机编辑器查看，勿贴到聊天、证据或Git。先用`Apply_新`检查首次申请；其余账号与每批最多三项预期见[指南](evidence/acceptance/1.3/manual-check-guide.md)。Ctrl+C停止，重启重置前置。A本次11项本人检查及明确接受已记录，重启工具仅供以后隔离复现，不新增人工结果。
 
 ## 不使用个人数据的1.2人工检查
 
@@ -35,11 +52,11 @@ npm.cmd --prefix frontend run build
 uv run python backend/manage.py serve --mode bootstrap
 ```
 
-打开 **http://127.0.0.1:8000/register**：先填写系统登录名、本人可收信邮箱和密码，再在同页填写验证码。注册成功自动回到 **/login**，明确提示邮箱已验证、须由本人登录且尚无成员资格。现在可用邮箱或系统登录名与同一当前密码登录，进入 **/account**“我的账号”只读摘要，再点“退出登录”回登录页。已有注册账号可直接打开 **http://127.0.0.1:8000/login**，不必再次真实注册。登录、读取和退出不发邮件。未配置邮件时给出“邮件依赖未配置”，不会创建正式账号或假发码。
+打开 **http://127.0.0.1:8000/register**：先填写系统登录名、本人可收信邮箱和密码，再在同页填写验证码。注册成功自动回到 **/login**，明确提示邮箱已验证、须由本人登录且尚无成员资格。现在可用邮箱或系统登录名与同一当前密码登录，进入 **/account**“我的账号”摘要，再进入 **/membership**“成员资格”办理本人申请/查看结果；“退出登录”回登录页。已有注册账号可直接打开 **http://127.0.0.1:8000/login**，不必再次真实注册。登录、读取和退出不发邮件。未配置邮件时给出“邮件依赖未配置”，不会创建正式账号或假发码。
 
-首页和`/setup`仍是运行准备，注册/登录/我的账号入口均可深链接刷新；未知API/静态资源保持JSON404。终端按Ctrl+C停止。
+首页和`/setup`仍是运行准备，注册/登录/我的账号/成员资格入口均可深链接刷新；未知API/静态资源保持JSON404。终端按Ctrl+C停止。
 
-`configure-local`仅首次使用，在已忽略的`instance/config.toml`生成两个独立随机秘密，不输出秘密、不覆盖旧文件；已有配置时跳过。`init-db`应用0001元数据及0002注册三表，不创建账号或head。本机原0001库已通过自动backup后升级，证据见[local-upgrade.json](evidence/acceptance/1.1/local-upgrade.json)。请先停止已有旧服务再串行运行迁移。构建产物`frontend/dist`被忽略，UI改后重新构建。
+`configure-local`仅首次使用，在已忽略的`instance/config.toml`生成两个独立随机秘密，不输出秘密、不覆盖旧文件；已有配置时跳过。`init-db`应用0001元数据、0002账号/注册和0003当前申请/最小已核对资料，不创建账号或head。1.3仅在隔离库验证升级，本轮未改个人库。本机原0001库已通过自动backup后升级，证据见[local-upgrade.json](evidence/acceptance/1.1/local-upgrade.json)。请先停止已有旧服务再串行运行迁移。构建产物`frontend/dist`被忽略，UI改后重新构建。
 
 ## 开发两终端
 
@@ -81,11 +98,11 @@ SMTP_TIMEOUT_SECONDS = 15
 
 重发时需再次填写注册密码用于本次资料；直接输入已收验证码完成无需再填密码。返回修改资料/刷新会丢失页面流程能力，重新办理仍受同邮箱60秒限制。最终提交结果不明时先点“核对注册结果”，不自动重复注册。
 
-`test`必须显式设置，工厂先分配临时文件库和模拟SMTP，忽略传入的真实数据库目标/发送通道且强制CSRF启用。`bootstrap`目前提供运行准备、CSRF、故事1.1注册和1.2登录/本人摘要/退出；其余公共/本人步骤随对应故事加入。无head时`development`和`demo`均退出1，不能为启动成功改掉保护。T-02须在1.1—1.3之后按原契约建立合法head，才可进入正常模式；本任务没有该命令。未来demo还必须存在前端构建。
+`test`必须显式设置，工厂先分配临时文件库和模拟SMTP，忽略传入的真实数据库目标/发送通道且强制CSRF启用。`bootstrap`目前提供运行准备、CSRF、故事1.1注册、1.2登录/本人摘要/退出及1.3本人申请/结果/补正/重申；其余步骤随对应故事加入。无head时`development`和`demo`均退出1，不能为启动成功改掉保护。T-02须在1.1—1.3之后按原契约建立合法head，才可进入正常模式；本任务没有该命令。未来demo还必须存在前端构建。
 
 ## 迁移和故障处理
 
-停掉所有应用进程后，**单个终端串行**执行`uv run python backend/manage.py init-db`。迁移按连续编号校验SHA-256，校验已有脚本与SQLite user_version；后续旧库升级先用SQLite backup写同目录带UTC时刻的`.bak`，整批DDL/版本元数据在显式事务中共同提交或回滚。不要改已应用脚本、手工改版本或删库来“修好启动”。当前迁移链为0001/0002；测试里的0003探针只在临时目录，不属于应用迁移。
+停掉所有应用进程后，**单个终端串行**执行`uv run python backend/manage.py init-db`。迁移按连续编号校验SHA-256，校验已有脚本与SQLite user_version；后续旧库升级先用SQLite backup写同目录带UTC时刻的`.bak`，整批DDL/版本元数据在显式事务中共同提交或回滚。不要改已应用脚本、手工改版本或删库来“修好启动”。当前迁移链为0001/0002/0003；测试里的0004未来迁移探针只在临时目录，不属于应用迁移。
 
 结构不一致、脚本失败或库损坏时，保存原库/备份和错误，停止正常服务并核对迁移。恢复须在停服后先备份当前状态，将已有备份恢复到另一本机路径，用该路径运行校验并核对当期业务关系后再切换DATABASE_PATH。T-01只验证元数据备份/恢复；账号、head和登记的真实恢复验收按后续故事接续，尚无全业务恢复命令。
 
@@ -100,6 +117,7 @@ uv run --frozen python -m pytest -v -s
 npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
 # 每次指定新的输出目录，失败证据不覆盖
+uv run --frozen python scripts/verify_membership_runtime.py --output .analysis/membership-new-check
 uv run --frozen python scripts/verify_auth_runtime.py --output .analysis/auth-new-check
 uv run --frozen python scripts/verify_registration_runtime.py --output .analysis/registration-new-check
 uv run --frozen python scripts/verify_runtime.py --clean --output .analysis/clean-new-check

@@ -1,0 +1,1770 @@
+diff --git a/backend/app/__init__.py b/backend/app/__init__.py
+index 13eb56b..066eb35 100644
+--- a/backend/app/__init__.py
++++ b/backend/app/__init__.py
+@@ -8,6 +8,7 @@ from flask_wtf.csrf import CSRFProtect
+ from .api import api
+ from .api.registration import registration_api
+ from .api.auth import auth_api
++from .api.membership import membership_api
+ from .config import ConfigurationError, PROJECT_ROOT, load_config
+ from .data.database import opened, teardown_db
+ from .data.migrations import upgrade, validate
+@@ -43,6 +44,7 @@ def create_app(overrides=None):
+     app.register_blueprint(api)
+     app.register_blueprint(registration_api)
+     app.register_blueprint(auth_api)
++    app.register_blueprint(membership_api)
+     app.teardown_appcontext(teardown_db)
+ 
+     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+@@ -63,7 +65,7 @@ def create_app(overrides=None):
+     def frontend(path):
+         if path == "api" or path.startswith("api/"):
+             abort(404)
+-        if path in {"", "setup", "register", "login", "account"}:
++        if path in {"", "setup", "register", "login", "account", "membership"}:
+             if not (dist / "index.html").is_file():
+                 abort(503)
+             return send_from_directory(dist, "index.html")
+diff --git a/backend/tests/test_boundaries.py b/backend/tests/test_boundaries.py
+index e2bf290..9017538 100644
+--- a/backend/tests/test_boundaries.py
++++ b/backend/tests/test_boundaries.py
+@@ -28,7 +28,7 @@ def test_bootstrap_only_current_registration_tables_and_no_future_routes(tmp_pat
+     upgrade(settings["DATABASE_PATH"])
+     application = create_app(settings)
+     with opened(settings["DATABASE_PATH"]) as db:
+-        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges"}
++        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges", "membership_applications", "verified_profiles"}
+     client = application.test_client()
+     assert client.get("/api/system/status").json["data"]["mode"] == "bootstrap"
+     assert client.get("/api/system/status").json["data"]["mail_message"] == "邮件依赖未配置"
+diff --git a/backend/tests/test_git_checkout.py b/backend/tests/test_git_checkout.py
+index 4035d35..a573f82 100644
+--- a/backend/tests/test_git_checkout.py
++++ b/backend/tests/test_git_checkout.py
+@@ -46,7 +46,7 @@ def git_checkout(tmp_path, autocrlf, *, attributes=True, incoming_crlf=False, ex
+         if migration.name != Path(SQL_PATH).name:
+             (repo / "backend/migrations" / migration.name).write_bytes(migration.read_bytes())
+     if extra_sql:
+-        (repo / "backend/migrations/0003_probe.sql").write_bytes(extra_sql)
++        (repo / "backend/migrations/0004_probe.sql").write_bytes(extra_sql)
+     # 只在隔离仓库构造索引，不产生任何commit；add实际运行Git clean过滤。
+     git("add", "--", *([".gitattributes"] if (repo / ".gitattributes").exists() else []), "backend/migrations")
+     blob = git("show", f":{SQL_PATH}")
+@@ -98,11 +98,11 @@ def test_existing_database_survives_real_git_checkout(tmp_path, autocrlf):
+     print(json.dumps(details, ensure_ascii=False))
+     assert (checkout / SQL_PATH).read_bytes() == (ROOT / SQL_PATH).read_bytes(), details
+     with opened(database) as db:
+-        assert validate(db, checkout / "backend/migrations") == 2
++        assert validate(db, checkout / "backend/migrations") == 3
+     assert upgrade(database, directory=checkout / "backend/migrations")["applied"] == 0
+     started = start_checked_out_app(checkout, database)
+     assert started.returncode == 0, started.stderr
+-    assert started.stdout.strip() == "2"
++    assert started.stdout.strip() == "3"
+     assert metadata(database) == before_rows
+     assert database.read_bytes() == before_bytes
+ 
+@@ -129,7 +129,7 @@ def test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected(t
+     assert details["checkout_sha256"] == details["source_sha256"] == details["blob_sha256"]
+     assert details["checkout_crlf_count"] == 0
+     with opened(database) as db:
+-        assert validate(db, checkout / "backend/migrations") == 2
++        assert validate(db, checkout / "backend/migrations") == 3
+     sql = checkout / SQL_PATH
+     sql.write_bytes(sql.read_bytes() + b"\n-- deliberate content change\n")
+     with opened(database) as db, pytest.raises(MigrationError, match="校验值"):
+@@ -148,12 +148,12 @@ def test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database(tmp_
+     probe = b"-- fictional test only\r\nCREATE TABLE checkout_probe(value TEXT);\r\n"
+     checkout, details = git_checkout(tmp_path, "true", extra_sql=probe)
+     print(json.dumps(details, ensure_ascii=False))
+-    assert (checkout / "backend/migrations/0003_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
++    assert (checkout / "backend/migrations/0004_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
+     result = upgrade(database, directory=checkout / "backend/migrations")
+-    assert result["version"] == 3 and result["applied"] == 1
++    assert result["version"] == 4 and result["applied"] == 1
+     assert metadata(database)[0] == original
+     with opened(result["backup"]) as backup:
+-        assert validate(backup) == 2
++        assert validate(backup) == 3
+         assert tuple(backup.execute("SELECT * FROM schema_migrations").fetchone()) == original
+     with opened(database) as db:
+-        assert validate(db, checkout / "backend/migrations") == 3
++        assert validate(db, checkout / "backend/migrations") == 4
+diff --git a/backend/tests/test_migrations.py b/backend/tests/test_migrations.py
+index 44b31b7..cc9bc0d 100644
+--- a/backend/tests/test_migrations.py
++++ b/backend/tests/test_migrations.py
+@@ -31,9 +31,9 @@ def test_upgrade_backs_up_and_preserves_existing_data(tmp_path):
+     upgrade(path, directory=directory)
+     with opened(path) as db:
+         original = tuple(db.execute("SELECT * FROM schema_migrations").fetchone())
+-    (directory / "0003_probe.sql").write_text("CREATE TABLE probe(id INTEGER PRIMARY KEY, value TEXT); INSERT INTO probe VALUES(1, 'fictional');", encoding="utf-8")
++    (directory / "0004_probe.sql").write_text("CREATE TABLE probe(id INTEGER PRIMARY KEY, value TEXT); INSERT INTO probe VALUES(1, 'fictional');", encoding="utf-8")
+     result = upgrade(path, directory=directory)
+-    assert result["version"] == 3 and result["applied"] == 1
++    assert result["version"] == 4 and result["applied"] == 1
+     with opened(path) as db:
+         assert db.execute("SELECT value FROM probe").fetchone()[0] == "fictional"
+         assert tuple(db.execute("SELECT * FROM schema_migrations WHERE version=1").fetchone()) == original
+@@ -47,7 +47,7 @@ def test_migration_failure_rolls_back_schema_and_version(tmp_path):
+     directory = chain_at(tmp_path)
+     path = tmp_path / "failure.sqlite3"
+     upgrade(path, directory=directory)
+-    (directory / "0003_broken.sql").write_text("CREATE TABLE partial(id INTEGER); INSERT INTO nonexistent VALUES(1);", encoding="utf-8")
++    (directory / "0004_broken.sql").write_text("CREATE TABLE partial(id INTEGER); INSERT INTO nonexistent VALUES(1);", encoding="utf-8")
+     with pytest.raises(sqlite3.DatabaseError):
+         upgrade(path, directory=directory)
+     with opened(path) as db:
+@@ -57,8 +57,8 @@ def test_migration_failure_rolls_back_schema_and_version(tmp_path):
+         with pytest.raises(MigrationError, match="尚未完成"):
+             validate(db, directory)
+     # 修复尚未应用的脚本并重测；已应用脚本不得改写。
+-    (directory / "0003_broken.sql").write_text("CREATE TABLE recovered(id INTEGER);", encoding="utf-8")
+-    assert upgrade(path, directory=directory)["version"] == 3
++    (directory / "0004_broken.sql").write_text("CREATE TABLE recovered(id INTEGER);", encoding="utf-8")
++    assert upgrade(path, directory=directory)["version"] == 4
+ 
+ 
+ def test_changed_applied_script_and_bad_version_refuse(tmp_path):
+@@ -105,7 +105,7 @@ def test_unsafe_or_incomplete_script_rolls_back(tmp_path, sql):
+     directory = chain_at(tmp_path)
+     path = tmp_path / "unsafe.sqlite3"
+     upgrade(path, directory=directory)
+-    (directory / "0003_unsafe.sql").write_text(sql, encoding="utf-8")
++    (directory / "0004_unsafe.sql").write_text(sql, encoding="utf-8")
+     with pytest.raises(MigrationError):
+         upgrade(path, directory=directory)
+     with opened(path) as db:
+@@ -119,6 +119,6 @@ def test_unknown_database_and_number_gap_refuse(tmp_path):
+     with pytest.raises(MigrationError, match="拒绝覆盖"):
+         upgrade(path)
+     directory = chain_at(tmp_path)
+-    (directory / "0004_gap.sql").write_text("SELECT 1;", encoding="utf-8")
++    (directory / "0005_gap.sql").write_text("SELECT 1;", encoding="utf-8")
+     with pytest.raises(MigrationError, match="连续递增"):
+         scripts(directory)
+diff --git a/backend/tests/test_registration.py b/backend/tests/test_registration.py
+index 0db0a91..3acea01 100644
+--- a/backend/tests/test_registration.py
++++ b/backend/tests/test_registration.py
+@@ -268,8 +268,10 @@ def test_csrf_forged_authority_and_undelivered_routes(app,client):
+     for extra in ({'membership_status':'active'},{'management_role':'admin'},{'account_id':1}):
+         assert post(client,'start',{**DETAILS,**extra}).status_code == 422
+     assert not rows(app,'email_flows')
+-    for path in ('/api/servers','/api/management/members','/api/me/membership-application','/api/auth/login'):
++    for path in ('/api/servers','/api/management/members','/api/auth/login'):
+         assert client.get(path).status_code == 404
++    # 1.3引入本人申请；未登录明确401，不能回退成网页。
++    assert client.get('/api/me/membership-application').status_code == 401
+ 
+ 
+ def test_status_requires_current_capability_and_is_read_only(app,client):
+diff --git a/backend/tests/test_registration_migration.py b/backend/tests/test_registration_migration.py
+index 668b502..844cf92 100644
+--- a/backend/tests/test_registration_migration.py
++++ b/backend/tests/test_registration_migration.py
+@@ -15,12 +15,12 @@ def test_real_0001_database_upgrade_backup_and_registration_constraints(tmp_path
+     with opened(path) as db:
+         metadata=tuple(db.execute('SELECT * FROM schema_migrations').fetchone())
+     result=upgrade(path)
+-    assert result['applied']==1 and result['version']==2
++    assert result['applied']==2 and result['version']==3
+     assert hashlib.sha256(original.read_bytes()).hexdigest()==metadata[1]
+     with opened(path) as db:
+         assert tuple(db.execute('SELECT * FROM schema_migrations WHERE version=1').fetchone())==metadata
+-        assert validate(db)==2
+-        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}=={'schema_migrations','accounts','email_flows','email_challenges'}
++        assert validate(db)==3
++        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}=={'schema_migrations','accounts','email_flows','email_challenges','membership_applications','verified_profiles'}
+     with opened(result['backup']) as db:
+         assert validate(db,old_chain)==1
+     # 0001历史字节和SQL LF保护真实Git读取核对。
+diff --git a/frontend/src/App.vue b/frontend/src/App.vue
+index 3923d05..51cdf86 100644
+--- a/frontend/src/App.vue
++++ b/frontend/src/App.vue
+@@ -45,6 +45,7 @@ onBeforeUnmount(() => {
+       <template v-if="state.status === 'authenticated'">
+         <p class="nav-identity sensitive">当前登录：{{ state.account.login_name }}</p>
+         <RouterLink to="/account" class="navigation" active-class="selected">我的账号</RouterLink>
++        <RouterLink to="/membership" class="navigation" active-class="selected">成员资格</RouterLink>
+       </template>
+       <template v-else>
+         <RouterLink to="/" class="navigation" exact-active-class="selected">运行准备</RouterLink>
+diff --git a/frontend/src/router.js b/frontend/src/router.js
+index 5ef0659..9d304eb 100644
+--- a/frontend/src/router.js
++++ b/frontend/src/router.js
+@@ -3,6 +3,7 @@ import SetupView from './views/SetupView.vue'
+ import RegisterView from './views/RegisterView.vue'
+ import LoginView from './views/LoginView.vue'
+ import AccountView from './views/AccountView.vue'
++import MembershipView from './views/MembershipView.vue'
+ import { auth } from './auth.js'
+ 
+ const router = createRouter({
+@@ -12,6 +13,7 @@ const router = createRouter({
+     { path: '/register', component: RegisterView },
+     { path: '/login', component: LoginView },
+     { path: '/account', component: AccountView, meta: { protected: true } },
++    { path: '/membership', component: MembershipView, meta: { protected: true } },
+   ],
+ })
+ 
+diff --git a/frontend/src/styles.css b/frontend/src/styles.css
+index 0eeafc6..cc9bbc9 100644
+--- a/frontend/src/styles.css
++++ b/frontend/src/styles.css
+@@ -50,6 +50,11 @@ input[aria-invalid="true"] { border-color: var(--danger); }
+ .identity-unverified .sensitive { visibility: hidden; }
+ .text-link { display: inline-flex; align-items: center; min-height: 44px; }
+ .button-link { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; padding: 10px 20px; color: var(--primary-text); background: var(--primary); text-decoration: none; }
++.status-tag { display: inline-block; border-radius: 6px; padding: 4px 12px; background: var(--raised); color: var(--text); }
++.application-reason { white-space: pre-wrap; }
++.membership-panel form { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px; }
++.membership-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 20px; }
++.membership-actions button { margin-top: 0; }
+ @media (max-width: 700px) {
+   .layout { grid-template-columns: minmax(0, 1fr); }
+   aside { border-right: 0; border-bottom: 1px solid var(--border); padding: 16px; }
+diff --git a/frontend/src/views/AccountView.vue b/frontend/src/views/AccountView.vue
+index 30d96c4..2e68e8e 100644
+--- a/frontend/src/views/AccountView.vue
++++ b/frontend/src/views/AccountView.vue
+@@ -33,7 +33,8 @@ async function retry() {
+         </dl>
+       </div>
+       <StatusNotice>登录只确认当前本人身份。共享及管理能力须以当前资格和权限为准。</StatusNotice>
+-      <p class="muted">成员资格办理、换邮箱及共享功能将按后续功能开放。</p>
++      <p><RouterLink to="/membership" class="text-link">查看或办理本人成员资格</RouterLink></p>
++      <p class="muted">换邮箱及共享功能将按后续功能开放。</p>
+       <button :disabled="state.busy" @click="logout">退出登录</button>
+     </template>
+     <p v-else>当前未登录。<RouterLink to="/login">前往登录</RouterLink></p>
+diff --git a/scripts/verify_auth_context_return.py b/scripts/verify_auth_context_return.py
+index 1bc0e58..ad2894d 100644
+--- a/scripts/verify_auth_context_return.py
++++ b/scripts/verify_auth_context_return.py
+@@ -7,6 +7,7 @@ import os
+ from pathlib import Path
+ import shutil
+ import sys
++import time
+ 
+ from verify_runtime import ROOT, free_port, run, server, wait_url
+ 
+@@ -110,7 +111,8 @@ def verify(destination, before):
+     destination.mkdir(parents=True, exist_ok=False)
+     source = ROOT/'scripts/verify_auth_edge.mjs'
+     helper = source.read_text(encoding='utf-8').split('let a,b\n')[0]
+-    script = destination/'probe.mjs'
++    # 派生helper可从已提交源脚本重建；留本机，避免证据重复封存源码/测试口令。
++    script = ROOT/'.analysis'/f'auth-context-{time.time_ns()}.mjs'
+     script.write_text(helper+PROBE, encoding='utf-8')
+     (destination/'helper-provenance.json').write_text(json.dumps(dict(
+         source='scripts/verify_auth_edge.mjs',source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),helper_end='let a,b'),indent=2),encoding='utf-8')
+diff --git a/scripts/verify_registration_runtime.py b/scripts/verify_registration_runtime.py
+index 51d7f5d..78d6060 100644
+--- a/scripts/verify_registration_runtime.py
++++ b/scripts/verify_registration_runtime.py
+@@ -57,7 +57,8 @@ def verify(destination):
+         with server([npm,'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,destination/'vite.log'):
+             vite=f'http://127.0.0.1:{vite_port}'
+             wait_url(vite)
+-            assert json.loads(http(vite+'/api/system/status')[1])['data']['schema_version']==2
++            expected_schema=len(list((ROOT/'backend/migrations').glob('*.sql')))
++            assert json.loads(http(vite+'/api/system/status')[1])['data']['schema_version']==expected_schema
+             assert http(vite+'/register')[0]==200
+     def state():
+         db=sqlite3.connect(database)
+diff --git a/scripts/verify_runtime.py b/scripts/verify_runtime.py
+index 4995aab..e7bfd5e 100644
+--- a/scripts/verify_runtime.py
++++ b/scripts/verify_runtime.py
+@@ -87,6 +87,8 @@ def verify(root, evidence, clean=False, edge=False):
+     for key in list(env):
+         if key.startswith("SMTP_") or key in {"APP_MODE", "DATABASE_PATH", "SECRET_KEY", "OTP_HMAC_KEY", "UV_PROJECT_ENVIRONMENT", "VIRTUAL_ENV"}:
+             env.pop(key)
++    # bootstrap运行也显式屏蔽本机文件里的SMTP配置；本工具不执行邮件业务。
++    env.update(SMTP_HOST='', SMTP_TLS_MODE='', SMTP_USERNAME='', SMTP_FROM='', SMTP_APP_PASSWORD='')
+     runroot = root
+     if clean:
+         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+@@ -155,6 +157,11 @@ def verify(root, evidence, clean=False, edge=False):
+                 run([node, "scripts/verify_edge.mjs", base, str(evidence)], runroot, env, evidence, "edge")
+         assert database_state() == before
+     checks.append("Python/Waitress构建同源、页面深链接、真实JS资源、API/静态404及重启持久化通过")
++    connection = sqlite3.connect(env['DATABASE_PATH'])
++    try:
++        actual_tables = [r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
++    finally:
++        connection.close()
+     state = {
+         "recorded_at": datetime.now(timezone(timedelta(hours=8))).isoformat(),
+         "code_baseline": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
+@@ -162,7 +169,7 @@ def verify(root, evidence, clean=False, edge=False):
+         "clean_directory": str(runroot) if clean else None,
+         "python": sys.version, "sqlite": sqlite3.sqlite_version,
+         "checks": checks, "normal_mode_without_head": "按约拒绝（退出1）",
+-        "tables": ["schema_migrations", "accounts", "email_flows", "email_challenges"], "mail": "未配置；未发信；test使用MockSMTP",
++        "tables": actual_tables, "mail": "未配置；未发信；test使用MockSMTP",
+         "locks": {name: hashlib.sha256((runroot / name).read_bytes()).hexdigest() for name in ("uv.lock", "frontend/package-lock.json")},
+     }
+     (evidence / "runtime-results.json").write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+diff --git a/backend/app/api/membership.py b/backend/app/api/membership.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/api/membership.py
+@@ -0,0 +1,27 @@
++from flask import Blueprint, g, jsonify, request
++
++from ..responses import success
++from ..services import membership
++from ..services.registration_inputs import RegistrationError
++
++membership_api = Blueprint('membership', __name__, url_prefix='/api/me')
++
++
++@membership_api.errorhandler(RegistrationError)
++def membership_error(error):
++    return jsonify(ok=False, code=error.code, message=error.message,
++                   field_errors=error.field_errors, request_id=g.request_id), error.status
++
++
++@membership_api.get('/membership-application')
++def read():
++    result = membership.read()
++    # 此接口没有目标ID参数；拒绝伪造的查询参数，不提供他人查询族。
++    if request.args:
++        raise RegistrationError('VALIDATION_ERROR', '本人申请不接受目标账号参数。')
++    return success(result)
++
++
++@membership_api.post('/membership-application')
++def submit():
++    return success(membership.submit(request.get_json()), 'APPLICATION_SUBMITTED', '本人申请已保存，待管理员人工核对；尚未授予成员资格。')
+diff --git a/backend/app/data/membership.py b/backend/app/data/membership.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/data/membership.py
+@@ -0,0 +1,19 @@
++"""本人当前申请的数据操作；不提交、不修改账号或已核对资料。"""
++
++
++def application(db, account_id):
++    return db.execute('SELECT * FROM membership_applications WHERE account_id=?', (account_id,)).fetchone()
++
++
++def occupied(db, key, account_id):
++    return db.execute('SELECT 1 FROM verified_profiles WHERE platform_key=? AND account_id<>?',
++                      (key, account_id)).fetchone() is not None
++
++
++def save(db, account_id, platform, group, previous, now):
++    if previous is None:
++        db.execute("INSERT INTO membership_applications(account_id,proposed_platform_account,proposed_research_group,status,version,submitted_at) VALUES(?,?,?,'pending',1,?)",
++                   (account_id, platform, group, now))
++    else:
++        db.execute("UPDATE membership_applications SET proposed_platform_account=?,proposed_research_group=?,status='pending',reason=NULL,version=version+1,reviewer_id=NULL,submitted_at=?,reviewed_at=NULL WHERE account_id=?",
++                   (platform, group, now, account_id))
+diff --git a/backend/app/services/membership.py b/backend/app/services/membership.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/services/membership.py
+@@ -0,0 +1,62 @@
++"""申请保存是唯一写事务负责人；资格与已核对资料由后续核对流程维护。"""
++
++from ..data import membership as data
++from ..data.database import get_db, transaction
++from .auth import current_account, identity
++from .registration import iso, now_ms
++from .registration_inputs import RegistrationError
++
++
++def details(payload):
++    if not isinstance(payload, dict) or set(payload) != {'platform_account', 'research_group', 'expected_version'}:
++        raise RegistrationError('VALIDATION_ERROR', '申请字段无效；不能提交他人ID、邮箱、资格或审核结果。')
++    fields = {}
++    for key, label in [('platform_account', '平台账号'), ('research_group', '课题组')]:
++        if not isinstance(payload[key], str) or not payload[key].strip():
++            fields[key] = f'请填写{label}，不能全为空白。'
++    version = payload['expected_version']
++    if version is not None and (type(version) is not int or version < 1):
++        fields['expected_version'] = '请重新读取当前申请后再提交。'
++    if fields:
++        raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段。', field_errors=fields)
++    return payload['platform_account'].strip(), payload['research_group'].strip(), version
++
++
++def snapshot(db, account):
++    row = data.application(db, account['id'])
++    result = identity(db, account)
++    result['application'] = None if row is None else {
++        'platform_account': row['proposed_platform_account'], 'research_group': row['proposed_research_group'],
++        'status': row['status'], 'reason': row['reason'], 'version': row['version'],
++        'submitted_at': iso(row['submitted_at']),
++        'reviewed_at': iso(row['reviewed_at']) if row['reviewed_at'] is not None else None,
++    }
++    return result
++
++
++def read():
++    db = get_db()
++    with transaction(db, write=False):
++        return snapshot(db, current_account(db))
++
++
++def submit(payload):
++    db = get_db()
++    with transaction(db):
++        # 取锁后先核对当前本人；请求体或排队前的资格不能决定授权。
++        account = current_account(db)
++        if account['membership_status'] == 'active':
++            raise RegistrationError('MEMBERSHIP_ACTIVE', '当前成员资格有效；资料变更请联系管理员核对。', 403)
++        platform, group, version = details(payload)
++        previous = data.application(db, account['id'])
++        if previous and previous['status'] == 'pending':
++            raise RegistrationError('APPLICATION_PENDING', '当前申请已待审核，请先查看，不能覆盖重提。', 409)
++        if version != (previous['version'] if previous else None):
++            raise RegistrationError('APPLICATION_VERSION_CONFLICT', '本次修改未保存；请核对最新申请后手动修改。', 409)
++        if previous and previous['status'] != 'rejected' and account['membership_status'] != 'revoked':
++            raise RegistrationError('APPLICATION_STATE_CONFLICT', '当前状态不允许重新申请，请先核对当前结果。', 409)
++        if data.occupied(db, platform, account['id']):
++            message = '该平台账号已有关联，请通过现实已有渠道联系管理员核对。'
++            raise RegistrationError('PLATFORM_ACCOUNT_LINKED', message, 409, {'platform_account': message})
++        data.save(db, account['id'], platform, group, previous, now_ms())
++        return snapshot(db, account)
+diff --git a/backend/migrations/0003_membership.sql b/backend/migrations/0003_membership.sql
+new file mode 100644
+--- /dev/null
++++ b/backend/migrations/0003_membership.sql
+@@ -0,0 +1,26 @@
++CREATE TABLE membership_applications (
++    account_id INTEGER PRIMARY KEY REFERENCES accounts(id),
++    proposed_platform_account TEXT NOT NULL CHECK (length(trim(proposed_platform_account)) > 0),
++    proposed_research_group TEXT NOT NULL CHECK (length(trim(proposed_research_group)) > 0),
++    status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'rejected')),
++    reason TEXT,
++    version INTEGER NOT NULL CHECK (version >= 1),
++    reviewer_id INTEGER REFERENCES accounts(id),
++    submitted_at INTEGER NOT NULL,
++    reviewed_at INTEGER,
++    CHECK (
++        (status = 'pending' AND reason IS NULL AND reviewer_id IS NULL AND reviewed_at IS NULL)
++        OR (status = 'approved' AND reason IS NULL AND reviewer_id IS NOT NULL AND reviewed_at IS NOT NULL)
++        OR (status = 'rejected' AND reason IS NOT NULL AND length(trim(reason)) > 0 AND reviewer_id IS NOT NULL AND reviewed_at IS NOT NULL)
++    )
++);
++
++CREATE TABLE verified_profiles (
++    account_id INTEGER PRIMARY KEY REFERENCES accounts(id),
++    platform_account TEXT NOT NULL CHECK (length(trim(platform_account)) > 0),
++    platform_key TEXT NOT NULL UNIQUE CHECK (platform_key = trim(platform_account)),
++    research_group TEXT NOT NULL CHECK (length(trim(research_group)) > 0),
++    version INTEGER NOT NULL CHECK (version >= 1),
++    verified_by INTEGER NOT NULL REFERENCES accounts(id),
++    verified_at INTEGER NOT NULL
++);
+diff --git a/backend/tests/test_membership.py b/backend/tests/test_membership.py
+new file mode 100644
+--- /dev/null
++++ b/backend/tests/test_membership.py
+@@ -0,0 +1,251 @@
++"""1.3合法隔离前置；fixture结果不是实际审核、撤销或T-02。"""
++
++from concurrent.futures import ThreadPoolExecutor, TimeoutError
++from contextlib import contextmanager
++from threading import Barrier, Event
++import json
++
++import pytest
++
++from app.data.database import opened, transaction
++from app.services import membership
++from test_auth import register, login
++from test_registration import rows
++
++PATH = '/api/me/membership-application'
++BODY = dict(platform_account='  Platform_X x  ', research_group='  虚构课题组  ', expected_version=None)
++
++
++def post(client, body=None):
++    token = client.get('/api/auth/csrf').json['data']['csrf_token']
++    return client.post(PATH, json=BODY if body is None else body, headers={'X-CSRFToken': token})
++
++
++def prepare(app, client, *, status=None, membership_status='none', profile=False):
++    account = register(app, client)
++    reviewer = register(app, app.test_client(), login_name='Reviewer', email='reviewer@example.org')
++    with opened(app.config['DATABASE_PATH']) as db, transaction(db):
++        db.execute("UPDATE accounts SET membership_status='active',management_role='admin' WHERE id=?", (reviewer['id'],))
++        db.execute("INSERT INTO verified_profiles VALUES(?, 'ReviewerPlatform', 'ReviewerPlatform', '虚构核对组', 1, ?, 1000)", (reviewer['id'], reviewer['id']))
++        db.execute("INSERT INTO membership_applications VALUES(?, 'ReviewerPlatform', '虚构核对组', 'approved', NULL, 1, ?, 1000, 1000)", (reviewer['id'], reviewer['id']))
++        db.execute('UPDATE accounts SET membership_status=?,revocation_seq=? WHERE id=?', (membership_status, 1 if membership_status == 'revoked' else 0, account['id']))
++        if status:
++            db.execute('INSERT INTO membership_applications VALUES(?,?,?,?,?,3,?,1000,?)',
++                       (account['id'], 'Old_X', '旧课题组', status, '请核对原账号与课题组。' if status == 'rejected' else None,
++                        None if status == 'pending' else reviewer['id'], None if status == 'pending' else 2000))
++        if profile:
++            db.execute("INSERT INTO verified_profiles VALUES(?, 'Old_X', 'Old_X', '原已核对组', 2, ?, 1000)", (account['id'], reviewer['id']))
++    assert login(client).status_code == 200
++    return account, reviewer
++
++
++def all_rows(app):
++    return {t: rows(app, t) for t in ['accounts', 'membership_applications', 'verified_profiles', 'email_flows', 'email_challenges']}
++
++
++def test_first_submission_persistent_read_relogin_whitelist_and_no_grant(app, client):
++    account = register(app, client)
++    assert login(client).status_code == 200
++    before = all_rows(app)
++    assert client.get(PATH).json['data']['application'] is None
++    response = post(client)
++    assert response.json['code'] == 'APPLICATION_SUBMITTED'
++    saved = response.json['data']
++    assert saved['account']['account_id'] == account['id']
++    assert saved['account']['membership_status'] == 'none' and saved['account']['role'] == 'member'
++    assert saved['permissions']['shared'] is False
++    assert saved['application'] == dict(platform_account='Platform_X x', research_group='虚构课题组', status='pending', reason=None, version=1, submitted_at=saved['application']['submitted_at'], reviewed_at=None)
++    assert saved['application']['submitted_at'].endswith('Z')
++    assert response.headers['Cache-Control'] == 'no-store'
++    assert login(client).status_code == 200
++    assert client.get(PATH).json['data'] == saved
++    after = all_rows(app)
++    for table in before:
++        if table != 'membership_applications': assert after[table] == before[table]
++    assert len(after['membership_applications']) == 1 and rows(app, 'verified_profiles') == []
++    assert set(saved['application']) == {'platform_account','research_group','status','reason','version','submitted_at','reviewed_at'}
++    print('AC01/03/11：真实Mock注册→登录→POST→GET→重登GET，原ID/邮箱/资格/角色保持，草稿未核对。')
++
++
++@pytest.mark.parametrize('field,value', [('platform_account',''),('platform_account',' \u2003\t'),('research_group','\n \u3000'),('research_group',None),('platform_account',123),('expected_version',True),('expected_version',0)])
++def test_invalid_independent_backend_validation_no_write(app, client, field, value):
++    register(app, client); login(client)
++    before = all_rows(app)
++    response = post(client, BODY | {field:value})
++    assert response.status_code == 422 and field in response.json['field_errors']
++    assert all_rows(app) == before
++
++
++def test_long_text_case_internal_characters_and_parameterized_sql(app, client):
++    register(app, client); login(client)
++    platform = "X'; SELECT * FROM accounts; -- 中  Aa\t" + '长'*4096
++    group = '<script>fictional()</script>\n' + '课题组'*2000
++    saved = post(client, BODY | dict(platform_account=' '+platform+' ',research_group=group)).json['data']['application']
++    assert saved['platform_account'] == platform and saved['research_group'] == group
++    assert len(rows(app, 'accounts')) == 1
++
++
++@pytest.mark.parametrize('membership_status,status,profile', [('none','rejected',False),('revoked','approved',True),('revoked','rejected',True),('revoked',None,True)])
++def test_correction_and_reapplication_preserve_stable_identity_profile_and_clear_review(app, client, membership_status, status, profile):
++    prepare(app, client, membership_status=membership_status, status=status, profile=profile)
++    before = all_rows(app)
++    response = post(client, BODY | {'expected_version':3 if status else None})
++    assert response.status_code == 200
++    after = all_rows(app)
++    for table in ['accounts','verified_profiles','email_flows','email_challenges']:
++        assert after[table] == before[table]
++    saved = response.json['data']['application']
++    assert saved['status'] == 'pending' and saved['version'] == (4 if status else 1)
++    assert saved['reason'] is None and saved['reviewed_at'] is None
++    assert response.json['data']['account']['membership_status'] == membership_status
++    row = after['membership_applications'][0]
++    assert row['reviewer_id'] is None and row['submitted_at'] > 1000
++    assert len(after['membership_applications']) == len(before['membership_applications']) + (0 if status else 1)
++    print(f'AC04/05 fixture {membership_status}/{status}：真实补正/重申POST；fixture不算审核/撤销，未建登记表。')
++
++
++@pytest.mark.parametrize('membership_status,status', [('none',None),('none','pending'),('none','rejected'),('active','approved'),('revoked','approved'),('revoked','pending'),('revoked','rejected')])
++def test_legal_current_state_read_only_not_derived_from_approved(app, client, membership_status, status):
++    prepare(app, client, membership_status=membership_status, status=status, profile=membership_status != 'none')
++    before = all_rows(app)
++    result = client.get(PATH).json['data']
++    assert result['account']['membership_status'] == membership_status
++    assert (result['application']['status'] if status else result['application']) == status
++    assert client.get('/api/me/account').json['data']['account'] == result['account']
++    assert all_rows(app) == before
++
++
++def test_uniqueness_against_verified_profile_self_allowed_pending_not_reserved(app, client):
++    account, reviewer = prepare(app, client, membership_status='revoked',status='approved',profile=True)
++    before = all_rows(app)
++    response = post(client, BODY | dict(platform_account='ReviewerPlatform',expected_version=3))
++    assert response.json['code'] == 'PLATFORM_ACCOUNT_LINKED'
++    assert all_rows(app) == before
++    for private in ['reviewer@example.org','虚构核对组','ReviewerPlatform']:
++        assert private not in response.text
++    assert post(client, BODY | dict(platform_account=' Old_X ',expected_version=3)).status_code == 200
++    other = app.test_client()
++    register(app, other, login_name='Other', email='other@example.org'); login(other,'Other')
++    # pending仅为草稿；精确大小写独立，不猜测平台别名。
++    assert post(other, BODY | dict(platform_account='old_x')).status_code == 200
++    third = app.test_client()
++    register(app, third, login_name='Third', email='third@example.org'); login(third,'Third')
++    assert post(third, BODY | dict(platform_account='old_x')).status_code == 200
++    assert len(rows(app,'verified_profiles')) == 2
++    print('AC06：他人已核对占用拒绝且无泄露；本人原关联允许；两相同pending草稿不预占；大小写精确。')
++
++
++@pytest.mark.parametrize('extra', [{'account_id':999},{'role':'admin'},{'membership_status':'active'},{'status':'approved'},{'reviewer_id':1},{'reason':'自批'},{'email':'new@example.org'}])
++def test_forged_fields_rejected_without_write(app, client, extra):
++    register(app, client); login(client)
++    before = all_rows(app)
++    assert post(client, BODY | extra).status_code == 422
++    assert all_rows(app) == before
++
++
++def test_privacy_other_applicant_active_member_and_csrf_old_cookie(app, client):
++    account, reviewer = prepare(app, client,status='rejected')
++    other = app.test_client(); login(other,'Reviewer')
++    before = all_rows(app)
++    own = client.get(PATH).json['data']['application']
++    assert own['reason']
++    for actor in [app.test_client(), other]:
++        for url in [PATH, PATH+'?account_id='+str(account['id']), PATH+'/'+str(account['id'])]:
++            response = actor.get(url)
++            if actor is other and url == PATH:
++                assert response.status_code == 200 and response.json['data']['application']['platform_account'] == 'ReviewerPlatform'
++            else: assert response.status_code in {401,404,422}
++            assert own['reason'] not in response.text and '旧课题组' not in response.text
++    for headers in [{},{'X-CSRFToken':'wrong'}]:
++        assert client.post(PATH,json=BODY,headers=headers).json['code'] == 'CSRF_INVALID'
++    assert post(other).json['code'] == 'MEMBERSHIP_ACTIVE'
++    for actor in [app.test_client()]: assert post(actor).status_code == 401
++    with client.session_transaction() as cookie: cookie['auth_version'] += 1
++    assert client.get(PATH).json['code'] == 'SESSION_RESET'
++    assert post(client).json['code'] == 'SESSION_RESET'
++    assert all_rows(app) == before
++
++
++@pytest.mark.parametrize('status,membership_status,version,code', [('pending','none',3,'APPLICATION_PENDING'),('rejected','none',2,'APPLICATION_VERSION_CONFLICT'),('approved','active',3,'MEMBERSHIP_ACTIVE')])
++def test_state_and_version_do_not_overwrite(app,client,status,membership_status,version,code):
++    prepare(app,client,status=status,membership_status=membership_status,profile=membership_status=='active')
++    before = all_rows(app)
++    assert post(client,BODY | {'expected_version':version}).json['code'] == code
++    assert all_rows(app) == before
++
++
++@pytest.mark.parametrize('status,membership_status', [(None,'none'),('rejected','none'),('approved','revoked')])
++def test_mid_write_fault_rolls_back_and_retest(app,client,monkeypatch,status,membership_status):
++    prepare(app,client,status=status,membership_status=membership_status,profile=membership_status=='revoked')
++    before = all_rows(app)
++    original = membership.data.save
++    def fail(*args):
++        original(*args)
++        raise RuntimeError('fictional after application write')
++    monkeypatch.setattr(membership.data,'save',fail)
++    body = BODY | {'expected_version':3 if status else None}
++    assert post(client,body).status_code == 500
++    assert all_rows(app) == before
++    monkeypatch.setattr(membership.data,'save',original)
++    assert post(client,body).status_code == 200
++
++
++def test_busy_and_read_failure_distinct_not_empty(app,client,monkeypatch):
++    register(app,client);login(client)
++    before=all_rows(app)
++    app.config['DB_BUSY_TIMEOUT_MS']=1
++    with opened(app.config['DATABASE_PATH']) as db, transaction(db):
++        assert post(client).json['code'] == 'DATABASE_BUSY'
++    assert all_rows(app)==before
++    monkeypatch.setattr(membership.data,'application',lambda *args: (_ for _ in ()).throw(RuntimeError('fixture read failure')))
++    response=client.get(PATH)
++    assert response.status_code==500 and not response.json.get('data')
++
++
++@pytest.mark.parametrize('correction',[False,True])
++def test_real_overlapping_independent_requests_only_one_current_winner(app,client,monkeypatch,correction):
++    account,_=prepare(app,client,status='rejected' if correction else None)
++    second=app.test_client(); login(second)
++    barrier=Barrier(2); connections=[]
++    original=membership.transaction
++    @contextmanager
++    def overlapping(db,**kwargs):
++        connections.append(id(db)); barrier.wait(timeout=10)
++        with original(db,**kwargs): yield db
++    monkeypatch.setattr(membership,'transaction',overlapping)
++    bodies=[BODY | dict(platform_account='Winner_'+str(i),expected_version=3 if correction else None) for i in range(2)]
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        futures=[pool.submit(post,actor,body) for actor,body in zip([client,second],bodies)]
++        results=[f.result(timeout=15) for f in futures]
++    assert sorted(r.status_code for r in results)==[200,409]
++    assert len(set(connections))==2
++    winner=next(r.json['data']['application'] for r in results if r.status_code==200)
++    with opened(app.config['DATABASE_PATH']) as third:
++        saved=third.execute('SELECT * FROM membership_applications WHERE account_id=?',(account['id'],)).fetchall()
++        assert len(saved)==1 and saved[0]['proposed_platform_account']==winner['platform_account']
++        assert saved[0]['version']==(4 if correction else 1)
++    print(json.dumps(dict(case='双补正' if correction else '双首次',connections=connections,statuses=[r.status_code for r in results],winner=winner['platform_account'],third_connection_checked=True),ensure_ascii=False))
++
++
++@pytest.mark.parametrize('change,expected', [('active','MEMBERSHIP_ACTIVE'),('version','SESSION_RESET'),('profile','PLATFORM_ACCOUNT_LINKED')])
++def test_waiting_writer_rechecks_latest_account_and_profile(app,client,monkeypatch,change,expected):
++    account,reviewer=prepare(app,client)
++    entered=Event(); original=membership.get_db
++    def signalled():
++        db=original()
++        db.set_trace_callback(lambda sql: entered.set() if sql == 'BEGIN IMMEDIATE' else None)
++        return db
++    monkeypatch.setattr(membership,'get_db',signalled)
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        with opened(app.config['DATABASE_PATH']) as writer, transaction(writer):
++            future=pool.submit(post,client)
++            assert entered.wait(10)
++            with pytest.raises(TimeoutError): future.result(timeout=.05)
++            if change=='active': writer.execute("UPDATE accounts SET membership_status='active',management_role='admin' WHERE id=?",(account['id'],))
++            elif change=='version': writer.execute('UPDATE accounts SET auth_version=auth_version+1 WHERE id=?',(account['id'],))
++            else: writer.execute("UPDATE verified_profiles SET platform_account='Platform_X x',platform_key='Platform_X x' WHERE account_id=?",(reviewer['id'],))
++        assert future.result(timeout=10).json['code']==expected
++    with opened(app.config['DATABASE_PATH']) as third:
++        assert third.execute('SELECT count(*) FROM membership_applications WHERE account_id=?',(account['id'],)).fetchone()[0]==0
++        if change=='active': assert third.execute('SELECT management_role FROM accounts WHERE id=?',(account['id'],)).fetchone()[0]=='admin'
++    print(f'AC08 fixture {change}：独立连接持写锁→请求进入等待→前置变化提交→旧写拒绝，第三连接核对。')
+diff --git a/backend/tests/test_membership_migration.py b/backend/tests/test_membership_migration.py
+new file mode 100644
+--- /dev/null
++++ b/backend/tests/test_membership_migration.py
+@@ -0,0 +1,43 @@
++"""原0002库升级，历史摘要/账号及备份保持；只使用临时文件。"""
++import hashlib
++import shutil
++import sqlite3
++
++import pytest
++
++from app.data.database import opened
++from app.data.migrations import MIGRATIONS, upgrade, validate
++
++
++def test_0002_upgrade_preserves_old_account_hashes_backup_and_new_constraints(tmp_path):
++    old_chain=tmp_path/'old-chain'; old_chain.mkdir()
++    for name in ['0001_schema_metadata.sql','0002_registration.sql']:
++        shutil.copy2(MIGRATIONS/name,old_chain/name)
++    path=tmp_path/'old.sqlite3'; upgrade(path,directory=old_chain)
++    with opened(path) as db:
++        db.execute("INSERT INTO accounts(id,login_name,login_key,email,email_key,password_hash,created_at) VALUES(7,'Fixture','fixture','fictional@example.org','fictional@example.org','fictional-hash',1000)")
++        before=[tuple(r) for r in db.execute('SELECT * FROM accounts')]
++        history=[tuple(r) for r in db.execute('SELECT * FROM schema_migrations ORDER BY version')]
++    result=upgrade(path)
++    assert result['version']==3 and result['applied']==1
++    with opened(result['backup']) as backup:
++        assert validate(backup,old_chain)==2
++        assert [tuple(r) for r in backup.execute('SELECT * FROM accounts')]==before
++    with opened(path) as db:
++        assert validate(db)==3
++        assert [tuple(r) for r in db.execute('SELECT * FROM accounts')]==before
++        assert [tuple(r) for r in db.execute('SELECT * FROM schema_migrations WHERE version<3 ORDER BY version')]==history
++        assert db.execute('PRAGMA foreign_keys').fetchone()[0]==1
++        db.execute("INSERT INTO membership_applications(account_id,proposed_platform_account,proposed_research_group,status,version,submitted_at) VALUES(7,'X','虚构组','pending',1,1000)")
++        for sql in ["INSERT INTO membership_applications(account_id,proposed_platform_account,proposed_research_group,status,version,submitted_at) VALUES(7,'Y','组','pending',1,1000)",
++                    "INSERT INTO membership_applications(account_id,proposed_platform_account,proposed_research_group,status,version,submitted_at) VALUES(999,'Y','组','pending',1,1000)",
++                    "UPDATE membership_applications SET status='rejected',reason=' ' WHERE account_id=7"]:
++            with pytest.raises(sqlite3.IntegrityError): db.execute(sql)
++        db.execute("INSERT INTO verified_profiles VALUES(7,'X','X','组',1,7,1000)")
++        db.execute("INSERT INTO accounts(id,login_name,login_key,email,email_key,password_hash,created_at) VALUES(8,'Other','other','other@example.org','other@example.org','fictional-hash',1000)")
++        with pytest.raises(sqlite3.IntegrityError): db.execute("INSERT INTO verified_profiles VALUES(8,'X','X','组',1,7,1000)")
++        with pytest.raises(sqlite3.IntegrityError): db.execute('DELETE FROM accounts WHERE id=7')
++    for version,digest,_ in history:
++        script=next(MIGRATIONS.glob(f'{version:04d}_*.sql'))
++        assert hashlib.sha256(script.read_bytes()).hexdigest()==digest
++    assert b'\r' not in (MIGRATIONS/'0003_membership.sql').read_bytes()
+diff --git a/frontend/src/membership.js b/frontend/src/membership.js
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/membership.js
+@@ -0,0 +1,117 @@
++import { reactive } from 'vue'
++import { request } from './api.js'
++
++export function validateApplication(draft) {
++  return Object.fromEntries(Object.entries({
++    platform_account: typeof draft.platform_account === 'string' && draft.platform_account.trim() ? '' : '请填写平台账号，不能全为空白。',
++    research_group: typeof draft.research_group === 'string' && draft.research_group.trim() ? '' : '请填写课题组，不能全为空白。',
++  }).filter(([, value]) => value))
++}
++
++const known = new Set(['VALIDATION_ERROR', 'CSRF_INVALID', 'MEMBERSHIP_ACTIVE', 'APPLICATION_PENDING',
++  'APPLICATION_VERSION_CONFLICT', 'APPLICATION_STATE_CONFLICT', 'PLATFORM_ACCOUNT_LINKED', 'DATABASE_BUSY'])
++
++export function createMembership(auth, send = request) {
++  const state = reactive({ status: 'idle', result: null, owner: null, busy: false, error: '', notice: '', fields: {},
++    uncertain: false, dirty: false, draft: { platform_account: '', research_group: '' } })
++  let sequence = 0
++  function resetDraft() {
++    state.draft.platform_account = ''; state.draft.research_group = ''; state.dirty = false
++  }
++  function conceal() {
++    ++sequence; state.result = null; state.status = 'idle'
++    if (auth.state.status === 'anonymous') {
++      state.owner = null; resetDraft(); state.error = ''; state.fields = {}; state.notice = ''; state.uncertain = false
++    }
++  }
++  function current(owner) { return auth.state.status === 'authenticated' && auth.state.account?.account_id === owner }
++  function adopt(result) {
++    state.result = result; state.status = 'ready'
++    if (!state.dirty || result.application?.status === 'pending') {
++      state.draft.platform_account = result.application?.platform_account || ''
++      state.draft.research_group = result.application?.research_group || ''
++      state.dirty = false
++    }
++  }
++  async function load({ keepFeedback = false } = {}) {
++    if (state.busy || auth.state.status !== 'authenticated' || !auth.state.account) return false
++    const owner = auth.state.account.account_id
++    if (owner !== state.owner) {
++      resetDraft(); state.error = ''; state.fields = {}; state.notice = ''; state.uncertain = false
++      state.owner = owner
++    }
++    const id = ++sequence
++    // 新一轮读取使上次操作提示失效；提交成功及未知结果核对各自生成本轮提示。
++    state.notice = ''
++    state.result = null; state.status = 'loading'
++    try {
++      const result = await send('/api/me/membership-application')
++      if (id !== sequence || !current(owner)) return false
++      if (result.account.account_id !== owner) throw new Error('本人身份不一致')
++      adopt(result)
++      if (!keepFeedback) { state.error = ''; state.fields = {} }
++      if (state.uncertain) {
++        state.error = ''; state.notice = '已核对当前保存内容，请查看本人的最新申请和状态后决定下一步。'
++      }
++      state.uncertain = false
++      return true
++    } catch (error) {
++      if (id !== sequence || !current(owner)) return false
++      state.result = null; state.status = 'error'
++      state.error = '未能读取本人当前申请，请重试；尚不能判断申请状态。'
++      if (['LOGIN_REQUIRED', 'SESSION_RESET'].includes(error.code)) await auth.check()
++      return false
++    }
++  }
++  async function retry() {
++    if (state.busy) return false
++    if (!(await auth.check())) return false
++    return load()
++  }
++  async function submit() {
++    if (state.busy || state.uncertain || !state.result) return false
++    state.fields = validateApplication(state.draft)
++    if (Object.keys(state.fields).length) return false
++    const owner = state.owner
++    const body = { ...state.draft, expected_version: state.result.application?.version ?? null }
++    state.busy = true; state.error = ''; state.notice = ''
++    let saved = false
++    try {
++      // 每次提交先复用当前身份核实；只携带本次普通输入，不自动重放。
++      if (!(await auth.check()) || !current(owner)) return false
++      if (auth.state.account.membership_status === 'active') {
++        state.error = '当前成员资格有效；资料变更请联系管理员核对。'
++        return false
++      }
++      const id = ++sequence
++      const result = await send('/api/me/membership-application', { method: 'POST', body })
++      if (id !== sequence || !current(owner)) {
++        state.uncertain = true
++        state.error = '暂未确认提交结果，请先核对本人当前申请；不会自动重提。'
++        return false
++      }
++      adopt(result); state.fields = {}; state.uncertain = false
++      state.notice = '本人申请已保存，待管理员人工核对；尚未授予成员资格。'
++      saved = true
++    } catch (error) {
++      if (current(owner)) {
++        state.fields = error.fieldErrors || {}
++        if (known.has(error.code)) {
++          state.error = error.message
++        } else if (['LOGIN_REQUIRED', 'SESSION_RESET'].includes(error.code)) {
++          await auth.check()
++        } else {
++          state.uncertain = true; state.result = null
++          state.error = '暂未确认提交结果，请先核对本人当前申请；不会自动重提。'
++        }
++      }
++    } finally {
++      state.busy = false
++      // 核实时曾隐藏旧内容；确定拒绝后只GET读取，不以旧状态恢复表单。
++      if (auth.state.status === 'authenticated' && auth.state.account?.account_id !== owner) await load()
++      else if (!state.result && !state.uncertain && current(owner)) await load({ keepFeedback: true })
++    }
++    return saved
++  }
++  return { state, conceal, load, retry, submit }
++}
+diff --git a/frontend/src/views/MembershipView.vue b/frontend/src/views/MembershipView.vue
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/views/MembershipView.vue
+@@ -0,0 +1,81 @@
++<script setup>
++import { computed, nextTick, onBeforeUnmount, watch } from 'vue'
++import { useRouter } from 'vue-router'
++import { auth } from '../auth.js'
++import { createMembership } from '../membership.js'
++import FormField from '../components/FormField.vue'
++import StatusNotice from '../components/StatusNotice.vue'
++
++const router = useRouter()
++const model = createMembership(auth)
++const { state } = model
++const labels = { none: '尚未获得成员资格', active: '当前成员资格有效', revoked: '成员资格已撤销，当前无有效资格' }
++const statuses = { pending: '待审核', approved: '通过', rejected: '未通过' }
++const result = computed(() => state.result)
++const editable = computed(() => result.value && result.value.account.membership_status !== 'active' &&
++  result.value.application?.status !== 'pending' && (!result.value.application ||
++  result.value.application.status === 'rejected' || result.value.account.membership_status === 'revoked'))
++watch(() => [auth.state.status, auth.state.account?.account_id], () => {
++  if (auth.state.status === 'authenticated' && auth.state.account) { if (!state.busy) void model.load() }
++  else model.conceal()
++}, { immediate: true, flush: 'sync' })
++onBeforeUnmount(model.conceal)
++const time = value => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(value))
++async function submit() {
++  await model.submit()
++  await nextTick()
++  const field = Object.keys(state.fields)[0]
++  if (field) document.getElementById(field)?.focus()
++  else if (state.result?.application?.status === 'pending') document.getElementById('application-result')?.focus()
++}
++async function logout() { if (await auth.logout()) await router.replace('/login') }
++</script>
++
++<template>
++  <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><h1>成员资格</h1></header>
++  <section class="panel membership-panel">
++    <template v-if="auth.state.status === 'error'">
++      <StatusNotice error>{{ auth.state.error }}</StatusNotice>
++      <button :disabled="auth.state.busy" @click="model.retry">核对当前登录状态</button>
++    </template>
++    <StatusNotice v-else-if="auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
++    <div v-else class="sensitive">
++      <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>
++      <StatusNotice v-if="state.notice">{{ state.notice }}</StatusNotice>
++      <StatusNotice v-if="state.busy">正在处理本人申请，请勿重复提交…</StatusNotice>
++      <StatusNotice v-else-if="state.status === 'loading'">正在读取本人当前申请…</StatusNotice>
++      <button v-if="state.status === 'error' || state.uncertain" :disabled="state.busy" @click="model.retry">核对本人当前申请</button>
++      <template v-if="result">
++        <h2 id="application-result" tabindex="-1">{{ labels[result.account.membership_status] }}</h2>
++        <dl class="identity">
++          <dt>系统登录名</dt><dd>{{ result.account.login_name }}</dd>
++          <dt>本人已验证邮箱</dt><dd>{{ result.account.email }}</dd>
++          <template v-if="result.application">
++            <dt>当前申请结果</dt><dd><span class="status-tag">{{ statuses[result.application.status] }}</span></dd>
++            <dt>申请中的平台账号</dt><dd data-application="platform">{{ result.application.platform_account }}</dd>
++            <dt>申请中的课题组</dt><dd data-application="group">{{ result.application.research_group }}</dd>
++            <dt>提交时间（北京时间）</dt><dd>{{ time(result.application.submitted_at) }}</dd>
++            <template v-if="result.application.reviewed_at"><dt>处理时间（北京时间）</dt><dd>{{ time(result.application.reviewed_at) }}</dd></template>
++            <template v-if="result.application.status === 'rejected'"><dt>本轮未通过原因</dt><dd class="application-reason" data-application="reason">{{ result.application.reason }}</dd></template>
++          </template>
++        </dl>
++        <StatusNotice v-if="result.account.membership_status === 'active'">当前资格有效。平台账号或课题组变更请通过现实已有渠道联系管理员核对，不能自行重申请变更已核对资料。</StatusNotice>
++        <StatusNotice v-else-if="result.application?.status === 'pending'">本人申请待审核，请先查看当前内容。待审核不恢复或授予成员资格，不能覆盖重提。</StatusNotice>
++        <StatusNotice v-else-if="result.account.membership_status === 'revoked'">原账号和已核对资料保留。可以用原账号重新申请，重新获批前仍无共享及登记权限；旧申请通过不代表当前资格有效。</StatusNotice>
++        <StatusNotice v-else-if="result.application?.status === 'rejected'">请根据本人未通过原因补正，下方修改后重新提交，仍需管理员重新核对。</StatusNotice>
++        <p v-else-if="!result.application" data-application="empty">尚未申请，请填写本人的平台账号和课题组。</p>
++        <form v-if="editable" @submit.prevent="submit" novalidate>
++          <h2>{{ result.account.membership_status === 'revoked' ? '原账号重新申请' : result.application ? '补正并重新提交' : '申请成员资格' }}</h2>
++          <fieldset :disabled="state.busy || state.uncertain">
++            <FormField id="platform_account" v-model="state.draft.platform_account" label="本人平台账号（AutoDL）" :error="state.fields.platform_account" hint="去首尾空白，内部字符与大小写保留；请按原平台实际标识填写。" autocomplete="off" @update:model-value="state.dirty = true" />
++            <FormField id="research_group" v-model="state.draft.research_group" label="课题组" :error="state.fields.research_group" autocomplete="off" @update:model-value="state.dirty = true" />
++            <p class="muted">使用上方本人已验证邮箱；申请内容是待核对资料。管理员须依据现实加入关系和已有账号对应关系人工核对。邮箱验证和提交平台账号不证明归属，不自动入组，也不改变 AutoDL 权限。</p>
++            <button type="submit">{{ state.busy ? '处理中…' : result.account.membership_status === 'revoked' ? '提交原账号重新申请' : result.application ? '补正后重新提交' : '提交成员资格申请' }}</button>
++          </fieldset>
++        </form>
++        <p class="muted">这里只显示本人的当前申请与结果；申请资料不会直接成为已核对关联。</p>
++      </template>
++      <div class="membership-actions"><RouterLink to="/account" class="text-link">我的账号</RouterLink><button class="secondary" :disabled="state.busy || auth.state.busy" @click="logout">退出登录</button></div>
++    </div>
++  </section>
++</template>
+diff --git a/frontend/tests/membership.test.js b/frontend/tests/membership.test.js
+new file mode 100644
+--- /dev/null
++++ b/frontend/tests/membership.test.js
+@@ -0,0 +1,195 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { createMembership, validateApplication } from '../src/membership.js'
++import { ApiError } from '../src/api.js'
++
++const snapshot = (status = null, membership = 'none', id = 1) => ({ account: { account_id: id, membership_status: membership }, permissions: { shared: false },
++  application: status ? { platform_account: '旧账号', research_group: '旧组', status, reason: status === 'rejected' ? '补正原因' : null, version: 3 } : null })
++const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r }); return { promise, resolve } }
++const fail = code => Promise.reject(new ApiError('受控错误', code))
++function setup(send, initial = snapshot()) {
++  const auth = { state: { status: 'authenticated', account: initial.account }, async check() { return true } }
++  return { auth, model: createMembership(auth, send) }
++}
++
++test('空白独立校验；长文本、内部字符大小写和用户文本保留', () => {
++  assert.deepEqual(Object.keys(validateApplication({ platform_account: ' \u2003', research_group: ' \n' })), ['platform_account','research_group'])
++  assert.deepEqual(validateApplication({ platform_account: ' X x '+ '长'.repeat(10000), research_group: '<script>test</script>' }), {})
++})
++
++test('加载未完成不报未申请，读取失败不转空，手动重试可恢复', async () => {
++  const gate = deferred(); let broken = false
++  const { model } = setup(() => broken ? fail('DATABASE_UNAVAILABLE') : gate.promise)
++  const read = model.load()
++  assert.equal(model.state.status, 'loading'); assert.equal(model.state.result, null)
++  gate.resolve(snapshot()); await read
++  assert.equal(model.state.result.application, null)
++  broken = true; await model.load()
++  assert.equal(model.state.status, 'error'); assert.equal(model.state.result, null)
++  broken = false; await model.retry()
++  assert.equal(model.state.status, 'ready')
++  assert.equal(model.state.error, '')
++})
++
++for (const [status,membership] of [[null,'none'],['rejected','none'],['approved','revoked'],['rejected','revoked']]) {
++  test(`首次/补正/重申${membership}/${status}：版本白名单，一次POST，成功清旧原因`, async () => {
++    const calls = [], gate = deferred()
++    const { model } = setup((url, options) => { calls.push([url,options]); return options ? gate.promise : Promise.resolve(snapshot(status,membership)) })
++    await model.load()
++    model.state.draft.platform_account = ' X x '; model.state.draft.research_group = '组'; model.state.dirty = true
++    const pending = model.submit(); await Promise.resolve()
++    assert.equal(await model.submit(), false)
++    gate.resolve(snapshot('pending',membership)); assert.equal(await pending, true)
++    const writes = calls.filter(([,o]) => o)
++    assert.equal(writes.length, 1)
++    assert.deepEqual(writes[0][1].body, {platform_account:' X x ',research_group:'组',expected_version:status ? 3 : null})
++    assert.equal(model.state.result.application.reason, null)
++    assert.equal(model.state.result.account.membership_status, membership)
++  })
++}
++
++for (const code of ['VALIDATION_ERROR','PLATFORM_ACCOUNT_LINKED','APPLICATION_VERSION_CONFLICT','APPLICATION_PENDING','DATABASE_BUSY','CSRF_INVALID']) {
++  test(`确定拒绝${code}保留普通输入，不自动重提`, async () => {
++    let writes = 0
++    const { model } = setup((url, options) => { if (options) { writes++; return fail(code) }; return Promise.resolve(snapshot('rejected')) })
++    await model.load(); model.state.dirty = true
++    model.state.draft.platform_account = '人工补正账号'; model.state.draft.research_group = '人工组'
++    assert.equal(await model.submit(), false)
++    assert.equal(writes, 1); assert.equal(model.state.uncertain, false)
++    assert.equal(model.state.draft.platform_account, '人工补正账号')
++    assert.equal(model.state.result.application.reason, '补正原因')
++  })
++}
++
++for (const code of ['NETWORK_UNKNOWN','INVALID_RESPONSE','INTERNAL_ERROR']) {
++  test(`结果不明${code}阻止重提，手动GET核对保存结果`, async () => {
++    let writes = 0, committed = false
++    const { model } = setup((url,options) => { if (options) { writes++; committed = true; return fail(code) }; return Promise.resolve(snapshot(committed ? 'pending' : null)) })
++    await model.load(); model.state.draft.platform_account = 'X'; model.state.draft.research_group = '组'
++    await model.submit()
++    assert.equal(model.state.uncertain, true); assert.equal(model.state.result, null)
++    assert.equal(await model.submit(), false); assert.equal(writes, 1)
++    assert.equal(await model.retry(), true)
++    assert.equal(writes,1); assert.equal(model.state.result.application.status,'pending')
++    assert.equal(model.state.uncertain,false)
++  })
++}
++
++test('核实前清申请/原因；旧读取晚响应不回填，换账号不沿用本人草稿', async () => {
++  const gate=deferred(); let held=false
++  const { auth,model }=setup(() => held ? gate.promise : Promise.resolve(snapshot('rejected')))
++  await model.load(); model.state.draft.platform_account='私密草稿'; model.state.dirty=true
++  held=true; const old=model.load()
++  auth.state.status='checking'; model.conceal()
++  assert.equal(model.state.result,null)
++  gate.resolve(snapshot('rejected')); await old
++  assert.equal(model.state.result,null)
++  auth.state.status='authenticated'; auth.state.account={account_id:2,membership_status:'none'}
++  held=false
++  // 返回账号错误也不能展示。
++  await model.load(); assert.equal(model.state.result,null); assert.equal(model.state.draft.platform_account,'')
++})
++
++test('提交前核实发现active不得POST，也不能把管理员改为member', async () => {
++  let writes=0
++  const { auth,model }=setup((url,o) => { if (o) writes++; return Promise.resolve(snapshot()) })
++  await model.load(); model.state.draft.platform_account='X';model.state.draft.research_group='组'
++  auth.check=async()=>{auth.state.account.membership_status='active';return true}
++  assert.equal(await model.submit(),false);assert.equal(writes,0)
++})
++
++test('POST在途挂起：旧结果丢弃，busy可收口且可手动核对，不重放', async () => {
++  const gate=deferred();let writes=0
++  const { auth,model }=setup((url,o)=>{if(o){writes++;return gate.promise}return Promise.resolve(snapshot(writes?'pending':null))})
++  await model.load();model.state.draft.platform_account='X';model.state.draft.research_group='组'
++  const pending=model.submit();await Promise.resolve()
++  auth.state.status='checking';model.conceal()
++  auth.state.status='authenticated'
++  gate.resolve(snapshot('pending'));await pending
++  assert.equal(model.state.busy,false);assert.equal(model.state.result,null);assert.equal(model.state.uncertain,true)
++  await model.retry();assert.equal(model.state.result.application.status,'pending');assert.equal(writes,1)
++})
++
++test('提交核实期间更换本人账号：不POST旧草稿，收口读取新本人，不留空白卡片', async () => {
++  let writes=0, switched=false
++  const { auth,model }=setup((url,o)=>{if(o)writes++;return Promise.resolve(snapshot(null,'none',switched?2:1))})
++  await model.load();model.state.draft.platform_account='旧本人草稿';model.state.draft.research_group='旧本人组'
++  auth.check=async()=>{switched=true;auth.state.account={account_id:2,membership_status:'none'};model.conceal();return true}
++  await model.submit()
++  assert.equal(writes,0);assert.equal(model.state.owner,2);assert.equal(model.state.status,'ready')
++  assert.equal(model.state.draft.platform_account,'')
++})
++
++for (const [status, membership] of [['approved', 'active'], ['rejected', 'none'], ['approved', 'revoked']]) {
++  test(`S13-REVIEW-001 同页pending→${status}/${membership}清上轮成功提示，当前结果保持`, async () => {
++    let current = snapshot()
++    const { auth, model } = setup((url, options) => {
++      if (options) current = snapshot('pending')
++      return Promise.resolve(current)
++    })
++    await model.load()
++    model.state.draft.platform_account = 'X'; model.state.draft.research_group = '组'
++    assert.equal(await model.submit(), true)
++    assert.match(model.state.notice, /本人申请已保存.*尚未授予成员资格/)
++    current = snapshot(status, membership)
++    current.application.version = 4
++    // 复现App的同组件生命周期：身份重新核实→读取新申请，组件不卸载。
++    auth.state.status = 'checking'; model.conceal()
++    auth.state.status = 'authenticated'; auth.state.account = current.account
++    await model.load()
++    assert.equal(model.state.result.account.membership_status, membership)
++    assert.equal(model.state.result.application.status, status)
++    assert.equal(model.state.notice, '', '旧pending成功提示不能跟随当前结果显示')
++    assert.equal(model.state.result.application.reason, status === 'rejected' ? '补正原因' : null)
++  })
++}
++
++test('重新读取期间及失败后旧成功提示失效，保留普通草稿与可重试错误', async () => {
++  const held = deferred(); let readingAgain = false
++  const { model } = setup((url, options) => readingAgain ? held.promise : Promise.resolve(snapshot(options ? 'pending' : null)))
++  await model.load(); model.state.draft.platform_account = 'X'; model.state.draft.research_group = '组'
++  await model.submit(); assert.match(model.state.notice, /本人申请已保存/)
++  model.state.draft.platform_account = '普通输入'; model.state.dirty = true
++  readingAgain = true
++  const read = model.load()
++  assert.equal(model.state.notice, '', '加载期间不先展示未经本轮核实的操作结果')
++  held.resolve(Promise.reject(new ApiError('受控读取失败', 'DATABASE_UNAVAILABLE')))
++  await read
++  assert.equal(model.state.status, 'error'); assert.match(model.state.error, /未能读取/)
++  assert.equal(model.state.notice, ''); assert.equal(model.state.draft.platform_account, '普通输入')
++})
++
++test('未知提交→GET核对提示可见，再读取新未通过结果清旧核对提示；不重放POST', async () => {
++  let current = snapshot(), writes = 0
++  const { model } = setup((url, options) => {
++    if (options) { writes++; current = snapshot('pending'); return fail('NETWORK_UNKNOWN') }
++    return Promise.resolve(current)
++  })
++  await model.load(); model.state.draft.platform_account = 'X'; model.state.draft.research_group = '组'
++  await model.submit(); assert.equal(model.state.uncertain, true)
++  await model.retry()
++  assert.match(model.state.notice, /已核对当前保存内容/)
++  assert.equal(model.state.uncertain, false)
++  current = snapshot('rejected'); current.application.version = 4
++  await model.load()
++  assert.equal(model.state.notice, '')
++  assert.equal(model.state.result.application.reason, '补正原因')
++  assert.equal(writes, 1)
++})
++
++test('重新读取保持确定拒绝错误/字段与普通补正输入，下一次成功提交显示新成功反馈', async () => {
++  let accepted = false, current = snapshot('rejected')
++  const { model } = setup((url, options) => {
++    if (options && !accepted) return Promise.reject(new ApiError('请核对平台关联', 'PLATFORM_ACCOUNT_LINKED', null, { platform_account: '请联系管理员核对' }))
++    if (options) current = snapshot('pending')
++    return Promise.resolve(current)
++  })
++  await model.load(); model.state.draft.platform_account = '新草稿'; model.state.draft.research_group = '新组'; model.state.dirty = true
++  await model.submit(); await model.load({ keepFeedback: true })
++  assert.equal(model.state.error, '请核对平台关联')
++  assert.equal(model.state.fields.platform_account, '请联系管理员核对')
++  assert.equal(model.state.draft.platform_account, '新草稿')
++  accepted = true; assert.equal(await model.submit(), true)
++  assert.match(model.state.notice, /本人申请已保存/)
++  assert.equal(model.state.error, ''); assert.deepEqual(model.state.fields, {})
++})
+diff --git a/scripts/capture_membership_review.py b/scripts/capture_membership_review.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/capture_membership_review.py
+@@ -0,0 +1,105 @@
++"""故事1.3精简评审输入：完整源码差异/新文件/证据指纹，不递归复制历史证据。"""
++import argparse
++from datetime import datetime, timezone, timedelta
++import difflib
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++import sys
++
++ROOT=Path(__file__).resolve().parents[1]
++BASELINE='49c0d668d1ad6ad13bc99ae3f665d8616e708598'
++DESTINATION=ROOT/'evidence/reviews/1.3/delivery-01'
++GENERATED=['source.patch','documents.patch','evidence-index.md','files.txt','manifest.json']
++
++
++def git(*args):
++    return subprocess.check_output(['git','-c','core.quotePath=false',*args],cwd=ROOT,stderr=subprocess.PIPE)
++
++
++def paths(raw):
++    return [p.decode('utf-8') for p in raw.split(b'\0') if p]
++
++
++def digest(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def category(path):
++    if path.startswith(('backend/','frontend/','scripts/')) or path in {'pyproject.toml','uv.lock','.python-version','.gitattributes','frontend/package-lock.json'}:
++        return 'source'
++    if path.startswith('evidence/'): return 'evidence'
++    return 'documents'
++
++
++def capture():
++    if DESTINATION.exists(): raise RuntimeError('输出目录已存在；请使用--output指定新轮次，保留原捕获。')
++    if git('rev-parse','HEAD').decode().strip()!=BASELINE: raise RuntimeError('HEAD与故事真实基线不一致。')
++    if git('diff','--cached','--name-only').strip(): raise RuntimeError('存在已暂存内容；不修改索引，请先核对。')
++    tracked=set(paths(git('diff','--name-only','-z',BASELINE)))
++    untracked=set(paths(git('ls-files','--others','--exclude-standard','-z')))
++    prefix=DESTINATION.relative_to(ROOT).as_posix()+'/'
++    changed=sorted(p for p in tracked|untracked if not p.startswith(prefix))
++    allowed_csv={'evidence/metrics.csv','evidence/issues.csv','evidence/work-sessions.csv','evidence/worklog.csv'}
++    for p in changed:
++        if p.startswith('evidence/') and not p.startswith(('evidence/acceptance/1.3/','evidence/reviews/1.3/')) and p not in allowed_csv:
++            raise RuntimeError('检测到历史证据变化，停止捕获：'+p)
++        if not (ROOT/p).resolve().is_relative_to(ROOT) or not (ROOT/p).is_file():
++            raise RuntimeError('输入不是当前工作区文件：'+p)
++    entries=[dict(path=p,kind=category(p),git_state='tracked-modified' if p in tracked else 'untracked-new',bytes=(ROOT/p).stat().st_size,sha256=digest(ROOT/p)) for p in changed]
++    if sum(e['bytes'] for e in entries)>25*1024*1024:
++        raise RuntimeError('当期输入超过工具25MiB检查阈值；先检查范围，不能递归打包或分片掩盖。')
++    DESTINATION.mkdir(parents=True,exist_ok=True)
++    for kind,name in [('source','source.patch'),('documents','documents.patch')]:
++        selected=[e['path'] for e in entries if e['kind']==kind]
++        existing=[p for p in selected if p in tracked]
++        output=git('diff','--no-ext-diff','--no-color','--unified='+('3' if kind=='source' else '0'),BASELINE,'--',*existing) if existing else b''
++        for p in selected:
++            if p not in untracked: continue
++            body=(ROOT/p).read_text(encoding='utf-8').splitlines(keepends=True)
++            patch='diff --git a/'+p+' b/'+p+'\nnew file mode 100644\n'+''.join(difflib.unified_diff([],body,fromfile='/dev/null',tofile='b/'+p))
++            output+=patch.encode('utf-8')
++        (DESTINATION/name).write_bytes(output)
++    evidence=[e for e in entries if e['kind']=='evidence']
++    index=['# 故事1.3证据文件清单及大小','',f'真实基线：`{BASELINE}`。代码尚未提交。','',
++           '只列当期新增/修改证据；历史资料在该Git基线和原路径中保留。没有新建ZIP、源码快照包或分片。源码差异不包含历史证据正文。',
++           '','| 文件 | 字节 | SHA-256 |','| --- | ---: | --- |']
++    index += [f"| `{e['path']}` | {e['bytes']} | `{e['sha256']}` |" for e in evidence]
++    total=sum(e['bytes'] for e in evidence)
++    index += ['',f'当期证据载荷合计：{total:,}字节（{total/1024/1024:.3f}MiB），不含本delivery目录的派生索引/差异。',
++              '','本目录的source.patch含全部新增和已跟踪源码；documents.patch为当期文档差异；CSV及证据变化按本表列大小/指纹，原文在真实路径，不嵌入历史报告、ZIP或完整补丁。',
++              '','派生自哈希边界：manifest.json不散列自身；files.txt包含这五个输出的路径。源输入和其余派生文件均有原字节指纹，重新运行会更新当前捕获，不改变任何原始测试报告。',
++              '','历史引用：evidence/acceptance/1.1/closeout.md、evidence/acceptance/1.2/closeout.md及各自reviews均由上述基线提供。']
++    (DESTINATION/'evidence-index.md').write_text('\n'.join(index)+'\n',encoding='utf-8')
++    all_paths=sorted(changed+[prefix+p for p in GENERATED])
++    (DESTINATION/'files.txt').write_text('\n'.join(all_paths)+'\n',encoding='utf-8')
++    derived=[dict(path=prefix+p,bytes=(DESTINATION/p).stat().st_size,sha256=digest(DESTINATION/p)) for p in GENERATED if p!='manifest.json']
++    manifest=dict(recorded_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),baseline_commit=BASELINE,
++                  code_state='main未提交工作区；未暂存/提交/推送',files=entries,derived=derived,
++                  source_paths=[e['path'] for e in entries if e['kind']=='source'],
++                  self_hash_exclusion=prefix+'manifest.json',
++                  archive='未创建ZIP/源码快照/分片；只生成完整源码差异、针对性文档差异和证据清单/指纹',
++                  excluded=['.analysis临时数据库/浏览器配置/随机口令及派生helper','个人instance配置/数据库/备份','.venv/node_modules/dist/缓存','既有历史ZIP/补丁/证据目录递归复制'],
++                  source_patch_bytes=(DESTINATION/'source.patch').stat().st_size,evidence_payload_bytes=total)
++    (DESTINATION/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    # 覆盖核对使用Git候选集，不能漏掉未跟踪新增源码。
++    source=(DESTINATION/'source.patch').read_text(encoding='utf-8')
++    missing=[p for p in manifest['source_paths'] if ('diff --git a/'+p+' b/'+p) not in source]
++    if missing: raise RuntimeError('源码差异遗漏：'+repr(missing))
++    git('diff','--check')
++    result=dict(changed_files=len(all_paths),source_files=len(manifest['source_paths']),source_patch_bytes=manifest['source_patch_bytes'],
++                evidence_payload_bytes=total,delivery_bytes=sum(p.stat().st_size for p in DESTINATION.iterdir() if p.is_file()),archives_created=0,missing_sources=missing)
++    print(json.dumps(result,ensure_ascii=False,indent=2))
++
++
++if __name__=='__main__':
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output',default=str(DESTINATION))
++    args=parser.parse_args()
++    DESTINATION=Path(args.output).resolve()
++    if not DESTINATION.is_relative_to(ROOT/'evidence/reviews/1.3'):
++        raise RuntimeError('捕获输出必须在本故事评审目录内。')
++    try:capture()
++    except Exception as error:
++        print(str(error),file=sys.stderr);raise
+diff --git a/scripts/verify_membership_edge.mjs b/scripts/verify_membership_edge.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_membership_edge.mjs
+@@ -0,0 +1,124 @@
++// 实际稳定Edge/CDP；仅连接test隔离worker，随机口令从进程环境读取，不记录。
++import { spawn } from 'node:child_process'
++import { existsSync } from 'node:fs'
++import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++const [base, output, mode] = process.argv.slice(2)
++const password = process.env.MEMBERSHIP_TEST_PASSWORD
++if (!password) throw new Error('缺少本机隔离登录前置')
++const executable = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
++if (!executable) throw new Error('未找到稳定Edge')
++await mkdir(output,{recursive:true})
++const pause = ms => new Promise(r=>setTimeout(r,ms))
++async function until(fn) {
++  const deadline=Date.now()+15000
++  while(Date.now()<deadline) { try { if(await fn()) return } catch {} await pause(70) }
++  throw new Error('等待页面状态超时')
++}
++function expect(value,message) { if(!value) throw new Error(message) }
++async function open() {
++  const profile=await mkdtemp(path.resolve('.analysis/edge-membership-'))
++  const child=spawn(executable,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{windowsHide:true,stdio:'ignore'})
++  let port
++  await until(async()=>{try {port=(await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0];return !!port}catch{return false}})
++  const target=await(await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(base+'/login')}`,{method:'PUT'})).json()
++  const socket=new WebSocket(target.webSocketDebuggerUrl)
++  await new Promise((r,j)=>{socket.onopen=r;socket.onerror=j})
++  let next=0;const pending=new Map()
++  socket.onmessage=event=>{const result=JSON.parse(event.data),entry=pending.get(result.id);if(!entry)return;pending.delete(result.id);clearTimeout(entry.timer);if(result.error)entry.reject(new Error(result.error.message));else entry.resolve(result.result)}
++  function call(method,params={}){return new Promise((resolve,reject)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);reject(new Error(method+'超时'))},15000);pending.set(id,{resolve,reject,timer});socket.send(JSON.stringify({id,method,params}))})}
++  async function evaluate(expression){const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw new Error('浏览器检查表达式失败');return r.result.value}
++  async function key(key,code,windowsVirtualKeyCode,modifiers=0){for(const type of ['keyDown','keyUp'])await call('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode,modifiers,...(key==='Enter'&&type==='keyDown'?{text:'\r'}:{})})}
++  async function fill(id,value){await evaluate(`document.getElementById(${JSON.stringify(id)}).focus()`);await key('a','KeyA',65,2);await call('Input.insertText',{text:value})}
++  async function click(text){expect(await evaluate(`(()=>{const e=[...document.querySelectorAll('button,a')].find(e=>e.textContent.trim()===${JSON.stringify(text)});if(!e)return false;e.focus();return true})()`),'未找到操作：'+text);await key('Enter','Enter',13)}
++  async function login(name){await until(()=>evaluate("!!document.getElementById('identifier') && !document.querySelector('fieldset').disabled"));await fill('identifier',name);await fill('password',password);await key('Enter','Enter',13);await until(()=>evaluate("location.pathname==='/account' && !!document.querySelector('[data-account=email]')"));await click('成员资格');await ready()}
++  async function ready(){await until(()=>evaluate("location.pathname==='/membership' && !!document.getElementById('application-result')"))}
++  async function logout(){await click('退出登录');await until(()=>evaluate("location.pathname==='/login' && !!document.getElementById('identifier') && !document.querySelector('fieldset').disabled"))}
++  async function screenshot(name){await writeFile(path.join(output,name+'.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'))}
++  await call('Page.enable');await call('Network.enable');await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++  return {call,evaluate,key,fill,click,login,ready,logout,screenshot,async close(){socket.close();child.kill()}}
++}
++const checks=[],measurements=[]
++let a,b
++try {
++  a=await open();const version=await a.call('Browser.getVersion')
++  await a.login(mode==='--smoke'?'Apply_开发':'Apply_新')
++  expect(await a.evaluate("document.body.innerText.includes('尚未申请') && !document.body.innerText.includes('服务器列表') && !document.body.innerText.includes('账号查找')"),'未申请或导航边界失败')
++  await a.click('提交成员资格申请')
++  await until(()=>a.evaluate("document.activeElement.id==='platform_account' && document.getElementById('platform_account').getAttribute('aria-invalid')==='true'"))
++  await a.fill('platform_account','  New_X x  ');await a.key('Tab','Tab',9)
++  expect(await a.evaluate("document.activeElement.id==='research_group'"),'Tab未到课题组')
++  await a.call('Input.insertText',{text:'虚构申请组'});await a.key('Tab','Tab',9)
++  expect(await a.evaluate("document.activeElement.type==='submit'"),'Tab未到提交')
++  await a.screenshot('first-form-1280')
++  await a.key('Enter','Enter',13)
++  await until(()=>a.evaluate("document.body.innerText.includes('待审核') && !document.getElementById('platform_account')"))
++  const saved=await a.evaluate("(async()=>{const r=await fetch('/api/me/membership-application');const p=await r.json();return {cache:r.headers.get('Cache-Control'),data:p.data}})()")
++  expect(saved.cache==='no-store'&&saved.data.account.membership_status==='none'&&saved.data.application.platform_account==='New_X x'&&saved.data.application.version===1,'首次保存不符合')
++  await a.call('Page.reload');await a.ready()
++  expect(await a.evaluate("document.querySelector('[data-application=platform]').textContent==='New_X x'"),'刷新未持久')
++  await a.logout();await a.login(mode==='--smoke'?'Apply_开发':'Apply_新')
++  expect(await a.evaluate("document.body.innerText.includes('待审核')"),'重登未持久')
++  await a.screenshot('pending-1280')
++  checks.push('真实注册前置→键盘本人导航/空字段焦点/Tab/Enter→首次pending→刷新/退出重登；none保持/no-store/无共享入口')
++  if(mode!=='--smoke') {
++    b=await open();await b.login('Apply_有效')
++    expect(await b.evaluate("document.body.innerText.includes('当前成员资格有效') && !document.getElementById('platform_account')"),'active自行重申入口错误')
++    const privacy=await b.evaluate(`(async()=>{const r=await fetch('/api/me/membership-application?account_id=${saved.data.account.account_id}');return {status:r.status,text:await r.text()}})()`)
++    expect(privacy.status===422&&!privacy.text.includes('虚构申请组'),'普通成员伪造他人申请泄露')
++    await b.screenshot('active-fixture');await b.logout();await b.login('Apply_他')
++    expect(await b.evaluate("document.body.innerText.includes('PRIVATE_OTHER_REASON_仅本人')"),'独立本人原因错误')
++    expect(await a.evaluate("!document.body.innerText.includes('PRIVATE_OTHER_REASON_仅本人')"),'独立会话原因串号')
++    await a.logout();await a.login('Apply_拒')
++    expect(await a.evaluate("document.querySelector('[data-application=reason]').textContent.includes('<script>fixture_text_only</script>') && !document.querySelector('[data-application=reason] script')"),'原因未转义')
++    for(const [width,height]of [[1280,720],[1440,900],[640,720]]){
++      await a.call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false})
++      await a.fill('platform_account','Long_X Aa '+'长'.repeat(200));await a.fill('research_group','虚构长课题组'.repeat(40))
++      const m=await a.evaluate("({width:innerWidth,height:innerHeight,ratio:devicePixelRatio,overflow:document.documentElement.scrollWidth>innerWidth,input:[...document.querySelectorAll('input')].map(e=>({height:e.getBoundingClientRect().height,length:e.value.length,scrollable:e.scrollWidth>=e.clientWidth})),reason:document.querySelector('[data-application=reason]').textContent.length})")
++      await writeFile(path.join(output,'measurement-'+width+'.json'),JSON.stringify(m,null,2)+'\n')
++      expect(m.width===width&&m.height===height&&m.ratio===1&&!m.overflow&&m.input.every(e=>e.height>=44&&e.scrollable)&&m.reason>400,'窗口/长文本/控件不符合')
++      measurements.push(m);await a.screenshot('rejected-form-'+width)
++    }
++    await a.call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++    await a.evaluate("window.nativeFetch=window.fetch;window.writes=0;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(args[0]==='/api/me/membership-application'&&args[1]?.method==='POST'){window.writes++;throw new TypeError('fixture lost response')}return r}")
++    await a.click('补正后重新提交')
++    await until(()=>a.evaluate("document.body.innerText.includes('暂未确认提交结果')"))
++    expect(await a.evaluate("window.writes===1 && !document.getElementById('platform_account')"),'结果不明自动重放或允许覆盖')
++    await a.screenshot('unknown-submission')
++    await a.evaluate('window.fetch=window.nativeFetch');await a.click('核对本人当前申请');await a.ready()
++    expect(await a.evaluate("document.body.innerText.includes('待审核')&&!document.querySelector('[data-application=reason]')&&window.writes===1"),'补正核对没有清旧原因或重复POST')
++    const corrected=await a.evaluate("(async()=> (await (await fetch('/api/me/membership-application')).json()).data.application)()")
++    expect(corrected.version===4&&corrected.reason===null&&corrected.platform_account.startsWith('Long_X Aa '),'补正版本/内容错误')
++    checks.push('active/rejected合法fixture、独立会话本人隐私；1280/1440/640与长原因转义、输入可完整滚动；补正真实保存后模拟丢响应→手动GET，POST一次，旧原因清除')
++    await a.logout();await a.login('Apply_撤')
++    expect(await a.evaluate("document.body.innerText.includes('成员资格已撤销')&&document.body.innerText.includes('旧申请通过不代表当前资格有效')&&!!document.getElementById('platform_account')"),'撤销/历史approved混淆')
++    await a.screenshot('revoked-fixture-before')
++    await a.click('提交原账号重新申请');await until(()=>a.evaluate("document.body.innerText.includes('待审核')&&!document.getElementById('platform_account')"))
++    const revoked=await a.evaluate("(async()=> (await (await fetch('/api/me/membership-application')).json()).data)()")
++    expect(revoked.account.membership_status==='revoked'&&revoked.application.version===4&&revoked.account.role==='member','重申授资格/角色或版本错误')
++    await a.screenshot('revoked-pending')
++    await a.click('我的账号');await until(()=>a.evaluate("!!document.querySelector('[data-account=email]')"))
++    expect(await a.evaluate("document.body.innerText.includes('成员资格已撤销')"),'P05摘要不一致')
++    await a.click('成员资格');await a.ready()
++    await a.evaluate("window.nativeFetch=window.fetch;window.fetch=async(...args)=>{if(args[0]==='/api/me/membership-application')throw new TypeError('fixture read failure');return window.nativeFetch(...args)};window.dispatchEvent(new Event('focus'))")
++    await until(()=>a.evaluate("document.body.innerText.includes('未能读取本人当前申请')"))
++    expect(await a.evaluate("!document.body.innerText.includes('尚未申请')&&!document.querySelector('[data-application=platform]')"),'读取失败伪报空或旧内容保留')
++    await a.screenshot('read-failure');await a.evaluate('window.fetch=window.nativeFetch');await a.click('核对本人当前申请');await a.ready()
++    // 截住旧申请响应，真实退出后释放；旧原因/资料不能回填。
++    await a.evaluate("window.held=false;window.once=true;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(args[0]==='/api/me/membership-application'&&window.once){window.once=false;window.held=true;await new Promise(resolve=>window.releaseOld=resolve)}return r};window.dispatchEvent(new Event('focus'))")
++    await until(()=>a.evaluate('window.held'))
++    await a.evaluate("(async()=>{const c=await(await window.nativeFetch('/api/auth/csrf')).json();await window.nativeFetch('/api/auth/logout',{method:'POST',headers:{'X-CSRFToken':c.data.csrf_token,'Content-Type':'application/json'},body:'{}'});window.dispatchEvent(new Event('pageshow'))})()")
++    await until(()=>a.evaluate("location.pathname==='/login'&&!!document.getElementById('identifier')"))
++    await a.evaluate('window.releaseOld();window.fetch=window.nativeFetch');await pause(200)
++    expect(await a.evaluate("!document.querySelector('[data-application=platform]') && !document.body.innerText.includes('FixturePlatform-2')"),'旧申请回填')
++    await a.call('Page.navigate',{url:base+'/membership'});await until(()=>a.evaluate("location.pathname==='/login'"))
++    checks.push('revoked/历史approved合法fixture→真实原账号重申，资格保持revoked/P05一致；读取失败不是空、手动恢复；旧申请晚响应在真实退出后不回填/深链接回登录')
++  }
++  const safety=await a.evaluate("({storage:localStorage.length+sessionStorage.length,url:location.pathname})")
++  expect(safety.storage===0,'敏感数据进入持久存储')
++  await writeFile(path.join(output,'results.json'),JSON.stringify({version,checks,measurements,safety,fixture_limit:'状态fixture不是实际审核/撤销；自动技术自检不是人工接受或独立评审'},null,2)+'\n')
++  console.log(JSON.stringify({version,checks,measurements,safety},null,2))
++} catch(error) {
++  if(a){await a.screenshot('failure');await writeFile(path.join(output,'failure.json'),JSON.stringify({error:error.message,page:await a.evaluate('({url:location.pathname,text:document.body.innerText,focus:document.activeElement.id})')},null,2)+'\n')}
++  throw error
++} finally {if(a)await a.close();if(b)await b.close()}
+diff --git a/scripts/verify_membership_feedback.mjs b/scripts/verify_membership_feedback.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_membership_feedback.mjs
+@@ -0,0 +1,89 @@
++// 拼接既有Edge helper，在忽略目录运行；随机口令仅来自进程环境。
++const signal = process.env.MEMBERSHIP_FEEDBACK_SIGNAL
++const checks = []
++let browser, version
++async function observe(label) {
++  const value = await browser.evaluate(`(async()=>{const response=await fetch('/api/me/membership-application');return {
++    text:document.body.innerText,path:location.pathname,title:document.getElementById('application-result')?.textContent,
++    notices:[...document.querySelectorAll('main [role=status]')].map(e=>e.textContent),
++    errors:[...document.querySelectorAll('main [role=alert]')].map(e=>e.textContent),
++    identity:document.querySelector('.nav-identity')?.textContent,marker:window.feedbackSameComponent,
++    posts:window.feedbackPosts,cache:response.headers.get('Cache-Control'),api:(await response.json()).data}})()`)
++  checks.push({label,...value})
++  await writeFile(path.join(output,'observations.json'),JSON.stringify({version,checks},null,2)+'\n')
++  return value
++}
++async function fixture(step, membership, status) {
++  await writeFile(signal+'-'+step+'.ready','ready')
++  await until(async()=>{try{return(await readFile(signal+'-'+step+'.done','utf8'))==='done'}catch{return false}})
++  await browser.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>browser.evaluate(`document.getElementById('application-result')?.textContent.includes(${JSON.stringify(membership==='active'?'当前成员资格有效':membership==='revoked'?'成员资格已撤销':'尚未获得成员资格')}) && document.querySelector('.status-tag')?.textContent===${JSON.stringify(status==='approved'?'通过':'未通过')}`))
++  const value=await observe('fixture-'+step+'-'+membership+'/'+status)
++  expect(value.marker==='同页保持挂载'&&value.path==='/membership','组件被刷新或路径改变')
++  expect(value.api.account.membership_status===membership&&value.api.application.status===status,'API与前置不一致')
++  await browser.screenshot('state-'+step+'-'+membership+'-'+status)
++  expect(!value.text.includes('本人申请已保存，待管理员人工核对；尚未授予成员资格。'),'旧pending成功提示与新结果同时显示')
++  expect(!value.text.includes('已核对当前保存内容，请查看本人的最新申请和状态后决定下一步。'),'上轮核对提示跨状态残留')
++  return value
++}
++try {
++  browser=await open();version=await browser.call('Browser.getVersion')
++  await browser.login('Apply_新')
++  await browser.evaluate(`window.feedbackSameComponent='同页保持挂载';window.feedbackPosts=0;window.feedbackFetch=window.fetch;
++    window.fetch=async(...args)=>{const r=await window.feedbackFetch(...args);if(args[0]==='/api/me/membership-application'&&args[1]?.method==='POST')window.feedbackPosts++;return r}`)
++  await browser.fill('platform_account','Feedback_Fixture_X');await browser.fill('research_group','虚构反馈组')
++  await browser.click('提交成员资格申请')
++  await until(()=>browser.evaluate("document.body.innerText.includes('本人申请已保存，待管理员人工核对；尚未授予成员资格。')"))
++  const pending=await observe('首次真实提交pending成功提示可见')
++  expect(pending.api.account.membership_status==='none'&&pending.api.application.status==='pending'&&pending.posts===1,'首次申请不符')
++  await browser.screenshot('pending-feedback-visible')
++  await fixture(1,'active','approved')
++  await fixture(2,'revoked','approved')
++  expect(await browser.evaluate("!!document.getElementById('platform_account')"),'撤销后无原账号重申入口')
++  // 实际重申落库后只向应用丢弃响应；不改变产品发送/审核逻辑。
++  await browser.evaluate(`window.feedbackCurrentFetch=window.fetch;window.loseSubmission=true;
++    window.fetch=async(...args)=>{const r=await window.feedbackCurrentFetch(...args);if(args[0]==='/api/me/membership-application'&&args[1]?.method==='POST'&&window.loseSubmission){window.loseSubmission=false;throw new TypeError('fixture response withheld')}return r}`)
++  await browser.click('提交原账号重新申请')
++  await until(()=>browser.evaluate("document.body.innerText.includes('暂未确认提交结果')"))
++  const unknown=await observe('重申响应不明保留核对提示')
++  expect(unknown.posts===2&&unknown.errors.some(e=>e.includes('暂未确认')),'结果不明未反馈或重放')
++  await browser.screenshot('unknown-feedback-visible')
++  await browser.click('核对本人当前申请')
++  await until(()=>browser.evaluate("document.body.innerText.includes('已核对当前保存内容')"))
++  const checked=await observe('手动GET后本轮核对提示可见')
++  expect(checked.api.account.membership_status==='revoked'&&checked.api.application.status==='pending'&&checked.posts===2,'GET核对不符')
++  await fixture(3,'revoked','rejected')
++  expect(await browser.evaluate("document.querySelector('[data-application=reason]').textContent.includes('请补正')"),'未通过原因丢失')
++  await browser.fill('research_group','补正后的虚构反馈组');await browser.click('提交原账号重新申请')
++  await until(()=>browser.evaluate("document.body.innerText.includes('本人申请已保存')"))
++  const corrected=await observe('补正真实保存后新成功提示可见')
++  expect(corrected.posts===3&&corrected.api.application.reason===null,'补正旧原因未清或重放')
++  await fixture(4,'active','approved')
++  expect(await browser.evaluate("!document.getElementById('platform_account')"),'active仍有申请表单')
++  // 另一个合法本人账号，覆盖pending直接变为rejected。
++  await browser.logout();await browser.login('Apply_开发')
++  await browser.evaluate("window.feedbackSameComponent='同页保持挂载'")
++  await browser.fill('platform_account','Feedback_Another_X');await browser.fill('research_group','虚构另一个组')
++  await browser.click('提交成员资格申请')
++  await until(()=>browser.evaluate("document.body.innerText.includes('本人申请已保存')"))
++  await fixture(5,'none','rejected')
++  // 真正读取失败要可重试；恢复后普通输入保留，不残留错误或旧成功提示。
++  await browser.fill('research_group','待保存的普通输入')
++  await browser.evaluate(`window.feedbackBeforeFailure=window.fetch;window.fetch=async(...args)=>{
++    if(args[0]==='/api/me/membership-application'&&args[1]?.method!=='POST')throw new TypeError('fixture read failed');return window.feedbackBeforeFailure(...args)};
++    window.dispatchEvent(new Event('focus'))`)
++  await until(()=>browser.evaluate("document.body.innerText.includes('未能读取本人当前申请')"))
++  expect(await browser.evaluate("!document.body.innerText.includes('尚未申请')&&!document.body.innerText.includes('本人申请已保存')"),'失败误报空或残留成功')
++  await browser.screenshot('read-error-visible')
++  await browser.evaluate('window.fetch=window.feedbackBeforeFailure')
++  await browser.click('核对本人当前申请');await browser.ready()
++  const recovered=await observe('读取失败后恢复，普通输入保留')
++  expect(recovered.errors.length===0&&await browser.evaluate("document.getElementById('research_group').value==='待保存的普通输入'"),'恢复错误或普通草稿异常')
++  const safety=await browser.evaluate('({storage:localStorage.length+sessionStorage.length,width:innerWidth,height:innerHeight,ratio:devicePixelRatio})')
++  expect(safety.storage===0&&safety.width===1280&&safety.height===720&&safety.ratio===1,'敏感存储或视口边界错误')
++  await writeFile(path.join(output,'result.json'),JSON.stringify({version,checks,safety,passed:true,fixture_only:true,independent_review:false,human_acceptance:null},null,2)+'\n')
++  console.log(JSON.stringify({checks:checks.length,passed:true,safety}))
++} catch(error) {
++  if(browser){await browser.screenshot('failure');await writeFile(path.join(output,'failure.json'),JSON.stringify({error:error.message,version,checks,page:await browser.evaluate('({path:location.pathname,text:document.body.innerText})'),passed:false},null,2)+'\n')}
++  throw error
++} finally {if(browser)await browser.close()}
+diff --git a/scripts/verify_membership_feedback.py b/scripts/verify_membership_feedback.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_membership_feedback.py
+@@ -0,0 +1,130 @@
++"""S13-REVIEW-001：隔离前置推进与实际Edge同页反馈回归；不是正式审核/撤销。"""
++import argparse
++from datetime import datetime, timezone, timedelta
++import hashlib
++import json
++import os
++from pathlib import Path
++import secrets
++import shutil
++import subprocess
++import sys
++import tempfile
++import time
++
++from verify_runtime import ROOT, free_port, run, server, wait_url
++
++
++def worker(port, local):
++    import waitress
++    from verify_membership_runtime import worker as isolated_worker
++    original = waitress.serve
++
++    def expose_local_metadata(app, **kwargs):
++        # 仅本地忽略目录，既无HTTP控制入口，也不提供真实数据库参数。
++        from app.infrastructure.mail import MockSMTP
++        assert app.extensions.get('test_directory') is not None
++        assert isinstance(app.extensions['mail'], MockSMTP)
++        (local/'metadata.json').write_text(json.dumps({'database': str(app.config['DATABASE_PATH'])}), encoding='utf-8')
++        return original(app, **kwargs)
++
++    waitress.serve = expose_local_metadata
++    isolated_worker(port, local/'credentials.json')
++
++
++def fixture(database, action, login_name):
++    from app.data.database import opened, transaction
++    with opened(database) as db, transaction(db):
++        account = dict(db.execute('SELECT id,membership_status,management_role FROM accounts WHERE login_name=?', (login_name,)).fetchone())
++        reviewer = db.execute("SELECT id FROM accounts WHERE login_name='Fixture_核对人'").fetchone()[0]
++        before = dict(db.execute('SELECT * FROM membership_applications WHERE account_id=?', (account['id'],)).fetchone())
++        now = time.time_ns()//1_000_000
++        if action == 'approve':
++            assert before['status'] == 'pending' and account['membership_status'] != 'active'
++            db.execute("UPDATE membership_applications SET status='approved',reason=NULL,version=version+1,reviewer_id=?,reviewed_at=? WHERE account_id=?", (reviewer,now,account['id']))
++            db.execute("UPDATE accounts SET membership_status='active',management_role='member' WHERE id=?", (account['id'],))
++            db.execute('INSERT INTO verified_profiles VALUES(?,?,?,?,1,?,?) ON CONFLICT(account_id) DO UPDATE SET platform_account=excluded.platform_account,platform_key=excluded.platform_key,research_group=excluded.research_group,version=verified_profiles.version+1,verified_by=excluded.verified_by,verified_at=excluded.verified_at',
++                       (account['id'],before['proposed_platform_account'],before['proposed_platform_account'],before['proposed_research_group'],reviewer,now))
++        elif action == 'reject':
++            assert before['status'] == 'pending' and account['membership_status'] != 'active'
++            db.execute("UPDATE membership_applications SET status='rejected',reason='隔离前置：请补正课题组对应关系',version=version+1,reviewer_id=?,reviewed_at=? WHERE account_id=?", (reviewer,now,account['id']))
++        elif action == 'revoke':
++            assert account['membership_status'] == 'active' and account['management_role'] == 'member'
++            db.execute("UPDATE accounts SET membership_status='revoked',revocation_seq=revocation_seq+1 WHERE id=?", (account['id'],))
++        else:
++            raise ValueError('未知隔离前置')
++    with opened(database) as third:
++        after = dict(third.execute('SELECT * FROM membership_applications WHERE account_id=?', (account['id'],)).fetchone())
++        current = dict(third.execute('SELECT id,membership_status,management_role FROM accounts WHERE id=?', (account['id'],)).fetchone())
++        assert third.execute('PRAGMA foreign_key_check').fetchone() is None
++    return dict(action=action,login_name=login_name,before=before,after=after,account_before=account,account_after=current,
++                independent_connection=True,third_connection_verified=True,fixture_only=True)
++
++
++def execute(base, destination, local, env):
++    helper_source = ROOT/'scripts/verify_membership_edge.mjs'
++    body_source = ROOT/'scripts/verify_membership_feedback.mjs'
++    script = local/'probe.mjs'
++    script.write_text(helper_source.read_text(encoding='utf-8').split('const checks=[],measurements=[]')[0] + body_source.read_text(encoding='utf-8'), encoding='utf-8')
++    node_env = dict(env, MEMBERSHIP_TEST_PASSWORD=json.loads((local/'credentials.json').read_text(encoding='utf-8'))['password'], MEMBERSHIP_FEEDBACK_SIGNAL=str(local/'step'))
++    database = Path(json.loads((local/'metadata.json').read_text(encoding='utf-8'))['database']).resolve()
++    assert database.name == 'test.sqlite3' and database.parent.parent == Path(tempfile.gettempdir()).resolve()
++    actions = [('approve','Apply_新'),('revoke','Apply_新'),('reject','Apply_新'),('approve','Apply_新'),('reject','Apply_开发')]
++    with (destination/'edge.log').open('w',encoding='utf-8') as log:
++        process = subprocess.Popen([shutil.which('node'),str(script),base,str(destination)],cwd=ROOT,env=node_env,stdout=log,stderr=subprocess.STDOUT,
++                                   creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
++        records = []
++        try:
++            for index,(action,login_name) in enumerate(actions,1):
++                signal = local/f'step-{index}'
++                deadline = time.monotonic()+25
++                while not Path(str(signal)+'.ready').exists():
++                    if process.poll() is not None:
++                        code=process.wait()
++                        raise RuntimeError(f'Edge在第{index}步之前退出{code}；查看独立失败结果。')
++                    if time.monotonic()>deadline: raise RuntimeError('Edge未到达隔离前置检查点。')
++                    time.sleep(.04)
++                record=fixture(database,action,login_name);records.append(record)
++                (destination/'database-results.json').write_text(json.dumps(records,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++                Path(str(signal)+'.done').write_text('done',encoding='utf-8')
++            if process.wait(timeout=30): raise RuntimeError('Edge反馈回归未通过，查看failure.json。')
++        finally:
++            if process.poll() is None: process.kill();process.wait(timeout=10)
++
++
++def verify(destination, paths):
++    destination.mkdir(parents=True,exist_ok=False)
++    env={k:v for k,v in os.environ.items() if not k.startswith('SMTP_') and k not in {'APP_MODE','DATABASE_PATH','SECRET_KEY','OTP_HMAC_KEY'}}
++    env['PYTHONIOENCODING']='utf-8'
++    npm=shutil.which('npm.cmd' if os.name=='nt' else 'npm')
++    run([npm,'--prefix','frontend','run','build'],ROOT,env,destination,'build')
++    for source in paths:
++        out=destination/source;out.mkdir()
++        local=ROOT/'.analysis'/('membership-feedback-'+secrets.token_hex(6));local.mkdir(parents=True)
++        port,vite_port=free_port(),free_port()
++        command=[sys.executable,str(Path(__file__).resolve()),'--worker','--port',str(port),'--local',str(local)]
++        with server(command,ROOT,env,out/'worker.log'):
++            base=f'http://127.0.0.1:{port}';wait_url(base+'/api/system/status')
++            if source=='waitress': execute(base,out,local,env)
++            else:
++                vite_env=dict(env,BACKEND_PORT=str(port))
++                with server([npm,'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,vite_env,out/'vite.log'):
++                    base=f'http://127.0.0.1:{vite_port}';wait_url(base)
++                    execute(base,out,local,env)
++    result=dict(recorded_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),baseline_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
++                paths=paths,source_sha256={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['frontend/src/membership.js','frontend/tests/membership.test.js','scripts/verify_membership_feedback.py','scripts/verify_membership_feedback.mjs','scripts/verify_membership_edge.mjs']},
++                real_mail_attempts=0,personal_database_used=False,fixture_only=True,independent_review=False,human_acceptance=None,
++                boundary='前置仅推进临时库合法状态，不是1.4审核/1.6撤销/T-02，不计真实业务闭环。')
++    (destination/'runtime-results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(json.dumps(result,ensure_ascii=False,indent=2))
++
++
++if __name__=='__main__':
++    sys.path.insert(0,str(ROOT/'backend'))
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output');parser.add_argument('--paths',nargs='+',choices=['waitress','vite'],default=['waitress','vite'])
++    parser.add_argument('--worker',action='store_true');parser.add_argument('--port',type=int);parser.add_argument('--local')
++    args=parser.parse_args()
++    if args.worker: worker(args.port,Path(args.local))
++    elif args.output: verify(Path(args.output).resolve(),args.paths)
++    else: parser.error('指定--output新的证据目录。')
+diff --git a/scripts/verify_membership_runtime.py b/scripts/verify_membership_runtime.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_membership_runtime.py
+@@ -0,0 +1,115 @@
++"""1.3隔离运行与人工前置；临时库/MockSMTP，fixture不是真实审核或撤销。"""
++
++import argparse
++from datetime import datetime, timedelta, timezone
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import secrets
++import shutil
++import subprocess
++import sys
++import time
++
++from verify_runtime import ROOT, free_port, http, run, server, wait_url
++
++ACCOUNTS = [('Apply_新',None,'none'), ('Apply_拒','rejected','none'),
++            ('Apply_撤','approved','revoked'), ('Apply_有效','approved','active'),
++            ('Apply_待','pending','none'), ('Apply_他','rejected','none'),
++            ('Apply_开发',None,'none'),
++            ('Fixture_核对人','approved','active')]
++
++
++def worker(port, credentials):
++    # test在读取个人配置前即隔离；后续仅限制为当前bootstrap权限，不切换发送通道。
++    sys.path.insert(0,str(ROOT/'backend'))
++    from app import create_app
++    from app.data.database import opened, transaction
++    from waitress import serve
++    app=create_app({'APP_MODE':'test'})
++    app.config['APP_MODE']='bootstrap'
++    password=secrets.token_urlsafe(24)
++    credentials=Path(credentials).resolve()
++    local=(ROOT/'.analysis').resolve()
++    if not credentials.is_relative_to(local):
++        raise RuntimeError('隔离登录资料只能写入被Git忽略的.analysis目录。')
++    credentials.parent.mkdir(parents=True,exist_ok=True)
++    # 随机工具口令仅供本机，不进入聊天、证据、参数或Git；停止工具后失效。
++    credentials.write_text(json.dumps({'password':password,'accounts':[name for name,_,_ in ACCOUNTS]},ensure_ascii=False,indent=2),encoding='utf-8')
++    def post(client,path,payload):
++        token=client.get('/api/auth/csrf').json['data']['csrf_token']
++        return client.post('/api/'+path,json=payload,headers={'X-CSRFToken':token})
++    ids=[]
++    for i,(name,status,membership) in enumerate(ACCOUNTS):
++        client=app.test_client()
++        flow=post(client,'auth/register/start',dict(login_name=name,email=f'fixture-{i}@example.org',password=password)).json['data']
++        code=re.search(r'验证码：([0-9]{6})',app.extensions['mail'].deliveries[-1]['body']).group(1)
++        payload={k:flow[k] for k in ('flow_id','flow_token','generation','submission_version','email')}
++        assert post(client,'auth/register/complete',payload|{'code':code}).json['code']=='REGISTERED'
++        logged=post(client,'auth/login',dict(identifier=name,password=password))
++        assert logged.status_code==200
++        ids.append(logged.json['data']['account']['account_id'])
++        if status=='pending':
++            assert post(client,'me/membership-application',dict(platform_account='PendingPlatform',research_group='虚构待审组',expected_version=None)).status_code==200
++    # 尚未引入的审核/撤销状态，仅在临时库准备；没有产品测试API、网页自批或T-02。
++    reviewer=ids[-1]
++    fixture_time=time.time_ns()//1_000_000-2000
++    with opened(app.config['DATABASE_PATH']) as db,transaction(db):
++        for i,((name,status,membership),account_id) in enumerate(zip(ACCOUNTS,ids)):
++            db.execute('UPDATE accounts SET membership_status=?,management_role=?,revocation_seq=? WHERE id=?',
++                       (membership,'admin' if account_id==reviewer else 'member',1 if membership=='revoked' else 0,account_id))
++            if status in {'approved','rejected'}:
++                platform=f'FixturePlatform-{i}'
++                group='虚构课题组-'+str(i)
++                reason=('请依据现实对应关系补正。\n'+'长原因可完整查看；'*65+'<script>fixture_text_only</script>') if name=='Apply_拒' else 'PRIVATE_OTHER_REASON_仅本人'
++                db.execute('INSERT INTO membership_applications VALUES(?,?,?,?,?,3,?,?,?)',
++                           (account_id,platform,group,status,reason if status=='rejected' else None,reviewer,fixture_time,fixture_time+1000))
++                if status=='approved':
++                    db.execute('INSERT INTO verified_profiles VALUES(?,?,?,?,1,?,?)',(account_id,platform,platform,group,reviewer,fixture_time+1000))
++    print('故事1.3隔离测试已准备：虚构账号、临时库、MockSMTP；结果fixture不是真实审核/撤销。随机登录资料仅在.analysis本机文件。',flush=True)
++    try:
++        serve(app,host='127.0.0.1',port=port)
++    finally:
++        app.extensions['test_directory'].cleanup()
++
++
++def verify(destination):
++    if destination.exists(): raise RuntimeError('输出已存在，请使用新轮次保留失败。')
++    destination.mkdir(parents=True)
++    env={k:v for k,v in os.environ.items() if not k.startswith('SMTP_') and k not in {'APP_MODE','DATABASE_PATH','SECRET_KEY','OTP_HMAC_KEY'}}
++    env['PYTHONIOENCODING']='utf-8'
++    npm=shutil.which('npm.cmd' if os.name=='nt' else 'npm');node=shutil.which('node')
++    run([npm,'--prefix','frontend','run','build'],ROOT,env,destination,'build')
++    port,vite_port=free_port(),free_port()
++    credentials=ROOT/'.analysis'/('membership-'+secrets.token_hex(6)+'.json')
++    with server([sys.executable,str(Path(__file__).resolve()),'--worker','--port',str(port),'--credentials-file',str(credentials)],ROOT,env,destination/'waitress.log'):
++        base=f'http://127.0.0.1:{port}';wait_url(base+'/api/system/status')
++        for page in ['/login','/account','/membership']: assert http(base+page)[0]==200
++        assert http(base+'/api/me/membership-application')[0]==401
++        env['MEMBERSHIP_TEST_PASSWORD']=json.loads(credentials.read_text(encoding='utf-8'))['password']
++        run([node,'scripts/verify_membership_edge.mjs',base,str(destination/'waitress-edge')],ROOT,env,destination,'waitress-edge')
++        env['BACKEND_PORT']=str(port)
++        with server([npm,'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,destination/'vite.log'):
++            vite=f'http://127.0.0.1:{vite_port}';wait_url(vite)
++            run([node,'scripts/verify_membership_edge.mjs',vite,str(destination/'vite-edge'),'--smoke'],ROOT,env,destination,'vite-edge')
++    result=dict(recorded_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),
++                baseline_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
++                code_state='故事1.3未提交；准确指纹见review manifest',python=sys.version,
++                locks={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['uv.lock','frontend/package-lock.json']},
++                checks=['真实注册/登录/本人提交/刷新/重登','合法fixture结果展示/补正/重申/隐私','Waitress及Vite真实Edge/键盘/窗口/异常'],
++                real_mail_attempts=0,personal_database_used=False,independent_review=False,human_acceptance=None,
++                fixture_limit='已获批/拒绝/撤销状态只是合法隔离前置；未执行真实审核、撤销或F1获批闭环')
++    (destination/'runtime-results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(json.dumps(result,ensure_ascii=False,indent=2))
++
++
++if __name__=='__main__':
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output');parser.add_argument('--worker',action='store_true');parser.add_argument('--port',type=int,default=8013)
++    parser.add_argument('--credentials-file',default=str(ROOT/'.analysis/membership-test-login.json'))
++    args=parser.parse_args()
++    if args.worker:worker(args.port,args.credentials_file)
++    elif args.output:verify(Path(args.output).resolve())
++    else:parser.error('指定--output新轮次，或--worker启动隔离人工前置。')

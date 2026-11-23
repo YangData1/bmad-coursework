@@ -3,6 +3,7 @@ import SetupView from './views/SetupView.vue'
 import RegisterView from './views/RegisterView.vue'
 import LoginView from './views/LoginView.vue'
 import AccountView from './views/AccountView.vue'
+import MembershipView from './views/MembershipView.vue'
 import { auth } from './auth.js'
 
 const router = createRouter({
@@ -12,6 +13,7 @@ const router = createRouter({
     { path: '/register', component: RegisterView },
     { path: '/login', component: LoginView },
     { path: '/account', component: AccountView, meta: { protected: true } },
+    { path: '/membership', component: MembershipView, meta: { protected: true } },
   ],
 })
 

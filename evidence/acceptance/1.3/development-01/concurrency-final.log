@@ -1,0 +1,19 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 41 items / 36 deselected / 5 selected
+
+backend/tests/test_membership.py::test_real_overlapping_independent_requests_only_one_current_winner[False] {"case": "双首次", "connections": [2055259522528, 2055259522768], "statuses": [409, 200], "winner": "Winner_1", "third_connection_checked": true}
+PASSED
+backend/tests/test_membership.py::test_real_overlapping_independent_requests_only_one_current_winner[True] {"case": "双补正", "connections": [2055256964160, 2055259521808], "statuses": [409, 200], "winner": "Winner_1", "third_connection_checked": true}
+PASSED
+backend/tests/test_membership.py::test_waiting_writer_rechecks_latest_account_and_profile[active-MEMBERSHIP_ACTIVE] AC08 fixture active：独立连接持写锁→请求进入等待→前置变化提交→旧写拒绝，第三连接核对。
+PASSED
+backend/tests/test_membership.py::test_waiting_writer_rechecks_latest_account_and_profile[version-SESSION_RESET] AC08 fixture version：独立连接持写锁→请求进入等待→前置变化提交→旧写拒绝，第三连接核对。
+PASSED
+backend/tests/test_membership.py::test_waiting_writer_rechecks_latest_account_and_profile[profile-PLATFORM_ACCOUNT_LINKED] AC08 fixture profile：独立连接持写锁→请求进入等待→前置变化提交→旧写拒绝，第三连接核对。
+PASSED
+
+====================== 5 passed, 36 deselected in 1.64s =======================

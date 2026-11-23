@@ -1,0 +1,78 @@
+命令：D:\nodejs\npm.cmd --prefix frontend test
+退出码：0
+
+> server-resource-coordination-ui@0.1.0 test
+> node --test tests/*.test.js
+
+✔ 修改请求取得真实格式的CSRF并只保存在内存，请求保持同源 (16.5312ms)
+✔ 结果不明不自动重放修改请求 (0.5804ms)
+✔ 服务错误保留code和request_id，HTML响应不冒充空数据 (0.4359ms)
+✔ 拒绝跨源地址 (0.1454ms)
+✔ 登录沿注册IDNA和码点规则，不修改密码原值 (1.5151ms)
+✔ 成功仅经context核对恢复本人，提交期间防重复 (0.5434ms)
+✔ 错误凭据保留字段错误，无自动再提交 (0.2348ms)
+✔ 公共页重复核实未登录不旋转身份代次，保留在途注册流程；成功核对清理原错误 (0.186ms)
+✔ login响应丢失后核对authenticated，密码请求只执行一次 (0.3164ms)
+✔ login响应丢失后核对anonymous，密码请求只执行一次 (0.7951ms)
+✔ login响应丢失后核对failure，密码请求只执行一次 (0.1307ms)
+✔ logout响应丢失后核对authenticated，密码请求只执行一次 (0.1684ms)
+✔ logout响应丢失后核对anonymous，密码请求只执行一次 (0.1309ms)
+✔ logout响应丢失后核对failure，密码请求只执行一次 (0.1254ms)
+✔ 退出立即清内容，旧context晚到不得回填；合法退出仅当前浏览器 (0.131ms)
+✔ 重新核实先清内容，失败显示重试；挂起期间旧响应作废 (0.1634ms)
+✔ 接口代次拒绝旧本人响应，旧CSRF请求也不能发出密码POST (13.2036ms)
+✔ 提交收口：login/POST成功的context挂起后重新核实authenticated (3.138ms)
+✔ 提交收口：login/POST成功的context挂起后重新核实anonymous (0.2518ms)
+✔ 提交收口：login/POST成功的context挂起后重新核实failure (0.2668ms)
+✔ 提交收口：login/响应不明的context挂起后重新核实authenticated (0.8954ms)
+✔ 提交收口：login/响应不明的context挂起后重新核实anonymous (0.2327ms)
+✔ 提交收口：login/响应不明的context挂起后重新核实failure (0.2289ms)
+✔ 提交收口：logout/响应不明的context挂起后重新核实authenticated (0.2774ms)
+✔ 提交收口：logout/响应不明的context挂起后重新核实anonymous (0.1883ms)
+✔ 提交收口：logout/响应不明的context挂起后重新核实failure (0.2971ms)
+✔ busy期间的切回请求排队，收口核实再次被挂起则转入可重试错误，不无限checking (0.4301ms)
+✔ 空白独立校验；长文本、内部字符大小写和用户文本保留 (0.8812ms)
+✔ 加载未完成不报未申请，读取失败不转空，手动重试可恢复 (0.6759ms)
+✔ 首次/补正/重申none/null：版本白名单，一次POST，成功清旧原因 (0.3418ms)
+✔ 首次/补正/重申none/rejected：版本白名单，一次POST，成功清旧原因 (0.1571ms)
+✔ 首次/补正/重申revoked/approved：版本白名单，一次POST，成功清旧原因 (0.1732ms)
+✔ 首次/补正/重申revoked/rejected：版本白名单，一次POST，成功清旧原因 (0.1408ms)
+✔ 确定拒绝VALIDATION_ERROR保留普通输入，不自动重提 (0.1795ms)
+✔ 确定拒绝PLATFORM_ACCOUNT_LINKED保留普通输入，不自动重提 (0.1261ms)
+✔ 确定拒绝APPLICATION_VERSION_CONFLICT保留普通输入，不自动重提 (0.7834ms)
+✔ 确定拒绝APPLICATION_PENDING保留普通输入，不自动重提 (0.2113ms)
+✔ 确定拒绝DATABASE_BUSY保留普通输入，不自动重提 (0.1184ms)
+✔ 确定拒绝CSRF_INVALID保留普通输入，不自动重提 (0.1318ms)
+✔ 结果不明NETWORK_UNKNOWN阻止重提，手动GET核对保存结果 (0.1835ms)
+✔ 结果不明INVALID_RESPONSE阻止重提，手动GET核对保存结果 (0.089ms)
+✔ 结果不明INTERNAL_ERROR阻止重提，手动GET核对保存结果 (0.0896ms)
+✔ 核实前清申请/原因；旧读取晚响应不回填，换账号不沿用本人草稿 (0.1654ms)
+✔ 提交前核实发现active不得POST，也不能把管理员改为member (0.1357ms)
+✔ POST在途挂起：旧结果丢弃，busy可收口且可手动核对，不重放 (0.1283ms)
+✔ 提交核实期间更换本人账号：不POST旧草稿，收口读取新本人，不留空白卡片 (0.1307ms)
+✔ 密码按Unicode码点，保留空格，数字Nd与边界校验 (1.2919ms)
+✔ 登录名和邮箱就近校验，邮件反馈区分三种结果 (0.1639ms)
+✔ 邮箱域接受IDNA等价分隔符 .，原始地址及本地部分不改写 (0.1495ms)
+✔ 邮箱域接受IDNA等价分隔符 。，原始地址及本地部分不改写 (0.0635ms)
+✔ 邮箱域接受IDNA等价分隔符 ．，原始地址及本地部分不改写 (0.0633ms)
+✔ 邮箱域接受IDNA等价分隔符 ｡，原始地址及本地部分不改写 (0.045ms)
+✔ 邮箱明显非法输入仍给出字段错误 "" (0.0794ms)
+✔ 邮箱明显非法输入仍给出字段错误 "abc" (0.0686ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子" (0.0704ms)
+✔ 邮箱明显非法输入仍给出字段错误 "@例子。中国" (0.0955ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@@例子。中国" (0.0523ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test @例子。中国" (0.0543ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子。中 国" (0.0538ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@。中国" (0.0415ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子。" (0.5518ms)
+✔ 邮箱明显非法输入仍给出字段错误 "\nTest@例子。中国" (0.0514ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子。中国\r\nBcc:other@example.org" (0.0304ms)
+✔ 接口保留字段错误和重发时刻供注册页面纠错 (13.4866ms)
+ℹ tests 64
+ℹ suites 0
+ℹ pass 64
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.9547
