@@ -1,0 +1,56 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 35 items
+
+backend/tests/test_membership_review.py::test_real_approval_rejection_correction_reapproval_original_sessions AC01/02/03/07/10，接续1.3 AC03/04/08/11：原API/CLI→真实审核→本人原会话→拒绝补正重审，第三连接三对象核对。
+PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra0] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra1] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra2] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra3] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra4] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra5] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[rejected- \u3000\t-1] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[rejected-None-1] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[approved--True] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[approved--0] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[approved--None] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[active--1] PASSED
+backend/tests/test_membership_review.py::test_revoked_fixture_real_reapply_review_stable_profile_and_only_member[approved] PASSED
+backend/tests/test_membership_review.py::test_revoked_fixture_real_reapply_review_stable_profile_and_only_member[rejected] PASSED
+backend/tests/test_membership_review.py::test_authorization_privacy_positive_control_and_csrf AC06：真实数据/管理正向对照、本人原因合法读取、匿名/none/pending/rejected/active越权零详情、CSRF/旧登录拒绝。
+PASSED
+backend/tests/test_membership_review.py::test_mid_transaction_failure_complete_rollback_and_retest[approved-verify_profile] PASSED
+backend/tests/test_membership_review.py::test_mid_transaction_failure_complete_rollback_and_retest[approved-activate_member] PASSED
+backend/tests/test_membership_review.py::test_mid_transaction_failure_complete_rollback_and_retest[approved-decide] PASSED
+backend/tests/test_membership_review.py::test_mid_transaction_failure_complete_rollback_and_retest[rejected-decide] PASSED
+backend/tests/test_membership_review.py::test_busy_not_conflict_and_get_read_only PASSED
+backend/tests/test_membership_review.py::test_independent_overlapping_reviews_single_winner_and_unique_platform[True-approved] {"case": "\u540c\u7533\u8bf7\u53cc\u5ba1\u6838", "connections": [2143529029200, 2143529686480], "statuses": [409, 200], "third_connection_checked": true}
+PASSED
+backend/tests/test_membership_review.py::test_independent_overlapping_reviews_single_winner_and_unique_platform[True-rejected] {"case": "\u540c\u7533\u8bf7\u53cc\u5ba1\u6838", "connections": [2143529682400, 2143529694160], "statuses": [200, 409], "third_connection_checked": true}
+PASSED
+backend/tests/test_membership_review.py::test_independent_overlapping_reviews_single_winner_and_unique_platform[False-approved] {"case": "\u540c\u5e73\u53f0\u4e24\u7533\u8bf7", "connections": [2143529692000, 2143529682400], "statuses": [200, 409], "third_connection_checked": true}
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[demotion-FORBIDDEN] AC05/06/07 等待锁→受控demotion提交→审核拒绝FORBIDDEN；独立连接及第三连接。真实降级/撤销后续故事补验。
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[revocation-FORBIDDEN] AC05/06/07 等待锁→受控revocation提交→审核拒绝FORBIDDEN；独立连接及第三连接。真实降级/撤销后续故事补验。
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[auth_version-SESSION_RESET] AC05/06/07 等待锁→受控auth_version提交→审核拒绝SESSION_RESET；独立连接及第三连接。真实降级/撤销后续故事补验。
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[correction-APPLICATION_VERSION_CONFLICT] AC05/06/07 等待锁→受控correction提交→审核拒绝APPLICATION_VERSION_CONFLICT；独立连接及第三连接。真实降级/撤销后续故事补验。
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[occupied-PLATFORM_ACCOUNT_LINKED] AC05/06/07 等待锁→受控occupied提交→审核拒绝PLATFORM_ACCOUNT_LINKED；独立连接及第三连接。真实降级/撤销后续故事补验。
+PASSED
+backend/tests/test_membership_review.py::test_real_correction_and_old_review_two_orders[True] {"case": "真实补正先→旧审后", "connections": [2143529694880, 2143529687920], "third_checked": true}
+PASSED
+backend/tests/test_membership_review.py::test_real_correction_and_old_review_two_orders[False] {"case": "旧审先拒→真实补正后", "connections": [2143530736496, 2143530733376], "third_checked": true}
+PASSED
+backend/tests/test_membership_review.py::test_repeated_processed_and_head_cannot_be_reapproved_or_demoted[approved] PASSED
+backend/tests/test_membership_review.py::test_repeated_processed_and_head_cannot_be_reapproved_or_demoted[rejected] PASSED
+backend/tests/test_membership_review.py::test_current_admin_fixture_can_review_and_notice_does_not_restore_permissions PASSED
+backend/tests/test_membership_review.py::test_real_reapproval_current_active_not_stale_revocation_notice PASSED
+
+============================= 35 passed in 34.72s =============================

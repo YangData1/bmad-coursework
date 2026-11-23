@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-11-24T01:45:20.627344+08:00",
+  "items": [
+    "M-14"
+  ],
+  "status": "awaiting-user-observation",
+  "actual": null,
+  "target": {
+    "account_id": 6,
+    "login_name": "Review_长字段检查",
+    "initial_status": "pending",
+    "initial_version": 1,
+    "corrected_version": 3,
+    "final_manual_rejection_version": 4
+  },
+  "helper": "change-application.py",
+  "machine_selfcheck": "version-tool-selfcheck-02.json",
+  "substeps": [
+    "运行真实API版本准备工具，按Enter启动60秒倒计时；原审核页v1填写旧未保存决定/原因，不提交",
+    "保持原页，提示音或约70秒后点列表同账号核对申请，读v3应清旧草稿并提示重新核对",
+    "空决定保存应必选；重新人工核对选择未通过并填新原因手动保存v4"
+  ],
+  "deferred": [
+    "M-12",
+    "M-15"
+  ]
+}

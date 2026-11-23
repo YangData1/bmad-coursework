@@ -1,0 +1,220 @@
+{
+  "started_at": "2026-11-24T01:46:57.376606+08:00",
+  "workspace": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-manual-20261123T162746197218Z",
+  "account_id": 6,
+  "selfcheck": false,
+  "preparation": "仅正常登录/当前审核/本人补正API，无SQL状态fixture，不是本人操作或接受",
+  "calls": [
+    {
+      "actor": "head",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "code": "LOGGED_IN"
+    },
+    {
+      "actor": "head",
+      "method": "GET",
+      "path": "/api/management/members/applications/6",
+      "status": 200,
+      "code": "OK"
+    },
+    {
+      "actor": "head",
+      "method": "POST",
+      "path": "/api/management/members/applications/6/review",
+      "status": 200,
+      "code": "APPLICATION_REVIEWED"
+    },
+    {
+      "actor": "applicant",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "code": "LOGGED_IN"
+    },
+    {
+      "actor": "applicant",
+      "method": "GET",
+      "path": "/api/me/membership-application",
+      "status": 200,
+      "code": "OK"
+    },
+    {
+      "actor": "applicant",
+      "method": "POST",
+      "path": "/api/me/membership-application",
+      "status": 200,
+      "code": "APPLICATION_SUBMITTED"
+    },
+    {
+      "actor": "head",
+      "method": "GET",
+      "path": "/api/management/members/applications/6",
+      "status": 200,
+      "code": "OK"
+    }
+  ],
+  "personal_database_used": false,
+  "real_mail_attempts": 0,
+  "human_result": null,
+  "before": {
+    "account": {
+      "account_id": 6,
+      "email": "review-manual-long-fields@example.org",
+      "login_name": "Review_长字段检查",
+      "management_role": "member",
+      "membership_status": "none",
+      "role": "member"
+    },
+    "application": {
+      "platform_account": "ManualLongPlatform_虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号",
+      "reason": null,
+      "research_group": "明确虚构长字段课题组_长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查",
+      "reviewed_at": null,
+      "status": "pending",
+      "submitted_at": "2026-11-23T17:23:07.066Z",
+      "version": 1
+    },
+    "permissions": {
+      "head": false,
+      "management": false,
+      "own_account": true,
+      "shared": false
+    },
+    "verified_profile": null
+  },
+  "countdown_started_at": "2026-11-24T01:47:05.038938+08:00",
+  "other_session_rejection": {
+    "account": {
+      "account_id": 6,
+      "email": "review-manual-long-fields@example.org",
+      "login_name": "Review_长字段检查",
+      "management_role": "member",
+      "membership_status": "none",
+      "role": "member"
+    },
+    "application": {
+      "platform_account": "ManualLongPlatform_虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号",
+      "reason": "明确虚构：另一合法审核会话要求补正旧版资料。",
+      "research_group": "明确虚构长字段课题组_长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查",
+      "reviewed_at": "2026-11-23T17:48:05.041Z",
+      "status": "rejected",
+      "submitted_at": "2026-11-23T17:23:07.066Z",
+      "version": 2
+    },
+    "permissions": {
+      "head": false,
+      "management": false,
+      "own_account": true,
+      "shared": false
+    },
+    "verified_profile": null
+  },
+  "applicant_read_reason": {
+    "account": {
+      "account_id": 6,
+      "email": "review-manual-long-fields@example.org",
+      "login_name": "Review_长字段检查",
+      "management_role": "member",
+      "membership_status": "none",
+      "role": "member"
+    },
+    "application": {
+      "platform_account": "ManualLongPlatform_虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号虚构长账号",
+      "reason": "明确虚构：另一合法审核会话要求补正旧版资料。",
+      "research_group": "明确虚构长字段课题组_长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查长课题组用于人工检查",
+      "reviewed_at": "2026-11-23T17:48:05.041Z",
+      "status": "rejected",
+      "submitted_at": "2026-11-23T17:23:07.066Z",
+      "version": 2
+    },
+    "permissions": {
+      "head": false,
+      "management": false,
+      "own_account": true,
+      "shared": false
+    }
+  },
+  "corrected": {
+    "account": {
+      "account_id": 6,
+      "email": "review-manual-long-fields@example.org",
+      "login_name": "Review_长字段检查",
+      "management_role": "member",
+      "membership_status": "none",
+      "role": "member"
+    },
+    "application": {
+      "platform_account": "ManualCorrectedPlatform14",
+      "reason": null,
+      "research_group": "明确虚构长字段检查课题组（新版补正）",
+      "reviewed_at": null,
+      "status": "pending",
+      "submitted_at": "2026-11-23T17:48:05.116Z",
+      "version": 3
+    },
+    "permissions": {
+      "head": false,
+      "management": false,
+      "own_account": true,
+      "shared": false
+    }
+  },
+  "head_reads_new_version": {
+    "account": {
+      "account_id": 6,
+      "email": "review-manual-long-fields@example.org",
+      "login_name": "Review_长字段检查",
+      "management_role": "member",
+      "membership_status": "none",
+      "role": "member"
+    },
+    "application": {
+      "platform_account": "ManualCorrectedPlatform14",
+      "reason": null,
+      "research_group": "明确虚构长字段检查课题组（新版补正）",
+      "reviewed_at": null,
+      "status": "pending",
+      "submitted_at": "2026-11-23T17:48:05.116Z",
+      "version": 3
+    },
+    "permissions": {
+      "head": false,
+      "management": false,
+      "own_account": true,
+      "shared": false
+    },
+    "verified_profile": null
+  },
+  "third_connection": {
+    "account": {
+      "id": 6,
+      "login_name": "Review_长字段检查",
+      "membership_status": "none",
+      "management_role": "member",
+      "auth_version": 1
+    },
+    "application": {
+      "account_id": 6,
+      "proposed_platform_account": "ManualCorrectedPlatform14",
+      "proposed_research_group": "明确虚构长字段检查课题组（新版补正）",
+      "status": "pending",
+      "reason": null,
+      "version": 3,
+      "reviewer_id": null,
+      "submitted_at": 1795456085116,
+      "reviewed_at": null
+    },
+    "profile_count": 0,
+    "head": [
+      {
+        "slot": 1,
+        "account_id": 1,
+        "version": 1
+      }
+    ]
+  },
+  "finished_at": "2026-11-24T01:48:05.119687+08:00",
+  "outcome": "normal-api-preparation-complete"
+}

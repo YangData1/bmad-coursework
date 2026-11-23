@@ -1,0 +1,11 @@
+{
+  "recorded_at": "2026-11-24T02:00:19.455392+08:00",
+  "kind": "最终机械核对工具错误，非产品问题",
+  "actual": "把有效目录链接manual-results误要求为文件，is_file返回False而AssertionError；此前检查并未因此得到最终结论",
+  "failed_expression": "assert (p.parent/link).is_file()",
+  "failed_tool_sha256": "5634d07ce7aa30d108fe583269846c45e0730058ab29a99648b326087b976a9f",
+  "fix": "对Markdown资源链接检查存在即可，允许文件和目录；保留目录入口及实际证据，不降低业务/验收标准",
+  "retest": "final-verification.json",
+  "personal_database_used": false,
+  "real_mail_attempts": 0
+}

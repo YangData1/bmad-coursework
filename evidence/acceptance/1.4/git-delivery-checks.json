@@ -1,0 +1,93 @@
+{
+  "recorded_at": "2026-11-24T02:22:08.006419+08:00",
+  "baseline_commit": "289a9a443a31e95a308a2eacaad70b3f2e02b939",
+  "branch": "main",
+  "local_origin_main": "289a9a443a31e95a308a2eacaad70b3f2e02b939",
+  "remote_contacted": false,
+  "file_count": 1184,
+  "tracked_modified_count": 20,
+  "untracked_new_count": 1164,
+  "total_bytes": 27281202,
+  "size_basis": "工作区原字节；含三份本次Git交付文件；非Git压缩传输大小",
+  "accepted_manifest": {
+    "path": "evidence/reviews/1.4/accepted-delivery-01/manifest.json",
+    "sha256": "a89861f905421a62cdc08c10edcea8e760199d2aaa548d0bd6c644e1a3aacc8d"
+  },
+  "accepted_input_entries_verified": 1180,
+  "previous_delivery_files_preserved": 1181,
+  "round03_core_source_files_matching": 28,
+  "accepted_source_files_matching": 58,
+  "source_patch": {
+    "path": "evidence/reviews/1.4/accepted-delivery-01/source.patch",
+    "bytes": 399963,
+    "sha256": "0a4743ee6b401acdba40d97de47fc919ca3f7011dcfe140319134c661e7fd79d",
+    "previously_replayed": true,
+    "replayed_this_git_prep": false
+  },
+  "largest_file": {
+    "path": "evidence/reviews/1.4/round-03/input-audit.json",
+    "bytes": 552308
+  },
+  "files_at_or_above_50mib": [],
+  "files_at_or_above_100mib": [],
+  "candidate_set_exact_including_untracked": true,
+  "rejected_sensitive_or_generated_paths": [],
+  "sqlite_file_signatures_in_candidates": 0,
+  "private_key_or_github_token_signature_hits": 0,
+  "secret_scan_limit": "路径/文件头/高置信私钥和GitHub token特征；不声称通用秘密识别完备。既有1181文件与已检查的接受输入原字节一致。",
+  "ignore_sentinels_verified": 9,
+  "protected_paths_unchanged": [
+    "AGENTS.md",
+    "_bmad-output/project-context.md",
+    ".gitattributes",
+    "uv.lock",
+    "frontend/package-lock.json",
+    "backend/migrations/0001_schema_metadata.sql",
+    "backend/migrations/0002_registration.sql",
+    "backend/migrations/0003_membership.sql",
+    "backend/migrations/0004_administration_head.sql"
+  ],
+  "sql_lf_preserved": true,
+  "new_archives_created": 0,
+  "recursive_history_copy": false,
+  "product_code_changed": false,
+  "product_tests_rerun": false,
+  "story_status": "done",
+  "accepted_business_points": 31,
+  "personal_database_read_or_written": false,
+  "real_mail_attempts": 0,
+  "git_index_empty": true,
+  "git_stage_commit_push_executed": false,
+  "next_story_started": false,
+  "delivery_documents": [
+    {
+      "path": "evidence/acceptance/1.4/commit-paths.txt",
+      "bytes": 78556,
+      "sha256": "ae7e80272a43594721fcbecba73451b351c424c14f6d2739358c03b289e6be25"
+    },
+    {
+      "path": "evidence/acceptance/1.4/git-delivery.md",
+      "bytes": 8036,
+      "sha256": "718b8583263c02467bb9695ac6c2b69d156bef9f35922689d5dc6ce897ade8c4"
+    }
+  ],
+  "self_hash_exclusion": "evidence/acceptance/1.4/git-delivery-checks.json",
+  "fingerprint_scope": "接受manifest覆盖1180输入/派生文件，其自身由本记录单独绑定；本记录另绑定commit-paths和git-delivery原字节，自身不自哈希。",
+  "powershell_command_blocks": {
+    "syntax_blocks_checked": 4,
+    "syntax_errors": 0,
+    "read_only_block_retest": "passed",
+    "git_write_blocks_executed": false,
+    "read_only_block_retested_at": "2026-11-24T02:24:19.953366+08:00"
+  },
+  "tool_history": [
+    {
+      "recorded_at": "2026-11-24T02:23:09.948777+08:00",
+      "attempt": "首次执行只读块",
+      "actual": "Set-Location路径丢失反斜线而报错；其后在已指定的正确项目工作目录内完成哈希/集合/大小检查；不算整块通过",
+      "correction": "改用PowerShell支持的绝对正斜线目录，并把ErrorActionPreference=Stop移到首行，使目录错误立即停止",
+      "product_or_git_index_changed": false,
+      "retest_result": "4块语法检查通过；只读第1块实际运行通过，目录/1184路径集合/1180旧条目及两新文档哈希/总大小核对通过；第2—4块未执行"
+    }
+  ]
+}

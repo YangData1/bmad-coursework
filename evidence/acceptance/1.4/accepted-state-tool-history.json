@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-11-24T02:12:13.364996+08:00",
+  "scope": "接受收口的机械校验工具；不是产品测试失败、独立评审发现或本人检查失败",
+  "attempt_01": {
+    "actual": "AssertionError at core source count assertion",
+    "expected_count": 28,
+    "actual_count": 19,
+    "cause": "执行者只筛backend/frontend，却沿用包含scripts的28项口径；19项原字节全部匹配第三轮manifest",
+    "product_changes": 0
+  },
+  "correction": "按第三轮manifest同时筛backend/frontend/scripts，19+9=28；继续逐文件核对SHA-256，不降低断言",
+  "retest_result": "passed",
+  "pc_adr_session_counts_changed": false,
+  "attempt_02": {
+    "actual": "AssertionError: retest_evidence = backend-full-02.log、backend-final-03.log",
+    "cause": "机械工具将历史CSV的可读简写误当项目根相对路径，非文件实际缺失",
+    "correction": "显式evidence_path/evidence_paths逐路径核对；本故事四项retest_evidence为完整路径，另逐项核对；历史说明字段保持原样",
+    "product_changes": 0
+  },
+  "attempt_03": {
+    "actual": "AssertionError on source count == 58",
+    "cause": "before快照还包含未修改的受保护迁移和前端锁文件，前缀筛选多算5项；不是源码漂移",
+    "correction": "直接使用接受前manifest中58项source_paths，逐一对比接受前原字节，并用允许修改集合核对无额外源码变化",
+    "product_changes": 0
+  },
+  "retested_at": "2026-11-24T02:13:16.624127+08:00"
+}

@@ -1,0 +1,305 @@
+{
+  "recorded_at": "2026-11-24T00:28:35.306352+08:00",
+  "head": "289a9a443a31e95a308a2eacaad70b3f2e02b939",
+  "workspace": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-manual-20261123T162746197218Z",
+  "database": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-manual-20261123T162746197218Z\\instance\\app.sqlite3",
+  "private_credentials": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-manual-20261123T162746197218Z\\private-login.json",
+  "base_url": "http://127.0.0.1:8014",
+  "login_url": "http://127.0.0.1:8014/login",
+  "mode": "demo",
+  "mail": "MockSMTP;真实SMTP调用被阻断",
+  "accounts": [
+    {
+      "id": 1,
+      "login_name": "Review_主管",
+      "membership_status": "active",
+      "management_role": "admin",
+      "auth_version": 1
+    },
+    {
+      "id": 2,
+      "login_name": "Review_甲",
+      "membership_status": "none",
+      "management_role": "member",
+      "auth_version": 1
+    },
+    {
+      "id": 3,
+      "login_name": "Review_乙",
+      "membership_status": "none",
+      "management_role": "member",
+      "auth_version": 1
+    },
+    {
+      "id": 4,
+      "login_name": "Review_长资料",
+      "membership_status": "none",
+      "management_role": "member",
+      "auth_version": 1
+    },
+    {
+      "id": 5,
+      "login_name": "Review_普通管理员",
+      "membership_status": "none",
+      "management_role": "member",
+      "auth_version": 1
+    }
+  ],
+  "applications": [
+    {
+      "account_id": 1,
+      "proposed_platform_account": "Head14",
+      "proposed_research_group": "虚构管理组",
+      "status": "approved",
+      "reason": null,
+      "version": 2,
+      "reviewer_id": 1,
+      "submitted_at": 1795451267097,
+      "reviewed_at": 1795451267945
+    },
+    {
+      "account_id": 2,
+      "proposed_platform_account": "ReviewPlatform_A",
+      "proposed_research_group": "虚构课题组甲",
+      "status": "pending",
+      "reason": null,
+      "version": 1,
+      "reviewer_id": null,
+      "submitted_at": 1795451267246,
+      "reviewed_at": null
+    },
+    {
+      "account_id": 3,
+      "proposed_platform_account": "ReviewPlatform_B",
+      "proposed_research_group": "虚构课题组乙",
+      "status": "pending",
+      "reason": null,
+      "version": 1,
+      "reviewer_id": null,
+      "submitted_at": 1795451267396,
+      "reviewed_at": null
+    },
+    {
+      "account_id": 4,
+      "proposed_platform_account": "LongPlatform_长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号",
+      "proposed_research_group": "明确虚构课题组完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本",
+      "status": "pending",
+      "reason": null,
+      "version": 1,
+      "reviewer_id": null,
+      "submitted_at": 1795451267544,
+      "reviewed_at": null
+    },
+    {
+      "account_id": 5,
+      "proposed_platform_account": "ReviewAdmin14",
+      "proposed_research_group": "虚构普通管理组",
+      "status": "pending",
+      "reason": null,
+      "version": 1,
+      "reviewer_id": null,
+      "submitted_at": 1795451267691,
+      "reviewed_at": null
+    }
+  ],
+  "head_slot": [
+    {
+      "slot": 1,
+      "account_id": 1,
+      "version": 1
+    }
+  ],
+  "profiles": [
+    {
+      "account_id": 1,
+      "platform_account": "Head14",
+      "platform_key": "Head14",
+      "research_group": "虚构管理组",
+      "version": 1,
+      "verified_by": 1,
+      "verified_at": 1795451267945
+    }
+  ],
+  "setup": "原注册/验证/登录/本人申请API五个虚构账号，停止bootstrap后T-02真实CLI建立唯一主管理员；无审核状态fixture",
+  "mock_mail_deliveries": 5,
+  "real_mail_attempts": 0,
+  "personal_database_used": false,
+  "copied_source_files": [
+    {
+      "path": "backend/app/cli.py",
+      "sha256": "75d7062c999f49ac33175fbcee46333a3f714aec3800f682ba880194cf6a1ab1",
+      "bytes": 3239
+    },
+    {
+      "path": "backend/app/config.py",
+      "sha256": "101bb8a853a35b467c46001344fafa12144576523ab42b1183de05fa36a3a7e5",
+      "bytes": 4231
+    },
+    {
+      "path": "backend/app/responses.py",
+      "sha256": "4d8208b7f676c6b35076bea44967b0f76b00227570558a0e5108fe1ae7d81277",
+      "bytes": 2358
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "sha256": "edb069106029520f95d264684cdc3b3b3bbdc6a9b1cd09325a4345dcac268bce",
+      "bytes": 3238
+    },
+    {
+      "path": "backend/app/api/auth.py",
+      "sha256": "4c26f5bd389c736d22b71a0b98e1e61bd647a28f6845b8bb36c53070f222a715",
+      "bytes": 1009
+    },
+    {
+      "path": "backend/app/api/membership.py",
+      "sha256": "b42b7f0aab42279f255a9298fbaf1d57713ddd044d58ba8c397d41393d97c2c7",
+      "bytes": 1053
+    },
+    {
+      "path": "backend/app/api/membership_review.py",
+      "sha256": "468af64f496ae8e85649a16ac5b2db0d00358d67c95fca0b4060a5a63b2f36c2",
+      "bytes": 1201
+    },
+    {
+      "path": "backend/app/api/registration.py",
+      "sha256": "72eeebd60b4d56fad99561103ce1a582c3c374414a13e652b06fc6c2ea7a3807",
+      "bytes": 1561
+    },
+    {
+      "path": "backend/app/api/__init__.py",
+      "sha256": "75d25cb1be4c865f092f0f62f2cb75ad6278a286f6d5adec26cbabfdf92d74f0",
+      "bytes": 440
+    },
+    {
+      "path": "backend/app/data/administration.py",
+      "sha256": "5f2a52967729259bf88e1e52f88de49def1111840b1e8371e7f8296dafd73117",
+      "bytes": 1903
+    },
+    {
+      "path": "backend/app/data/auth.py",
+      "sha256": "e55845711907f5f12548533ba995934a5e5e92e795c99ccd870827d4e005707e",
+      "bytes": 949
+    },
+    {
+      "path": "backend/app/data/database.py",
+      "sha256": "8f36d53d9b4364064578975d316a24a6a0e90e5f725356fa81ba14665250853b",
+      "bytes": 1822
+    },
+    {
+      "path": "backend/app/data/membership.py",
+      "sha256": "666a9c84574ce6fc3fe48b941527fcd61cc1f20ad8f961588dad0a747ceb1e6c",
+      "bytes": 1038
+    },
+    {
+      "path": "backend/app/data/membership_review.py",
+      "sha256": "3e834e4a3d0217b23a2b86b241b6969e8501ce27bd361a3b6b669e9f8bd36bf8",
+      "bytes": 1603
+    },
+    {
+      "path": "backend/app/data/migrations.py",
+      "sha256": "e2d5d54c0c44cf6f238a498f0f58774277b6247f8edf4943f623c1b5e4be1cb8",
+      "bytes": 4870
+    },
+    {
+      "path": "backend/app/data/registration.py",
+      "sha256": "0a9515f82d4d8fca3fa1176c3fe4e55263e354c8f787120da54c857f6420827d",
+      "bytes": 1178
+    },
+    {
+      "path": "backend/app/data/__init__.py",
+      "sha256": "a466e1499d3b25a188cf77ba6129c3dd7ac1de8e4748c970eb62098446cacad9",
+      "bytes": 74
+    },
+    {
+      "path": "backend/app/infrastructure/mail.py",
+      "sha256": "178c734a3f0751aef637a892249526183a2f68b647037c3bca877f04f9e683f6",
+      "bytes": 3526
+    },
+    {
+      "path": "backend/app/infrastructure/__init__.py",
+      "sha256": "06f0ac49c9eca37b009ca1fe4fd84f1d716ec87699fc1d2df6dd65f6c72563b6",
+      "bytes": 34
+    },
+    {
+      "path": "backend/app/services/administration.py",
+      "sha256": "b709f7221bc3ed3cb86fb2a84d73df66b0f3f49e49741a5a032585ed0692f229",
+      "bytes": 4241
+    },
+    {
+      "path": "backend/app/services/auth.py",
+      "sha256": "73b6f05fb66fca903a73117e1f03648a0904c7bd8191b5909418a86e3fda5958",
+      "bytes": 4412
+    },
+    {
+      "path": "backend/app/services/membership.py",
+      "sha256": "6b18e9105ebb94677d810b03f7b03cc99e228913df49e0bef8e278d4701738c8",
+      "bytes": 3416
+    },
+    {
+      "path": "backend/app/services/membership_review.py",
+      "sha256": "ad876670e0278d872ca7bc9bfcf9cdc2481d80c11b28b2da74953a6d3b9f2b76",
+      "bytes": 4725
+    },
+    {
+      "path": "backend/app/services/registration.py",
+      "sha256": "86b6e6c7e5a5c512cd51f7b937dc5e3f49105eccda740c644f95780a4dac5ae3",
+      "bytes": 7682
+    },
+    {
+      "path": "backend/app/services/registration_inputs.py",
+      "sha256": "e65b4a18d292a3e0e6d6105c8d9836cf7ef87d0e761df273f21636ae2bc58423",
+      "bytes": 4385
+    },
+    {
+      "path": "backend/app/services/runtime.py",
+      "sha256": "c00fc0e6265a2cfe39b88259e91d9583e01039f578cc1803f01857a7521ad9b5",
+      "bytes": 1125
+    },
+    {
+      "path": "backend/app/services/__init__.py",
+      "sha256": "1c2d30ef202e4c1e989ecfa08a889b2344a3a3eb49713483914d00e47b70600d",
+      "bytes": 71
+    },
+    {
+      "path": "backend/migrations/0001_schema_metadata.sql",
+      "sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115",
+      "bytes": 259
+    },
+    {
+      "path": "backend/migrations/0002_registration.sql",
+      "sha256": "4b6932d294801af5faf1491fb0939fba764d492b2d9b6e15d928f63b203f7b1f",
+      "bytes": 2323
+    },
+    {
+      "path": "backend/migrations/0003_membership.sql",
+      "sha256": "94a69753b254fe0da2609ba57aa33a00b808125f6dd18535bcd9ac5d38777f77",
+      "bytes": 1390
+    },
+    {
+      "path": "backend/migrations/0004_administration_head.sql",
+      "sha256": "efabe81bc385bc84c8f28b2d4a63d0137afc1f0223d70f092526153e54df1925",
+      "bytes": 1854
+    },
+    {
+      "path": "frontend/dist/index.html",
+      "sha256": "3c507249fd3a93c2d3526bcf79121e9672079eea3b861bfc119e1cfec7792f92",
+      "bytes": 420
+    },
+    {
+      "path": "frontend/dist/assets/index-C0Ednfzc.css",
+      "sha256": "2291338199afd30efff1af9fc284a49ff115e9c33873caa636d1cc5c6559c8ef",
+      "bytes": 4992
+    },
+    {
+      "path": "frontend/dist/assets/index-DADSHH_8.js",
+      "sha256": "f8d9a382e0756399816a0ce0d6792d53b27349f3f59f61440b366edfe06c4a89",
+      "bytes": 143011
+    }
+  ],
+  "old_workspace_retained": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-manual-20261123T103418799030Z",
+  "old_build_matches_current": false,
+  "prior_human_results_on_record": 0,
+  "human_feedback": null,
+  "accepted_at": null,
+  "source_review": "evidence/reviews/1.4/round-03/report.md"
+}

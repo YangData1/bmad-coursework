@@ -1,0 +1,11 @@
+{
+  "observed_at": "2026-11-23T20:40:00.630727+08:00",
+  "failed_patch": "fix-only-02.patch",
+  "failure_exit": 128,
+  "failure_stderr": "D:/UserData/Documents/ChatGPT/软件工程项目/evidence/reviews/1.4/fix-001/fix-only-02.patch:94: trailing whitespace.\nimport { test } from 'node:test'\nD:/UserData/Documents/ChatGPT/软件工程项目/evidence/reviews/1.4/fix-001/fix-only-02.patch:95: trailing whitespace.\nimport assert from 'node:assert/strict'\nD:/UserData/Documents/ChatGPT/软件工程项目/evidence/reviews/1.4/fix-001/fix-only-02.patch:96: trailing whitespace.\nimport { watch } from 'vue'\nD:/UserData/Documents/ChatGPT/软件工程项目/evidence/reviews/1.4/fix-001/fix-only-02.patch:97: trailing whitespace.\nimport { createAuth } from '../src/auth.js'\nD:/UserData/Documents/ChatGPT/软件工程项目/evidence/reviews/1.4/fix-001/fix-only-02.patch:98: trailing whitespace.\nimport { createReview, reviewPath } from '../src/membership-review.js'\nwarning: squelched 352 whitespace errors\nerror: 357 lines add whitespace errors.\n",
+  "correction": "仅差异生成write_text改write_bytes以保留LF；不改SQL或源码换行",
+  "retest_patch": "fix-only-03.patch",
+  "retest_exit": 0,
+  "previous_diagnostic": "fix-patch-replay-01-failure.json保留；其首版stderr读取用系统GBK解码失败，二次显式UTF-8采集",
+  "product_changed": false
+}

@@ -1,0 +1,81 @@
+{
+  "recorded_at": "2026-11-23T18:38:57.325263+08:00",
+  "independent_review": false,
+  "failures": [
+    {
+      "id": "S14-TOOL-001",
+      "type": "测试工具断言",
+      "evidence": "backend-review-01.log",
+      "actual": "27通过/1失败；raw JSON中文转义误作字段内容断言",
+      "fix": "改为解析JSON字段，拒绝响应也按解码内容查漏",
+      "retest": "backend-full-02.log、backend-final-03.log",
+      "observed_at": "2026-11-23T18:21:03.348748+08:00",
+      "time_basis": "日志写入完成的机器观测，不是用户点击/发现精确时刻"
+    },
+    {
+      "id": "S14-TOOL-002",
+      "type": "Edge辅助器变量遮蔽",
+      "evidence": "runtime-01/demo/edge.log",
+      "actual": "复用helper局部process遮蔽Node全局process，读取口令变量失败；未执行审核",
+      "fix": "外层从globalThis.process读取随机口令，helper仅使用局部值",
+      "retest": "runtime-02以后实际浏览器执行；最终runtime-06",
+      "observed_at": "2026-11-23T18:25:16.350360+08:00",
+      "time_basis": "日志写入完成的机器观测，不是用户点击/发现精确时刻"
+    },
+    {
+      "id": "S14-SELF-001",
+      "type": "开发自检产品问题",
+      "evidence": "runtime-02/demo/edge.log",
+      "actual": "审核前身份清空被误当换账号，丢失selected；前端新增反例89通过/1失败",
+      "fix": "只在完整且明确不同的当前身份/权限时清owner/selected；核实期间清可见敏感资料但保留原目标ID，最终授权后使用原版本",
+      "retest": "frontend-after-target-fix.log及runtime-03以后正常通过/最终runtime-06",
+      "rules": [
+        "PC-13"
+      ],
+      "observed_at": "2026-11-23T18:25:50.538243+08:00",
+      "time_basis": "日志写入完成的机器观测，不是用户点击/发现精确时刻"
+    },
+    {
+      "id": "S14-SELF-002",
+      "type": "开发自检产品问题",
+      "evidence": "runtime-03/demo/edge.log",
+      "actual": "身份提醒replace触发路由核实，再次触发replace形成checking循环",
+      "fix": "提醒跳转进行中不重入，保持身份核实和旧响应保护",
+      "retest": "runtime-04/results.json及runtime-06/results.json",
+      "rules": [
+        "PC-08",
+        "PC-13"
+      ],
+      "observed_at": "2026-11-23T18:27:02.094510+08:00",
+      "time_basis": "日志写入完成的机器观测，不是用户点击/发现精确时刻"
+    },
+    {
+      "id": "S14-TOOL-003",
+      "type": "历史辅助断言过期",
+      "evidence": "auth-context-regression-01/edge-waitress.log",
+      "actual": "仍要求T-02前尚未建立主管理员文字，当前正式页面已改为停止bootstrap再正常启动",
+      "fix": "仅更新历史辅助断言对齐T-02已批准运行边界，不改页面/授权",
+      "retest": "auth-context-regression-02两路径各5时序",
+      "observed_at": "2026-11-23T18:28:20.819396+08:00",
+      "time_basis": "日志写入完成的机器观测，不是用户点击/发现精确时刻"
+    },
+    {
+      "id": "S14-SELF-003",
+      "type": "开发自检产品问题",
+      "evidence": "runtime-05/demo/edge.log",
+      "actual": "实际Edge提醒窗口Tab焦点可越出窗口",
+      "fix": "窗口Tab/Shift+Tab在当前可用按钮首尾循环，取消与正常确认保留",
+      "retest": "runtime-06两模式各4次Tab及继续成员、正常审核键盘/退出后退",
+      "rules": [
+        "PC-14"
+      ],
+      "observed_at": "2026-11-23T18:32:43.210127+08:00",
+      "time_basis": "日志写入完成的机器观测，不是用户点击/发现精确时刻"
+    }
+  ],
+  "other_tool_observations": [
+    "初次技能路径误查不存在的用户目录后，改读仓库实际安装入口；render_skill仅成功调用一次",
+    "运行中日志尚未生成时一次Get-Content未找到文件，后读取最终日志；不是测试结果",
+    "首次preflight标准输出受终端编码影响，UTF-8 JSON原文件完整，后续PYTHONIOENCODING固定utf-8"
+  ]
+}

@@ -1,0 +1,61 @@
+diff --git a/frontend/tests/membership-review-recovery.test.js b/frontend/tests/membership-review-recovery.test.js
+--- a/frontend/tests/membership-review-recovery.test.js
++++ b/frontend/tests/membership-review-recovery.test.js
+@@ -147,3 +147,57 @@
+     assert.equal(model.state.applications.length, 1)
+   } finally { model.dispose() }
+ })
++
++for (const recovered of [false, true]) for (const entry of ['select', 'load']) {
++  test(`${recovered ? '503后恢复' : '普通编辑'}v1草稿→${entry}读取同账号补正v3，清旧决定/原因并要求重新核对`, async () => {
++    const s = await setup()
++    try {
++      if (recovered) { await s.model.submit(); await s.model.retry() }
++      s.target(target(3))
++      await (entry === 'select' ? s.model.select(2) : s.model.load())
++      assert.equal(s.model.state.target.application.version, 3)
++      assert.deepEqual(s.model.state.draft, { decision: '', reason: '' })
++      assert.deepEqual(s.model.state.fields, {})
++      assert.match(s.model.state.notice, /已变化.*重新核对/)
++      const before = s.posts()
++      assert.equal(await s.model.submit(), false)
++      assert.equal(s.posts(), before)
++      assert.ok(s.model.state.fields.decision)
++    } finally { s.close() }
++  })
++}
++
++for (const status of ['approved', 'rejected']) test(`同账号已${status}，列表重选清旧草稿并展示实际结果`, async () => {
++  const s = await setup()
++  try {
++    await s.model.submit(); await s.model.retry()
++    s.target(target(2, status)); await s.model.select(2)
++    assert.deepEqual(s.model.state.draft, { decision: '', reason: '' })
++    assert.match(s.model.state.notice, /已变化/)
++    assert.equal(s.model.state.target.application.reason, status === 'rejected' ? '实际已保存原因' : null)
++    assert.equal(s.posts(), 1)
++  } finally { s.close() }
++})
++
++test('恢复后再次选择同版本保留草稿；临时读失败后新版仍不能接续旧草稿', async () => {
++  const s = await setup()
++  try {
++    await s.model.submit(); await s.model.retry(); await s.model.select(2)
++    assert.deepEqual(s.model.state.draft, { decision: 'rejected', reason })
++    s.failRead(true); assert.equal(await s.model.select(2), false)
++    s.failRead(false); s.target(target(3)); await s.model.select(2)
++    assert.deepEqual(s.model.state.draft, { decision: '', reason: '' })
++    assert.match(s.model.state.notice, /已变化/)
++    assert.equal(s.posts(), 1)
++  } finally { s.close() }
++})
++
++test('重核暂读失败后改用列表选择新版，也清隐藏恢复草稿；再核对不复活旧原因', async () => {
++  const s = await setup()
++  try {
++    await s.model.submit(); s.failRead(true); await s.model.retry()
++    s.failRead(false); s.target(target(3)); await s.model.select(2); await s.model.retry()
++    assert.deepEqual(s.model.state.draft, { decision: '', reason: '' })
++    assert.equal(s.posts(), 1)
++  } finally { s.close() }
++})

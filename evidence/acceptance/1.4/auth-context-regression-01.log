@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_auth_context_return.py", line 144, in <module>
+    verify(Path(args.output).resolve(),args.expect_before)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_auth_context_return.py", line 130, in verify
+    run(command,ROOT,env,destination,'edge-waitress')
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_runtime.py", line 78, in run
+    raise RuntimeError(f"{name}退出码{result.returncode}，详见单独日志")
+RuntimeError: edge-waitress退出码1，详见单独日志

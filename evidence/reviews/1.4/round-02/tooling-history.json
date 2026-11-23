@@ -1,0 +1,15 @@
+{
+  "events": [
+    {
+      "id": "S14-ROUND02-TOOL-001",
+      "original": "selection-01/demo/edge.log",
+      "actual": "首次新探针错误假定503后列表仍可直接点击。实际auth核实已清空列表，定位按钮报错，尚未验证再次选择分支。",
+      "handling": "保留selection-01及selection-probe-v1.mjs；新轮先按修复入口恢复v1草稿与列表，再真实推进版本，selection-02两模式完成。",
+      "count_as_product": false
+    }
+  ],
+  "model_scope": "independent-state-result.json是直接调用select的初探，未证明当时UI有可点列表；以补充恢复步骤后的independent-state-result-02.json和selection-02真实Edge为最终证据。",
+  "developer_failures": "fix-001内原修前4失败、读失败恢复/初始owner失败、Edge profile断言及CRLF补丁工具失败均保留原字节，不复写、不据此新增产品计数。",
+  "recording_error": "保存器以非唯一work_item_id定位会话而中断，原工作区前段记录已保存；改为完整原CSV行匹配实际session_id，仅继续未完成部分，不重复新增事件/指标。见record-01-failure.json。",
+  "continuation_error": "首次接续已完成会话/worklog/session，终检因缺少spec_path局部变量中断；补加载路径并仅从终检继续。见record-02-failure.json。"
+}

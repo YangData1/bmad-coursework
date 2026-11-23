@@ -1,0 +1,187 @@
+
+> server-resource-coordination-ui@0.1.0 test
+> node --test tests/*.test.js
+
+✔ 修改请求取得真实格式的CSRF并只保存在内存，请求保持同源 (18.112ms)
+✔ 结果不明不自动重放修改请求 (0.5986ms)
+✔ 服务错误保留code和request_id，HTML响应不冒充空数据 (0.584ms)
+✔ 拒绝跨源地址 (0.1538ms)
+✔ 管理身份提醒保留当前成员登录；确认只提交ack，失败可重试且不恢复管理权 (1.5005ms)
+✔ 登录沿注册IDNA和码点规则，不修改密码原值 (0.6987ms)
+✔ 成功仅经context核对恢复本人，提交期间防重复 (0.5498ms)
+✔ 错误凭据保留字段错误，无自动再提交 (0.2091ms)
+✔ 公共页重复核实未登录不旋转身份代次，保留在途注册流程；成功核对清理原错误 (0.2208ms)
+✔ login响应丢失后核对authenticated，密码请求只执行一次 (0.3721ms)
+✔ login响应丢失后核对anonymous，密码请求只执行一次 (0.1389ms)
+✔ login响应丢失后核对failure，密码请求只执行一次 (0.124ms)
+✔ logout响应丢失后核对authenticated，密码请求只执行一次 (0.1488ms)
+✔ logout响应丢失后核对anonymous，密码请求只执行一次 (0.8409ms)
+✔ logout响应丢失后核对failure，密码请求只执行一次 (0.1208ms)
+✔ 退出立即清内容，旧context晚到不得回填；合法退出仅当前浏览器 (0.1393ms)
+✔ 重新核实先清内容，失败显示重试；挂起期间旧响应作废 (0.1539ms)
+✔ 接口代次拒绝旧本人响应，旧CSRF请求也不能发出密码POST (14.2696ms)
+✔ 提交收口：login/POST成功的context挂起后重新核实authenticated (4.3677ms)
+✔ 提交收口：login/POST成功的context挂起后重新核实anonymous (0.4265ms)
+✔ 提交收口：login/POST成功的context挂起后重新核实failure (0.2895ms)
+✔ 提交收口：login/响应不明的context挂起后重新核实authenticated (0.2446ms)
+✔ 提交收口：login/响应不明的context挂起后重新核实anonymous (0.2293ms)
+✔ 提交收口：login/响应不明的context挂起后重新核实failure (1.3107ms)
+✔ 提交收口：logout/响应不明的context挂起后重新核实authenticated (0.3351ms)
+✔ 提交收口：logout/响应不明的context挂起后重新核实anonymous (0.1797ms)
+✔ 提交收口：logout/响应不明的context挂起后重新核实failure (0.1915ms)
+✔ busy期间的切回请求排队，收口核实再次被挂起则转入可重试错误，不无限checking (0.3681ms)
+✖ DATABASE_BUSY确定拒绝→真实context同步监听→重核后保留同目标同版本未保存原因；不重放 (3.0634ms)
+✖ CSRF_INVALID确定拒绝→真实context同步监听→重核后保留同目标同版本未保存原因；不重放 (0.8819ms)
+✖ VALIDATION_ERROR确定拒绝→真实context同步监听→重核后保留同目标同版本未保存原因；不重放 (0.6053ms)
+✖ 非busy普通身份核实：真实createAuth临时空账号不读取管理数据、不产生未处理异常 (0.9856ms)
+✔ 审核必选，未通过原因不可全空白；长原因与用户文本不截断 (0.9491ms)
+✔ 列表加载、失败与空分开；手动重试恢复 (0.8678ms)
+✔ 当前目标approved：提交前核实、版本不变、只一次POST和明确结果 (0.474ms)
+✔ 当前目标rejected：提交前核实、版本不变、只一次POST和明确结果 (0.2194ms)
+✔ 拒绝VALIDATION_ERROR保持普通输入，核对前不能重提 (0.276ms)
+✔ 拒绝CSRF_INVALID保持普通输入，核对前不能重提 (0.2074ms)
+✔ 拒绝APPLICATION_VERSION_CONFLICT保持普通输入，核对前不能重提 (0.2031ms)
+✔ 拒绝APPLICATION_STATE_CONFLICT保持普通输入，核对前不能重提 (0.2686ms)
+✔ 拒绝PLATFORM_ACCOUNT_LINKED保持普通输入，核对前不能重提 (0.206ms)
+✔ 拒绝DATABASE_BUSY保持普通输入，核对前不能重提 (0.2204ms)
+✔ 拒绝REVIEW_CONFLICT保持普通输入，核对前不能重提 (0.2269ms)
+✔ 结果不明先GET目标申请/资格/profile，不自动重放或把当前状态认定本次成功 (1.0492ms)
+✔ 目标A晚响应不覆盖B；清空前一目标原因/选择 (0.2159ms)
+✔ 失权/身份变化demotion后旧列表、详情和审核响应不得回填 (0.1651ms)
+✔ 失权/身份变化account后旧列表、详情和审核响应不得回填 (0.0762ms)
+✔ 失权/身份变化anonymous后旧列表、详情和审核响应不得回填 (0.0726ms)
+✔ 失权/身份变化error后旧列表、详情和审核响应不得回填 (0.075ms)
+✔ 失权/身份变化dispose后旧列表、详情和审核响应不得回填 (0.0741ms)
+✔ 读取失败保留可重试入口，无详情不开放提交；普通成员不发管理读取 (0.1262ms)
+✔ 真实响应式身份清空顺序：审核前context核实不丢目标，仍只提交原版本一次 (1.0037ms)
+✔ 空白独立校验；长文本、内部字符大小写和用户文本保留 (1.0009ms)
+✔ 加载未完成不报未申请，读取失败不转空，手动重试可恢复 (0.7072ms)
+✔ 首次/补正/重申none/null：版本白名单，一次POST，成功清旧原因 (0.3487ms)
+✔ 首次/补正/重申none/rejected：版本白名单，一次POST，成功清旧原因 (0.1449ms)
+✔ 首次/补正/重申revoked/approved：版本白名单，一次POST，成功清旧原因 (0.1651ms)
+✔ 首次/补正/重申revoked/rejected：版本白名单，一次POST，成功清旧原因 (0.1564ms)
+✔ 确定拒绝VALIDATION_ERROR保留普通输入，不自动重提 (0.1725ms)
+✔ 确定拒绝PLATFORM_ACCOUNT_LINKED保留普通输入，不自动重提 (0.141ms)
+✔ 确定拒绝APPLICATION_VERSION_CONFLICT保留普通输入，不自动重提 (0.1721ms)
+✔ 确定拒绝APPLICATION_PENDING保留普通输入，不自动重提 (0.1898ms)
+✔ 确定拒绝DATABASE_BUSY保留普通输入，不自动重提 (0.1262ms)
+✔ 确定拒绝CSRF_INVALID保留普通输入，不自动重提 (0.1231ms)
+✔ 结果不明NETWORK_UNKNOWN阻止重提，手动GET核对保存结果 (0.3037ms)
+✔ 结果不明INVALID_RESPONSE阻止重提，手动GET核对保存结果 (1.1012ms)
+✔ 结果不明INTERNAL_ERROR阻止重提，手动GET核对保存结果 (0.2538ms)
+✔ 核实前清申请/原因；旧读取晚响应不回填，换账号不沿用本人草稿 (0.539ms)
+✔ 提交前核实发现active不得POST，也不能把管理员改为member (0.2119ms)
+✔ POST在途挂起：旧结果丢弃，busy可收口且可手动核对，不重放 (0.1635ms)
+✔ 提交核实期间更换本人账号：不POST旧草稿，收口读取新本人，不留空白卡片 (0.1174ms)
+✔ S13-REVIEW-001 同页pending→approved/active清上轮成功提示，当前结果保持 (0.2067ms)
+✔ S13-REVIEW-001 同页pending→rejected/none清上轮成功提示，当前结果保持 (0.0913ms)
+✔ S13-REVIEW-001 同页pending→approved/revoked清上轮成功提示，当前结果保持 (0.0739ms)
+✔ 重新读取期间及失败后旧成功提示失效，保留普通草稿与可重试错误 (0.2509ms)
+✔ 未知提交→GET核对提示可见，再读取新未通过结果清旧核对提示；不重放POST (0.1872ms)
+✔ 重新读取保持确定拒绝错误/字段与普通补正输入，下一次成功提交显示新成功反馈 (0.2131ms)
+✔ 密码按Unicode码点，保留空格，数字Nd与边界校验 (1.3096ms)
+✔ 登录名和邮箱就近校验，邮件反馈区分三种结果 (0.3184ms)
+✔ 邮箱域接受IDNA等价分隔符 .，原始地址及本地部分不改写 (0.1597ms)
+✔ 邮箱域接受IDNA等价分隔符 。，原始地址及本地部分不改写 (0.0739ms)
+✔ 邮箱域接受IDNA等价分隔符 ．，原始地址及本地部分不改写 (0.0646ms)
+✔ 邮箱域接受IDNA等价分隔符 ｡，原始地址及本地部分不改写 (0.0454ms)
+✔ 邮箱明显非法输入仍给出字段错误 "" (0.0894ms)
+✔ 邮箱明显非法输入仍给出字段错误 "abc" (0.0519ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子" (0.0567ms)
+✔ 邮箱明显非法输入仍给出字段错误 "@例子。中国" (0.0981ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@@例子。中国" (0.0547ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test @例子。中国" (0.0607ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子。中 国" (0.0466ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@。中国" (0.0326ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子。" (0.0421ms)
+✔ 邮箱明显非法输入仍给出字段错误 "\nTest@例子。中国" (0.0308ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子。中国\r\nBcc:other@example.org" (0.0398ms)
+✔ 接口保留字段错误和重发时刻供注册页面纠错 (15.3618ms)
+ℹ tests 95
+ℹ suites 0
+ℹ pass 91
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.4061
+
+✖ failing tests:
+
+test at tests\membership-review-recovery.test.js:35:75
+✖ DATABASE_BUSY确定拒绝→真实context同步监听→重核后保留同目标同版本未保存原因；不重放 (3.0634ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - '明确虚构：未成功保存的人工核对原因。'
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/membership-review-recovery.test.js:42:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: '明确虚构：未成功保存的人工核对原因。',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\membership-review-recovery.test.js:35:75
+✖ CSRF_INVALID确定拒绝→真实context同步监听→重核后保留同目标同版本未保存原因；不重放 (0.8819ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - '明确虚构：未成功保存的人工核对原因。'
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/membership-review-recovery.test.js:42:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: '明确虚构：未成功保存的人工核对原因。',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\membership-review-recovery.test.js:35:75
+✖ VALIDATION_ERROR确定拒绝→真实context同步监听→重核后保留同目标同版本未保存原因；不重放 (0.6053ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - '明确虚构：未成功保存的人工核对原因。'
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/membership-review-recovery.test.js:42:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: '明确虚构：未成功保存的人工核对原因。',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\membership-review-recovery.test.js:52:1
+✖ 非busy普通身份核实：真实createAuth临时空账号不读取管理数据、不产生未处理异常 (0.9856ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   "Cannot read properties of null (reading 'account_id')"
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/membership-review-recovery.test.js:56:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ "Cannot read properties of null (reading 'account_id')" ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

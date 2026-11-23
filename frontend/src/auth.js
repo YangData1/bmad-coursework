@@ -13,7 +13,7 @@ const knownRejection = code => ['VALIDATION_ERROR', 'INVALID_CREDENTIALS', 'LOGI
 
 export function createAuth(send = request, invalidate = advanceIdentity) {
   const state = reactive({ status: 'idle', account: null, permissions: null, error: '',
-    notice: '', fields: {}, busy: false, uncertain: false })
+    notice: '', fields: {}, busy: false, uncertain: false, identityNotice: '' })
   let operation = 0
   let pendingVerification = false
   function clear() { state.account = null; state.permissions = null }
@@ -29,6 +29,7 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
       if (id !== operation) return false
       state.account = result.account
       state.permissions = result.permissions
+      state.identityNotice = result.identity_notice || ''
       state.status = 'authenticated'
       state.uncertain = false
       return true
@@ -40,6 +41,7 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
         state.status = 'anonymous'
         state.uncertain = false
         if (error.code === 'SESSION_RESET') state.notice = error.message
+        state.identityNotice = error.code === 'SESSION_RESET' ? 'session_reset' : ''
       } else {
         state.status = 'error'
         state.error = '未能核实当前身份，请重试。'
@@ -57,7 +59,7 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
     state.busy = true
     let rejected = false, resultUnknown = false
     state.error = ''; state.fields = {}; state.notice = ''; state.uncertain = false
-    invalidate(); ++operation; clear(); state.status = 'checking'
+    invalidate(); ++operation; clear(); state.identityNotice = ''; state.status = 'checking'
     try {
       await send(`/api/auth/${kind}`, { method: 'POST', body })
       invalidate()
@@ -108,7 +110,15 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
     if (state.busy) pendingVerification = true
     ++operation; invalidate(); clear(); state.status = 'checking'
   }
-  return { state, check, suspend, login: body => submit('login', body), logout: () => submit('logout', {}) }
+  async function acknowledge() {
+    if (state.status === 'authenticated') {
+      try { await send('/api/auth/notices/ack', { method: 'POST', body: {} }) }
+      catch { state.error = '未能确认身份提醒，请核对当前登录状态后重试。'; return false }
+    }
+    state.identityNotice = ''
+    return true
+  }
+  return { state, check, suspend, acknowledge, login: body => submit('login', body), logout: () => submit('logout', {}) }
 }
 
 export const auth = createAuth()

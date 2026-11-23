@@ -1,0 +1,35 @@
+{
+  "recorded_at": "2026-11-23T19:12:25.614607+08:00",
+  "events": [
+    {
+      "id": "S14-ROUND01-TOOL-001",
+      "kind": "探针组装错误",
+      "original": "edge-probes-01/edge.log",
+      "actual": "复用helper已有spawn导入，附加脚本重复声明；未进入浏览器业务。",
+      "resolution": "移除重复导入，新目录重跑，产品未改。"
+    },
+    {
+      "id": "S14-ROUND01-TOOL-002",
+      "kind": "探针选择器错误",
+      "original": "edge-probes-02/edge.log",
+      "actual": "按完整textContent精确匹配成员管理卡片，遗漏卡片附带说明；停在P09。",
+      "resolution": "改用实际href定位并用键盘Enter进入；新目录重跑。"
+    },
+    {
+      "id": "S14-ROUND01-TOOL-003",
+      "kind": "探针等待断言错误",
+      "original": "edge-probes-03/edge.log",
+      "actual": "真实数据库忙文案为数据库忙，探针误等繁忙，故超时；不算产品超时。",
+      "resolution": "根据已读响应检查实际code/文案，新目录edge-probes-04完成反例和落库核对。"
+    }
+  ],
+  "product_exception": {
+    "original": "frontend-counterexample.log",
+    "actual": "首版Node探针被产品未捕获空账号异常终止；不是探针语法问题。",
+    "resolution": "第二版只在评审监听中收集异常以继续观察页面状态；真实Edge再次确认，产品未修复。",
+    "finding": "S14-REVIEW-002"
+  },
+  "console_encoding": "最初runtime-01.log的中文标准输出受终端编码影响；退出0且UTF-8 results.json/子日志完整。后续明确PYTHONIOENCODING=utf-8。",
+  "path_observation": "用户交接的delivery-01为相对标签，根下不存在；实际目录evidence/reviews/1.4/delivery-01已找到并逐项核验，不记产品问题。",
+  "final_audit_observation": "首次finalize误将被产品异常终止的零字节frontend-counterexample.json当完整JSON解析而失败；原件不覆盖，明确列为incomplete，其他JSON仍逐一校验。见finalize-01-failure.json。"
+}

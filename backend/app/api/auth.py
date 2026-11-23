@@ -24,6 +24,11 @@ def context():
     return success(auth.context())
 
 
+@auth_api.post('/auth/notices/ack')
+def acknowledge_notice():
+    return success(auth.acknowledge_notice(request.get_json()))
+
+
 @auth_api.post('/auth/logout')
 def logout():
     auth.logout()

@@ -1,0 +1,168 @@
+{
+  "outcome": "developer-check-passed",
+  "human_acceptance": null,
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.33",
+    "revision": "@56b8f691820060b6e15f702165117f203442943f",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.3"
+  },
+  "firstAttempt": {
+    "status": 503,
+    "body": {
+      "code": "DATABASE_BUSY",
+      "field_errors": {},
+      "message": "数据库忙，本次未保存，请稍后重试。",
+      "ok": false,
+      "request_id": "118c22f7f70bd9f46e4b7bbc"
+    },
+    "request": {
+      "decision": "rejected",
+      "reason": "独立复验：仅针对原平台资料的旧审核草稿；补正后不得自动沿用。",
+      "expected_version": 1
+    }
+  },
+  "otherReview": {
+    "status": 200,
+    "body": {
+      "code": "APPLICATION_REVIEWED",
+      "data": {
+        "account": {
+          "account_id": 2,
+          "email": "review-fictional-1@example.org",
+          "login_name": "Review_甲",
+          "management_role": "member",
+          "membership_status": "none",
+          "role": "member"
+        },
+        "application": {
+          "platform_account": "ReviewPlatform_A",
+          "reason": "独立另一会话真实审核：请本人补正平台和课题组。",
+          "research_group": "虚构课题组甲",
+          "reviewed_at": "2026-11-23T16:04:03.905Z",
+          "status": "rejected",
+          "submitted_at": "2026-11-23T16:03:54.300Z",
+          "version": 2
+        },
+        "permissions": {
+          "head": false,
+          "management": false,
+          "own_account": true,
+          "shared": false
+        },
+        "verified_profile": null
+      },
+      "message": "审核结果已保存。",
+      "ok": true,
+      "request_id": "cecb66096c3f215eb20f35ce"
+    }
+  },
+  "afterCorrection": {
+    "account": {
+      "account_id": 2,
+      "email": "review-fictional-1@example.org",
+      "login_name": "Review_甲",
+      "management_role": "member",
+      "membership_status": "none",
+      "role": "member"
+    },
+    "application": {
+      "platform_account": "IndependentCorrectedPlatform14",
+      "reason": null,
+      "research_group": "独立真实补正后的新课题组",
+      "reviewed_at": null,
+      "status": "pending",
+      "submitted_at": "2026-11-23T16:04:04.068Z",
+      "version": 3
+    },
+    "permissions": {
+      "head": false,
+      "management": false,
+      "own_account": true,
+      "shared": false
+    },
+    "verified_profile": null
+  },
+  "reselected": {
+    "decision": "",
+    "text": "当前所选申请\n申请版本或审核状态已变化；此前未保存的审核草稿已清除，请按最新内容重新核对。\n系统账号\nReview_甲（ID 2）\n账号已验证邮箱\nreview-fictional-1@example.org\n当前成员资格\n尚未获得成员资格\n当前申请结果与版本\n待审核 · 版本 3\n本轮申请平台账号\nIndependentCorrectedPlatform14\n本轮申请课题组\n独立真实补正后的新课题组\n提交时间（北京时间）\n2026年11月24日 00:04:04\n当前已核对资料\n\n尚无已核对资料。申请内容仅是待核对资料。\n\n请先依据现实私有云加入关系、已有账号对应关系及课题组人工核对。邮箱验证、申请内容和唯一键不能代替归属核对。通过只授予本系统普通成员资格，不改变 AutoDL 权限。\n核对后的审核结果\n请选择\n通过，授予普通成员资格\n未通过，反馈原因\n保存审核结果",
+    "feedback": "申请版本或审核状态已变化；此前未保存的审核草稿已清除，请按最新内容重新核对。",
+    "posts": 1
+  },
+  "emptySubmit": {
+    "posts": 1,
+    "error": "请选择通过或未通过。"
+  },
+  "lastAttempt": {
+    "status": 200,
+    "body": {
+      "code": "APPLICATION_REVIEWED",
+      "data": {
+        "account": {
+          "account_id": 2,
+          "email": "review-fictional-1@example.org",
+          "login_name": "Review_甲",
+          "management_role": "member",
+          "membership_status": "none",
+          "role": "member"
+        },
+        "application": {
+          "platform_account": "IndependentCorrectedPlatform14",
+          "reason": "明确虚构：已重新核对补正后的新平台及新课题组，请补充新的归属证明。",
+          "research_group": "独立真实补正后的新课题组",
+          "reviewed_at": "2026-11-23T16:04:04.447Z",
+          "status": "rejected",
+          "submitted_at": "2026-11-23T16:04:04.068Z",
+          "version": 4
+        },
+        "permissions": {
+          "head": false,
+          "management": false,
+          "own_account": true,
+          "shared": false
+        },
+        "verified_profile": null
+      },
+      "message": "审核结果已保存。",
+      "ok": true,
+      "request_id": "55702346b4456d251c407f7e"
+    },
+    "request": {
+      "decision": "rejected",
+      "reason": "明确虚构：已重新核对补正后的新平台及新课题组，请补充新的归属证明。",
+      "expected_version": 3
+    }
+  },
+  "saved": {
+    "account": {
+      "account_id": 2,
+      "email": "review-fictional-1@example.org",
+      "login_name": "Review_甲",
+      "management_role": "member",
+      "membership_status": "none",
+      "role": "member"
+    },
+    "application": {
+      "platform_account": "IndependentCorrectedPlatform14",
+      "reason": "明确虚构：已重新核对补正后的新平台及新课题组，请补充新的归属证明。",
+      "research_group": "独立真实补正后的新课题组",
+      "reviewed_at": "2026-11-23T16:04:04.447Z",
+      "status": "rejected",
+      "submitted_at": "2026-11-23T16:04:04.068Z",
+      "version": 4
+    },
+    "permissions": {
+      "head": false,
+      "management": false,
+      "own_account": true,
+      "shared": false
+    },
+    "verified_profile": null
+  },
+  "entry": "retry-new-pending-version",
+  "independent_recheck": false,
+  "oldDraftSaved": false,
+  "simulation": "仅写锁为隔离故障；注册/CLI/审核/本人补正/重新选择/保存均真实产品路径；没有状态fixture或模拟BUSY响应。",
+  "automatic_replay": false
+}

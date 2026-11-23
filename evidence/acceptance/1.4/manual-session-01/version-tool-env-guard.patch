@@ -1,0 +1,34 @@
+--- a/change-application.py
++++ b/change-application.py
+@@ -2,6 +2,7 @@
+ import argparse
+ from datetime import datetime, timezone, timedelta
+ import json
++import os
+ from pathlib import Path
+ import sqlite3
+ import sys
+@@ -11,6 +12,7 @@
+ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(ROOT / 'scripts'))
+ from verify_review_runtime import checked_workspace, isolated_app
++from verify_bootstrap_runtime import clean_env
+ 
+ 
+ def now():
+@@ -26,6 +28,15 @@
+     if not 0 <= args.delay <= 180 or (args.delay == 0 and not args.selfcheck):
+         parser.error('人工倒计时为1—180秒，0秒仅供隔离自检')
+     workspace = checked_workspace(args.workspace or Path(json.loads((HERE / 'environment.json').read_text(encoding='utf-8'))['workspace']))
++    database_path = workspace / 'instance/app.sqlite3'
++    if not database_path.is_file():
++        raise RuntimeError('本轮隔离库不存在，不创建数据库')
++    environment = clean_env()
++    environment['DATABASE_PATH'] = str(database_path)
++    for key in ['DB_BUSY_TIMEOUT_MS', 'COOKIE_SECURE']:
++        environment.pop(key, None)
++    os.environ.clear()
++    os.environ.update(environment)
+     private = json.loads((workspace / 'private-login.json').read_text(encoding='utf-8'))
+     app = isolated_app(workspace, 'demo')
+     clients = {'head': app.test_client(), 'applicant': app.test_client()}

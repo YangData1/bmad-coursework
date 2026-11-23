@@ -50,7 +50,23 @@ def require_scope(db, scope):
 def context():
     db = get_db()
     with transaction(db, write=False):
-        return identity(db, current_account(db))
+        account = current_account(db)
+        result = identity(db, account)
+        if account['membership_status'] == 'revoked' and account['revocation_seq'] > session.get('seen_revocation_seq', 0):
+            result['identity_notice'] = 'membership_revoked'
+        elif account['membership_status'] == 'active' and account['management_role'] == 'member' and account['demotion_seq'] > session.get('seen_demotion_seq', 0):
+            result['identity_notice'] = 'management_demoted'
+        return result
+
+
+def acknowledge_notice(payload):
+    db = get_db()
+    with transaction(db, write=False):
+        account = current_account(db)
+        if payload != {}:
+            raise RegistrationError('VALIDATION_ERROR', '身份提醒确认不接受权限或账号字段。')
+        session.update(seen_revocation_seq=account['revocation_seq'], seen_demotion_seq=account['demotion_seq'])
+        return identity(db, account)
 
 
 def login(payload):

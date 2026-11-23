@@ -1,0 +1,26 @@
+{
+  "recorded_at": "2026-11-24T01:32:42.603396+08:00",
+  "items": [
+    "M-13"
+  ],
+  "status": "awaiting-user-observation",
+  "actual": null,
+  "target": {
+    "account_id": 6,
+    "login_name": "Review_长字段检查",
+    "status": "pending",
+    "version": 1
+  },
+  "substeps": [
+    "第二PowerShell运行hold-lock.py并保持持锁，服务终端继续运行",
+    "主管选ID6未通过填原因并保存，真实5秒锁超时应503未保存",
+    "同一Edge立即主动核对当前申请，观察同版本原因/选择完整恢复和尚未保存提示，之后才回锁终端Enter释放"
+  ],
+  "lock_tool": "hold-lock.py",
+  "lock_tool_machine_check": "lock-tool-selfcheck-01.json",
+  "deferred": [
+    "M-12",
+    "M-14",
+    "M-15"
+  ]
+}

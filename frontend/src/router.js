@@ -4,6 +4,8 @@ import RegisterView from './views/RegisterView.vue'
 import LoginView from './views/LoginView.vue'
 import AccountView from './views/AccountView.vue'
 import MembershipView from './views/MembershipView.vue'
+import ManagementHomeView from './views/ManagementHomeView.vue'
+import ManagementMembersView from './views/ManagementMembersView.vue'
 import { auth } from './auth.js'
 
 const router = createRouter({
@@ -14,13 +16,15 @@ const router = createRouter({
     { path: '/login', component: LoginView },
     { path: '/account', component: AccountView, meta: { protected: true } },
     { path: '/membership', component: MembershipView, meta: { protected: true } },
+    { path: '/management', component: ManagementHomeView, meta: { protected: true, management: true } },
+    { path: '/management/members', component: ManagementMembersView, meta: { protected: true, management: true } },
   ],
 })
 
 router.beforeEach(async to => {
   await auth.check()
   if (to.meta.protected && auth.state.status === 'anonymous') return '/login'
-  if (to.path === '/login' && auth.state.status === 'authenticated') return '/account'
+  if (to.path === '/login' && auth.state.status === 'authenticated' && !auth.state.identityNotice) return '/account'
   return true
 })
 export default router

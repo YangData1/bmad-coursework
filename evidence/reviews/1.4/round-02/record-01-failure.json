@@ -1,0 +1,8 @@
+{
+  "operation": "record_recheck.py 保存会话记录",
+  "exit_code": 1,
+  "error": "AssertionError: ('work-sessions.csv', '1.4')",
+  "cause": "通用CSV更新器以首列work_item_id定位，但1.4有开发/评审两条会话。原工具在写work-sessions之前停止；前面的report/spec/当前记录/issues/metrics已实际保存。",
+  "handling": "保留record_recheck-v1.py，改为按完整原CSV行匹配实际session_id；仅从未完成的work-sessions步骤继续，不重复追加已保存问题/关闭/指标或报告。无产品代码或首轮证据修改。",
+  "count_as_product_or_pc": false
+}

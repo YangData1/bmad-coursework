@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, onBeforeUnmount, ref } from 'vue'
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { auth, validateLogin } from '../auth.js'
 import { registrationNotice } from '../registration.js'
@@ -8,6 +8,26 @@ import StatusNotice from '../components/StatusNotice.vue'
 const router = useRouter()
 const identifier = ref(''), password = ref(''), fields = ref({})
 const { state } = auth
+const dialog = ref(null)
+function trapDialogFocus(event) {
+  if (event.key !== 'Tab') return
+  const controls = [...dialog.value.querySelectorAll('button:not(:disabled)')]
+  const first = controls[0], last = controls.at(-1)
+  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
+  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
+}
+watch(() => state.identityNotice, async notice => {
+  await nextTick()
+  if (notice && !dialog.value?.open) dialog.value?.showModal()
+  if (!notice && dialog.value?.open) dialog.value?.close()
+}, { immediate: true })
+async function continueOwn() {
+  const destination = state.identityNotice === 'membership_revoked' ? '/membership' : '/account'
+  if (await auth.acknowledge()) await router.replace(destination)
+}
+async function closeNotice() {
+  if (await auth.acknowledge()) { dialog.value?.close(); await nextTick(); document.getElementById('identifier')?.focus() }
+}
 async function submit() {
   if (state.busy) return
   fields.value = validateLogin(identifier.value, password.value)
@@ -31,6 +51,16 @@ onBeforeUnmount(() => { password.value = ''; registrationNotice.value = '' })
 <template>
   <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><h1>登录</h1></header>
   <section class="panel registration-panel">
+    <dialog ref="dialog" aria-labelledby="identity-notice-title" @cancel.prevent="closeNotice" @keydown="trapDialogFocus">
+      <h2 id="identity-notice-title">当前身份已变化</h2>
+      <p v-if="state.identityNotice === 'management_demoted'">管理员身份已降为普通成员，管理权限已收回。普通成员资格、本人资料和登记保留，可以免重输密码继续本人功能。</p>
+      <p v-else-if="state.identityNotice === 'membership_revoked'">成员资格已撤销，当前没有共享及登记权限。原账号和本人资料保留，可以查看本人成员资格。</p>
+      <p v-else>原登录已失效，请使用当前新密码重新登录。</p>
+      <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>
+      <button v-if="state.status === 'authenticated'" @click="continueOwn">{{ state.identityNotice === 'membership_revoked' ? '查看成员资格' : '继续普通成员功能' }}</button>
+      <button v-else @click="closeNotice">使用当前密码登录</button>
+      <button class="secondary" @click="closeNotice">关闭提醒</button>
+    </dialog>
     <StatusNotice v-if="registrationNotice">{{ registrationNotice }}</StatusNotice>
     <StatusNotice v-if="state.notice">{{ state.notice }}</StatusNotice>
     <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>

@@ -9,6 +9,27 @@ const deferred = () => { let resolve; const promise = new Promise(r => { resolve
 const originalFetch = globalThis.fetch
 afterEach(() => { globalThis.fetch = originalFetch; clearCsrf() })
 
+test('管理身份提醒保留当前成员登录；确认只提交ack，失败可重试且不恢复管理权', async () => {
+  let broken = true
+  const calls=[]
+  const auth=createAuth(async(path,options)=>{
+    calls.push([path,options])
+    if(options){if(broken)throw new ApiError('受控错误','NETWORK_UNKNOWN');return {}}
+    return {...identity,permissions:{own_account:true,shared:true,management:false},identity_notice:'management_demoted'}
+  },()=>{})
+  assert.equal(await auth.check(),true)
+  assert.equal(auth.state.identityNotice,'management_demoted')
+  assert.equal(auth.state.permissions.management,false)
+  assert.equal(await auth.acknowledge(),false)
+  assert.equal(auth.state.identityNotice,'management_demoted')
+  broken=false
+  assert.equal(await auth.acknowledge(),true)
+  assert.equal(auth.state.identityNotice,'')
+  assert.equal(auth.state.status,'authenticated')
+  assert.equal(auth.state.permissions.management,false)
+  assert.deepEqual(calls.filter(([,o])=>o).map(([p,o])=>[p,o.body]),[['/api/auth/notices/ack',{}],['/api/auth/notices/ack',{}]])
+})
+
 test('登录沿注册IDNA和码点规则，不修改密码原值', () => {
   for (const separator of ['.', '。', '．', '｡']) assert.deepEqual(validateLogin(`Test@例子${separator}中国`, '😀'.repeat(128)), {})
   assert.deepEqual(validateLogin('  USER_甲  ', '  密码Abcdef  '), {})

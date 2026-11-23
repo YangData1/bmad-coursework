@@ -1,0 +1,53 @@
+{
+  "review_id": "S14-ROUND-02",
+  "result": "需修改",
+  "original_closed": 3,
+  "new_open": 1,
+  "findings": [
+    {
+      "id": "S14-REVIEW-004",
+      "priority": 2,
+      "verdict": "medium",
+      "status": "open",
+      "bucket": "patch",
+      "type": "product",
+      "title": "再次选择同一申请时，旧审核草稿被套入补正后的新版本",
+      "location": {
+        "file": "frontend/src/membership-review.js",
+        "start": 50,
+        "end": 62
+      },
+      "related_locations": [
+        "frontend/src/membership-review.js:121",
+        "frontend/src/views/ManagementMembersView.vue:39",
+        "frontend/tests/membership-review-recovery.test.js:64-75"
+      ],
+      "requirements": [
+        "AC-1.4-07：旧审核/补正后的新内容保护",
+        "EXPERIENCE：旧版本冲突后手动重新修改，不能自动套新版本",
+        "fix-001/recheck-request.md第1项：版本/状态变化不把旧决定套新版本"
+      ],
+      "pc": [
+        "PC-13"
+      ],
+      "adr": [],
+      "discovered_at": "2026-11-23T23:35:29.871938+08:00",
+      "confirmed_at": "2026-11-23T23:38:45.343132+08:00",
+      "trigger": "v1审核真实503→主动核对恢复同版本未保存草稿与列表→另一管理会话真实拒绝v2→本人补正pending/v3→旧管理页点列表中同一账号的核对申请→手动保存。",
+      "actual": "select仅在accountId改变时清草稿；对同账号读回v3时保留v1的decision/reason并清除此前未保存提示。submit再从当前target取v3作expected_version。两模式都发送旧reason+expected_version=3、API200并落库rejected/v4。",
+      "impact": "未保存的旧核对决定被静默沿用到已补正的平台/课题组，用户无需重新选择决定就可将旧原因保存为新轮审核结论。没有自动重放、服务端越权或绕过数据库版本检查；风险在前端把旧草稿绑定到新版本。",
+      "evidence": [
+        "independent-state-result-02.json",
+        "selection-02/demo/edge/result.json",
+        "selection-02/development/edge/result.json",
+        "selection-02/demo/edge/old-draft-on-new-version.png",
+        "selection-02/demo/edge/old-draft-saved-as-v4.png",
+        "selection-02/results.json"
+      ],
+      "recommendation": "草稿绑定原account_id和application.version，在select等所有采纳新快照入口统一校验；同账号但版本/状态改变时清旧决定、原因及字段并要求重新核对。保留已通过的同版本确定失败恢复、暂停/失权清理及未知不重放。补真实恢复v1→外部拒绝/补正v3→列表重选的回归。",
+      "provenance": "select与submit的相关旧逻辑在首轮已存在；本轮相关状态复验新发现，不能声称由本次修复引入。与001的输入丢失不是同一根因，故单独事件；验证缺口并入004。"
+    }
+  ],
+  "rejected": [],
+  "fixed_by_reviewer": 0
+}

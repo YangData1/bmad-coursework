@@ -1,0 +1,62 @@
+{
+  "outcome": "reproduced-defect",
+  "checks": [
+    "真实写锁超时503，原账号仍合法head，数据库未保存；手动GET恢复同一pending目标后原原因/选择丢失，只有一次POST",
+    "P09的管理导航有selected，进入P10后没有任何selected导航"
+  ],
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.33",
+    "revision": "@56b8f691820060b6e15f702165117f203442943f",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.3"
+  },
+  "homeNav": {
+    "path": "/management",
+    "active": [
+      "管理"
+    ]
+  },
+  "membersNav": {
+    "path": "/management/members",
+    "active": []
+  },
+  "afterBusy": {
+    "path": "/management/members",
+    "text": "跨课题组服务器资源使用登记与协调系统\n\n返回管理\n成员管理\n待审核申请\n核对最新列表及所选申请\n当前所选申请\n数据库忙，本次未保存，请稍后重试。\n核对目标当前申请、资格和资料",
+    "reasonVisible": false,
+    "decisionVisible": false,
+    "responses": [
+      {
+        "status": 503,
+        "body": {
+          "code": "DATABASE_BUSY",
+          "field_errors": {},
+          "message": "数据库忙，本次未保存，请稍后重试。",
+          "ok": false,
+          "request_id": "5e5a6f8f5c966c93a99f4022"
+        }
+      }
+    ],
+    "focus": "review-feedback"
+  },
+  "afterRetry": {
+    "path": "/management/members",
+    "decision": "",
+    "reasonVisible": false,
+    "target": "Review_甲（ID 2）",
+    "responses": [
+      {
+        "status": 503,
+        "body": {
+          "code": "DATABASE_BUSY",
+          "field_errors": {},
+          "message": "数据库忙，本次未保存，请稍后重试。",
+          "ok": false,
+          "request_id": "5e5a6f8f5c966c93a99f4022"
+        }
+      }
+    ]
+  },
+  "reasonAfterReselect": ""
+}

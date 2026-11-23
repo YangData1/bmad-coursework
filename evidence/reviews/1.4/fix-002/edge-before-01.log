@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\evidence\reviews\1.4\fix-002\run_selection_fix.py", line 30, in <module>
+    workspace=Path(temporary)/'review-isolated-app';clone(workspace,local);before=inspect(workspace)
+                                                    ~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_review_runtime.py", line 74, in clone
+    run([sys.executable,'backend/manage.py','configure-local'],workspace,env,output,'configure-local')
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_runtime.py", line 78, in run
+    raise RuntimeError(f"{name}退出码{result.returncode}，详见单独日志")
+RuntimeError: configure-local退出码1，详见单独日志

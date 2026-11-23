@@ -1,0 +1,1674 @@
+diff --git a/backend/app/__init__.py b/backend/app/__init__.py
+index c01e164..a1bb739 100644
+--- a/backend/app/__init__.py
++++ b/backend/app/__init__.py
+@@ -9,6 +9,7 @@ from .api import api
+ from .api.registration import registration_api
+ from .api.auth import auth_api
+ from .api.membership import membership_api
++from .api.membership_review import membership_review_api
+ from .config import ConfigurationError, PROJECT_ROOT, load_config
+ from .data.database import opened, teardown_db
+ from .data.migrations import upgrade, validate
+@@ -47,6 +48,7 @@ def create_app(overrides=None):
+     app.register_blueprint(registration_api)
+     app.register_blueprint(auth_api)
+     app.register_blueprint(membership_api)
++    app.register_blueprint(membership_review_api)
+     app.teardown_appcontext(teardown_db)
+ 
+     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+@@ -67,7 +69,7 @@ def create_app(overrides=None):
+     def frontend(path):
+         if path == "api" or path.startswith("api/"):
+             abort(404)
+-        if path in {"", "setup", "register", "login", "account", "membership"}:
++        if path in {"", "setup", "register", "login", "account", "membership", "management", "management/members"}:
+             if not (dist / "index.html").is_file():
+                 abort(503)
+             return send_from_directory(dist, "index.html")
+diff --git a/backend/app/api/auth.py b/backend/app/api/auth.py
+index 62516ce..9b164ec 100644
+--- a/backend/app/api/auth.py
++++ b/backend/app/api/auth.py
+@@ -24,6 +24,11 @@ def context():
+     return success(auth.context())
+ 
+ 
++@auth_api.post('/auth/notices/ack')
++def acknowledge_notice():
++    return success(auth.acknowledge_notice(request.get_json()))
++
++
+ @auth_api.post('/auth/logout')
+ def logout():
+     auth.logout()
+diff --git a/backend/app/services/auth.py b/backend/app/services/auth.py
+index 020a274..b519e1a 100644
+--- a/backend/app/services/auth.py
++++ b/backend/app/services/auth.py
+@@ -50,7 +50,23 @@ def require_scope(db, scope):
+ def context():
+     db = get_db()
+     with transaction(db, write=False):
+-        return identity(db, current_account(db))
++        account = current_account(db)
++        result = identity(db, account)
++        if account['membership_status'] == 'revoked' and account['revocation_seq'] > session.get('seen_revocation_seq', 0):
++            result['identity_notice'] = 'membership_revoked'
++        elif account['membership_status'] == 'active' and account['management_role'] == 'member' and account['demotion_seq'] > session.get('seen_demotion_seq', 0):
++            result['identity_notice'] = 'management_demoted'
++        return result
++
++
++def acknowledge_notice(payload):
++    db = get_db()
++    with transaction(db, write=False):
++        account = current_account(db)
++        if payload != {}:
++            raise RegistrationError('VALIDATION_ERROR', '身份提醒确认不接受权限或账号字段。')
++        session.update(seen_revocation_seq=account['revocation_seq'], seen_demotion_seq=account['demotion_seq'])
++        return identity(db, account)
+ 
+ 
+ def login(payload):
+diff --git a/frontend/src/App.vue b/frontend/src/App.vue
+index 51cdf86..e603dd2 100644
+--- a/frontend/src/App.vue
++++ b/frontend/src/App.vue
+@@ -4,6 +4,13 @@ import { useRouter } from 'vue-router'
+ import { auth } from './auth.js'
+ const router = useRouter()
+ const { state } = auth
++let noticeRouting = false
++async function routeNotice() {
++  if (noticeRouting || !state.identityNotice || router.currentRoute.value.path === '/login') return
++  noticeRouting = true
++  try { await router.replace('/login') }
++  finally { noticeRouting = false }
++}
+ function suspend() {
+   // 同步隐藏以覆盖浏览器保存旧页面快照的时点，Vue随后移除旧内容。
+   document.documentElement.classList.add('identity-unverified')
+@@ -15,6 +22,7 @@ async function verify() {
+   await nextTick()
+   document.documentElement.classList.remove('identity-unverified')
+   if (state.status === 'anonymous' && router.currentRoute.value.meta.protected) await router.replace('/login')
++  else await routeNotice()
+ }
+ function visibility() { if (document.hidden) suspend(); else void verify() }
+ watch(() => state.status, async status => {
+@@ -23,6 +31,7 @@ watch(() => state.status, async status => {
+     await nextTick()
+     document.documentElement.classList.remove('identity-unverified')
+   }
++  if (status !== 'checking') await routeNotice()
+ })
+ onMounted(() => {
+   window.addEventListener('pagehide', suspend)
+@@ -46,6 +55,7 @@ onBeforeUnmount(() => {
+         <p class="nav-identity sensitive">当前登录：{{ state.account.login_name }}</p>
+         <RouterLink to="/account" class="navigation" active-class="selected">我的账号</RouterLink>
+         <RouterLink to="/membership" class="navigation" active-class="selected">成员资格</RouterLink>
++        <RouterLink v-if="state.permissions?.management" to="/management" class="navigation" active-class="selected">管理</RouterLink>
+       </template>
+       <template v-else>
+         <RouterLink to="/" class="navigation" exact-active-class="selected">运行准备</RouterLink>
+diff --git a/frontend/src/auth.js b/frontend/src/auth.js
+index 50851a4..18579b7 100644
+--- a/frontend/src/auth.js
++++ b/frontend/src/auth.js
+@@ -13,7 +13,7 @@ const knownRejection = code => ['VALIDATION_ERROR', 'INVALID_CREDENTIALS', 'LOGI
+ 
+ export function createAuth(send = request, invalidate = advanceIdentity) {
+   const state = reactive({ status: 'idle', account: null, permissions: null, error: '',
+-    notice: '', fields: {}, busy: false, uncertain: false })
++    notice: '', fields: {}, busy: false, uncertain: false, identityNotice: '' })
+   let operation = 0
+   let pendingVerification = false
+   function clear() { state.account = null; state.permissions = null }
+@@ -29,6 +29,7 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
+       if (id !== operation) return false
+       state.account = result.account
+       state.permissions = result.permissions
++      state.identityNotice = result.identity_notice || ''
+       state.status = 'authenticated'
+       state.uncertain = false
+       return true
+@@ -40,6 +41,7 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
+         state.status = 'anonymous'
+         state.uncertain = false
+         if (error.code === 'SESSION_RESET') state.notice = error.message
++        state.identityNotice = error.code === 'SESSION_RESET' ? 'session_reset' : ''
+       } else {
+         state.status = 'error'
+         state.error = '未能核实当前身份，请重试。'
+@@ -57,7 +59,7 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
+     state.busy = true
+     let rejected = false, resultUnknown = false
+     state.error = ''; state.fields = {}; state.notice = ''; state.uncertain = false
+-    invalidate(); ++operation; clear(); state.status = 'checking'
++    invalidate(); ++operation; clear(); state.identityNotice = ''; state.status = 'checking'
+     try {
+       await send(`/api/auth/${kind}`, { method: 'POST', body })
+       invalidate()
+@@ -108,7 +110,15 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
+     if (state.busy) pendingVerification = true
+     ++operation; invalidate(); clear(); state.status = 'checking'
+   }
+-  return { state, check, suspend, login: body => submit('login', body), logout: () => submit('logout', {}) }
++  async function acknowledge() {
++    if (state.status === 'authenticated') {
++      try { await send('/api/auth/notices/ack', { method: 'POST', body: {} }) }
++      catch { state.error = '未能确认身份提醒，请核对当前登录状态后重试。'; return false }
++    }
++    state.identityNotice = ''
++    return true
++  }
++  return { state, check, suspend, acknowledge, login: body => submit('login', body), logout: () => submit('logout', {}) }
+ }
+ 
+ export const auth = createAuth()
+diff --git a/frontend/src/router.js b/frontend/src/router.js
+index 9d304eb..a57f8c1 100644
+--- a/frontend/src/router.js
++++ b/frontend/src/router.js
+@@ -4,6 +4,8 @@ import RegisterView from './views/RegisterView.vue'
+ import LoginView from './views/LoginView.vue'
+ import AccountView from './views/AccountView.vue'
+ import MembershipView from './views/MembershipView.vue'
++import ManagementHomeView from './views/ManagementHomeView.vue'
++import ManagementMembersView from './views/ManagementMembersView.vue'
+ import { auth } from './auth.js'
+ 
+ const router = createRouter({
+@@ -14,13 +16,15 @@ const router = createRouter({
+     { path: '/login', component: LoginView },
+     { path: '/account', component: AccountView, meta: { protected: true } },
+     { path: '/membership', component: MembershipView, meta: { protected: true } },
++    { path: '/management', component: ManagementHomeView, meta: { protected: true, management: true } },
++    { path: '/management/members', component: ManagementMembersView, meta: { protected: true, management: true } },
+   ],
+ })
+ 
+ router.beforeEach(async to => {
+   await auth.check()
+   if (to.meta.protected && auth.state.status === 'anonymous') return '/login'
+-  if (to.path === '/login' && auth.state.status === 'authenticated') return '/account'
++  if (to.path === '/login' && auth.state.status === 'authenticated' && !auth.state.identityNotice) return '/account'
+   return true
+ })
+ export default router
+diff --git a/frontend/src/styles.css b/frontend/src/styles.css
+index cc9bbc9..15bb406 100644
+--- a/frontend/src/styles.css
++++ b/frontend/src/styles.css
+@@ -55,6 +55,24 @@ input[aria-invalid="true"] { border-color: var(--danger); }
+ .membership-panel form { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px; }
+ .membership-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 20px; }
+ .membership-actions button { margin-top: 0; }
++.management-grid { display: grid; grid-template-columns: minmax(260px, .85fr) minmax(340px, 1.15fr); gap: 24px; align-items: start; }
++.management-grid .panel { min-width: 0; }
++.management-card { display: block; border: 1px solid var(--input-border); padding: 20px; border-radius: 8px; text-decoration: none; }
++.management-card span, .table-detail { display: block; margin-top: 8px; }
++.management-card span { color: var(--muted); }
++.table-scroll { overflow-x: auto; }
++table { width: 100%; border-collapse: collapse; font-size: 13px; }
++th { background: var(--raised); text-align: left; }
++th, td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
++td:first-child { max-width: 280px; }
++td button { margin: 0; white-space: nowrap; }
++tr[aria-selected="true"] { background: var(--selected); }
++select, textarea { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; color: var(--text); background: var(--background); border: 1px solid var(--input-border); border-radius: 8px; }
++textarea { resize: vertical; }
++dialog { max-width: min(520px, calc(100vw - 32px)); color: var(--text); background: var(--surface); border: 1px solid var(--input-border); border-radius: 12px; padding: 24px; box-shadow: 0 16px 48px #0008; }
++dialog::backdrop { background: #0009; }
++select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--danger); }
++@media (max-width: 1050px) { .management-grid { grid-template-columns: minmax(0, 1fr); } }
+ @media (max-width: 700px) {
+   .layout { grid-template-columns: minmax(0, 1fr); }
+   aside { border-right: 0; border-bottom: 1px solid var(--border); padding: 16px; }
+diff --git a/frontend/src/views/AccountView.vue b/frontend/src/views/AccountView.vue
+index 1f6793b..df05df3 100644
+--- a/frontend/src/views/AccountView.vue
++++ b/frontend/src/views/AccountView.vue
+@@ -35,8 +35,8 @@ async function retry() {
+       <StatusNotice>登录只确认当前本人身份。共享及管理能力须以当前资格和权限为准。</StatusNotice>
+       <p><RouterLink to="/membership" class="text-link">查看或办理本人成员资格</RouterLink></p>
+       <p class="muted">换邮箱及共享功能将按后续功能开放。</p>
+-      <p v-if="state.account.role === 'head'" class="muted">主管理员同时具备有效成员和管理员能力。当前可办理本人账号、成员资格事务；日常审核、成员管理、管理员任免和主管理员交接尚未交付。</p>
+-      <p v-else-if="state.account.role === 'admin'" class="muted">管理员同时具备有效成员能力。日常审核、成员管理、管理员任免和主管理员交接尚未交付。</p>
++      <p v-if="state.account.role === 'head'" class="muted">主管理员同时具备有效成员和管理员能力。当前可从管理入口审核成员申请；服务器管理、管理员任免和主管理员交接尚未交付。</p>
++      <p v-else-if="state.account.role === 'admin'" class="muted">管理员同时具备有效成员能力。当前可从管理入口审核成员申请；服务器管理、管理员任免和主管理员交接尚未交付。</p>
+       <button :disabled="state.busy" @click="logout">退出登录</button>
+     </template>
+     <p v-else>当前未登录。<RouterLink to="/login">前往登录</RouterLink></p>
+diff --git a/frontend/src/views/LoginView.vue b/frontend/src/views/LoginView.vue
+index 69c48c9..fc42643 100644
+--- a/frontend/src/views/LoginView.vue
++++ b/frontend/src/views/LoginView.vue
+@@ -1,5 +1,5 @@
+ <script setup>
+-import { nextTick, onBeforeUnmount, ref } from 'vue'
++import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+ import { useRouter } from 'vue-router'
+ import { auth, validateLogin } from '../auth.js'
+ import { registrationNotice } from '../registration.js'
+@@ -8,6 +8,26 @@ import StatusNotice from '../components/StatusNotice.vue'
+ const router = useRouter()
+ const identifier = ref(''), password = ref(''), fields = ref({})
+ const { state } = auth
++const dialog = ref(null)
++function trapDialogFocus(event) {
++  if (event.key !== 'Tab') return
++  const controls = [...dialog.value.querySelectorAll('button:not(:disabled)')]
++  const first = controls[0], last = controls.at(-1)
++  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
++  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
++}
++watch(() => state.identityNotice, async notice => {
++  await nextTick()
++  if (notice && !dialog.value?.open) dialog.value?.showModal()
++  if (!notice && dialog.value?.open) dialog.value?.close()
++}, { immediate: true })
++async function continueOwn() {
++  const destination = state.identityNotice === 'membership_revoked' ? '/membership' : '/account'
++  if (await auth.acknowledge()) await router.replace(destination)
++}
++async function closeNotice() {
++  if (await auth.acknowledge()) { dialog.value?.close(); await nextTick(); document.getElementById('identifier')?.focus() }
++}
+ async function submit() {
+   if (state.busy) return
+   fields.value = validateLogin(identifier.value, password.value)
+@@ -31,6 +51,16 @@ onBeforeUnmount(() => { password.value = ''; registrationNotice.value = '' })
+ <template>
+   <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><h1>登录</h1></header>
+   <section class="panel registration-panel">
++    <dialog ref="dialog" aria-labelledby="identity-notice-title" @cancel.prevent="closeNotice" @keydown="trapDialogFocus">
++      <h2 id="identity-notice-title">当前身份已变化</h2>
++      <p v-if="state.identityNotice === 'management_demoted'">管理员身份已降为普通成员，管理权限已收回。普通成员资格、本人资料和登记保留，可以免重输密码继续本人功能。</p>
++      <p v-else-if="state.identityNotice === 'membership_revoked'">成员资格已撤销，当前没有共享及登记权限。原账号和本人资料保留，可以查看本人成员资格。</p>
++      <p v-else>原登录已失效，请使用当前新密码重新登录。</p>
++      <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>
++      <button v-if="state.status === 'authenticated'" @click="continueOwn">{{ state.identityNotice === 'membership_revoked' ? '查看成员资格' : '继续普通成员功能' }}</button>
++      <button v-else @click="closeNotice">使用当前密码登录</button>
++      <button class="secondary" @click="closeNotice">关闭提醒</button>
++    </dialog>
+     <StatusNotice v-if="registrationNotice">{{ registrationNotice }}</StatusNotice>
+     <StatusNotice v-if="state.notice">{{ state.notice }}</StatusNotice>
+     <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>
+diff --git a/frontend/tests/auth.test.js b/frontend/tests/auth.test.js
+index 079192b..ed7c3eb 100644
+--- a/frontend/tests/auth.test.js
++++ b/frontend/tests/auth.test.js
+@@ -9,6 +9,27 @@ const deferred = () => { let resolve; const promise = new Promise(r => { resolve
+ const originalFetch = globalThis.fetch
+ afterEach(() => { globalThis.fetch = originalFetch; clearCsrf() })
+ 
++test('管理身份提醒保留当前成员登录；确认只提交ack，失败可重试且不恢复管理权', async () => {
++  let broken = true
++  const calls=[]
++  const auth=createAuth(async(path,options)=>{
++    calls.push([path,options])
++    if(options){if(broken)throw new ApiError('受控错误','NETWORK_UNKNOWN');return {}}
++    return {...identity,permissions:{own_account:true,shared:true,management:false},identity_notice:'management_demoted'}
++  },()=>{})
++  assert.equal(await auth.check(),true)
++  assert.equal(auth.state.identityNotice,'management_demoted')
++  assert.equal(auth.state.permissions.management,false)
++  assert.equal(await auth.acknowledge(),false)
++  assert.equal(auth.state.identityNotice,'management_demoted')
++  broken=false
++  assert.equal(await auth.acknowledge(),true)
++  assert.equal(auth.state.identityNotice,'')
++  assert.equal(auth.state.status,'authenticated')
++  assert.equal(auth.state.permissions.management,false)
++  assert.deepEqual(calls.filter(([,o])=>o).map(([p,o])=>[p,o.body]),[['/api/auth/notices/ack',{}],['/api/auth/notices/ack',{}]])
++})
++
+ test('登录沿注册IDNA和码点规则，不修改密码原值', () => {
+   for (const separator of ['.', '。', '．', '｡']) assert.deepEqual(validateLogin(`Test@例子${separator}中国`, '😀'.repeat(128)), {})
+   assert.deepEqual(validateLogin('  USER_甲  ', '  密码Abcdef  '), {})
+diff --git a/scripts/verify_auth_context_return.py b/scripts/verify_auth_context_return.py
+index ad2894d..cd448ad 100644
+--- a/scripts/verify_auth_context_return.py
++++ b/scripts/verify_auth_context_return.py
+@@ -92,7 +92,7 @@ try {
+     await until(()=>a.evaluate("document.body.innerText.includes('应用基础已连接')"))
+     const text=await a.evaluate("document.querySelector('main').innerText")
+     expect(beforeMode?text.includes('密码登录尚未交付'):!text.includes('密码登录尚未交付')&&text.includes('查看本人身份摘要并退出登录'),'首页能力提示不符')
+-    expect(text.includes('共享与管理功能保持关闭')&&text.includes('尚未建立主管理员'),'bootstrap边界丢失')
++    expect(text.includes('共享与管理功能保持关闭')&&text.includes(beforeMode?'尚未建立主管理员':'须停止准备模式并正常启动'),'bootstrap边界丢失')
+     await a.screenshot(route==='/'?'home':'setup')
+     homes.push({route,text})
+   }
+diff --git a/backend/app/api/membership_review.py b/backend/app/api/membership_review.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/api/membership_review.py
+@@ -0,0 +1,38 @@
++from flask import Blueprint, g, jsonify, request
++
++from ..responses import success
++from ..services import membership_review
++from ..services.registration_inputs import RegistrationError
++
++membership_review_api = Blueprint('membership_review', __name__, url_prefix='/api/management/members/applications')
++
++
++@membership_review_api.errorhandler(RegistrationError)
++def review_error(error):
++    return jsonify(ok=False, code=error.code, message=error.message,
++                   field_errors=error.field_errors, request_id=g.request_id), error.status
++
++
++def no_query():
++    if request.args:
++        raise RegistrationError('VALIDATION_ERROR', '此接口不接受额外查询字段。')
++
++
++@membership_review_api.get('')
++def listing():
++    result = membership_review.listing()
++    no_query()
++    return success(result)
++
++
++@membership_review_api.get('/<int:account_id>')
++def read(account_id):
++    result = membership_review.read(account_id)
++    no_query()
++    return success(result)
++
++
++@membership_review_api.post('/<int:account_id>/review')
++def review(account_id):
++    result = membership_review.review(account_id, request.get_json())
++    return success(result, 'APPLICATION_REVIEWED', '审核结果已保存。')
+diff --git a/backend/app/data/membership_review.py b/backend/app/data/membership_review.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/data/membership_review.py
+@@ -0,0 +1,33 @@
++"""管理审核的数据操作；由最外层服务统一提交，不从申请草稿公开资料。"""
++
++
++def pending(db):
++    return db.execute(
++        "SELECT m.account_id,a.login_name,m.proposed_platform_account,m.proposed_research_group,"
++        "m.status,m.version,m.submitted_at FROM membership_applications m "
++        "JOIN accounts a ON a.id=m.account_id WHERE m.status='pending' ORDER BY m.submitted_at,m.account_id"
++    ).fetchall()
++
++
++def profile(db, account_id):
++    return db.execute('SELECT * FROM verified_profiles WHERE account_id=?', (account_id,)).fetchone()
++
++
++def verify_profile(db, account_id, platform, group, actor_id, now):
++    db.execute(
++        'INSERT INTO verified_profiles(account_id,platform_account,platform_key,research_group,version,verified_by,verified_at) '
++        'VALUES(?,?,?,?,1,?,?) ON CONFLICT(account_id) DO UPDATE SET '
++        'platform_account=excluded.platform_account,platform_key=excluded.platform_key,'
++        'research_group=excluded.research_group,version=verified_profiles.version+1,'
++        'verified_by=excluded.verified_by,verified_at=excluded.verified_at',
++        (account_id, platform, platform, group, actor_id, now),
++    )
++
++
++def activate_member(db, account_id):
++    db.execute("UPDATE accounts SET membership_status='active',management_role='member' WHERE id=?", (account_id,))
++
++
++def decide(db, account_id, decision, reason, actor_id, now):
++    db.execute('UPDATE membership_applications SET status=?,reason=?,version=version+1,reviewer_id=?,reviewed_at=? WHERE account_id=?',
++               (decision, reason, actor_id, now, account_id))
+diff --git a/backend/app/services/membership_review.py b/backend/app/services/membership_review.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/services/membership_review.py
+@@ -0,0 +1,86 @@
++"""管理员审核：同一事务核权限、目标及版本，并共同保存三个对象。"""
++
++import sqlite3
++
++from ..data import auth as accounts, membership, membership_review as data
++from ..data.database import get_db, transaction
++from .auth import require_scope
++from .membership import snapshot
++from .registration import iso, now_ms
++from .registration_inputs import RegistrationError
++
++
++def target_snapshot(db, account_id):
++    account = accounts.by_id(db, account_id)
++    if account is None or membership.application(db, account_id) is None:
++        raise RegistrationError('APPLICATION_NOT_FOUND', '未找到该账号的当前申请，请重新选择。', 404)
++    result = snapshot(db, account)
++    profile = data.profile(db, account_id)
++    result['verified_profile'] = None if profile is None else {
++        'platform_account': profile['platform_account'], 'research_group': profile['research_group'],
++        'version': profile['version'], 'verified_by': profile['verified_by'], 'verified_at': iso(profile['verified_at']),
++    }
++    return result
++
++
++def listing():
++    db = get_db()
++    with transaction(db, write=False):
++        require_scope(db, 'management')
++        return {'applications': [{
++            'account_id': row['account_id'], 'login_name': row['login_name'],
++            'platform_account': row['proposed_platform_account'], 'research_group': row['proposed_research_group'],
++            'status': row['status'], 'version': row['version'], 'submitted_at': iso(row['submitted_at']),
++        } for row in data.pending(db)]}
++
++
++def read(account_id):
++    db = get_db()
++    with transaction(db, write=False):
++        require_scope(db, 'management')
++        return target_snapshot(db, account_id)
++
++
++def details(payload):
++    if not isinstance(payload, dict) or set(payload) != {'expected_version', 'decision', 'reason'}:
++        raise RegistrationError('VALIDATION_ERROR', '审核只接受当前申请版本、处理结果及未通过原因。')
++    fields = {}
++    if type(payload['expected_version']) is not int or payload['expected_version'] < 1:
++        fields['expected_version'] = '请核对最新申请后再审核。'
++    if payload['decision'] not in ('approved', 'rejected'):
++        fields['decision'] = '请选择通过或未通过。'
++    reason = payload['reason']
++    if not isinstance(reason, str) or (payload['decision'] == 'rejected' and not reason.strip()):
++        fields['reason'] = '未通过时请填写原因，不能全为空白。'
++    if fields:
++        raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段。', field_errors=fields)
++    return payload['expected_version'], payload['decision'], reason.strip() if payload['decision'] == 'rejected' else None
++
++
++def review(account_id, payload):
++    db = get_db()
++    try:
++        with transaction(db):
++            actor = require_scope(db, 'management')
++            version, decision, reason = details(payload)
++            account = accounts.by_id(db, account_id)
++            application = membership.application(db, account_id)
++            if account is None or application is None:
++                raise RegistrationError('APPLICATION_NOT_FOUND', '未找到该账号的当前申请，请重新选择。', 404)
++            if application['version'] != version:
++                raise RegistrationError('APPLICATION_VERSION_CONFLICT', '本次审核未保存；申请已变化，请核对最新内容后重新决定。', 409)
++            if (application['status'] != 'pending' or account['membership_status'] == 'active'
++                    or account['management_role'] != 'member'):
++                raise RegistrationError('APPLICATION_STATE_CONFLICT', '本次审核未保存；当前已不是可审核的待处理申请，请核对最新状态。', 409)
++            now = now_ms()
++            if decision == 'approved':
++                platform = application['proposed_platform_account']
++                if membership.occupied(db, platform, account_id):
++                    raise RegistrationError('PLATFORM_ACCOUNT_LINKED', '该平台账号已有关联；本次审核未保存，请通过现实已有渠道核对。', 409)
++                data.verify_profile(db, account_id, platform, application['proposed_research_group'], actor['id'], now)
++                data.activate_member(db, account_id)
++            data.decide(db, account_id, decision, reason, actor['id'], now)
++            return target_snapshot(db, account_id)
++    except sqlite3.IntegrityError:
++        # 唯一/FK/保护约束兜底；不把数据库或占用者细节返给调用者。
++        raise RegistrationError('REVIEW_CONFLICT', '本次审核未保存，相关修改已回滚；请核对当前申请和关联后再处理。', 409) from None
+diff --git a/backend/tests/test_membership_review.py b/backend/tests/test_membership_review.py
+new file mode 100644
+--- /dev/null
++++ b/backend/tests/test_membership_review.py
+@@ -0,0 +1,322 @@
++"""1.4正常前置走原注册/登录/申请和真实CLI；撤销/普通admin/失权另标受控fixture。"""
++
++from concurrent.futures import ThreadPoolExecutor, TimeoutError
++from contextlib import contextmanager
++from threading import Barrier, Event
++import json
++
++import pytest
++
++from app.data.database import opened, transaction
++from app.services import membership_review as service, membership as own_service
++from test_auth import register, login, auth_post
++from test_bootstrap_head import snapshot, TABLES
++from test_membership import post as apply
++
++PATH = '/api/management/members/applications'
++
++
++def post(client, account_id, decision='approved', version=1, reason='', extra=None):
++    token = client.get('/api/auth/csrf').json['data']['csrf_token']
++    return client.post(f'{PATH}/{account_id}/review', json=dict(decision=decision, expected_version=version, reason=reason) | (extra or {}), headers={'X-CSRFToken': token})
++
++
++@pytest.fixture
++def setup(app):
++    head = app.test_client()
++    original = register(app, head, login_name='Review_主管', email='head14@example.org')
++    login(head, 'Review_主管')
++    assert apply(head, dict(platform_account='Head14', research_group='虚构管理组', expected_version=None)).status_code == 200
++    app.config['APP_MODE'] = 'bootstrap'
++    result = app.test_cli_runner().invoke(args=['bootstrap-head', '--login', 'Review_主管', '--application-version', '1',
++        '--platform-account', 'Head14', '--research-group', '虚构管理组', '--verification-source', '1.4虚构隔离演示，按本人测试申请核对', '--confirm'])
++    assert result.exit_code == 0, result.output
++    app.config['APP_MODE'] = 'development'
++    clients, accounts = [], []
++    for i in range(3):
++        c = app.test_client(); name = f'Review_申请{i}'
++        accounts.append(register(app, c, login_name=name, email=f'apply14-{i}@example.org'))
++        assert login(c, name).status_code == 200
++        assert apply(c, dict(platform_account=f'Platform14_{i}', research_group=f'虚构申请组{i}', expected_version=None)).status_code == 200
++        clients.append(c)
++    return head, original, clients, accounts
++
++
++def test_real_approval_rejection_correction_reapproval_original_sessions(setup, app):
++    head, actor, clients, accounts = setup
++    a, b = [r['id'] for r in accounts[:2]]
++    before = snapshot(app.config['DATABASE_PATH'])
++    listing = head.get(PATH)
++    assert listing.status_code == 200 and len(listing.json['data']['applications']) == 3
++    detail = head.get(f'{PATH}/{a}').json['data']
++    assert detail['verified_profile'] is None and detail['application']['version'] == 1
++    assert detail['account']['email'] == accounts[0]['email']
++    assert 'password_hash' not in listing.text + json.dumps(detail)
++    assert post(head, a).json['code'] == 'APPLICATION_REVIEWED'
++    result = post(head, b, 'rejected', reason=' 请核对平台账号\n与课题组 <script>虚构</script>。 ')
++    assert result.json['data']['application']['reason'].startswith('请核对')
++    for c, expected in zip(clients, ['active', 'none', 'none']):
++        ctx = c.get('/api/auth/context').json['data']
++        assert ctx['account']['membership_status'] == expected and ctx['account']['role'] == 'member'
++        assert ctx['permissions']['shared'] is (expected == 'active')
++        assert ctx['permissions']['management'] is False
++        assert c.get('/api/me/account').json['data']['account'] == ctx['account']
++    own = clients[1].get('/api/me/membership-application').json['data']
++    assert own['application']['version'] == 2 and own['application']['status'] == 'rejected'
++    assert apply(clients[1], dict(platform_account='Corrected14', research_group='补正组', expected_version=2)).status_code == 200
++    assert post(head, b, version=1).json['code'] == 'APPLICATION_VERSION_CONFLICT'
++    assert post(head, b, version=2).status_code == 409
++    assert post(head, b, version=3).status_code == 200
++    assert clients[1].get('/api/me/membership-application').json['data']['application']['reason'] is None
++    after = snapshot(app.config['DATABASE_PATH'])
++    for table in ['email_flows', 'email_challenges', 'administration_head']:
++        assert after[table] == before[table]
++    with opened(app.config['DATABASE_PATH']) as third:
++        for target in [a, b]:
++            saved = dict(third.execute('SELECT * FROM accounts WHERE id=?', (target,)).fetchone())
++            original = next(r for r in accounts if r['id'] == target)
++            assert all(saved[k] == original[k] for k in original.keys() - {'membership_status'})
++            m = third.execute('SELECT * FROM membership_applications WHERE account_id=?', (target,)).fetchone()
++            p = third.execute('SELECT * FROM verified_profiles WHERE account_id=?', (target,)).fetchone()
++            assert m['reviewer_id'] == p['verified_by'] == actor['id']
++            assert m['reviewed_at'] == p['verified_at'] and m['status'] == 'approved'
++        assert third.execute('PRAGMA foreign_key_check').fetchall() == []
++    print('AC01/02/03/07/10，接续1.3 AC03/04/08/11：原API/CLI→真实审核→本人原会话→拒绝补正重审，第三连接三对象核对。')
++
++
++@pytest.mark.parametrize('extra', [{'role':'head'}, {'account_id':1}, {'platform_account':'注入'}, {'membership_status':'active'}, {'reviewer_id':1}, {'verified_profile':{}}])
++def test_forged_fields_no_write(setup, app, extra):
++    head, _, _, accounts = setup
++    before = snapshot(app.config['DATABASE_PATH'])
++    assert post(head, accounts[0]['id'], extra=extra).status_code == 422
++    assert snapshot(app.config['DATABASE_PATH']) == before
++
++
++@pytest.mark.parametrize('decision,reason,version', [('rejected',' \u3000\t',1), ('rejected',None,1), ('approved','',True), ('approved','',0), ('approved','',None), ('active','',1)])
++def test_invalid_input_no_write(setup, app, decision, reason, version):
++    head, _, _, accounts = setup
++    before = snapshot(app.config['DATABASE_PATH'])
++    assert post(head, accounts[0]['id'], decision, version, reason).status_code == 422
++    assert snapshot(app.config['DATABASE_PATH']) == before
++
++
++@pytest.mark.parametrize('decision', ['approved', 'rejected'])
++def test_revoked_fixture_real_reapply_review_stable_profile_and_only_member(setup, app, decision):
++    head, _, clients, accounts = setup
++    a = accounts[0]['id']
++    assert post(head, a).status_code == 200
++    with opened(app.config['DATABASE_PATH']) as db, transaction(db):
++        # 尚未交付1.6；明确受控撤销状态，原资料真实审核产生。
++        db.execute("UPDATE accounts SET membership_status='revoked',revocation_seq=revocation_seq+1 WHERE id=?", (a,))
++    before = snapshot(app.config['DATABASE_PATH'])
++    assert apply(clients[0], dict(platform_account='Platform14_0', research_group='重审组', expected_version=2)).status_code == 200
++    assert post(head, a, decision, 3, '本轮未通过').status_code == 200
++    with opened(app.config['DATABASE_PATH']) as third:
++        account = third.execute('SELECT * FROM accounts WHERE id=?', (a,)).fetchone()
++        profile = third.execute('SELECT * FROM verified_profiles WHERE account_id=?', (a,)).fetchone()
++        assert account['membership_status'] == ('active' if decision == 'approved' else 'revoked')
++        assert account['management_role'] == 'member' and account['auth_version'] == 1
++        assert profile['research_group'] == ('重审组' if decision == 'approved' else '虚构申请组0')
++        assert len(third.execute('SELECT * FROM accounts').fetchall()) == 4
++        assert not third.execute("SELECT name FROM sqlite_master WHERE name IN ('servers','registrations')").fetchall()
++    if decision == 'rejected': assert snapshot(app.config['DATABASE_PATH'])['verified_profiles'] == before['verified_profiles']
++
++
++def test_authorization_privacy_positive_control_and_csrf(setup, app):
++    head, _, clients, accounts = setup
++    a, b = [r['id'] for r in accounts[:2]]
++    assert post(head, a, 'rejected', reason='Private14拒绝原因').status_code == 200
++    assert post(head, b).status_code == 200
++    assert head.get(f'{PATH}/{a}').json['data']['application']['reason'] == 'Private14拒绝原因'
++    assert clients[0].get('/api/me/membership-application').json['data']['application']['reason'] == 'Private14拒绝原因'
++    before = snapshot(app.config['DATABASE_PATH'])
++    for actor, status in [(app.test_client(),401), *[(c,403) for c in clients]]:
++        for url in [PATH, f'{PATH}/{a}', f'{PATH}/9999']:
++            r = actor.get(url)
++            assert r.status_code == status and r.headers['Cache-Control'] == 'no-store'
++            assert not r.json.get('data')
++            for private in ['Private14', 'apply14-', '虚构申请组', 'Platform14_']:
++                assert private not in json.dumps(r.json, ensure_ascii=False)
++        assert post(actor, a).status_code == status
++    for headers in [{},{'X-CSRFToken':'wrong'}]:
++        assert head.post(f'{PATH}/{a}/review',json={},headers=headers).json['code'] == 'CSRF_INVALID'
++    assert snapshot(app.config['DATABASE_PATH']) == before
++    with head.session_transaction() as cookie: cookie['auth_version'] += 1
++    assert head.get(PATH).json['code'] == post(head,a).json['code'] == 'SESSION_RESET'
++    print('AC06：真实数据/管理正向对照、本人原因合法读取、匿名/none/pending/rejected/active越权零详情、CSRF/旧登录拒绝。')
++
++
++@pytest.mark.parametrize('decision,stage', [('approved','verify_profile'),('approved','activate_member'),('approved','decide'),('rejected','decide')])
++def test_mid_transaction_failure_complete_rollback_and_retest(setup, app, monkeypatch, stage, decision):
++    head, _, _, accounts = setup
++    before = snapshot(app.config['DATABASE_PATH'])
++    original = getattr(service.data, stage)
++    def fail(*args):
++        original(*args)
++        raise RuntimeError('fictional fault after write')
++    monkeypatch.setattr(service.data, stage, fail)
++    assert post(head, accounts[0]['id'], decision, reason='虚构原因').status_code == 500
++    assert snapshot(app.config['DATABASE_PATH']) == before
++    monkeypatch.setattr(service.data, stage, original)
++    assert post(head, accounts[0]['id'], decision, reason='虚构原因').status_code == 200
++
++
++def test_busy_not_conflict_and_get_read_only(setup, app):
++    head, _, _, accounts = setup
++    before = snapshot(app.config['DATABASE_PATH'])
++    app.config['DB_BUSY_TIMEOUT_MS'] = 1
++    with opened(app.config['DATABASE_PATH']) as blocker, transaction(blocker):
++        r = post(head, accounts[0]['id'])
++        assert r.status_code == 503 and r.json['code'] == 'DATABASE_BUSY'
++    assert snapshot(app.config['DATABASE_PATH']) == before
++    assert head.get(PATH).status_code == 200
++    assert head.get(f'{PATH}/{accounts[0]["id"]}').status_code == 200
++    assert head.get(f'{PATH}/9999').status_code == 404
++    assert snapshot(app.config['DATABASE_PATH']) == before
++
++
++@pytest.mark.parametrize('same_target,second_decision', [(True,'approved'),(True,'rejected'),(False,'approved')])
++def test_independent_overlapping_reviews_single_winner_and_unique_platform(setup, app, monkeypatch, same_target,second_decision):
++    head, _, clients, accounts = setup
++    if not same_target:
++        # 两pending相同草稿合法，靠真实拒绝→补正建立。
++        assert post(head, accounts[1]['id'], 'rejected', reason='改为同账号测试').status_code == 200
++        assert apply(clients[1], dict(platform_account='Platform14_0',research_group='并发组',expected_version=2)).status_code == 200
++    second = app.test_client(); login(second, 'Review_主管')
++    barrier = Barrier(2); connections = []; original = service.transaction
++    @contextmanager
++    def overlap(db, **kwargs):
++        connections.append(id(db)); barrier.wait(timeout=10)
++        with original(db, **kwargs): yield db
++    monkeypatch.setattr(service, 'transaction', overlap)
++    ids = [accounts[0]['id'], accounts[0 if same_target else 1]['id']]
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        futures = [pool.submit(post, c, target, 'approved' if i==0 else second_decision, 1 if same_target or i==0 else 3, '并发未通过原因') for i,(c,target) in enumerate(zip([head, second],ids))]
++        results = [f.result(timeout=15) for f in futures]
++    assert sorted(r.status_code for r in results) == [200,409] and len(set(connections)) == 2
++    with opened(app.config['DATABASE_PATH']) as third:
++        profiles = third.execute("SELECT * FROM verified_profiles WHERE platform_key='Platform14_0'").fetchall()
++        winner = next(r.json['data'] for r in results if r.status_code == 200)
++        assert len(profiles) == (1 if winner['application']['status']=='approved' else 0)
++        if profiles: assert profiles[0]['account_id'] == winner['account']['account_id']
++        assert third.execute('PRAGMA foreign_key_check').fetchall() == []
++        if not same_target:
++            loser = next(target for target in ids if target != winner['account']['account_id'])
++            assert third.execute('SELECT status FROM membership_applications WHERE account_id=?',(loser,)).fetchone()[0] == 'pending'
++            assert third.execute('SELECT membership_status FROM accounts WHERE id=?',(loser,)).fetchone()[0] == 'none'
++    print(json.dumps(dict(case='同申请双审核' if same_target else '同平台两申请', connections=connections, statuses=[r.status_code for r in results], third_connection_checked=True)))
++
++
++@pytest.mark.parametrize('change,expected', [('demotion','FORBIDDEN'), ('revocation','FORBIDDEN'), ('auth_version','SESSION_RESET'), ('correction','APPLICATION_VERSION_CONFLICT'), ('occupied','PLATFORM_ACCOUNT_LINKED')])
++def test_waiting_review_rechecks_transaction_latest_states(setup, app, monkeypatch, change, expected):
++    head, actor, clients, accounts = setup
++    admin = clients[2]; a = accounts[0]['id']; admin_id = accounts[2]['id']
++    assert post(head, admin_id).status_code == 200
++    with opened(app.config['DATABASE_PATH']) as db, transaction(db):
++        # 普通admin只是合法隔离角色fixture；非3.1实际任命。
++        db.execute("UPDATE accounts SET management_role='admin' WHERE id=?", (admin_id,))
++    entered = Event(); original = service.get_db
++    def tracked():
++        db = original(); db.set_trace_callback(lambda sql: entered.set() if sql == 'BEGIN IMMEDIATE' else None); return db
++    monkeypatch.setattr(service, 'get_db', tracked)
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        with opened(app.config['DATABASE_PATH']) as blocker, transaction(blocker):
++            f = pool.submit(post, admin, a)
++            assert entered.wait(10)
++            with pytest.raises(TimeoutError): f.result(timeout=.05)
++            if change == 'demotion': blocker.execute("UPDATE accounts SET management_role='member',demotion_seq=demotion_seq+1 WHERE id=?", (admin_id,))
++            elif change == 'revocation': blocker.execute("UPDATE accounts SET management_role='member',membership_status='revoked',revocation_seq=revocation_seq+1 WHERE id=?", (admin_id,))
++            elif change == 'auth_version': blocker.execute('UPDATE accounts SET auth_version=auth_version+1 WHERE id=?', (admin_id,))
++            elif change == 'correction':
++                blocker.execute("UPDATE membership_applications SET proposed_research_group='fixture新版本',version=version+1 WHERE account_id=?",(a,))
++            else: blocker.execute("UPDATE verified_profiles SET platform_account='Platform14_0',platform_key='Platform14_0' WHERE account_id=?", (admin_id,))
++        assert f.result(timeout=10).json['code'] == expected
++    with opened(app.config['DATABASE_PATH']) as third:
++        assert third.execute('SELECT membership_status FROM accounts WHERE id=?',(a,)).fetchone()[0] == 'none'
++        assert third.execute('SELECT status FROM membership_applications WHERE account_id=?',(a,)).fetchone()[0] == 'pending'
++        assert third.execute('SELECT count(*) FROM verified_profiles WHERE account_id=?',(a,)).fetchone()[0] == 0
++    print(f'AC05/06/07 等待锁→受控{change}提交→审核拒绝{expected}；独立连接及第三连接。真实降级/撤销后续故事补验。')
++
++
++@pytest.mark.parametrize('correction_first', [True,False])
++def test_real_correction_and_old_review_two_orders(setup, app, monkeypatch, correction_first):
++    head, _, clients, accounts = setup
++    a=accounts[0]['id']
++    assert post(head,a,'rejected',reason='真实拒绝补正前置').status_code == 200
++    barrier=Barrier(2); release=Event(); original=transaction; ids=[]
++    @contextmanager
++    def review_order(db, **kwargs):
++        if not kwargs.get('write',True):
++            with original(db,**kwargs): yield db
++            return
++        ids.append(id(db));barrier.wait(timeout=10)
++        if correction_first: assert release.wait(10)
++        try:
++            with original(db,**kwargs): yield db
++        finally:
++            if not correction_first: release.set()
++    @contextmanager
++    def correction_order(db, **kwargs):
++        ids.append(id(db));barrier.wait(timeout=10)
++        if not correction_first: assert release.wait(10)
++        try:
++            with original(db,**kwargs): yield db
++        finally:
++            if correction_first: release.set()
++    monkeypatch.setattr(service,'transaction',review_order)
++    monkeypatch.setattr(own_service,'transaction',correction_order)
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        r=pool.submit(post,head,a,'approved',1)
++        c=pool.submit(apply,clients[0],dict(platform_account='NewActual14',research_group='真实补正组',expected_version=2))
++        rr,cr=r.result(timeout=15),c.result(timeout=15)
++    assert rr.json['code']=='APPLICATION_VERSION_CONFLICT' and cr.status_code==200
++    with opened(app.config['DATABASE_PATH']) as third:
++        row=third.execute('SELECT * FROM membership_applications WHERE account_id=?',(a,)).fetchone()
++        assert row['version']==3 and row['status']=='pending' and row['proposed_platform_account']=='NewActual14'
++        assert row['reviewer_id'] is None and row['reason'] is None
++        assert third.execute('SELECT membership_status FROM accounts WHERE id=?',(a,)).fetchone()[0]=='none'
++        assert third.execute('SELECT count(*) FROM verified_profiles WHERE account_id=?',(a,)).fetchone()[0]==0
++    assert len(set(ids))==2
++    print(json.dumps(dict(case='真实补正先→旧审后' if correction_first else '旧审先拒→真实补正后',connections=ids,third_checked=True),ensure_ascii=False))
++
++
++@pytest.mark.parametrize('decision', ['approved','rejected'])
++def test_repeated_processed_and_head_cannot_be_reapproved_or_demoted(setup, app, decision):
++    head, actor, _, accounts=setup
++    a=accounts[0]['id']
++    assert post(head,a,decision,reason='虚构原因').status_code==200
++    before=snapshot(app.config['DATABASE_PATH'])
++    assert post(head,a,decision,2,'后来原因').json['code']=='APPLICATION_STATE_CONFLICT'
++    assert post(head,actor['id'],'approved',2).json['code']=='APPLICATION_STATE_CONFLICT'
++    assert snapshot(app.config['DATABASE_PATH'])==before
++
++
++def test_current_admin_fixture_can_review_and_notice_does_not_restore_permissions(setup,app):
++    head,_,clients,accounts=setup
++    admin=clients[2]; admin_id=accounts[2]['id']; a=accounts[0]['id']
++    assert post(head,admin_id).status_code==200
++    with opened(app.config['DATABASE_PATH']) as db,transaction(db):
++        db.execute("UPDATE accounts SET management_role='admin' WHERE id=?",(admin_id,))
++    assert admin.get(PATH).status_code==200 and post(admin,a).status_code==200
++    with opened(app.config['DATABASE_PATH']) as db,transaction(db):
++        db.execute("UPDATE accounts SET management_role='member',demotion_seq=demotion_seq+1 WHERE id=?",(admin_id,))
++    ctx=admin.get('/api/auth/context').json['data']
++    assert ctx['identity_notice']=='management_demoted' and ctx['permissions']['management'] is False and ctx['permissions']['shared'] is True
++    assert admin.post('/api/auth/notices/ack',json={}).json['code']=='CSRF_INVALID'
++    assert auth_post(admin,'notices/ack',{'role':'admin'}).status_code==422
++    assert auth_post(admin,'notices/ack').status_code==200
++    assert 'identity_notice' not in admin.get('/api/auth/context').json['data']
++    assert admin.get(PATH).status_code==403
++
++
++def test_real_reapproval_current_active_not_stale_revocation_notice(setup,app):
++    head,_,clients,accounts=setup
++    a=accounts[0]['id']
++    assert post(head,a).status_code==200
++    with opened(app.config['DATABASE_PATH']) as db,transaction(db):
++        db.execute("UPDATE accounts SET membership_status='revoked',revocation_seq=revocation_seq+1 WHERE id=?",(a,))
++    assert clients[0].get('/api/auth/context').json['data']['identity_notice']=='membership_revoked'
++    assert apply(clients[0],dict(platform_account='Platform14_0',research_group='原账号重申',expected_version=2)).status_code==200
++    assert post(head,a,version=3).status_code==200
++    current=clients[0].get('/api/auth/context').json['data']
++    assert current['account']['membership_status']=='active' and 'identity_notice' not in current
+diff --git a/frontend/src/membership-review.js b/frontend/src/membership-review.js
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/membership-review.js
+@@ -0,0 +1,129 @@
++import { reactive } from 'vue'
++import { request } from './api.js'
++
++export const reviewPath = '/api/management/members/applications'
++const known = new Set(['VALIDATION_ERROR', 'CSRF_INVALID', 'APPLICATION_NOT_FOUND', 'APPLICATION_VERSION_CONFLICT',
++  'APPLICATION_STATE_CONFLICT', 'PLATFORM_ACCOUNT_LINKED', 'REVIEW_CONFLICT', 'DATABASE_BUSY'])
++
++export function validateReview(draft) {
++  const fields = {}
++  if (!['approved', 'rejected'].includes(draft.decision)) fields.decision = '请选择通过或未通过。'
++  if (draft.decision === 'rejected' && !draft.reason.trim()) fields.reason = '未通过时请填写原因，不能全为空白。'
++  return fields
++}
++
++export function createReview(auth, send = request) {
++  const state = reactive({ owner: null, applications: [], listStatus: 'idle', target: null, selected: null,
++    status: 'idle', busy: false, error: '', listError: '', notice: '', uncertain: false, fields: {},
++    draft: { decision: '', reason: '' } })
++  let listSequence = 0, targetSequence = 0, active = true
++  const allowed = owner => active && auth.state.status === 'authenticated' &&
++    auth.state.permissions?.management && auth.state.account?.account_id === owner
++  function clearDraft() { state.draft = { decision: '', reason: '' }; state.fields = {} }
++  function conceal() {
++    ++listSequence; ++targetSequence
++    state.applications = []; state.target = null; state.listStatus = 'idle'; state.status = 'idle'
++    state.error = ''; state.listError = ''; state.notice = ''
++    // 暂停核实也清除敏感原因/表单；不从旧管理页恢复无权内容。
++    clearDraft()
++    if (auth.state.status === 'anonymous' || (auth.state.status === 'authenticated' && auth.state.account &&
++      auth.state.permissions && (!auth.state.permissions.management || auth.state.account.account_id !== state.owner))) {
++      state.owner = null; state.selected = null; state.uncertain = false
++    }
++  }
++  async function list() {
++    const owner = state.owner, id = ++listSequence
++    if (!allowed(owner)) return false
++    state.applications = []; state.listStatus = 'loading'; state.listError = ''
++    try {
++      const result = await send(reviewPath)
++      if (id !== listSequence || !allowed(owner)) return false
++      state.applications = result.applications; state.listStatus = 'ready'
++      return true
++    } catch (error) {
++      if (id !== listSequence || !allowed(owner)) return false
++      state.listStatus = 'error'; state.listError = '未能读取待审核申请，请重试；尚不能判断是否有待处理申请。'
++      if (['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN'].includes(error.code)) await auth.check()
++      return false
++    }
++  }
++  async function select(accountId, { keepFeedback = false } = {}) {
++    if (!allowed(state.owner) || state.busy) return false
++    const changed = state.selected !== accountId
++    if (changed) { clearDraft(); state.uncertain = false }
++    state.selected = accountId
++    const owner = state.owner, id = ++targetSequence
++    state.target = null; state.status = 'loading'
++    if (!keepFeedback) { state.error = ''; state.notice = ''; state.fields = {} }
++    try {
++      const result = await send(`${reviewPath}/${accountId}`)
++      if (id !== targetSequence || !allowed(owner) || state.selected !== accountId) return false
++      if (result.account.account_id !== accountId) throw new Error('目标不一致')
++      state.target = result; state.status = 'ready'
++      if (state.uncertain) {
++        state.notice = '已读取目标当前申请、资格和已核对资料。暂未确认刚才请求的结果，请按当前内容核对后再决定。'
++        state.error = ''; state.uncertain = false
++      }
++      return true
++    } catch (error) {
++      if (id !== targetSequence || !allowed(owner)) return false
++      state.status = 'error'; state.target = null
++      state.error = '未能读取所选账号的当前申请，请重试；不能据此判断处理结果。'
++      if (['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN'].includes(error.code)) await auth.check()
++      return false
++    }
++  }
++  async function load() {
++    if (state.busy || !allowed(auth.state.account?.account_id)) return false
++    const owner = auth.state.account.account_id
++    if (state.owner !== owner) { conceal(); state.selected = null; state.uncertain = false; state.owner = owner }
++    const selected = state.selected
++    await list()
++    if (selected !== null && allowed(owner)) await select(selected)
++    return true
++  }
++  async function retry() {
++    if (state.busy || !(await auth.check())) return false
++    return load()
++  }
++  async function submit() {
++    if (state.busy || state.uncertain || !state.target || !allowed(state.owner)) return false
++    state.fields = validateReview(state.draft)
++    if (Object.keys(state.fields).length) return false
++    const owner = state.owner, accountId = state.selected
++    const body = { ...state.draft, expected_version: state.target.application.version }
++    state.busy = true; state.error = ''; state.notice = ''
++    let saved = false
++    try {
++      if (!(await auth.check()) || !allowed(owner) || state.selected !== accountId) return false
++      state.draft = { decision: body.decision, reason: body.reason }
++      const id = ++targetSequence
++      const result = await send(`${reviewPath}/${accountId}/review`, { method: 'POST', body })
++      if (id !== targetSequence || !allowed(owner) || state.selected !== accountId) {
++        if (allowed(owner) && state.selected === accountId) {
++          state.uncertain = true
++          state.error = '暂未确认审核结果，请先核对目标当前申请、资格和已核对资料；不会自动重放审核。'
++        }
++        return false
++      }
++      state.target = result; state.status = 'ready'; state.fields = {}; state.uncertain = false
++      state.notice = result.application.status === 'approved' ? '审核已保存：通过，目标已取得普通成员资格。' : '审核已保存：未通过，原因仅供本人及有职责管理员查看。'
++      clearDraft(); saved = true
++      await list()
++    } catch (error) {
++      if (allowed(owner) && state.selected === accountId) {
++        if (known.has(error.code)) {
++          state.error = error.message; state.fields = error.fieldErrors || {}
++          state.target = null; state.status = 'error'
++        } else if (['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN'].includes(error.code)) {
++          conceal(); await auth.check()
++        } else {
++          state.uncertain = true; state.target = null; state.status = 'error'
++          state.error = '暂未确认审核结果，请先核对目标当前申请、资格和已核对资料；不会自动重放审核。'
++        }
++      }
++    } finally { state.busy = false }
++    return saved
++  }
++  return { state, conceal, load, list, select, retry, submit, dispose: () => { active = false; conceal() } }
++}
+diff --git a/frontend/src/views/ManagementHomeView.vue b/frontend/src/views/ManagementHomeView.vue
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/views/ManagementHomeView.vue
+@@ -0,0 +1,22 @@
++<script setup>
++import { auth } from '../auth.js'
++import StatusNotice from '../components/StatusNotice.vue'
++</script>
++
++<template>
++  <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><h1>管理</h1></header>
++  <section class="panel">
++    <template v-if="auth.state.status === 'error'">
++      <StatusNotice error>{{ auth.state.error }}</StatusNotice><button @click="auth.check">核对当前登录状态</button>
++    </template>
++    <StatusNotice v-else-if="auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
++    <template v-else-if="auth.state.permissions?.management">
++      <div class="sensitive"><h2>选择管理事项</h2><p>当前管理者：{{ auth.state.account.login_name }}</p>
++        <RouterLink to="/management/members" class="management-card"><strong>成员管理</strong><span>选择待审核申请，核对申请人、平台账号和课题组，反馈审核结果。</span></RouterLink>
++        <p class="muted">服务器管理、角色任免与交接将在对应故事交付后开放。</p>
++      </div>
++    </template>
++    <StatusNotice v-else error>当前无成员管理权限。请从本人入口继续办理。</StatusNotice>
++    <RouterLink to="/account" class="text-link">我的账号</RouterLink>
++  </section>
++</template>
+diff --git a/frontend/src/views/ManagementMembersView.vue b/frontend/src/views/ManagementMembersView.vue
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/views/ManagementMembersView.vue
+@@ -0,0 +1,79 @@
++<script setup>
++import { nextTick, onBeforeUnmount, watch } from 'vue'
++import { auth } from '../auth.js'
++import { createReview } from '../membership-review.js'
++import StatusNotice from '../components/StatusNotice.vue'
++const model = createReview(auth)
++const { state } = model
++const labels = { pending: '待审核', approved: '通过', rejected: '未通过' }
++const memberships = { none: '尚未获得成员资格', active: '有效成员', revoked: '成员资格已撤销' }
++const time = value => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(value))
++watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.management], () => {
++  if (auth.state.status === 'authenticated' && auth.state.permissions?.management) { if (!state.busy) void model.load() }
++  else model.conceal()
++}, { immediate: true, flush: 'sync' })
++onBeforeUnmount(model.dispose)
++async function choose(id) {
++  if (await model.select(id)) { await nextTick(); document.getElementById('review-target')?.focus() }
++}
++async function submit() {
++  await model.submit(); await nextTick()
++  document.getElementById(Object.keys(state.fields)[0] || 'review-feedback')?.focus()
++}
++</script>
++
++<template>
++  <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><RouterLink to="/management" class="text-link">返回管理</RouterLink><h1>成员管理</h1></header>
++  <section v-if="auth.state.status === 'error'" class="panel"><StatusNotice error>{{ auth.state.error }}</StatusNotice><button @click="model.retry">核对当前登录状态</button></section>
++  <StatusNotice v-else-if="auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
++  <StatusNotice v-else-if="!auth.state.permissions?.management" error>当前无成员管理权限。申请详情已清除。</StatusNotice>
++  <div v-else class="management-grid sensitive">
++    <section class="panel">
++      <h2>待审核申请</h2>
++      <StatusNotice v-if="state.listStatus === 'loading'">正在读取待审核申请…</StatusNotice>
++      <template v-else-if="state.listStatus === 'error'"><StatusNotice error>{{ state.listError }}</StatusNotice><button :disabled="state.busy" @click="model.retry">重试读取待审核申请</button></template>
++      <p v-else-if="state.listStatus === 'ready' && !state.applications.length">暂无待审核申请。这不表示所有成员均已通过。</p>
++      <div v-else-if="state.listStatus === 'ready'" class="table-scroll" tabindex="0" aria-label="待审核申请列表">
++        <table><thead><tr><th>系统账号与申请资料</th><th>处理</th></tr></thead><tbody>
++          <tr v-for="row in state.applications" :key="row.account_id" :aria-selected="state.selected === row.account_id">
++            <td><strong>{{ row.login_name }}</strong><span class="table-detail">平台账号：{{ row.platform_account }}</span><span class="table-detail">课题组：{{ row.research_group }}</span><span class="table-detail">待审核 · 版本 {{ row.version }}</span></td>
++            <td><button class="secondary" :disabled="state.busy" :aria-label="`核对申请：${row.login_name}`" @click="choose(row.account_id)">核对申请</button></td>
++          </tr>
++        </tbody></table>
++      </div>
++      <button class="secondary" :disabled="state.busy" @click="model.retry">核对最新列表及所选申请</button>
++    </section>
++    <section class="panel review-panel">
++      <h2 id="review-target" tabindex="-1">{{ state.selected === null ? '选择申请后在此核对' : '当前所选申请' }}</h2>
++      <div id="review-feedback" tabindex="-1" aria-live="polite"><StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice><StatusNotice v-if="state.notice">{{ state.notice }}</StatusNotice></div>
++      <StatusNotice v-if="state.busy">正在处理所选申请，请勿重复提交…</StatusNotice>
++      <StatusNotice v-else-if="state.status === 'loading'">正在读取所选账号当前申请…</StatusNotice>
++      <button v-if="state.status === 'error' || state.uncertain" :disabled="state.busy" @click="model.retry">核对目标当前申请、资格和资料</button>
++      <template v-if="state.target">
++        <dl class="identity">
++          <dt>系统账号</dt><dd data-review="login">{{ state.target.account.login_name }}（ID {{ state.target.account.account_id }}）</dd>
++          <dt>账号已验证邮箱</dt><dd>{{ state.target.account.email }}</dd>
++          <dt>当前成员资格</dt><dd>{{ memberships[state.target.account.membership_status] }}</dd>
++          <dt>当前申请结果与版本</dt><dd><span class="status-tag">{{ labels[state.target.application.status] }}</span> · 版本 {{ state.target.application.version }}</dd>
++          <dt>本轮申请平台账号</dt><dd data-review="platform">{{ state.target.application.platform_account }}</dd>
++          <dt>本轮申请课题组</dt><dd>{{ state.target.application.research_group }}</dd>
++          <dt>提交时间（北京时间）</dt><dd>{{ time(state.target.application.submitted_at) }}</dd>
++          <template v-if="state.target.application.reviewed_at"><dt>处理时间（北京时间）</dt><dd>{{ time(state.target.application.reviewed_at) }}</dd></template>
++          <template v-if="state.target.application.status === 'rejected'"><dt>本轮未通过原因</dt><dd class="application-reason">{{ state.target.application.reason }}</dd></template>
++        </dl>
++        <h2>当前已核对资料</h2>
++        <dl v-if="state.target.verified_profile" class="identity"><dt>已核对平台账号</dt><dd>{{ state.target.verified_profile.platform_account }}</dd><dt>已核对课题组</dt><dd>{{ state.target.verified_profile.research_group }}</dd></dl>
++        <p v-else>尚无已核对资料。申请内容仅是待核对资料。</p>
++        <form v-if="state.target.application.status === 'pending' && state.target.account.membership_status !== 'active'" @submit.prevent="submit" novalidate>
++          <StatusNotice>请先依据现实私有云加入关系、已有账号对应关系及课题组人工核对。邮箱验证、申请内容和唯一键不能代替归属核对。通过只授予本系统普通成员资格，不改变 AutoDL 权限。</StatusNotice>
++          <fieldset :disabled="state.busy || state.uncertain">
++            <div class="form-field"><label for="decision">核对后的审核结果</label><select id="decision" v-model="state.draft.decision" :aria-invalid="!!state.fields.decision" :aria-describedby="state.fields.decision ? 'decision-error' : undefined"><option value="">请选择</option><option value="approved">通过，授予普通成员资格</option><option value="rejected">未通过，反馈原因</option></select><p v-if="state.fields.decision" id="decision-error" class="field-error">{{ state.fields.decision }}</p></div>
++            <div v-if="state.draft.decision === 'rejected'" class="form-field"><label for="reason">未通过原因（必填）</label><textarea id="reason" v-model="state.draft.reason" rows="4" :aria-invalid="!!state.fields.reason" :aria-describedby="state.fields.reason ? 'reason-error' : undefined"></textarea><p v-if="state.fields.reason" id="reason-error" class="field-error">{{ state.fields.reason }}</p><p class="field-hint">说明需要补正的内容；仅本人及有职责管理员可见。</p></div>
++            <button type="submit">{{ state.busy ? '处理中…' : '保存审核结果' }}</button>
++          </fieldset>
++        </form>
++        <p v-else class="muted">此申请当前不可审核。请核对最新结果，不重复提交旧审核。</p>
++      </template>
++    </section>
++  </div>
++</template>
+diff --git a/frontend/tests/membership-review.test.js b/frontend/tests/membership-review.test.js
+new file mode 100644
+--- /dev/null
++++ b/frontend/tests/membership-review.test.js
+@@ -0,0 +1,121 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { createReview, reviewPath, validateReview } from '../src/membership-review.js'
++import { ApiError } from '../src/api.js'
++import { reactive, watch } from 'vue'
++
++const target = (id=2,status='pending',version=1) => ({ account:{account_id:id,membership_status:status==='approved'?'active':'none'}, application:{status,version,reason:status==='rejected'?'虚构原因':null},verified_profile:status==='approved'?{platform_account:'真实核对X'}:null })
++const deferred = () => { let resolve; const promise = new Promise(r=>{resolve=r}); return {promise,resolve} }
++const failure = code => Promise.reject(new ApiError('受控失败',code))
++function setup(send) {
++  const auth = {state:{status:'authenticated',account:{account_id:1},permissions:{management:true}},async check(){return true}}
++  return {auth,model:createReview(auth,send)}
++}
++const listing = {applications:[{account_id:2},{account_id:3}]}
++
++test('审核必选，未通过原因不可全空白；长原因与用户文本不截断',()=>{
++  assert.deepEqual(validateReview({decision:'',reason:''}),{decision:'请选择通过或未通过。'})
++  assert.ok(validateReview({decision:'rejected',reason:'\u3000 \n'}).reason)
++  assert.deepEqual(validateReview({decision:'approved',reason:''}),{})
++  assert.deepEqual(validateReview({decision:'rejected',reason:'<script>'+ '长'.repeat(10000)}),{})
++})
++
++test('列表加载、失败与空分开；手动重试恢复',async()=>{
++  const gate=deferred(); let broken=false
++  const {model}=setup(()=>broken?failure('DATABASE_UNAVAILABLE'):gate.promise)
++  const pending=model.load(); assert.equal(model.state.listStatus,'loading')
++  gate.resolve({applications:[]}); await pending
++  assert.equal(model.state.listStatus,'ready'); assert.deepEqual(model.state.applications,[])
++  broken=true; await model.load(); assert.equal(model.state.listStatus,'error')
++  broken=false; await model.retry(); assert.equal(model.state.listStatus,'ready'); assert.equal(model.state.listError,'')
++})
++
++for(const decision of ['approved','rejected']) test(`当前目标${decision}：提交前核实、版本不变、只一次POST和明确结果`,async()=>{
++  const gate=deferred(), calls=[]
++  const {auth,model}=setup((url,o)=>{calls.push([url,o]);return o?gate.promise:Promise.resolve(url===reviewPath?listing:target())})
++  await model.load(); await model.select(2)
++  model.state.draft={decision,reason:decision==='rejected'?'原因':''}
++  auth.check=async()=>{auth.state.status='checking';model.conceal();auth.state.status='authenticated';return true}
++  const pending=model.submit(); await Promise.resolve()
++  assert.equal(await model.submit(),false)
++  gate.resolve(target(2,decision,2)); assert.equal(await pending,true)
++  const writes=calls.filter(([,o])=>o)
++  assert.equal(writes.length,1); assert.equal(writes[0][0],reviewPath+'/2/review')
++  assert.deepEqual(writes[0][1].body,{decision,reason:decision==='rejected'?'原因':'',expected_version:1})
++  assert.equal(model.state.target.application.status,decision); assert.ok(model.state.notice.includes('已保存'))
++})
++
++for(const code of ['VALIDATION_ERROR','CSRF_INVALID','APPLICATION_VERSION_CONFLICT','APPLICATION_STATE_CONFLICT','PLATFORM_ACCOUNT_LINKED','DATABASE_BUSY','REVIEW_CONFLICT']) {
++  test(`拒绝${code}保持普通输入，核对前不能重提`,async()=>{
++    let writes=0
++    const {model}=setup((url,o)=>{if(o){writes++;return failure(code)}return Promise.resolve(url===reviewPath?listing:target())})
++    await model.load();await model.select(2);model.state.draft={decision:'rejected',reason:'保留供核对'}
++    await model.submit();assert.equal(writes,1);assert.equal(model.state.uncertain,false)
++    assert.equal(model.state.target,null);assert.equal(model.state.draft.reason,'保留供核对')
++    assert.equal(await model.submit(),false);assert.equal(writes,1)
++    await model.retry();assert.equal(model.state.target.application.status,'pending')
++  })
++}
++
++test('结果不明先GET目标申请/资格/profile，不自动重放或把当前状态认定本次成功',async()=>{
++  let writes=0,current=target()
++  const {model}=setup((url,o)=>{if(o){writes++;current=target(2,'approved',2);return failure('NETWORK_UNKNOWN')}return Promise.resolve(url===reviewPath?listing:current)})
++  await model.load();await model.select(2);model.state.draft={decision:'approved',reason:''}
++  assert.equal(await model.submit(),false);assert.equal(model.state.uncertain,true);assert.equal(model.state.target,null)
++  assert.equal(await model.submit(),false);await model.retry()
++  assert.equal(writes,1);assert.equal(model.state.target.account.membership_status,'active')
++  assert.ok(model.state.target.verified_profile);assert.ok(model.state.notice.includes('暂未确认刚才请求'))
++})
++
++test('目标A晚响应不覆盖B；清空前一目标原因/选择',async()=>{
++  const old=deferred()
++  const {model}=setup(url=>url===reviewPath?Promise.resolve(listing):url.endsWith('/2')?old.promise:Promise.resolve(target(3)))
++  await model.load();const a=model.select(2)
++  model.state.draft={decision:'rejected',reason:'A私有原因'}
++  await model.select(3);old.resolve(target(2,'rejected'));await a
++  assert.equal(model.state.target.account.account_id,3);assert.equal(model.state.draft.reason,'')
++})
++
++for(const change of ['demotion','account','anonymous','error','dispose']) test(`失权/身份变化${change}后旧列表、详情和审核响应不得回填`,async()=>{
++  const old=deferred();let late=false
++  const {auth,model}=setup((url,o)=>o||late?old.promise:Promise.resolve(url===reviewPath?listing:target()))
++  await model.load();await model.select(2);model.state.draft={decision:'approved',reason:''}
++  const write=model.submit();await Promise.resolve();late=true
++  if(change==='demotion')auth.state.permissions.management=false
++  else if(change==='account')auth.state.account.account_id=99
++  else if(change==='dispose')model.dispose()
++  else auth.state.status=change==='anonymous'?'anonymous':'error'
++  model.conceal();old.resolve(target(2,'approved',2));await write
++  assert.equal(model.state.target,null);assert.deepEqual(model.state.applications,[]);assert.equal(model.state.notice,'')
++})
++
++test('读取失败保留可重试入口，无详情不开放提交；普通成员不发管理读取',async()=>{
++  let calls=0
++  const {auth,model}=setup(url=>{calls++;return url===reviewPath?Promise.resolve(listing):failure('DATABASE_BUSY')})
++  await model.load();await model.select(2);assert.equal(model.state.status,'error');assert.equal(model.state.target,null)
++  assert.equal(await model.submit(),false)
++  auth.state.permissions.management=false;model.conceal();const before=calls
++  await model.load();await model.select(2);assert.equal(calls,before)
++})
++
++test('真实响应式身份清空顺序：审核前context核实不丢目标，仍只提交原版本一次',async()=>{
++  let writes=0
++  const auth={state:reactive({status:'authenticated',account:{account_id:1},permissions:{management:true}}),async check(){
++    auth.state.account=null;auth.state.permissions=null;auth.state.status='checking'
++    await Promise.resolve()
++    auth.state.account={account_id:1};auth.state.permissions={management:true};auth.state.status='authenticated'
++    return true
++  }}
++  const model=createReview(auth,async(url,options)=>{
++    if(options){writes++;assert.equal(options.body.expected_version,1);return target(2,'approved',2)}
++    return url===reviewPath?listing:target()
++  })
++  await model.load();await model.select(2)
++  const stop=watch(()=>[auth.state.status,auth.state.account?.account_id,auth.state.permissions?.management],()=>{
++    if(auth.state.status==='authenticated'&&auth.state.permissions?.management){if(!model.state.busy)void model.load()}
++    else model.conceal()
++  },{flush:'sync'})
++  model.state.draft={decision:'approved',reason:''}
++  try{assert.equal(await model.submit(),true);assert.equal(writes,1);assert.equal(model.state.selected,2);assert.equal(model.state.target.application.status,'approved')}
++  finally{stop();model.dispose()}
++})
+diff --git a/scripts/capture_review_delivery.py b/scripts/capture_review_delivery.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/capture_review_delivery.py
+@@ -0,0 +1,107 @@
++"""故事1.4精简交付：当前源码差异、全部文件及原字节指纹，不打包历史证据。"""
++
++import argparse
++from datetime import datetime, timezone, timedelta
++import difflib
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++from tempfile import TemporaryDirectory
++
++ROOT=Path(__file__).resolve().parents[1]
++BASELINE='289a9a443a31e95a308a2eacaad70b3f2e02b939'
++GENERATED=['source.patch','documents.patch','process.patch','files.txt','evidence-index.md','manifest.json']
++
++
++def git(*args):
++    return subprocess.check_output(['git','-c','core.quotePath=false',*args],cwd=ROOT,stderr=subprocess.PIPE)
++
++
++def paths(raw): return [p.decode('utf-8') for p in raw.split(b'\0') if p]
++def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
++def category(path):
++    if path.startswith(('backend/','frontend/','scripts/')): return 'source'
++    if path in {'evidence/metrics.csv','evidence/issues.csv','evidence/work-sessions.csv','evidence/worklog.csv'}: return 'process'
++    if path.startswith('evidence/'): return 'evidence'
++    return 'documents'
++
++
++def capture(destination):
++    if destination.exists(): raise RuntimeError('输出已存在，必须另存新轮。')
++    if git('rev-parse','HEAD').decode().strip()!=BASELINE: raise RuntimeError('真实HEAD与故事基线不符。')
++    if git('diff','--cached','--name-only').strip(): raise RuntimeError('存在暂存内容；本工具不修改索引。')
++    tracked=set(paths(git('diff','--name-only','-z',BASELINE)))
++    untracked=set(paths(git('ls-files','--others','--exclude-standard','-z')))
++    prefix=destination.relative_to(ROOT).as_posix()+'/'
++    changed=sorted(p for p in tracked|untracked if not p.startswith(prefix))
++    for p in changed:
++        if p in {'AGENTS.md','_bmad-output/project-context.md','uv.lock','frontend/package-lock.json','.gitattributes'} or p.startswith('backend/migrations/'):
++            raise RuntimeError('本故事保护项意外变化：'+p)
++        if p.startswith('evidence/') and category(p)!='process' and not p.startswith(('evidence/acceptance/1.4/','evidence/reviews/1.4/')):
++            raise RuntimeError('历史证据意外变化：'+p)
++        if not (ROOT/p).is_file(): raise RuntimeError('文件缺失：'+p)
++    entries=[dict(path=p,kind=category(p),git_state='tracked-modified' if p in tracked else 'untracked-new',bytes=(ROOT/p).stat().st_size,sha256=digest(ROOT/p)) for p in changed]
++    if sum(e['bytes'] for e in entries)>25*1024*1024: raise RuntimeError('当期输入超过25MiB检查阈值，先核对范围。')
++    destination.mkdir(parents=True)
++    for kind in ['source','documents','process']:
++        existing=[e['path'] for e in entries if e['kind']==kind and e['path'] in tracked]
++        output=git('diff','--no-ext-diff','--no-color','--unified=3',BASELINE,'--',*existing) if existing else b''
++        for e in entries:
++            p=e['path']
++            if e['kind']!=kind or p not in untracked: continue
++            body=(ROOT/p).read_text(encoding='utf-8').splitlines(keepends=True)
++            output+=('diff --git a/'+p+' b/'+p+'\nnew file mode 100644\n'+''.join(difflib.unified_diff([],body,fromfile='/dev/null',tofile='b/'+p))).encode('utf-8')
++        (destination/(kind+'.patch')).write_bytes(output)
++    evidence=[e for e in entries if e['kind']=='evidence']
++    total=sum(e['bytes'] for e in evidence)
++    index=['# 故事1.4当期证据清单','',f'真实基线：`{BASELINE}`。全部为当前未提交工作区，含未跟踪新增文件。',
++        '','历史只按原路径和该提交引用；无新ZIP、源码快照或分片。源码/文档/CSV分别生成差异，证据正文按下表列出，不递归嵌入旧补丁。',
++        '','| 文件 | 字节 | SHA-256 |','| --- | ---: | --- |']
++    index += [f"| `{e['path']}` | {e['bytes']} | `{e['sha256']}` |" for e in evidence]
++    index += ['',f'当期证据载荷：{total:,}字节（{total/1024/1024:.3f}MiB），不含本目录派生输出。',
++        '','manifest不散列自身；files.txt包含本目录全部六份输出。其余输入和派生文件均列大小/摘要。重捕获另存新轮，原轮不覆盖。']
++    (destination/'evidence-index.md').write_text('\n'.join(index)+'\n',encoding='utf-8')
++    all_paths=sorted(changed+[prefix+p for p in GENERATED])
++    (destination/'files.txt').write_text('\n'.join(all_paths)+'\n',encoding='utf-8')
++    # 在临时目录从真实Git基线重建源码，再实际应用差异；不对主工作区暂存或修改。
++    with TemporaryDirectory(prefix='review14-patch-') as temp:
++        temp=Path(temp)
++        sources=[e['path'] for e in entries if e['kind']=='source']
++        for p in sources:
++            if p not in tracked: continue
++            target=temp/p;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(git('show',BASELINE+':'+p))
++        subprocess.run(['git','apply','--whitespace=error',str(destination/'source.patch')],cwd=temp,check=True,capture_output=True)
++        for p in sources:
++            if (temp/p).read_bytes().replace(b'\r\n',b'\n')!=(ROOT/p).read_bytes().replace(b'\r\n',b'\n'):
++                raise RuntimeError('源码差异重放不一致：'+p)
++    derived=[dict(path=prefix+p,bytes=(destination/p).stat().st_size,sha256=digest(destination/p)) for p in GENERATED if p!='manifest.json']
++    manifest=dict(recorded_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),baseline_commit=BASELINE,head=BASELINE,
++        code_state='main未提交工作区；无暂存/提交/推送',files=entries,derived=derived,source_paths=sources,
++        self_hash_exclusion=prefix+'manifest.json',source_patch_replayed=True,source_patch_bytes=(destination/'source.patch').stat().st_size,
++        evidence_payload_bytes=total,input_bytes=sum(e['bytes'] for e in entries),archives_created=0,
++        changed_file_count=len(all_paths),source_file_count=len(sources),total_changed_bytes=0,delivery_directory_bytes=0,
++        excluded=['.analysis临时库/浏览器配置/随机口令/派生helper','个人instance配置/数据库/备份','.venv/node_modules/dist/缓存','历史归档递归复制'])
++    # 记录实际总字节（含manifest本身），无自身摘要；数字长度稳定后保存。
++    derived_bytes=sum(e['bytes'] for e in derived)
++    for _ in range(10):
++        rendered=(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
++        delivery_bytes=derived_bytes+len(rendered)
++        total_bytes=manifest['input_bytes']+delivery_bytes
++        if manifest['total_changed_bytes']==total_bytes and manifest['delivery_directory_bytes']==delivery_bytes: break
++        manifest.update(total_changed_bytes=total_bytes,delivery_directory_bytes=delivery_bytes)
++    else: raise RuntimeError('总大小未稳定。')
++    (destination/'manifest.json').write_bytes(rendered)
++    git('diff','--check')
++    result=dict(changed_files=len(all_paths),source_files=len(sources),source_patch_bytes=manifest['source_patch_bytes'],
++        evidence_payload_bytes=total,delivery_directory_bytes=sum(p.stat().st_size for p in destination.iterdir()),
++        total_changed_bytes=sum((ROOT/p).stat().st_size for p in all_paths),source_patch_replayed=True,archives_created=0)
++    print(json.dumps(result,ensure_ascii=False,indent=2))
++
++
++if __name__=='__main__':
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output',default='evidence/reviews/1.4/delivery-01')
++    destination=Path(parser.parse_args().output).resolve()
++    if not destination.is_relative_to(ROOT/'evidence/reviews/1.4'): raise RuntimeError('输出只允许本故事评审目录。')
++    capture(destination)
+diff --git a/scripts/review-edge-probe.mjs b/scripts/review-edge-probe.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/review-edge-probe.mjs
+@@ -0,0 +1,119 @@
++// 接续verify_auth_edge.mjs的CDP helper；由verify_review_edge.mjs生成隔离可执行脚本。
++const [,,workspace,python] = process.argv.slice(2)
++const {execFileSync}=await import('node:child_process')
++const checks=[], measurements=[]
++let a,b,c,d
++async function click(browser,text){await browser.evaluate(`[...document.querySelectorAll('a,button')].find(e=>e.textContent.trim()===${JSON.stringify(text)}).focus()`);await browser.key('Enter','Enter',13)}
++async function navigate(browser,url){await browser.call('Page.navigate',{url:base+url})}
++async function choose(browser,name){await until(()=>browser.evaluate(`!![...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')===${JSON.stringify('核对申请：'+name)})`));await browser.evaluate(`[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')===${JSON.stringify('核对申请：'+name)}).focus()`);await browser.key('Enter','Enter',13);await until(()=>browser.evaluate(`document.querySelector('[data-review=login]')?.textContent.includes(${JSON.stringify(name)})`))}
++async function decision(browser,value){await browser.evaluate("document.getElementById('decision').focus()");await browser.key('Home','Home',36);for(let i=0;i<(value==='approved'?1:2);i++)await browser.key('ArrowDown','ArrowDown',40);await browser.key('Tab','Tab',9);expect(await browser.evaluate(`document.getElementById('decision').value===${JSON.stringify(value)}`),'键盘审核结果选择不符')}
++async function saved(browser,text){await until(()=>browser.evaluate(`document.getElementById('review-feedback')?.innerText.includes(${JSON.stringify(text)})`))}
++async function post(browser,url,body){return browser.evaluate(`(async()=>{const t=(await(await fetch('/api/auth/csrf')).json()).data.csrf_token;const r=await fetch(${JSON.stringify(url)},{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':t},body:JSON.stringify(${JSON.stringify(body)})});return {status:r.status,body:await r.json()}})()`)}
++try{
++  a=await open();b=await open();c=await open()
++  const version=await a.call('Browser.getVersion')
++  await a.login('Review_主管');await b.login('Review_甲');await c.login('Review_乙')
++  await click(b,'成员资格');await until(()=>b.evaluate("document.querySelector('.status-tag')?.textContent==='待审核'"))
++  expect((await b.evaluate("fetch('/api/management/members/applications').then(r=>r.status)"))===403,'申请人管理接口未拒绝')
++  expect((await c.evaluate("fetch('/api/management/members/applications/2').then(r=>r.status)"))===403,'其他申请人详情未拒绝')
++  await click(a,'管理');await until(()=>a.evaluate("document.body.innerText.includes('选择管理事项')"))
++  expect(await a.evaluate("!document.querySelector('a[href=\"/management/servers\"]')&&!document.querySelector('a[href=\"/management/administrators\"]')"),'未来管理入口可用')
++  await a.evaluate("document.querySelector('a[href=\"/management/members\"]').focus()");await a.key('Enter','Enter',13)
++  await choose(a,'Review_甲')
++  expect(await a.evaluate("document.getElementById('review-target')===document.activeElement"),'选择后焦点未到目标')
++  await click(a,'保存审核结果');await until(()=>a.evaluate("document.activeElement.id==='decision' && !!document.querySelector('#decision-error')"))
++  await decision(a,'approved');await click(a,'保存审核结果');await saved(a,'审核已保存：通过')
++  await b.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'))")
++  await until(()=>b.evaluate("document.querySelector('.status-tag')?.textContent==='通过' && document.body.innerText.includes('当前成员资格有效')"))
++  expect(await b.evaluate("!document.body.innerText.includes('尚未授予成员资格') && !document.querySelector('a[href=\"/management\"]')"),'本人旧提示或管理权限错误')
++  expect((await b.evaluate("fetch('/api/management/members/applications').then(r=>r.status)"))===403,'普通成员能读管理')
++  await click(b,'我的账号');await until(()=>b.evaluate("document.body.innerText.includes('有效成员')"))
++  await b.screenshot('applicant-active-original-session')
++  checks.push('原注册/登录/申请→T-02真实CLI→P09/P10→真实通过→申请人原登录P04/P05 active/member；普通成员管理拒绝，旧pending提示清理')
++  await choose(a,'Review_乙');await decision(a,'rejected');await click(a,'保存审核结果')
++  await until(()=>a.evaluate("document.activeElement.id==='reason' && !!document.querySelector('#reason-error')"))
++  const reason='明确虚构原因：请核对平台账号和课题组。\n<script>这里只应显示文本</script> '+ '完整长原因'.repeat(30)
++  await a.fill('reason',reason);await click(a,'保存审核结果');await saved(a,'审核已保存：未通过')
++  await click(c,'成员资格');await until(()=>c.evaluate("document.querySelector('.status-tag')?.textContent==='未通过'"))
++  expect(await c.evaluate(`document.querySelector('[data-application=reason]').textContent===${JSON.stringify(reason)}`),'本人原因不完整')
++  expect(await c.evaluate("!document.querySelector('script:not([src]):not([type])')"),'用户文本未转义')
++  const oldRequest=await post(a,'/api/management/members/applications/3/review',{decision:'approved',expected_version:1,reason:''})
++  expect(oldRequest.status===409,'旧审核未拒绝')
++  await c.fill('platform_account','CorrectedPlatform14');await c.fill('research_group','明确虚构补正课题组');await click(c,'补正后重新提交')
++  await until(()=>c.evaluate("document.querySelector('.status-tag')?.textContent==='待审核'"))
++  const oldAfter=await post(a,'/api/management/members/applications/3/review',{decision:'approved',expected_version:2,reason:''})
++  expect(oldAfter.status===409,'旧rejected版本覆盖新申请')
++  await click(a,'核对最新列表及所选申请');await until(()=>a.evaluate("!!document.getElementById('decision') && document.body.innerText.includes('CorrectedPlatform14')"))
++  await decision(a,'approved');await click(a,'保存审核结果');await saved(a,'审核已保存：通过')
++  await c.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>c.evaluate("document.querySelector('.status-tag')?.textContent==='通过'"))
++  expect(await c.evaluate("!document.querySelector('[data-application=reason]')&&!document.body.innerText.includes('尚未授予成员资格')"),'新结果保留旧原因/旧提示')
++  checks.push('真实拒绝→本人读取完整私有原因→真实补正pending v3→旧审核409→真实重审approved v4；原ID/原会话及版本保护')
++  // 列表读取失败：先隐藏旧列表，再显示重试，不能假空。
++  await a.evaluate("window.nativeFetch=window.fetch;window.fetch=async(...args)=>{if(args[0]==='/api/management/members/applications')throw new TypeError('fixture network');return window.nativeFetch(...args)}")
++  await click(a,'核对最新列表及所选申请');await until(()=>a.evaluate("document.body.innerText.includes('未能读取待审核申请')"))
++  expect(await a.evaluate("!document.body.innerText.includes('暂无待审核申请')"),'读取失败假空')
++  await a.screenshot('list-read-failure')
++  await a.evaluate('window.fetch=window.nativeFetch');await click(a,'重试读取待审核申请')
++  await choose(a,'Review_长资料')
++  for(const width of [1280,1440,640]){
++    await a.call('Emulation.setDeviceMetricsOverride',{width,height:720,deviceScaleFactor:1,mobile:false})
++    const measurement=await a.evaluate("({width:innerWidth,height:innerHeight,ratio:devicePixelRatio,overflow:document.documentElement.scrollWidth>innerWidth,controls:[...document.querySelectorAll('button,select,textarea')].map(e=>e.getBoundingClientRect().height),target:document.querySelector('[data-review=platform]').textContent})")
++    expect(!measurement.overflow&&measurement.ratio===1&&measurement.controls.every(h=>h>=44),'管理页布局/控件尺寸不符')
++    measurements.push(measurement);await a.screenshot('management-long-'+width)
++  }
++  await a.call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++  // 已保存响应丢失：真实POST已提交，只向应用丢响应；手动GET核对，不重放。
++  await a.evaluate(`window.reviewWrites=0;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(String(args[0]).endsWith('/4/review')){window.reviewWrites++;throw new TypeError('fixture response lost')}return r}`)
++  await decision(a,'rejected');await a.fill('reason',reason);await click(a,'保存审核结果')
++  await until(()=>a.evaluate("document.body.innerText.includes('暂未确认审核结果')"))
++  expect(await a.evaluate("window.reviewWrites===1&&!document.getElementById('decision')"),'未知结果重放或仍可提交')
++  await a.screenshot('unknown-review')
++  await a.evaluate('window.fetch=window.nativeFetch');await click(a,'核对目标当前申请、资格和资料')
++  await until(()=>a.evaluate("document.body.innerText.includes('暂未确认刚才请求') && document.querySelector('.review-panel .status-tag')?.textContent==='未通过'"))
++  expect(await a.evaluate('window.reviewWrites===1'),'核对时重放审核')
++  checks.push('列表读取失败/恢复，长资料1280/1440/640、44px控件、完整原因；真实提交后模拟响应丢失，未知先核对三对象且POST一次')
++  // 同一目标旧读取在身份暂停后不得覆盖新一轮；A/B切换另由前端异步测试覆盖。
++  await a.evaluate(`window.detailHeld=false;window.holdDetail=true;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(args[0]==='/api/management/members/applications/5'&&window.holdDetail){window.holdDetail=false;window.detailHeld=true;await new Promise(resolve=>window.releaseDetail=resolve)}return r}`)
++  await a.evaluate("[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')==='核对申请：Review_普通管理员').click()")
++  await until(()=>a.evaluate('window.detailHeld'))
++  // 甲已处理不在pending列表；通过当前详情GET选择需现有列表另一目标，临时pending列表只有5。
++  // 使用身份暂停先丢旧详情，再重新核对当前5，旧响应不得替代新一轮。
++  await a.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'))")
++  await until(()=>a.evaluate("document.querySelector('[data-review=login]')?.textContent.includes('Review_普通管理员')"))
++  await a.evaluate('window.releaseDetail();window.fetch=window.nativeFetch');await pause(150)
++  expect(await a.evaluate("document.querySelector('.review-panel .status-tag')?.textContent==='待审核'"),'旧详情回填错误')
++  await decision(a,'approved');await click(a,'保存审核结果');await saved(a,'审核已保存：通过')
++  // 普通admin与降级仅异常fixture，不冒充史诗3。先真实审核通过，再受控角色变化。
++  execFileSync(python,[path.resolve('scripts/verify_review_runtime.py'),'--workspace',workspace,'--fixture','promote'],{windowsHide:true,stdio:'pipe',env:process.env})
++  d=await open();await d.login('Review_普通管理员');await navigate(d,'/management/members')
++  await until(()=>d.evaluate("document.body.innerText.includes('暂无待审核申请')"))
++  const positive=await d.evaluate("fetch('/api/management/members/applications/4').then(r=>r.json())")
++  expect(positive.ok&&positive.data.application.reason===reason,'普通admin合法详情读取失败')
++  await d.evaluate(`window.nativeFetch=window.fetch;window.oldList=false;window.holdOnce=true;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(args[0]==='/api/management/members/applications'&&window.holdOnce){window.holdOnce=false;window.oldList=true;await new Promise(resolve=>window.releaseList=resolve)}return r};window.dispatchEvent(new Event('focus'))`)
++  await until(()=>d.evaluate('window.oldList'))
++  execFileSync(python,[path.resolve('scripts/verify_review_runtime.py'),'--workspace',workspace,'--fixture','demote'],{windowsHide:true,stdio:'pipe',env:process.env})
++  await d.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'))")
++  await until(()=>d.evaluate("location.pathname==='/login'&&document.querySelector('dialog')?.open"))
++  await d.evaluate('window.releaseList();window.fetch=window.nativeFetch');await pause(150)
++  expect(await d.evaluate("!document.querySelector('[data-review=login]') && !document.querySelector('a[href=\"/management\"]')"),'降级旧内容回填')
++  expect((await d.evaluate("fetch('/api/management/members/applications/4').then(r=>r.status)"))===403,'旧cookie降级后仍管理')
++  expect(await d.evaluate("document.querySelector('dialog').contains(document.activeElement)"),'身份窗口焦点未进入')
++  for(let i=0;i<4;i++){await d.key('Tab','Tab',9);expect(await d.evaluate("document.querySelector('dialog').contains(document.activeElement)"),'窗口Tab焦点越出')}
++  await d.screenshot('demotion-notice')
++  await click(d,'继续普通成员功能');await until(()=>d.evaluate("location.pathname==='/account'&&document.body.innerText.includes('有效成员')"))
++  checks.push('旧详情/列表在身份暂停及失权后不回填；普通admin合法fixture读取，降级fixture原Cookie403、小窗口焦点/免密码继续成员；不是真实任免')
++  // 无权页面、退出后后退/深链接均无详情；本人原因保持私有。
++  const privacy=await c.evaluate("fetch('/api/management/members/applications/4').then(async r=>({status:r.status,body:await r.text()}))")
++  expect(privacy.status===403&&!privacy.body.includes('明确虚构原因'),'普通成员泄露别人原因')
++  await navigate(b,'/management/members');await until(()=>b.evaluate("document.body.innerText.includes('当前无成员管理权限')"))
++  expect(await b.evaluate("!document.querySelector('[data-review=login]')"),'普通成员直接路由有内容')
++  await navigate(a,'/account');await until(()=>a.evaluate("!!document.querySelector('[data-account=email]')"));await a.logout()
++  await navigate(a,'/management/members');await a.readyLogin()
++  expect(await a.evaluate("!document.querySelector('[data-review=login]')"),'退出后深链接有内容')
++  await a.evaluate('history.back()');await a.readyLogin()
++  expect(await a.evaluate("!document.querySelector('[data-review=login]')"),'退出后浏览器后退回填管理资料')
++  await writeFile(path.join(output,'results.json'),JSON.stringify({version,checks,measurements,independent_browser_profiles:4,real_mail_attempts:0,human_acceptance:null,fixture:'普通admin/降级为隔离异常fixture；正常审核均真实API/UI'},null,2),'utf8')
++  console.log('实际Edge：1.4真实跨角色审核、补正版本、权限/异常/未知/旧响应、键盘/窗口通过。')
++}catch(error){for(const [label,browser]of [['head',a],['applicant-a',b],['applicant-b',c],['admin-fixture',d]]){try{if(browser)await browser.screenshot('failure-'+label)}catch{}}throw error}
++finally{for(const browser of [a,b,c,d])if(browser)await browser.close()}
+diff --git a/scripts/verify_idna_regression.py b/scripts/verify_idna_regression.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_idna_regression.py
+@@ -0,0 +1,24 @@
++"""复用已提交IDNA探针，在新证据目录执行开发回归，不覆盖历史评审。"""
++
++import argparse
++import hashlib
++import json
++from pathlib import Path
++
++ROOT=Path(__file__).resolve().parents[1]
++
++
++if __name__=='__main__':
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output',required=True)
++    destination=Path(parser.parse_args().output).resolve()
++    if not destination.is_relative_to(ROOT) or destination.exists(): raise RuntimeError('指定项目内新目录，保留历史。')
++    source=ROOT/'evidence/reviews/1.1/round-02/run_idna.py'
++    original=source.read_text(encoding='utf-8')
++    old="out = HERE / 'idna'"
++    if original.count(old)!=1: raise RuntimeError('历史探针结构变化，先核对。')
++    adapted=original.replace(old,'out = Path('+repr(str(destination))+')')
++    exec(compile(adapted,str(source),'exec'),{'__file__':str(source),'__name__':'__main__'})
++    (destination/'provenance.json').write_text(json.dumps(dict(source=str(source.relative_to(ROOT)).replace('\\','/'),
++        source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),adaptation='仅改输出目录',
++        independent_review=False,human_acceptance=None),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+diff --git a/scripts/verify_review_edge.mjs b/scripts/verify_review_edge.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_review_edge.mjs
+@@ -0,0 +1,14 @@
++// 从已交付Edge CDP工具复用连接/键盘函数；派生文件只在.analysis，证据不复制历史源码。
++import { readFile, writeFile, mkdir } from 'node:fs/promises'
++import path from 'node:path'
++import { pathToFileURL } from 'node:url'
++const [base, output, workspace, python] = process.argv.slice(2)
++if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base) || !process.env.REVIEW_TEST_PASSWORD || !workspace || !python) throw new Error('仅支持隔离前置')
++const root = process.cwd()
++if (!path.resolve(workspace).startsWith(path.join(root, '.analysis', 'review-isolated-'))) throw new Error('隔离目录不符')
++await mkdir(path.join(root,'.analysis'), {recursive:true})
++const source = await readFile('scripts/verify_auth_edge.mjs','utf8')
++const helper = 'const reviewPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;\n' + source.split(/let a,b\r?\n/)[0].replaceAll('edge-auth-','edge-review-').replace("text:'FictionalAuth_甲'",'text:reviewPassword')
++const generated = path.join(root,'.analysis',`review-edge-${Date.now()}.mjs`)
++await writeFile(generated, helper + '\n' + await readFile('scripts/review-edge-probe.mjs','utf8'),'utf8')
++await import(pathToFileURL(generated).href)
+diff --git a/scripts/verify_review_runtime.py b/scripts/verify_review_runtime.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_review_runtime.py
+@@ -0,0 +1,170 @@
++"""1.4隔离副本：原API注册/登录/申请→T-02真实命令→正常模式/Edge/重启；无个人库/真实SMTP。"""
++
++import argparse
++from datetime import datetime, timezone, timedelta
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import secrets
++import shutil
++import sqlite3
++import subprocess
++import sys
++from tempfile import TemporaryDirectory
++
++from verify_runtime import ROOT, free_port, run, server, wait_url, flags
++from verify_bootstrap_runtime import clean_env
++
++NAMES = ['Review_主管', 'Review_甲', 'Review_乙', 'Review_长资料', 'Review_普通管理员']
++PLATFORMS = ['Head14','ReviewPlatform_A','ReviewPlatform_B','LongPlatform_'+ '长账号'*28,'ReviewAdmin14']
++GROUPS = ['虚构管理组','虚构课题组甲','虚构课题组乙','明确虚构课题组'+ '完整长文本'*36,'虚构普通管理组']
++
++
++def checked_workspace(workspace):
++    workspace = workspace.resolve()
++    if not workspace.is_relative_to((ROOT/'.analysis').resolve()) or not workspace.name.startswith('review-isolated-'):
++        raise RuntimeError('只允许.analysis/review-isolated-*隔离副本。')
++    return workspace
++
++
++def isolated_app(workspace, mode):
++    workspace=checked_workspace(workspace)
++    sys.path.insert(0,str(workspace/'backend'))
++    from app import create_app
++    from app.config import PROJECT_ROOT
++    from app.infrastructure.mail import MockSMTP
++    if PROJECT_ROOT != workspace: raise RuntimeError('应用根不符，拒绝读取配置。')
++    import smtplib
++    def forbidden(*args,**kwargs): raise RuntimeError('隔离工具禁止真实SMTP')
++    smtplib.SMTP=smtplib.SMTP_SSL=forbidden
++    app=create_app({'APP_MODE':mode});app.extensions['mail']=MockSMTP()
++    return app
++
++
++def seed(workspace):
++    app=isolated_app(workspace,'bootstrap')
++    password=secrets.token_urlsafe(24)
++    accounts=[]
++    for i,name in enumerate(NAMES):
++        c=app.test_client()
++        def post(path,body):
++            token=c.get('/api/auth/csrf').json['data']['csrf_token']
++            r=c.post('/api/'+path,json=body,headers={'X-CSRFToken':token})
++            if r.status_code!=200: raise RuntimeError('隔离原API前置失败：'+r.json['code'])
++            return r.json['data']
++        email=f'review-fictional-{i}@example.org'
++        flow=post('auth/register/start',dict(login_name=name,email=email,password=password))
++        code=re.search(r'验证码：([0-9]{6})',app.extensions['mail'].deliveries[-1]['body']).group(1)
++        post('auth/register/complete',{k:flow[k] for k in ('flow_id','flow_token','generation','submission_version','email')}|{'code':code})
++        account=post('auth/login',dict(identifier=name,password=password))['account']
++        post('me/membership-application',dict(platform_account=PLATFORMS[i],research_group=GROUPS[i],expected_version=None))
++        accounts.append(account)
++    (workspace/'private-login.json').write_text(json.dumps(dict(password=password,accounts=accounts),ensure_ascii=False),encoding='utf-8')
++    print('虚构5账号：经真实注册/验证/登录/本人申请API准备，MockSMTP 5次，真实SMTP 0次。')
++
++
++def clone(workspace, output):
++    workspace.mkdir(parents=True,exist_ok=False)
++    for item in ['backend/app','backend/migrations','frontend/dist']:
++        shutil.copytree(ROOT/item,workspace/item,ignore=shutil.ignore_patterns('__pycache__'))
++    shutil.copy2(ROOT/'backend/manage.py',workspace/'backend/manage.py')
++    env=clean_env()
++    run([sys.executable,'backend/manage.py','configure-local'],workspace,env,output,'configure-local')
++    run([sys.executable,'backend/manage.py','init-db'],workspace,env,output,'init-db')
++    run([sys.executable,str(Path(__file__).resolve()),'--seed','--workspace',str(workspace)],workspace,env,output,'seed-original-apis')
++    command=[sys.executable,'backend/manage.py','bootstrap-head','--mode','bootstrap','--login',NAMES[0]]
++    result=subprocess.run(command,cwd=workspace,env=env,input=f'1\n{PLATFORMS[0]}\n{GROUPS[0]}\n1.4明确虚构隔离演示，按本人测试申请核对\ny\n',capture_output=True,text=True,encoding='utf-8',timeout=30,**flags())
++    (output/'bootstrap-head.log').write_text('真实本机交互CLI，虚构数据；退出码 '+str(result.returncode)+'\n'+result.stdout+result.stderr,encoding='utf-8')
++    if result.returncode!=0: raise RuntimeError('T-02真实引导失败')
++
++
++def inspect(workspace):
++    db=sqlite3.connect(checked_workspace(workspace)/'instance/app.sqlite3')
++    db.row_factory=sqlite3.Row
++    try:
++        assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
++        return {table:[dict(r) for r in db.execute(sql)] for table,sql in {
++            'accounts':'SELECT id,login_name,membership_status,management_role,auth_version FROM accounts',
++            'applications':'SELECT * FROM membership_applications','profiles':'SELECT * FROM verified_profiles',
++            'head':'SELECT * FROM administration_head'}.items()}
++    finally: db.close()
++
++
++def fixture(workspace,action):
++    # 仅异常边界测试：正常普通管理员任命/降级在史诗3；无网页测试接口。
++    db=sqlite3.connect(checked_workspace(workspace)/'instance/app.sqlite3')
++    try:
++        row=db.execute('SELECT id,membership_status FROM accounts WHERE login_name=?',(NAMES[4],)).fetchone()
++        if row is None or row[1]!='active': raise RuntimeError('须先真实审核通过该账号')
++        if db.execute('SELECT 1 FROM administration_head WHERE account_id=?',(row[0],)).fetchone(): raise RuntimeError('禁止改head')
++        if action=='promote': db.execute("UPDATE accounts SET management_role='admin' WHERE id=?",(row[0],))
++        else: db.execute("UPDATE accounts SET management_role='member',demotion_seq=demotion_seq+1 WHERE id=?",(row[0],))
++        db.commit()
++        print('明确异常fixture：普通admin角色前置/降级，仅隔离副本；不是正式任免功能。')
++    finally: db.close()
++
++
++def verify(output):
++    if output.exists(): raise RuntimeError('输出已存在，换新目录保留旧轮。')
++    output.mkdir(parents=True)
++    env=clean_env(); analysis=ROOT/'.analysis';analysis.mkdir(exist_ok=True)
++    states=[]
++    for label in ['demo','development']:
++        with TemporaryDirectory(prefix='review-isolated-',dir=analysis) as directory:
++            workspace=Path(directory)
++            # TemporaryDirectory已建目录，clone只接受未存在子目录。
++            workspace=workspace/'review-isolated-app'
++            local=output/label;local.mkdir()
++            clone(workspace,local)
++            before=inspect(workspace)
++            credentials=json.loads((workspace/'private-login.json').read_text(encoding='utf-8'))
++            env['REVIEW_TEST_PASSWORD']=credentials['password']
++            port=free_port()
++            with server([sys.executable,str(Path(__file__).resolve()),'--serve','--workspace',str(workspace),'--mode',label,'--port',str(port)],workspace,env,local/'normal.log'):
++                base=f'http://127.0.0.1:{port}';wait_url(base+'/api/system/status')
++                if label=='development':
++                    vite_port=free_port();env['BACKEND_PORT']=str(port)
++                    with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,local/'vite.log'):
++                        vite=f'http://127.0.0.1:{vite_port}';wait_url(vite)
++                        run([shutil.which('node'),'scripts/verify_review_edge.mjs',vite,str(local/'edge'),str(workspace),sys.executable],ROOT,env,local,'edge')
++                else:
++                    run([shutil.which('node'),'scripts/verify_review_edge.mjs',base,str(local/'edge'),str(workspace),sys.executable],ROOT,env,local,'edge')
++            after=inspect(workspace)
++            assert after['head']==before['head']
++            assert after['accounts'][1]['membership_status']=='active'
++            assert after['accounts'][2]['membership_status']=='active'
++            assert after['applications'][2]['version']==4
++            assert all(a['auth_version']==1 for a in after['accounts'])
++            with server([sys.executable,str(Path(__file__).resolve()),'--serve','--workspace',str(workspace),'--mode',label,'--port',str(port)],workspace,env,local/'restart.log'):
++                wait_url(f'http://127.0.0.1:{port}/api/system/status')
++                assert inspect(workspace)==after
++            states.append(dict(mode=label,before=before,after=after,restart_persistent=True))
++    result=dict(observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),baseline_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
++        python=sys.version,sqlite=sqlite3.sqlite_version,locks={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['uv.lock','frontend/package-lock.json']},
++        modes=states,personal_database_used=False,real_mail_attempts=0,mock_deliveries=10,normal_setup='原API五账号→停止bootstrap→T-02真实CLI→正常模式',
++        fixture_limit='普通admin及降级仅明确隔离fixture；不算3.1/3.2，正常申请/审核/补正均真实业务',independent_review=False,human_acceptance=None)
++    (output/'results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('1.4两种正常模式、实际Edge、真实跨角色联动、异常/旧响应及重启核对通过。')
++
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--output');p.add_argument('--workspace');p.add_argument('--seed',action='store_true');p.add_argument('--serve',action='store_true')
++    p.add_argument('--mode',choices=['demo','development'],default='demo');p.add_argument('--port',type=int,default=8014)
++    p.add_argument('--fixture',choices=['promote','demote']);p.add_argument('--prepare-manual',action='store_true')
++    a=p.parse_args()
++    if a.seed: seed(Path(a.workspace))
++    elif a.serve:
++        from waitress import serve
++        serve(isolated_app(Path(a.workspace),a.mode),host='127.0.0.1',port=a.port)
++    elif a.fixture: fixture(Path(a.workspace),a.fixture)
++    elif a.prepare_manual:
++        output=Path(a.output).resolve();output.mkdir(parents=True,exist_ok=False)
++        workspace=ROOT/'.analysis'/('review-isolated-manual-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
++        clone(workspace,output)
++        (ROOT/'.analysis/review-manual-location.json').write_text(json.dumps(dict(workspace=str(workspace)),ensure_ascii=False),encoding='utf-8')
++        print('人工隔离前置已完成；位置见.analysis/review-manual-location.json，口令只在该副本private-login.json本机查看。')
++    elif a.output: verify(Path(a.output).resolve())
++    else: p.error('指定--output新目录或隔离worker参数')

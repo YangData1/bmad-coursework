@@ -1,0 +1,90 @@
+{
+  "error": "浏览器检查表达式失败",
+  "result": {
+    "outcome": "investigating",
+    "human_acceptance": null,
+    "version": {
+      "protocolVersion": "1.3",
+      "product": "Edg/158.0.4370.33",
+      "revision": "@56b8f691820060b6e15f702165117f203442943f",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+      "jsVersion": "15.8.13.3"
+    },
+    "firstAttempt": {
+      "status": 503,
+      "body": {
+        "code": "DATABASE_BUSY",
+        "field_errors": {},
+        "message": "数据库忙，本次未保存，请稍后重试。",
+        "ok": false,
+        "request_id": "2def3ddf3f1ec9ab41638537"
+      },
+      "request": {
+        "decision": "rejected",
+        "reason": "独立复验：仅针对原平台资料的旧审核草稿；补正后不得自动沿用。",
+        "expected_version": 1
+      }
+    },
+    "otherReview": {
+      "status": 200,
+      "body": {
+        "code": "APPLICATION_REVIEWED",
+        "data": {
+          "account": {
+            "account_id": 2,
+            "email": "review-fictional-1@example.org",
+            "login_name": "Review_甲",
+            "management_role": "member",
+            "membership_status": "none",
+            "role": "member"
+          },
+          "application": {
+            "platform_account": "ReviewPlatform_A",
+            "reason": "独立另一会话真实审核：请本人补正平台和课题组。",
+            "research_group": "虚构课题组甲",
+            "reviewed_at": "2026-11-23T15:37:23.880Z",
+            "status": "rejected",
+            "submitted_at": "2026-11-23T15:37:15.012Z",
+            "version": 2
+          },
+          "permissions": {
+            "head": false,
+            "management": false,
+            "own_account": true,
+            "shared": false
+          },
+          "verified_profile": null
+        },
+        "message": "审核结果已保存。",
+        "ok": true,
+        "request_id": "6a7fe7e96c40542ef4fafd46"
+      }
+    },
+    "afterCorrection": {
+      "account": {
+        "account_id": 2,
+        "email": "review-fictional-1@example.org",
+        "login_name": "Review_甲",
+        "management_role": "member",
+        "membership_status": "none",
+        "role": "member"
+      },
+      "application": {
+        "platform_account": "IndependentCorrectedPlatform14",
+        "reason": null,
+        "research_group": "独立真实补正后的新课题组",
+        "reviewed_at": null,
+        "status": "pending",
+        "submitted_at": "2026-11-23T15:37:24.045Z",
+        "version": 3
+      },
+      "permissions": {
+        "head": false,
+        "management": false,
+        "own_account": true,
+        "shared": false
+      },
+      "verified_profile": null
+    }
+  }
+}

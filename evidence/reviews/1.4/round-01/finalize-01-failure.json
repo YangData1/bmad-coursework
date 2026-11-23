@@ -1,0 +1,9 @@
+{
+  "operation": "finalize_review.py 首次证据完整性核对",
+  "exit_code": 1,
+  "error": "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+  "path": "frontend-counterexample.json",
+  "bytes": 0,
+  "cause": "首版Node探针在写结果时被产品未捕获空账号异常终止，仅留下零字节文件；其原失败日志见frontend-counterexample.log。完整第二版结果见frontend-counterexample-02.json。",
+  "handling": "保留零字节原件，最终审计只将这个已解释的失败输出列为incomplete_json；其余JSON仍必须有效。本核对错误不计产品或PC/ADR事件。"
+}

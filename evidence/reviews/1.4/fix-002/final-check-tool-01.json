@@ -1,0 +1,12 @@
+{
+  "recorded_at": "2026-11-24T00:07:39.985322+08:00",
+  "kind": "mechanical-check-tool-error",
+  "product_error": false,
+  "actual": "冻结块比对脚本误按无属性的<frozen-after-approval>切分，真实标签带reason属性；IndexError，尚未产生最终检查报告",
+  "failed_tool_sha256": "bf39b4e2527da80600c5f3cd2f974f886af1571cea2b5686704762eda2cc580b",
+  "failed_expression": "s.split('<frozen-after-approval>',1)[1]",
+  "exit_code": 1,
+  "fix": "匹配完整含属性冻结标签和闭合标签，比较原批准块；不修改规格或批准要求",
+  "retest": "final-checks-02.json",
+  "independent_review": false
+}

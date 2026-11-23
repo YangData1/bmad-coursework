@@ -1,0 +1,231 @@
+diff --git a/README.md b/README.md
+index b7149a1..c6b34bf 100644
+--- a/README.md
++++ b/README.md
+@@ -1,19 +1,30 @@
+ # 跨课题组服务器资源使用登记与协调系统
+ 
+-**A已明确接受T-02，并批准完整规则拟文（D-147）；准备任务验收完成。** T-01及故事1.1—1.3已接受并上传，累计已验收业务故事23点；T-02单列准备任务，不计点。其余17条故事保持backlog，1.7/2.1冻结，不开始1.4或下一任务。接受首次工具观测为2026-11-23T17:56:34.4408937+08:00，不是用户点击/消息发送精确时刻。
++**故事1.4首轮新聊天独立评审需修改；3项问题已开发修复，等待原评审复验，当前review。A人工检查/接受留空。** T-01、T-02和1.1—1.3已接受并上传；累计业务23点，1.4的8点未计完成。另16条backlog，1.7/2.1继续冻结。
+ 
+-本次基线与当前HEAD为 `c448a20bbc70f538f0e40d687d1456eaa6aa5fde`、main；T-02工作区尚未暂存、提交或推送。实现本机首次引导、0004唯一head/保护约束及正常模式检查；复用原账号、注册验证证据、本人申请和profile，一次短事务完成资料/active/admin/approved/head。已有归属拒绝覆盖；没有默认万能账号、网页提权、任命或交接业务。
++真实基线/HEAD为`289a9a443a31e95a308a2eacaad70b3f2e02b939`、main；本次为未提交工作区，未暂存/提交/推送。新增P09→P10管理入口和人工审核：当前admin/head核对pending申请，通过同事务保存profile、active/member及申请approved；未通过保存私有原因，申请人在原P04/P05看到真实结果并能补正重提。不会任命管理员，不修改head；无网页自批准/默认万能账号。
+ 
+-当前已交付本人注册、登录/退出、身份摘要和本人申请。主管理员身份包含有效成员和管理员能力；**日常审核、成员管理、服务器/登记、任免和交接尚未交付**，建立head不代表这些操作已经可用。
++- [1.4独立首轮评审：需修改](evidence/reviews/1.4/round-01/report.md)、[原3项问题](evidence/reviews/1.4/round-01/findings.json)保持原字节；[修复报告](evidence/reviews/1.4/fix-001/report.md)、[交回原评审请求](evidence/reviews/1.4/fix-001/recheck-request.md)。开发修复不替代独立关闭，首轮结论不改。
++- 本次修复前91通过/4失败反例保留，最终105前端、35后端审核、构建、两模式真实503/原因恢复/导航/空账号/版本失权保护及原审核完整运行、两路径登录准确context回归通过；个人库/真实邮件未使用，未重跑完整301后端或完整NFR。本轮首次无旧owner重试遗漏的104通过/1失败及修后105通过另存。
++- [最新完整源码差异](evidence/reviews/1.4/fix-001/delivery-02/source.patch)、[仅本轮修复差异](evidence/reviews/1.4/fix-001/fix-only-02.patch)、[最新全部文件/新增文件](evidence/reviews/1.4/fix-001/delivery-02/files.txt)、[原字节指纹/大小](evidence/reviews/1.4/fix-001/delivery-02/manifest.json)。以下旧开发交付和fix-001/delivery-01保留当时时点，不用作最终修后指纹。
++- [1.4开发报告/逐AC证据](evidence/acceptance/1.4/report.md)、[开发失败/修复重测](evidence/acceptance/1.4/failure-history.json)、[新评审完整请求](evidence/reviews/1.4/new-review-request.md)。
++- [隔离人工指南：每次最多三项](evidence/acceptance/1.4/manual-check-guide.md)、[本人检查空白记录](evidence/acceptance/1.4/manual-acceptance.md)。新副本已实际经原注册/登录/申请及T-02真实CLI准备，随机工具口令仅在.analysis私有文件，不入聊天/证据/Git；不需要操作个人库或真实发信。
++- [完整源码差异（含未跟踪新增）](evidence/reviews/1.4/delivery-01/source.patch)、[全部修改文件](evidence/reviews/1.4/delivery-01/files.txt)、[原字节指纹](evidence/reviews/1.4/delivery-01/manifest.json)、[证据清单/大小](evidence/reviews/1.4/delivery-01/evidence-index.md)。没有新ZIP或历史递归包。
++- 最新301后端/91前端、构建，Edge158.0.4370.33在正常demo/开发代理真实申请→审核→本人结果→补正重审及重启通过；IDNA/原注册/本人申请/登录切回精确时序均有回归。三项实际开发问题及工具错误保留原失败、另轮修复重测；开发自检不等于独立评审或人工接受。
++- 历史已接受：[T-02](evidence/acceptance/T-02/closeout.md)、[T-01](evidence/acceptance/T-01/closeout.md)、[1.1](evidence/acceptance/1.1/closeout.md)、[1.2](evidence/acceptance/1.2/closeout.md)、[1.3](evidence/acceptance/1.3/closeout.md)，原评审/失败历史保持，不回改首轮结论。
+ 
+-- [T-02最终收口](evidence/acceptance/T-02/closeout.md)、[接受决定](evidence/acceptance/T-02/acceptance-decision.json)、[10项本人记录](evidence/acceptance/T-02/manual-acceptance.md)、[接受前四项条件汇总](evidence/acceptance/T-02/final-acceptance-summary.md)、[逐步操作指南](evidence/acceptance/T-02/operator-guide.md)。
+-- [首轮独立评审通过](evidence/reviews/T-02/round-01/report.md)、[准确Git提交清单](evidence/acceptance/T-02/commit-paths.txt)、[提交指导](evidence/acceptance/T-02/git-delivery.md)、[完整源码差异](evidence/reviews/T-02/accepted-delivery/source.patch)、[全部修改/新增文件](evidence/reviews/T-02/accepted-delivery/files.txt)及[最终原字节指纹](evidence/reviews/T-02/accepted-delivery/manifest.json)。原开发delivery-01/02和新评审请求保留原字节。
+-- [隔离演示结果](evidence/acceptance/T-02/runtime-03/results.json)：原API注册/登录/本人申请→真实本机交互命令→停止bootstrap→demo/重启/development→原密码/原ID/Edge角色与退出。没有审批fixture冒充成功引导，真实发信0，个人库未使用。
+-- [历史接受1.1](evidence/acceptance/1.1/closeout.md)、[1.2](evidence/acceptance/1.2/closeout.md)、[1.3](evidence/acceptance/1.3/closeout.md)及[T-01](evidence/acceptance/T-01/closeout.md)保持原记录，不改写首轮评审/失败历史。
++个人数据库已实际只读核对：仅迁移1/2，无head表/主管理员，读取前后字节一致；本轮没有升级或初始化它。0003/0004已经支持审核，无新迁移；0001—0004原字节及SQL LF、两锁文件保持。现实人选/现实加入核对、真实SMTP、完整共享NFR/登记竞争及后续真实撤销/任免/交接仍待原故事；服务器/登记、查人及其他后续能力未交付。
+ 
+-当前后端266项、前端70项及构建通过；原注册、登录、申请Edge回归通过。首轮T-02工具文字断言/连接清理失败保留，修正后runtime-02/03通过；首轮独立评审通过/0待修改，A实际Edge158.0.4370.33正式64位，M-01—M-10已确认符合并在最终汇总后明确接受；原反馈与首次无head差异核对、随后实际引导证据均保留。数据库约束、短事务锁内重验、启动/正常受保护请求检查共同防护head，不仅靠slot主键。
++从项目根自动复验（每轮使用新的输出目录）：
+ 
+-个人数据库仍未升级或首次初始化；真实候选和现实核对未指定。已有QQ配置保留，不读取/输出授权码，不为本任务真实发信。需要操作个人库时，先确认具体数据库、迁移/备份、指定原账号、申请及核对依据，并等待A明确确认；不要把下方运维命令当作已经执行。规则主文已按A批准的[完整拟文](_bmad-output/implementation-artifacts/project-context-t02-acceptance-refresh-proposal.md)原字节保存；根AGENTS与PC-01—PC-16正文保持。审批前主文及旧开发提案保留，批准原话/摘要见接受决定。
++```powershell
++uv run --frozen python -m pytest -v -s
++npm.cmd --prefix frontend test
++npm.cmd --prefix frontend run build
++uv run --frozen python scripts/verify_review_runtime.py --output .analysis/review-new-check
++```
++
++正常演示用合法head的隔离副本，按人工指南启动；bootstrap仍只开放本人事务，不能审核。个人库后续操作须先明确目标、备份与修改内容并获得A确认；真实邮件另确认地址/用途，不读取或输出秘密。
+ 
+ ## T-02隔离自动演示
+ 
+diff --git a/_bmad-output/implementation-artifacts/preparation-tasks.md b/_bmad-output/implementation-artifacts/preparation-tasks.md
+index 131475f..4c328a3 100644
+--- a/_bmad-output/implementation-artifacts/preparation-tasks.md
++++ b/_bmad-output/implementation-artifacts/preparation-tasks.md
+@@ -27,3 +27,11 @@ T-01/T-02的完整范围和完成条件只引用[epics.md](../planning-artifacts
+ 2026-11-23 T-02最新接续：A明确委托，仅实施本机首次引导（D-145/D-146）。开发自检后待新评审/人工验收；后端266/前端70、构建及隔离真实CLI→正常模式/重启/Edge通过，工具首轮失败保留另轮重测。个人库/真实人选/现实核对/真实邮件均未执行，不计故事点；原生故事1.1—1.3 done、累计23点及其他17条backlog保持。规则完整刷新提案待批准，1.4及下一任务未开工。
+ 
+ 2026-11-23 T-02最终接受接续（D-147）：A完成M-01—M-10及最终四项条件汇总后明确“1.接受 / 2.批准”，T-02已验收完成，规格done；首轮独立通过/0待改保持，旧失败/重测与本人反馈差异核对原件保留。规则按完整批准提案原字节保存。T-02单列准备任务，不新增业务故事键或点数，累计23点和原生三条done/17条backlog保持。个人库/现实人选/真实邮件未执行，1.4/下一任务不开始，无自动暂存提交推送。上方较早未开始/待评审/待接受为原时点记录。
++
++2026-11-23 故事1.4最新接续（D-148/D-149）：A明确委托后已顺序实施并开发自检，规格in-review、原生review；301后端/91前端、构建、两正常模式真实API/CLI/Edge审核联动与重启、原注册/IDNA/本人申请/登录精确context回归通过。开发三项产品问题及工具失败/修复重测保留；新聊天独立评审和A本人检查/接受未执行，不计8点。原生1.1—1.3 done、1.4 review、另16条backlog，累计23点，准备任务不计点；原68/94和v1基线保持。个人库实际只读为迁移1/2且无head，未修改；真实邮件0。1.5/1.6/冻结1.7和2.1/史诗3/服务器登记未实施，未来联合及完整NFR仍按原故事接续。详见evidence/acceptance/1.4/report.md及evidence/reviews/1.4/new-review-request.md；不自动Git写入。
++
++2026-11-23T19:12:25.614607+08:00 故事1.4独立首轮评审接续：新聊天01a20805-5805-7dd1-887d-633c743a0bb4顺序评审需修改，3项产品问题（P2×1/P3×2）open、修复0项。301后端/91前端、构建、两模式真实API/CLI/Edge审核联动、IDNA和两路径context回归通过，但新增真实503恢复反例等未满足UX。报告见evidence/reviews/1.4/round-01/report.md；保持规格in-review/原生review，A本人检查/接受留空，累计23点、另16条backlog及1.7/2.1冻结保持。不开始其他故事，不修改产品或Git索引。
++
++2026-11-23T20:34:31.112327+08:00 故事1.4 fix-001开发修复接续：A明确授权后三项首轮问题已开发修复，104前端/35后端审核/构建、两模式真实503恢复和安全边界Edge、原审核完整运行与两路径准确登录context通过。修复前新增反例失败、同一恢复遗漏和工具错误/另轮重测完整保留。等待原评审聊天复验关闭，首轮仍需修改，规格in-review/原生review保持，人工检查/接受空，累计23点；1.5/后续及冻结1.7/2.1不开工，个人库未读写、真实邮件0，不自动暂存提交推送。修复报告及最新差异见evidence/reviews/1.4/fix-001/report.md与delivery-01；不把开发自检当独立关闭。
++
++2026-11-23T20:37:28.721134+08:00 最终追加边界复核：本次retry改动引入首次无旧owner恢复遗漏，新增104通过/1失败反例后修复，最终105前端/构建/edge-after-03两模式通过；此前104及delivery-01为原时点。最新交付delivery-02、fix-only-02.patch；原失败/早轮捕获保留，仍待原评审关闭，不增会话/PC计数或人工接受。
+diff --git a/_bmad-output/implementation-artifacts/sprint-plan.md b/_bmad-output/implementation-artifacts/sprint-plan.md
+index f7618c2..4f3e4f4 100644
+--- a/_bmad-output/implementation-artifacts/sprint-plan.md
++++ b/_bmad-output/implementation-artifacts/sprint-plan.md
+@@ -146,3 +146,11 @@ A已确认68/94分配、1.8/1.9先于冻结候选1.7，以及10日+10日的相
+ 2026-11-23 T-02最新接续（D-145/D-146）：A明确委托本机首次引导，已顺序开发自检，待新评审及A人工验收；本项不计故事点。虚构账号原API注册/登录/申请、事务/并发/约束、真实CLI和正常模式/重启/Edge及原三类业务回归通过，首轮工具失败和重测保留。个人库/现实人选与核对仍未执行；T-02不记已验收完成，累计已验收业务23点、其余17条backlog不变，1.4/后续任务不启动，冻结候选和未来联合回归继续。前文T-02未开始是当时时点事实，最新事实以准备跟踪及本段为准；原68/94分配和批准v1基线不改。
+ 
+ 2026-11-23 T-02最终接受接续（D-147）：A在首轮独立评审通过/0待修改产品问题、10项本人检查及最终验收汇总之后明确接受T-02，并批准完整规则拟文；首次工具观测2026-11-23T17:56:34.4408937+08:00。准备任务验收完成，不计业务故事点；累计23点、原68/94分配与批准v1基线、原生三条done/17条backlog保持。个人库/现实人选与核对未执行，未授权1.4/下一任务或Git写入；1.7/2.1冻结、未来联合回归及全系统NFR继续。历史阶段文字保持，由本段及准备跟踪接续。
++
++2026-11-23 故事1.4最新接续（D-148/D-149）：A明确委托后已顺序实施并开发自检，规格in-review、原生review；301后端/91前端、构建、两正常模式真实API/CLI/Edge审核联动与重启、原注册/IDNA/本人申请/登录精确context回归通过。开发三项产品问题及工具失败/修复重测保留；新聊天独立评审和A本人检查/接受未执行，不计8点。原生1.1—1.3 done、1.4 review、另16条backlog，累计23点，准备任务不计点；原68/94和v1基线保持。个人库实际只读为迁移1/2且无head，未修改；真实邮件0。1.5/1.6/冻结1.7和2.1/史诗3/服务器登记未实施，未来联合及完整NFR仍按原故事接续。详见evidence/acceptance/1.4/report.md及evidence/reviews/1.4/new-review-request.md；不自动Git写入。
++
++2026-11-23T19:12:25.614607+08:00 故事1.4独立首轮评审接续：新聊天01a20805-5805-7dd1-887d-633c743a0bb4顺序评审需修改，3项产品问题（P2×1/P3×2）open、修复0项。301后端/91前端、构建、两模式真实API/CLI/Edge审核联动、IDNA和两路径context回归通过，但新增真实503恢复反例等未满足UX。报告见evidence/reviews/1.4/round-01/report.md；保持规格in-review/原生review，A本人检查/接受留空，累计23点、另16条backlog及1.7/2.1冻结保持。不开始其他故事，不修改产品或Git索引。
++
++2026-11-23T20:34:31.112327+08:00 故事1.4 fix-001开发修复接续：A明确授权后三项首轮问题已开发修复，104前端/35后端审核/构建、两模式真实503恢复和安全边界Edge、原审核完整运行与两路径准确登录context通过。修复前新增反例失败、同一恢复遗漏和工具错误/另轮重测完整保留。等待原评审聊天复验关闭，首轮仍需修改，规格in-review/原生review保持，人工检查/接受空，累计23点；1.5/后续及冻结1.7/2.1不开工，个人库未读写、真实邮件0，不自动暂存提交推送。修复报告及最新差异见evidence/reviews/1.4/fix-001/report.md与delivery-01；不把开发自检当独立关闭。
++
++2026-11-23T20:37:28.721134+08:00 最终追加边界复核：本次retry改动引入首次无旧owner恢复遗漏，新增104通过/1失败反例后修复，最终105前端/构建/edge-after-03两模式通过；此前104及delivery-01为原时点。最新交付delivery-02、fix-only-02.patch；原失败/早轮捕获保留，仍待原评审关闭，不增会话/PC计数或人工接受。
+diff --git a/_bmad-output/implementation-artifacts/sprint-status.yaml b/_bmad-output/implementation-artifacts/sprint-status.yaml
+index 82e2456..bf66bb9 100644
+--- a/_bmad-output/implementation-artifacts/sprint-status.yaml
++++ b/_bmad-output/implementation-artifacts/sprint-status.yaml
+@@ -35,7 +35,7 @@
+ # Project instructions require sequential work and human acceptance before done.
+ 
+ generated: "11-22-2026 17:51"
+-last_updated: "2026-11-23T16:14:55.257055+08:00"
++last_updated: "2026-11-23T18:38:57.325263+08:00"
+ project: "软件工程项目"
+ project_key: "NOKEY"
+ tracking_system: "file-system"
+@@ -46,7 +46,7 @@ development_status:
+   1-1-通过邮箱验证注册本人系统账号: done
+   1-2-使用邮箱或系统登录名登录同一账号-并能退出: done
+   1-3-申请成员资格-查看本人结果并补正: done
+-  1-4-管理员核对申请并反馈审核结果: backlog
++  1-4-管理员核对申请并反馈审核结果: review
+   1-5-按平台占用账号找到课题组和邮箱: backlog
+   1-6-撤销普通成员资格并保留原账号与遗留记录: backlog
+   1-7-核对并更新成员的平台账号或课题组关联: backlog
+diff --git a/decision-log.md b/decision-log.md
+index ab9ac24..409646c 100644
+--- a/decision-log.md
++++ b/decision-log.md
+@@ -1358,3 +1358,31 @@ UX 工作流的过程记录保存在 `_bmad-output/planning-artifacts/ux-designs
+ - **规则批准与保存**：按已链接完整候选原字节写入_bmad-output/project-context.md，SHA-256为83ccb3ed2a2f9955b2d27f16283e7826c8e1fe1ad2da8dbbadcaa54ad7bbb154；审批前主文另存，根AGENTS不改，PC-01—PC-16逐字保持。上一条聊天代码块PC-12把候选/原文“当前时间”同义转录为“当前时刻”；执行者核对后依据已批准链接候选及明确PC不变要求保存，未视为用户修改规则，也未编造另一次用户选择。
+ - **同步与计数**：准备任务已验收完成、规格done，无原生故事键；README、准备/当前冲刺、本人/接受、准备度量/过程及本收口同步。T-02不计业务故事点，累计23点；原生1.1—1.3 done/17条backlog、原68/94批准分配及冻结1.7/2.1不改。两个不同准备聊天不按回复/批次重计；首轮通过仅计T-02准备评审，不进入业务首轮通过率。个人分钟/等待/消息数及done后返工观察缺测留空。
+ - **停止边界**：个人数据库/现实人选与核对仍未执行，真实邮件0；不开始1.4/后续故事。保留原失败/修正重测和首轮通过，准确Git清单包含未跟踪源码/人工辅助器/评审探针/全部当期证据；不递归复制历史大归档、覆盖原证据或修改Git历史，不自动暂存/提交/推送。
++
++## D-148 2026-11-23 明确委托故事1.4并核对当前前置与个人库边界
++
++- **决定类型**：A明确授权实施正式1.4及常规实现、隔离测试/修复；不是新需求/架构/规则批准、人工接受或个人库/Git写入授权。
++- **实际要求**：使用已安装bmad-build，中文最多三问，顺序不启动子agent；先核对完整HEAD和正式输入，只实现审核/实际本人结果，T-02真实引导准备管理员；平台/版本/权限锁内重验及三对象原子性，旧版不能覆盖补正。真实接续1.3，不用结果fixture冒充正常审核。
++- **核对事实**：HEAD与本地origin/main均289a9a443a31e95a308a2eacaad70b3f2e02b939、main，调用起始干净；T-01/T-02/1.1—1.3接受、23点。个人库实际只读仅迁移1/2、无head，前后字节一致，未升级/初始化；本次完全隔离，无真实发信。
++- **执行边界**：用户明确授权覆盖技能默认再批准/子agent/自动done/提交；完成自检后in-review/review，A人工留空；不做1.5/1.6/1.7/2.1/史诗3或预生成冻结候选，不自动暂存提交推送。规则主文/根AGENTS保持原字节。
++- **理由归属**：A说明零基础并要求精简证据；未另述技术选择理由，不编造用户否决。
++
++## D-149 2026-11-23 故事1.4普通实现、真实联动及开发修复
++
++- **决定类型**：已批准正式AC/T/UX范围内的普通实现选择；没有实质需求/架构修改或用户新增投票/否决。
++- **内部选择**：现有0003/0004已足够，无迁移/锁/依赖改变；新增management/members/applications族，授权/目标/版本/唯一均在短事务，只有通过才三对象共同保存，普通审核页内提交。当前身份提醒/CSRF ack及Tab焦点承接既有契约，不实现任免/撤销业务，确认不恢复权限。
++- **真实前置和验证**：隔离副本原API注册/登录/申请，停止bootstrap后T-02真实CLI，正常demo/开发代理两端真实通过/拒绝/本人原因/补正v3/旧审409/重审v4，独立第三连接/重启保持。最终301后端/91前端、构建、Edge158.0.4370.33、三窗口/100%及原注册/IDNA/本人申请/精确登录context回归通过；普通admin/降级/撤销仅明确异常fixture，后续真实业务继续待验。
++- **自检修复**：实际Edge发现临时身份清空丢所选目标、提醒跳转重入checking、提醒Tab越出窗口，分别修复/留原失败及重测。首项新增单测修复前89通过/1失败；最终runtime-06两模式通过。JSON中文断言、helper变量遮蔽、T-02前文案旧断言是工具问题，单列不算产品评审或done后返工。
++- **交付与停止**：全部未跟踪源码纳入完整差异；证据只列当期文件/必要日志截图/原字节指纹，不递归历史ZIP或补丁、不造新ZIP。新评审/人工接受留空，累计23点；个人分钟/等待/消息数缺测留空，不能由墙钟或点数倒推。
++- **理由归属**：工程机制由执行者依据契约细化，A未逐项指定或另述理由；不写成已通过独立评审、现实管理员参加或外部价值。
++
++## D-150 2026-11-23 明确委托修复故事1.4首轮三项问题并等待原评审复验
++
++- **决定类型**：A明确授权既有故事缺陷整改，沿正式业务/架构/UX的普通修复；不是新需求、规则修改、实质否决或人工接受。
++- **实际要求**：完整读取round-01报告及反例，修复BUSY后重核丢原因、身份核实临时空账号异常和P10管理导航高亮；保留版本/状态/当前授权重验、禁止自动重放/旧草稿冒充已保存。隔离库/虚构账号/MockSMTP、保留新增失败与另轮重测，review保持，交回原评审，不开始1.5，不提交推送。
++- **实施细化**：产品只改membership-review.js/App.vue。确定拒绝草稿只在主动重核的同有权账号/同目标/同pending版本恢复并提示尚未保存，目标暂读失败下次核对可恢复；版本/状态变化清旧草稿。allowed要求非空有效owner，管理导航按已有meta标记。真实生命周期暂停/换账号/失权/切目标/晚响应仍清理；未知仍GET核对。无后端/迁移/锁/规则变化。
++- **真实验证**：新增反例修前91通过/4失败，实际Edge重现三项原触发；修后104前端/35后端审核、构建、两模式真实SQLite503/草稿恢复/导航/无未捕获异常/版本失权保护、原审核完整运行及两路径精确登录context通过。同一恢复路径暂读失败新增103通过/1失败及修后重测、工具误把明确真实获批profile变化当错误的失败均保留。不是新独立评审结论，原三项待原评审关闭，首轮需修改保持。
++- **记录与边界**：同一开发聊天不增加会话，总2个；PC6/ADR0沿原事件保持，无新增评审计数，个人有效分钟/等待/消息数留空。原round-01/delivery原字节保持，精简最新差异含未跟踪新增和当期证据可执行探针，不递归打包日志/旧补丁或ZIP；人工未接受，不计8点，累计23点。个人库不读写，真实发信0，冻结候选/其他故事不开工，Git索引不改。
++- **理由归属**：A未另述个人或技术理由；工程实现依据原契约，不编造用户新选项/否决或接受。
++
++D-150同一修复执行补记（2026-11-23T20:37:28.721134+08:00）：最终追加边界复核：本次retry改动引入首次无旧owner恢复遗漏，新增104通过/1失败反例后修复，最终105前端/构建/edge-after-03两模式通过；此前104及delivery-01为原时点。最新交付delivery-02、fix-only-02.patch；原失败/早轮捕获保留，仍待原评审关闭，不增会话/PC计数或人工接受。 该遗漏属于开发修复中实际发现并已整改的边界问题，不记A新增选择、独立新评审或done后返工。
+diff --git a/_bmad-output/implementation-artifacts/spec-1-4-membership-review.md b/_bmad-output/implementation-artifacts/spec-1-4-membership-review.md
+new file mode 100644
+--- /dev/null
++++ b/_bmad-output/implementation-artifacts/spec-1-4-membership-review.md
+@@ -0,0 +1,92 @@
++---
++title: '故事1.4：管理员核对申请并反馈审核结果'
++type: feature
++created: '2026-11-23'
++status: in-review
++route: dispatch
++review_loop_iteration: 0
++baseline_commit: 289a9a443a31e95a308a2eacaad70b3f2e02b939
++story_key: 1-4-管理员核对申请并反馈审核结果
++context: ['AGENTS.md', '_bmad-output/project-context.md']
++---
++
++<frozen-after-approval reason="A明确委托完整正式故事并授权常规实现测试；沿用批准契约">
++
++## Intent
++
++实现[正式故事1.4](../planning-artifacts/epics.md#故事14管理员核对申请并反馈审核结果)的11项AC：当前管理者在P09→P10选申请，同页人工核对并通过或反馈原因；申请人在P04/P05读取实际结果、补正重提和重新核对。
++
++## Boundaries & Constraints
++
++取锁后重验当前权限、pending、版本和平台独立唯一；通过同事务写profile、active/member和approved，拒绝保留资格/profile。只普通成员，不改稳定ID、邮箱、凭据、登录版本或head。草稿不当已核对资料；旧请求不覆盖新版本。
++
++复用T-02真实CLI，正常前置经原注册/登录/申请，全部虚构隔离库/MockSMTP。异常fixture另标。个人库只读核对不初始化，不真实发信，无秘密入证据。保留原迁移0001—0004、锁及SQL LF；已有结构满足契约，无新增迁移需要。
++
++不实施1.5/1.6/1.7/2.1或史诗3；候选冻结。顺序无子agent，不暂存提交推送；开发自检后review，不代填人工接受。精简证据不递归历史材料。
++
++## I/O & Edge-Case Matrix
++
++| 场景 | 输入/状态 | 预期 | 错误处理 |
++| --- | --- | --- | --- |
++| 管理读取 | 当前admin/head，真实pending | 列表及选中目标/版本/已验证邮箱/当前资格/profile | 加载、空、失败分别表达；无权零详情 |
++| 通过/拒绝 | 当前pending/版本一致、人工已核对 | 通过原子三对象；拒绝必填原因且无权限/profile变化 | 422/409/401/403/503稳定code |
++| 旧请求/竞争 | 双审核、补正两序、平台竞争、等待失权 | 一份胜者、旧请求拒绝，第三连接核对 | 不覆盖新内容、不泄露占用者 |
++| 故障/未知 | 写中断、锁超时、响应丢失 | 共同回滚；未知先读目标申请/资格/profile | 不自动重放、不假报成功/失败 |
++| 联动/旧页 | 原会话获批、拒绝补正、切目标/失权/晚响应 | P04/P05当前一致，旧提示清理 | 失权清管理资料，失败可核对 |
++
++</frozen-after-approval>
++
++## Code Map
++
++- `backend/app/services/auth.py`：require_scope在同事务授权，identity白名单、正常head校验；`data/database.py`唯一事务负责人。
++- `backend/app/{api,services,data}/membership_review.py`：新增审核族；复用membership查重/本人快照，不调用bootstrap授管理员方法。
++- `backend/migrations/0003_membership.sql`和0004：现有版本/原因/元数据/profile唯一及head防护已够用，保持原字节。
++- `frontend/src/{auth,api,membership}.js`：保留context补核实、identity代次、IDNA与旧提示修复；新增审核状态模块和P09/P10视图，App/router接入口。
++- `scripts/verify_bootstrap_runtime.py`、`verify_runtime.py`：复用隔离副本、MockSMTP、真实CLI/进程工具；新脚本不得读个人配置。
++
++## Tasks & Acceptance
++
++- [x] `backend/app/{api,services,data}/membership_review.py`及工厂：管理列表/详情/审核、白名单、短事务三对象及异常。
++- [x] `frontend/src/membership-review.js`、`views/Management{Home,Members}View.vue`、App/router/styles/Account：正式同页流程、人工核对提示、目标保护/未知结果/失权清理。
++- [x] `backend/tests/test_membership_review*.py`及前端测试：矩阵、独立请求/连接屏障及第三连接、两序/故障/回归。
++- [x] `scripts/verify_review_*`：隔离原API→T-02 CLI→正常两种模式Edge、键盘/长文本/未知/旧响应与持久化；人工可复现前置。
++- [x] `evidence/{acceptance,reviews}/1.4/`、README/度量/当前冲刺：逐AC、未执行、人工指南、新评审请求、完整源码差异含新增文件/指纹及大小，停review。
++
++Given正式故事前置，When执行AC-1.4-01—11及1.3接续，Then记录真实响应与落库；未引入的撤销/登记/任免联合段保留待后续。
++
++### Review Findings
++
++首轮新聊天独立评审：**需修改**。聊天 `01a20805-5805-7dd1-887d-633c743a0bb4`，真实基线 `289a9a443a31e95a308a2eacaad70b3f2e02b939`。仅记录，修复0项；保持in-review/review，人工检查与接受留空。
++
++- [ ] [Review][Patch][P2] S14-REVIEW-001：确定拒绝后核对同一申请丢失已填写原因 — `frontend/src/membership-review.js:85`；真实写锁503/Edge与响应式反例已确认。
++- [ ] [Review][Patch][P3] S14-REVIEW-002：身份核实时空账号触发未捕获Promise异常 — `frontend/src/membership-review.js:76`；真实Edge及模型均确认，未观察到持续卡死。
++- [ ] [Review][Patch][P3] S14-REVIEW-003：P10缺少管理导航选中标识 — `frontend/src/App.vue:58`；P09正向对照与P10截图已确认。
++
++完整来源、触发、证据、影响与建议：[独立首轮报告](../../evidence/reviews/1.4/round-01/report.md)及[findings.json](../../evidence/reviews/1.4/round-01/findings.json)。Rejected：无。
++
++## Implementation Notes
++
++用户已明确授权上述正式范围，覆盖技能默认再批准、子agent和自动done流程；内联顺序实施，新聊天独立评审另交。无未决业务/架构冲突；普通审核按AC-09/UX页内提交，不新增确认弹窗。前置接受记录和当前工作区已核对，规则历史不替代当前记录。
++
++开发自检完成：301后端/91前端、构建、两种正常模式真实API/CLI/Edge联动及重启、注册/IDNA/本人申请/登录精确context回归通过。三项实际开发问题修复和各轮失败保留；不是新聊天独立评审，不标done，不计8点。个人库实际只读为迁移1/2且无head，未改。完整逐AC及源指纹见[开发报告](../../evidence/acceptance/1.4/report.md)、[新评审请求](../../evidence/reviews/1.4/new-review-request.md)。
++
++## Spec Change Log
++
++## Review Triage Log
++
++2026-11-23T19:12:25.614607+08:00 S14-ROUND-01：3项open（P2×1/P3×2），独立顺序评审，未修复；后端301/前端91及既有隔离流程通过，新增真实反例证明需修改。保持review，A检查及接受不代填。
++
++
++## Verification
++
++`uv run --frozen python -m pytest -v -s`、`npm.cmd --prefix frontend test`、`npm.cmd --prefix frontend run build`，隔离两模式真实Edge及原注册/登录/本人申请/精确context回归。人工接受及新聊天评审尚待执行。
++
++## 2026-11-23 fix-001开发修复接续
++
++A明确委托修复S14-REVIEW-001/002/003，原首轮需修改不改、原报告/反例原字节保持。产品只改membership-review.js和App.vue，新增真实createAuth同步watch反例/边界测试及隔离Edge探针。确定拒绝后的主动重核只在同一有权身份/目标/pending版本恢复未保存原因，版本/状态改变清旧草稿，不自动重放；临时空账号不放行allowed，P09/P10按管理meta高亮。真正暂停/换账号/失权/目标切换/晚响应仍清理，未知仍先读三对象。
++
++修复前新增反例91通过/4失败、实际Edge真实503/空账号/导航三项复现；修后104前端、35后端审核、构建、两模式针对性Edge及原审核完整运行/重启、两路径登录准确context通过。目标暂读失败后再次核对的同一恢复遗漏有103通过/1失败，修复重测另存；新增工具对合法获批资料误断言也保留。见[fix-001报告](../../evidence/reviews/1.4/fix-001/report.md)及[原评审复验请求](../../evidence/reviews/1.4/fix-001/recheck-request.md)。
++
++上方首轮三项勾选仍留空，表示尚待原评审独立关闭；开发已修复不代填关闭。规格in-review/原生review、人工接受空、累计23点保持；同一开发聊天不增加会话/同一PC事件不重计。个人库未读写、真实邮件0，未开始1.5或其他后续，不自动Git写入。
++
++2026-11-23T20:37:28.721134+08:00 最终追加边界复核：本次retry改动引入首次无旧owner恢复遗漏，新增104通过/1失败反例后修复，最终105前端/构建/edge-after-03两模式通过；此前104及delivery-01为原时点。最新交付delivery-02、fix-only-02.patch；原失败/早轮捕获保留，仍待原评审关闭，不增会话/PC计数或人工接受。

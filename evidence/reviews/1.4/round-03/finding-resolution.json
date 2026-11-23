@@ -1,0 +1,29 @@
+{
+  "review_id": "S14-ROUND-03",
+  "recorded_at": "2026-11-24T00:16:28.629901+08:00",
+  "result": "通过",
+  "issue": "S14-REVIEW-004",
+  "priority": 2,
+  "status": "closed",
+  "closed_at": "2026-11-24T00:16:28.629901+08:00",
+  "evidence": [
+    "selection-01/demo/edge/result.json",
+    "selection-01/development/edge/result.json",
+    "selection-01/results.json",
+    "retry-boundary-01/demo/edge/result.json",
+    "retry-boundary-01/development/edge/result.json",
+    "retry-boundary-01/results.json",
+    "independent-state-result.json",
+    "frontend.log"
+  ],
+  "actual": "两模式真实v1→SQLite503→同版本恢复→另一管理会话拒绝v2→本人补正pending v3→列表重选，清旧决定/原因并提示重新核对；空决定不POST，人工重填新原因才手动保存v4。retry先读新版再重新填写的边界同样通过；第三连接账号/profile/head及其他账号保持。",
+  "original_findings_001_003": "round-02关闭保持；本轮两模式复验条件仍通过",
+  "new_findings": [],
+  "open_product_findings": 0,
+  "product_changes_by_reviewer": 0,
+  "first_review_result": "需修改，保持round-01原件；round-02需修改保持",
+  "human_acceptance": null,
+  "accepted_at": null,
+  "story_status": "review",
+  "spec_status": "in-review"
+}

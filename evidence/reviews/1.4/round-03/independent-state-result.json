@@ -1,0 +1,49 @@
+{
+  "observedAt": "2026-11-23T16:11:30.890Z",
+  "observations": [
+    {
+      "case": "DATABASE_BUSY→主动重核同版本",
+      "result": "passed",
+      "reason": "独立复验：旧版本人工核对草稿，不应自动套入新版申请。",
+      "posts": 1
+    },
+    {
+      "case": "CSRF_INVALID→主动重核同版本",
+      "result": "passed",
+      "reason": "独立复验：旧版本人工核对草稿，不应自动套入新版申请。",
+      "posts": 1
+    },
+    {
+      "case": "VALIDATION_ERROR→主动重核同版本",
+      "result": "passed",
+      "reason": "独立复验：旧版本人工核对草稿，不应自动套入新版申请。",
+      "posts": 1
+    },
+    {
+      "case": "确定拒绝后先恢复v1草稿/列表，再pending推进v3，经retry读取",
+      "result": "passed",
+      "targetVersion": 3,
+      "platform": "CorrectedPlatform",
+      "draft": {
+        "decision": "",
+        "reason": ""
+      },
+      "notice": "",
+      "posts": 1,
+      "errors": []
+    },
+    {
+      "case": "确定拒绝后先恢复v1草稿/列表，再pending推进v3，经select读取",
+      "result": "passed",
+      "targetVersion": 3,
+      "platform": "CorrectedPlatform",
+      "draft": {
+        "decision": "",
+        "reason": ""
+      },
+      "notice": "申请版本或审核状态已变化；此前未保存的审核草稿已清除，请按最新内容重新核对。",
+      "posts": 1,
+      "errors": []
+    }
+  ]
+}

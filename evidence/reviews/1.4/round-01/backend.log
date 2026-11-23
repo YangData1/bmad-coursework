@@ -1,0 +1,357 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\����������Ŀ\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\����������Ŀ
+configfile: pyproject.toml
+testpaths: backend/tests
+collecting ... collected 301 items
+
+backend/tests/test_auth.py::test_dual_identifier_stable_identity_independent_sessions_and_logout AC01/07/11: ˫����ȶ�ID������ע���˺Ÿ��룻�˳����Ŀ⡢��ע����һ�ˣ�ģ��SMTP��
+PASSED
+backend/tests/test_auth.py::test_email_domain_only_normalized[  A.B+X@EXAMPLE.ORG  ] PASSED
+backend/tests/test_auth.py::test_email_domain_only_normalized[A.B+X@example.org] PASSED
+backend/tests/test_auth.py::test_login_preserves_idna_separator_fix[.] PASSED
+backend/tests/test_auth.py::test_login_preserves_idna_separator_fix[\u3002] PASSED
+backend/tests/test_auth.py::test_login_preserves_idna_separator_fix[\uff0e] PASSED
+backend/tests/test_auth.py::test_login_preserves_idna_separator_fix[\uff61] PASSED
+backend/tests/test_auth.py::test_password_never_trimmed_or_case_folded[\u5bc6\u7801Abcdef] PASSED
+backend/tests/test_auth.py::test_password_never_trimmed_or_case_folded[  \u5bc6\u7801abcdef  ] PASSED
+backend/tests/test_auth.py::test_password_never_trimmed_or_case_folded[  \u5bc6\u7801ABCDEF  ] PASSED
+backend/tests/test_auth.py::test_password_never_trimmed_or_case_folded[  \u5bc6\u7801Abcdef ] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[a b-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[a@b-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[foo@example.org\r\nBcc:x@example.org-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[None-  \u5bc6\u7801Abcdef  -identifier] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[good--password] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[good-\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18-password] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[good-        -password] PASSED
+backend/tests/test_auth.py::test_invalid_inputs[good-password8-password] PASSED
+backend/tests/test_auth.py::test_unfinished_flow_unknown_identifier_and_extra_fields PASSED
+backend/tests/test_auth.py::test_csrf_rotation_minimal_cookie_and_rejections_preserve_session PASSED
+backend/tests/test_auth.py::test_cookie_tamper_version_and_forged_role PASSED
+backend/tests/test_auth.py::test_login_password_version_race_real_independent_connection[hash] AC06 hash: ��ϣ��֤��ͣʱ�������ӿ�д���ƽ������֤�ܾ�����ƾ�ݿ��á�����ʵ�һء�
+PASSED
+backend/tests/test_auth.py::test_login_password_version_race_real_independent_connection[version] AC06 version: ��ϣ��֤��ͣʱ�������ӿ�д���ƽ������֤�ܾ�����ƾ�ݿ��á�����ʵ�һء�
+PASSED
+backend/tests/test_auth.py::test_login_password_version_race_real_independent_connection[both] AC06 both: ��ϣ��֤��ͣʱ�������ӿ�д���ƽ������֤�ܾ�����ƾ�ݿ��á�����ʵ�һء�
+PASSED
+backend/tests/test_auth.py::test_old_version_new_request_and_current_roles_from_database AC05/06���ܿس������汾�ƽ�������״̬��δʵ�ֳ���/�һ�ҵ��
+PASSED
+backend/tests/test_auth.py::test_scope_head_parse_and_bootstrap_boundary_using_labelled_fixture AC05����test�о�ģ��active/admin/head������bootstrap����/�����Ծܾ�������ʵ��˻�T-02��
+PASSED
+backend/tests/test_auth.py::test_context_database_failure_not_empty_or_revoked PASSED
+backend/tests/test_bootstrap_head.py::test_first_bootstrap_original_identity_normal_start_login_and_logout T02-C1/C2/C4��ԭAPIע��/��¼/�����CLIһ���������ر�bootstrap����������˫���ԭ����ͬID���˳����������Ӻ˶��Ķ���
+PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[unknown-ACCOUNT_NOT_FOUND] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[unfinished-ACCOUNT_NOT_FOUND] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[unverified-EMAIL_NOT_VERIFIED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[unbound-EMAIL_NOT_VERIFIED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[wrong_email-EMAIL_NOT_VERIFIED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[no_application-APPLICATION_REQUIRED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[rejected-APPLICATION_STATE_CONFLICT] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[old_version-APPLICATION_VERSION_CONFLICT] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[platform_mismatch-VERIFICATION_MISMATCH] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[group_mismatch-VERIFICATION_MISMATCH] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[platform_conflict-PLATFORM_ACCOUNT_LINKED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[blank_platform-VERIFICATION_REQUIRED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[blank_group-VERIFICATION_REQUIRED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[blank_source-VERIFICATION_REQUIRED] PASSED
+backend/tests/test_bootstrap_head.py::test_refusal_branches_no_partial_writes[missing_version-APPLICATION_VERSION_REQUIRED] PASSED
+backend/tests/test_bootstrap_head.py::test_explicit_bootstrap_required[test] PASSED
+backend/tests/test_bootstrap_head.py::test_explicit_bootstrap_required[development] PASSED
+backend/tests/test_bootstrap_head.py::test_explicit_bootstrap_required[demo] PASSED
+backend/tests/test_bootstrap_head.py::test_interactive_cancel_and_required_confirmation_fields PASSED
+backend/tests/test_bootstrap_head.py::test_existing_head_refuses_repeat_and_replacement PASSED
+backend/tests/test_bootstrap_head.py::test_each_midpoint_failure_rolls_back_all_objects[save_profile] PASSED
+backend/tests/test_bootstrap_head.py::test_each_midpoint_failure_rolls_back_all_objects[activate] PASSED
+backend/tests/test_bootstrap_head.py::test_each_midpoint_failure_rolls_back_all_objects[approve] PASSED
+backend/tests/test_bootstrap_head.py::test_each_midpoint_failure_rolls_back_all_objects[establish] PASSED
+backend/tests/test_bootstrap_head.py::test_two_independent_connections_first_bootstrap_one_winner[0] {"round": 0, "independent_connections": [3086428192528, 3086428184848], "outcomes": [["OK", 1], ["HEAD_EXISTS", null]], "third_connection_checked": true}
+PASSED
+backend/tests/test_bootstrap_head.py::test_two_independent_connections_first_bootstrap_one_winner[1] {"round": 1, "independent_connections": [3086428192528, 3086428185088], "outcomes": [["HEAD_EXISTS", null], ["OK", 2]], "third_connection_checked": true}
+PASSED
+backend/tests/test_bootstrap_head.py::test_two_independent_connections_first_bootstrap_one_winner[2] {"round": 2, "independent_connections": [3086428189408, 3086428185088], "outcomes": [["OK", 1], ["HEAD_EXISTS", null]], "third_connection_checked": true}
+PASSED
+backend/tests/test_bootstrap_head.py::test_waiting_initializer_rechecks_profile_after_lock PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[DELETE FROM administration_head] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE administration_head SET account_id=NULL] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE administration_head SET account_id=999] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE administration_head SET slot=2] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE administration_head SET version=0] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE accounts SET management_role='member' WHERE id=1] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE accounts SET membership_status='revoked',management_role='member' WHERE id=1] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[DELETE FROM accounts WHERE id=1] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[UPDATE accounts SET id=99 WHERE id=1] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[INSERT OR REPLACE INTO administration_head VALUES(1,1,2)] PASSED
+backend/tests/test_bootstrap_head.py::test_database_guards_prevent_empty_or_invalid_head[sql10] PASSED
+backend/tests/test_bootstrap_head.py::test_head_cannot_point_to_ordinary_account_or_duplicate_slot PASSED
+backend/tests/test_bootstrap_head.py::test_missing_and_invalid_head_startup_refuses[development] PASSED
+backend/tests/test_bootstrap_head.py::test_missing_and_invalid_head_startup_refuses[demo] PASSED
+backend/tests/test_bootstrap_head.py::test_running_mode_identity_rejects_corruption_without_data PASSED
+backend/tests/test_bootstrap_head.py::test_0003_upgrade_backup_restore_and_preserved_identity PASSED
+backend/tests/test_boundaries.py::test_bootstrap_only_current_registration_tables_and_no_future_routes PASSED
+backend/tests/test_boundaries.py::test_normal_mode_without_head_refuses[development] PASSED
+backend/tests/test_boundaries.py::test_normal_mode_without_head_refuses[demo] PASSED
+backend/tests/test_boundaries.py::test_head_validation_rejects_invalid_pointer PASSED
+backend/tests/test_boundaries.py::test_test_mode_forces_temporary_database_and_mock_mail PASSED
+backend/tests/test_boundaries.py::test_missing_secret_refuses_without_disclosing_value[SECRET_KEY] PASSED
+backend/tests/test_boundaries.py::test_missing_secret_refuses_without_disclosing_value[OTP_HMAC_KEY] PASSED
+backend/tests/test_boundaries.py::test_missing_mode_and_equal_keys_refuse PASSED
+backend/tests/test_boundaries.py::test_csrf_is_real_and_rejections_do_not_write PASSED
+backend/tests/test_boundaries.py::test_unknown_write_api_is_csrf_protected_and_remains_json_404 PASSED
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/api] PASSED
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/api/missing] PASSED
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/assets/missing.js] PASSED
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/missing.png] PASSED
+backend/tests/test_boundaries.py::test_unknown_api_and_missing_files_never_become_homepage[/unknown-page] PASSED
+backend/tests/test_boundaries.py::test_http_errors_keep_json_contract[Unauthorized-401] PASSED
+backend/tests/test_boundaries.py::test_http_errors_keep_json_contract[Forbidden-403] PASSED
+backend/tests/test_boundaries.py::test_http_errors_keep_json_contract[Conflict-409] PASSED
+backend/tests/test_boundaries.py::test_http_errors_keep_json_contract[UnprocessableEntity-422] PASSED
+backend/tests/test_boundaries.py::test_unexpected_error_is_sanitized PASSED
+backend/tests/test_boundaries.py::test_busy_returns_503_and_closes_request_connection PASSED
+backend/tests/test_boundaries.py::test_request_connection_foreign_keys_rollback_and_explicit_close PASSED
+backend/tests/test_boundaries.py::test_built_page_deep_link_and_missing_build PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[true] {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[input] {"autocrlf": "input", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[false] {"autocrlf": "false", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_unprotected_checkout_reproduces_mismatch {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": false, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "65e6e90909134a66c37c05e04c9f45d8ca781d78c5f0570a08680e7b5a44867e", "checkout_crlf_count": 6}
+PASSED
+backend/tests/test_git_checkout.py::test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": true, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[none-accepted-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[none-accepted-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[connect-failed-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[connect-failed-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[login-failed-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[login-failed-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[mail-failed-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[mail-failed-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[rcpt-failed-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[rcpt-failed-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[data_reject-failed-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[data_reject-failed-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[data_timeout-unknown-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[data_timeout-unknown-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[quit-accepted-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[quit-accepted-starttls] PASSED
+backend/tests/test_membership.py::test_first_submission_persistent_read_relogin_whitelist_and_no_grant AC01/03/11����ʵMockע�����¼��POST��GET���ص�GET��ԭID/����/�ʸ�/��ɫ���֣��ݸ�δ�˶ԡ�
+PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[platform_account-] PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[platform_account- \u2003\t] PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[research_group-\n \u3000] PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[research_group-None] PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[platform_account-123] PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[expected_version-True] PASSED
+backend/tests/test_membership.py::test_invalid_independent_backend_validation_no_write[expected_version-0] PASSED
+backend/tests/test_membership.py::test_long_text_case_internal_characters_and_parameterized_sql PASSED
+backend/tests/test_membership.py::test_correction_and_reapplication_preserve_stable_identity_profile_and_clear_review[none-rejected-False] AC04/05 fixture none/rejected����ʵ����/����POST��fixture�������/������δ���ǼǱ���
+PASSED
+backend/tests/test_membership.py::test_correction_and_reapplication_preserve_stable_identity_profile_and_clear_review[revoked-approved-True] AC04/05 fixture revoked/approved����ʵ����/����POST��fixture�������/������δ���ǼǱ���
+PASSED
+backend/tests/test_membership.py::test_correction_and_reapplication_preserve_stable_identity_profile_and_clear_review[revoked-rejected-True] AC04/05 fixture revoked/rejected����ʵ����/����POST��fixture�������/������δ���ǼǱ���
+PASSED
+backend/tests/test_membership.py::test_correction_and_reapplication_preserve_stable_identity_profile_and_clear_review[revoked-None-True] AC04/05 fixture revoked/None����ʵ����/����POST��fixture�������/������δ���ǼǱ���
+PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[none-None] PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[none-pending] PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[none-rejected] PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[active-approved] PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[revoked-approved] PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[revoked-pending] PASSED
+backend/tests/test_membership.py::test_legal_current_state_read_only_not_derived_from_approved[revoked-rejected] PASSED
+backend/tests/test_membership.py::test_uniqueness_against_verified_profile_self_allowed_pending_not_reserved AC06�������Ѻ˶�ռ�þܾ�����й¶������ԭ��������������ͬpending�ݸ岻Ԥռ����Сд��ȷ��
+PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra0] PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra1] PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra2] PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra3] PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra4] PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra5] PASSED
+backend/tests/test_membership.py::test_forged_fields_rejected_without_write[extra6] PASSED
+backend/tests/test_membership.py::test_privacy_other_applicant_active_member_and_csrf_old_cookie PASSED
+backend/tests/test_membership.py::test_state_and_version_do_not_overwrite[pending-none-3-APPLICATION_PENDING] PASSED
+backend/tests/test_membership.py::test_state_and_version_do_not_overwrite[rejected-none-2-APPLICATION_VERSION_CONFLICT] PASSED
+backend/tests/test_membership.py::test_state_and_version_do_not_overwrite[approved-active-3-MEMBERSHIP_ACTIVE] PASSED
+backend/tests/test_membership.py::test_mid_write_fault_rolls_back_and_retest[None-none] PASSED
+backend/tests/test_membership.py::test_mid_write_fault_rolls_back_and_retest[rejected-none] PASSED
+backend/tests/test_membership.py::test_mid_write_fault_rolls_back_and_retest[approved-revoked] PASSED
+backend/tests/test_membership.py::test_busy_and_read_failure_distinct_not_empty PASSED
+backend/tests/test_membership.py::test_real_overlapping_independent_requests_only_one_current_winner[False] {"case": "˫�״�", "connections": [3086426858224, 3086430454304], "statuses": [200, 409], "winner": "Winner_0", "third_connection_checked": true}
+PASSED
+backend/tests/test_membership.py::test_real_overlapping_independent_requests_only_one_current_winner[True] {"case": "˫����", "connections": [3086428188448, 3086430457184], "statuses": [409, 200], "winner": "Winner_1", "third_connection_checked": true}
+PASSED
+backend/tests/test_membership.py::test_waiting_writer_rechecks_latest_account_and_profile[active-MEMBERSHIP_ACTIVE] AC08 fixture active���������ӳ�д�����������ȴ���ǰ�ñ仯�ύ����д�ܾ����������Ӻ˶ԡ�
+PASSED
+backend/tests/test_membership.py::test_waiting_writer_rechecks_latest_account_and_profile[version-SESSION_RESET] AC08 fixture version���������ӳ�д�����������ȴ���ǰ�ñ仯�ύ����д�ܾ����������Ӻ˶ԡ�
+PASSED
+backend/tests/test_membership.py::test_waiting_writer_rechecks_latest_account_and_profile[profile-PLATFORM_ACCOUNT_LINKED] AC08 fixture profile���������ӳ�д�����������ȴ���ǰ�ñ仯�ύ����д�ܾ����������Ӻ˶ԡ�
+PASSED
+backend/tests/test_membership_migration.py::test_0002_upgrade_preserves_old_account_hashes_backup_and_new_constraints PASSED
+backend/tests/test_membership_review.py::test_real_approval_rejection_correction_reapproval_original_sessions AC01/02/03/07/10������1.3 AC03/04/08/11��ԭAPI/CLI����ʵ��ˡ�����ԭ�Ự���ܾ��������󣬵�������������˶ԡ�
+PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra0] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra1] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra2] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra3] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra4] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra5] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[rejected- \u3000\t-1] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[rejected-None-1] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[approved--True] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[approved--0] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[approved--None] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[active--1] PASSED
+backend/tests/test_membership_review.py::test_revoked_fixture_real_reapply_review_stable_profile_and_only_member[approved] PASSED
+backend/tests/test_membership_review.py::test_revoked_fixture_real_reapply_review_stable_profile_and_only_member[rejected] PASSED
+backend/tests/test_membership_review.py::test_authorization_privacy_positive_control_and_csrf AC06����ʵ����/����������ա�����ԭ��Ϸ���ȡ������/none/pending/rejected/activeԽȨ�����顢CSRF/�ɵ�¼�ܾ���
+PASSED
+backend/tests/test_membership_review.py::test_mid_transaction_failure_complete_rollback_and_retest[approved-verify_profile] PASSED
+backend/tests/test_membership_review.py::test_mid_transaction_failure_complete_rollback_and_retest[approved-activate_member] PASSED
+backend/tests/test_membership_review.py::test_mid_transaction_failure_complete_rollback_and_retest[approved-decide] PASSED
+backend/tests/test_membership_review.py::test_mid_transaction_failure_complete_rollback_and_retest[rejected-decide] PASSED
+backend/tests/test_membership_review.py::test_busy_not_conflict_and_get_read_only PASSED
+backend/tests/test_membership_review.py::test_independent_overlapping_reviews_single_winner_and_unique_platform[True-approved] {"case": "\u540c\u7533\u8bf7\u53cc\u5ba1\u6838", "connections": [3086430469424, 3086430461984], "statuses": [409, 200], "third_connection_checked": true}
+PASSED
+backend/tests/test_membership_review.py::test_independent_overlapping_reviews_single_winner_and_unique_platform[True-rejected] {"case": "\u540c\u7533\u8bf7\u53cc\u5ba1\u6838", "connections": [3086430469424, 3086430466064], "statuses": [409, 200], "third_connection_checked": true}
+PASSED
+backend/tests/test_membership_review.py::test_independent_overlapping_reviews_single_winner_and_unique_platform[False-approved] {"case": "\u540c\u5e73\u53f0\u4e24\u7533\u8bf7", "connections": [3086428189648, 3086430467024], "statuses": [200, 409], "third_connection_checked": true}
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[demotion-FORBIDDEN] AC05/06/07 �ȴ������ܿ�demotion�ύ����˾ܾ�FORBIDDEN���������Ӽ��������ӡ���ʵ����/�����������²��顣
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[revocation-FORBIDDEN] AC05/06/07 �ȴ������ܿ�revocation�ύ����˾ܾ�FORBIDDEN���������Ӽ��������ӡ���ʵ����/�����������²��顣
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[auth_version-SESSION_RESET] AC05/06/07 �ȴ������ܿ�auth_version�ύ����˾ܾ�SESSION_RESET���������Ӽ��������ӡ���ʵ����/�����������²��顣
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[correction-APPLICATION_VERSION_CONFLICT] AC05/06/07 �ȴ������ܿ�correction�ύ����˾ܾ�APPLICATION_VERSION_CONFLICT���������Ӽ��������ӡ���ʵ����/�����������²��顣
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[occupied-PLATFORM_ACCOUNT_LINKED] AC05/06/07 �ȴ������ܿ�occupied�ύ����˾ܾ�PLATFORM_ACCOUNT_LINKED���������Ӽ��������ӡ���ʵ����/�����������²��顣
+PASSED
+backend/tests/test_membership_review.py::test_real_correction_and_old_review_two_orders[True] {"case": "��ʵ�����ȡ������", "connections": [3086430465584, 3086430456944], "third_checked": true}
+PASSED
+backend/tests/test_membership_review.py::test_real_correction_and_old_review_two_orders[False] {"case": "�����Ⱦܡ���ʵ������", "connections": [3086430468944, 3086430456224], "third_checked": true}
+PASSED
+backend/tests/test_membership_review.py::test_repeated_processed_and_head_cannot_be_reapproved_or_demoted[approved] PASSED
+backend/tests/test_membership_review.py::test_repeated_processed_and_head_cannot_be_reapproved_or_demoted[rejected] PASSED
+backend/tests/test_membership_review.py::test_current_admin_fixture_can_review_and_notice_does_not_restore_permissions PASSED
+backend/tests/test_membership_review.py::test_real_reapproval_current_active_not_stale_revocation_notice PASSED
+backend/tests/test_migrations.py::test_empty_initialization_is_idempotent PASSED
+backend/tests/test_migrations.py::test_upgrade_backs_up_and_preserves_existing_data PASSED
+backend/tests/test_migrations.py::test_migration_failure_rolls_back_schema_and_version PASSED
+backend/tests/test_migrations.py::test_changed_applied_script_and_bad_version_refuse PASSED
+backend/tests/test_migrations.py::test_startup_refuses_bad_hash PASSED
+backend/tests/test_migrations.py::test_foreign_key_violation_and_nested_transaction PASSED
+backend/tests/test_migrations.py::test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id); COMMIT;] PASSED
+backend/tests/test_migrations.py::test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id)] PASSED
+backend/tests/test_migrations.py::test_unknown_database_and_number_gap_refuse PASSED
+backend/tests/test_registration.py::test_happy_path_scrypt_no_session_secrets_and_result PASSED
+backend/tests/test_registration.py::test_login_boundaries[\u7532\u4e59-True] PASSED
+backend/tests/test_registration.py::test_login_boundaries[AB_1--True] PASSED
+backend/tests/test_registration.py::test_login_boundaries[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-True] PASSED
+backend/tests/test_registration.py::test_login_boundaries[  Ab  -True] PASSED
+backend/tests/test_registration.py::test_login_boundaries[a-False] PASSED
+backend/tests/test_registration.py::test_login_boundaries[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-False] PASSED
+backend/tests/test_registration.py::test_login_boundaries[a b-False] PASSED
+backend/tests/test_registration.py::test_login_boundaries[a@b-False] PASSED
+backend/tests/test_registration.py::test_login_boundaries[\U0001f600\u7532-False] PASSED
+backend/tests/test_registration.py::test_login_boundaries[\xe9a-False] PASSED
+backend/tests/test_registration.py::test_login_boundaries[\U00020000\u7532-False] PASSED
+backend/tests/test_registration.py::test_login_boundaries[\uff21\uff22-False] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[abcdefg-False] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[value1-False] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[value2-True] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[abcdefgh-True] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600-True] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[value5-True] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18-False] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[12345678-False] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668-False] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[        -False] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[\u2003\u2003\u2003\u2003\u2003\u2003\u2003\u2003-False] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[\u4e2d \u6587\u5bc6 \u7801 \u7532\u4e59-True] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[\xb2\xb2\xb2\xb2\xb2\xb2\xb2\xb2-True] PASSED
+backend/tests/test_registration.py::test_password_unicode_codepoints[  abcd  -True] PASSED
+backend/tests/test_registration.py::test_email_invalid[] PASSED
+backend/tests/test_registration.py::test_email_invalid[abc] PASSED
+backend/tests/test_registration.py::test_email_invalid[a@@example.org] PASSED
+backend/tests/test_registration.py::test_email_invalid[a b@example.org] PASSED
+backend/tests/test_registration.py::test_email_invalid[\nfoo@example.org] PASSED
+backend/tests/test_registration.py::test_email_invalid[foo@example.org\r\nBcc:x@example.org] PASSED
+backend/tests/test_registration.py::test_email_invalid[None] PASSED
+backend/tests/test_registration.py::test_email_invalid[123] PASSED
+backend/tests/test_registration.py::test_email_keys_and_no_alias_guess PASSED
+backend/tests/test_registration.py::test_server_rejects_invalid_without_any_write[changes0-login_name] PASSED
+backend/tests/test_registration.py::test_server_rejects_invalid_without_any_write[changes1-password] PASSED
+backend/tests/test_registration.py::test_server_rejects_invalid_without_any_write[changes2-email] PASSED
+backend/tests/test_registration.py::test_duplicate_name_email_and_final_email_recheck PASSED
+backend/tests/test_registration.py::test_capability_target_generation_binding[email-else@example.org] PASSED
+backend/tests/test_registration.py::test_capability_target_generation_binding[flow_token-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED
+backend/tests/test_registration.py::test_capability_target_generation_binding[flow_id-999] PASSED
+backend/tests/test_registration.py::test_capability_target_generation_binding[generation-2] PASSED
+backend/tests/test_registration.py::test_capability_target_generation_binding[submission_version-2] PASSED
+backend/tests/test_registration.py::test_capability_target_generation_binding[generation-True] PASSED
+backend/tests/test_registration.py::test_cross_flow_and_purpose_are_rejected PASSED
+backend/tests/test_registration.py::test_code_is_six_ascii_string[123456] PASSED
+backend/tests/test_registration.py::test_code_is_six_ascii_string[12345] PASSED
+backend/tests/test_registration.py::test_code_is_six_ascii_string[\uff11\uff12\uff13\uff14\uff15\uff16] PASSED
+backend/tests/test_registration.py::test_code_is_six_ascii_string[1234567] PASSED
+backend/tests/test_registration.py::test_code_is_six_ascii_string[ 123456] PASSED
+backend/tests/test_registration.py::test_expiry_exact_boundary[599999-200] PASSED
+backend/tests/test_registration.py::test_expiry_exact_boundary[600000-409] PASSED
+backend/tests/test_registration.py::test_expiry_exact_boundary[600001-409] PASSED
+backend/tests/test_registration.py::test_fifth_wrong_committed_and_correct_after_rejected PASSED
+backend/tests/test_registration.py::test_resend_boundary_cross_browser_no_token_leak_and_old_value_different PASSED
+backend/tests/test_registration.py::test_send_states_and_failed_resend_never_restores_old[accepted-200] PASSED
+backend/tests/test_registration.py::test_send_states_and_failed_resend_never_restores_old[unknown-200] PASSED
+backend/tests/test_registration.py::test_send_states_and_failed_resend_never_restores_old[failed-409] PASSED
+backend/tests/test_registration.py::test_accepted_state_write_failure_prepared_still_verifies PASSED
+backend/tests/test_registration.py::test_no_configuration_no_challenge_or_fake_success PASSED
+backend/tests/test_registration.py::test_duplicate_email_still_identified_when_mail_not_configured PASSED
+backend/tests/test_registration.py::test_final_transaction_fault_rolls_everything_back[after_account] PASSED
+backend/tests/test_registration.py::test_final_transaction_fault_rolls_everything_back[after_consumption] PASSED
+backend/tests/test_registration.py::test_csrf_forged_authority_and_undelivered_routes PASSED
+backend/tests/test_registration.py::test_status_requires_current_capability_and_is_read_only PASSED
+backend/tests/test_registration.py::test_restart_preserves_identity_and_consumption PASSED
+backend/tests/test_registration_concurrency.py::test_two_independent_requests_one_winner[same_code] {"case": "same_code", "connections": [{"thread": 287188, "connection": 3086430466544, "entered_ns": 729854539664000}, {"thread": 263304, "connection": 3086430457424, "entered_ns": 729854539862400}], "responses": [{"status": 200, "code": "REGISTERED", "finished_ns": 729854544295500}, {"status": 409, "code": "CODE_UNAVAILABLE", "finished_ns": 729854547768000}], "third_connection": {"account_id": 1, "login_key": "user_��", "consumed_count": 1, "closed_count": 1}}
+PASSED
+backend/tests/test_registration_concurrency.py::test_two_independent_requests_one_winner[same_login] {"case": "same_login", "connections": [{"thread": 270928, "connection": 3086430463664, "entered_ns": 729854711739200}, {"thread": 266672, "connection": 3086430464624, "entered_ns": 729854711922300}], "responses": [{"status": 200, "code": "REGISTERED", "finished_ns": 729854716573500}, {"status": 409, "code": "LOGIN_NAME_EXISTS", "finished_ns": 729854720509700}], "third_connection": {"account_id": 1, "login_key": "user_��", "consumed_count": 1, "closed_count": 1}}
+PASSED
+backend/tests/test_registration_concurrency.py::test_network_wait_releases_lock_and_late_callback_cannot_revive {"case": "SMTP�ȴ��ͷ�д���;ɻص�", "other_registration_completed_while_waiting": true, "current_generation": 2, "old_invalidated": true, "new_consumed_and_closed": true}
+PASSED
+backend/tests/test_registration_concurrency.py::test_conflicting_requests_overlap_with_controlled_transaction_order[resend] {"case": "�ܿؾ���", "winner": "resend", "trace": [{"actor": "verify", "connection": 3086430462704, "arrived_ns": 729855283933600}, {"actor": "resend", "connection": 3086430455984, "arrived_ns": 729855284172200}], "responses": {"resend": "MAIL_ACCEPTED", "verify": "FLOW_INVALID"}}
+PASSED
+backend/tests/test_registration_concurrency.py::test_conflicting_requests_overlap_with_controlled_transaction_order[verify] {"case": "�ܿؾ���", "winner": "verify", "trace": [{"actor": "verify", "connection": 3086430458384, "arrived_ns": 729855484954500}, {"actor": "resend", "connection": 3086430466544, "arrived_ns": 729855485593200}], "responses": {"resend": "EMAIL_REGISTERED", "verify": "REGISTERED"}}
+PASSED
+backend/tests/test_registration_concurrency.py::test_conflicting_requests_overlap_with_controlled_transaction_order[fifth_wrong] {"case": "�ܿؾ���", "winner": "fifth_wrong", "trace": [{"actor": "correct", "connection": 3086430468224, "arrived_ns": 729855629260600}, {"actor": "fifth_wrong", "connection": 3086430461024, "arrived_ns": 729855629295200}], "responses": {"correct": "CODE_UNAVAILABLE", "fifth_wrong": "CODE_INCORRECT"}}
+PASSED
+backend/tests/test_registration_concurrency.py::test_conflicting_requests_overlap_with_controlled_transaction_order[correct] {"case": "�ܿؾ���", "winner": "correct", "trace": [{"actor": "correct", "connection": 3086426863984, "arrived_ns": 729855765721600}, {"actor": "fifth_wrong", "connection": 3086426853424, "arrived_ns": 729855766033800}], "responses": {"correct": "REGISTERED", "fifth_wrong": "CODE_UNAVAILABLE"}}
+PASSED
+backend/tests/test_registration_idna.py::test_idna_domain_separators_keep_local_part_and_complete_registration[.] PASSED
+backend/tests/test_registration_idna.py::test_idna_domain_separators_keep_local_part_and_complete_registration[\u3002] PASSED
+backend/tests/test_registration_idna.py::test_idna_domain_separators_keep_local_part_and_complete_registration[\uff0e] PASSED
+backend/tests/test_registration_idna.py::test_idna_domain_separators_keep_local_part_and_complete_registration[\uff61] PASSED
+backend/tests/test_registration_idna.py::test_idna_equivalent_domains_share_cooldown_and_registered_email_uniqueness PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[abc] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[@\u4f8b\u5b50\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@@\u4f8b\u5b50\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test @\u4f8b\u5b50\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50\u3002\u4e2d \u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50\u3002] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[\nTest@\u4f8b\u5b50\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50\u3002\u4e2d\u56fd\r\nBcc:other@example.org] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50\u3002\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@-\u4f8b\u5b50\u3002\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50\u3002-\u4e2d\u56fd] PASSED
+backend/tests/test_registration_idna.py::test_idna_invalid_input_is_independently_rejected_without_challenge_or_mail[Test@\u4f8b\u5b50\u3002\u4e2d\u56fd\x00] PASSED
+backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints PASSED
+
+============================ 301 passed in 56.75s =============================

@@ -1,0 +1,139 @@
+{
+  "review_id": "S14-ROUND-01",
+  "result": "需修改",
+  "findings": [
+    {
+      "id": "S14-REVIEW-001",
+      "priority": 2,
+      "verdict": "medium",
+      "bucket": "patch",
+      "status": "open",
+      "type": "product",
+      "source": [
+        "edge-case-hunter",
+        "verification-gap",
+        "acceptance-auditor"
+      ],
+      "title": "确定拒绝后核对同一申请会丢失已填写原因",
+      "location": {
+        "file": "frontend/src/membership-review.js",
+        "start": 85,
+        "end": 87
+      },
+      "related_locations": [
+        "frontend/src/membership-review.js:23-28",
+        "frontend/src/membership-review.js:115-117",
+        "frontend/src/views/ManagementMembersView.vue:49-66",
+        "frontend/tests/membership-review.test.js:48-56"
+      ],
+      "requirements": [
+        "AC-1.4-09",
+        "EXPERIENCE Component/State Patterns：字段错误保留普通输入",
+        "verification-plan §4 共用异常/可操作性"
+      ],
+      "pc": [
+        "PC-13"
+      ],
+      "adr": [],
+      "trigger": "合法head对pending申请选择未通过并填写原因；独立连接持写锁超过5秒，真实审核返回503 DATABASE_BUSY；释放锁后点击核对目标当前申请、资格和资料。",
+      "actual": "错误分支把target置空，表单消失；retry调用真实auth.check，身份清空触发同步watch→conceal→clearDraft；同一head和同一pending版本核对成功后，选择和原因都已清空。再次选择未通过，textarea实际值为空。",
+      "impact": "短暂数据库繁忙使管理员丢失已撰写原因并必须重填，普通错误恢复不符合保留输入的批准UX。没有越权或错误落库；本轮第三连接确认全库业务状态保持。",
+      "evidence": [
+        "edge-probes-04/result.json",
+        "edge-probes-04/busy-error-hides-input.png",
+        "edge-probes-04/retry-loses-reason.png",
+        "edge-probes-04/database-check.json",
+        "frontend-counterexample-02.json"
+      ],
+      "recommendation": "为确定拒绝保留本次普通草稿；在当前有权的同一目标重新读取后继续纠错，或在本次合法错误恢复中避免再次无条件清草稿。换账号、失权、真实身份暂停、目标切换和旧响应仍须清理，不能自动重放POST。用真实createAuth和同步watch覆盖拒绝→retry→原因仍可编辑。",
+      "discovered_at": "2026-11-23T19:00:28.334052+08:00"
+    },
+    {
+      "id": "S14-REVIEW-002",
+      "priority": 3,
+      "verdict": "low",
+      "bucket": "patch",
+      "status": "open",
+      "type": "product",
+      "source": [
+        "edge-case-hunter",
+        "verification-gap"
+      ],
+      "title": "身份核实的临时空账号触发未捕获Promise异常",
+      "location": {
+        "file": "frontend/src/membership-review.js",
+        "start": 76,
+        "end": 78
+      },
+      "related_locations": [
+        "frontend/src/membership-review.js:20-21",
+        "frontend/src/views/ManagementMembersView.vue:11-14",
+        "frontend/src/auth.js:19-26"
+      ],
+      "requirements": [
+        "管理页身份暂停与恢复的异常边界"
+      ],
+      "pc": [],
+      "adr": [],
+      "trigger": "已登录管理者在P10非提交中重新核实身份，例如点击核对最新列表或错误恢复。readContext先把account清为null，status和旧management权限尚未清除，同步watch立即调用load。",
+      "actual": "allowed(undefined)把account?.account_id的undefined与传入undefined判为相等，放过空账号；下一行读取auth.state.account.account_id，产生未捕获TypeError。真实Edge unhandledrejection和真实响应式模型均捕获同一异常。",
+      "impact": "普通核实路径产生未处理的前端异常。后续状态更新在本轮仍恢复了页面，未观察到持续卡死或数据泄露，因此按P3记录，不把Node进程默认退出夸大为浏览器崩溃。",
+      "evidence": [
+        "frontend-counterexample.log",
+        "frontend-counterexample-02.json",
+        "edge-probes-04/result.json"
+      ],
+      "recommendation": "load/allowed在使用账号前明确要求非空账号及有效owner；同步监听在身份不完整时不进入管理加载。补一次非busy核实的真实清空顺序断言，验证没有unhandledrejection。",
+      "discovered_at": "2026-11-23T18:58:54.154784+08:00"
+    },
+    {
+      "id": "S14-REVIEW-003",
+      "priority": 3,
+      "verdict": "low",
+      "bucket": "patch",
+      "status": "open",
+      "type": "product",
+      "source": [
+        "blind-hunter",
+        "acceptance-auditor"
+      ],
+      "title": "成员管理页未保留管理导航的当前位置标识",
+      "location": {
+        "file": "frontend/src/App.vue",
+        "start": 58,
+        "end": 58
+      },
+      "related_locations": [
+        "frontend/src/router.js:19-20"
+      ],
+      "requirements": [
+        "AC-1.4-11",
+        "DESIGN Components/navigation",
+        "EXPERIENCE Component Patterns/navigation"
+      ],
+      "pc": [
+        "PC-14"
+      ],
+      "adr": [],
+      "trigger": "合法管理者从P09进入P10 /management/members。",
+      "actual": "管理链接仅依赖RouterLink的active-class；P09/P10是两个平级路由记录，P10不匹配/management，导致aside a.selected为空。P09正向对照为管理选中。",
+      "impact": "日常审核页没有左导航的当前位置高亮，不符合批准导航规则。页面标题和返回管理链接仍可用；不涉及访问控制或错误审核。",
+      "evidence": [
+        "edge-probes-04/result.json",
+        "edge-probes-04/navigation-no-selected-parent.png"
+      ],
+      "recommendation": "让管理分类路由显式归属管理导航，或根据当前管理路由标记该入口选中；保留原P09→P10同页对象处理层级。验证P09与P10都有管理选中标识。",
+      "discovered_at": "2026-11-23T19:03:52.162058+08:00"
+    }
+  ],
+  "product_findings": 3,
+  "p2": 1,
+  "p3": 2,
+  "fixed": 0,
+  "rejected": [],
+  "decision_needed": [],
+  "independent_chat": true,
+  "sequential_single_reviewer": true,
+  "parallel_agents": 0,
+  "note": "四个技能视角由本新聊天顺序执行；不是四位独立审查者。缺陷与其验证缺口合并，不重复计数。"
+}

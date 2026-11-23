@@ -1,0 +1,96 @@
+{
+  "checks": [
+    "真实写锁超过5秒→503→只GET重核当前权限/同一pending版本→完整恢复未保存原因→手动第二次POST才真实拒绝，申请人原账号读到原因",
+    "前端确定拒绝模拟后由真实审核推进版本/状态，重核展示实际保存原因，不把旧草稿套在已处理申请",
+    "非busy真实身份清空顺序无未处理异常；生命周期切走清草稿；隔离降级fixture后重核清管理内容且原Cookie403"
+  ],
+  "scenarios": [],
+  "independent_recheck": false,
+  "human_acceptance": null,
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.33",
+    "revision": "@56b8f691820060b6e15f702165117f203442943f",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.3"
+  },
+  "homeNav": [
+    "管理"
+  ],
+  "membersNav": [
+    "管理"
+  ],
+  "busy": {
+    "responses": [
+      {
+        "status": 503,
+        "body": {
+          "code": "DATABASE_BUSY",
+          "field_errors": {},
+          "message": "数据库忙，本次未保存，请稍后重试。",
+          "ok": false,
+          "request_id": "c94a2d77c5c9611bca352dff"
+        },
+        "request": {
+          "decision": "rejected",
+          "reason": "明确虚构原因：请补正平台对应关系。503未保存后应保留，不能当成已审核结果。",
+          "expected_version": 1
+        }
+      }
+    ],
+    "formVisible": false,
+    "targetVisible": false
+  },
+  "recovered": {
+    "decision": "rejected",
+    "reason": "明确虚构原因：请补正平台对应关系。503未保存后应保留，不能当成已审核结果。",
+    "text": "已核对当前权限及同一待审核版本。下方审核草稿尚未保存，请核对后手动提交。",
+    "target": "Review_甲（ID 2）",
+    "posts": 1
+  },
+  "explicitSubmit": {
+    "posts": 2,
+    "last": {
+      "status": 200,
+      "body": {
+        "code": "APPLICATION_REVIEWED",
+        "data": {
+          "account": {
+            "account_id": 2,
+            "email": "review-fictional-1@example.org",
+            "login_name": "Review_甲",
+            "management_role": "member",
+            "membership_status": "none",
+            "role": "member"
+          },
+          "application": {
+            "platform_account": "ReviewPlatform_A",
+            "reason": "明确虚构原因：请补正平台对应关系。503未保存后应保留，不能当成已审核结果。",
+            "research_group": "虚构课题组甲",
+            "reviewed_at": "2026-11-23T12:26:52.451Z",
+            "status": "rejected",
+            "submitted_at": "2026-11-23T12:26:42.708Z",
+            "version": 2
+          },
+          "permissions": {
+            "head": false,
+            "management": false,
+            "own_account": true,
+            "shared": false
+          },
+          "verified_profile": null
+        },
+        "message": "审核结果已保存。",
+        "ok": true,
+        "request_id": "4434b50118d6ca8e8b2f29f4"
+      },
+      "request": {
+        "decision": "rejected",
+        "reason": "明确虚构原因：请补正平台对应关系。503未保存后应保留，不能当成已审核结果。",
+        "expected_version": 1
+      }
+    }
+  },
+  "unhandled": [],
+  "outcome": "passed"
+}

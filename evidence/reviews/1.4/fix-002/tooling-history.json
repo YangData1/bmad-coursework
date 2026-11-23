@@ -1,0 +1,18 @@
+{
+  "recorded_at": "2026-11-24T00:01:04.755551+08:00",
+  "events": [
+    {
+      "id": "S14-FIX002-TOOL-001",
+      "kind": "tooling",
+      "actual": "系统Python configure-local缺flask_wtf，尚未执行产品反例",
+      "failure": "edge-before-01.log",
+      "detail": "edge-before-01/demo/configure-local.log",
+      "fix": "使用项目既有虚拟环境解释器，不改锁或依赖",
+      "retest": "edge-before-02/results.json"
+    }
+  ],
+  "product_failure": "frontend-before-01.log: 106 passed / 7 failed; edge-before-02: two-mode original bug reproduced",
+  "developer_check": true,
+  "independent_review": false,
+  "human_acceptance": null
+}

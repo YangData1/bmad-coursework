@@ -1,0 +1,54 @@
+{
+  "review_id": "S14-ROUND-02",
+  "recorded_at": "2026-11-23T23:42:58.775964+08:00",
+  "result": "需修改",
+  "original_findings": [
+    {
+      "id": "S14-REVIEW-001",
+      "priority": 2,
+      "status": "closed",
+      "closed_at": "2026-11-23T23:42:58.775964+08:00",
+      "scope": "原确定拒绝→主动核对同一目标同一pending版本丢原因的触发已修复。",
+      "evidence": [
+        "edge-01/demo/edge/result.json",
+        "edge-01/development/edge/result.json",
+        "independent-state-result-02.json"
+      ],
+      "actual": "真实SQLite写锁503后，主动重核只GET，选择/完整未保存原因恢复，明确尚未保存；只1次POST，手动再次保存才第2次POST；三类确定拒绝模型与读失败再重试通过。",
+      "limitation": "同一申请从列表重新选择后的版本保护另有S14-REVIEW-004，不因本项关闭推定所有草稿入口正确。"
+    },
+    {
+      "id": "S14-REVIEW-002",
+      "priority": 3,
+      "status": "closed",
+      "closed_at": "2026-11-23T23:42:58.775964+08:00",
+      "scope": "真实createAuth临时空账号与flush:sync监听。",
+      "evidence": [
+        "frontend.log",
+        "edge-01/demo/edge/result.json",
+        "edge-01/development/edge/result.json",
+        "independent-state-result-02.json"
+      ],
+      "actual": "非busy核实不再放行空账号；两模式unhandled为空，未恢复旧敏感内容。"
+    },
+    {
+      "id": "S14-REVIEW-003",
+      "priority": 3,
+      "status": "closed",
+      "closed_at": "2026-11-23T23:42:58.775964+08:00",
+      "scope": "P09/P10管理导航。",
+      "evidence": [
+        "edge-01/demo/edge/result.json",
+        "edge-01/development/edge/result.json",
+        "runtime-01/demo/edge/results.json",
+        "runtime-01/development/edge/results.json"
+      ],
+      "actual": "两模式homeNav/membersNav恰为管理；普通成员/失权后无管理入口。"
+    }
+  ],
+  "new_findings_open": [
+    "S14-REVIEW-004"
+  ],
+  "product_fixes_by_reviewer": 0,
+  "first_review_result": "需修改；原件不改"
+}

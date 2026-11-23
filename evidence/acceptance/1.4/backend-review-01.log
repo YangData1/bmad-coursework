@@ -1,0 +1,65 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 28 items
+
+backend/tests/test_membership_review.py::test_real_approval_rejection_correction_reapproval_original_sessions AC01/02/03/07/10，接续1.3 AC03/04/08/11：原API/CLI→真实审核→本人原会话→拒绝补正重审，第三连接三对象核对。
+PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra0] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra1] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra2] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra3] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra4] PASSED
+backend/tests/test_membership_review.py::test_forged_fields_no_write[extra5] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[rejected- \u3000\t-1] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[rejected-None-1] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[approved--True] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[approved--0] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[approved--None] PASSED
+backend/tests/test_membership_review.py::test_invalid_input_no_write[active--1] PASSED
+backend/tests/test_membership_review.py::test_revoked_fixture_real_reapply_review_stable_profile_and_only_member[approved] PASSED
+backend/tests/test_membership_review.py::test_revoked_fixture_real_reapply_review_stable_profile_and_only_member[rejected] PASSED
+backend/tests/test_membership_review.py::test_authorization_privacy_positive_control_and_csrf FAILED
+backend/tests/test_membership_review.py::test_mid_transaction_failure_complete_rollback_and_retest[approved-verify_profile] PASSED
+backend/tests/test_membership_review.py::test_mid_transaction_failure_complete_rollback_and_retest[approved-activate_member] PASSED
+backend/tests/test_membership_review.py::test_mid_transaction_failure_complete_rollback_and_retest[approved-decide] PASSED
+backend/tests/test_membership_review.py::test_mid_transaction_failure_complete_rollback_and_retest[rejected-decide] PASSED
+backend/tests/test_membership_review.py::test_busy_not_conflict_and_get_read_only PASSED
+backend/tests/test_membership_review.py::test_independent_overlapping_reviews_single_winner_and_unique_platform[True] {"case": "\u540c\u7533\u8bf7\u53cc\u5ba1\u6838", "connections": [1962165717888, 1962165718848], "statuses": [200, 409], "third_connection_checked": true}
+PASSED
+backend/tests/test_membership_review.py::test_independent_overlapping_reviews_single_winner_and_unique_platform[False] {"case": "\u540c\u5e73\u53f0\u4e24\u7533\u8bf7", "connections": [1962165719808, 1962167183744], "statuses": [200, 409], "third_connection_checked": true}
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[demotion-FORBIDDEN] AC05/06/07 等待锁→受控demotion提交→审核拒绝FORBIDDEN；独立连接及第三连接。真实降级/撤销后续故事补验。
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[revocation-FORBIDDEN] AC05/06/07 等待锁→受控revocation提交→审核拒绝FORBIDDEN；独立连接及第三连接。真实降级/撤销后续故事补验。
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[auth_version-SESSION_RESET] AC05/06/07 等待锁→受控auth_version提交→审核拒绝SESSION_RESET；独立连接及第三连接。真实降级/撤销后续故事补验。
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[correction-APPLICATION_VERSION_CONFLICT] AC05/06/07 等待锁→受控correction提交→审核拒绝APPLICATION_VERSION_CONFLICT；独立连接及第三连接。真实降级/撤销后续故事补验。
+PASSED
+backend/tests/test_membership_review.py::test_waiting_review_rechecks_transaction_latest_states[occupied-PLATFORM_ACCOUNT_LINKED] AC05/06/07 等待锁→受控occupied提交→审核拒绝PLATFORM_ACCOUNT_LINKED；独立连接及第三连接。真实降级/撤销后续故事补验。
+PASSED
+
+================================== FAILURES ===================================
+____________ test_authorization_privacy_positive_control_and_csrf _____________
+
+setup = (<FlaskClient <Flask 'app'>>, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example....e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>
+
+    def test_authorization_privacy_positive_control_and_csrf(setup, app):
+        head, _, clients, accounts = setup
+        a, b = [r['id'] for r in accounts[:2]]
+        assert post(head, a, 'rejected', reason='Private14拒绝原因').status_code == 200
+        assert post(head, b).status_code == 200
+>       assert 'Private14拒绝原因' in head.get(f'{PATH}/{a}').text
+E       assert 'Private14拒绝原因' in '{"code":"OK","data":{"account":{"account_id":2,"email":"apply14-0@example.org","login_name":"Review_\\u7533\\u8bf70","management_role":"member","membership_status":"none","role":"member"},"application":{"platform_account":"Platform14_0","reason":"Private14\\u62d2\\u7edd\\u539f\\u56e0","research_group":"\\u865a\\u6784\\u7533\\u8bf7\\u7ec40","reviewed_at":"2026-11-23T10:20:50.781Z","status":"rejected","submitted_at":"2026-11-23T10:20:50.200Z","version":2},"permissions":{"head":false,"management":false,"own_account":true,"shared":false},"verified_profile":null},"message":"\\u8bf7\\u6c42\\u6210\\u529f","ok":true,"request_id":"4b598e4aea645ee1c12abaac"}\n'
+E        +  where '{"code":"OK","data":{"account":{"account_id":2,"email":"apply14-0@example.org","login_name":"Review_\\u7533\\u8bf70","management_role":"member","membership_status":"none","role":"member"},"application":{"platform_account":"Platform14_0","reason":"Private14\\u62d2\\u7edd\\u539f\\u56e0","research_group":"\\u865a\\u6784\\u7533\\u8bf7\\u7ec40","reviewed_at":"2026-11-23T10:20:50.781Z","status":"rejected","submitted_at":"2026-11-23T10:20:50.200Z","version":2},"permissions":{"head":false,"management":false,"own_account":true,"shared":false},"verified_profile":null},"message":"\\u8bf7\\u6c42\\u6210\\u529f","ok":true,"request_id":"4b598e4aea645ee1c12abaac"}\n' = <WrapperTestResponse 642 bytes [200 OK]>.text
+E        +    where <WrapperTestResponse 642 bytes [200 OK]> = get('/api/management/members/applications/2')
+E        +      where get = <FlaskClient <Flask 'app'>>.get
+
+backend\tests\test_membership_review.py:130: AssertionError
+=========================== short test summary info ===========================
+FAILED backend/tests/test_membership_review.py::test_authorization_privacy_positive_control_and_csrf
+======================== 1 failed, 27 passed in 26.83s ========================

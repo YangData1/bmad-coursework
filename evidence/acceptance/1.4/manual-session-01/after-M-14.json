@@ -1,0 +1,92 @@
+{
+  "recorded_at": "2026-11-24T01:48:54.438278+08:00",
+  "kind": "M-14本人反馈后的隔离只读核对",
+  "state": {
+    "account": {
+      "id": 6,
+      "login_name": "Review_长字段检查",
+      "membership_status": "none",
+      "management_role": "member",
+      "auth_version": 1
+    },
+    "application": {
+      "account_id": 6,
+      "status": "rejected",
+      "version": 4,
+      "proposed_platform_account": "ManualCorrectedPlatform14",
+      "proposed_research_group": "明确虚构长字段检查课题组（新版补正）",
+      "reason": "明确虚构：依据新版资料重新核对后的反馈原因。",
+      "reviewer_id": 1
+    },
+    "profile_count": 0,
+    "head": [
+      {
+        "slot": 1,
+        "account_id": 1,
+        "version": 1
+      }
+    ]
+  },
+  "normal_api_preparation_events": [
+    {
+      "path": "evidence/acceptance/1.4/manual-session-01/version-change-events/20261123T174657376690Z.json",
+      "outcome": "normal-api-preparation-complete",
+      "before_version": 1,
+      "corrected_version": 3,
+      "calls": [
+        {
+          "actor": "head",
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200,
+          "code": "LOGGED_IN"
+        },
+        {
+          "actor": "head",
+          "method": "GET",
+          "path": "/api/management/members/applications/6",
+          "status": 200,
+          "code": "OK"
+        },
+        {
+          "actor": "head",
+          "method": "POST",
+          "path": "/api/management/members/applications/6/review",
+          "status": 200,
+          "code": "APPLICATION_REVIEWED"
+        },
+        {
+          "actor": "applicant",
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200,
+          "code": "LOGGED_IN"
+        },
+        {
+          "actor": "applicant",
+          "method": "GET",
+          "path": "/api/me/membership-application",
+          "status": 200,
+          "code": "OK"
+        },
+        {
+          "actor": "applicant",
+          "method": "POST",
+          "path": "/api/me/membership-application",
+          "status": 200,
+          "code": "APPLICATION_SUBMITTED"
+        },
+        {
+          "actor": "head",
+          "method": "GET",
+          "path": "/api/management/members/applications/6",
+          "status": 200,
+          "code": "OK"
+        }
+      ]
+    }
+  ],
+  "writes_performed": false,
+  "personal_database_used": false,
+  "real_mail_attempts": 0
+}

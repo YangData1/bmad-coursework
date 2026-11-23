@@ -92,7 +92,7 @@ try {
     await until(()=>a.evaluate("document.body.innerText.includes('应用基础已连接')"))
     const text=await a.evaluate("document.querySelector('main').innerText")
     expect(beforeMode?text.includes('密码登录尚未交付'):!text.includes('密码登录尚未交付')&&text.includes('查看本人身份摘要并退出登录'),'首页能力提示不符')
-    expect(text.includes('共享与管理功能保持关闭')&&text.includes('尚未建立主管理员'),'bootstrap边界丢失')
+    expect(text.includes('共享与管理功能保持关闭')&&text.includes(beforeMode?'尚未建立主管理员':'须停止准备模式并正常启动'),'bootstrap边界丢失')
     await a.screenshot(route==='/'?'home':'setup')
     homes.push({route,text})
   }

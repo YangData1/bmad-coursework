@@ -1,0 +1,121 @@
+{
+  "recorded_at": "2026-11-24T00:53:13.864950+08:00",
+  "kind": "M-09反馈与实际状态核对，保留不一致而不代填通过",
+  "state": {
+    "accounts": [
+      {
+        "id": 1,
+        "login_name": "Review_主管",
+        "membership_status": "active",
+        "management_role": "admin",
+        "auth_version": 1
+      },
+      {
+        "id": 2,
+        "login_name": "Review_甲",
+        "membership_status": "active",
+        "management_role": "member",
+        "auth_version": 1
+      },
+      {
+        "id": 3,
+        "login_name": "Review_乙",
+        "membership_status": "none",
+        "management_role": "member",
+        "auth_version": 1
+      },
+      {
+        "id": 4,
+        "login_name": "Review_长资料",
+        "membership_status": "none",
+        "management_role": "member",
+        "auth_version": 1
+      },
+      {
+        "id": 5,
+        "login_name": "Review_普通管理员",
+        "membership_status": "active",
+        "management_role": "member",
+        "auth_version": 1
+      }
+    ],
+    "applications": [
+      {
+        "account_id": 1,
+        "status": "approved",
+        "version": 2,
+        "proposed_platform_account": "Head14",
+        "proposed_research_group": "虚构管理组",
+        "reason": null,
+        "reviewer_id": 1
+      },
+      {
+        "account_id": 2,
+        "status": "approved",
+        "version": 2,
+        "proposed_platform_account": "ReviewPlatform_A",
+        "proposed_research_group": "虚构课题组甲",
+        "reason": null,
+        "reviewer_id": 1
+      },
+      {
+        "account_id": 3,
+        "status": "pending",
+        "version": 3,
+        "proposed_platform_account": "ReviewPlatform_B_Corrected",
+        "proposed_research_group": "虚构课题组乙（补正）",
+        "reason": null,
+        "reviewer_id": null
+      },
+      {
+        "account_id": 4,
+        "status": "rejected",
+        "version": 2,
+        "proposed_platform_account": "LongPlatform_长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号",
+        "proposed_research_group": "明确虚构课题组完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本",
+        "reason": "明确虚构：请补正平台账号与课题组对应关系。",
+        "reviewer_id": 1
+      },
+      {
+        "account_id": 5,
+        "status": "approved",
+        "version": 2,
+        "proposed_platform_account": "ReviewAdmin14",
+        "proposed_research_group": "虚构普通管理组",
+        "reason": null,
+        "reviewer_id": 1
+      }
+    ],
+    "profiles": [
+      {
+        "account_id": 1,
+        "platform_account": "Head14",
+        "research_group": "虚构管理组",
+        "verified_by": 1
+      },
+      {
+        "account_id": 2,
+        "platform_account": "ReviewPlatform_A",
+        "research_group": "虚构课题组甲",
+        "verified_by": 1
+      },
+      {
+        "account_id": 5,
+        "platform_account": "ReviewAdmin14",
+        "research_group": "虚构普通管理组",
+        "verified_by": 1
+      }
+    ],
+    "head": [
+      {
+        "slot": 1,
+        "account_id": 1,
+        "version": 1
+      }
+    ]
+  },
+  "writes_performed": false,
+  "personal_database_used": false,
+  "real_mail_attempts": 0,
+  "prior_assertion": "首次核对期望乙approved/v4未满足；尚未认定产品缺陷或用户操作原因"
+}

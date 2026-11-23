@@ -1,0 +1,22 @@
+[
+  {
+    "case": "DATABASE_BUSY→主动重核同版本",
+    "result": "passed"
+  },
+  {
+    "case": "CSRF_INVALID→主动重核同版本",
+    "result": "passed"
+  },
+  {
+    "case": "VALIDATION_ERROR→主动重核同版本",
+    "result": "passed"
+  },
+  {
+    "case": "确定拒绝后pending从v1推进v3，再经retry读取",
+    "result": "passed"
+  },
+  {
+    "case": "确定拒绝后pending从v1推进v3，再经select读取",
+    "result": "stale-draft-retained"
+  }
+]

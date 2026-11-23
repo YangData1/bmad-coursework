@@ -1,0 +1,451 @@
+diff --git a/frontend/src/App.vue b/frontend/src/App.vue
+--- a/frontend/src/App.vue
++++ b/frontend/src/App.vue
+@@ -51,11 +51,11 @@
+   <div class="layout">
+     <aside aria-label="当前功能">
+       <p class="brand">服务器资源登记</p>
+-      <template v-if="state.status === 'authenticated'">
++      <template v-if="state.status === 'authenticated' && state.account">
+         <p class="nav-identity sensitive">当前登录：{{ state.account.login_name }}</p>
+         <RouterLink to="/account" class="navigation" active-class="selected">我的账号</RouterLink>
+         <RouterLink to="/membership" class="navigation" active-class="selected">成员资格</RouterLink>
+-        <RouterLink v-if="state.permissions?.management" to="/management" class="navigation" active-class="selected">管理</RouterLink>
++        <RouterLink v-if="state.permissions?.management" to="/management" class="navigation" :class="{ selected: $route.meta.management }" active-class="selected">管理</RouterLink>
+       </template>
+       <template v-else>
+         <RouterLink to="/" class="navigation" exact-active-class="selected">运行准备</RouterLink>
+diff --git a/frontend/src/membership-review.js b/frontend/src/membership-review.js
+--- a/frontend/src/membership-review.js
++++ b/frontend/src/membership-review.js
+@@ -16,10 +16,10 @@
+   const state = reactive({ owner: null, applications: [], listStatus: 'idle', target: null, selected: null,
+     status: 'idle', busy: false, error: '', listError: '', notice: '', uncertain: false, fields: {},
+     draft: { decision: '', reason: '' } })
+-  let listSequence = 0, targetSequence = 0, active = true
+-  const allowed = owner => active && auth.state.status === 'authenticated' &&
++  let listSequence = 0, targetSequence = 0, active = true, rejectedRequest = null
++  const allowed = owner => Number.isInteger(owner) && owner > 0 && active && auth.state.status === 'authenticated' &&
+     auth.state.permissions?.management && auth.state.account?.account_id === owner
+-  function clearDraft() { state.draft = { decision: '', reason: '' }; state.fields = {} }
++  function clearDraft() { state.draft = { decision: '', reason: '' }; state.fields = {}; rejectedRequest = null }
+   function conceal() {
+     ++listSequence; ++targetSequence
+     state.applications = []; state.target = null; state.listStatus = 'idle'; state.status = 'idle'
+@@ -78,13 +78,38 @@
+     const owner = auth.state.account.account_id
+     if (state.owner !== owner) { conceal(); state.selected = null; state.uncertain = false; state.owner = owner }
+     const selected = state.selected
+-    await list()
+-    if (selected !== null && allowed(owner)) await select(selected)
+-    return true
++    const listed = await list()
++    if (selected !== null && allowed(owner)) return select(selected)
++    return listed
+   }
+   async function retry() {
+-    if (state.busy || !(await auth.check())) return false
+-    return load()
++    if (state.busy) return false
++    // 仅本次确定拒绝的草稿可在主动核对后恢复；身份暂停仍照常清理页面。
++    const recovery = rejectedRequest && { ...rejectedRequest, draft: { ...state.draft }, fields: { ...state.fields } }
++    const owner = state.owner
++    state.busy = true
++    let verified
++    try { verified = await auth.check() }
++    finally { state.busy = false }
++    if (!verified || !allowed(owner)) return false
++    const sequence = targetSequence
++    const loaded = await load()
++    if (!recovery || !allowed(owner) || state.selected !== recovery.accountId || targetSequence !== sequence + 1) return loaded
++    if (!loaded) {
++      // 目标尚未读回时不展示草稿；当前同身份仍有权，保留到下一次主动核对。
++      state.draft = recovery.draft; state.fields = recovery.fields; rejectedRequest = recovery
++      return false
++    }
++    const current = state.target
++    if (current.application.version === recovery.version && current.application.status === 'pending' &&
++      current.account.membership_status !== 'active') {
++      state.draft = recovery.draft; state.fields = recovery.fields
++      state.notice = '已核对当前权限及同一待审核版本。下方审核草稿尚未保存，请核对后手动提交。'
++    } else {
++      clearDraft()
++      state.notice = '申请版本或审核状态已变化；此前未保存的审核草稿已清除，请按最新内容重新核对。'
++    }
++    return loaded
+   }
+   async function submit() {
+     if (state.busy || state.uncertain || !state.target || !allowed(state.owner)) return false
+@@ -115,6 +140,7 @@
+         if (known.has(error.code)) {
+           state.error = error.message; state.fields = error.fieldErrors || {}
+           state.target = null; state.status = 'error'
++          rejectedRequest = { accountId, version: body.expected_version }
+         } else if (['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN'].includes(error.code)) {
+           conceal(); await auth.check()
+         } else {
+diff --git a/frontend/tests/membership-review-recovery.test.js b/frontend/tests/membership-review-recovery.test.js
+new file mode 100644
+--- /dev/null
++++ b/frontend/tests/membership-review-recovery.test.js
+@@ -0,0 +1,137 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { watch } from 'vue'
++import { createAuth } from '../src/auth.js'
++import { createReview, reviewPath } from '../src/membership-review.js'
++import { ApiError } from '../src/api.js'
++
++const identity = (id = 1, management = true) => ({ account: { account_id: id }, permissions: { management } })
++const target = (version = 1, status = 'pending') => ({ account: { account_id: 2, membership_status: status === 'approved' ? 'active' : 'none' },
++  application: { version, status, reason: status === 'rejected' ? '实际已保存原因' : null }, verified_profile: null })
++const reason = '明确虚构：未成功保存的人工核对原因。'
++const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r }); return { promise, resolve } }
++
++async function setup(code = 'DATABASE_BUSY') {
++  let currentIdentity = identity(), currentTarget = target(), posts = 0, hold = null, readFails = false
++  const errors = [], tasks = []
++  const auth = createAuth(async () => currentIdentity, () => {})
++  await auth.check()
++  const model = createReview(auth, async (url, options) => {
++    if (options) { posts++; throw new ApiError('确定未保存', code, null, code === 'VALIDATION_ERROR' ? { reason: '请修正原因' } : {}) }
++    if (readFails && url !== reviewPath) throw new ApiError('读取暂不可用', 'DATABASE_UNAVAILABLE')
++    if (hold && url !== reviewPath) await hold.promise
++    return url === reviewPath ? { applications: [{ account_id: 2 }, { account_id: 3 }] } :
++      { ...currentTarget, account: { ...currentTarget.account, account_id: Number(url.split('/').at(-1)) } }
++  })
++  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.management], () => {
++    if (auth.state.status === 'authenticated' && auth.state.permissions?.management) {
++      if (!model.state.busy) tasks.push(model.load().catch(error => errors.push(error.message)))
++    } else model.conceal()
++  }, { flush: 'sync' })
++  await model.load(); await model.select(2)
++  model.state.draft = { decision: 'rejected', reason }
++  return { auth, model, errors, tasks, posts: () => posts, identity: value => { currentIdentity = value },
++    target: value => { currentTarget = value }, hold: value => { hold = value }, failRead: value => { readFails = value }, close: () => { stop(); model.dispose() } }
++}
++
++for (const code of ['DATABASE_BUSY', 'CSRF_INVALID', 'VALIDATION_ERROR']) test(`${code}确定拒绝→真实context同步监听→重核后保留同目标同版本未保存原因；不重放`, async () => {
++  const s = await setup(code)
++  try {
++    assert.equal(await s.model.submit(), false)
++    assert.equal(s.model.state.target, null)
++    assert.equal(await s.model.retry(), true)
++    await Promise.all(s.tasks)
++    assert.equal(s.model.state.draft.reason, reason)
++    assert.equal(s.model.state.draft.decision, 'rejected')
++    assert.equal(s.model.state.target.application.status, 'pending')
++    assert.equal(s.model.state.target.application.reason, null)
++    assert.match(s.model.state.notice, /尚未保存/)
++    assert.equal(s.posts(), 1)
++    assert.deepEqual(s.errors, [])
++  } finally { s.close() }
++})
++
++test('非busy普通身份核实：真实createAuth临时空账号不读取管理数据、不产生未处理异常', async () => {
++  const s = await setup()
++  try {
++    await s.auth.check(); await Promise.all(s.tasks)
++    assert.deepEqual(s.errors, [])
++    assert.equal(s.model.state.target?.account.account_id, 2)
++  } finally { s.close() }
++})
++
++for (const [version, status] of [[2, 'pending'], [2, 'approved'], [2, 'rejected']]) test(`重核返回${status}/v${version}，不得把旧审核草稿套在新版本或已处理申请`, async () => {
++  const s = await setup()
++  try {
++    await s.model.submit(); s.target(target(version, status)); await s.model.retry()
++    assert.deepEqual(s.model.state.draft, { decision: '', reason: '' })
++    assert.equal(s.model.state.target.application.status, status)
++    assert.equal(s.model.state.target.application.reason, status === 'rejected' ? '实际已保存原因' : null)
++    assert.match(s.model.state.notice, /已变化/)
++    assert.equal(s.posts(), 1)
++    assert.deepEqual(s.errors, [])
++  } finally { s.close() }
++})
++
++for (const [id, management] of [[1, false], [99, true]]) test(`主动重核返回账号${id}/管理权${management}，不恢复原账号未保存原因或目标`, async () => {
++  const s = await setup()
++  try {
++    await s.model.submit(); s.identity(identity(id, management)); assert.equal(await s.model.retry(), false)
++    assert.equal(s.model.state.target, null)
++    assert.equal(s.model.state.draft.reason, '')
++    assert.equal(s.posts(), 1)
++    assert.deepEqual(s.errors, [])
++  } finally { s.close() }
++})
++
++test('真正切走/切回先清草稿；晚到重核不能恢复暂停前原因', async () => {
++  const s = await setup(), gate = deferred()
++  try {
++    await s.model.submit(); s.hold(gate)
++    const retry = s.model.retry()
++    for (let i = 0; i < 12; i++) await Promise.resolve()
++    s.auth.suspend(); gate.resolve()
++    await retry
++    s.hold(null); await s.auth.check(); await Promise.all(s.tasks)
++    assert.equal(s.model.state.draft.reason, '')
++    assert.equal(s.posts(), 1); assert.deepEqual(s.errors, [])
++  } finally { s.close() }
++})
++
++test('重核在途换目标，旧原因不回填新目标', async () => {
++  const s = await setup(), gate = deferred()
++  try {
++    await s.model.submit(); s.hold(gate)
++    const retry = s.model.retry()
++    for (let i = 0; i < 12; i++) await Promise.resolve()
++    const selected = s.model.select(3)
++    gate.resolve(); await retry; await selected
++    assert.equal(s.model.state.target.account.account_id, 3)
++    assert.equal(s.model.state.draft.reason, '')
++    assert.equal(s.posts(), 1); assert.deepEqual(s.errors, [])
++  } finally { s.close() }
++})
++
++test('未知提交仍只先读当前结果，不恢复待重新提交的确定拒绝草稿', async () => {
++  const s = await setup('NETWORK_UNKNOWN')
++  try {
++    await s.model.submit(); assert.equal(s.model.state.uncertain, true)
++    s.target(target(2, 'approved')); await s.model.retry()
++    assert.equal(s.model.state.target.application.status, 'approved')
++    assert.match(s.model.state.notice, /暂未确认刚才请求/)
++    assert.equal(s.model.state.draft.reason, '')
++    assert.equal(s.posts(), 1)
++  } finally { s.close() }
++})
++
++test('确定拒绝后重核身份成功但目标暂读失败，下一次成功核对仍保留未保存原因', async () => {
++  const s = await setup()
++  try {
++    await s.model.submit(); s.failRead(true)
++    assert.equal(await s.model.retry(), false)
++    assert.equal(s.model.state.target, null)
++    s.failRead(false); assert.equal(await s.model.retry(), true)
++    assert.equal(s.model.state.draft.reason, reason)
++    assert.equal(s.posts(), 1)
++  } finally { s.close() }
++})
+diff --git a/scripts/capture_review_fix_delivery.py b/scripts/capture_review_fix_delivery.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/capture_review_fix_delivery.py
+@@ -0,0 +1,42 @@
++"""1.4修复交付：修复前后差异及从真实HEAD起的完整源码差异，均含新增文件。"""
++import argparse
++import difflib
++import json
++from pathlib import Path
++
++import capture_review_delivery as capture
++
++ROOT=capture.ROOT
++
++
++def fix_only(output):
++    if output.exists():raise RuntimeError('修复差异已存在，换新轮输出。')
++    pre=json.loads((ROOT/'evidence/reviews/1.4/fix-001/preflight.json').read_text(encoding='utf-8'))
++    before=Path(pre['source_snapshot']).resolve()
++    if not before.is_relative_to(ROOT/'.analysis'):raise RuntimeError('修复前快照路径不符。')
++    paths=set(pre['source_paths'])
++    paths.update(p.decode() for p in (capture.git('diff','--name-only','-z',pre['head'])+capture.git('ls-files','--others','--exclude-standard','-z')).split(b'\0') if p and p.decode().startswith(('backend/','frontend/','scripts/')))
++    output.parent.mkdir(parents=True,exist_ok=True)
++    parts=[]
++    for p in sorted(paths):
++        original=(before/p).read_text(encoding='utf-8').splitlines(keepends=True) if (before/p).exists() else []
++        current=(ROOT/p).read_text(encoding='utf-8').splitlines(keepends=True)
++        if original==current:continue
++        parts.append('diff --git a/'+p+' b/'+p+'\n'+('new file mode 100644\n' if not (before/p).exists() else '')+
++            ''.join(difflib.unified_diff(original,current,fromfile='a/'+p if (before/p).exists() else '/dev/null',tofile='b/'+p)))
++    output.write_text(''.join(parts),encoding='utf-8')
++
++
++if __name__=='__main__':
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--fix-only');parser.add_argument('--output')
++    args=parser.parse_args()
++    if bool(args.fix_only)==bool(args.output):parser.error('选择--fix-only新补丁或--output新完整交付目录')
++    destination=Path(args.fix_only or args.output).resolve()
++    if not destination.is_relative_to(ROOT/'evidence/reviews/1.4/fix-001'):raise RuntimeError('仅写本轮修复目录。')
++    if args.fix_only:fix_only(destination)
++    else:
++        original=capture.category
++        # 本轮独立评审/修复中的可执行探针也属于最新完整源差异，原始日志/图片只列指纹。
++        capture.category=lambda path:'source' if path.startswith('evidence/') and Path(path).suffix in {'.py','.mjs','.js'} else original(path)
++        capture.capture(destination)
+diff --git a/scripts/review-fix-edge-probe.mjs b/scripts/review-fix-edge-probe.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/review-fix-edge-probe.mjs
+@@ -0,0 +1,86 @@
++// 由verify_review_fix.py接上已有Edge/CDP工具；只使用隔离库和原业务接口。
++const [,,workspace,python] = process.argv.slice(2)
++const { existsSync: fileExists, writeFileSync } = await import('node:fs')
++let a,b,blocker
++const result={checks:[],scenarios:[],independent_recheck:false,human_acceptance:null}
++async function click(browser,text){await browser.evaluate(`[...document.querySelectorAll('a,button')].find(e=>e.textContent.trim()===${JSON.stringify(text)}).focus()`);await browser.key('Enter','Enter',13)}
++async function choose(browser,name){await until(()=>browser.evaluate(`!!document.querySelector('[aria-label="核对申请：${name}"]')`));await browser.evaluate(`document.querySelector('[aria-label="核对申请：${name}"]').focus()`);await browser.key('Enter','Enter',13);await until(()=>browser.evaluate(`document.querySelector('[data-review=login]')?.textContent.includes(${JSON.stringify(name)})`))}
++async function rejectDraft(text){await a.evaluate("document.getElementById('decision').focus()");await a.key('End','End',35);await a.key('Tab','Tab',9);await a.fill('reason',text)}
++async function post(browser,url,body){return browser.evaluate(`(async()=>{const token=(await(await fetch('/api/auth/csrf')).json()).data.csrf_token;const response=await fetch(${JSON.stringify(url)},{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':token},body:JSON.stringify(${JSON.stringify(body)})});return {status:response.status,body:await response.json()}})()`)}
++async function retry(){await click(a,'核对目标当前申请、资格和资料');await until(()=>a.evaluate("!!document.getElementById('decision') && !document.querySelector('fieldset').disabled"))}
++try{
++  a=await open();b=await open()
++  result.version=await a.call('Browser.getVersion')
++  await a.login('Review_主管');await b.login('Review_甲')
++  await click(a,'管理');await until(()=>a.evaluate("!!document.querySelector('a[href=\"/management/members\"]')"))
++  result.homeNav=await a.evaluate("[...document.querySelectorAll('aside a.selected')].map(e=>e.textContent)")
++  await a.evaluate("document.querySelector('a[href=\"/management/members\"]').focus()");await a.key('Enter','Enter',13)
++  await choose(a,'Review_甲')
++  await a.evaluate("window.fixUnhandled=[];window.addEventListener('unhandledrejection',event=>window.fixUnhandled.push(String(event.reason)));window.nativeFetch=window.fetch;window.reviewResponses=[];window.fetch=async(...args)=>{const response=await window.nativeFetch(...args);if(String(args[0]).endsWith('/review'))window.reviewResponses.push({status:response.status,body:await response.clone().json(),request:JSON.parse(args[1].body)});return response}")
++  result.membersNav=await a.evaluate("[...document.querySelectorAll('aside a.selected')].map(e=>e.textContent)")
++  expect(result.homeNav.join()==='管理'&&result.membersNav.join()==='管理','P09/P10管理高亮不符')
++  await a.screenshot('management-navigation')
++  const reason='明确虚构原因：请补正平台对应关系。503未保存后应保留，不能当成已审核结果。'
++  await rejectDraft(reason)
++  blocker=spawn(python,[path.resolve('scripts/verify_review_fix.py'),'--hold-lock',workspace],{windowsHide:true,stdio:'ignore'})
++  await until(()=>fileExists(path.join(workspace,'fix-lock-ready')))
++  await click(a,'保存审核结果')
++  await until(()=>a.evaluate("window.reviewResponses.length===1&&document.getElementById('review-feedback')?.innerText.includes('数据库忙')"))
++  result.busy=await a.evaluate("({responses:window.reviewResponses,formVisible:!!document.getElementById('decision'),targetVisible:!!document.querySelector('[data-review=login]')})")
++  expect(result.busy.responses[0].status===503&&result.busy.responses[0].body.code==='DATABASE_BUSY','没有真实503')
++  // 持锁进程不改业务，释放后独立第三连接核对快照由运行器/接口进一步核对。
++  writeFileSync(path.join(workspace,'fix-lock-release'),'release','utf8')
++  await new Promise(resolve=>{if(blocker.exitCode!==null)resolve();else blocker.once('exit',resolve)})
++  await retry()
++  result.recovered=await a.evaluate("({decision:document.getElementById('decision').value,reason:document.getElementById('reason')?.value,text:document.getElementById('review-feedback').innerText,target:document.querySelector('[data-review=login]').textContent,posts:window.reviewResponses.length})")
++  expect(result.recovered.reason===reason&&result.recovered.decision==='rejected'&&result.recovered.posts===1,'核对丢草稿或自动重放')
++  expect(result.recovered.text.includes('尚未保存'),'草稿未与保存结果区分')
++  const current=await a.evaluate("fetch('/api/management/members/applications/2').then(r=>r.json()).then(r=>r.data)")
++  expect(current.application.status==='pending'&&current.application.version===1&&current.application.reason===null&&current.verified_profile===null,'503恢复竟已落库')
++  await a.screenshot('busy-recovered-unsubmitted-reason')
++  await click(a,'保存审核结果');await until(()=>a.evaluate("document.getElementById('review-feedback')?.innerText.includes('审核已保存：未通过')"))
++  result.explicitSubmit=await a.evaluate("({posts:window.reviewResponses.length,last:window.reviewResponses.at(-1)})")
++  expect(result.explicitSubmit.posts===2&&result.explicitSubmit.last.request.expected_version===1,'恢复后手动提交版本不符')
++  await click(b,'成员资格');await until(()=>b.evaluate("document.querySelector('[data-application=reason]')?.textContent.includes('503未保存后')"))
++  result.checks.push('真实写锁超过5秒→503→只GET重核当前权限/同一pending版本→完整恢复未保存原因→手动第二次POST才真实拒绝，申请人原账号读到原因')
++  // 确定拒绝的受控前端故障仅测试恢复；正常业务保持原API。版本变化用另一合法管理请求真实审核产生。
++  await choose(a,'Review_乙');await rejectDraft('旧版本上尚未保存的草稿原因')
++  await a.evaluate("window.fetch=async(...args)=>{if(String(args[0]).endsWith('/3/review'))return new Response(JSON.stringify({ok:false,code:'DATABASE_BUSY',message:'受控确定拒绝',field_errors:{}}),{status:503,headers:{'Content-Type':'application/json'}});return window.nativeFetch(...args)}")
++  await click(a,'保存审核结果');await until(()=>a.evaluate("document.body.innerText.includes('受控确定拒绝')"))
++  await a.evaluate('window.fetch=window.nativeFetch')
++  const changed=await post(a,'/api/management/members/applications/3/review',{decision:'rejected',expected_version:1,reason:'另一合法审核实际保存的原因'})
++  expect(changed.status===200,'真实推进版本失败')
++  await click(a,'核对目标当前申请、资格和资料')
++  await until(()=>a.evaluate("document.body.innerText.includes('此前未保存的审核草稿已清除')"))
++  expect(await a.evaluate("!document.getElementById('decision') && document.querySelector('.review-panel').innerText.includes('另一合法审核实际保存的原因') && !document.querySelector('.review-panel').innerText.includes('旧版本上尚未保存的草稿原因')"),'旧草稿覆盖新审核状态')
++  result.checks.push('前端确定拒绝模拟后由真实审核推进版本/状态，重核展示实际保存原因，不把旧草稿套在已处理申请')
++  // 真正生命周期暂停仍清草稿；普通非busy核实无未捕获异常。
++  await choose(a,'Review_长资料');await rejectDraft('切走前敏感草稿应清除')
++  await a.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'))")
++  await until(()=>a.evaluate("!!document.getElementById('decision') && !document.querySelector('fieldset').disabled"))
++  expect(await a.evaluate("document.getElementById('decision').value===''&&!document.getElementById('reason')"),'真正切走后草稿仍回填')
++  for(let i=0;i<2;i++){await click(a,'核对最新列表及所选申请');await until(()=>a.evaluate("!!document.getElementById('decision') && !document.querySelector('fieldset').disabled"))}
++  result.unhandled=await a.evaluate('window.fixUnhandled')
++  expect(result.unhandled.length===0,'出现未处理异常')
++  // 有效管理者先真实审核通过普通admin候选，角色/降级仅受控fixture，非任免业务。
++  await choose(a,'Review_普通管理员')
++  expect((await post(a,'/api/management/members/applications/5/review',{decision:'approved',expected_version:1,reason:''})).status===200,'准备普通admin真实获资格失败')
++  const {execFileSync}=await import('node:child_process')
++  execFileSync(python,[path.resolve('scripts/verify_review_runtime.py'),'--workspace',workspace,'--fixture','promote'],{windowsHide:true,stdio:'pipe',env:process.env})
++  await a.call('Page.navigate',{url:base+'/account'});await until(()=>a.evaluate("!!document.querySelector('[data-account=email]')"));await a.logout();await a.login('Review_普通管理员')
++  await a.call('Page.navigate',{url:base+'/management/members'});await choose(a,'Review_长资料');await rejectDraft('失权后不能恢复此原因')
++  await a.evaluate("window.nativeFetch=window.fetch;window.fetch=async(...args)=>{if(String(args[0]).endsWith('/4/review'))return new Response(JSON.stringify({ok:false,code:'DATABASE_BUSY',message:'受控确定拒绝',field_errors:{}}),{status:503,headers:{'Content-Type':'application/json'}});return window.nativeFetch(...args)}")
++  await click(a,'保存审核结果');await until(()=>a.evaluate("document.body.innerText.includes('受控确定拒绝')"))
++  await a.evaluate('window.fetch=window.nativeFetch')
++  execFileSync(python,[path.resolve('scripts/verify_review_runtime.py'),'--workspace',workspace,'--fixture','demote'],{windowsHide:true,stdio:'pipe',env:process.env})
++  await click(a,'核对目标当前申请、资格和资料')
++  await until(()=>a.evaluate("location.pathname==='/login'&&document.querySelector('dialog')?.open"))
++  expect(await a.evaluate("!document.getElementById('reason') && !document.querySelector('[data-review=login]')&&!document.querySelector('a[href=\"/management\"]')"),'失权后内容回填')
++  expect((await a.evaluate("fetch('/api/management/members/applications/4').then(r=>r.status)"))===403,'降级旧会话仍获授权')
++  result.checks.push('非busy真实身份清空顺序无未处理异常；生命周期切走清草稿；隔离降级fixture后重核清管理内容且原Cookie403')
++  await a.screenshot('recheck-after-permission-loss')
++  result.outcome='passed'
++  await writeFile(path.join(output,'result.json'),JSON.stringify(result,null,2)+'\n','utf8')
++  console.log('三项首轮原触发及恢复边界Edge通过；真实503与另行模拟故障分别标注。')
++}catch(error){if(a)await a.screenshot('failure');await writeFile(path.join(output,'failure.json'),JSON.stringify({error:error.message,result},null,2)+'\n','utf8');throw error}
++finally{if(blocker?.exitCode===null)blocker.kill();if(a)await a.close();if(b)await b.close()}
+diff --git a/scripts/verify_review_fix.py b/scripts/verify_review_fix.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_review_fix.py
+@@ -0,0 +1,80 @@
++"""1.4评审修复：隔离原API/T-02 CLI、真实SQLite忙、当前权限/版本及Edge前端恢复。"""
++import argparse
++from datetime import datetime, timezone, timedelta
++import hashlib
++import json
++from pathlib import Path
++import shutil
++import sqlite3
++import sys
++from tempfile import TemporaryDirectory
++import time
++
++from verify_runtime import ROOT, free_port, run, server, wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_review_runtime import clone, inspect, checked_workspace
++
++
++def hold(workspace):
++    workspace=checked_workspace(workspace)
++    db=sqlite3.connect((workspace/'instance/app.sqlite3').as_uri()+'?mode=rw',uri=True,autocommit=True)
++    try:
++        db.execute('BEGIN IMMEDIATE')
++        (workspace/'fix-lock-ready').write_text('locked',encoding='utf-8')
++        deadline=time.monotonic()+30
++        while time.monotonic()<deadline and not (workspace/'fix-lock-release').exists():time.sleep(.05)
++    finally:
++        if db.in_transaction:db.execute('ROLLBACK')
++        db.close()
++
++
++def verify(output):
++    output.mkdir(parents=True,exist_ok=False)
++    helper_source=ROOT/'scripts/verify_auth_edge.mjs'
++    helper='const reviewPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;\n'+helper_source.read_text(encoding='utf-8').split('let a,b\n')[0].replace("text:'FictionalAuth_甲'",'text:reviewPassword')
++    probe=ROOT/'scripts/review-fix-edge-probe.mjs'
++    generated=ROOT/'.analysis'/f'review-fix-{time.time_ns()}.mjs'
++    generated.write_text(helper+'\n'+probe.read_text(encoding='utf-8'),encoding='utf-8')
++    states=[]
++    for mode in ['demo','development']:
++        local=output/mode;local.mkdir()
++        env=clean_env()
++        with TemporaryDirectory(prefix='review-isolated-fix-',dir=ROOT/'.analysis') as temporary:
++            workspace=Path(temporary)/'review-isolated-app'
++            clone(workspace,local)
++            before=inspect(workspace)
++            env['REVIEW_TEST_PASSWORD']=json.loads((workspace/'private-login.json').read_text(encoding='utf-8'))['password']
++            port=free_port()
++            command=[sys.executable,str(ROOT/'scripts/verify_review_runtime.py'),'--serve','--workspace',str(workspace),'--mode',mode,'--port',str(port)]
++            with server(command,workspace,env,local/'normal.log'):
++                base=f'http://127.0.0.1:{port}';wait_url(base+'/api/system/status')
++                edge_command=[shutil.which('node'),str(generated),base,str(local/'edge'),str(workspace),sys.executable]
++                if mode=='development':
++                    vite_port=free_port();env['BACKEND_PORT']=str(port)
++                    with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,local/'vite.log'):
++                        edge_command[2]=f'http://127.0.0.1:{vite_port}';wait_url(edge_command[2])
++                        run(edge_command,ROOT,env,local,'edge')
++                else:run(edge_command,ROOT,env,local,'edge')
++            after=inspect(workspace)
++            assert after['head']==before['head']
++            assert after['applications'][1]['status']=='rejected' and after['applications'][1]['version']==2
++            assert after['accounts'][1]['membership_status']=='none'
++            assert [p for p in after['profiles'] if p['account_id']!=5]==before['profiles']
++            assert len(after['profiles'])==len(before['profiles'])+1
++            assert next(p for p in after['profiles'] if p['account_id']==5)['platform_key']=='ReviewAdmin14'
++            states.append(dict(mode=mode,before=before,after=after,head_and_unrelated_profiles_unchanged=True,
++                profile_change='账号5先经真实审核通过，新增profile用于普通admin/降级fixture；不是故障半写'))
++    (output/'results.json').write_text(json.dumps(dict(observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),modes=states,
++        code_state='当前未提交修复；完整SHA-256见修复交付manifest',personal_database_used=False,real_mail_attempts=0,mock_deliveries=10,
++        independent_recheck=False,human_acceptance=None,
++        sources={str(p.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in [helper_source,probe,Path(__file__)]}),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('评审三项原触发及安全边界：两模式Edge/真实503/草稿恢复/版本与权限保护通过；不代替原评审复验。')
++
++
++if __name__=='__main__':
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output');parser.add_argument('--hold-lock')
++    args=parser.parse_args()
++    if args.hold_lock:hold(Path(args.hold_lock))
++    elif args.output:verify(Path(args.output).resolve())
++    else:parser.error('指定新输出目录或隔离持锁worker')
