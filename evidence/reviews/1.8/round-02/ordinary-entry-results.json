@@ -1,0 +1,84 @@
+{
+  "observed_at": "2026-11-24T21:34:18.262559+08:00",
+  "cases": [
+    {
+      "case": "baseline-control",
+      "exit_code": 1,
+      "observation": {
+        "events": [
+          "open",
+          "open",
+          "open"
+        ],
+        "tripwires": [],
+        "exit_code": 1,
+        "configuration_root_is_fictional_project": true
+      },
+      "sentinels_unchanged": true,
+      "caller_isolation_wrapper": false,
+      "fictional_config": true
+    },
+    {
+      "case": "ordinary-discovery",
+      "exit_code": 0,
+      "observation": {
+        "events": [],
+        "tripwires": [],
+        "exit_code": 0,
+        "configuration_root_is_fictional_project": false
+      },
+      "sentinels_unchanged": true,
+      "caller_isolation_wrapper": false,
+      "fictional_config": true
+    },
+    {
+      "case": "single-registration",
+      "exit_code": 0,
+      "observation": {
+        "events": [],
+        "tripwires": [],
+        "exit_code": 0,
+        "configuration_root_is_fictional_project": false
+      },
+      "sentinels_unchanged": true,
+      "caller_isolation_wrapper": false,
+      "fictional_config": true
+    },
+    {
+      "case": "single-migration",
+      "exit_code": 0,
+      "observation": {
+        "events": [],
+        "tripwires": [],
+        "exit_code": 0,
+        "configuration_root_is_fictional_project": false
+      },
+      "sentinels_unchanged": true,
+      "caller_isolation_wrapper": false,
+      "fictional_config": true
+    },
+    {
+      "case": "side-effect-guards",
+      "exit_code": 0,
+      "observation": {
+        "events": [
+          "open",
+          "open",
+          "open",
+          "sqlite3.connect",
+          "sqlite3.connect",
+          "open",
+          "socket.connect"
+        ],
+        "tripwires": [],
+        "exit_code": 0,
+        "configuration_root_is_fictional_project": false
+      },
+      "sentinels_unchanged": true,
+      "caller_isolation_wrapper": false,
+      "fictional_config": true
+    }
+  ],
+  "real_mail_attempts": 0,
+  "real_personal_files_used": false
+}

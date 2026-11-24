@@ -1,0 +1,84 @@
+{
+  "stage": "开发期；不是新聊天独立评审或人工接受",
+  "product_events": [
+    {
+      "event_id": "S18-DEV-001",
+      "rule": "PC-14",
+      "observed": "真实createAuth身份核实中先清空account；换邮箱状态把短暂null当身份切换/读取空对象，开始步骤失败；另核对父组件检查期间不得卸载流程组件。",
+      "failure_runs": [
+        {
+          "path": "runs/frontend-01.log",
+          "passed": 173,
+          "failed": 3
+        },
+        {
+          "path": "runs/frontend-02.log",
+          "passed": 173,
+          "failed": 3
+        }
+      ],
+      "resolution": "仅明确匿名/异主时清流程，核实期间隐藏敏感内容；读取账号需非空，组件跨checking保持挂载。",
+      "retest": "runs/frontend-03.log",
+      "retest_passed": 176
+    },
+    {
+      "event_id": "S18-DEV-002",
+      "rule": "PC-08",
+      "observed": "新增反例：旧start/complete失败在重新核实同账号后覆盖新状态；另一页更新email_version后仍留旧流程。",
+      "failure_runs": [
+        {
+          "path": "runs/frontend-04.log",
+          "passed": 176,
+          "failed": 3
+        }
+      ],
+      "resolution": "成功和失败均按身份/操作序号拒绝晚响应；当前邮箱版本变化清旧能力，未知提交须先核对。",
+      "retest": "runs/frontend-05.log",
+      "retest_passed": 179
+    }
+  ],
+  "tool_events": [
+    {
+      "event_id": "S18-TOOL-001",
+      "failure": "runtime-01/demo/edge.log",
+      "observed": "退出动作只存在P05；测试脚本在P08找该按钮导致表达式失败。",
+      "resolution": "先导航P05再调用原logout工具，未改产品以迁就测试。",
+      "retest": "runtime-02/results.json"
+    }
+  ],
+  "later_checks": [
+    {
+      "path": "runs/frontend-06.log",
+      "passed": 180,
+      "failed": 0,
+      "purpose": "补同scope冷却/不同目标不新增限制"
+    },
+    {
+      "path": "runtime-03/results.json",
+      "purpose": "最终页面布局、长地址及发送失败/unknown两模式补查",
+      "result": "通过"
+    },
+    {
+      "path": "runtime-04/results.json",
+      "purpose": "退出后晚发码/最终响应、head换绑及后退两模式补查",
+      "result": "通过"
+    },
+    {
+      "path": "runs/backend-all-01.log",
+      "passed": 387,
+      "failed": 0
+    },
+    {
+      "path": "manual-smoke-01/results.json",
+      "purpose": "仅隔离启动/业务不变；人工0",
+      "result": "通过"
+    }
+  ],
+  "pc_event_count": 2,
+  "adr_conflict_count": 0,
+  "independent_review_executed": false,
+  "human_checks_confirmed": 0,
+  "real_mail_attempts": 0,
+  "post_done_rework": null,
+  "retention": "原始失败/日志/截图不删不覆盖，同一事件多轮不重复计数；没有伪造失败或独立发现。"
+}

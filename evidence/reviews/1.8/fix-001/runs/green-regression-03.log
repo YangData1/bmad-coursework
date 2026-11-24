@@ -1,0 +1,19 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+backend/tests/test_test_isolation.py::test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[all] {"entry": "all", "witness": {"config_reads": [], "personal_database_connections": [], "live_network_attempts": [], "exit_code": 0}, "caller_isolation_wrapper": false}
+{"entry": "all", "witness": {"config_reads": [], "personal_database_connections": [], "live_network_attempts": [], "exit_code": 0}, "sentinel_unchanged": true, "caller_isolation_wrapper": false}
+PASSED
+backend/tests/test_test_isolation.py::test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[single] {"entry": "single", "witness": {"config_reads": [], "personal_database_connections": [], "live_network_attempts": [], "exit_code": 0}, "caller_isolation_wrapper": false}
+{"entry": "single", "witness": {"config_reads": [], "personal_database_connections": [], "live_network_attempts": [], "exit_code": 0}, "sentinel_unchanged": true, "caller_isolation_wrapper": false}
+PASSED
+backend/tests/test_test_isolation.py::test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[guards] {"entry": "guards", "witness": {"config_reads": ["config.toml", "config.toml", "config.toml"], "personal_database_connections": ["fictional-personal.sqlite3", "fictional-personal.sqlite3"], "live_network_attempts": ["socket.connect"], "exit_code": 0}, "caller_isolation_wrapper": false}
+{"entry": "guards", "witness": {"config_reads": ["config.toml", "config.toml", "config.toml"], "personal_database_connections": ["fictional-personal.sqlite3", "fictional-personal.sqlite3"], "live_network_attempts": ["socket.connect"], "exit_code": 0}, "sentinel_unchanged": true, "caller_isolation_wrapper": false}
+PASSED
+
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+============================== 3 passed in 5.52s ==============================

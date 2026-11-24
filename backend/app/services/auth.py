@@ -32,7 +32,7 @@ def identity(db, account):
     role = 'head' if head == account['id'] else account['management_role']
     shared = current_app.config['APP_MODE'] != 'bootstrap' and account['membership_status'] == 'active'
     return {
-        'account': {key: account[key] for key in ('login_name', 'email', 'membership_status', 'management_role')}
+        'account': {key: account[key] for key in ('login_name', 'email', 'email_version', 'membership_status', 'management_role')}
                    | {'account_id': account['id'], 'role': role},
         'permissions': {'own_account': True, 'shared': shared,
                         'management': shared and role in {'admin', 'head'}, 'head': shared and role == 'head'},

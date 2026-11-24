@@ -1,5 +1,27 @@
 # 跨课题组服务器资源使用登记与协调系统
 
+## 故事1.8已由A明确接受，状态done
+
+A在完成Mock环境12项本人检查、真实QQ一封邮件的收信/用码/联系查询/新旧邮箱登录及同库重启闭环，并阅读最终汇总后，明确回复“接受故事1.8”。规格与原生状态已同步done，本故事8点、累计已验收业务50点；7条done、13条backlog，史诗1仍in-progress。接受后首次时钟观测为2026-11-24T22:38:37+08:00（非消息/点击精确时刻）。
+
+当前入口：[接受收口](evidence/acceptance/1.8/closeout.md)、[接受决定](evidence/acceptance/1.8/acceptance-decision.json)、[本人检查记录](evidence/acceptance/1.8/manual-acceptance.md)、[最终验收汇总原件](evidence/acceptance/1.8/final-acceptance-summary.md)。原汇总中的“等待接受”保留其展示时点，不代表当前状态。S18-REVIEW-001已由[第二轮独立复验](evidence/reviews/1.8/round-02/report.md)关闭，无新增问题；首轮有保留结论及隔离失败/保护重跑历史原样保留。
+
+最新完整源码差异及新增文件见[fix-001交付](evidence/reviews/1.8/fix-001/delivery-01/manifest.json)；接受后的[文件清单](evidence/acceptance/1.8/accepted-files.txt)、[指纹](evidence/acceptance/1.8/accepted-manifest.json)及[机械核对](evidence/acceptance/1.8/accepted-state-checks.json)记录当前状态。真实HEAD/main仍为`823de9ab3ca313d9bbb418d137f168154676326a`，Git索引为空；本次仅文件收口，不重跑既有测试，不新增发信、不读写个人库/凭据，不代停隔离服务。未暂存、提交或推送，不开始其他故事，1.7/2.1继续冻结。未来登记、找回、关联修正、角色变更及完整NFR义务保留。
+
+## 故事1.8开发送审时点记录（历史）
+
+**首轮独立评审及修复接续**：未发现1.8新增产品缺陷，但S18-REVIEW-001为P2既有测试隔离缺口，原defer/open和有保留结论保留。现已把配置根/环境/个人文件与库/SMTP网络保护内置到公共pytest前置，普通测试入口无需wrapper；[修复报告](evidence/reviews/1.8/fix-001/report.md)及[原评审复验请求](evidence/reviews/1.8/fix-001/recheck-request.md)。最新完整源码/新增文件/指纹见[fix-001交付](evidence/reviews/1.8/fix-001/delivery-01/manifest.json)，普通后端390项通过，待原评审独立关闭，不自动转done。旧开发全量同样经过该既有配置读取路径，旧“未读取个人配置/凭据”表述不能作为无保留隔离结论；原始记录保留，本轮不回查真实内容确认。本次修复只用虚构配置/隔离副本，未读取个人配置或凭据，真实发信0。
+
+P05已可同页验证新邮箱后更换本人联系/邮箱登录地址；成功前旧址继续生效，成功后原ID、密码、登录版本、资格/角色/head和已核对关联保持。P08读取新当前邮箱，已撤销资格者换邮箱不恢复共享权限。当前为**review/in-review，尚未接受**；1.1—1.6累计已验收42点保持，1.7/2.1继续冻结。
+
+- [逐项AC及开发报告](evidence/acceptance/1.8/report.md)：387后端/180前端、构建、两模式稳定Edge/重启、原审核/context/IDNA回归通过；真实QQ收信待验证，不以Mock替代。
+- [每批三项人工指南](evidence/acceptance/1.8/manual-check-guide.md)及[未执行记录](evidence/acceptance/1.8/manual-acceptance.md)：全新虚构隔离副本已准备并smoke，不碰个人库/配置或既有凭据。
+- [新聊天独立评审请求](evidence/reviews/1.8/new-review-request.md)、[完整源码差异](evidence/reviews/1.8/delivery-01/source.patch)、[新增/修改清单](evidence/reviews/1.8/delivery-01/files.txt)及[大小/指纹](evidence/reviews/1.8/delivery-01/manifest.json)。基线为`823de9ab3ca313d9bbb418d137f168154676326a`，Git未暂存提交推送。
+
+从项目根运行全新人工隔离副本：`uv run --frozen python scripts/email_change_manual.py start --port 8018`；本机查看新生成虚构口令用`open-login`，Mock收件箱用`open-inbox`。具体独立窗口和操作顺序见指南。当前工具禁止真实SMTP；**真实QQ测试必须先说明隔离测试库、收件地址和换邮箱用途，再等明确确认**，不要把授权码/密码贴聊天。
+
+自动复验：`uv run --frozen python -m pytest -v -s`、`npm.cmd --prefix frontend test`、`npm.cmd --prefix frontend run build`，本故事两模式运行用`uv run --frozen python scripts/verify_email_change_runtime.py --output .analysis/email-change-new-check`（输出目录须为新目录）。当前无新增迁移/依赖，0001—0004/规则/锁原字节保持。登记、找回grant、真实关联修正/角色变更及完整NFR仍按后续故事接续。
+
 ## 故事1.6已由A明确接受，状态done
 
 普通管理员/主管理员可在原P10“成员资格维护”选择普通成员，普通确认后撤销；服务端按当前权限和目标重新核验，保留原账号/资料/邮箱/申请及登录版本。旧P08共享请求拒绝，本人仍可原账号重申，经真实审核才恢复普通成员。管理人员须先按角色规则处理；不新增一键恢复、邮件或服务器控制。

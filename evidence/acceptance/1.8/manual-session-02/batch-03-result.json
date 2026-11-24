@@ -1,0 +1,38 @@
+{
+  "observed_at": "2026-11-24T21:55:39.360050+08:00",
+  "human_statement": "都符合预期",
+  "reported_steps": [
+    "M-07",
+    "M-08",
+    "M-09"
+  ],
+  "confirmed_steps": [
+    "M-07",
+    "M-08"
+  ],
+  "pending_reconciliation": [
+    "M-09"
+  ],
+  "confirmed_total": 8,
+  "actual_state": "batch-03-state-observation.json",
+  "flows": [
+    {
+      "id": 7,
+      "account_id": 3,
+      "target_email": "manual-revoked18@example.org",
+      "closed_at": null,
+      "expires_at": 1795529005513,
+      "failed_attempts": 0,
+      "consumed_at": null,
+      "invalidated_at": null,
+      "send_state": "accepted",
+      "expired_at_observation": false
+    }
+  ],
+  "discrepancy": "A反馈三项符合；只读库中乙撤销成功但邮箱仍旧址，换邮箱flow未关闭/未消费。M09先不计通过，等待本人页面补查。",
+  "code_or_token_read": false,
+  "personal_database_accessed": false,
+  "real_mail_attempts_by_assistant": 0,
+  "accepted_at": null,
+  "initial_check_failure": "首次机器核对预期乙已换绑的断言失败；未写入9/12或覆盖实际状态，另存只读观测核实差异。"
+}

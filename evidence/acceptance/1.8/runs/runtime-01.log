@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_email_change_runtime.py", line 124, in <module>
+    elif a.output: verify(Path(a.output).resolve())
+                   ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_email_change_runtime.py", line 95, in verify
+    run(args + [base, str(local / 'edge'), str(workspace)], ROOT, env, local, 'edge')
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_runtime.py", line 78, in run
+    raise RuntimeError(f"{name}退出码{result.returncode}，详见单独日志")
+RuntimeError: edge退出码1，详见单独日志

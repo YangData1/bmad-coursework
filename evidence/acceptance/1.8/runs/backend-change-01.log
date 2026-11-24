@@ -1,0 +1,57 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 39 items
+
+backend/tests/test_email_change.py::test_old_until_verified_and_atomic_identity_and_sessions PASSED
+backend/tests/test_email_change.py::test_invalid_email_keeps_old_and_flow[] PASSED
+backend/tests/test_email_change.py::test_invalid_email_keeps_old_and_flow[bad] PASSED
+backend/tests/test_email_change.py::test_invalid_email_keeps_old_and_flow[\nalpha@example.org] PASSED
+backend/tests/test_email_change.py::test_invalid_email_keeps_old_and_flow[a@exa\rmple.org] PASSED
+backend/tests/test_email_change.py::test_invalid_email_keeps_old_and_flow[None] PASSED
+backend/tests/test_email_change.py::test_invalid_email_keeps_old_and_flow[1] PASSED
+backend/tests/test_email_change.py::test_normalization_and_duplicate_at_prepare_and_finish PASSED
+backend/tests/test_email_change.py::test_auth_csrf_whitelist_and_cross_account_purpose_target PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[123456] PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[\uff11\uff12\uff13\uff14\uff15\uff16] PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[12345] PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[1234567] PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[ 123456] PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[12345a] PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[None] PASSED
+backend/tests/test_email_change.py::test_expiry_boundary[599999-200] PASSED
+backend/tests/test_email_change.py::test_expiry_boundary[600000-409] PASSED
+backend/tests/test_email_change.py::test_expiry_boundary[600001-409] PASSED
+backend/tests/test_email_change.py::test_fifth_error_is_committed PASSED
+backend/tests/test_email_change.py::test_resend_boundaries_distinct_code_and_failed_no_restore[accepted-200] PASSED
+backend/tests/test_email_change.py::test_resend_boundaries_distinct_code_and_failed_no_restore[unknown-200] PASSED
+backend/tests/test_email_change.py::test_resend_boundaries_distinct_code_and_failed_no_restore[failed-409] PASSED
+backend/tests/test_email_change.py::test_unconfigured_and_callback_failure_prepared_usable PASSED
+backend/tests/test_email_change.py::test_fault_rolls_back_all_then_retry[replace_email] PASSED
+backend/tests/test_email_change.py::test_fault_rolls_back_all_then_retry[consume] PASSED
+backend/tests/test_email_change.py::test_fault_rolls_back_all_then_retry[close_old_capabilities] PASSED
+backend/tests/test_email_change.py::test_real_revocation_contact_login_and_head_preserved 正式撤销→本人换邮箱→有效成员新联系/停用提示→撤销本人403，head换址保持唯一归属；原资格/角色/profile/申请/登录版本保持。
+PASSED
+backend/tests/test_email_change_concurrency.py::test_overlapping_finish_only_one_winner[same_code] {"case": "same_code", "trace": [{"thread": 267620, "connection": 2071313159152, "entered_ns": 819923266124700}, {"thread": 274828, "connection": 2071314846944, "entered_ns": 819923266167000}], "responses": [{"status": 409, "code": "EMAIL_VERSION_CONFLICT", "finished_ns": 819923280070200}, {"status": 200, "code": "EMAIL_CHANGED", "finished_ns": 819923268802400}], "third_connection": {"versions": [2], "consumed_count": 1}}
+PASSED
+backend/tests/test_email_change_concurrency.py::test_overlapping_finish_only_one_winner[same_account_targets] {"case": "same_account_targets", "trace": [{"thread": 281008, "connection": 2071314845984, "entered_ns": 819923521486000}, {"thread": 299084, "connection": 2071314845504, "entered_ns": 819923521529600}], "responses": [{"status": 200, "code": "EMAIL_CHANGED", "finished_ns": 819923524257100}, {"status": 409, "code": "EMAIL_VERSION_CONFLICT", "finished_ns": 819923530463600}], "third_connection": {"versions": [2], "consumed_count": 1}}
+PASSED
+backend/tests/test_email_change_concurrency.py::test_overlapping_finish_only_one_winner[different_accounts_target] {"case": "different_accounts_target", "trace": [{"thread": 271548, "connection": 2071314845984, "entered_ns": 819923851370400}, {"thread": 294480, "connection": 2071314843344, "entered_ns": 819923851434800}], "responses": [{"status": 200, "code": "EMAIL_CHANGED", "finished_ns": 819923853935200}, {"status": 409, "code": "EMAIL_REGISTERED", "finished_ns": 819923857713500}], "third_connection": {"versions": [2, 1], "consumed_count": 1}}
+PASSED
+backend/tests/test_email_change_concurrency.py::test_controlled_resend_and_fifth_wrong_competition[resend] {"case": "受控事务次序", "winner": "resend", "trace": [{"actor": "verify", "connection": 2071314844304, "entered_ns": 819924161374800}, {"actor": "resend", "connection": 2071314843584, "entered_ns": 819924161402100}], "responses": {"resend": "MAIL_ACCEPTED", "verify": "FLOW_INVALID"}}
+PASSED
+backend/tests/test_email_change_concurrency.py::test_controlled_resend_and_fifth_wrong_competition[verify] {"case": "受控事务次序", "winner": "verify", "trace": [{"actor": "resend", "connection": 2071314843344, "entered_ns": 819924468931500}, {"actor": "verify", "connection": 2071314844784, "entered_ns": 819924468977700}], "responses": {"resend": "EMAIL_UNCHANGED", "verify": "EMAIL_CHANGED"}}
+PASSED
+backend/tests/test_email_change_concurrency.py::test_controlled_resend_and_fifth_wrong_competition[fifth_wrong] {"case": "受控事务次序", "winner": "fifth_wrong", "trace": [{"actor": "fifth_wrong", "connection": 2071314854864, "entered_ns": 819924790554600}, {"actor": "correct", "connection": 2071314855344, "entered_ns": 819924790645000}], "responses": {"fifth_wrong": "CODE_INCORRECT", "correct": "CODE_UNAVAILABLE"}}
+PASSED
+backend/tests/test_email_change_concurrency.py::test_controlled_resend_and_fifth_wrong_competition[correct] {"case": "受控事务次序", "winner": "correct", "trace": [{"actor": "fifth_wrong", "connection": 2071314853424, "entered_ns": 819925116265200}, {"actor": "correct", "connection": 2071314851504, "entered_ns": 819925116343100}], "responses": {"fifth_wrong": "EMAIL_VERSION_CONFLICT", "correct": "EMAIL_CHANGED"}}
+PASSED
+backend/tests/test_email_change_concurrency.py::test_same_scope_resend_gate_across_sessions PASSED
+backend/tests/test_email_change_concurrency.py::test_lock_wait_rechecks_session[start] PASSED
+backend/tests/test_email_change_concurrency.py::test_lock_wait_rechecks_session[complete] PASSED
+backend/tests/test_email_change_concurrency.py::test_smtp_wait_allows_write_and_late_callback_cannot_revive SMTP等待期间其他写入及新代消费成功；晚回调仅更新旧代发送字段，旧代仍作废，新代消费/flow关闭保持。
+PASSED
+
+============================= 39 passed in 8.76s ==============================

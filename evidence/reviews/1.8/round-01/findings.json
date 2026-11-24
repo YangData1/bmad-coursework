@@ -1,0 +1,41 @@
+{
+  "story": "1.8",
+  "baseline_commit": "823de9ab3ca313d9bbb418d137f168154676326a",
+  "review_mode": "full",
+  "new_product_findings": [],
+  "decision_needed": [],
+  "patch": [],
+  "defer": [
+    {
+      "id": "S18-REVIEW-001",
+      "source": "verification-gap",
+      "severity": "P2",
+      "verdict": "medium",
+      "status": "open",
+      "pre_existing": true,
+      "title": "既有全量测试正常模式工厂隐式读取个人配置",
+      "locations": [
+        "backend/tests/test_registration.py:291",
+        "backend/tests/test_migrations.py:82",
+        "backend/app/config.py:38"
+      ],
+      "detail": "两个既有测试覆盖数据库和应用密钥但未隔离config.PROJECT_ROOT。load_config先读取instance/config.toml再合并overrides，未覆盖邮件字段可被保留。首轮本次复验经过该路径，随后仅Test-Path确认文件存在，按实际隔离事件记录；未检查配置内容以判定是否含凭据。个人数据库未操作，真实发信0。",
+      "reproduction": "uv run --frozen python evidence/reviews/1.8/round-01/config_read_probe.py；只在全新临时目录使用明确虚构的配置字段。",
+      "evidence": [
+        "backend-all-01.log",
+        "config-read-probe.json",
+        "config_read_probe.py",
+        "isolation-02.json",
+        "backend-all-02-isolated.log"
+      ],
+      "recommended_resolution": "公共测试前置隔离所有正常模式工厂的配置根与SMTP环境；保留个人文件访问及真实SMTP保护。",
+      "disposition_reason": "真实基线已有、未由1.8引入；本轮仅评审记录，不修改产品或既有测试。临时评审wrapper安全重跑通过，不能视为永久修复。"
+    }
+  ],
+  "rejected": [],
+  "overall": "未发现1.8新增产品缺陷；1项P2既有验证隔离问题未修复，不出具全部验证无保留通过结论。",
+  "real_mail_verified": false,
+  "human_checks_confirmed": 0,
+  "human_acceptance": null,
+  "story_status_unchanged": "review/in-review"
+}

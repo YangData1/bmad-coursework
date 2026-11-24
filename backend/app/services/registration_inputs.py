@@ -78,21 +78,21 @@ def login_details(payload):
     return ('email_key' if is_email else 'login_key', key), password
 
 
-def flow_request(payload, *, with_code=False):
+def flow_request(payload, *, with_code=False, label='注册'):
     required = {'flow_id', 'flow_token', 'generation', 'submission_version', 'email'}
     if with_code:
         required.add('code')
     if not isinstance(payload, dict) or set(payload) != required:
-        raise RegistrationError('FLOW_INVALID', '注册流程无效，请重新填写并获取验证码。', 409)
+        raise RegistrationError('FLOW_INVALID', f'{label}流程无效，请重新填写并获取验证码。', 409)
     for key in ('flow_id', 'generation', 'submission_version'):
         if type(payload[key]) is not int or payload[key] < 1:
-            raise RegistrationError('FLOW_INVALID', '注册流程无效。', 409)
+            raise RegistrationError('FLOW_INVALID', f'{label}流程无效。', 409)
     if not isinstance(payload['flow_token'], str) or len(payload['flow_token']) != 43:
-        raise RegistrationError('FLOW_INVALID', '注册流程无效。', 409)
+        raise RegistrationError('FLOW_INVALID', f'{label}流程无效。', 409)
     try:
         _, key = email_address(payload['email'])
     except ValueError:
-        raise RegistrationError('FLOW_INVALID', '注册邮箱与流程不匹配。', 409) from None
+        raise RegistrationError('FLOW_INVALID', f'{label}邮箱与流程不匹配。', 409) from None
     if with_code and (not isinstance(payload['code'], str) or not re.fullmatch(r'[0-9]{6}', payload['code'])):
         raise RegistrationError('VALIDATION_ERROR', '请输入六位数字验证码。', field_errors={'code': '验证码须为六位ASCII数字，保留开头的0。'})
     return key

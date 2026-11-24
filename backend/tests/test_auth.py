@@ -39,7 +39,7 @@ def test_dual_identifier_stable_identity_independent_sessions_and_logout(app, cl
         assert response.status_code == 200
         context = client.get('/api/me/account')
         assert context.json['data']['account'] == dict(account_id=a['id'], login_name=a['login_name'],
-            email=a['email'], membership_status='none', management_role='member', role='member')
+            email=a['email'], email_version=1, membership_status='none', management_role='member', role='member')
         assert context.json['data']['permissions'] == dict(own_account=True, shared=False, management=False, head=False)
         assert context.headers['Cache-Control'] == 'no-store'
     for value in ['other@example.org', 'other_乙']:

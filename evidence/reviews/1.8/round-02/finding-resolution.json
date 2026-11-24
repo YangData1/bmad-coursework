@@ -1,0 +1,43 @@
+{
+  "story": "1.8",
+  "baseline_commit": "823de9ab3ca313d9bbb418d137f168154676326a",
+  "issue_id": "S18-REVIEW-001",
+  "previous_severity": "P2",
+  "previous_status": "open/defer",
+  "current_status": "closed",
+  "resolution": "独立复验确认修复；普通pytest公共前置自动隔离，无需首轮wrapper",
+  "verified_source": [
+    "backend/tests/conftest.py",
+    "backend/tests/test_test_isolation.py"
+  ],
+  "evidence": [
+    "scope-check.json",
+    "baseline-control.log",
+    "ordinary-discovery.log",
+    "single-registration.log",
+    "single-migration.log",
+    "side-effect-guards.log",
+    "ordinary-entry-results.json",
+    "backend-all-01.log",
+    "ordinary-full-invocation.json"
+  ],
+  "basis": [
+    "旧conftest在正确虚构根中产生3次配置打开并触发预期红灯",
+    "修复后普通发现95项、两个原触发入口各1项通过，配置/数据库/网络访问尝试0",
+    "独立9项越界由提交防护提前拒绝，最后一层兜底未触发，虚构哨兵保持",
+    "普通全量入口390项通过、无skip、无wrapper；公共隔离摘要越界尝试空，虚构环境数据库哨兵保持",
+    "16项SMTP协议模拟测试及原业务/并发/回滚/迁移回归正常执行",
+    "当前源码及原始证据指纹核对一致"
+  ],
+  "new_findings": [],
+  "historical_record": "首轮findings/report及首次隐式个人配置读取事件原样保留；本文件接续当前状态，不回写首轮为无保留通过",
+  "personal_config_read_this_recheck": false,
+  "personal_credentials_read_this_recheck": false,
+  "personal_database_used_this_recheck": false,
+  "real_mail_attempts": 0,
+  "human_checks_confirmed": 0,
+  "human_acceptance": null,
+  "story_status_unchanged": "review/in-review",
+  "accepted_business_points_unchanged": 42,
+  "closed_recorded_at": "2026-11-24T21:39:01.041877+08:00"
+}

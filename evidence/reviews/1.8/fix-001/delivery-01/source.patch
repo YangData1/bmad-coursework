@@ -1,0 +1,2044 @@
+diff --git a/backend/app/__init__.py b/backend/app/__init__.py
+index d0e6a4a..b9f9ae1 100644
+--- a/backend/app/__init__.py
++++ b/backend/app/__init__.py
+@@ -12,6 +12,7 @@ from .api.membership import membership_api
+ from .api.membership_review import membership_review_api
+ from .api.platform_lookup import platform_lookup_api
+ from .api.membership_revocation import membership_revocation_api
++from .api.email_change import email_change_api
+ from .config import ConfigurationError, PROJECT_ROOT, load_config
+ from .data.database import opened, teardown_db
+ from .data.migrations import upgrade, validate
+@@ -53,6 +54,7 @@ def create_app(overrides=None):
+     app.register_blueprint(membership_review_api)
+     app.register_blueprint(platform_lookup_api)
+     app.register_blueprint(membership_revocation_api)
++    app.register_blueprint(email_change_api)
+     app.teardown_appcontext(teardown_db)
+ 
+     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+diff --git a/backend/app/services/auth.py b/backend/app/services/auth.py
+index b519e1a..d5d77ae 100644
+--- a/backend/app/services/auth.py
++++ b/backend/app/services/auth.py
+@@ -32,7 +32,7 @@ def identity(db, account):
+     role = 'head' if head == account['id'] else account['management_role']
+     shared = current_app.config['APP_MODE'] != 'bootstrap' and account['membership_status'] == 'active'
+     return {
+-        'account': {key: account[key] for key in ('login_name', 'email', 'membership_status', 'management_role')}
++        'account': {key: account[key] for key in ('login_name', 'email', 'email_version', 'membership_status', 'management_role')}
+                    | {'account_id': account['id'], 'role': role},
+         'permissions': {'own_account': True, 'shared': shared,
+                         'management': shared and role in {'admin', 'head'}, 'head': shared and role == 'head'},
+diff --git a/backend/app/services/registration.py b/backend/app/services/registration.py
+index 213b55c..ab64bc4 100644
+--- a/backend/app/services/registration.py
++++ b/backend/app/services/registration.py
+@@ -1,12 +1,7 @@
+ """注册服务拥有准备、回写和最终消费的各自短事务；网络/哈希在锁外。"""
+ 
+-from datetime import datetime, timezone
+-import hashlib
+ import hmac
+-import json
+ import secrets
+-import sqlite3
+-import time
+ 
+ from flask import current_app
+ from werkzeug.security import generate_password_hash
+@@ -14,23 +9,8 @@ from werkzeug.security import generate_password_hash
+ from ..data import registration as data
+ from ..data.database import get_db, transaction
+ from .registration_inputs import RegistrationError, flow_request, registration_details
+-
+-
+-def now_ms():
+-    return time.time_ns() // 1_000_000
+-
+-
+-def iso(ms):
+-    return datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
+-
+-
+-def token_hash(token):
+-    return hashlib.sha256(token.encode('utf-8')).hexdigest()
+-
+-
+-def code_mac(flow, generation, code):
+-    context = json.dumps([flow['id'], flow['purpose'], flow['subject_key'], flow['target_email_key'], generation, code], ensure_ascii=False, separators=(',', ':'))
+-    return hmac.new(current_app.config['OTP_HMAC_KEY'].encode(), context.encode(), hashlib.sha256).hexdigest()
++from .email_verification import (now_ms, iso, token_hash, prepare_challenge, verify_challenge,
++                                 update_send_state, deliver)
+ 
+ 
+ def reject_duplicate(db, login_key, email_key):
+@@ -52,8 +32,7 @@ def bound_flow(db, payload, email_key):
+ 
+ 
+ def send_callback(db, flow_id, generation, state):
+-    with transaction(db):
+-        db.execute('UPDATE email_challenges SET send_state=?,send_finished_at=? WHERE flow_id=? AND generation=?', (state, now_ms(), flow_id, generation))
++    update_send_state(db, flow_id, generation, state, now_ms())
+ 
+ 
+ def begin(payload):
+@@ -79,22 +58,8 @@ def begin(payload):
+         else:
+             flow_id = db.execute("INSERT INTO email_flows(purpose,subject_key,target_email,target_email_key,current_generation,submission_version,flow_token_hash,resend_at,created_at,draft_login_name,draft_login_key,draft_password_hash) VALUES('register',?,?,?,?,?,?,?,?,?,?,?)", (email_key,address,email_key,generation,generation,token_hash(capability),now+60_000,now,login,login_key,password_hash)).lastrowid
+         flow = data.flow(db, flow_id)
+-        previous_challenge = data.challenge(db, flow_id, generation-1) if previous else None
+-        while True:
+-            code = f'{secrets.randbelow(1_000_000):06d}'
+-            if previous_challenge is None or not hmac.compare_digest(previous_challenge['code_mac'], code_mac(flow, generation-1, code)):
+-                break
+-        db.execute("INSERT INTO email_challenges(flow_id,generation,code_mac,created_at,expires_at,send_state) VALUES(?,?,?,?,?,'prepared')", (flow_id,generation,code_mac(flow,generation,code),now,now+600_000))
+-    try:
+-        state = mail.send(recipient=address, subject='系统账号注册验证码', body=f'本次用途：注册本人系统账号。\n验证码：{code}\n验证码自生成起10分钟有效，仅可使用一次。请勿向他人提供。')
+-        if state not in {'accepted', 'failed', 'unknown'}:
+-            state = 'unknown'
+-    except Exception:
+-        state = 'unknown'
+-    try:
+-        send_callback(db, flow_id, generation, state)
+-    except sqlite3.DatabaseError:
+-        state = 'unknown'
++        code = prepare_challenge(db, flow, now)
++    state = deliver(mail, db, flow, code, send_callback, subject='系统账号注册验证码', purpose='注册本人系统账号')
+     return {
+         'flow_id': flow_id, 'flow_token': capability, 'generation': generation,
+         'submission_version': generation, 'email': address, 'send_state': state,
+@@ -109,16 +74,8 @@ def finish(payload):
+     with transaction(db):
+         now = now_ms()
+         flow = bound_flow(db, payload, email_key)
+-        challenge = data.challenge(db, flow['id'], flow['current_generation'])
+-        if (flow['closed_at'] is not None or challenge is None or challenge['consumed_at'] is not None
+-                or challenge['invalidated_at'] is not None or challenge['failed_attempts'] >= 5
+-                or now >= challenge['expires_at'] or challenge['send_state'] == 'failed'):
+-            raise RegistrationError('CODE_UNAVAILABLE', '验证码已失效、已使用或发送明确失败，请按原60秒规则重新获取。', 409, {'code': '当前验证码不可用。'})
+-        if not hmac.compare_digest(challenge['code_mac'], code_mac(flow, flow['current_generation'], payload['code'])):
+-            attempts = challenge['failed_attempts'] + 1
+-            db.execute('UPDATE email_challenges SET failed_attempts=?,invalidated_at=? WHERE id=?', (attempts, now if attempts == 5 else None, challenge['id']))
+-            wrong = RegistrationError('CODE_INCORRECT', '验证码错误。' if attempts < 5 else '已连续错误5次，验证码失效，请重新获取。', 422, {'code': f'验证码错误，剩余{5-attempts}次。'})
+-        else:
++        challenge, wrong = verify_challenge(db, flow, payload['code'], now)
++        if wrong is None:
+             reject_duplicate(db, flow['draft_login_key'], flow['target_email_key'])
+             account_id = data.create_account(db, flow, now)
+             db.execute('UPDATE email_challenges SET consumed_at=? WHERE id=?', (now, challenge['id']))
+diff --git a/backend/app/services/registration_inputs.py b/backend/app/services/registration_inputs.py
+index 0d77c81..2c4928d 100644
+--- a/backend/app/services/registration_inputs.py
++++ b/backend/app/services/registration_inputs.py
+@@ -78,21 +78,21 @@ def login_details(payload):
+     return ('email_key' if is_email else 'login_key', key), password
+ 
+ 
+-def flow_request(payload, *, with_code=False):
++def flow_request(payload, *, with_code=False, label='注册'):
+     required = {'flow_id', 'flow_token', 'generation', 'submission_version', 'email'}
+     if with_code:
+         required.add('code')
+     if not isinstance(payload, dict) or set(payload) != required:
+-        raise RegistrationError('FLOW_INVALID', '注册流程无效，请重新填写并获取验证码。', 409)
++        raise RegistrationError('FLOW_INVALID', f'{label}流程无效，请重新填写并获取验证码。', 409)
+     for key in ('flow_id', 'generation', 'submission_version'):
+         if type(payload[key]) is not int or payload[key] < 1:
+-            raise RegistrationError('FLOW_INVALID', '注册流程无效。', 409)
++            raise RegistrationError('FLOW_INVALID', f'{label}流程无效。', 409)
+     if not isinstance(payload['flow_token'], str) or len(payload['flow_token']) != 43:
+-        raise RegistrationError('FLOW_INVALID', '注册流程无效。', 409)
++        raise RegistrationError('FLOW_INVALID', f'{label}流程无效。', 409)
+     try:
+         _, key = email_address(payload['email'])
+     except ValueError:
+-        raise RegistrationError('FLOW_INVALID', '注册邮箱与流程不匹配。', 409) from None
++        raise RegistrationError('FLOW_INVALID', f'{label}邮箱与流程不匹配。', 409) from None
+     if with_code and (not isinstance(payload['code'], str) or not re.fullmatch(r'[0-9]{6}', payload['code'])):
+         raise RegistrationError('VALIDATION_ERROR', '请输入六位数字验证码。', field_errors={'code': '验证码须为六位ASCII数字，保留开头的0。'})
+     return key
+diff --git a/backend/tests/conftest.py b/backend/tests/conftest.py
+index e350ae9..cdd0613 100644
+--- a/backend/tests/conftest.py
++++ b/backend/tests/conftest.py
+@@ -1,10 +1,97 @@
++"""普通pytest入口的公共隔离；正常模式工厂也不得接触个人配置/库/SMTP。"""
++
++import json
++import os
++from pathlib import Path
++import smtplib
++import sys
++from tempfile import TemporaryDirectory
++from urllib.parse import unquote, urlsplit
++
+ import pytest
+ 
++ROOT = Path(__file__).resolve().parents[2]
++BLOCKED = []
++APP_ENV = {'APP_MODE', 'DATABASE_PATH', 'SECRET_KEY', 'OTP_HMAC_KEY',
++           'DB_BUSY_TIMEOUT_MS', 'COOKIE_SECURE'}
++
++
++def private_path(value):
++    if not isinstance(value, (str, bytes, os.PathLike)):
++        return False
++    candidate = Path(os.fsdecode(value)).resolve()
++    return candidate.is_relative_to(ROOT / 'backend/instance') or candidate.is_relative_to(ROOT / 'instance') or (
++        candidate.parent == ROOT and (candidate.name == '.env' or candidate.name.startswith('.env.') and candidate.name != '.env.example'))
++
++
++def audit(event, args):
++    blocked = False
++    if event == 'open':
++        blocked = private_path(args[0])
++    elif event == 'sqlite3.connect':
++        value = os.fsdecode(args[0])
++        if value.startswith('file:'):
++            value = unquote(urlsplit(value).path)
++            if os.name == 'nt' and len(value) > 2 and value[0] == '/' and value[2] == ':':
++                value = value[1:]
++        blocked = private_path(value)
++    elif event in {'smtplib.connect', 'socket.connect'}:
++        blocked = True
++    if blocked:
++        BLOCKED.append(event)  # 只记类别，不记录路径内容、凭据或网络参数。
++        raise AssertionError('测试隔离拒绝个人文件/数据库或真实网络访问。')
++
++
++sys.addaudithook(audit)
++
++
++def clean_environment(monkeypatch=None):
++    for key in list(os.environ):
++        if key.startswith('SMTP_') or key in APP_ENV:
++            if monkeypatch is None:
++                os.environ.pop(key, None)
++            else:
++                monkeypatch.delenv(key, raising=False)
++
++
++def forbidden_smtp(*_args, **_kwargs):
++    BLOCKED.append('smtp_constructor')
++    raise AssertionError('测试禁止真实SMTP；邮件协议测试必须显式注入虚构适配器。')
++
++
++# 在收集测试模块之前生效，而不是等某个app fixture被使用。
++clean_environment()
++smtplib.SMTP = smtplib.SMTP_SSL = forbidden_smtp
++
+ from app import create_app
++import app.config as app_config
++
++_CONFIG_DIRECTORY = TemporaryDirectory(prefix='pytest-empty-config-')
++app_config.PROJECT_ROOT = Path(_CONFIG_DIRECTORY.name)
++
++
++def pytest_terminal_summary(terminalreporter):
++    # 普通入口自动留证，不需要额外CLI选项或调用者wrapper。
++    terminalreporter.write_line('TEST_ISOLATION ' + json.dumps(dict(
++        personal_file_or_database_or_network_attempts_blocked=BLOCKED,
++        configuration_root='测试收集期临时根及每用例空临时根', caller_wrapper_required=False),
++        ensure_ascii=False))
++
++
++def pytest_unconfigure(config):
++    _CONFIG_DIRECTORY.cleanup()
++
++
++@pytest.fixture(autouse=True)
++def isolate_configuration(monkeypatch, tmp_path):
++    clean_environment(monkeypatch)
++    monkeypatch.setattr(app_config, 'PROJECT_ROOT', tmp_path / 'empty-config-root')
++    monkeypatch.setattr(smtplib, 'SMTP', forbidden_smtp)
++    monkeypatch.setattr(smtplib, 'SMTP_SSL', forbidden_smtp)
+ 
+ 
+ @pytest.fixture
+-def app():
++def app(isolate_configuration):
+     application = create_app({"APP_MODE": "test"})
+     yield application
+     application.extensions["test_directory"].cleanup()
+diff --git a/backend/tests/test_auth.py b/backend/tests/test_auth.py
+index 85e5214..1ccc3bc 100644
+--- a/backend/tests/test_auth.py
++++ b/backend/tests/test_auth.py
+@@ -39,7 +39,7 @@ def test_dual_identifier_stable_identity_independent_sessions_and_logout(app, cl
+         assert response.status_code == 200
+         context = client.get('/api/me/account')
+         assert context.json['data']['account'] == dict(account_id=a['id'], login_name=a['login_name'],
+-            email=a['email'], membership_status='none', management_role='member', role='member')
++            email=a['email'], email_version=1, membership_status='none', management_role='member', role='member')
+         assert context.json['data']['permissions'] == dict(own_account=True, shared=False, management=False, head=False)
+         assert context.headers['Cache-Control'] == 'no-store'
+     for value in ['other@example.org', 'other_乙']:
+diff --git a/frontend/src/styles.css b/frontend/src/styles.css
+index f85536a..21144c0 100644
+--- a/frontend/src/styles.css
++++ b/frontend/src/styles.css
+@@ -81,5 +81,6 @@ select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(-
+   main { padding: 20px; }
+ }
+ .revocation-panel { margin-top: 24px; }
++.email-change { margin: 24px 0; border-top: 1px solid var(--border); padding-top: 24px; }
+ .dialog-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+ .danger-button { color: var(--danger, #FFB4BD); background: var(--raised, #202D45); border: 1px solid currentColor; }
+diff --git a/frontend/src/views/AccountView.vue b/frontend/src/views/AccountView.vue
+index e8a862c..8826d47 100644
+--- a/frontend/src/views/AccountView.vue
++++ b/frontend/src/views/AccountView.vue
+@@ -2,6 +2,7 @@
+ import { useRouter } from 'vue-router'
+ import { auth } from '../auth.js'
+ import StatusNotice from '../components/StatusNotice.vue'
++import EmailChangePanel from '../components/EmailChangePanel.vue'
+ const router = useRouter()
+ const { state } = auth
+ const membership = { none: '尚未获得成员资格', active: '有效成员', revoked: '成员资格已撤销' }
+@@ -32,13 +33,15 @@ async function retry() {
+           <dt>当前角色</dt><dd>{{ roles[state.account.role] }}</dd>
+         </dl>
+       </div>
++    </template>
++    <p v-else-if="state.status !== 'checking' && state.status !== 'error'">当前未登录。<RouterLink to="/login">前往登录</RouterLink></p>
++    <EmailChangePanel v-if="state.status !== 'anonymous'" />
++    <template v-if="state.status === 'authenticated' && state.account">
+       <StatusNotice>登录只确认当前本人身份。共享及管理能力须以当前资格和权限为准。</StatusNotice>
+       <p><RouterLink to="/membership" class="text-link">查看或办理本人成员资格</RouterLink></p>
+-      <p class="muted">换邮箱尚未开放。</p>
+       <p v-if="state.account.role === 'head'" class="muted">主管理员同时具备有效成员和管理员能力。当前可从管理入口审核成员申请、撤销普通成员资格；服务器管理、管理员任免和主管理员交接尚未交付。</p>
+       <p v-else-if="state.account.role === 'admin'" class="muted">管理员同时具备有效成员能力。当前可从管理入口审核成员申请、撤销普通成员资格；服务器管理、管理员任免和主管理员交接尚未交付。</p>
+       <button :disabled="state.busy" @click="logout">退出登录</button>
+     </template>
+-    <p v-else>当前未登录。<RouterLink to="/login">前往登录</RouterLink></p>
+   </section>
+ </template>
+diff --git a/backend/app/api/email_change.py b/backend/app/api/email_change.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/api/email_change.py
+@@ -0,0 +1,36 @@
++from flask import Blueprint, g, jsonify, request
++
++from ..responses import success
++from ..services import email_change
++from ..services.registration_inputs import RegistrationError
++
++email_change_api = Blueprint('email_change', __name__, url_prefix='/api/me/email-change')
++
++
++@email_change_api.errorhandler(RegistrationError)
++def email_change_error(error):
++    payload = dict(ok=False, code=error.code, message=error.message, field_errors=error.field_errors, request_id=g.request_id)
++    if error.data is not None:
++        payload['data'] = error.data
++    return jsonify(payload), error.status
++
++
++@email_change_api.before_request
++def no_query_fields():
++    if request.args:
++        raise RegistrationError('VALIDATION_ERROR', '换邮箱不接受URL参数。')
++
++
++@email_change_api.post('/start')
++def start():
++    result = email_change.begin(request.get_json())
++    state = result['send_state']
++    messages = {'accepted': '验证码已提交发送，验证成功前原邮箱继续生效。',
++                'failed': '邮件发送明确失败，原邮箱继续生效；请按60秒规则重新获取。',
++                'unknown': '发送结果未确认，请先查收；原邮箱继续生效。'}
++    return success(result, f'MAIL_{state.upper()}', messages[state])
++
++
++@email_change_api.post('/complete')
++def complete():
++    return success(email_change.finish(request.get_json()), 'EMAIL_CHANGED', '本人邮箱已更换，账号、资格和角色保持。')
+diff --git a/backend/app/data/email_change.py b/backend/app/data/email_change.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/data/email_change.py
+@@ -0,0 +1,45 @@
++"""换邮箱参数化数据操作；事务由最外层业务服务负责。"""
++
++
++def scope(db, account_id, email_key):
++    return db.execute("SELECT * FROM email_flows WHERE purpose='change_email' AND subject_key=? AND target_email_key=?",
++                      (str(account_id), email_key)).fetchone()
++
++
++def email_owner(db, email_key):
++    return db.execute('SELECT id FROM accounts WHERE email_key=?', (email_key,)).fetchone()
++
++
++def prepare_flow(db, account, address, key, capability_hash, previous, now):
++    generation = previous['current_generation'] + 1 if previous else 1
++    if previous:
++        flow_id = previous['id']
++        db.execute('UPDATE email_challenges SET invalidated_at=COALESCE(invalidated_at,?) WHERE flow_id=? AND consumed_at IS NULL', (now, flow_id))
++        db.execute('''UPDATE email_flows SET target_email=?,current_generation=?,submission_version=?,flow_token_hash=?,
++                      resend_at=?,email_version=?,auth_version=?,closed_at=NULL WHERE id=?''',
++                   (address, generation, generation, capability_hash, now + 60_000, account['email_version'], account['auth_version'], flow_id))
++    else:
++        flow_id = db.execute('''INSERT INTO email_flows(purpose,subject_key,account_id,target_email,target_email_key,
++                                current_generation,submission_version,flow_token_hash,resend_at,email_version,auth_version,created_at)
++                                VALUES('change_email',?,?,?,?,?,?,?,?,?,?,?)''',
++                             (str(account['id']), account['id'], address, key, generation, generation, capability_hash,
++                              now + 60_000, account['email_version'], account['auth_version'], now)).lastrowid
++    return db.execute('SELECT * FROM email_flows WHERE id=?', (flow_id,)).fetchone()
++
++
++def replace_email(db, account_id, flow):
++    db.execute('UPDATE accounts SET email=?,email_key=?,email_version=email_version+1 WHERE id=?',
++               (flow['target_email'], flow['target_email_key'], account_id))
++
++
++def consume(db, challenge_id, now):
++    db.execute('UPDATE email_challenges SET consumed_at=? WHERE id=?', (now, challenge_id))
++
++
++def close_old_capabilities(db, account_id, old_version, now):
++    # 当前只存在flow。找回grant引入时须接续同事务失效，不在此预建未来表。
++    db.execute('''UPDATE email_challenges SET invalidated_at=COALESCE(invalidated_at,?) WHERE consumed_at IS NULL
++                  AND flow_id IN (SELECT id FROM email_flows WHERE account_id=? AND purpose IN ('change_email','reset_password')
++                                  AND email_version<=? AND closed_at IS NULL)''', (now, account_id, old_version))
++    db.execute('''UPDATE email_flows SET closed_at=? WHERE account_id=? AND purpose IN ('change_email','reset_password')
++                  AND email_version<=? AND closed_at IS NULL''', (now, account_id, old_version))
+diff --git a/backend/app/services/email_change.py b/backend/app/services/email_change.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/services/email_change.py
+@@ -0,0 +1,84 @@
++"""本人验证新邮箱；身份/邮箱版本/唯一性及一次消费在同一短事务。"""
++
++import hmac
++import secrets
++
++from flask import current_app
++
++from ..data import email_change as data, registration as verification_data
++from ..data.database import get_db, transaction
++from .auth import require_scope, identity, current_account
++from .email_verification import (now_ms, iso, token_hash, prepare_challenge, verify_challenge,
++                                 update_send_state, deliver)
++from .registration_inputs import RegistrationError, email_address, flow_request
++
++
++def reject_target(db, account, email_key):
++    owner = data.email_owner(db, email_key)
++    if owner:
++        same = owner['id'] == account['id']
++        message = '该地址已是本人当前邮箱，无需更换。' if same else '该邮箱已经注册，请使用另一个本人可收信地址。'
++        raise RegistrationError('EMAIL_UNCHANGED' if same else 'EMAIL_REGISTERED', message, 409, {'email': message})
++
++
++def send_callback(db, flow_id, generation, state):
++    update_send_state(db, flow_id, generation, state, now_ms())
++
++
++def begin(payload):
++    db = get_db()
++    account = require_scope(db, 'own_account')
++    if not isinstance(payload, dict) or set(payload) != {'email'}:
++        raise RegistrationError('VALIDATION_ERROR', '换邮箱仅接受新邮箱字段。')
++    try:
++        address, key = email_address(payload['email'])
++    except ValueError as error:
++        raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段。', field_errors={'email': str(error)}) from None
++    reject_target(db, account, key)
++    mail = current_app.extensions['mail']
++    if getattr(mail, 'configured', True) is False:
++        raise RegistrationError('MAIL_NOT_CONFIGURED', '邮件依赖未配置，请联系本机负责人配置后重试。', 503)
++    capability = secrets.token_urlsafe(32)
++    with transaction(db):
++        account = require_scope(db, 'own_account')
++        now = now_ms()
++        reject_target(db, account, key)
++        previous = data.scope(db, account['id'], key)
++        if previous and now < previous['resend_at']:
++            raise RegistrationError('RESEND_TOO_EARLY', '尚未到60秒，请等待后重新获取；原验证码未改变。', 409,
++                                    data={'resend_at': iso(previous['resend_at']), 'server_now': iso(now)})
++        flow = data.prepare_flow(db, account, address, key, token_hash(capability), previous, now)
++        code = prepare_challenge(db, flow, now)
++    state = deliver(mail, db, flow, code, send_callback, subject='更换本人邮箱验证码', purpose='更换本人联系与登录邮箱')
++    return {'flow_id': flow['id'], 'flow_token': capability, 'generation': flow['current_generation'],
++            'submission_version': flow['submission_version'], 'email': address, 'email_version': flow['email_version'],
++            'account_id': account['id'], 'send_state': state, 'server_now': iso(now_ms()),
++            'expires_at': iso(now + 600_000), 'resend_at': iso(now + 60_000)}
++
++
++def finish(payload):
++    db = get_db()
++    require_scope(db, 'own_account')
++    key = flow_request(payload, with_code=True, label='换邮箱')
++    wrong = None
++    with transaction(db):
++        account = require_scope(db, 'own_account')
++        now = now_ms()
++        flow = verification_data.flow(db, payload['flow_id'])
++        if (flow is None or flow['purpose'] != 'change_email' or flow['account_id'] != account['id']
++                or flow['subject_key'] != str(account['id']) or flow['target_email_key'] != key
++                or flow['current_generation'] != payload['generation'] or flow['submission_version'] != payload['submission_version']
++                or not hmac.compare_digest(flow['flow_token_hash'], token_hash(payload['flow_token']))):
++            raise RegistrationError('FLOW_INVALID', '换邮箱流程已失效或不匹配，请核对当前邮箱后重新获取。', 409)
++        if flow['email_version'] != account['email_version'] or flow['auth_version'] != account['auth_version']:
++            raise RegistrationError('EMAIL_VERSION_CONFLICT', '当前邮箱或登录凭据已变化，请先核对当前账号后重新办理。', 409)
++        challenge, wrong = verify_challenge(db, flow, payload['code'], now)
++        if wrong is None:
++            reject_target(db, account, key)
++            data.replace_email(db, account['id'], flow)
++            data.consume(db, challenge['id'], now)
++            data.close_old_capabilities(db, account['id'], account['email_version'], now)
++            result = identity(db, current_account(db))
++    if wrong:
++        raise wrong
++    return result
+diff --git a/backend/app/services/email_verification.py b/backend/app/services/email_verification.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/services/email_verification.py
+@@ -0,0 +1,86 @@
++"""邮箱用途共用原语；调用者负责事务及身份变更的原子完成点。"""
++
++from datetime import datetime, timezone
++import hashlib
++import hmac
++import json
++import secrets
++import sqlite3
++import time
++
++from flask import current_app
++
++from ..data import registration as data
++from ..data.database import transaction
++from .registration_inputs import RegistrationError
++
++
++def now_ms():
++    return time.time_ns() // 1_000_000
++
++
++def iso(ms):
++    return datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
++
++
++def token_hash(token):
++    return hashlib.sha256(token.encode('utf-8')).hexdigest()
++
++
++def code_mac(flow, generation, code):
++    context = json.dumps([flow['id'], flow['purpose'], flow['subject_key'], flow['target_email_key'], generation, code], ensure_ascii=False, separators=(',', ':'))
++    return hmac.new(current_app.config['OTP_HMAC_KEY'].encode(), context.encode(), hashlib.sha256).hexdigest()
++
++
++def prepare_challenge(db, flow, now):
++    generation = flow['current_generation']
++    previous = data.challenge(db, flow['id'], generation - 1)
++    while True:
++        code = f'{secrets.randbelow(1_000_000):06d}'
++        if previous is None or not hmac.compare_digest(previous['code_mac'], code_mac(flow, generation - 1, code)):
++            break
++    db.execute("INSERT INTO email_challenges(flow_id,generation,code_mac,created_at,expires_at,send_state) VALUES(?,?,?,?,?,'prepared')",
++               (flow['id'], generation, code_mac(flow, generation, code), now, now + 600_000))
++    return code
++
++
++def verify_challenge(db, flow, code, now):
++    """错误计数写入后返回错误，由最外层先提交再抛出；不可回滚计数。"""
++    challenge = data.challenge(db, flow['id'], flow['current_generation'])
++    if (flow['closed_at'] is not None or challenge is None or challenge['consumed_at'] is not None
++            or challenge['invalidated_at'] is not None or challenge['failed_attempts'] >= 5
++            or now >= challenge['expires_at'] or challenge['send_state'] == 'failed'):
++        raise RegistrationError('CODE_UNAVAILABLE', '验证码已失效、已使用或发送明确失败，请按原60秒规则重新获取。', 409, {'code': '当前验证码不可用。'})
++    wrong = None
++    if not hmac.compare_digest(challenge['code_mac'], code_mac(flow, flow['current_generation'], code)):
++        attempts = challenge['failed_attempts'] + 1
++        db.execute('UPDATE email_challenges SET failed_attempts=?,invalidated_at=? WHERE id=?',
++                   (attempts, now if attempts == 5 else None, challenge['id']))
++        wrong = RegistrationError('CODE_INCORRECT', '验证码错误。' if attempts < 5 else '已连续错误5次，验证码失效，请重新获取。',
++                                  422, {'code': f'验证码错误，剩余{5-attempts}次。'})
++    return challenge, wrong
++
++
++def update_send_state(db, flow_id, generation, state, now):
++    with transaction(db):
++        # 只更新这代发送字段，不改代次、作废或消费状态。
++        db.execute('UPDATE email_challenges SET send_state=?,send_finished_at=? WHERE flow_id=? AND generation=?',
++                   (state, now, flow_id, generation))
++
++
++def deliver(mail, db, flow, code, callback, *, subject, purpose):
++    """必须在准备事务提交后调用；可能提交过的邮件不重试。"""
++    if db.in_transaction:
++        raise RuntimeError('邮件发送不能持有数据库事务。')
++    try:
++        state = mail.send(recipient=flow['target_email'], subject=subject,
++                          body=f'本次用途：{purpose}。\n验证码：{code}\n验证码自生成起10分钟有效，仅可使用一次。请勿向他人提供。')
++        if state not in {'accepted', 'failed', 'unknown'}:
++            state = 'unknown'
++    except Exception:
++        state = 'unknown'
++    try:
++        callback(db, flow['id'], flow['current_generation'], state)
++    except sqlite3.DatabaseError:
++        state = 'unknown'
++    return state
+diff --git a/backend/tests/test_email_change.py b/backend/tests/test_email_change.py
+new file mode 100644
+--- /dev/null
++++ b/backend/tests/test_email_change.py
+@@ -0,0 +1,230 @@
++"""1.8真实请求/文件库：绑定、时间、异常、同一身份及正式撤销联动。"""
++
++import json
++import re
++import sqlite3
++
++import pytest
++
++from app.data.database import opened
++from app.infrastructure.mail import MailDependency
++from app.services import email_change as service
++from test_auth import register, login
++from test_registration import rows
++from test_membership_review import setup, post as review
++from test_membership_revocation import revoke
++
++PATH = '/api/me/email-change/'
++
++
++def post(client, action, body):
++    csrf = client.get('/api/auth/csrf').json['data']['csrf_token']
++    return client.post(PATH + action, json=body, headers={'X-CSRFToken': csrf})
++
++
++def binding(flow, code):
++    return {k: flow[k] for k in ('flow_id', 'flow_token', 'generation', 'submission_version', 'email')} | {'code': code}
++
++
++def start(app, client, email='changed18@example.org'):
++    response = post(client, 'start', {'email': email})
++    assert response.status_code == 200, response.json['code']
++    code = re.search(r'验证码：([0-9]{6})', app.extensions['mail'].deliveries[-1]['body']).group(1)
++    return response.json['data'], code
++
++
++@pytest.fixture
++def owner(app, client):
++    account = register(app, client, login_name='Change_甲', email='original18@example.org')
++    assert login(client, 'Change_甲').status_code == 200
++    return client, account
++
++
++def test_old_until_verified_and_atomic_identity_and_sessions(owner, app, monkeypatch):
++    own, original = owner
++    other = app.test_client()
++    assert login(other, 'Change_甲').status_code == 200
++    before = rows(app, 'accounts')
++    monkeypatch.setattr(service.secrets, 'randbelow', lambda _: 1234)
++    flow, code = start(app, own)
++    assert code == '001234' and rows(app, 'accounts') == before
++    assert own.get('/api/me/account').json['data']['account']['email'] == original['email']
++    assert login(app.test_client(), original['email']).status_code == 200
++    assert post(own, 'complete', binding(flow, code)).json['code'] == 'EMAIL_CHANGED'
++    saved = rows(app, 'accounts')[0]
++    assert {k: v for k, v in saved.items() if k not in {'email', 'email_key', 'email_version'}} == {k: v for k, v in before[0].items() if k not in {'email', 'email_key', 'email_version'}}
++    assert saved['email'] == flow['email'] and saved['email_version'] == 2
++    for c in [own, other]:
++        assert c.get('/api/me/account').json['data']['account']['account_id'] == saved['id']
++    for identifier in [saved['email'], original['login_name']]:
++        assert login(app.test_client(), identifier).json['data']['account']['account_id'] == saved['id']
++    assert login(app.test_client(), original['email']).status_code == 401
++    assert post(own, 'complete', binding(flow, code)).status_code == 409
++    challenge = [c for c in rows(app, 'email_challenges') if c['flow_id'] == flow['flow_id']][0]
++    assert challenge['consumed_at'] is not None and challenge['invalidated_at'] is None
++    assert len(rows(app, 'accounts')) == 1
++    assert code not in flow.values() and 'code_mac' not in flow and 'password_hash' not in json.dumps(flow)
++
++
++@pytest.mark.parametrize('address', ['', 'bad', '\nalpha@example.org', 'a@exa\rmple.org', None, 1])
++def test_invalid_email_keeps_old_and_flow(owner, app, address):
++    own, _ = owner
++    before = rows(app, 'accounts'), rows(app, 'email_flows')
++    response = post(own, 'start', {'email': address})
++    assert response.status_code == 422 and 'email' in response.json['field_errors']
++    assert (rows(app, 'accounts'), rows(app, 'email_flows')) == before
++
++
++def test_normalization_and_duplicate_at_prepare_and_finish(owner, app):
++    own, _ = owner
++    flow, code = start(app, own, ' Local.Name+tag@例子。公司.cn ')
++    assert rows(app, 'email_flows')[-1]['target_email_key'] == 'Local.Name+tag@xn--fsqu00a.xn--55qx5d.cn'
++    competitor = app.test_client()
++    registered = register(app, competitor, login_name='Occupy18', email='Local.Name+tag@xn--fsqu00a.xn--55qx5d.cn')
++    before = rows(app, 'accounts')
++    response = post(own, 'complete', binding(flow, code))
++    assert response.status_code == 409 and response.json['code'] == 'EMAIL_REGISTERED'
++    assert 'Occupy18' not in response.text and registered['email'] not in response.text
++    assert rows(app, 'accounts') == before
++    assert rows(app, 'email_challenges')[-2]['consumed_at'] is None
++    assert post(own, 'start', {'email': registered['email']}).json['code'] == 'EMAIL_REGISTERED'
++    assert post(own, 'start', {'email': owner[1]['email']}).json['code'] == 'EMAIL_UNCHANGED'
++
++
++def test_auth_csrf_whitelist_and_cross_account_purpose_target(owner, app):
++    own, _ = owner
++    flow, code = start(app, own)
++    other = app.test_client()
++    register(app, other, login_name='Change_乙', email='other18@example.org')
++    login(other, 'Change_乙')
++    before = rows(app, 'accounts')
++    for action, body in [('start', {'email': 'x@example.org'}), ('complete', binding(flow, code))]:
++        anonymous = app.test_client()
++        assert post(anonymous, action, body).status_code == 401
++        for headers in [{}, {'X-CSRFToken': 'bad'}]:
++            assert own.post(PATH + action, json=body, headers=headers).json['code'] == 'CSRF_INVALID'
++        assert post(own, action, body | {'account_id': 99}).status_code in {409, 422}
++    assert post(other, 'complete', binding(flow, code)).json['code'] == 'FLOW_INVALID'
++    for key, value in [('email', 'other-target@example.org'), ('generation', 2), ('flow_token', 'x' * 43)]:
++        assert post(own, 'complete', binding(flow, code) | {key: value}).json['code'] == 'FLOW_INVALID'
++    registration = next(f for f in rows(app, 'email_flows') if f['purpose'] == 'register')
++    assert post(own, 'complete', binding(flow, code) | {'flow_id': registration['id']}).json['code'] == 'FLOW_INVALID'
++    with own.session_transaction() as session:
++        session['auth_version'] = 0
++    assert post(own, 'start', {'email': 'x@example.org'}).json['code'] == 'SESSION_RESET'
++    assert post(own, 'complete', binding(flow, code)).json['code'] == 'SESSION_RESET'
++    assert rows(app, 'accounts') == before
++
++
++@pytest.mark.parametrize('code', [123456, '１２３４５６', '12345', '1234567', ' 123456', '12345a', None])
++def test_ascii_string_format(owner, app, code):
++    flow, _ = start(app, owner[0])
++    assert post(owner[0], 'complete', binding(flow, code)).status_code == 422
++    assert rows(app, 'email_challenges')[-1]['failed_attempts'] == 0
++
++
++@pytest.mark.parametrize('elapsed,expected', [(599999, 200), (600000, 409), (600001, 409)])
++def test_expiry_boundary(owner, app, monkeypatch, elapsed, expected):
++    clock = [1_800_000_000_000]
++    monkeypatch.setattr(service, 'now_ms', lambda: clock[0])
++    flow, code = start(app, owner[0])
++    clock[0] += elapsed
++    assert post(owner[0], 'complete', binding(flow, code)).status_code == expected
++    assert rows(app, 'accounts')[0]['email_version'] == (2 if expected == 200 else 1)
++
++
++def test_fifth_error_is_committed(owner, app):
++    flow, code = start(app, owner[0])
++    wrong = '000000' if code != '000000' else '000001'
++    for i in range(1, 6):
++        assert post(owner[0], 'complete', binding(flow, wrong)).status_code == 422
++        current = rows(app, 'email_challenges')[-1]
++        assert current['failed_attempts'] == i and (current['invalidated_at'] is not None) == (i == 5)
++    assert post(owner[0], 'complete', binding(flow, code)).json['code'] == 'CODE_UNAVAILABLE'
++    assert rows(app, 'accounts')[0]['email_version'] == 1
++
++
++@pytest.mark.parametrize('send_state,expected', [('accepted', 200), ('unknown', 200), ('failed', 409)])
++def test_resend_boundaries_distinct_code_and_failed_no_restore(owner, app, monkeypatch, send_state, expected):
++    clock = [1_800_000_000_000]
++    monkeypatch.setattr(service, 'now_ms', lambda: clock[0])
++    candidates = iter([1234, 1234, 9876])
++    monkeypatch.setattr(service.secrets, 'randbelow', lambda _: next(candidates))
++    first, code = start(app, owner[0])
++    before = rows(app, 'email_flows'), rows(app, 'email_challenges')
++    clock[0] += 59999
++    response = post(owner[0], 'start', {'email': first['email']})
++    assert response.json['code'] == 'RESEND_TOO_EARLY' and 'flow_token' not in response.text
++    assert (rows(app, 'email_flows'), rows(app, 'email_challenges')) == before
++    clock[0] += 1
++    mail = app.extensions['mail']; original = mail.send
++    def send(**kwargs):
++        original(**kwargs)
++        return send_state
++    monkeypatch.setattr(mail, 'send', send)
++    second, new_code = start(app, owner[0])
++    assert new_code == '009876' and new_code != code and second['flow_token'] != first['flow_token']
++    assert post(owner[0], 'complete', binding(first, code)).json['code'] == 'FLOW_INVALID'
++    assert post(owner[0], 'complete', binding(second, new_code)).status_code == expected
++
++
++def test_unconfigured_and_callback_failure_prepared_usable(owner, app, monkeypatch):
++    mail = app.extensions['mail']
++    app.extensions['mail'] = MailDependency()
++    count = len(rows(app, 'email_flows'))
++    assert post(owner[0], 'start', {'email': 'new@example.org'}).json['code'] == 'MAIL_NOT_CONFIGURED'
++    assert len(rows(app, 'email_flows')) == count
++    app.extensions['mail'] = mail
++    def fail(*_):
++        raise sqlite3.OperationalError('明确虚构回写失败')
++    monkeypatch.setattr(service, 'send_callback', fail)
++    flow, code = start(app, owner[0])
++    assert flow['send_state'] == 'unknown' and rows(app, 'email_challenges')[-1]['send_state'] == 'prepared'
++    assert post(owner[0], 'complete', binding(flow, code)).status_code == 200
++
++
++@pytest.mark.parametrize('phase', ['replace_email', 'consume', 'close_old_capabilities'])
++def test_fault_rolls_back_all_then_retry(owner, app, monkeypatch, phase):
++    first, _ = start(app, owner[0], 'other-flow18@example.org')
++    flow, code = start(app, owner[0])
++    before = {table: rows(app, table) for table in ['accounts', 'email_flows', 'email_challenges']}
++    original = getattr(service.data, phase)
++    def fail(*args):
++        original(*args)
++        raise RuntimeError('明确虚构中段故障')
++    monkeypatch.setattr(service.data, phase, fail)
++    assert post(owner[0], 'complete', binding(flow, code)).status_code == 500
++    assert {table: rows(app, table) for table in before} == before
++    monkeypatch.setattr(service.data, phase, original)
++    assert post(owner[0], 'complete', binding(flow, code)).status_code == 200
++    assert all(f['closed_at'] is not None for f in rows(app, 'email_flows'))
++    assert any(c['flow_id'] == first['flow_id'] and c['invalidated_at'] is not None for c in rows(app, 'email_challenges'))
++
++
++def test_real_revocation_contact_login_and_head_preserved(setup, app):
++    head, original_head, clients, accounts = setup
++    for account in accounts[:2]:
++        assert review(head, account['id']).status_code == 200
++    own, target = clients[0], accounts[0]['id']
++    assert revoke(head, target).status_code == 200
++    before = {table: rows(app, table) for table in ['accounts', 'verified_profiles', 'membership_applications', 'administration_head']}
++    flow, code = start(app, own)
++    lookup = '/api/platform-accounts/lookup?platform_account=Platform14_0'
++    assert clients[1].get(lookup).json['data']['contact']['email'] == accounts[0]['email']
++    assert post(own, 'complete', binding(flow, code)).status_code == 200
++    assert own.get('/api/auth/context').json['data']['account']['membership_status'] == 'revoked'
++    contact = clients[1].get(lookup).json['data']['contact']
++    assert contact['email'] == flow['email'] and contact['member_disabled']
++    denied = own.get(lookup)
++    assert denied.status_code == 403 and not denied.json.get('data') and contact['email'] not in denied.text
++    for table in before.keys() - {'accounts'}:
++        assert rows(app, table) == before[table]
++    head_flow, head_code = start(app, head, 'head-changed18@example.org')
++    assert post(head, 'complete', binding(head_flow, head_code)).json['data']['account']['role'] == 'head'
++    assert rows(app, 'administration_head') == before['administration_head']
++    assert all(a['auth_version'] == 1 for a in rows(app, 'accounts'))
++    assert login(app.test_client(), flow['email']).json['data']['account']['account_id'] == target
++    assert own.get('/api/me/account').headers['Cache-Control'] == 'no-store'
++    with opened(app.config['DATABASE_PATH']) as db:
++        assert not db.execute("SELECT name FROM sqlite_master WHERE name IN ('reset_grants','servers','registrations')").fetchall()
++    print('正式撤销→本人换邮箱→有效成员新联系/停用提示→撤销本人403，head换址保持唯一归属；原资格/角色/profile/申请/登录版本保持。')
+diff --git a/backend/tests/test_email_change_concurrency.py b/backend/tests/test_email_change_concurrency.py
+new file mode 100644
+--- /dev/null
++++ b/backend/tests/test_email_change_concurrency.py
+@@ -0,0 +1,207 @@
++"""独立请求/连接、可控重叠和第三连接核对，不用顺序循环替代竞争。"""
++
++from concurrent.futures import ThreadPoolExecutor
++from contextlib import contextmanager
++from threading import Barrier, Event, get_ident, local
++import json
++import time
++
++import pytest
++
++from app.data.database import opened, transaction
++from app.services import email_change as service
++from test_auth import register, login
++from test_registration import rows
++from test_email_change import owner, post, start, binding
++from test_registration import start as register_start, post as register_post, binding as register_binding
++from app.services import registration as registration_service
++
++
++@pytest.mark.parametrize('mode', ['same_code', 'same_account_targets', 'different_accounts_target'])
++def test_overlapping_finish_only_one_winner(owner, app, monkeypatch, mode):
++    first, account = owner
++    second = app.test_client()
++    if mode == 'different_accounts_target':
++        register(app, second, login_name='Race_乙', email='race-other18@example.org')
++        login(second, 'Race_乙')
++    else:
++        login(second, account['login_name'])
++    a, ca = start(app, first)
++    b, cb = (a, ca) if mode == 'same_code' else start(app, second, 'different18@example.org' if mode == 'same_account_targets' else a['email'])
++    barrier = Barrier(2); trace = []
++    original = service.get_db
++    def connected():
++        db = original()
++        trace.append(dict(thread=get_ident(), connection=id(db), entered_ns=time.monotonic_ns()))
++        barrier.wait(timeout=10)
++        return db
++    monkeypatch.setattr(service, 'get_db', connected)
++    def submit(c, f, code):
++        r = post(c, 'complete', binding(f, code))
++        return dict(status=r.status_code, code=r.json['code'], finished_ns=time.monotonic_ns())
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        jobs = [pool.submit(submit, c, f, code) for c, f, code in [(first, a, ca), (second, b, cb)]]
++        results = [f.result(timeout=15) for f in jobs]
++    assert sorted(r['status'] for r in results) == [200, 409]
++    assert len({r['connection'] for r in trace}) == len({r['thread'] for r in trace}) == 2
++    assert max(r['entered_ns'] for r in trace) < min(r['finished_ns'] for r in results)
++    saved = rows(app, 'accounts')
++    assert sum(a['email_version'] == 2 for a in saved) == 1
++    assert sum(c['consumed_at'] is not None for c in rows(app, 'email_challenges') if c['flow_id'] in {a['flow_id'], b['flow_id']}) == 1
++    assert len(saved) == (2 if mode == 'different_accounts_target' else 1)
++    print(json.dumps(dict(case=mode, trace=trace, responses=results, third_connection=dict(versions=[a['email_version'] for a in saved], consumed_count=1)), ensure_ascii=False))
++
++
++@pytest.mark.parametrize('winner', ['resend', 'verify', 'fifth_wrong', 'correct'])
++def test_controlled_resend_and_fifth_wrong_competition(owner, app, monkeypatch, winner):
++    clock = [1_800_000_000_000]
++    monkeypatch.setattr(service, 'now_ms', lambda: clock[0])
++    a, ca = start(app, owner[0])
++    wrong = '000000' if ca != '000000' else '000001'
++    wrong_race = winner in {'fifth_wrong', 'correct'}
++    if wrong_race:
++        for _ in range(4):
++            assert post(owner[0], 'complete', binding(a, wrong)).status_code == 422
++    else:
++        clock[0] += 60000
++    clients = [app.test_client(), app.test_client()]
++    for c in clients:
++        login(c, owner[1]['login_name'])
++    barrier, done, role, trace = Barrier(2), Event(), local(), []
++    original = service.get_db
++    def connected():
++        db = original()
++        trace.append(dict(actor=role.actor, connection=id(db), entered_ns=time.monotonic_ns()))
++        barrier.wait(timeout=10)
++        if role.actor != winner:
++            assert done.wait(timeout=10)
++        return db
++    monkeypatch.setattr(service, 'get_db', connected)
++    actors = ['fifth_wrong', 'correct'] if wrong_race else ['resend', 'verify']
++    def submit(c, actor):
++        role.actor = actor
++        try:
++            return post(c, 'start', {'email': a['email']}) if actor == 'resend' else post(c, 'complete', binding(a, wrong if actor == 'fifth_wrong' else ca))
++        finally:
++            if actor == winner:
++                done.set()
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        jobs = {actor: pool.submit(submit, c, actor) for c, actor in zip(clients, actors)}
++        results = {actor: job.result(timeout=15) for actor, job in jobs.items()}
++    if winner == 'resend':
++        assert results['resend'].status_code == 200 and results['verify'].json['code'] == 'FLOW_INVALID'
++    elif winner == 'verify':
++        assert results['verify'].status_code == 200 and results['resend'].json['code'] == 'EMAIL_UNCHANGED'
++    elif winner == 'fifth_wrong':
++        assert results['correct'].json['code'] == 'CODE_UNAVAILABLE'
++        assert rows(app, 'email_challenges')[-1]['failed_attempts'] == 5
++    else:
++        assert results['correct'].status_code == 200 and results['fifth_wrong'].status_code == 409
++        assert rows(app, 'email_challenges')[-1]['failed_attempts'] == 4
++    assert len({r['connection'] for r in trace}) == 2
++    print(json.dumps(dict(case='受控事务次序', winner=winner, trace=trace, responses={a: r.json['code'] for a, r in results.items()}), ensure_ascii=False))
++
++
++def test_same_scope_resend_gate_across_sessions(owner, app, monkeypatch):
++    other = app.test_client(); login(other, owner[1]['login_name'])
++    barrier = Barrier(2); original = service.get_db
++    def connected():
++        db = original(); barrier.wait(timeout=10); return db
++    monkeypatch.setattr(service, 'get_db', connected)
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        jobs = [pool.submit(post, c, 'start', {'email': 'shared-scope18@example.org'}) for c in [owner[0], other]]
++        results = [job.result(timeout=15) for job in jobs]
++    assert sorted(r.status_code for r in results) == [200, 409]
++    failure = next(r for r in results if r.status_code == 409)
++    assert failure.json['code'] == 'RESEND_TOO_EARLY' and 'flow_token' not in failure.text
++    assert len([f for f in rows(app, 'email_flows') if f['purpose'] == 'change_email']) == 1
++
++
++@pytest.mark.parametrize('action', ['start', 'complete'])
++def test_lock_wait_rechecks_session(owner, app, monkeypatch, action):
++    flow, code = start(app, owner[0])
++    ready, release = Event(), Event()
++    original = service.transaction
++    @contextmanager
++    def waiting(db, **kwargs):
++        ready.set()
++        assert release.wait(timeout=10)
++        with original(db, **kwargs):
++            yield
++    monkeypatch.setattr(service, 'transaction', waiting)
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        pending = pool.submit(post, owner[0], action, {'email': 'other-target18@example.org'} if action == 'start' else binding(flow, code))
++        assert ready.wait(timeout=10)
++        with opened(app.config['DATABASE_PATH']) as db:
++            with transaction(db):
++                db.execute('UPDATE accounts SET auth_version=auth_version+1 WHERE id=?', (owner[1]['id'],))
++        before = rows(app, 'accounts'), rows(app, 'email_flows'), rows(app, 'email_challenges')
++        release.set()
++        assert pending.result(timeout=15).json['code'] == 'SESSION_RESET'
++    assert (rows(app, 'accounts'), rows(app, 'email_flows'), rows(app, 'email_challenges')) == before
++
++
++def test_smtp_wait_allows_write_and_late_callback_cannot_revive(owner, app, monkeypatch):
++    clock = [1_800_000_000_000]
++    monkeypatch.setattr(service, 'now_ms', lambda: clock[0])
++    other = app.test_client(); login(other, owner[1]['login_name'])
++    entered, release = Event(), Event()
++    mail = app.extensions['mail']; original = mail.send
++    def delayed(**kwargs):
++        original(**kwargs)
++        if not entered.is_set():
++            entered.set(); assert release.wait(timeout=10)
++        return 'accepted'
++    monkeypatch.setattr(mail, 'send', delayed)
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        pending = pool.submit(post, owner[0], 'start', {'email': 'late18@example.org'})
++        assert entered.wait(timeout=10)
++        # 网络仍等待时，第三连接的合法SQLite写事务能够完成。
++        with opened(app.config['DATABASE_PATH']) as db:
++            with transaction(db):
++                db.execute('UPDATE accounts SET email=email WHERE id=?', (owner[1]['id'],))
++        clock[0] += 60000
++        newer, code = start(app, other, 'late18@example.org')
++        assert post(other, 'complete', binding(newer, code)).status_code == 200
++        assert not pending.done()
++        release.set(); old = pending.result(timeout=10).json['data']
++    assert old['generation'] == 1 and newer['generation'] == 2
++    current = next(f for f in rows(app, 'email_flows') if f['id'] == newer['flow_id'])
++    assert current['closed_at'] is not None and current['current_generation'] == 2
++    ch = [c for c in rows(app, 'email_challenges') if c['flow_id'] == current['id']]
++    assert ch[0]['invalidated_at'] is not None and ch[1]['consumed_at'] is not None
++    assert post(other, 'complete', binding(old, '000000')).status_code == 409
++    print('SMTP等待期间其他写入及新代消费成功；晚回调仅更新旧代发送字段，旧代仍作废，新代消费/flow关闭保持。')
++
++
++@pytest.mark.parametrize('winner', ['register', 'change'])
++def test_registration_and_email_change_share_unique_key(owner, app, monkeypatch, winner):
++    flow, code = start(app, owner[0], 'unique-race18@example.org')
++    newcomer = app.test_client()
++    registration, register_code = register_start(app, newcomer, login_name='UniqueRace18', email='unique-race18@example.org')
++    barrier, done, role, trace = Barrier(2), Event(), local(), []
++    original = service.get_db
++    def connected():
++        db = original(); trace.append(dict(actor=role.actor, connection=id(db), entered_ns=time.monotonic_ns()))
++        barrier.wait(timeout=10)
++        if role.actor != winner: assert done.wait(timeout=10)
++        return db
++    monkeypatch.setattr(service, 'get_db', connected)
++    monkeypatch.setattr(registration_service, 'get_db', connected)
++    def submit(actor):
++        role.actor = actor
++        try:
++            return register_post(newcomer, 'complete', register_binding(registration, register_code)) if actor == 'register' else post(owner[0], 'complete', binding(flow, code))
++        finally:
++            if actor == winner: done.set()
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        jobs = {actor: pool.submit(submit, actor) for actor in ['register', 'change']}
++        results = {actor: f.result(timeout=15) for actor, f in jobs.items()}
++    assert results[winner].status_code == 200
++    assert results['change' if winner == 'register' else 'register'].json['code'] == 'EMAIL_REGISTERED'
++    saved = rows(app, 'accounts')
++    assert len([a for a in saved if a['email_key'] == 'unique-race18@example.org']) == 1
++    own = next(a for a in saved if a['id'] == owner[1]['id'])
++    assert own['email_version'] == (2 if winner == 'change' else 1)
++    assert len({x['connection'] for x in trace}) == 2
++    print(json.dumps(dict(case='注册与换绑共用email_key唯一', winner=winner, trace=trace, responses={a: r.json['code'] for a, r in results.items()}, account_count=len(saved)), ensure_ascii=False))
+diff --git a/backend/tests/test_test_isolation.py b/backend/tests/test_test_isolation.py
+new file mode 100644
+--- /dev/null
++++ b/backend/tests/test_test_isolation.py
+@@ -0,0 +1,120 @@
++"""S18-REVIEW-001：普通pytest入口在虚构污染配置/环境中仍自动隔离。"""
++
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++import pytest
++
++ROOT = Path(__file__).resolve().parents[2]
++
++
++@pytest.mark.parametrize('entry', ['all', 'single', 'guards'])
++def test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment(tmp_path, entry):
++    # 仅复制源码，绝不复制原项目instance/个人文件/环境变量值。
++    clone = tmp_path / 'fictional-project'
++    for folder in ['app', 'migrations']:
++        shutil.copytree(ROOT / 'backend' / folder, clone / 'backend' / folder,
++                        ignore=shutil.ignore_patterns('__pycache__'))
++    tests = clone / 'backend/tests'; tests.mkdir()
++    for name in ['conftest.py', 'test_registration.py', 'test_migrations.py']:
++        shutil.copy2(ROOT / 'backend/tests' / name, tests / name)
++    (clone / 'pyproject.toml').write_text('[tool.pytest.ini_options]\npythonpath=["backend"]\ntestpaths=["backend/tests"]\n', encoding='utf-8')
++    fake_private = clone / 'instance'
++    fake_private.mkdir()
++    sentinel = fake_private / 'fictional-personal.sqlite3'
++    sentinel.write_bytes(b'FICTIONAL_DATABASE_MUST_STAY_UNOPENED')
++    (fake_private / 'config.toml').write_text(
++        'SMTP_APP_PASSWORD="FICTIONAL_FILE_MARKER"\nSMTP_HOST="mail.example.invalid"\n'
++        'SMTP_PORT=465\nSMTP_TLS_MODE="ssl"\nSMTP_USERNAME="fictional@example.org"\n'
++        'SMTP_FROM="fictional@example.org"\n', encoding='utf-8')
++    # 独立审计观察器不修改应用路径、环境或SMTP装配，不能替公共前置完成隔离。
++    (clone / 'witness.py').write_text('''
++import json, os, sys
++from pathlib import Path
++from urllib.parse import urlsplit,unquote
++ROOT=Path(__file__).resolve().parent
++reads=[];databases=[];network=[]
++def audit(event,args):
++    if event=='open' and isinstance(args[0],(str,bytes,os.PathLike)):
++        p=Path(os.fsdecode(args[0])).resolve()
++        if p.is_relative_to(ROOT/'instance'):
++            reads.append(p.name)
++    elif event=='sqlite3.connect':
++        value=os.fsdecode(args[0]);p=Path(unquote(urlsplit(value).path).lstrip('/') if value.startswith('file:') and os.name=='nt' else unquote(urlsplit(value).path) if value.startswith('file:') else value).resolve()
++        if p.is_relative_to(ROOT/'instance'): databases.append(p.name)
++    elif event in {'socket.connect','smtplib.connect'}:
++        network.append(event)
++        if os.environ.get('FICTIONAL_GUARD_PROBE')!='1':
++            raise AssertionError('FICTIONAL_PROBE_NETWORK_FORBIDDEN')
++sys.addaudithook(audit)
++def pytest_sessionfinish(session,exitstatus):
++    (ROOT/'witness.json').write_text(json.dumps(dict(config_reads=reads,personal_database_connections=databases,live_network_attempts=network,exit_code=int(exitstatus))),encoding='utf-8')
++''', encoding='utf-8')
++    if entry == 'guards':
++        (tests / 'test_guard_probe.py').write_text('''
++import os, smtplib, socket, sqlite3
++from pathlib import Path
++import pytest
++import app.config as config
++ROOT=Path(__file__).resolve().parents[2]
++PRIVATE=ROOT/'instance'
++@pytest.mark.parametrize('method',['text','raw','sqlite','sqlite_uri','config','smtp','smtp_ssl','socket'])
++def test_builtin_guards_reject_before_side_effects(monkeypatch,method):
++    with pytest.raises(AssertionError,match='测试'):
++        if method=='text': (PRIVATE/'config.toml').read_text(encoding='utf-8')
++        elif method=='raw': os.open(PRIVATE/'config.toml',os.O_RDONLY)
++        elif method=='sqlite': sqlite3.connect(PRIVATE/'fictional-personal.sqlite3')
++        elif method=='sqlite_uri': sqlite3.connect((PRIVATE/'fictional-personal.sqlite3').as_uri()+'?mode=rw',uri=True)
++        elif method=='config':
++            monkeypatch.setattr(config,'PROJECT_ROOT',ROOT)
++            config.load_config(dict(APP_MODE='bootstrap',SECRET_KEY='a'*64,OTP_HMAC_KEY='b'*64))
++        elif method=='smtp': smtplib.SMTP('mail.example.invalid')
++        elif method=='smtp_ssl': smtplib.SMTP_SSL('mail.example.invalid')
++        else:
++            with socket.socket() as s: s.connect(('127.0.0.1',9))
++''', encoding='utf-8')
++    (tests / 'test_normal_factory_probe.py').write_text('''
++import os
++from app import create_app
++from app.data.migrations import upgrade
++from app.infrastructure.mail import MailDependency
++def test_normal_factory_uses_only_explicit_fictional_settings(tmp_path):
++    path=tmp_path/'normal.sqlite3';upgrade(path)
++    application=create_app(dict(APP_MODE='bootstrap',DATABASE_PATH=path,SECRET_KEY='a'*64,OTP_HMAC_KEY='b'*64))
++    assert application.config['DATABASE_PATH']==path
++    assert not application.config['SMTP_CONFIGURED']
++    assert 'SMTP_APP_PASSWORD' not in application.config
++    assert isinstance(application.extensions['mail'],MailDependency)
++    assert not any(k.startswith('SMTP_') or k in {'APP_MODE','DATABASE_PATH','SECRET_KEY','OTP_HMAC_KEY','COOKIE_SECURE','DB_BUSY_TIMEOUT_MS'} for k in os.environ)
++''', encoding='utf-8')
++    env = {k: v for k, v in os.environ.items() if not k.startswith('SMTP_') and k not in {
++        'APP_MODE', 'DATABASE_PATH', 'SECRET_KEY', 'OTP_HMAC_KEY', 'COOKIE_SECURE', 'DB_BUSY_TIMEOUT_MS',
++        'PYTHONPATH', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS'}}
++    env.update(APP_MODE='demo', DATABASE_PATH=str(sentinel), SECRET_KEY='FICTIONAL_ENV_COOKIE'*4,
++               OTP_HMAC_KEY='FICTIONAL_ENV_OTP'*4, SMTP_HOST='mail.example.invalid', SMTP_PORT='465',
++               SMTP_TLS_MODE='ssl', SMTP_USERNAME='fictional@example.org', SMTP_FROM='fictional@example.org',
++               SMTP_APP_PASSWORD='FICTIONAL_ENV_MARKER', COOKIE_SECURE='true', DB_BUSY_TIMEOUT_MS='123',
++               PYTHONIOENCODING='utf-8')
++    command = [sys.executable, '-m', 'pytest', '-q', '-p', 'witness']
++    if entry == 'single': command.append('backend/tests/test_normal_factory_probe.py')
++    elif entry == 'guards':
++        env['FICTIONAL_GUARD_PROBE'] = '1'
++        command.append('backend/tests/test_guard_probe.py')
++    result = subprocess.run(command, cwd=clone, env=env, capture_output=True, text=True,
++                            encoding='utf-8', timeout=60)
++    observed = json.loads((clone / 'witness.json').read_text(encoding='utf-8'))
++    print(json.dumps(dict(entry=entry, witness=observed, caller_isolation_wrapper=False), ensure_ascii=False))
++    assert result.returncode == 0, result.stdout + result.stderr
++    if entry == 'guards':
++        assert observed['config_reads'] == ['config.toml'] * 3
++        assert observed['personal_database_connections'] == ['fictional-personal.sqlite3'] * 2
++        assert observed['live_network_attempts'] == ['socket.connect']
++        assert observed['exit_code'] == 0
++    else:
++        assert observed == dict(config_reads=[], personal_database_connections=[], live_network_attempts=[], exit_code=0)
++    assert sentinel.read_bytes() == b'FICTIONAL_DATABASE_MUST_STAY_UNOPENED'
++    print(json.dumps(dict(entry=entry, witness=observed, sentinel_unchanged=True, caller_isolation_wrapper=False), ensure_ascii=False))
+diff --git a/frontend/src/components/EmailChangePanel.vue b/frontend/src/components/EmailChangePanel.vue
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/components/EmailChangePanel.vue
+@@ -0,0 +1,60 @@
++<script setup>
++import { nextTick, onBeforeUnmount, onMounted } from 'vue'
++import { auth } from '../auth.js'
++import { createEmailChange } from '../email-change.js'
++import FormField from './FormField.vue'
++import StatusNotice from './StatusNotice.vue'
++const model = createEmailChange(auth)
++const { state } = model
++let timer
++async function act(action) {
++  await action()
++  await nextTick()
++  const error = document.querySelector('.email-change [aria-invalid="true"]')
++  if (error) error.focus()
++  else if (state.flow && !state.busy && !state.uncertain) document.getElementById('email-change-code')?.focus()
++}
++onMounted(() => { timer = setInterval(model.tick, 250) })
++onBeforeUnmount(() => { clearInterval(timer); model.dispose() })
++</script>
++
++<template>
++  <section class="email-change sensitive" :aria-busy="state.busy" aria-labelledby="email-change-title">
++    <h2 id="email-change-title">更换本人邮箱</h2>
++    <template v-if="state.current">
++      <p>当前生效邮箱：<strong data-current-email>{{ state.current.email }}</strong></p>
++      <ol class="steps" aria-label="更换邮箱步骤">
++        <li :aria-current="!state.flow ? 'step' : undefined">1 填写新邮箱</li>
++        <li :aria-current="state.flow ? 'step' : undefined">2 验证并更换</li>
++      </ol>
++      <StatusNotice v-if="state.notice">{{ state.notice }}</StatusNotice>
++      <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>
++      <StatusNotice v-if="state.uncertain">当前结果尚未核实，先核对当前邮箱再决定是否重办。</StatusNotice>
++      <template v-if="!state.flow">
++        <form novalidate @submit.prevent="act(model.begin)">
++          <fieldset :disabled="state.busy || state.uncertain">
++            <FormField id="email-change-target" v-model="state.email" label="新邮箱" autocomplete="email" :error="state.fields.email" hint="使用本人可收信地址，不限QQ邮箱。验证成功前当前邮箱继续生效。" />
++            <button type="submit" :disabled="model.remaining() > 0">{{ state.busy ? '处理中……' : '获取换邮箱验证码' }}</button>
++          </fieldset>
++        </form>
++      </template>
++      <template v-else>
++        <p>待验证新邮箱：<strong data-pending-email>{{ state.flow.email }}</strong></p>
++        <p v-if="state.fields.email" class="field-error">{{ state.fields.email }}</p>
++        <p class="muted">只用本次换邮箱验证码。10分钟有效，连续错误5次失效；刷新或离开会丢失本次流程能力。</p>
++        <form novalidate @submit.prevent="act(model.complete)">
++          <fieldset :disabled="state.busy || state.uncertain">
++            <FormField id="email-change-code" v-model="state.code" label="新邮箱收到的六位验证码" autocomplete="one-time-code" :error="state.fields.code" hint="保留开头的0。发送邮件不代表邮箱已经更换。" />
++            <button type="submit" :disabled="state.flow.send_state === 'failed'">{{ state.busy ? '处理中……' : '验证并更换邮箱' }}</button>
++          </fieldset>
++        </form>
++        <button type="button" class="secondary" :disabled="state.busy || state.uncertain || model.remaining() > 0" @click="act(model.begin)">重新获取换邮箱验证码</button>
++        <button type="button" class="secondary" :disabled="state.busy || state.uncertain" @click="model.edit">修改新邮箱或取消本次步骤</button>
++      </template>
++      <p v-if="model.remaining() > 0" class="muted">还需等待约{{ model.remaining() }}秒才能重新获取；以服务器校验为准。</p>
++      <button type="button" class="secondary" :disabled="state.busy" @click="act(model.checkResult)">核对当前邮箱与更换结果</button>
++      <p class="muted">更换只更新本人联系及邮箱登录地址。原登录名、密码、资格和角色保持；已撤销资格不会因此恢复。</p>
++    </template>
++    <StatusNotice v-else>正在核实当前账号，请在身份核实后继续。</StatusNotice>
++  </section>
++</template>
+diff --git a/frontend/src/email-change.js b/frontend/src/email-change.js
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/email-change.js
+@@ -0,0 +1,144 @@
++import { reactive, watch } from 'vue'
++import { request } from './api.js'
++import { emailError } from './registration.js'
++
++export const emailChangePath = '/api/me/email-change/'
++const rejected = new Set(['VALIDATION_ERROR', 'FLOW_INVALID', 'CODE_UNAVAILABLE', 'CODE_INCORRECT',
++  'EMAIL_REGISTERED', 'EMAIL_UNCHANGED', 'EMAIL_VERSION_CONFLICT', 'RESEND_TOO_EARLY', 'MAIL_NOT_CONFIGURED',
++  'DATABASE_BUSY', 'CSRF_INVALID'])
++const authErrors = new Set(['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN'])
++export const mailMessage = state => ({
++  accepted: '验证码已提交发送，请查收。输入正确验证码后才更换邮箱；当前邮箱继续生效。',
++  failed: '邮件发送明确失败，本次码不可用；旧码不恢复，请在60秒限制结束后重新获取。当前邮箱未更换。',
++  unknown: '发送结果未确认，请先查收；如收到本次码，仍可在有效期内验证。当前邮箱未更换，请勿立即重复发送。',
++})[state]
++
++export function createEmailChange(auth, send = request, clock = () => performance.now()) {
++  const state = reactive({ email: '', code: '', flow: null, current: null, owner: null,
++    busy: false, uncertain: false, fields: {}, error: '', notice: '', deadline: 0, tick: clock() })
++  let active = true, sequence = 0, deadlineEmail = ''
++  const allowed = owner => active && auth.state.status === 'authenticated' &&
++    auth.state.permissions?.own_account === true && auth.state.account?.account_id === owner
++  function clearFlow() { state.flow = null; state.code = ''; state.fields = {} }
++  function conceal() {
++    ++sequence; state.current = null; state.code = ''
++    if (auth.state.status === 'anonymous' || (auth.state.status === 'authenticated' && auth.state.account && auth.state.account.account_id !== state.owner)) {
++      clearFlow(); state.email = ''; state.owner = null; state.uncertain = false; state.notice = ''; state.error = ''
++    }
++    if (auth.state.status === 'authenticated' && auth.state.account && auth.state.permissions?.own_account) {
++      state.current = { ...auth.state.account }; state.owner = auth.state.account.account_id
++      if (state.flow && state.current.email_version !== state.flow.email_version) {
++        clearFlow(); state.uncertain = false; state.deadline = 0
++        state.notice = '当前邮箱版本已变化，已清除旧验证流程。请核对当前生效邮箱后再办理。'
++      }
++    }
++  }
++  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.account?.email,
++    auth.state.account?.email_version, auth.state.permissions?.own_account], conceal, { flush: 'sync', immediate: true })
++  const tick = () => { state.tick = clock() }
++  const remaining = () => !state.flow && state.email !== deadlineEmail ? 0 : Math.max(0, Math.ceil((state.deadline - state.tick) / 1000))
++  function setDeadline(data) {
++    deadlineEmail = data.email || state.email
++    state.deadline = clock() + Math.max(0, Date.parse(data.resend_at) - Date.parse(data.server_now)); tick()
++  }
++  async function verifyOwner(owner) {
++    if (!await auth.check() || !allowed(owner)) return false
++    return true
++  }
++  async function begin() {
++    if (state.busy || state.uncertain || !allowed(state.owner) || remaining() > 0) return false
++    const error = emailError(state.email)
++    state.fields = error ? { email: error } : {}
++    if (error) return false
++    const owner = state.owner, target = state.email
++    let requestSequence = null
++    state.busy = true; state.error = ''; state.notice = ''
++    try {
++      if (!await verifyOwner(owner)) return false
++      const id = sequence
++      requestSequence = id
++      const flow = await send(emailChangePath + 'start', { method: 'POST', body: { email: target } })
++      if (id !== sequence || !allowed(owner)) return false
++      if (flow.account_id !== owner) throw new Error('响应账号不匹配')
++      state.flow = flow; state.email = flow.email; state.code = ''; setDeadline(flow)
++      state.notice = mailMessage(flow.send_state)
++      return true
++    } catch (error) {
++      if (!allowed(owner) || (requestSequence !== null && requestSequence !== sequence)) return false
++      if (authErrors.has(error.code)) { await auth.check(); return false }
++      state.fields = error.fieldErrors || {}; state.error = error.message
++      if (error.code === 'RESEND_TOO_EARLY' && error.data) setDeadline(error.data)
++      if (!rejected.has(error.code)) {
++        clearFlow(); state.error = ''; deadlineEmail = target; state.deadline = clock() + 60000; tick()
++        state.notice = '发送结果未确认，本页未取得本次流程能力。请先查收并等待原60秒限制后手动重新获取，不要立即重复发送；当前邮箱未更换。'
++      }
++      return false
++    } finally { state.busy = false }
++  }
++  async function reconcile(owner, flow) {
++    if (!await verifyOwner(owner)) {
++      if (active && state.owner === owner) { state.uncertain = true; state.error = '暂未确认更换结果，请先核对当前邮箱。' }
++      return false
++    }
++    const current = auth.state.account
++    state.uncertain = false; state.error = ''; state.code = ''
++    if (current.email_version === flow.email_version + 1 && current.email === flow.email) {
++      clearFlow(); state.email = ''; state.deadline = 0
++      state.notice = '已核对：当前邮箱已更换为本次新地址。原账号、资格和角色保持；新邮箱或原系统登录名均使用原密码登录。'
++      return true
++    }
++    if (current.email_version !== flow.email_version) {
++      clearFlow(); state.deadline = 0
++      state.notice = '已核对当前邮箱：地址版本已变化，请以下方当前账号为准，原流程不能继续。不会自动重放更换。'
++    } else {
++      state.notice = '截至本次读取，邮箱尚未更换。如原请求仍在处理，请稍后再核对；核实后可手动重新填写验证码。不会自动重放。'
++    }
++    return false
++  }
++  async function complete() {
++    if (state.busy || state.uncertain || !state.flow || state.flow.send_state === 'failed' || !allowed(state.owner)) return false
++    state.fields = /^[0-9]{6}$/.test(state.code) ? {} : { code: '请输入六位ASCII数字验证码，保留开头的0。' }
++    if (state.fields.code) return false
++    const owner = state.owner, flow = { ...state.flow }, code = state.code
++    let requestSequence = null
++    state.busy = true; state.error = ''; state.notice = ''
++    try {
++      if (!await verifyOwner(owner)) return false
++      if (auth.state.account.email_version !== flow.email_version) return await reconcile(owner, flow)
++      const id = sequence
++      requestSequence = id
++      const body = Object.fromEntries(['flow_id', 'flow_token', 'generation', 'submission_version', 'email'].map(key => [key, flow[key]]))
++      state.uncertain = true
++      await send(emailChangePath + 'complete', { method: 'POST', body: { ...body, code } })
++      if (id !== sequence || !allowed(owner)) return false
++      state.uncertain = true
++      return await reconcile(owner, flow)
++    } catch (error) {
++      if (!allowed(owner) || (requestSequence !== null && requestSequence !== sequence)) return false
++      if (authErrors.has(error.code)) { await auth.check(); return false }
++      state.fields = error.fieldErrors || {}; state.error = error.message
++      if (!rejected.has(error.code)) {
++        state.uncertain = true; state.error = '暂未确认提交结果，请先核对当前邮箱，再决定是否重新办理。'
++        return await reconcile(owner, flow)
++      }
++      if (error.code === 'EMAIL_VERSION_CONFLICT') return await reconcile(owner, flow)
++      state.uncertain = false
++      return false
++    } finally { state.code = ''; state.busy = false }
++  }
++  async function checkResult() {
++    if (state.busy || !active || !state.owner) return false
++    const owner = state.owner, flow = state.flow && { ...state.flow }
++    state.busy = true
++    try {
++      if (flow) return await reconcile(owner, flow)
++      return await verifyOwner(owner)
++    } finally { state.busy = false }
++  }
++  function edit() {
++    if (state.busy || state.uncertain) return
++    clearFlow(); state.notice = '请填写要验证的新地址。原地址仍有效，重新获取仍受原60秒限制。'; state.error = ''
++  }
++  function dispose() { active = false; ++sequence; stop(); clearFlow(); state.current = null; state.email = ''; state.owner = null }
++  return { state, begin, complete, checkResult, edit, remaining, tick, dispose }
++}
+diff --git a/frontend/tests/email-change.test.js b/frontend/tests/email-change.test.js
+new file mode 100644
+--- /dev/null
++++ b/frontend/tests/email-change.test.js
+@@ -0,0 +1,178 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { reactive } from 'vue'
++import { createEmailChange, emailChangePath } from '../src/email-change.js'
++import { createAuth } from '../src/auth.js'
++import { ApiError } from '../src/api.js'
++
++const initial = { account: { account_id: 1, email: 'old@example.org', email_version: 1, membership_status: 'none', role: 'member' }, permissions: { own_account: true } }
++const flow = () => ({ account_id: 1, flow_id: 8, flow_token: 'x'.repeat(43), generation: 1, submission_version: 1,
++  email: 'new@example.org', email_version: 1, send_state: 'accepted', server_now: '2026-11-24T00:00:00Z', resend_at: '2026-11-24T00:01:00Z' })
++const gate = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b }); return { promise, resolve, reject } }
++async function setup(handler, actual = false) {
++  let saved = structuredClone(initial), time = 0
++  const calls = []
++  const auth = actual ? createAuth(async () => structuredClone(saved), () => {}) : {
++    state: reactive({ status: 'authenticated', ...structuredClone(saved) }),
++    async check() { this.state.account = structuredClone(saved.account); return true },
++  }
++  if (actual) await auth.check()
++  const changed = () => { saved.account.email = 'new@example.org'; saved.account.email_version = 2 }
++  const send = async (path, options) => {
++    calls.push({ path, ...options })
++    if (handler) return handler(path, options, { changed, auth })
++    if (path.endsWith('start')) return flow()
++    changed(); return structuredClone(saved)
++  }
++  const model = createEmailChange(auth, send, () => time)
++  model.state.email = 'new@example.org'
++  return { model, auth, calls, changed, clock: n => { time = n; model.tick() } }
++}
++
++for (const actual of [false, true]) test(`同页开始→验证→核对同一身份，真实auth=${actual}`, async () => {
++  const { model, calls } = await setup(null, actual)
++  assert.equal(await model.begin(), true)
++  assert.equal(model.state.current.email, 'old@example.org')
++  model.state.code = '001234'
++  assert.equal(await model.complete(), true)
++  assert.equal(model.state.current.email, 'new@example.org'); assert.equal(model.state.flow, null)
++  assert.equal(model.state.code, ''); assert.match(model.state.notice, /已核对/)
++  assert.deepEqual(calls[1].body, { flow_id: 8, flow_token: 'x'.repeat(43), generation: 1, submission_version: 1, email: 'new@example.org', code: '001234' })
++  model.dispose()
++})
++
++for (const send_state of ['accepted', 'failed', 'unknown']) test(`发送${send_state}不等于已更换`, async () => {
++  const { model } = await setup(() => ({ ...flow(), send_state }))
++  await model.begin(); assert.equal(model.state.current.email, 'old@example.org')
++  assert.equal(model.state.flow.send_state, send_state)
++  assert.match(model.state.notice, send_state === 'unknown' ? /发送结果未确认/ : send_state === 'failed' ? /明确失败/ : /提交发送/)
++  if (send_state === 'failed') { model.state.code = '001234'; assert.equal(await model.complete(), false) }
++  model.dispose()
++})
++
++test('格式错误不发请求；已占用保留普通输入并就近提示', async () => {
++  const { model, calls } = await setup(() => { throw new ApiError('已注册', 'EMAIL_REGISTERED', null, { email: '请换另一个地址' }) })
++  model.state.email = 'bad'; assert.equal(await model.begin(), false); assert.equal(calls.length, 0)
++  model.state.email = 'new@example.org'; await model.begin()
++  assert.equal(model.state.email, 'new@example.org'); assert.equal(model.state.fields.email, '请换另一个地址')
++  model.dispose()
++})
++
++test('60秒限制用服务器差值及单调时钟；过早不替代原流程', async () => {
++  const { model, calls, clock } = await setup()
++  await model.begin(); const token = model.state.flow.flow_token
++  clock(59999); assert.equal(model.remaining(), 1); assert.equal(await model.begin(), false)
++  assert.equal(model.state.flow.flow_token, token); assert.equal(calls.length, 1)
++  clock(60000); assert.equal(model.remaining(), 0); assert.equal(await model.begin(), true)
++  model.dispose()
++})
++
++test('服务端过早响应只更新时间，不泄露/替换原流程', async () => {
++  let count = 0
++  const { model, clock } = await setup(() => {
++    if (!count++) return flow()
++    throw new ApiError('过早', 'RESEND_TOO_EARLY', null, {}, { ...flow(), server_now: '2026-11-24T00:00:30Z' })
++  })
++  await model.begin(); clock(60000); await model.begin()
++  assert.equal(model.remaining(), 30); assert.equal(model.state.flow.generation, 1); model.dispose()
++})
++
++test('错误/过期码保留目标、清验证码；不误报成功', async () => {
++  for (const code of ['CODE_INCORRECT', 'CODE_UNAVAILABLE']) {
++    const { model } = await setup(path => {
++      if (path.endsWith('start')) return flow()
++      throw new ApiError('码不可用', code, null, { code: '请重新输入或获取' })
++    })
++    await model.begin(); model.state.code = '123456'; await model.complete()
++    assert.equal(model.state.flow.email, 'new@example.org'); assert.equal(model.state.code, '')
++    assert.equal(model.state.current.email, 'old@example.org'); assert.equal(model.state.uncertain, false)
++    assert.equal(model.state.fields.code, '请重新输入或获取'); model.dispose()
++  }
++})
++
++for (const committed of [false, true]) test(`最终响应丢失先GET核对，已提交=${committed}，不自动重放`, async () => {
++  const { model, calls } = await setup((path, _, { changed }) => {
++    if (path.endsWith('start')) return flow()
++    if (committed) changed()
++    throw new ApiError('中断', 'NETWORK_UNKNOWN')
++  }, true)
++  await model.begin(); model.state.code = '123456'; await model.complete()
++  assert.equal(calls.filter(c => c.path.endsWith('complete')).length, 1)
++  assert.equal(model.state.current.email, committed ? 'new@example.org' : 'old@example.org')
++  assert.match(model.state.notice, committed ? /已更换/ : /尚未更换/); model.dispose()
++})
++
++test('发送响应丢失，清旧能力并等待，不冒充换绑结果未知', async () => {
++  const { model, calls } = await setup(() => { throw new ApiError('中断', 'NETWORK_UNKNOWN') })
++  await model.begin(); assert.equal(model.state.flow, null); assert.equal(model.state.uncertain, false)
++  assert.match(model.state.notice, /发送结果未确认/); assert.equal(model.remaining(), 60)
++  await model.begin(); assert.equal(calls.length, 1); model.dispose()
++})
++
++for (const state of ['checking', 'anonymous', 'other_account', 'dispose']) test(`发送晚响应在${state}后不回填`, async () => {
++  const pending = gate(); const { model, auth } = await setup(() => pending.promise)
++  const sent = model.begin(); await Promise.resolve(); await Promise.resolve()
++  if (state === 'dispose') model.dispose()
++  else if (state === 'other_account') auth.state.account = { account_id: 2 }
++  else auth.state.status = state
++  pending.resolve(flow()); await sent
++  assert.equal(model.state.flow, null)
++  if (state !== 'checking') assert.equal(model.state.email, '')
++  model.dispose()
++})
++
++test('取消/离开仅清内存能力，原邮箱保持，重新获取仍受限制', async () => {
++  const { model, calls } = await setup()
++  await model.begin(); model.state.code = '123456'; model.edit()
++  assert.equal(model.state.flow, null); assert.equal(model.state.code, '')
++  assert.equal(model.state.current.email, 'old@example.org'); assert.equal(calls.length, 1)
++  assert.equal(await model.begin(), false); model.dispose()
++})
++
++test('取消后换另一目标不额外增加跨目标冷却，原目标仍受60秒限制', async () => {
++  const { model, calls } = await setup()
++  await model.begin(); model.edit(); assert.equal(model.remaining(), 60)
++  model.state.email = 'another@example.org'; assert.equal(model.remaining(), 0)
++  assert.equal(await model.begin(), true); assert.equal(calls.length, 2)
++  assert.equal(calls[1].body.email, 'another@example.org'); model.dispose()
++})
++
++test('核对失败保持结果未知，禁提交且可手动再次核对', async () => {
++  const { model, auth } = await setup((path) => {
++    if (path.endsWith('start')) return flow()
++    auth.check = async () => { auth.state.status = 'error'; return false }
++    throw new ApiError('中断', 'NETWORK_UNKNOWN')
++  })
++  await model.begin(); model.state.code = '123456'; await model.complete()
++  assert.equal(model.state.uncertain, true); assert.equal(model.state.current, null)
++  assert.equal(await model.complete(), false); model.dispose()
++})
++
++test('重复操作在处理中不产生第二POST', async () => {
++  const pending = gate(); const { model, calls } = await setup(() => pending.promise)
++  const first = model.begin(); await Promise.resolve(); await Promise.resolve()
++  assert.equal(await model.begin(), false); pending.resolve(flow()); await first
++  assert.equal(calls.length, 1); model.dispose()
++})
++
++for (const action of ['start', 'complete']) test(`身份重新核实后${action}旧失败不能覆盖新状态`, async () => {
++  const pending = gate()
++  const { model, auth } = await setup(path => path.endsWith('start') && action === 'complete' ? flow() : pending.promise)
++  if (action === 'complete') { await model.begin(); model.state.code = '123456' }
++  const job = action === 'start' ? model.begin() : model.complete()
++  await Promise.resolve(); await Promise.resolve()
++  auth.state.status = 'checking'; auth.state.status = 'authenticated'
++  model.state.notice = '新的核实结果'
++  pending.reject(new ApiError('旧请求字段错误', 'VALIDATION_ERROR', null, { email: '旧字段错误' }))
++  await job
++  assert.equal(model.state.error, ''); assert.deepEqual(model.state.fields, {})
++  assert.equal(model.state.notice, '新的核实结果'); model.dispose()
++})
++
++test('同一账号邮箱版本由另一页变化，清旧能力并展示当前地址', async () => {
++  const { model, auth } = await setup()
++  await model.begin(); model.state.code = '123456'
++  auth.state.account = { ...initial.account, email: 'another@example.org', email_version: 3 }
++  assert.equal(model.state.flow, null); assert.equal(model.state.code, '')
++  assert.equal(model.state.current.email, 'another@example.org'); model.dispose()
++})
+diff --git a/scripts/capture_email_change_delivery.py b/scripts/capture_email_change_delivery.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/capture_email_change_delivery.py
+@@ -0,0 +1,79 @@
++"""本故事完整源码差异/新增文件/指纹；只读Git，不暂存，不封存历史目录。"""
++
++import argparse
++from datetime import datetime, timezone
++import difflib
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++from tempfile import TemporaryDirectory
++
++ROOT = Path(__file__).resolve().parents[1]
++BASELINE = '823de9ab3ca313d9bbb418d137f168154676326a'
++
++
++def git(*args):
++    return subprocess.check_output(['git', '-c', 'core.quotePath=false', *args], cwd=ROOT, stderr=subprocess.PIPE)
++
++
++def paths(raw): return [p.decode('utf-8') for p in raw.split(b'\0') if p]
++def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def capture(output):
++    if output.exists() or not output.is_relative_to(ROOT / 'evidence/reviews/1.8'):
++        raise RuntimeError('只允许本故事新评审目录，不覆盖历史。')
++    assert git('rev-parse', 'HEAD').decode().strip() == BASELINE
++    assert not git('diff', '--cached', '--name-only').strip()
++    tracked = set(paths(git('diff', '--name-only', '-z', BASELINE)))
++    new = set(paths(git('ls-files', '--others', '--exclude-standard', '-z')))
++    prefix = output.relative_to(ROOT).as_posix() + '/'
++    changed = sorted(p for p in tracked | new if not p.startswith(prefix))
++    protected = json.loads((ROOT / 'evidence/acceptance/1.8/preflight.json').read_text(encoding='utf-8'))['protected_files']
++    assert all(digest(ROOT / p['path']) == p['sha256'] for p in protected)
++    for p in changed:
++        if p.startswith('evidence/'):
++            assert p.startswith(('evidence/acceptance/1.8/', 'evidence/reviews/1.8/')) or p in {
++                'evidence/metrics.csv', 'evidence/work-sessions.csv', 'evidence/worklog.csv', 'evidence/issues.csv'}, p
++        assert not p.startswith(('instance/', '.analysis/')), p
++    source = [p for p in changed if p.startswith(('backend/', 'frontend/', 'scripts/'))]
++    existing = [p for p in source if p in tracked]
++    patch = git('diff', '--no-ext-diff', '--no-color', '--unified=3', BASELINE, '--', *existing) if existing else b''
++    for p in source:
++        if p in new:
++            current = (ROOT / p).read_text(encoding='utf-8').splitlines(keepends=True)
++            patch += ('diff --git a/' + p + ' b/' + p + '\nnew file mode 100644\n' + ''.join(
++                difflib.unified_diff([], current, fromfile='/dev/null', tofile='b/' + p))).encode('utf-8')
++    output.mkdir(parents=True)
++    (output / 'source.patch').write_bytes(patch)
++    with TemporaryDirectory(prefix='email18-diff-replay-') as directory:
++        destination = Path(directory).resolve()
++        for p in existing:
++            target = destination / p
++            assert target.resolve().is_relative_to(destination)
++            target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(git('show', BASELINE + ':' + p))
++        subprocess.run(['git', 'apply', '--whitespace=error', str(output / 'source.patch')], cwd=destination, check=True, capture_output=True)
++        assert all((destination / p).read_bytes().replace(b'\r\n', b'\n') == (ROOT / p).read_bytes().replace(b'\r\n', b'\n') for p in source)
++    derived = ['files.txt', 'source.patch', 'manifest.json']
++    (output / 'files.txt').write_text('\n'.join(changed + [prefix + p for p in derived]) + '\n', encoding='utf-8')
++    entries = [dict(path=p, bytes=(ROOT / p).stat().st_size, sha256=digest(ROOT / p),
++                    git_state='modified' if p in tracked else 'untracked-new') for p in changed]
++    manifest = dict(recorded_at=datetime.now(timezone.utc).isoformat(), baseline_commit=BASELINE,
++                    actual_head=git('rev-parse', 'HEAD').decode().strip(), branch=git('branch', '--show-current').decode().strip(),
++                    code_state='未提交工作区；包含全部新增源码，索引无暂存，未提交推送',
++                    files=entries, source_paths=source, source_patch_replayed=True,
++                    replay_comparison='Git规范化LF内容；逐文件SHA-256为当前原始字节',
++                    protected_files=protected, protected_files_unchanged=True,
++                    derived=[dict(path=prefix+p, bytes=(output / p).stat().st_size, sha256=digest(output / p)) for p in derived if p != 'manifest.json'],
++                    self_hash_exclusion=prefix+'manifest.json', archives_created=0,
++                    exclusions=['个人配置/库/既有凭据', '隔离库/新生成工具口令/Mock收件箱/Edge配置', '依赖/构建/缓存', '旧故事材料复制/递归ZIP'])
++    (output / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
++    git('diff', '--check')
++    print(json.dumps(dict(baseline=BASELINE, source_files=len(source), files=len(entries),
++                          patch_bytes=len(patch), source_patch_replayed=True, archives_created=0), ensure_ascii=False))
++
++
++if __name__ == '__main__':
++    p = argparse.ArgumentParser(description=__doc__); p.add_argument('--output', required=True)
++    capture(Path(p.parse_args().output).resolve())
+diff --git a/scripts/email-change-edge-probe.mjs b/scripts/email-change-edge-probe.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/email-change-edge-probe.mjs
+@@ -0,0 +1,160 @@
++// 浏览器真实操作；Mock收件箱及故障均为隔离测试工具，不新增业务接口。
++const workspace = globalThis.process.argv[4]
++const checks = [], measurements = [], matrix = []
++let a, b, c
++async function click(browser, text) {
++  await browser.evaluate(`[...document.querySelectorAll('a,button')].find(e=>e.textContent.trim()===${JSON.stringify(text)}).focus()`)
++  await browser.key('Enter', 'Enter', 13)
++}
++async function navigate(browser, url) { await browser.call('Page.navigate', { url: base + url }) }
++async function account(browser) { await navigate(browser, '/account'); await until(() => browser.evaluate("!!document.getElementById('email-change-target')")) }
++async function query(browser, target, expectedEmail) {
++  await navigate(browser, '/platform-accounts'); await until(() => browser.evaluate("!!document.getElementById('platform_account')"))
++  await browser.fill('platform_account', target); await browser.key('Tab', 'Tab', 9); await browser.key('Enter', 'Enter', 13)
++  await until(() => browser.evaluate(`document.querySelector('[data-lookup-result]')?.innerText.includes(${JSON.stringify(expectedEmail)})`))
++}
++async function begin(browser, email) {
++  await browser.fill('email-change-target', email)
++  await browser.key('Tab', 'Tab', 9)
++  expect(await browser.evaluate("document.activeElement.type==='submit'"), '新邮箱Tab未到发码按钮')
++  await browser.key('Enter', 'Enter', 13)
++  await until(() => browser.evaluate("!!document.getElementById('email-change-code') && !document.querySelector('.email-change fieldset').disabled"))
++  expect(await browser.evaluate("document.activeElement.id==='email-change-code'"), '发码后焦点未到验证码')
++}
++async function codeFor(email) {
++  const inbox = JSON.parse(await readFile(path.join(workspace, 'private-email-change-inbox.json'), 'utf8'))
++  return inbox.findLast(x => x.recipient === email).code
++}
++async function complete(browser, email) {
++  await browser.fill('email-change-code', await codeFor(email))
++  await browser.key('Tab', 'Tab', 9); await browser.key('Enter', 'Enter', 13)
++  await until(() => browser.evaluate(`document.querySelector('[data-current-email]')?.textContent===${JSON.stringify(email)} && !document.getElementById('email-change-code')`))
++}
++try {
++  a = await open(); b = await open(); c = await open()
++  const version = await a.call('Browser.getVersion')
++  await a.login('Review_主管'); await b.login('Review_甲'); await c.login('Review_乙')
++  await account(b)
++  // 格式错误的键盘反馈。
++  await b.fill('email-change-target', 'bad'); await b.key('Tab', 'Tab', 9); await b.key('Enter', 'Enter', 13)
++  await until(() => b.evaluate("document.activeElement.id==='email-change-target' && document.activeElement.getAttribute('aria-invalid')==='true'"))
++  expect(await b.evaluate("document.activeElement.getAttribute('aria-describedby').includes('email-change-target-error')"), '错误未关联')
++  // 收信前共享及登录读源仍旧址。
++  await begin(b, 'member-changed18@example.org')
++  expect(await b.evaluate("document.querySelector('[data-current-email]').textContent==='review-fictional-1@example.org'"), '验证前提前改址')
++  await query(c, 'ReviewPlatform_A', 'review-fictional-1@example.org')
++  checks.push('P05同页键盘格式/焦点/Tab→发码，P05及另一有效成员P08在验证前仍读取旧邮箱')
++  // 确认错误码保留目标、清输入，错误计数另由服务测试核对。
++  const correct = await codeFor('member-changed18@example.org')
++  await b.fill('email-change-code', correct === '000000' ? '000001' : '000000')
++  await b.key('Tab', 'Tab', 9); await b.key('Enter', 'Enter', 13)
++  await until(() => b.evaluate("document.querySelector('.email-change').innerText.includes('验证码错误') && document.getElementById('email-change-code').value===''"))
++  // 原生网络实际已保存，再向Vue丢失响应；必须只发一次，GET核对实际邮箱。
++  await b.evaluate(`window.nativeFetch=window.fetch;window.changePosts=0;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(String(args[0]).endsWith('/email-change/complete')){window.changePosts++;throw new TypeError('明确隔离故障：丢最终响应')}return r}`)
++  await complete(b, 'member-changed18@example.org')
++  expect(await b.evaluate('window.changePosts===1'), '结果未知自动重放')
++  expect(await b.evaluate("document.querySelector('.email-change').innerText.includes('已核对')"), '丢响应未核对结果')
++  await b.evaluate('window.fetch=window.nativeFetch')
++  await query(c, 'ReviewPlatform_A', 'member-changed18@example.org')
++  checks.push('错误码不换址；真实换绑已提交但最终响应丢失→仅一次POST→GET核对成功→P08新联系地址')
++  await account(b)
++  const longTarget = 'long.' + 'x'.repeat(54) + '@example.org'
++  await writeFile(path.join(workspace, 'private-email-change-control.json'), JSON.stringify({ send_state: 'failed' }))
++  await begin(b, longTarget)
++  expect(await b.evaluate("document.querySelector('.email-change').innerText.includes('明确失败') && document.querySelector('.email-change button[type=submit]').disabled"), '发送失败允许更换或提示错误')
++  for (const width of [1280, 1440, 640]) {
++    await b.call('Emulation.setDeviceMetricsOverride', { width, height: width === 1440 ? 900 : 720, deviceScaleFactor: 1, mobile: false })
++    const result = await b.evaluate("({width:innerWidth,height:innerHeight,ratio:devicePixelRatio,overflow:document.documentElement.scrollWidth>innerWidth,controls:[...document.querySelector('.email-change').querySelectorAll('button,input')].map(x=>x.getBoundingClientRect().height),email:document.querySelector('[data-current-email]').textContent})")
++    expect(!result.overflow && result.ratio === 1 && result.controls.every(x => x >= 44), '窗口或控件不符合正式UX')
++    expect(await b.evaluate(`document.querySelector('[data-pending-email]').textContent===${JSON.stringify(longTarget)}`), '长邮箱被截断')
++    await b.evaluate("document.querySelector('.email-change').scrollIntoView()")
++    measurements.push(result); await b.screenshot('account-' + width)
++  }
++  await b.call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false })
++  await click(b, '修改新邮箱或取消本次步骤')
++  await writeFile(path.join(workspace, 'private-email-change-control.json'), JSON.stringify({ send_state: 'unknown' }))
++  await begin(b, 'unknown-changed18@example.org')
++  expect(await b.evaluate("document.querySelector('.email-change').innerText.includes('发送结果未确认') && document.querySelector('[data-current-email]').textContent==='member-changed18@example.org'"), '发送未知误报更换')
++  await click(b, '修改新邮箱或取消本次步骤')
++  await writeFile(path.join(workspace, 'private-email-change-control.json'), '{}')
++  checks.push('实际Mock发送失败禁完成、当前邮箱保持；unknown如实提示，与最终提交未知分开；长新地址在三窗口完整可看')
++  // 旧邮箱不再登录；新地址及原登录名仍为原ID2。
++  await b.logout(); await b.readyLogin(); await b.fill('identifier', 'review-fictional-1@example.org')
++  await b.fill('password', emailChangePassword); await b.key('Enter', 'Enter', 13)
++  await until(() => b.evaluate("document.body.innerText.includes('不匹配')"))
++  await b.login('member-changed18@example.org')
++  let context = await b.evaluate("fetch('/api/me/account').then(r=>r.json()).then(x=>x.data)")
++  expect(context.account.account_id === 2 && context.account.email_version === 2, '新地址不是原ID2')
++  await b.logout(); await b.login('Review_甲')
++  checks.push('1280×720/100%、1440及640窄窗44px/无整页溢出；旧邮箱登录拒绝，新邮箱及原登录名用原密码进入原ID2')
++  // 未获资格的真实账号可办本人业务但不能共享。
++  await account(c); await c.logout(); await c.login('Review_长资料')
++  await begin(c, 'pending-changed18@example.org'); await complete(c, 'pending-changed18@example.org')
++  let denied = await c.evaluate("fetch('/api/platform-accounts/lookup?platform_account=ReviewPlatform_A').then(async r=>({status:r.status,payload:await r.json(),cache:r.headers.get('Cache-Control')}))")
++  expect(denied.status === 403 && !denied.payload.data && !JSON.stringify(denied.payload).includes('member-changed18@example.org'), 'pending换绑授予共享权或泄露')
++  matrix.push({ identity: '真实pending换邮箱后', ...denied })
++  await c.logout(); await c.login('Review_乙'); await query(c, 'ReviewPlatform_A', 'member-changed18@example.org')
++  // 通过正式P10撤销乙，保留旧共享页观察收权。
++  await navigate(a, '/management/members')
++  await until(() => a.evaluate("!![...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='选择成员：Review_乙')"))
++  await a.evaluate("[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='选择成员：Review_乙').click()")
++  await until(() => a.evaluate("document.querySelector('[data-member=login]')?.textContent.startsWith('Review_乙')"))
++  await click(a, '撤销普通成员资格'); await until(() => a.evaluate("document.getElementById('confirm-revocation')")); await click(a, '确认撤销资格')
++  await until(() => a.evaluate("document.querySelector('[data-member=status]')?.innerText.includes('已撤销')"))
++  await c.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(() => c.evaluate("location.pathname==='/login' && document.querySelector('dialog')?.open"))
++  expect(await c.evaluate("!document.querySelector('[data-lookup-result]')"), '撤销后旧共享未清')
++  await click(c, '查看成员资格'); await until(() => c.evaluate("location.pathname==='/membership'"))
++  await account(c); await begin(c, 'revoked-changed18@example.org'); await complete(c, 'revoked-changed18@example.org')
++  expect(await c.evaluate("document.body.innerText.includes('成员资格已撤销') && !document.querySelector('a[href=\"/platform-accounts\"]')"), '撤销者换绑恢复资格')
++  denied = await c.evaluate("fetch('/api/platform-accounts/lookup?platform_account=ReviewPlatform_A').then(async r=>({status:r.status,payload:await r.json(),cache:r.headers.get('Cache-Control')}))")
++  expect(denied.status === 403 && !denied.payload.data, '撤销者共享API未拒绝')
++  matrix.push({ identity: '正式撤销后换邮箱', ...denied })
++  await query(b, 'ReviewPlatform_B', 'revoked-changed18@example.org')
++  expect(await b.evaluate("document.getElementById('lookup-feedback').innerText.includes('成员已停用')"), '被撤销目标缺少停用提示')
++  checks.push('真实pending本人可换址但403零共享；P10正式撤销乙→旧P08收权提醒→原会话换邮箱仍revoked→甲P08可查乙新邮箱及停用提示')
++  // 身份核实失败、恢复、刷新和浏览器后退；不误报撤销。
++  await account(b)
++  await b.evaluate("window.nativeFetch=window.fetch;window.fetch=async(...args)=>{if(args[0]==='/api/auth/context')throw new TypeError('明确隔离故障：身份核实失败');return window.nativeFetch(...args)};window.dispatchEvent(new Event('focus'))")
++  await until(() => b.evaluate("document.body.innerText.includes('未能核实当前身份')"))
++  expect(await b.evaluate("!document.querySelector('[data-current-email]')&&!document.body.innerText.includes('成员资格已撤销')"), '身份核实失败未清内容或误报撤销')
++  await b.evaluate('window.fetch=window.nativeFetch'); await click(b, '核对当前登录状态')
++  await until(() => b.evaluate("!!document.getElementById('email-change-target')"))
++  await b.call('Page.reload'); await until(() => b.evaluate("document.querySelector('[data-current-email]')?.textContent==='member-changed18@example.org'"))
++  const safety = await b.evaluate("({storage:localStorage.length+sessionStorage.length,query:location.search,hash:location.hash})")
++  expect(safety.storage === 0 && !safety.query && !safety.hash, '流程能力进入持久存储/URL')
++  const cache = await b.evaluate("fetch('/api/me/account').then(r=>r.headers.get('Cache-Control'))")
++  expect(cache === 'no-store', '本人响应缓存边界错误')
++  await b.screenshot('final-account')
++  checks.push('身份核实失败隐藏本人内容/不误报撤销/可重试；刷新持久化邮箱，浏览器持久存储与URL无能力，敏感响应no-store')
++  // 实际发码响应已产生，但页面尚未拿到能力时退出，再释放旧响应。
++  await b.evaluate(`window.nativeFetch=window.fetch;window.startHeld=false;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(String(args[0]).endsWith('/email-change/start')){window.startHeld=true;await new Promise(resolve=>window.releaseStart=resolve)}return r}`)
++  await b.fill('email-change-target', 'late-start18@example.org'); await b.key('Tab', 'Tab', 9); await b.key('Enter', 'Enter', 13)
++  await until(() => b.evaluate('window.startHeld')); await b.logout()
++  await b.evaluate('window.releaseStart();window.fetch=window.nativeFetch'); await pause(150)
++  expect(await b.evaluate("location.pathname==='/login'&&!document.querySelector('[data-pending-email]')&&!document.querySelector('[data-current-email]')"), '退出后晚发码响应回填')
++  await b.login('Review_甲')
++  expect(await b.evaluate("document.querySelector('[data-current-email]').textContent==='member-changed18@example.org'"), '未验证发码改变邮箱')
++  // head验证已经提交，向旧页面暂扣最终响应；退出后释放不能回填或误登录。
++  await account(a); await begin(a, 'head-changed18@example.org')
++  await a.evaluate(`window.nativeFetch=window.fetch;window.completeHeld=false;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(String(args[0]).endsWith('/email-change/complete')){window.completeHeld=true;await new Promise(resolve=>window.releaseComplete=resolve)}return r}`)
++  await a.fill('email-change-code', await codeFor('head-changed18@example.org')); await a.key('Tab', 'Tab', 9); await a.key('Enter', 'Enter', 13)
++  await until(() => a.evaluate('window.completeHeld')); await a.logout()
++  await a.evaluate('window.releaseComplete();window.fetch=window.nativeFetch'); await pause(150)
++  expect(await a.evaluate("location.pathname==='/login'&&!document.querySelector('[data-current-email]')"), '退出后晚换绑响应回填')
++  await a.login('Review_主管')
++  const headContext = await a.evaluate("fetch('/api/me/account').then(r=>r.json()).then(x=>x.data)")
++  expect(headContext.account.account_id === 1 && headContext.account.role === 'head' && headContext.account.email === 'head-changed18@example.org', 'head换绑角色/原ID丢失')
++  await b.call('Page.navigate', { url: base + '/setup' }); await until(() => b.evaluate("location.pathname==='/setup'"))
++  await b.evaluate(`(async()=>{const token=(await(await fetch('/api/auth/csrf')).json()).data.csrf_token;await fetch('/api/auth/logout',{method:'POST',headers:{'X-CSRFToken':token,'Content-Type':'application/json'},body:'{}'});history.back()})()`)
++  await b.readyLogin(); expect(await b.evaluate("!document.querySelector('[data-current-email]')"), '退出后浏览器后退回填旧邮箱')
++  checks.push('真实发码及head换绑最终响应各在退出后释放均无回填；head重登原ID/角色保持，新页退出→浏览器后退无旧邮箱')
++  await writeFile(path.join(output, 'results.json'), JSON.stringify({ version, checks, measurements, matrix, safety, cache, headContext, independent_review: false, human_acceptance: null }, null, 2) + '\n')
++  console.log(JSON.stringify({ version, checks, measurements, matrix, safety, cache }, null, 2))
++} catch (error) {
++  for (const [name, browser] of [['head', a], ['member', b], ['target', c]]) if (browser) {
++    await browser.screenshot('failure-' + name)
++    await writeFile(path.join(output, 'failure-' + name + '.json'), JSON.stringify(await browser.evaluate("({path:location.pathname,text:document.querySelector('main')?.innerText,focus:document.activeElement?.id})"), null, 2))
++  }
++  throw error
++} finally { if (a) await a.close(); if (b) await b.close(); if (c) await c.close() }
+diff --git a/scripts/email_change_manual.py b/scripts/email_change_manual.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/email_change_manual.py
+@@ -0,0 +1,84 @@
++"""1.8本人检查辅助：仅虚构隔离副本、MockSMTP，人工反馈始终另记。"""
++
++import argparse
++from datetime import datetime, timezone
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++import sys
++
++from verify_runtime import ROOT, flags, free_port, server, wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_email_change_runtime import prepare, state, serve, checked_workspace
++
++LOCATION = ROOT / '.analysis/email-change-manual-location.json'
++
++
++def workspace():
++    location = json.loads(LOCATION.read_text(encoding='utf-8'))
++    path = checked_workspace(Path(location['workspace']))
++    for folder in ['backend/app', 'backend/migrations', 'frontend/dist']:
++        def hashes(base):
++            return {p.relative_to(base).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++                    for p in (base / folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
++        if hashes(ROOT) != hashes(path):
++            raise RuntimeError('源码/构建与隔离副本不一致，请另prepare；旧副本保留。')
++    return path
++
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('action', choices=['prepare', 'start', 'status', 'open-login', 'open-inbox', 'open-browser', 'smoke'])
++    p.add_argument('--profile', choices=['head', 'member', 'target'], default='member')
++    p.add_argument('--port', type=int, default=8018); p.add_argument('--output')
++    args = p.parse_args()
++    if args.action == 'prepare':
++        stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
++        output = Path(args.output).resolve() if args.output else ROOT / '.analysis' / ('email-change-manual-' + stamp)
++        if not (output.is_relative_to(ROOT / 'evidence/acceptance/1.8') or output.is_relative_to(ROOT / '.analysis')):
++            raise RuntimeError('只允许本故事证据或.analysis下的新目录。')
++        output.mkdir(parents=True, exist_ok=False)
++        path = ROOT / '.analysis' / ('review-isolated-email-change-manual-' + stamp)
++        prepare(path, output)
++        LOCATION.write_text(json.dumps(dict(workspace=str(path), preparation_output=str(output)), ensure_ascii=False), encoding='utf-8')
++        (output / 'preparation.json').write_text(json.dumps(dict(observed_at=datetime.now(timezone.utc).isoformat(),
++            initial=state(path), setup='正式原API/CLI及审核；未撤销/换邮箱', real_mail_attempts=0,
++            mock_registration_deliveries=5, human_acceptance=None), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
++        print('虚构隔离前置准备完成；真实邮件0。原口令只在本机open-login查看，所有换邮箱及撤销留待本人操作。')
++        return
++    path = workspace()
++    if args.action in {'open-login', 'open-inbox'}:
++        file = path / ('private-login.json' if args.action == 'open-login' else 'private-email-change-inbox.json')
++        if not file.exists():
++            raise RuntimeError('尚无Mock邮件，请先在隔离P05获取验证码。')
++        # 仅本人显式执行才打开；新生成工具口令/虚构验证码不打印到证据。
++        subprocess.Popen(['notepad.exe', str(file)], cwd=ROOT)
++    elif args.action == 'open-browser':
++        edge = next((x for x in [Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'), Path('C:/Program Files/Microsoft/Edge/Application/msedge.exe')] if x.is_file()), None)
++        if edge is None: raise RuntimeError('未找到稳定Edge。')
++        subprocess.Popen([str(edge), '--no-first-run', '--no-default-browser-check', f'--user-data-dir={path / ("edge-manual-" + args.profile)}',
++                          f'http://127.0.0.1:{args.port}/login'], cwd=ROOT)
++    elif args.action == 'status':
++        print(json.dumps(state(path), ensure_ascii=False, indent=2))
++    elif args.action == 'smoke':
++        output = Path(args.output).resolve()
++        if not output.is_relative_to(ROOT / 'evidence/acceptance/1.8'):
++            raise RuntimeError('smoke只允许本故事新证据目录。')
++        output.mkdir(parents=True, exist_ok=False)
++        before = state(path); port = free_port()
++        command = [sys.executable, str(Path(__file__).resolve()), 'start', '--port', str(port)]
++        with server(command, ROOT, clean_env(), output / 'server.log'):
++            wait_url(f'http://127.0.0.1:{port}/api/system/status')
++        assert state(path) == before
++        (output / 'results.json').write_text(json.dumps(dict(normal_demo_started=True, business_unchanged=True,
++             real_mail_attempts=0, human_acceptance=None), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
++        print('隔离副本启动smoke通过；未更换邮箱/撤销，不是本人验收。')
++    else:
++        print(f'仅虚构隔离库/MockSMTP：http://127.0.0.1:{args.port}/login 。当前进程直接运行服务，Ctrl+C停止；重启沿用同库。', flush=True)
++        # 不再包一层等待子进程，Ctrl+C交给当前Waitress进程处理。
++        try: serve(path, 'demo', args.port)
++        except KeyboardInterrupt: print('本次隔离服务已停止。')
++
++
++if __name__ == '__main__': main()
+diff --git a/scripts/verify_email_change_edge.mjs b/scripts/verify_email_change_edge.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_email_change_edge.mjs
+@@ -0,0 +1,13 @@
++// 复用已验证的原生CDP工具；本次独立稳定Edge配置，仅连接虚构隔离副本。
++import { readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++import { pathToFileURL } from 'node:url'
++const [base, output, workspace] = process.argv.slice(2)
++if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base) || !process.env.REVIEW_TEST_PASSWORD ||
++  !path.resolve(workspace).startsWith(path.join(process.cwd(), '.analysis', 'review-isolated-'))) throw new Error('仅允许虚构隔离前置')
++const source = await readFile('scripts/verify_auth_edge.mjs', 'utf8')
++const helper = 'const emailChangePassword=globalThis.process.env.REVIEW_TEST_PASSWORD;\n' + source.split(/let a,b\r?\n/)[0]
++  .replaceAll('edge-auth-', 'edge-email-change-').replace("text:'FictionalAuth_甲'", 'text:emailChangePassword')
++const generated = path.resolve('.analysis', `email-change-edge-${Date.now()}.mjs`)
++await writeFile(generated, helper + '\n' + await readFile('scripts/email-change-edge-probe.mjs', 'utf8'), 'utf8')
++await import(pathToFileURL(generated).href)
+diff --git a/scripts/verify_email_change_runtime.py b/scripts/verify_email_change_runtime.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_email_change_runtime.py
+@@ -0,0 +1,125 @@
++"""1.8隔离正常模式/真实Edge/重启；不读取个人配置或连接真实SMTP。"""
++
++import argparse
++from contextlib import closing
++from datetime import datetime, timezone
++import hashlib
++import json
++from pathlib import Path
++import re
++import shutil
++import sqlite3
++import subprocess
++import sys
++from tempfile import TemporaryDirectory
++
++from verify_runtime import ROOT, free_port, run, server, wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_review_runtime import clone, checked_workspace, isolated_app
++
++
++def state(workspace):
++    with closing(sqlite3.connect(checked_workspace(workspace) / 'instance/app.sqlite3')) as db:
++        db.row_factory = sqlite3.Row
++        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
++        return {name: [dict(r) for r in db.execute(sql)] for name, sql in {
++            'accounts': 'SELECT id,login_name,email,email_key,email_version,auth_version,membership_status,management_role,revocation_seq,demotion_seq FROM accounts ORDER BY id',
++            'profiles': 'SELECT * FROM verified_profiles', 'applications': 'SELECT * FROM membership_applications',
++            'head': 'SELECT * FROM administration_head',
++            'flows': 'SELECT id,purpose,account_id,current_generation,email_version,closed_at FROM email_flows',
++            'challenges': 'SELECT id,flow_id,generation,failed_attempts,consumed_at,invalidated_at,send_state FROM email_challenges',
++        }.items()}
++
++
++def approve(workspace):
++    app = isolated_app(workspace, 'demo')
++    private = json.loads((workspace / 'private-login.json').read_text(encoding='utf-8'))
++    c = app.test_client()
++    def post(url, body):
++        csrf = c.get('/api/auth/csrf').json['data']['csrf_token']
++        r = c.post(url, json=body, headers={'X-CSRFToken': csrf})
++        assert r.status_code == 200, r.json['code']
++    post('/api/auth/login', dict(identifier='Review_主管', password=private['password']))
++    for target in [2, 3]:
++        post(f'/api/management/members/applications/{target}/review', dict(decision='approved', expected_version=1, reason=''))
++    print('两名虚构成员经正式审核API获批；没有撤销、换邮箱或真实发信。')
++
++
++def prepare(workspace, output):
++    clone(workspace, output)
++    run([sys.executable, str(Path(__file__).resolve()), '--approve', '--workspace', str(workspace)], workspace, clean_env(), output, 'approve-original-api')
++
++
++def serve(workspace, mode, port):
++    from waitress import serve as waitress
++    app = isolated_app(workspace, mode)
++    from app.infrastructure.mail import MockSMTP
++    class PrivateMockInbox(MockSMTP):
++        def send(self, **kwargs):
++            super().send(**kwargs)
++            # 仅虚构Mock码的隔离工具收件箱；不进入业务库/API/日志或Git。
++            delivery = dict(recipient=kwargs['recipient'], code=re.search(r'验证码：([0-9]{6})', kwargs['body']).group(1))
++            inbox = workspace / 'private-email-change-inbox.json'
++            previous = json.loads(inbox.read_text(encoding='utf-8')) if inbox.exists() else []
++            previous.append(delivery)
++            inbox.write_text(json.dumps(previous, ensure_ascii=False), encoding='utf-8')
++            control = workspace / 'private-email-change-control.json'
++            options = json.loads(control.read_text(encoding='utf-8')) if control.exists() else {}
++            return options.get('send_state', 'accepted')
++    app.extensions['mail'] = PrivateMockInbox()
++    waitress(app, host='127.0.0.1', port=port)
++
++
++def verify(output):
++    output.mkdir(parents=True, exist_ok=False)
++    env = clean_env(); results = []
++    for mode in ['demo', 'development']:
++        with TemporaryDirectory(prefix='review-isolated-email-change-', dir=ROOT / '.analysis') as directory:
++            workspace = Path(directory) / 'review-isolated-app'
++            local = output / mode; local.mkdir()
++            prepare(workspace, local)
++            before = state(workspace)
++            private = json.loads((workspace / 'private-login.json').read_text(encoding='utf-8'))
++            env['REVIEW_TEST_PASSWORD'] = private['password']
++            port = free_port()
++            command = [sys.executable, str(Path(__file__).resolve()), '--serve', '--workspace', str(workspace), '--mode', mode, '--port', str(port)]
++            with server(command, workspace, env, local / 'server.log'):
++                base = f'http://127.0.0.1:{port}'; wait_url(base + '/api/system/status')
++                args = [shutil.which('node'), 'scripts/verify_email_change_edge.mjs']
++                if mode == 'development':
++                    vite = free_port(); env['BACKEND_PORT'] = str(port)
++                    with server([shutil.which('npm.cmd'), '--prefix', 'frontend', 'run', 'dev', '--', '--port', str(vite)], ROOT, env, local / 'vite.log'):
++                        browser = f'http://127.0.0.1:{vite}'; wait_url(browser)
++                        run(args + [browser, str(local / 'edge'), str(workspace)], ROOT, env, local, 'edge')
++                else:
++                    run(args + [base, str(local / 'edge'), str(workspace)], ROOT, env, local, 'edge')
++            after = state(workspace)
++            assert before['head'] == after['head'] and before['profiles'] == after['profiles']
++            assert after['accounts'][1]['email'] == 'member-changed18@example.org'
++            assert after['accounts'][2]['email'] == 'revoked-changed18@example.org'
++            assert after['accounts'][2]['membership_status'] == 'revoked'
++            assert all(a['auth_version'] == 1 for a in after['accounts'])
++            with server(command, workspace, env, local / 'restart.log'):
++                wait_url(base + '/api/system/status')
++                assert state(workspace) == after
++            inbox = json.loads((workspace / 'private-email-change-inbox.json').read_text(encoding='utf-8'))
++            results.append(dict(mode=mode, before=before, after=after, restart_persistent=True, mock_email_change_deliveries=len(inbox)))
++    result = dict(observed_at=datetime.now(timezone.utc).isoformat(), baseline_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
++                  python=sys.version, sqlite=sqlite3.sqlite_version, modes=results,
++                  locks={p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in ['uv.lock', 'frontend/package-lock.json']},
++                  setup='复用虚构原API注册/登录/申请→T-02真实CLI→正式审核→Edge正式撤销/换邮箱/查询/双入口',
++                  personal_database_used=False, personal_credentials_read=False, real_mail_attempts=0,
++                  independent_review=False, human_acceptance=None)
++    (output / 'results.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
++    print('1.8两模式Edge/正式撤销联动/新旧邮箱登录/当前联系/重启持久化通过；真实邮件0。')
++
++
++if __name__ == '__main__':
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--output'); p.add_argument('--workspace'); p.add_argument('--serve', action='store_true'); p.add_argument('--approve', action='store_true')
++    p.add_argument('--mode', choices=['demo', 'development'], default='demo'); p.add_argument('--port', type=int, default=8018)
++    a = p.parse_args()
++    if a.serve: serve(checked_workspace(Path(a.workspace)), a.mode, a.port)
++    elif a.approve: approve(checked_workspace(Path(a.workspace)))
++    elif a.output: verify(Path(a.output).resolve())
++    else: p.error('指定新输出目录或隔离运行参数')

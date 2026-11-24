@@ -1,0 +1,21 @@
+command: D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe -m pytest -v -s -p witness backend/tests/test_guard_probe.py
+exit_code: 0
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\A\AppData\Local\Temp\s18-round02-fictional-90j2h9gn
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+backend/tests/test_guard_probe.py::test_submitted_guard_precedes_last_tripwire[binary] PASSED
+backend/tests/test_guard_probe.py::test_submitted_guard_precedes_last_tripwire[os_open] PASSED
+backend/tests/test_guard_probe.py::test_submitted_guard_precedes_last_tripwire[dotenv] PASSED
+backend/tests/test_guard_probe.py::test_submitted_guard_precedes_last_tripwire[database] PASSED
+backend/tests/test_guard_probe.py::test_submitted_guard_precedes_last_tripwire[database_uri] PASSED
+backend/tests/test_guard_probe.py::test_submitted_guard_precedes_last_tripwire[config] PASSED
+backend/tests/test_guard_probe.py::test_submitted_guard_precedes_last_tripwire[smtp] PASSED
+backend/tests/test_guard_probe.py::test_submitted_guard_precedes_last_tripwire[smtp_ssl] PASSED
+backend/tests/test_guard_probe.py::test_submitted_guard_precedes_last_tripwire[socket] PASSED
+
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": ["open", "open", "open", "sqlite3.connect", "sqlite3.connect", "open", "smtp_constructor", "smtp_constructor", "socket.connect"], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+============================== 9 passed in 0.05s ==============================

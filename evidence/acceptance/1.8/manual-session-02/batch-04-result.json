@@ -1,0 +1,108 @@
+{
+  "observed_at": "2026-11-24T22:06:31.034405+08:00",
+  "human_statement": "都符合预期，并且不需要重登",
+  "confirmed_steps": [
+    "M-10",
+    "M-11",
+    "M-12"
+  ],
+  "confirmed_total": 12,
+  "restart_observation": "A反馈停止并同库重启后符合预期，三个原会话无需重登；不推断未测的关闭浏览器/其他设备行为",
+  "accounts": [
+    {
+      "id": 1,
+      "login_name": "Review_主管",
+      "email": "manual-head18@example.org",
+      "email_version": 2,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "admin",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 2,
+      "login_name": "Review_甲",
+      "email": "manual-member18@example.org",
+      "email_version": 2,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "member",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 3,
+      "login_name": "Review_乙",
+      "email": "manual-revoked18@example.org",
+      "email_version": 2,
+      "auth_version": 1,
+      "membership_status": "revoked",
+      "management_role": "member",
+      "revocation_seq": 1,
+      "demotion_seq": 0
+    }
+  ],
+  "profiles": [
+    {
+      "account_id": 1,
+      "platform_account": "Head14",
+      "research_group": "虚构管理组"
+    },
+    {
+      "account_id": 2,
+      "platform_account": "ReviewPlatform_A",
+      "research_group": "虚构课题组甲"
+    },
+    {
+      "account_id": 3,
+      "platform_account": "ReviewPlatform_B",
+      "research_group": "虚构课题组乙"
+    }
+  ],
+  "head_owner": [
+    {
+      "slot": 1,
+      "account_id": 1,
+      "version": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": 6,
+      "account_id": 2,
+      "target_email": "manual-member18@example.org",
+      "closed_at": 1795528033825,
+      "failed_attempts": 0,
+      "consumed_at": 1795528033825,
+      "invalidated_at": null,
+      "send_state": "accepted"
+    },
+    {
+      "id": 7,
+      "account_id": 3,
+      "target_email": "manual-revoked18@example.org",
+      "closed_at": 1795528673161,
+      "failed_attempts": 1,
+      "consumed_at": 1795528673161,
+      "invalidated_at": null,
+      "send_state": "accepted"
+    },
+    {
+      "id": 8,
+      "account_id": 1,
+      "target_email": "manual-head18@example.org",
+      "closed_at": 1795529070577,
+      "failed_attempts": 0,
+      "consumed_at": 1795529070577,
+      "invalidated_at": null,
+      "send_state": "accepted"
+    }
+  ],
+  "code_or_token_read": false,
+  "personal_database_accessed": false,
+  "real_mail_attempts_by_assistant": 0,
+  "real_qq_verified": false,
+  "accepted_at": null,
+  "scope": "本人反馈与只读落库核对分开；12项Mock检查不是最终接受或真实QQ验证"
+}

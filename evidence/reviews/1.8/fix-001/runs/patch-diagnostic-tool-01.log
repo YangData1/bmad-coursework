@@ -1,0 +1,1 @@
+首轮补丁诊断未指定subprocess文本编码，默认GBK解码git错误输出失败，随后stderr为None拼接TypeError；未取得诊断结果。改用bytes捕获并显式UTF-8替换解码后成功记录原补丁失败。不涉及应用或个人配置。

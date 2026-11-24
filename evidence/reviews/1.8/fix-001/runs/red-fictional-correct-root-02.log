@@ -1,0 +1,21 @@
+{"entry": "all", "witness": {"config_reads": ["config.toml", "config.toml", "config.toml"], "personal_database_connections": [], "live_network_attempts": [], "exit_code": 1}, "caller_isolation_wrapper": false}
+预期红灯：使用Git基线旧conftest，仅临时虚构副本。
+.........F.............................................................. [ 92%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+__________ test_normal_factory_uses_only_explicit_fictional_settings __________
+
+tmp_path = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-67/test_normal_factory_uses_only_0')
+
+    def test_normal_factory_uses_only_explicit_fictional_settings(tmp_path):
+        path=tmp_path/'normal.sqlite3';upgrade(path)
+        application=create_app(dict(APP_MODE='bootstrap',DATABASE_PATH=path,SECRET_KEY='a'*64,OTP_HMAC_KEY='b'*64))
+        assert application.config['DATABASE_PATH']==path
+>       assert not application.config['SMTP_CONFIGURED']
+E       assert not True
+
+backend\tests\test_normal_factory_probe.py:10: AssertionError
+=========================== short test summary info ===========================
+FAILED backend/tests/test_normal_factory_probe.py::test_normal_factory_uses_only_explicit_fictional_settings
+1 failed, 77 passed in 3.82s
+

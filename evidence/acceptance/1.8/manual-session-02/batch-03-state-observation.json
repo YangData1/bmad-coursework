@@ -1,0 +1,74 @@
+{
+  "accounts": [
+    {
+      "id": 1,
+      "login_name": "Review_主管",
+      "email": "review-fictional-0@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "admin",
+      "revocation_seq": 0
+    },
+    {
+      "id": 2,
+      "login_name": "Review_甲",
+      "email": "manual-member18@example.org",
+      "email_version": 2,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "member",
+      "revocation_seq": 0
+    },
+    {
+      "id": 3,
+      "login_name": "Review_乙",
+      "email": "review-fictional-2@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "revoked",
+      "management_role": "member",
+      "revocation_seq": 1
+    }
+  ],
+  "profiles": [
+    {
+      "account_id": 1,
+      "platform_account": "Head14",
+      "research_group": "虚构管理组"
+    },
+    {
+      "account_id": 2,
+      "platform_account": "ReviewPlatform_A",
+      "research_group": "虚构课题组甲"
+    },
+    {
+      "account_id": 3,
+      "platform_account": "ReviewPlatform_B",
+      "research_group": "虚构课题组乙"
+    }
+  ],
+  "head": [
+    {
+      "slot": 1,
+      "account_id": 1,
+      "version": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": 6,
+      "account_id": 2,
+      "target_email": "manual-member18@example.org",
+      "closed_at": 1795528033825,
+      "email_version": 1
+    },
+    {
+      "id": 7,
+      "account_id": 3,
+      "target_email": "manual-revoked18@example.org",
+      "closed_at": null,
+      "email_version": 1
+    }
+  ]
+}

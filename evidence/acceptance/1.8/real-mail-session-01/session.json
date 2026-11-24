@@ -1,0 +1,40 @@
+{
+  "observed_at": "2026-11-24T22:15:21.896083+08:00",
+  "stage": "真实QQ收信/用码/查询/双入口/同库重启均获A实际反馈，待最终汇总和明确接受",
+  "planned_steps": [
+    "R-01本机隐藏输入SMTP授权码",
+    "R-02启动8019真实验证专用服务",
+    "R-03登录Review_甲确认旧邮箱"
+  ],
+  "human_step_results": [
+    "setup-feedback.json",
+    "receipt-and-change-feedback.json",
+    "final-batch-feedback.json"
+  ],
+  "real_mail_attempts": 1,
+  "real_receipt_confirmed": true,
+  "accepted_at": null,
+  "guard": "指定本人/收件地址/用途，一次持久预留；无自动重发",
+  "helper_fingerprints": [
+    {
+      "path": "evidence/acceptance/1.8/real-mail-session-01/configure.py",
+      "sha256": "657a87151eebe631772f72a53503b90466816b3ab1536655d8168a39e288c029",
+      "bytes": 1280
+    },
+    {
+      "path": "evidence/acceptance/1.8/real-mail-session-01/start.py",
+      "sha256": "e0c28c125b09c558c659ccdde44d50215d61998bb17ac6f33b222ff97fb801a0",
+      "bytes": 4284
+    },
+    {
+      "path": "evidence/acceptance/1.8/real-mail-session-01/open.py",
+      "sha256": "ba39082d9b649163a0dd1c0119457b75573ff99afbda6ce84c8430ac233c7536",
+      "bytes": 1201
+    }
+  ],
+  "smtp_secret_read_by_assistant": false,
+  "personal_config_read": false,
+  "private_smtp_configuration_contents_in_evidence": false,
+  "actual_code_used_by_user": true,
+  "remaining_checks": []
+}

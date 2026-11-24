@@ -1,0 +1,18 @@
+{
+  "recorded_at": "2026-11-24T22:45:30.520806+08:00",
+  "scope": "Closeout file inventory tooling only; no product/test changes.",
+  "events": [
+    {
+      "result": "failed",
+      "operation": "Acceptance inventory generation, first attempt",
+      "error": "AssertionError: evidence/acceptance/1.8/accepted-files.txt",
+      "cause": "Generator required the new file-list artifact to exist before writing it. Earlier source/state/hash checks had passed.",
+      "side_effects": "accepted-state-checks.json was written; no accepted manifest or list was generated; no application, database, test or mail action."
+    },
+    {
+      "result": "corrected",
+      "operation": "Write the file-list artifact before checking all selected files and hashing them.",
+      "scope": "Generator ordering only; no source, review, rule or historical evidence changes."
+    }
+  ]
+}

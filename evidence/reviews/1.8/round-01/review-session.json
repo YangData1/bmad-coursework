@@ -1,0 +1,64 @@
+{
+  "recorded_at": "2026-11-24T20:33:09.954983+08:00",
+  "story": "1.8",
+  "independent_review": true,
+  "independence_basis": "用户明确委托的新评审聊天；与开发自检分别记录",
+  "chat_id": null,
+  "skill": ".agents/skills/bmad-code-review/SKILL.md",
+  "execution": "sequential",
+  "subagents_started": 0,
+  "baseline_commit": "823de9ab3ca313d9bbb418d137f168154676326a",
+  "commands": [
+    {
+      "command": "uv run --frozen python -m pytest -v -s",
+      "exit_code": 0,
+      "passed": 387,
+      "log": "backend-all-01.log",
+      "caveat": "隐式个人配置读取事件，不能作为无保留隔离证据"
+    },
+    {
+      "command": "uv run --frozen python evidence/reviews/1.8/round-01/isolated_pytest.py",
+      "exit_code": 0,
+      "passed": 387,
+      "log": "backend-all-02-isolated.log",
+      "isolation": "isolation-02.json"
+    },
+    {
+      "command": "npm.cmd --prefix frontend test",
+      "exit_code": 0,
+      "passed": 180,
+      "log": "frontend-all-01.log"
+    },
+    {
+      "command": "npm.cmd --prefix frontend run build",
+      "exit_code": 0,
+      "log": "build-01.log"
+    },
+    {
+      "command": "uv run --frozen python scripts/verify_email_change_runtime.py --output evidence/reviews/1.8/round-01/runtime-01",
+      "exit_code": 0,
+      "results": "runtime-01/results.json",
+      "modes": [
+        "demo",
+        "development"
+      ],
+      "browser": "Edg/158.0.4370.33",
+      "headless": true,
+      "raw_independent_review_field": "false，复用脚本固定值，未改原输出"
+    }
+  ],
+  "personal_config_read_incident": true,
+  "personal_credentials_not_read_claim": "不能作此声明；未检查个人配置内容，存在隐式配置读取路径",
+  "personal_database_used": false,
+  "real_mail_attempts": 0,
+  "product_source_modified": false,
+  "project_index_modified": false,
+  "project_commits_created": 0,
+  "pushes": 0,
+  "human_checks_confirmed": 0,
+  "human_acceptance": null,
+  "status_changes": null,
+  "personal_minutes": null,
+  "wait_minutes": null,
+  "result": "0新增产品问题；1项P2既有验证defer/open"
+}

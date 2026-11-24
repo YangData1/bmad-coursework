@@ -1,0 +1,31 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+backend/tests/test_test_isolation.py::test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[all] {"entry": "all", "witness": {"config_reads": [], "personal_database_connections": [], "live_network_attempts": [], "exit_code": 0}, "sentinel_unchanged": true, "caller_isolation_wrapper": false}
+PASSED
+backend/tests/test_test_isolation.py::test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[single] {"entry": "single", "witness": {"config_reads": [], "personal_database_connections": [], "live_network_attempts": [], "exit_code": 0}, "sentinel_unchanged": true, "caller_isolation_wrapper": false}
+PASSED
+backend/tests/test_registration.py::test_restart_preserves_identity_and_consumption PASSED
+backend/tests/test_migrations.py::test_startup_refuses_bad_hash PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[none-accepted-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[none-accepted-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[connect-failed-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[connect-failed-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[login-failed-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[login-failed-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[mail-failed-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[mail-failed-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[rcpt-failed-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[rcpt-failed-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[data_reject-failed-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[data_reject-failed-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[data_timeout-unknown-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[data_timeout-unknown-starttls] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[quit-accepted-ssl] PASSED
+backend/tests/test_mail.py::test_smtp_classification_tls_timeout_and_no_retry[quit-accepted-starttls] PASSED
+
+============================= 20 passed in 5.34s ==============================

@@ -1,12 +1,7 @@
 """注册服务拥有准备、回写和最终消费的各自短事务；网络/哈希在锁外。"""
 
-from datetime import datetime, timezone
-import hashlib
 import hmac
-import json
 import secrets
-import sqlite3
-import time
 
 from flask import current_app
 from werkzeug.security import generate_password_hash
@@ -14,23 +9,8 @@ from werkzeug.security import generate_password_hash
 from ..data import registration as data
 from ..data.database import get_db, transaction
 from .registration_inputs import RegistrationError, flow_request, registration_details
-
-
-def now_ms():
-    return time.time_ns() // 1_000_000
-
-
-def iso(ms):
-    return datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
-
-
-def token_hash(token):
-    return hashlib.sha256(token.encode('utf-8')).hexdigest()
-
-
-def code_mac(flow, generation, code):
-    context = json.dumps([flow['id'], flow['purpose'], flow['subject_key'], flow['target_email_key'], generation, code], ensure_ascii=False, separators=(',', ':'))
-    return hmac.new(current_app.config['OTP_HMAC_KEY'].encode(), context.encode(), hashlib.sha256).hexdigest()
+from .email_verification import (now_ms, iso, token_hash, prepare_challenge, verify_challenge,
+                                 update_send_state, deliver)
 
 
 def reject_duplicate(db, login_key, email_key):
@@ -52,8 +32,7 @@ def bound_flow(db, payload, email_key):
 
 
 def send_callback(db, flow_id, generation, state):
-    with transaction(db):
-        db.execute('UPDATE email_challenges SET send_state=?,send_finished_at=? WHERE flow_id=? AND generation=?', (state, now_ms(), flow_id, generation))
+    update_send_state(db, flow_id, generation, state, now_ms())
 
 
 def begin(payload):
@@ -79,22 +58,8 @@ def begin(payload):
         else:
             flow_id = db.execute("INSERT INTO email_flows(purpose,subject_key,target_email,target_email_key,current_generation,submission_version,flow_token_hash,resend_at,created_at,draft_login_name,draft_login_key,draft_password_hash) VALUES('register',?,?,?,?,?,?,?,?,?,?,?)", (email_key,address,email_key,generation,generation,token_hash(capability),now+60_000,now,login,login_key,password_hash)).lastrowid
         flow = data.flow(db, flow_id)
-        previous_challenge = data.challenge(db, flow_id, generation-1) if previous else None
-        while True:
-            code = f'{secrets.randbelow(1_000_000):06d}'
-            if previous_challenge is None or not hmac.compare_digest(previous_challenge['code_mac'], code_mac(flow, generation-1, code)):
-                break
-        db.execute("INSERT INTO email_challenges(flow_id,generation,code_mac,created_at,expires_at,send_state) VALUES(?,?,?,?,?,'prepared')", (flow_id,generation,code_mac(flow,generation,code),now,now+600_000))
-    try:
-        state = mail.send(recipient=address, subject='系统账号注册验证码', body=f'本次用途：注册本人系统账号。\n验证码：{code}\n验证码自生成起10分钟有效，仅可使用一次。请勿向他人提供。')
-        if state not in {'accepted', 'failed', 'unknown'}:
-            state = 'unknown'
-    except Exception:
-        state = 'unknown'
-    try:
-        send_callback(db, flow_id, generation, state)
-    except sqlite3.DatabaseError:
-        state = 'unknown'
+        code = prepare_challenge(db, flow, now)
+    state = deliver(mail, db, flow, code, send_callback, subject='系统账号注册验证码', purpose='注册本人系统账号')
     return {
         'flow_id': flow_id, 'flow_token': capability, 'generation': generation,
         'submission_version': generation, 'email': address, 'send_state': state,
@@ -109,16 +74,8 @@ def finish(payload):
     with transaction(db):
         now = now_ms()
         flow = bound_flow(db, payload, email_key)
-        challenge = data.challenge(db, flow['id'], flow['current_generation'])
-        if (flow['closed_at'] is not None or challenge is None or challenge['consumed_at'] is not None
-                or challenge['invalidated_at'] is not None or challenge['failed_attempts'] >= 5
-                or now >= challenge['expires_at'] or challenge['send_state'] == 'failed'):
-            raise RegistrationError('CODE_UNAVAILABLE', '验证码已失效、已使用或发送明确失败，请按原60秒规则重新获取。', 409, {'code': '当前验证码不可用。'})
-        if not hmac.compare_digest(challenge['code_mac'], code_mac(flow, flow['current_generation'], payload['code'])):
-            attempts = challenge['failed_attempts'] + 1
-            db.execute('UPDATE email_challenges SET failed_attempts=?,invalidated_at=? WHERE id=?', (attempts, now if attempts == 5 else None, challenge['id']))
-            wrong = RegistrationError('CODE_INCORRECT', '验证码错误。' if attempts < 5 else '已连续错误5次，验证码失效，请重新获取。', 422, {'code': f'验证码错误，剩余{5-attempts}次。'})
-        else:
+        challenge, wrong = verify_challenge(db, flow, payload['code'], now)
+        if wrong is None:
             reject_duplicate(db, flow['draft_login_key'], flow['target_email_key'])
             account_id = data.create_account(db, flow, now)
             db.execute('UPDATE email_challenges SET consumed_at=? WHERE id=?', (now, challenge['id']))

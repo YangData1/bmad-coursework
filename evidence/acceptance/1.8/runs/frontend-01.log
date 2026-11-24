@@ -1,0 +1,244 @@
+
+> server-resource-coordination-ui@0.1.0 test
+> node --test tests/*.test.js
+
+✔ 修改请求取得真实格式的CSRF并只保存在内存，请求保持同源 (23.6698ms)
+✔ 结果不明不自动重放修改请求 (0.6419ms)
+✔ 服务错误保留code和request_id，HTML响应不冒充空数据 (0.57ms)
+✔ 拒绝跨源地址 (0.2076ms)
+✔ 管理身份提醒保留当前成员登录；确认只提交ack，失败可重试且不恢复管理权 (2.9336ms)
+✔ 登录沿注册IDNA和码点规则，不修改密码原值 (1.3213ms)
+✔ 成功仅经context核对恢复本人，提交期间防重复 (0.6188ms)
+✔ 错误凭据保留字段错误，无自动再提交 (0.4178ms)
+✔ 公共页重复核实未登录不旋转身份代次，保留在途注册流程；成功核对清理原错误 (0.5268ms)
+✔ login响应丢失后核对authenticated，密码请求只执行一次 (0.4619ms)
+✔ login响应丢失后核对anonymous，密码请求只执行一次 (0.3054ms)
+✔ login响应丢失后核对failure，密码请求只执行一次 (0.2797ms)
+✔ logout响应丢失后核对authenticated，密码请求只执行一次 (0.3176ms)
+✔ logout响应丢失后核对anonymous，密码请求只执行一次 (1.1238ms)
+✔ logout响应丢失后核对failure，密码请求只执行一次 (0.2009ms)
+✔ 退出立即清内容，旧context晚到不得回填；合法退出仅当前浏览器 (0.2797ms)
+✔ 重新核实先清内容，失败显示重试；挂起期间旧响应作废 (0.3893ms)
+✔ 接口代次拒绝旧本人响应，旧CSRF请求也不能发出密码POST (17.9183ms)
+✔ 提交收口：login/POST成功的context挂起后重新核实authenticated (3.9818ms)
+✔ 提交收口：login/POST成功的context挂起后重新核实anonymous (0.5637ms)
+✔ 提交收口：login/POST成功的context挂起后重新核实failure (0.4792ms)
+✔ 提交收口：login/响应不明的context挂起后重新核实authenticated (0.4474ms)
+✔ 提交收口：login/响应不明的context挂起后重新核实anonymous (0.4501ms)
+✔ 提交收口：login/响应不明的context挂起后重新核实failure (1.8902ms)
+✔ 提交收口：logout/响应不明的context挂起后重新核实authenticated (0.259ms)
+✔ 提交收口：logout/响应不明的context挂起后重新核实anonymous (0.1914ms)
+✔ 提交收口：logout/响应不明的context挂起后重新核实failure (0.2015ms)
+✔ busy期间的切回请求排队，收口核实再次被挂起则转入可重试错误，不无限checking (0.4174ms)
+✔ 撤销提醒打开后本人Cookie另已失效，ack失败重验为匿名并保留原账号登录入口 (0.1755ms)
+[Vue warn]: Unhandled error during execution of watcher callback
+[Vue warn]: Unhandled error during execution of watcher callback
+[Vue warn]: Unhandled error during execution of watcher callback
+✔ 同页开始→验证→核对同一身份，真实auth=false (3.504ms)
+✖ 同页开始→验证→核对同一身份，真实auth=true (1.3155ms)
+✔ 发送accepted不等于已更换 (0.3263ms)
+✔ 发送failed不等于已更换 (0.2456ms)
+✔ 发送unknown不等于已更换 (0.2198ms)
+✔ 格式错误不发请求；已占用保留普通输入并就近提示 (0.6112ms)
+✔ 60秒限制用服务器差值及单调时钟；过早不替代原流程 (0.4233ms)
+✔ 服务端过早响应只更新时间，不泄露/替换原流程 (0.9102ms)
+✔ 错误/过期码保留目标、清验证码；不误报成功 (0.5665ms)
+✖ 最终响应丢失先GET核对，已提交=false，不自动重放 (0.4922ms)
+✖ 最终响应丢失先GET核对，已提交=true，不自动重放 (0.3517ms)
+✔ 发送响应丢失，清旧能力并等待，不冒充换绑结果未知 (0.245ms)
+✔ 发送晚响应在checking后不回填 (0.2268ms)
+✔ 发送晚响应在anonymous后不回填 (0.1133ms)
+✔ 发送晚响应在other_account后不回填 (0.1055ms)
+✔ 发送晚响应在dispose后不回填 (0.0845ms)
+✔ 取消/离开仅清内存能力，原邮箱保持，重新获取仍受限制 (0.1605ms)
+✔ 核对失败保持结果未知，禁提交且可手动再次核对 (0.275ms)
+✔ 重复操作在处理中不产生第二POST (0.1412ms)
+✔ DATABASE_BUSY确定拒绝→真实context同步监听→重核后保留同目标同版本未保存原因；不重放 (3.3814ms)
+✔ CSRF_INVALID确定拒绝→真实context同步监听→重核后保留同目标同版本未保存原因；不重放 (0.6531ms)
+✔ VALIDATION_ERROR确定拒绝→真实context同步监听→重核后保留同目标同版本未保存原因；不重放 (0.4565ms)
+✔ 非busy普通身份核实：真实createAuth临时空账号不读取管理数据、不产生未处理异常 (0.5682ms)
+✔ 重核返回pending/v2，不得把旧审核草稿套在新版本或已处理申请 (0.7601ms)
+✔ 重核返回approved/v2，不得把旧审核草稿套在新版本或已处理申请 (0.6304ms)
+✔ 重核返回rejected/v2，不得把旧审核草稿套在新版本或已处理申请 (0.6682ms)
+✔ 主动重核返回账号1/管理权false，不恢复原账号未保存原因或目标 (0.6055ms)
+✔ 主动重核返回账号99/管理权true，不恢复原账号未保存原因或目标 (0.4854ms)
+✔ 真正切走/切回先清草稿；晚到重核不能恢复暂停前原因 (1.1179ms)
+✔ 重核在途换目标，旧原因不回填新目标 (0.6564ms)
+✔ 未知提交仍只先读当前结果，不恢复待重新提交的确定拒绝草稿 (0.4448ms)
+✔ 确定拒绝后重核身份成功但目标暂读失败，下一次成功核对仍保留未保存原因 (0.4446ms)
+✔ 首次身份核实失败后主动重试：没有旧owner也能读取当前有权列表 (0.1426ms)
+✔ 普通编辑v1草稿→select读取同账号补正v3，清旧决定/原因并要求重新核对 (0.2581ms)
+✔ 普通编辑v1草稿→load读取同账号补正v3，清旧决定/原因并要求重新核对 (0.2625ms)
+✔ 503后恢复v1草稿→select读取同账号补正v3，清旧决定/原因并要求重新核对 (0.2815ms)
+✔ 503后恢复v1草稿→load读取同账号补正v3，清旧决定/原因并要求重新核对 (0.3032ms)
+✔ 同账号已approved，列表重选清旧草稿并展示实际结果 (0.3911ms)
+✔ 同账号已rejected，列表重选清旧草稿并展示实际结果 (0.4636ms)
+✔ 恢复后再次选择同版本保留草稿；临时读失败后新版仍不能接续旧草稿 (0.5107ms)
+✔ 重核暂读失败后改用列表选择新版，也清隐藏恢复草稿；再核对不复活旧原因 (0.8115ms)
+✔ 普通草稿同版本重读/暂失败再读取均保留本次输入，不产生审核POST (0.2807ms)
+✔ 版本相同但status已变化也不能保留旧核对草稿 (0.257ms)
+✔ 版本相同但membership已变化也不能保留旧核对草稿 (0.1068ms)
+✔ 同账号旧版本读响应晚到，不能覆盖已采纳新版或清掉新版重新填写的草稿 (0.1466ms)
+✔ 确定拒绝后重核得到pending新版：清旧草稿后重新核对填写，允许手动发送新版审核 (0.3538ms)
+✔ 审核必选，未通过原因不可全空白；长原因与用户文本不截断 (1.3155ms)
+✔ 列表加载、失败与空分开；手动重试恢复 (1.069ms)
+✔ 当前目标approved：提交前核实、版本不变、只一次POST和明确结果 (0.6876ms)
+✔ 当前目标rejected：提交前核实、版本不变、只一次POST和明确结果 (0.3486ms)
+✔ 拒绝VALIDATION_ERROR保持普通输入，核对前不能重提 (0.4477ms)
+✔ 拒绝CSRF_INVALID保持普通输入，核对前不能重提 (0.3344ms)
+✔ 拒绝APPLICATION_VERSION_CONFLICT保持普通输入，核对前不能重提 (0.453ms)
+✔ 拒绝APPLICATION_STATE_CONFLICT保持普通输入，核对前不能重提 (0.4308ms)
+✔ 拒绝PLATFORM_ACCOUNT_LINKED保持普通输入，核对前不能重提 (0.42ms)
+✔ 拒绝DATABASE_BUSY保持普通输入，核对前不能重提 (1.0675ms)
+✔ 拒绝REVIEW_CONFLICT保持普通输入，核对前不能重提 (0.429ms)
+✔ 结果不明先GET目标申请/资格/profile，不自动重放或把当前状态认定本次成功 (0.394ms)
+✔ 目标A晚响应不覆盖B；清空前一目标原因/选择 (0.2108ms)
+✔ 失权/身份变化demotion后旧列表、详情和审核响应不得回填 (0.2686ms)
+✔ 失权/身份变化account后旧列表、详情和审核响应不得回填 (0.1531ms)
+✔ 失权/身份变化anonymous后旧列表、详情和审核响应不得回填 (0.1641ms)
+✔ 失权/身份变化error后旧列表、详情和审核响应不得回填 (0.1838ms)
+✔ 失权/身份变化dispose后旧列表、详情和审核响应不得回填 (0.1866ms)
+✔ 读取失败保留可重试入口，无详情不开放提交；普通成员不发管理读取 (0.2337ms)
+✔ 真实响应式身份清空顺序：审核前context核实不丢目标，仍只提交原版本一次 (1.7048ms)
+✔ 同页选人/确认/取消；无强制原因，只有确认发POST (4.6051ms)
+✔ 真实createAuth核实先清空资料，恢复后仍绑定原目标完成确认 (1.8594ms)
+✔ 旧列表晚失败不覆盖新目标及成功状态 (0.6424ms)
+✔ 当前revoked/member不弹撤销确认 (0.3028ms)
+✔ 当前active/admin不弹撤销确认 (0.2146ms)
+✔ 当前active/head不弹撤销确认 (0.2268ms)
+✔ 当前none/member不弹撤销确认 (0.2958ms)
+✔ 打开确认后重新选人清确认，不能将旧确认提交到新对象 (1.4737ms)
+✔ 处理中防双提交；失权/核实失败先清内容，不产生撤销假提醒 (0.4784ms)
+✔ 身份checking清当前目标与晚响应 (0.5785ms)
+✔ 身份anonymous清当前目标与晚响应 (0.2821ms)
+✔ 身份lost清当前目标与晚响应 (0.2119ms)
+✔ 身份account清当前目标与晚响应 (0.2194ms)
+✔ 身份dispose清当前目标与晚响应 (0.1817ms)
+✔ 晚到的旧成员详情不覆盖新目标，旧错误亦不覆盖 (0.5237ms)
+✔ 响应丢失先核对现状，不重放；GET恢复后当前revoked不可再次弹确认 (0.3108ms)
+✔ 确定拒绝DATABASE_BUSY可主动核对后重新决定，不自动提交 (0.2364ms)
+✔ 确定拒绝MANAGEMENT_TARGET_PROTECTED可主动核对后重新决定，不自动提交 (0.1604ms)
+✔ 确定拒绝MEMBERSHIP_STATE_CONFLICT可主动核对后重新决定，不自动提交 (0.1478ms)
+✔ 有权空列表与读取失败区分，目标角色在打开确认前变化则不提交 (0.3497ms)
+✔ 空白独立校验；长文本、内部字符大小写和用户文本保留 (1.498ms)
+✔ 加载未完成不报未申请，读取失败不转空，手动重试可恢复 (1.1625ms)
+✔ 首次/补正/重申none/null：版本白名单，一次POST，成功清旧原因 (0.6016ms)
+✔ 首次/补正/重申none/rejected：版本白名单，一次POST，成功清旧原因 (0.238ms)
+✔ 首次/补正/重申revoked/approved：版本白名单，一次POST，成功清旧原因 (0.2145ms)
+✔ 首次/补正/重申revoked/rejected：版本白名单，一次POST，成功清旧原因 (0.1608ms)
+✔ 确定拒绝VALIDATION_ERROR保留普通输入，不自动重提 (0.1873ms)
+✔ 确定拒绝PLATFORM_ACCOUNT_LINKED保留普通输入，不自动重提 (0.3513ms)
+✔ 确定拒绝APPLICATION_VERSION_CONFLICT保留普通输入，不自动重提 (0.3287ms)
+✔ 确定拒绝APPLICATION_PENDING保留普通输入，不自动重提 (0.2337ms)
+✔ 确定拒绝DATABASE_BUSY保留普通输入，不自动重提 (0.1555ms)
+✔ 确定拒绝CSRF_INVALID保留普通输入，不自动重提 (0.1329ms)
+✔ 结果不明NETWORK_UNKNOWN阻止重提，手动GET核对保存结果 (0.1986ms)
+✔ 结果不明INVALID_RESPONSE阻止重提，手动GET核对保存结果 (0.8865ms)
+✔ 结果不明INTERNAL_ERROR阻止重提，手动GET核对保存结果 (0.2096ms)
+✔ 核实前清申请/原因；旧读取晚响应不回填，换账号不沿用本人草稿 (0.3336ms)
+✔ 提交前核实发现active不得POST，也不能把管理员改为member (0.2115ms)
+✔ POST在途挂起：旧结果丢弃，busy可收口且可手动核对，不重放 (0.2577ms)
+✔ 提交核实期间更换本人账号：不POST旧草稿，收口读取新本人，不留空白卡片 (0.2221ms)
+✔ S13-REVIEW-001 同页pending→approved/active清上轮成功提示，当前结果保持 (0.3737ms)
+✔ S13-REVIEW-001 同页pending→rejected/none清上轮成功提示，当前结果保持 (0.2006ms)
+✔ S13-REVIEW-001 同页pending→approved/revoked清上轮成功提示，当前结果保持 (0.1358ms)
+✔ 重新读取期间及失败后旧成功提示失效，保留普通草稿与可重试错误 (0.275ms)
+✔ 未知提交→GET核对提示可见，再读取新未通过结果清旧核对提示；不重放POST (0.2442ms)
+✔ 重新读取保持确定拒绝错误/字段与普通补正输入，下一次成功提交显示新成功反馈 (0.3434ms)
+✔ 平台键与后端Unicode空白一致："A" (1.948ms)
+✔ 平台键与后端Unicode空白一致："\u001cA\u001f" (0.2395ms)
+✔ 平台键与后端Unicode空白一致："﻿A﻿" (0.2158ms)
+✔ 空白就近错误；首尾trim、内部字符/大小写与URL编码保持 (0.2585ms)
+✔ 加载不先报空，防重复，失败清旧结果，手动重试及真空区分 (0.5006ms)
+✔ A晚成功不覆盖B；编辑立即去旧结果 (0.23ms)
+✔ A晚失败不覆盖B；编辑立即去旧结果 (0.1666ms)
+✔ 身份checking清内容且丢弃在途返回 (0.57ms)
+✔ 身份error清内容且丢弃在途返回 (0.1813ms)
+✔ 身份anonymous清内容且丢弃在途返回 (0.2846ms)
+✔ 身份revoked清内容且丢弃在途返回 (0.2228ms)
+✔ 身份account清内容且丢弃在途返回 (1.1897ms)
+✔ 身份dispose清内容且丢弃在途返回 (0.2649ms)
+✔ 真实createAuth临时空账号不抛异常；核实失败不报撤销、恢复后须手动查 (0.7407ms)
+✔ 被查目标停用仍显示完整联系信息；响应对象不一致拒绝 (0.1933ms)
+✔ 直接查询LOGIN_REQUIRED重新核实本人身份 (0.1682ms)
+✔ 直接查询SESSION_RESET重新核实本人身份 (0.0884ms)
+✔ 直接查询FORBIDDEN重新核实本人身份 (0.0631ms)
+✔ 密码按Unicode码点，保留空格，数字Nd与边界校验 (1.6132ms)
+✔ 登录名和邮箱就近校验，邮件反馈区分三种结果 (0.1775ms)
+✔ 邮箱域接受IDNA等价分隔符 .，原始地址及本地部分不改写 (0.1557ms)
+✔ 邮箱域接受IDNA等价分隔符 。，原始地址及本地部分不改写 (0.0741ms)
+✔ 邮箱域接受IDNA等价分隔符 ．，原始地址及本地部分不改写 (0.0696ms)
+✔ 邮箱域接受IDNA等价分隔符 ｡，原始地址及本地部分不改写 (0.0625ms)
+✔ 邮箱明显非法输入仍给出字段错误 "" (0.0905ms)
+✔ 邮箱明显非法输入仍给出字段错误 "abc" (0.0531ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子" (0.0565ms)
+✔ 邮箱明显非法输入仍给出字段错误 "@例子。中国" (0.0868ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@@例子。中国" (0.0547ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test @例子。中国" (0.0634ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子。中 国" (0.05ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@。中国" (0.0288ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子。" (0.042ms)
+✔ 邮箱明显非法输入仍给出字段错误 "\nTest@例子。中国" (0.026ms)
+✔ 邮箱明显非法输入仍给出字段错误 "Test@例子。中国\r\nBcc:other@example.org" (0.0384ms)
+✔ 接口保留字段错误和重发时刻供注册页面纠错 (16.5733ms)
+ℹ tests 176
+ℹ suites 0
+ℹ pass 173
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.3662
+
+✖ failing tests:
+
+test at tests\email-change.test.js:32:37
+✖ 同页开始→验证→核对同一身份，真实auth=true (1.3155ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/email-change.test.js:34:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\email-change.test.js:93:40
+✖ 最终响应丢失先GET核对，已提交=false，不自动重放 (0.4922ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/email-change.test.js:100:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\email-change.test.js:93:40
+✖ 最终响应丢失先GET核对，已提交=true，不自动重放 (0.3517ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/email-change.test.js:100:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,71 @@
+{
+  "observed_at": "2026-11-24T22:27:49.800936+08:00",
+  "human_statement": "全部符合预期",
+  "confirmed_steps": [
+    "R-04有效成员验证前查旧邮箱",
+    "R-05QQ实际收到本次验证码邮件",
+    "R-06本人使用真实收到的验证码完成更换"
+  ],
+  "actual_receipt_confirmed_by_user": true,
+  "actual_code_used_by_user": true,
+  "read_only_account": {
+    "id": 2,
+    "login_name": "Review_甲",
+    "email": "118***183@qq.com",
+    "email_version": 3,
+    "auth_version": 1,
+    "membership_status": "active",
+    "management_role": "member",
+    "revocation_seq": 0,
+    "demotion_seq": 0
+  },
+  "flows": [
+    {
+      "id": 9,
+      "account_id": 2,
+      "closed_at": 1795530426320,
+      "email_version": 2,
+      "failed_attempts": 0,
+      "consumed_at": 1795530426320,
+      "invalidated_at": null,
+      "send_state": "accepted"
+    }
+  ],
+  "profiles": [
+    {
+      "account_id": 1,
+      "platform_account": "Head14",
+      "research_group": "虚构管理组"
+    },
+    {
+      "account_id": 2,
+      "platform_account": "ReviewPlatform_A",
+      "research_group": "虚构课题组甲"
+    },
+    {
+      "account_id": 3,
+      "platform_account": "ReviewPlatform_B",
+      "research_group": "虚构课题组乙"
+    }
+  ],
+  "head_owner": [
+    {
+      "slot": 1,
+      "account_id": 1,
+      "version": 1
+    }
+  ],
+  "smtp_attempts": 1,
+  "smtp_state": "accepted",
+  "send_result_reference": "send-result.json",
+  "codes_or_tokens_read": false,
+  "smtp_secret_read": false,
+  "personal_database_accessed": false,
+  "accepted_at": null,
+  "scope": "收信及用码事实来自A实际反馈；SQLite元数据只证明原子换绑，不替代收信证据",
+  "remaining_checks": [
+    "新查询读取QQ新地址",
+    "旧邮箱拒绝与新邮箱/原登录名同一账号",
+    "同库重启保持"
+  ]
+}

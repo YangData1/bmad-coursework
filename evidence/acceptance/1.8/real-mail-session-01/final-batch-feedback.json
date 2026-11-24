@@ -1,0 +1,96 @@
+{
+  "observed_at": "2026-11-24T22:33:30.092799+08:00",
+  "human_statement": "都符合预期",
+  "confirmed_steps": [
+    "R-07有效查询者读取QQ新地址",
+    "R-08旧邮箱拒绝/QQ邮箱与原登录名均登录原身份",
+    "R-09真实验证库同库停止重启后查询与身份保持"
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "login_name": "Review_主管",
+      "email": "manual-head18@example.org",
+      "email_version": 2,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "admin",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 2,
+      "login_name": "Review_甲",
+      "email": "118***183@qq.com",
+      "email_version": 3,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "member",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 3,
+      "login_name": "Review_乙",
+      "email": "manual-revoked18@example.org",
+      "email_version": 2,
+      "auth_version": 1,
+      "membership_status": "revoked",
+      "management_role": "member",
+      "revocation_seq": 1,
+      "demotion_seq": 0
+    }
+  ],
+  "profiles": [
+    {
+      "account_id": 1,
+      "platform_account": "Head14",
+      "research_group": "虚构管理组"
+    },
+    {
+      "account_id": 2,
+      "platform_account": "ReviewPlatform_A",
+      "research_group": "虚构课题组甲"
+    },
+    {
+      "account_id": 3,
+      "platform_account": "ReviewPlatform_B",
+      "research_group": "虚构课题组乙"
+    }
+  ],
+  "head_owner": [
+    {
+      "slot": 1,
+      "account_id": 1,
+      "version": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": 9,
+      "account_id": 2,
+      "closed_at": 1795530426320,
+      "email_version": 2,
+      "failed_attempts": 0,
+      "consumed_at": 1795530426320,
+      "invalidated_at": null,
+      "send_state": "accepted"
+    }
+  ],
+  "test_account_password_unchanged": true,
+  "public_service_state": {
+    "mail_configured": true,
+    "mail_message": "邮件配置已填写，实际收信仍须验证。",
+    "mode": "demo",
+    "schema_version": 4
+  },
+  "real_mail_attempts": 1,
+  "smtp_state": "accepted",
+  "user_confirmed_actual_receipt": true,
+  "user_confirmed_real_code_use": true,
+  "smtp_secret_or_code_read": false,
+  "password_hash_stored_in_evidence": false,
+  "personal_database_accessed": false,
+  "accepted_at": null,
+  "scope": "本人结果来自反馈，机器核对只读持久化及不变量，不能代替人工页面/登录操作"
+}

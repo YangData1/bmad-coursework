@@ -1,0 +1,95 @@
+命令：D:\nodejs\node.EXE scripts/verify_email_change_edge.mjs http://127.0.0.1:50554 D:\UserData\Documents\ChatGPT\软件工程项目\evidence\acceptance\1.8\runtime-03\development\edge D:\UserData\Documents\ChatGPT\软件工程项目\.analysis\review-isolated-email-change-n4mx64ij\review-isolated-app
+退出码：0
+{
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.33",
+    "revision": "@56b8f691820060b6e15f702165117f203442943f",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.3"
+  },
+  "checks": [
+    "P05同页键盘格式/焦点/Tab→发码，P05及另一有效成员P08在验证前仍读取旧邮箱",
+    "错误码不换址；真实换绑已提交但最终响应丢失→仅一次POST→GET核对成功→P08新联系地址",
+    "实际Mock发送失败禁完成、当前邮箱保持；unknown如实提示，与最终提交未知分开；长新地址在三窗口完整可看",
+    "1280×720/100%、1440及640窄窗44px/无整页溢出；旧邮箱登录拒绝，新邮箱及原登录名用原密码进入原ID2",
+    "真实pending本人可换址但403零共享；P10正式撤销乙→旧P08收权提醒→原会话换邮箱仍revoked→甲P08可查乙新邮箱及停用提示",
+    "身份核实失败隐藏本人内容/不误报撤销/可重试；刷新持久化邮箱，浏览器持久存储与URL无能力，敏感响应no-store"
+  ],
+  "measurements": [
+    {
+      "width": 1280,
+      "height": 720,
+      "ratio": 1,
+      "overflow": false,
+      "controls": [
+        46,
+        46,
+        46,
+        46,
+        46
+      ],
+      "email": "member-changed18@example.org"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "ratio": 1,
+      "overflow": false,
+      "controls": [
+        46,
+        46,
+        46,
+        46,
+        46
+      ],
+      "email": "member-changed18@example.org"
+    },
+    {
+      "width": 640,
+      "height": 720,
+      "ratio": 1,
+      "overflow": false,
+      "controls": [
+        46,
+        46,
+        46,
+        46,
+        46
+      ],
+      "email": "member-changed18@example.org"
+    }
+  ],
+  "matrix": [
+    {
+      "identity": "真实pending换邮箱后",
+      "status": 403,
+      "payload": {
+        "code": "FORBIDDEN",
+        "field_errors": {},
+        "message": "当前无权执行此操作。",
+        "ok": false,
+        "request_id": "84cca2fdd8996176c9ffd69b"
+      },
+      "cache": "no-store"
+    },
+    {
+      "identity": "正式撤销后换邮箱",
+      "status": 403,
+      "payload": {
+        "code": "FORBIDDEN",
+        "field_errors": {},
+        "message": "当前无权执行此操作。",
+        "ok": false,
+        "request_id": "c52f18920fd3a6a3c9584405"
+      },
+      "cache": "no-store"
+    }
+  ],
+  "safety": {
+    "storage": 0,
+    "query": "",
+    "hash": ""
+  },
+  "cache": "no-store"
+}

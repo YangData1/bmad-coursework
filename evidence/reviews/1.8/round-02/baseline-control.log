@@ -1,0 +1,29 @@
+command: D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe -m pytest -v -s -p witness backend/tests/test_registration.py::test_restart_preserves_identity_and_consumption backend/tests/test_migrations.py::test_startup_refuses_bad_hash backend/tests/test_normal_probe.py
+exit_code: 1
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\A\AppData\Local\Temp\s18-round02-fictional-nli6dc4a
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+backend/tests/test_registration.py::test_restart_preserves_identity_and_consumption PASSED
+backend/tests/test_migrations.py::test_startup_refuses_bad_hash PASSED
+backend/tests/test_normal_probe.py::test_explicit_normal_factory_still_works_with_real_migrations FAILED
+
+================================== FAILURES ===================================
+________ test_explicit_normal_factory_still_works_with_real_migrations ________
+
+tmp_path = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-76/test_explicit_normal_factory_s0')
+
+    def test_explicit_normal_factory_still_works_with_real_migrations(tmp_path):
+        path=tmp_path/'explicit.sqlite3'; upgrade(path)
+        app=create_app(dict(APP_MODE='bootstrap',DATABASE_PATH=path,SECRET_KEY='a'*64,OTP_HMAC_KEY='b'*64))
+        assert app.config['DATABASE_PATH']==path
+>       assert not app.config['SMTP_CONFIGURED']
+E       assert not True
+
+backend\tests\test_normal_probe.py:10: AssertionError
+=========================== short test summary info ===========================
+FAILED backend/tests/test_normal_probe.py::test_explicit_normal_factory_still_works_with_real_migrations
+========================= 1 failed, 2 passed in 0.49s =========================
