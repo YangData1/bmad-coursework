@@ -1,0 +1,8 @@
+$s16Port = Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort 8016 -State Listen -ErrorAction Stop
+$s16Process = Get-CimInstance Win32_Process -Filter "ProcessId = $($s16Port.OwningProcess)"
+if ($s16Process.Name -eq 'python.exe' -and $s16Process.CommandLine -like '*\scripts\verify_revocation_runtime.py --serve --workspace D:\UserData\Documents\ChatGPT\软件工程项目\.analysis\review-isolated-revocation-manual-20261124T074817130894Z --mode demo --port 8016') {
+    Stop-Process -Id $s16Process.ProcessId -ErrorAction Stop
+    Write-Output 'STOPPED: isolated Story 1.6 service.'
+} else {
+    throw 'REFUSED: process does not match this test environment.'
+}

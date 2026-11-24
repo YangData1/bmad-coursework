@@ -1,0 +1,71 @@
+{
+  "observed_at": "2026-11-24T08:11:31.992442+00:00",
+  "checks": [
+    {
+      "case": "constraint_exception_after_actual_update",
+      "status": 409,
+      "complete_business_rollback": true
+    },
+    {
+      "case": "real_revocation_original_cookie",
+      "status": 403,
+      "shared_values": 0
+    },
+    {
+      "case": "relogin_before_reapplication",
+      "status": 403,
+      "shared_values": 0
+    },
+    {
+      "case": "reapply_to_other_verified_platform",
+      "status": 409,
+      "business_unchanged": true
+    },
+    {
+      "case": "pending_version_3",
+      "status": 403,
+      "shared_values": 0
+    },
+    {
+      "case": "rejected_before_correction",
+      "status": 403,
+      "shared_values": 0
+    },
+    {
+      "case": "pending_version_5",
+      "status": 403,
+      "shared_values": 0
+    },
+    {
+      "case": "real_reapply_reject_correct_approve_changed_platform",
+      "old_profile_retained_until_approval": true,
+      "stable_account_id": 2,
+      "approved_role": "member",
+      "old_review_rejected": true
+    },
+    {
+      "case": "second_revocation_old_cookie_seen_first_notice",
+      "status": 403,
+      "shared_values": 0
+    },
+    {
+      "case": "second_revocation_reapproved_session",
+      "status": 403,
+      "shared_values": 0
+    },
+    {
+      "case": "second_real_revocation_cycle",
+      "revocation_seq": 2,
+      "auth_version": 1,
+      "old_ack_does_not_hide_new_notice": true,
+      "stable_identity_and_head": true
+    }
+  ],
+  "business_setup": "real registration/verification/login/application/CLI bootstrap/review APIs",
+  "business_sql_writes": 0,
+  "revocation_fixture_used": false,
+  "mock_deliveries": 3,
+  "personal_database_used": false,
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

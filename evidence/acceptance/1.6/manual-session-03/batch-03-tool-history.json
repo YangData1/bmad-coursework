@@ -1,0 +1,28 @@
+{
+  "recorded_at": "2026-11-24T17:05:49.383744+08:00",
+  "scope": "本轮辅导工具失败及修正；非产品测试失败，不改开发历史",
+  "events": [
+    {
+      "step": "walkthrough配置解析",
+      "first_result": "error: Unable to find lockfile for Python script, but `--frozen` was provided. To create a lockfile, run `uv lock --script`.",
+      "correction": "使用项目锁定解释器uv run --frozen python执行已有解析器，不生成新锁/不安装依赖",
+      "retest": "workflow解析成功，prepend/append/persistent_facts为空；完整配置解析成功，中文及既有规划/实施目录保持"
+    },
+    {
+      "step": "带通配符路径的rg搜索",
+      "first_result": "rg: backend/migrations/0003*及0004*: 文件名、目录名或卷标语法不正确。 (os error 123)",
+      "correction": "rg --files列出实际路径，Get-Content读取0003_membership.sql/0004_administration_head.sql",
+      "retest": "成功读取真实表结构"
+    },
+    {
+      "step": "只读隔离状态核对",
+      "first_result": "sqlite3.OperationalError: no such table: head_admin",
+      "correction": "按原迁移核对真实表名administration_head；仅修正临时只读查询",
+      "retest": "after-batch-03.json：账号/profile/head保持、23份源码指纹与构建匹配；未执行数据库写入"
+    }
+  ],
+  "product_changes": false,
+  "business_writes": false,
+  "personal_database_used": false,
+  "real_mail_attempts": 0
+}

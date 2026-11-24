@@ -11,6 +11,7 @@ from .api.auth import auth_api
 from .api.membership import membership_api
 from .api.membership_review import membership_review_api
 from .api.platform_lookup import platform_lookup_api
+from .api.membership_revocation import membership_revocation_api
 from .config import ConfigurationError, PROJECT_ROOT, load_config
 from .data.database import opened, teardown_db
 from .data.migrations import upgrade, validate
@@ -51,6 +52,7 @@ def create_app(overrides=None):
     app.register_blueprint(membership_api)
     app.register_blueprint(membership_review_api)
     app.register_blueprint(platform_lookup_api)
+    app.register_blueprint(membership_revocation_api)
     app.teardown_appcontext(teardown_db)
 
     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])

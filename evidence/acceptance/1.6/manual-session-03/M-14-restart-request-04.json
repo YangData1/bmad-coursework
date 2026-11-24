@@ -1,0 +1,23 @@
+{
+  "prepared_at": "2026-11-24T17:28:33.138757+08:00",
+  "id": "M-14",
+  "precondition": "本人报告STOPPED且只读确认8016端口空闲；同一虚构副本状态保持",
+  "steps": [
+    {
+      "action": "在当前项目根PowerShell运行uv run --frozen python scripts/revocation_manual.py start，仅启动一次并保持窗口运行",
+      "expected": "出现虚构隔离库/MockSMTP和8016网址；等待请求时没有新PS提示符/持续日志是正常现象"
+    },
+    {
+      "action": "刷新主管与甲的原独立Edge窗口，在我的账号核对角色；主管查ReviewPlatform_A，甲查ReviewPlatform_B",
+      "expected": "主管仍主管理员；甲有效普通账号无管理身份，甲已核对课题组为虚构课题组甲_补正后；甲可查乙虚构课题组乙/review-fictional-2@example.org及停用未确认提示"
+    },
+    {
+      "action": "刷新乙原窗口成员资格，并手动访问/platform-accounts，反馈本轮结果",
+      "expected": "乙仍成员资格已撤销；原账号/邮箱保持；无共享权限/他人资料。实际反馈齐后才确认M-14并展示最终汇总，等待单独接受"
+    }
+  ],
+  "scope": "仅M-14接续；不prepare/init-db/bootstrap、不重复M-12/M-13；不操作个人库/发真实邮件",
+  "status": "awaiting_actual_user_feedback",
+  "actual_restart_result": null,
+  "human_acceptance": null
+}

@@ -1,0 +1,7 @@
+本轮证据收尾工具实际输出转录；原functions.exec/exec_command返回exit_code=1。
+Traceback (most recent call last):
+  File "<stdin>", line 64, in <module>
+AssertionError: [('../../../../.agents/skills/bmad-code-review/SKILL.md', True), ('../delivery-01/manifest.json', True), ('scope-verification.json', True), ('final-checks.json', True), ('manifest.json', False), ('review-session.json', True), ('findings.json', True), ('backend-all-01.log', True), ('frontend-01.log', True), ('build-01.log', True), ('runtime-01/results.json', True), ('independent-business-probe.json', True), ('runtime-ui-01/results.json', True), ('regression-review-01/results.json', True), ('regression-context-01/waitress/result.json', True), ('regression-context-01/vite/result.json', True), ('backend-revocation-02-utf8.log', True), ('../../../acceptance/1.6/failure-history.json', True)]
+
+原因：检查本轮report指向的manifest.json时，该文件尚未生成；此前产品/送审指纹检查已通过。
+修正：先生成本轮manifest，再验证链接；原失败不覆盖，不修改产品或开发证据。

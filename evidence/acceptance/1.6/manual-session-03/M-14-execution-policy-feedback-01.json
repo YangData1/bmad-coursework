@@ -1,0 +1,21 @@
+{
+  "recorded_at": "2026-11-24T17:26:28.216331+08:00",
+  "time_basis": "收到实际反馈后的工具记录，不是用户按键/消息精确时刻",
+  "id": "M-14",
+  "user_action": "& '.\\evidence\\acceptance\\1.6\\manual-session-03\\stop-isolated-service.ps1'",
+  "user_result": "无法加载文件，因为在此系统上禁止运行脚本；CategoryInfo: SecurityError；PSSecurityException；FullyQualifiedErrorId: UnauthorizedAccess；已返回PS提示符",
+  "outcome": "PowerShell脚本执行策略阻止.ps1文件加载，停服未执行，M-14仍待实际停止/重启/页面检查",
+  "previous_tool_check_limit": "此前助手环境-CheckOnly成功不能证明用户交互终端允许执行.ps1；保留两者实际结果，不将失败归为用户操作错误",
+  "current_read_only_check": "当前8016仍由PID270596监听；直接查询核对本轮隔离副本/服务命令行成功，未停止进程",
+  "next_request": "M-14-restart-request-03.json",
+  "native_command": "stop-isolated-service-interactive.txt",
+  "machine_or_user_policy_changed": false,
+  "policy_bypass_requested": false,
+  "assistant_stopped_process": false,
+  "personal_database_used": false,
+  "credentials_read_or_output": false,
+  "real_mail_attempts": 0,
+  "fully_confirmed_count": 13,
+  "story_status": "review",
+  "accepted_at": null
+}

@@ -1,0 +1,34 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\����������Ŀ\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\����������Ŀ
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+backend/tests/test_membership_revocation.py::test_real_revocation_retains_original_identity_profile_application_and_contact AC02/04/07����ʽ��������Cookie�¹�������403/�㹲����ԭID/����/hash/��¼�汾/profile/����/head���䣻��Ч���տ���ϵĿ�꣬�ظ���д�롣
+PASSED
+backend/tests/test_membership_revocation.py::test_real_reapply_reject_correct_approve_original_account_and_notice_ack AC09/10/11������1.3-05/1.4-04/1.5-04��06����ʽ�������صǡ�pending����ʵ�ܾ�����������ʵ����������ǰ�㹲����ԭID���ָ�member��ack�����ʸ�
+PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body0] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body1] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body2] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body3] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body4] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[True] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[1] PASSED
+backend/tests/test_membership_revocation.py::test_privacy_csrf_target_and_current_management_boundaries PASSED
+backend/tests/test_membership_revocation.py::test_fault_busy_read_only_and_retest AC08��ԭ��UPDATE�ʸ�+seq֮��ע���쳣�������ع�����ʵ��æ503��д�룬GETֻ����������ز�ͨ����
+PASSED
+backend/tests/test_membership_revocation.py::test_independent_overlapping_revocations_only_one_transition {"case": "��ʵ������������", "connections": [1239508709632, 1239508707952], "codes": ["MEMBERSHIP_REVOKED", "ALREADY_REVOKED"], "third_connection_checked": true}
+PASSED
+backend/tests/test_membership_revocation.py::test_waiting_revocation_rechecks_latest_actor_and_target[target_admin-MANAGEMENT_TARGET_PROTECTED] AC06��������������ʵ�ȴ�BEGIN IMMEDIATE���ܿ�target_admin�ύ�󰴵�ǰ���ݾܾ�MANAGEMENT_TARGET_PROTECTED���������Ӻ˶ԡ���ɫ�仯��ʷʫ3���ա�
+PASSED
+backend/tests/test_membership_revocation.py::test_waiting_revocation_rechecks_latest_actor_and_target[actor_demoted-FORBIDDEN] AC06��������������ʵ�ȴ�BEGIN IMMEDIATE���ܿ�actor_demoted�ύ�󰴵�ǰ���ݾܾ�FORBIDDEN���������Ӻ˶ԡ���ɫ�仯��ʷʫ3���ա�
+PASSED
+backend/tests/test_membership_revocation.py::test_waiting_revocation_rechecks_latest_actor_and_target[actor_revoked-FORBIDDEN] AC06��������������ʵ�ȴ�BEGIN IMMEDIATE���ܿ�actor_revoked�ύ�󰴵�ǰ���ݾܾ�FORBIDDEN���������Ӻ˶ԡ���ɫ�仯��ʷʫ3���ա�
+PASSED
+backend/tests/test_membership_revocation.py::test_waiting_revocation_rechecks_latest_actor_and_target[actor_reset-SESSION_RESET] AC06��������������ʵ�ȴ�BEGIN IMMEDIATE���ܿ�actor_reset�ύ�󰴵�ǰ���ݾܾ�SESSION_RESET���������Ӻ˶ԡ���ɫ�仯��ʷʫ3���ա�
+PASSED
+
+============================= 17 passed in 15.00s =============================

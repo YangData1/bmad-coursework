@@ -1,0 +1,34 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+backend/tests/test_membership_revocation.py::test_real_revocation_retains_original_identity_profile_application_and_contact AC02/04/07：正式撤销→旧Cookie新共享请求403/零共享，原ID/邮箱/hash/登录版本/profile/申请/head不变；有效对照可联系目标，重复无写入。
+PASSED
+backend/tests/test_membership_revocation.py::test_real_reapply_reject_correct_approve_original_account_and_notice_ack AC09/10/11，接续1.3-05/1.4-04/1.5-04—06：正式撤销→重登→pending→真实拒绝→补正→真实获批；获批前零共享、原ID仅恢复member；ack不授资格。
+PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body0] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body1] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body2] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body3] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body4] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[True] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[1] PASSED
+backend/tests/test_membership_revocation.py::test_privacy_csrf_target_and_current_management_boundaries PASSED
+backend/tests/test_membership_revocation.py::test_fault_busy_read_only_and_retest AC08：原子UPDATE资格+seq之后注入异常，完整回滚；真实锁忙503无写入，GET只读及解除后重测通过。
+PASSED
+backend/tests/test_membership_revocation.py::test_independent_overlapping_revocations_only_one_transition {"case": "真实独立并发撤销", "connections": [2544359972416, 2544359974816], "codes": ["MEMBERSHIP_REVOKED", "ALREADY_REVOKED"], "third_connection_checked": true}
+PASSED
+backend/tests/test_membership_revocation.py::test_waiting_revocation_rechecks_latest_actor_and_target[target_admin-MANAGEMENT_TARGET_PROTECTED] AC06：独立请求已真实等待BEGIN IMMEDIATE，受控target_admin提交后按当前数据拒绝MANAGEMENT_TARGET_PROTECTED；第三连接核对。角色变化非史诗3验收。
+PASSED
+backend/tests/test_membership_revocation.py::test_waiting_revocation_rechecks_latest_actor_and_target[actor_demoted-FORBIDDEN] AC06：独立请求已真实等待BEGIN IMMEDIATE，受控actor_demoted提交后按当前数据拒绝FORBIDDEN；第三连接核对。角色变化非史诗3验收。
+PASSED
+backend/tests/test_membership_revocation.py::test_waiting_revocation_rechecks_latest_actor_and_target[actor_revoked-FORBIDDEN] AC06：独立请求已真实等待BEGIN IMMEDIATE，受控actor_revoked提交后按当前数据拒绝FORBIDDEN；第三连接核对。角色变化非史诗3验收。
+PASSED
+backend/tests/test_membership_revocation.py::test_waiting_revocation_rechecks_latest_actor_and_target[actor_reset-SESSION_RESET] AC06：独立请求已真实等待BEGIN IMMEDIATE，受控actor_reset提交后按当前数据拒绝SESSION_RESET；第三连接核对。角色变化非史诗3验收。
+PASSED
+
+============================= 17 passed in 11.15s =============================

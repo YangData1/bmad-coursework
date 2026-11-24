@@ -1,0 +1,107 @@
+{
+  "observed_at": "2026-11-24T15:51:36.698035+08:00",
+  "baseline_commit": "76cf4af5427a282fb740bb420bf9099ba765e293",
+  "branch": "main",
+  "spec_status": "in-review",
+  "native_story_status": "review",
+  "accepted_at": null,
+  "accepted_business_points": 34,
+  "frozen": [
+    "1.7",
+    "2.1"
+  ],
+  "protected_files": [
+    {
+      "path": "AGENTS.md",
+      "unchanged": true
+    },
+    {
+      "path": "_bmad-output/project-context.md",
+      "unchanged": true
+    },
+    {
+      "path": "uv.lock",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "unchanged": true
+    },
+    {
+      "path": ".gitattributes",
+      "unchanged": true
+    },
+    {
+      "path": "backend/migrations/0001_schema_metadata.sql",
+      "unchanged": true
+    },
+    {
+      "path": "backend/migrations/0002_registration.sql",
+      "unchanged": true
+    },
+    {
+      "path": "backend/migrations/0003_membership.sql",
+      "unchanged": true
+    },
+    {
+      "path": "backend/migrations/0004_administration_head.sql",
+      "unchanged": true
+    }
+  ],
+  "tests": {
+    "backend": 346,
+    "frontend": 157,
+    "build": "build-03",
+    "runtime": "runtime-04两模式通过及重启",
+    "review_regression": "regression-review-02两模式通过",
+    "context_regression": "regression-context-01两路径通过"
+  },
+  "matrix_test_audit": {
+    "选择": [
+      "前端同页确认/取消/换人测试",
+      "runtime-04两模式原生dialog"
+    ],
+    "重复": [
+      "后端独立双请求/第三连接",
+      "runtime-04重复ALREADY_REVOKED"
+    ],
+    "权限": [
+      "后端CSRF/操作者/管理人员保护及锁后重验",
+      "runtime-04直接head保护"
+    ],
+    "旧页": [
+      "前端身份变化/晚响应",
+      "runtime-04真实撤销/旧Cookie/后退/核实失败/失效Cookie"
+    ],
+    "重申": [
+      "后端原账号完整真实闭环",
+      "runtime-04真实pending/rejected/补正/重审"
+    ],
+    "保存": [
+      "后端故障回滚/忙",
+      "前端未知结果不重放/runtime-04保存后丢响应"
+    ]
+  },
+  "original_spec_frozen_block_preserved": true,
+  "manual_preparation": "manual-session-02",
+  "manual_smoke": "manual-start-smoke-02",
+  "manual_checks_completed": 0,
+  "human_acceptance": null,
+  "independent_review": null,
+  "main_git_index_empty": true,
+  "main_git_commit_push_executed": false,
+  "subagents_started": 0,
+  "archives_created": 0,
+  "personal_database_used": false,
+  "personal_configuration_used": false,
+  "existing_personal_credentials_read": false,
+  "real_mail_attempts": 0,
+  "source_diff_audit": "完整含新增源码补丁/原字节指纹及临时目录重放见delivery-01/manifest.json",
+  "scope_limits": [
+    "登记实体/真实终态保留待史诗2",
+    "找回仍不恢复资格待1.9",
+    "真实任免交接待史诗3",
+    "完整全系统NFR未完成",
+    "个人分钟/等待/准确会话统计缺测"
+  ]
+}

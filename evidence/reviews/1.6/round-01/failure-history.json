@@ -1,0 +1,25 @@
+{
+  "product_or_test_failures": [],
+  "original_developer_failures_preserved": "evidence/acceptance/1.6/failure-history.json",
+  "evidence_issues": [
+    {
+      "id": "REVIEW16-LOG-001",
+      "kind": "终端中文编码损失",
+      "first": [
+        "backend-all-01.log",
+        "runtime-01.log"
+      ],
+      "product_failure": false,
+      "resolution": "原日志保留；显式PYTHONIOENCODING=utf-8补跑17项专项，后续工具UTF-8输出",
+      "supplement": "backend-revocation-02-utf8.log"
+    },
+    {
+      "id": "REVIEW16-TOOL-002",
+      "kind": "证据生成顺序错误",
+      "first": "evidence-finalization-01.log",
+      "product_failure": false,
+      "resolution": "先写manifest再检查报告链接，保留首次工具失败转录",
+      "retest": "evidence-finalization-02.json"
+    }
+  ]
+}

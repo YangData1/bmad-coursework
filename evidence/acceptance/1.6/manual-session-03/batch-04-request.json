@@ -1,0 +1,31 @@
+{
+  "prepared_at": "2026-11-24T17:05:49.383744+08:00",
+  "batch": 4,
+  "preflight": "after-batch-03.json",
+  "environment": "复用当前虚构隔离副本和三个Edge独立窗口；不重新prepare、不改库恢复；服务8016/MockSMTP",
+  "items": [
+    {
+      "id": "M-08",
+      "account": "Review_主管",
+      "action": "从账号查找输入ReviewPlatform_B并查询联系信息，再查ReviewPlatform_A核对甲原资料",
+      "expected": "乙原虚构课题组乙/review-fictional-2@example.org及停用未确认提示可见；甲原虚构课题组甲/原邮箱亦保留",
+      "scope": "主管继承有效成员能力，不以已撤销甲作查询者；查询不发送邮件"
+    },
+    {
+      "id": "M-10",
+      "account": "Review_甲",
+      "action": "原账号成员资格页保留ReviewPlatform_A，将课题组填为虚构课题组甲_重新申请，提交原账号重新申请；观察待审后手动打开/platform-accounts，再回成员资格",
+      "expected": "本人申请待审核；当前资格仍已撤销；共享查找拒绝，无他人课题组/邮箱；无需注册或验证邮件"
+    },
+    {
+      "id": "M-11",
+      "account": "Review_主管→Review_甲",
+      "action": "主管在成员管理上方申请审核区刷新并核对甲，选择未通过、填写虚构验收：请补正课题组名称，保存；甲刷新查看原因并确认仍无共享权；将课题组改为虚构课题组甲_补正后，提交原账号重新申请；再次核对待审和共享拒绝",
+      "expected": "真实拒绝原因本人可见；补正后新pending仍不恢复资格；主管所见原已核对课题组仍虚构课题组甲，草稿不会提前生效",
+      "stop": "本批不要审核通过，留待M-12"
+    }
+  ],
+  "status": "awaiting_actual_user_feedback",
+  "user_results": null,
+  "human_acceptance": null
+}

@@ -1,0 +1,12 @@
+{
+  "prepared_at": "2026-11-24T17:26:28.216331+08:00",
+  "id": "M-14",
+  "supersedes": "M-14-restart-request-02.json中的.ps1执行步骤；原请求/失败保持",
+  "action": "在当前用户PowerShell直接粘贴stop-isolated-service-interactive.txt中的原生命令；不加载.ps1文件，不更改ExecutionPolicy，不以管理员身份运行",
+  "expected": "先由8016监听PID精确匹配当前虚构副本的服务命令行，只停止该服务并显示STOPPED: isolated Story 1.6 service.；不匹配则REFUSED并无停止",
+  "this_batch_scope": "仅完成停止并反馈输出；核对端口释放后再指导同库重启和页面检查，不一次重做已通过13项",
+  "status": "awaiting_actual_user_feedback",
+  "actual_stop_result": null,
+  "actual_restart_result": null,
+  "human_acceptance": null
+}

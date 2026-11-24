@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, watch } from 'vue'
 import { auth } from '../auth.js'
 import { createReview } from '../membership-review.js'
 import StatusNotice from '../components/StatusNotice.vue'
+import MemberRevocationPanel from '../components/MemberRevocationPanel.vue'
 const model = createReview(auth)
 const { state } = model
 const labels = { pending: '待审核', approved: '通过', rejected: '未通过' }
@@ -76,4 +77,5 @@ async function submit() {
       </template>
     </section>
   </div>
+  <MemberRevocationPanel />
 </template>

@@ -208,3 +208,17 @@ test('busy期间的切回请求排队，收口核实再次被挂起则转入可�
   assert.ok(auth.state.error.includes('核对'))
   assert.equal(calls.filter(p => p.endsWith('/login')).length, 1)
 })
+test('撤销提醒打开后本人Cookie另已失效，ack失败重验为匿名并保留原账号登录入口',async()=>{
+  let expired=false
+  const auth=createAuth(async(url)=>{
+    if(expired)throw new ApiError('请登录原账号','LOGIN_REQUIRED')
+    return {...identity,identity_notice:'membership_revoked'}
+  },()=>{})
+  await auth.check();expired=true
+  assert.equal(await auth.acknowledge(),false)
+  assert.equal(auth.state.status,'anonymous')
+  assert.equal(auth.state.account,null)
+  assert.equal(auth.state.identityNotice,'membership_revoked')
+  assert.equal(await auth.acknowledge(),true)
+  assert.equal(auth.state.identityNotice,'')
+})

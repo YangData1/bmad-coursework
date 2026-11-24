@@ -113,7 +113,16 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
   async function acknowledge() {
     if (state.status === 'authenticated') {
       try { await send('/api/auth/notices/ack', { method: 'POST', body: {} }) }
-      catch { state.error = '未能确认身份提醒，请核对当前登录状态后重试。'; return false }
+      catch (error) {
+        const notice = state.identityNotice
+        if (unauthenticated(error.code)) {
+          await readContext()
+          // 已明确观察到撤销，但本人Cookie又失效时保留原账号入口。
+          if (state.status === 'anonymous' && error.code === 'LOGIN_REQUIRED' && notice === 'membership_revoked') state.identityNotice = notice
+        }
+        state.error = '未能确认身份提醒，请核对当前登录状态后重试。'
+        return false
+      }
     }
     state.identityNotice = ''
     return true

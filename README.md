@@ -1,5 +1,18 @@
 # 跨课题组服务器资源使用登记与协调系统
 
+## 故事1.6已由A明确接受，状态done
+
+普通管理员/主管理员可在原P10“成员资格维护”选择普通成员，普通确认后撤销；服务端按当前权限和目标重新核验，保留原账号/资料/邮箱/申请及登录版本。旧P08共享请求拒绝，本人仍可原账号重申，经真实审核才恢复普通成员。管理人员须先按角色规则处理；不新增一键恢复、邮件或服务器控制。
+
+开发自检后端346项/前端157项/构建、两模式实际Edge正式撤销/重申重审及重启、原审核和context时序回归通过。首轮新聊天独立评审通过、0项待修改产品问题；A已逐批确认14项本人检查符合，并在[最终验收汇总](evidence/acceptance/1.6/final-acceptance-summary.md)之后明确“接受故事1.6”。规格/原生done，接受后首次时钟观测为2026-11-24T19:14:55+08:00（非消息/点击精确时刻），本故事8点、累计42点；六条done、另14条backlog，史诗1仍in-progress。完整[收口](evidence/acceptance/1.6/closeout.md)、[接受决定](evidence/acceptance/1.6/acceptance-decision.json)、[开发报告](evidence/acceptance/1.6/report.md)、[失败历史](evidence/acceptance/1.6/failure-history.json)、[独立评审](evidence/reviews/1.6/round-01/report.md)、[本人记录](evidence/acceptance/1.6/manual-acceptance.md)及[人工指南](evidence/acceptance/1.6/manual-check-guide.md)。
+
+人工工具只启动本故事虚构隔离副本/MockSMTP；当前本人已完成真实撤销、重申/拒绝/补正/重审及同库重启。项目根运行`uv run --frozen python scripts/revocation_manual.py start`，另一个终端用`open-login`仅本机查看本轮工具口令，`open-browser --profile head|member|target`分别打开独立Edge配置（具体命令见指南）。Windows下该辅助脚本的独立子进程可能不响应Ctrl+C，已验证的限定本副本停止路径及用户终端禁止.ps1时的直接命令见指南文末；不修改执行策略、不广泛终止Python。已做过的副本不要重新prepare覆盖状态。这些动作不读取个人库或个人配置；不要用个人凭据替代。
+
+不暂存、提交或推送Git，不启动子agent或下一故事；1.7/2.1继续冻结。服务器/登记、找回及真实任免交接联动在对应故事验证，不把当前增量当全系统NFR通过或冲刺结束。下方较早记录保留各自时点。
+
+真实HEAD/main为`76cf4af5427a282fb740bb420bf9099ba765e293`，1.6仍为未提交工作区。23份已评审源码及9份规则/锁/迁移保护文件在接受时重新核对一致；[原完整源码差异](evidence/reviews/1.6/delivery-01/source.patch)和旧交付指纹不改，接受后的新增/修改文件及最新摘要见[accepted-files.txt](evidence/acceptance/1.6/accepted-files.txt)、[accepted-manifest.json](evidence/acceptance/1.6/accepted-manifest.json)。仅接受收口，未重新执行测试或停止当前隔离服务。
+
+
 **故事1.5已由A明确接受，执行规格与原生状态done。** 首轮独立评审通过（0待修改产品缺陷），M-01—M-09九项本人检查已逐批确认。 当前HEAD/main为`1b308e229b64fdb455021b406a01905947ecf6f4`，1.5全部为未提交工作区（含新增文件），未暂存、提交或推送。1.1—1.5已接受、累计34点（1.5计3点）；其余15条backlog，1.7/2.1继续冻结。
 
 有效成员从独立“账号查找”入口按完整平台账号取得已核对课题组与当前已验证邮箱；目标资格撤销仍显示联系方式及停用提示，查询者无资格拒绝。只读同一快照授权/查找，精确大小写、无草稿泄露、晚响应不回填；无新表/迁移/依赖或规则变更。

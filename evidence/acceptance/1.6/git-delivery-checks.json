@@ -1,0 +1,142 @@
+{
+  "recorded_at": "2026-11-24T19:27:52.821468+08:00",
+  "baseline_commit": "76cf4af5427a282fb740bb420bf9099ba765e293",
+  "head": "76cf4af5427a282fb740bb420bf9099ba765e293",
+  "branch": "main",
+  "local_origin_main": "76cf4af5427a282fb740bb420bf9099ba765e293",
+  "remote_contacted": false,
+  "git_version": "git version 2.54.0.windows.1",
+  "accepted_manifest": {
+    "path": "evidence/acceptance/1.6/accepted-manifest.json",
+    "bytes": 108729,
+    "sha256": "d4b8838349f55cde64d9550c301265f18bf72f981dc139eea4b344825e88d23e"
+  },
+  "accepted_manifest_inputs_verified": 434,
+  "original_accepted_files_unchanged": true,
+  "reviewed_source_files_unchanged": 23,
+  "protected_files_unchanged": 9,
+  "source_patch": {
+    "path": "evidence/reviews/1.6/delivery-01/source.patch",
+    "bytes": 87634,
+    "sha256": "393b8c0ec0cccb54daec9223ed77a249e0e6fcb229583e355868a8bbb62c919d"
+  },
+  "file_count": 438,
+  "tracked_modified": 18,
+  "untracked_new": 420,
+  "total_bytes": 8911119,
+  "total_mib": "8.498",
+  "max_file": {
+    "path": "decision-log.md",
+    "bytes": 228926,
+    "sha256": "0a6d41341d9368212a368d9e293098ab256b549822beb1812fdf08b270310974"
+  },
+  "files_at_or_above_50_mib": [],
+  "git_candidates_match_commit_paths": true,
+  "new_files_only": [
+    "evidence/acceptance/1.6/commit-paths.txt",
+    "evidence/acceptance/1.6/git-delivery-checks.json",
+    "evidence/acceptance/1.6/git-delivery.md"
+  ],
+  "delivery_documents": [
+    {
+      "path": "evidence/acceptance/1.6/commit-paths.txt",
+      "bytes": 28685,
+      "sha256": "8c3c15b23c70b00b3dfb4427a76e230103b27386e949abfd3d58273870218272"
+    },
+    {
+      "path": "evidence/acceptance/1.6/git-delivery.md",
+      "bytes": 10625,
+      "sha256": "7472c3f544c3e19d87b142f32232a0228d3f162e83edd804602659bf096bb25d"
+    }
+  ],
+  "self_hash_exclusion": "evidence/acceptance/1.6/git-delivery-checks.json",
+  "size_basis": "工作区文件完整原字节，含本JSON自身；不是Git压缩或传输大小。JSON自身不自哈希。",
+  "excluded_path_checks": {
+    "analysis": true,
+    "instance": true,
+    "personal_config": true,
+    "databases_backups": true,
+    "private_login": true,
+    "dependencies_build_caches": true,
+    "ignored_candidates": 0,
+    "copied_prior_story_materials": false,
+    "symlink_candidates": 0
+  },
+  "text_credential_scan": {
+    "scope": "仅候选文本文件；不读取个人配置/数据库/凭据，不输出匹配值",
+    "text_files_checked": 313,
+    "matches": []
+  },
+  "preserved_failure_review_human_history": true,
+  "new_untracked_text_whitespace_check": {
+    "method": "git diff --no-index --check对空临时文件；不写索引",
+    "files_checked_before_delivery": 292,
+    "original_evidence_exceptions": [
+      {
+        "path": "evidence/acceptance/1.6/backend-revocation-01.log",
+        "lines": [
+          93
+        ]
+      },
+      {
+        "path": "evidence/acceptance/1.6/frontend-02.log",
+        "lines": [
+          177,
+          180
+        ]
+      },
+      {
+        "path": "evidence/reviews/1.6/delivery-01/source.patch",
+        "lines": [
+          19,
+          36
+        ]
+      }
+    ],
+    "reason": "原始日志/补丁的行尾空白与已接受摘要一致，保留原件；暂存后只排除这三个精确路径的空白检查"
+  },
+  "tooling_history": [
+    {
+      "id": "S16-GIT-TOOL-001",
+      "operation": "新增文本空白扫描",
+      "error": "SyntaxError: closing parenthesis does not match opening bracket",
+      "exit_code": 1,
+      "failure_before_delivery_write": true,
+      "correction": "改为逐行检查，修正临时工具表达式",
+      "retest": "逐行扫描及Git no-index核对292份新增文本，确认三份原始证据例外",
+      "product_change": false
+    }
+  ],
+  "command_verification": {
+    "powershell_blocks_syntax_passed": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "read_only_exit_code": 0,
+    "staging_block_executed": false,
+    "commit_block_executed": false,
+    "push_block_executed": false,
+    "result": "四段PowerShell语法解析通过，仅第一段只读核对实际运行通过；其他命令未执行。"
+  },
+  "story_status": "done",
+  "accepted_business_points": 42,
+  "frozen_stories": [
+    "1.7",
+    "2.1"
+  ],
+  "tests_reexecuted": false,
+  "new_archives": 0,
+  "new_complete_patches": 0,
+  "personal_database_used": false,
+  "real_mail_attempts": 0,
+  "git_stage_commit_push_executed": false,
+  "next_story_started": false,
+  "category_counts": {
+    "README/规格/决策/冲刺/准备/CSV": 8,
+    "源码/测试/运行工具": 23,
+    "本故事开发与本人验收证据/接受及Git交付": 252,
+    "本故事送审与独立评审历史": 155
+  }
+}

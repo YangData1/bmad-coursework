@@ -58,7 +58,7 @@ try{
   await choose(a,'Review_长资料')
   for(const width of [1280,1440,640]){
     await a.call('Emulation.setDeviceMetricsOverride',{width,height:720,deviceScaleFactor:1,mobile:false})
-    const measurement=await a.evaluate("({width:innerWidth,height:innerHeight,ratio:devicePixelRatio,overflow:document.documentElement.scrollWidth>innerWidth,controls:[...document.querySelectorAll('button,select,textarea')].map(e=>e.getBoundingClientRect().height),target:document.querySelector('[data-review=platform]').textContent})")
+    const measurement=await a.evaluate("({width:innerWidth,height:innerHeight,ratio:devicePixelRatio,overflow:document.documentElement.scrollWidth>innerWidth,controls:[...document.querySelectorAll('button,select,textarea')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().height),target:document.querySelector('[data-review=platform]').textContent})")
     expect(!measurement.overflow&&measurement.ratio===1&&measurement.controls.every(h=>h>=44),'管理页布局/控件尺寸不符')
     measurements.push(measurement);await a.screenshot('management-long-'+width)
   }

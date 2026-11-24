@@ -1,0 +1,106 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\����������Ŀ\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\����������Ŀ
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+backend/tests/test_membership_revocation.py::test_real_revocation_retains_original_identity_profile_application_and_contact FAILED
+backend/tests/test_membership_revocation.py::test_real_reapply_reject_correct_approve_original_account_and_notice_ack FAILED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body0] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body1] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body2] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body3] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[body4] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[True] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[] PASSED
+backend/tests/test_membership_revocation.py::test_payload_rejected_no_write[1] PASSED
+backend/tests/test_membership_revocation.py::test_privacy_csrf_target_and_current_management_boundaries PASSED
+backend/tests/test_membership_revocation.py::test_fault_busy_read_only_and_retest AC08��ԭ��UPDATE�ʸ�+seq֮��ע���쳣�������ع�����ʵ��æ503��д�룬GETֻ����������ز�ͨ����
+PASSED
+backend/tests/test_membership_revocation.py::test_independent_overlapping_revocations_only_one_transition {"case": "��ʵ������������", "connections": [2174325951360, 2174325956880], "codes": ["ALREADY_REVOKED", "MEMBERSHIP_REVOKED"], "third_connection_checked": true}
+PASSED
+backend/tests/test_membership_revocation.py::test_waiting_revocation_rechecks_latest_actor_and_target[target_admin-MANAGEMENT_TARGET_PROTECTED] AC06��������������ʵ�ȴ�BEGIN IMMEDIATE���ܿ�target_admin�ύ�󰴵�ǰ���ݾܾ�MANAGEMENT_TARGET_PROTECTED���������Ӻ˶ԡ���ɫ�仯��ʷʫ3���ա�
+PASSED
+backend/tests/test_membership_revocation.py::test_waiting_revocation_rechecks_latest_actor_and_target[actor_demoted-FORBIDDEN] AC06��������������ʵ�ȴ�BEGIN IMMEDIATE���ܿ�actor_demoted�ύ�󰴵�ǰ���ݾܾ�FORBIDDEN���������Ӻ˶ԡ���ɫ�仯��ʷʫ3���ա�
+PASSED
+backend/tests/test_membership_revocation.py::test_waiting_revocation_rechecks_latest_actor_and_target[actor_revoked-FORBIDDEN] AC06��������������ʵ�ȴ�BEGIN IMMEDIATE���ܿ�actor_revoked�ύ�󰴵�ǰ���ݾܾ�FORBIDDEN���������Ӻ˶ԡ���ɫ�仯��ʷʫ3���ա�
+PASSED
+backend/tests/test_membership_revocation.py::test_waiting_revocation_rechecks_latest_actor_and_target[actor_reset-SESSION_RESET] AC06��������������ʵ�ȴ�BEGIN IMMEDIATE���ܿ�actor_reset�ύ�󰴵�ǰ���ݾܾ�SESSION_RESET���������Ӻ˶ԡ���ɫ�仯��ʷʫ3���ա�
+PASSED
+
+================================== FAILURES ===================================
+_ test_real_revocation_retains_original_identity_profile_application_and_contact _
+
+members = (<FlaskClient <Flask 'app'>>, {'id': 1, 'login_name': 'Review_����', 'login_key': 'review_����', 'email': 'head14@example....e.org', ...}, {'id': 4, 'login_name': 'Review_����2', 'login_key': 'review_����2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>
+
+    def test_real_revocation_retains_original_identity_profile_application_and_contact(members, app):
+        head, actor, clients, accounts = members
+        target = accounts[0]['id']
+        before = snapshot(app.config['DATABASE_PATH'])
+        assert clients[0].get(LOOKUP).status_code == 200
+        listed = head.get(PATH)
+        assert listed.status_code == 200 and len(listed.json['data']['members']) == 3
+        assert head.get(f'{PATH}/{target}').json['data']['role'] == 'member'
+        response = revoke(head, target)
+        assert response.json['code'] == 'MEMBERSHIP_REVOKED'
+        assert response.json['data']['membership_status'] == 'revoked'
+        after = snapshot(app.config['DATABASE_PATH'])
+        for table in before.keys() - {'accounts'}: assert after[table] == before[table]
+        for old, new in zip(before['accounts'], after['accounts']):
+>           assert {k:v for k,v in old.items() if k not in {'membership_status','revocation_seq'}} == {k:v for k,v in new.items() if k not in {'membership_status','revocation_seq'}}
+                                   ^^^^^^^^^
+E           AttributeError: 'tuple' object has no attribute 'items'
+
+backend\tests\test_membership_revocation.py:57: AttributeError
+__ test_real_reapply_reject_correct_approve_original_account_and_notice_ack ___
+
+members = (<FlaskClient <Flask 'app'>>, {'id': 1, 'login_name': 'Review_����', 'login_key': 'review_����', 'email': 'head14@example....e.org', ...}, {'id': 4, 'login_name': 'Review_����2', 'login_key': 'review_����2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>
+
+    def test_real_reapply_reject_correct_approve_original_account_and_notice_ack(members, app):
+        head, _, clients, accounts = members
+        own, target = clients[0], accounts[0]['id']
+        assert revoke(head, target).status_code == 200
+        before = snapshot(app.config['DATABASE_PATH'])
+        assert own.get('/api/auth/context').json['data']['identity_notice'] == 'membership_revoked'
+        assert auth_post(own, 'notices/ack').status_code == 200
+        assert 'identity_notice' not in own.get('/api/auth/context').json['data']
+        assert_no_shared(own.get(LOOKUP), accounts)
+        assert snapshot(app.config['DATABASE_PATH']) == before
+        # ��¼ֻ�ı�Cookie���ѻ��ߣ������ʸ�
+        assert login(own, accounts[0]['login_name']).status_code == 200
+        assert 'identity_notice' not in own.get('/api/auth/context').json['data']
+        for version, group in [(2,'����ݸ�'),(4,'��ʵ������')]:
+            assert apply(own, dict(platform_account='Platform14_0', research_group=group, expected_version=version)).status_code == 200
+            assert_no_shared(own.get(LOOKUP), accounts)
+            if version == 2:
+                assert review(head, target, 'rejected', version=3, reason='������ʵ�ܾ�').status_code == 200
+                assert own.get('/api/me/membership-application').json['data']['application']['reason'] == '������ʵ�ܾ�'
+                assert_no_shared(own.get(LOOKUP), accounts)
+                assert snapshot(app.config['DATABASE_PATH'])['verified_profiles'] == before['verified_profiles']
+        assert review(head, target, version=5).status_code == 200
+        context = own.get('/api/auth/context').json['data']
+        assert context['account']['account_id'] == target and context['account']['role'] == 'member'
+        assert context['permissions']['shared'] and not context['permissions']['management']
+        assert own.get(LOOKUP).status_code == 200
+        with opened(app.config['DATABASE_PATH']) as third:
+            saved = dict(third.execute('SELECT * FROM accounts WHERE id=?',(target,)).fetchone())
+>           old = next(row for row in before['accounts'] if row['id']==target)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_membership_revocation.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = <list_iterator object at 0x000001FA3BB6D5A0>
+
+>   old = next(row for row in before['accounts'] if row['id']==target)
+                                                    ^^^^^^^^^
+E   TypeError: tuple indices must be integers or slices, not str
+
+backend\tests\test_membership_revocation.py:106: TypeError
+=========================== short test summary info ===========================
+FAILED backend/tests/test_membership_revocation.py::test_real_revocation_retains_original_identity_profile_application_and_contact
+FAILED backend/tests/test_membership_revocation.py::test_real_reapply_reject_correct_approve_original_account_and_notice_ack
+======================== 2 failed, 15 passed in 15.96s ========================

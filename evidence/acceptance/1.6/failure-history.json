@@ -1,0 +1,86 @@
+{
+  "story": "1.6",
+  "scope": "同一开发聊天顺序自检；不是独立评审，不代填人工结果",
+  "history": [
+    {
+      "id": "S16-TEST-001",
+      "kind": "新增测试工具取值错误",
+      "first": "backend-revocation-01.log：15通过、2失败",
+      "observed": "复用的snapshot返回tuple，新增断言误按dict索引；业务请求此前已执行，异常发生在检查端。",
+      "fix": "本故事测试使用显式关闭连接、字段名dict快照；未改撤销产品服务。",
+      "retest": [
+        "backend-revocation-02.log：17通过",
+        "backend-all-02.log：346通过"
+      ]
+    },
+    {
+      "id": "S16-DEV-001",
+      "kind": "确认交互开发修正",
+      "first": "runtime-01/demo/edge.log及failure-head.json：取消后焦点未返回",
+      "observed": "原生dialog异步关闭和手动焦点恢复顺序冲突；另补反例发现身份核实清空列表后未重读，取消后不能直接换选成员。",
+      "counterexample": "frontend-02.log：真实createAuth核实后的成员列表断言失败",
+      "fix": "取消时先显式关闭dialog再恢复可用按钮焦点；打开确认前重新读取当前成员列表及目标。",
+      "retest": [
+        "frontend-03.log：157通过",
+        "runtime-03/results.json：两模式取消/焦点/后续换选通过",
+        "frontend-04.log：最终157通过"
+      ]
+    },
+    {
+      "id": "S16-DEV-002",
+      "kind": "提醒后Cookie失效分支",
+      "first": "frontend-02.log：ack401后仍显示authenticated，无法办理原账号登录分支",
+      "observed": "旧ack错误处理只显示失败，未重新核实已失效本人会话。",
+      "fix": "401时重新读取context，匿名且已明确观察撤销时保留撤销提醒，提供登录原账号；正常本人会话继续原P04。",
+      "retest": [
+        "frontend-03.log：157通过",
+        "runtime-03/results.json：两模式真实清Cookie→ack401→登录原账号→本人P04",
+        "regression-context-01.log：原两路径context时序通过"
+      ]
+    },
+    {
+      "id": "S16-TOOL-001",
+      "kind": "隔离运行检查连接释放",
+      "first": "runtime-01.log：原Edge失败后的临时目录清理WinError32",
+      "observed": "本故事state检查函数使用sqlite连接上下文却未显式close，留下临时库句柄。",
+      "fix": "改用contextlib.closing显式关闭；不操作个人库，不修改应用事务机制。",
+      "retest": [
+        "runtime-02.log：原Edge工具断言失败可正常退出，无目录清理错误",
+        "runtime-03/results.json：两模式及重启通过"
+      ]
+    },
+    {
+      "id": "S16-TOOL-002",
+      "kind": "浏览器断言定位范围错误",
+      "first": "runtime-02/demo/edge.log：真实撤销目标联系方式丢失断言；failure-member.json实际已显示提示与邮箱",
+      "observed": "停用提示在lookup-feedback中、联系dl之外；工具错误地只在dl内查找提示。",
+      "fix": "按实际正式DOM分别检查提示和联系字段，产品P08未改。",
+      "retest": [
+        "runtime-03/results.json：两模式实际撤销目标可联系通过"
+      ]
+    },
+    {
+      "id": "S16-TEST-002",
+      "kind": "已交付入口的旧测试前提更新",
+      "first": "backend-all-01.log：343通过、3失败",
+      "observed": "原T-02/边界/注册测试仍把/api/management/members作为未交付404；本故事已正式交付且匿名应401。",
+      "fix": "单独核对新入口匿名401；未来服务器/交接等404断言保持，不降低权限标准。",
+      "retest": [
+        "backend-all-02.log：346通过，0失败/跳过"
+      ]
+    },
+    {
+      "id": "S16-TOOL-003",
+      "kind": "原审核浏览器尺寸探针兼容",
+      "first": "regression-review-01/demo/edge.log：管理页控件尺寸断言失败",
+      "observed": "旧工具把本故事尚未打开的dialog按钮也测成0px；不是已显示控件缩小。",
+      "fix": "测量仅包含实际有布局框的可见控件，原>=44px条件保持。",
+      "retest": [
+        "regression-review-02/results.json：原审核两模式及重启通过"
+      ]
+    }
+  ],
+  "later_verification": "最终补充P05撤销/再获批摘要断言，并同步本人账号页当前管理能力文案；frontend-04为157项通过、build-03通过、runtime-04两模式及重启通过；重新准备manual-session-02及smoke-02均通过。此前全部通过/失败日志保留。",
+  "human_acceptance": null,
+  "independent_review": null
+}

@@ -1,0 +1,31 @@
+{
+  "recorded_at": "2026-11-24T17:20:29.382117+08:00",
+  "time_basis": "工具记录，不是本人消息/按键精确时刻",
+  "batch": 5,
+  "user_statement": "1.2符合预期，3我按了ctrl+c为什么终端没有反应",
+  "user_terminal_excerpt": [
+    "PS D:\\UserData\\Documents\\ChatGPT\\软件工程项目> Set-Location 项目根目录",
+    "PS ...> uv run --frozen python scripts/revocation_manual.py start",
+    "虚构隔离库/MockSMTP；打开 http://127.0.0.1:8016/login ，Ctrl+C停止。"
+  ],
+  "excerpt_note": "路径和命令保留，首行Set-Location参数简记；原消息仍在聊天，不补造未提供的终端输出",
+  "confirmed_items": [
+    "M-12",
+    "M-13"
+  ],
+  "pending_items": {
+    "M-14": "本人Ctrl+C没有明显反应，原PID270596/创建16:31:39仍监听8016；未证明停止/重启，待接续"
+  },
+  "fully_confirmed_count": 13,
+  "observation": "after-batch-05-partial-01.json",
+  "diagnosis": "restart-diagnosis-01.json",
+  "helper": "stop-isolated-service.ps1",
+  "helper_read_only_check": "CHECK ONLY: verified isolated service PID 270596; no process stopped.",
+  "cause": "验收工具start复用flags()，Windows下CREATE_NO_WINDOW启动独立服务子进程，Ctrl+C可能不传递；终端显示启动提示后静默本身正常。不是用户操作错误结论，业务产品未修改",
+  "scope": "保留原已评审23份源码，另增证据目录内停服辅助脚本；只核验当前监听PID确属本轮虚构副本后才停止，不广泛停止Python/浏览器，不碰数据库文件",
+  "assistant_stopped_process": false,
+  "accepted_at": null,
+  "human_acceptance": null,
+  "story_status": "review",
+  "accepted_business_points": 34
+}

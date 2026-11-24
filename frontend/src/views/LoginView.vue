@@ -58,7 +58,7 @@ onBeforeUnmount(() => { password.value = ''; registrationNotice.value = '' })
       <p v-else>原登录已失效，请使用当前新密码重新登录。</p>
       <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>
       <button v-if="state.status === 'authenticated'" @click="continueOwn">{{ state.identityNotice === 'membership_revoked' ? '查看成员资格' : '继续普通成员功能' }}</button>
-      <button v-else @click="closeNotice">使用当前密码登录</button>
+      <button v-else @click="closeNotice">{{ state.identityNotice === 'membership_revoked' ? '登录原账号' : '使用当前密码登录' }}</button>
       <button class="secondary" @click="closeNotice">关闭提醒</button>
     </dialog>
     <StatusNotice v-if="registrationNotice">{{ registrationNotice }}</StatusNotice>

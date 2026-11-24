@@ -1,0 +1,40 @@
+{
+  "prepared_at": "2026-11-24T17:10:51.638995+08:00",
+  "batch": 5,
+  "preflight": "after-batch-04.json",
+  "environment": "复用当前虚构隔离副本及三个独立Edge窗口、端口8016、MockSMTP；不prepare或重新引导，不读取个人凭据",
+  "items": [
+    {
+      "id": "M-12",
+      "accounts": [
+        "Review_主管",
+        "Review_甲"
+      ],
+      "action": "主管在成员管理上方申请审核区核对最新列表，选择甲当前pending申请，确认ReviewPlatform_A/虚构课题组甲_补正后，选择通过，授予普通成员资格并保存；甲刷新成员资格和我的账号，查ReviewPlatform_B",
+      "expected": "甲原账号有效、申请通过，仅普通账号无管理身份/无管理入口；重新可查乙原课题组/邮箱及停用未确认提示；乙不恢复"
+    },
+    {
+      "id": "M-13",
+      "accounts": [
+        "Review_乙"
+      ],
+      "action": "在原乙窗口我的账号退出；用同一Review_乙及本轮虚构密码重新登录，进入成员资格；刷新并切换本人页，手动打开/platform-accounts",
+      "expected": "原账号/邮箱保持，资格仍撤销，共享拒绝且无他人资料；历史撤销提醒不无限重复；若出现提醒关闭后不回旧共享内容",
+      "credentials": "仅用户使用本轮本机记事本中的工具生成口令，不向聊天/证据输出；必要时用户自行运行open-login"
+    },
+    {
+      "id": "M-14",
+      "accounts": [
+        "Review_主管",
+        "Review_甲",
+        "Review_乙"
+      ],
+      "action": "启动服务的原PowerShell按Ctrl+C；在项目根运行同一个uv run --frozen python scripts/revocation_manual.py start；等待本机8016可访问后，刷新三个原窗口，核对主管角色、甲普通有效/新已核对资料、乙仍撤销与原联系信息",
+      "expected": "同库状态保持；主管唯一在任、甲有效普通成员/虚构课题组甲_补正后、乙资格仍撤销/虚构课题组乙及原邮箱；无需prepare/init-db/bootstrap，未恢复旧资格或创建新账号"
+    }
+  ],
+  "status": "awaiting_actual_user_feedback",
+  "user_results": null,
+  "human_acceptance": null,
+  "after_all_checks": "先展示最终验收汇总，再等A单独明确是否接受；本批符合反馈不是最终接受，不提前done"
+}

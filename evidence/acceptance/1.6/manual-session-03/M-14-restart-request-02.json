@@ -1,0 +1,22 @@
+{
+  "prepared_at": "2026-11-24T17:20:29.382117+08:00",
+  "id": "M-14",
+  "reason": "保留Ctrl+C无响应现场；不重复M-12/M-13，改用校验作用域的本机停服辅助",
+  "steps": [
+    {
+      "action": "新开PowerShell，在项目根运行& .\\evidence\\acceptance\\1.6\\manual-session-03\\stop-isolated-service.ps1",
+      "expected": "STOPPED: isolated Story 1.6 service; port 8016 is free.；仅本次虚构服务停止；若ALREADY STOPPED则端口已空；REFUSED则停止继续排查，不改成广泛杀进程"
+    },
+    {
+      "action": "切回原服务终端，若提示符已恢复，在项目根运行uv run --frozen python scripts/revocation_manual.py start；也可在新终端启动，但只能启动一次",
+      "expected": "出现虚构隔离库/MockSMTP及8016网址后保持窗口运行；没有新PS提示符/没有持续日志是前台等待的正常现象"
+    },
+    {
+      "action": "刷新三个原独立Edge窗口，核对主管角色、甲有效普通成员、乙仍撤销；主管查甲为虚构课题组甲_补正后，甲查乙原联系信息/停用提示仍在",
+      "expected": "同库状态保持，由本人反馈后才确认M-14"
+    }
+  ],
+  "status": "awaiting_actual_user_feedback",
+  "user_results": null,
+  "accepted_at": null
+}
