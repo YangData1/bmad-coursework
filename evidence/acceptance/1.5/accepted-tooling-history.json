@@ -1,0 +1,39 @@
+{
+  "recorded_at": "2026-11-24T14:54:15.292438+08:00",
+  "events": [
+    {
+      "id": "S15-ACCEPT-TOOL-001",
+      "kind": "接受时间字段重复新增预期导致断言停止",
+      "failed_checks": [
+        {
+          "attempt": 1,
+          "condition": "整篇文件不含accepted_at:",
+          "exit_code": 1,
+          "error": "AssertionError"
+        },
+        {
+          "attempt": 2,
+          "condition": "frontmatter不存在accepted_at行",
+          "exit_code": 1,
+          "error": "AssertionError"
+        }
+      ],
+      "actual_observed_after_failures": "只读查看frontmatter发现accepted_at已存在且准确等于接受记录；没有缺字段需要补写",
+      "correction": "放弃重复新增，改为断言字段恰好一次且值与acceptance-decision一致",
+      "retest": "当前精确字段核对通过，最终accepted-state-checks.json复核",
+      "product_change": false,
+      "note": "两次断言均发生在各自文件写入前；没有对已经正确的字段作进一步修改，不推测字段最初产生时刻"
+    },
+    {
+      "id": "S15-ACCEPT-TOOL-002",
+      "kind": "文档补丁上下文定位失败",
+      "failed_operation": "把属于接受前汇总的段落作为closeout补丁上下文",
+      "actual_error": "apply_patch verification failed: Failed to find expected lines",
+      "file_write_applied": false,
+      "correction": "重新读取实际closeout，按当前准确上下文追加工具记录链接",
+      "retest": "精确补丁成功；最终链接与SHA-256核对另见accepted-state-checks/accepted-manifest",
+      "product_change": false
+    }
+  ],
+  "note": "工具检查的缺失假设错误，非产品缺陷/用户新决定/done后产品返工；未重跑产品测试"
+}

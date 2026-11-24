@@ -1,0 +1,29 @@
+{
+  "timestamp_basis": "准确发生时刻未另采集，不补造；按本聊天实际执行顺序记录",
+  "events": [
+    {
+      "id": "S15-R01-TOOL-001",
+      "kind": "评审只读核对脚本编码错误",
+      "command": "uv run --frozen python -，读取delivery-01/manifest.json时未显式指定encoding",
+      "exit_code": 1,
+      "original_error": "Traceback (most recent call last):\n  File \"<stdin>\", line 2, in <module>\n  File \"D:\\experiments\\python3145\\Lib\\pathlib\\__init__.py\", line 788, in read_text\n    return f.read()\n           ~~~~~~^^\nUnicodeDecodeError: 'gbk' codec can't decode byte 0xaa in position 218: illegal multibyte sequence",
+      "effect": "止于manifest读取，尚未执行输入核对或补丁重放；未改产品或原证据",
+      "correction": "同一只读脚本改为显式UTF-8及-X utf8后重新执行",
+      "retest": "scope-check.json：274个哈希一致、275路径集合一致、16文件补丁重放一致",
+      "product_finding": false
+    },
+    {
+      "id": "S15-R01-TOOL-002",
+      "kind": "猜测脚本名的只读路径错误",
+      "command": "Get-Content -LiteralPath 'scripts/verify_auth_context_edge.mjs' -First 12",
+      "original_error": "Cannot find path 'scripts/verify_auth_context_edge.mjs' because it does not exist.",
+      "exit_note": "PowerShell多读取命令整体退出0，但该Get-Content确实报错；未把它记为成功读取",
+      "effect": "未修改任何文件，未启动错误脚本",
+      "correction": "随后rg --files定位真实scripts/verify_auth_context_return.py，完整读取并执行",
+      "retest": "executions.json及regression-context-01：两路径各5种时序通过",
+      "product_finding": false
+    }
+  ],
+  "automated_check_failures": 0,
+  "original_development_failures_preserved": true
+}

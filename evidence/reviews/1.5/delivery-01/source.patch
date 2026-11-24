@@ -1,0 +1,946 @@
+diff --git a/backend/app/__init__.py b/backend/app/__init__.py
+index a1bb739..f6e6bc0 100644
+--- a/backend/app/__init__.py
++++ b/backend/app/__init__.py
+@@ -10,6 +10,7 @@ from .api.registration import registration_api
+ from .api.auth import auth_api
+ from .api.membership import membership_api
+ from .api.membership_review import membership_review_api
++from .api.platform_lookup import platform_lookup_api
+ from .config import ConfigurationError, PROJECT_ROOT, load_config
+ from .data.database import opened, teardown_db
+ from .data.migrations import upgrade, validate
+@@ -49,6 +50,7 @@ def create_app(overrides=None):
+     app.register_blueprint(auth_api)
+     app.register_blueprint(membership_api)
+     app.register_blueprint(membership_review_api)
++    app.register_blueprint(platform_lookup_api)
+     app.teardown_appcontext(teardown_db)
+ 
+     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+@@ -69,7 +71,7 @@ def create_app(overrides=None):
+     def frontend(path):
+         if path == "api" or path.startswith("api/"):
+             abort(404)
+-        if path in {"", "setup", "register", "login", "account", "membership", "management", "management/members"}:
++        if path in {"", "setup", "register", "login", "account", "membership", "management", "management/members", "platform-accounts"}:
+             if not (dist / "index.html").is_file():
+                 abort(503)
+             return send_from_directory(dist, "index.html")
+diff --git a/frontend/src/App.vue b/frontend/src/App.vue
+index 0f1d6da..b40cd98 100644
+--- a/frontend/src/App.vue
++++ b/frontend/src/App.vue
+@@ -53,6 +53,7 @@ onBeforeUnmount(() => {
+       <p class="brand">服务器资源登记</p>
+       <template v-if="state.status === 'authenticated' && state.account">
+         <p class="nav-identity sensitive">当前登录：{{ state.account.login_name }}</p>
++        <RouterLink v-if="state.permissions?.shared" to="/platform-accounts" class="navigation" active-class="selected">账号查找</RouterLink>
+         <RouterLink to="/account" class="navigation" active-class="selected">我的账号</RouterLink>
+         <RouterLink to="/membership" class="navigation" active-class="selected">成员资格</RouterLink>
+         <RouterLink v-if="state.permissions?.management" to="/management" class="navigation" :class="{ selected: $route.meta.management }" active-class="selected">管理</RouterLink>
+diff --git a/frontend/src/router.js b/frontend/src/router.js
+index a57f8c1..664220a 100644
+--- a/frontend/src/router.js
++++ b/frontend/src/router.js
+@@ -6,6 +6,7 @@ import AccountView from './views/AccountView.vue'
+ import MembershipView from './views/MembershipView.vue'
+ import ManagementHomeView from './views/ManagementHomeView.vue'
+ import ManagementMembersView from './views/ManagementMembersView.vue'
++import PlatformLookupView from './views/PlatformLookupView.vue'
+ import { auth } from './auth.js'
+ 
+ const router = createRouter({
+@@ -16,6 +17,7 @@ const router = createRouter({
+     { path: '/login', component: LoginView },
+     { path: '/account', component: AccountView, meta: { protected: true } },
+     { path: '/membership', component: MembershipView, meta: { protected: true } },
++    { path: '/platform-accounts', component: PlatformLookupView, meta: { protected: true, shared: true } },
+     { path: '/management', component: ManagementHomeView, meta: { protected: true, management: true } },
+     { path: '/management/members', component: ManagementMembersView, meta: { protected: true, management: true } },
+   ],
+diff --git a/frontend/src/styles.css b/frontend/src/styles.css
+index 15bb406..d7d417b 100644
+--- a/frontend/src/styles.css
++++ b/frontend/src/styles.css
+@@ -46,6 +46,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
+ .identity { margin: 16px 0; }
+ .identity dt { color: var(--muted); font-size: 13px; }
+ .identity dd { margin: 0 0 12px; overflow-wrap: anywhere; }
++.lookup-result-title { margin-top: 24px; overflow-wrap: anywhere; }
+ .nav-identity { padding: 0 12px; font-size: 13px; }
+ .identity-unverified .sensitive { visibility: hidden; }
+ .text-link { display: inline-flex; align-items: center; min-height: 44px; }
+diff --git a/backend/app/api/platform_lookup.py b/backend/app/api/platform_lookup.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/api/platform_lookup.py
+@@ -0,0 +1,18 @@
++from flask import Blueprint, g, jsonify, request
++
++from ..responses import success
++from ..services import platform_lookup
++from ..services.registration_inputs import RegistrationError
++
++platform_lookup_api = Blueprint('platform_lookup', __name__, url_prefix='/api/platform-accounts')
++
++
++@platform_lookup_api.errorhandler(RegistrationError)
++def lookup_error(error):
++    return jsonify(ok=False, code=error.code, message=error.message,
++                   field_errors=error.field_errors, request_id=g.request_id), error.status
++
++
++@platform_lookup_api.get('/lookup')
++def lookup():
++    return success(platform_lookup.read(request.args))
+diff --git a/backend/app/data/platform_lookup.py b/backend/app/data/platform_lookup.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/data/platform_lookup.py
+@@ -0,0 +1,9 @@
++"""共享联系信息的唯一读源：已核对关联及账号当前已验证邮箱。"""
++
++
++def lookup(db, platform_key):
++    return db.execute(
++        '''SELECT p.platform_account, p.research_group, a.email, a.membership_status
++           FROM verified_profiles AS p JOIN accounts AS a ON a.id = p.account_id
++           WHERE p.platform_key = ?''', (platform_key,),
++    ).fetchone()
+diff --git a/backend/app/services/platform_lookup.py b/backend/app/services/platform_lookup.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/services/platform_lookup.py
+@@ -0,0 +1,25 @@
++"""授权和查找在同一只读快照内，不从申请草稿生成共享资料。"""
++
++from ..data import platform_lookup as data
++from ..data.database import get_db, transaction
++from .auth import require_scope
++from .registration_inputs import RegistrationError
++
++
++def read(parameters):
++    db = get_db()
++    with transaction(db, write=False):
++        require_scope(db, 'shared')
++        if set(parameters) != {'platform_account'} or len(parameters.getlist('platform_account')) != 1:
++            raise RegistrationError('VALIDATION_ERROR', '查询只接受一个完整平台账号。',
++                                    field_errors={'platform_account': '请填写一个完整平台账号。'})
++        key = parameters['platform_account'].strip()
++        if not key:
++            raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段。',
++                                    field_errors={'platform_account': '请填写平台账号，不能全为空白。'})
++        row = data.lookup(db, key)
++        contact = None if row is None else {
++            'platform_account': row['platform_account'], 'research_group': row['research_group'],
++            'email': row['email'], 'member_disabled': row['membership_status'] != 'active',
++        }
++        return {'query': key, 'contact': contact}
+diff --git a/backend/tests/test_platform_lookup.py b/backend/tests/test_platform_lookup.py
+new file mode 100644
+--- /dev/null
++++ b/backend/tests/test_platform_lookup.py
+@@ -0,0 +1,175 @@
++"""1.5：正常资料经真实注册/申请/审核；未来撤销/角色仅受控状态。"""
++
++import json
++import sqlite3
++
++import pytest
++
++from app.data.database import opened, transaction
++from app.services import platform_lookup as service
++from test_auth import register, login
++from test_bootstrap_head import snapshot
++from test_membership import post as apply
++from test_membership_review import setup, post as review
++
++PATH = '/api/platform-accounts/lookup'
++
++
++def lookup(client, key='Platform14_1', **extra):
++    return client.get(PATH, query_string={'platform_account': key} | extra)
++
++
++@pytest.fixture
++def members(setup):
++    head, _, clients, accounts = setup
++    for target in accounts[:2]:
++        assert review(head, target['id']).status_code == 200
++    return head, clients, accounts
++
++
++def test_real_membership_chain_exact_contact_read_only(members, app):
++    head, clients, accounts = members
++    before = snapshot(app.config['DATABASE_PATH'])
++    for actor in [head, clients[0]]:
++        response = lookup(actor)
++        assert response.status_code == 200
++        assert response.json['data'] == {'query': 'Platform14_1', 'contact': {
++            'platform_account': 'Platform14_1', 'research_group': '虚构申请组1',
++            'email': accounts[1]['email'], 'member_disabled': False}}
++        assert response.headers['Cache-Control'] == 'no-store'
++    assert snapshot(app.config['DATABASE_PATH']) == before
++    with opened(app.config['DATABASE_PATH']) as third:
++        assert not third.execute("SELECT name FROM sqlite_master WHERE name IN ('servers','registrations')").fetchall()
++        assert third.execute('PRAGMA foreign_key_check').fetchall() == []
++    print('AC01/02/07/08/10：原注册→申请→CLI→真实审核两成员，精确联系信息及第三连接只读核对。')
++
++
++@pytest.mark.parametrize('key,found', [('  Platform14_1\u3000', True), ('platform14_1', False),
++    ('\u0085Platform14_1\u0085', True), ('\u001cPlatform14_1\u001f', True), ('\ufeffPlatform14_1\ufeff', False),
++    ('Platform14_ 1', False), ('不存在', False), ("' OR 1=1 --", False), ('<script>alert(1)</script>', False)])
++def test_exact_trim_case_and_special_characters(members, key, found):
++    response = lookup(members[1][0], key)
++    assert response.status_code == 200
++    assert (response.json['data']['contact'] is not None) is found
++    assert response.json['data']['query'] == key.strip()
++
++
++@pytest.mark.parametrize('params', [{}, {'platform_account': ''}, {'platform_account': '\u3000 \t'},
++    {'platform_account': ['x','y']}, {'platform_account': 'x', 'role':'admin'}])
++def test_bad_input_no_write(members, app, params):
++    before = snapshot(app.config['DATABASE_PATH'])
++    response = members[1][0].get(PATH, query_string=params)
++    assert response.status_code == 422 and response.json['field_errors']['platform_account']
++    assert snapshot(app.config['DATABASE_PATH']) == before
++
++
++def test_special_and_long_verified_fields_not_truncated(members, app):
++    head, clients, accounts = members
++    # 第三申请先正常拒绝，再由本人真实补正/审核，非直接构造profile。
++    assert review(head, accounts[2]['id'], 'rejected', reason='虚构资料补正').status_code == 200
++    key = '<img src=x onerror=alert(1)> 平台' + '长' * 240
++    group = '<script>fictional</script>' + '虚构课题组' * 100
++    assert apply(clients[2], dict(platform_account=key, research_group=group, expected_version=2)).status_code == 200
++    assert review(head, accounts[2]['id'], version=3).status_code == 200
++    result = lookup(clients[0], key).json['data']['contact']
++    assert result['research_group'] == group and result['platform_account'] == key
++    assert result['email'] == accounts[2]['email']
++
++
++def test_target_revoked_reapplication_draft_cannot_replace_profile(members, app):
++    head, clients, accounts = members
++    target = accounts[1]['id']
++    with opened(app.config['DATABASE_PATH']) as db, transaction(db):
++        db.execute("UPDATE accounts SET membership_status='revoked', revocation_seq=revocation_seq+1 WHERE id=?", (target,))
++    assert apply(clients[1], dict(platform_account='UnverifiedDraft15', research_group='不公开草稿15', expected_version=2)).status_code == 200
++    for decision in ['pending', 'rejected']:
++        if decision == 'rejected': assert review(head, target, 'rejected', version=3, reason='不公开原因15').status_code == 200
++        result = lookup(clients[0]).json['data']['contact']
++        assert result['member_disabled'] and result['email'] == accounts[1]['email']
++        assert result['research_group'] == '虚构申请组1'
++        assert lookup(clients[0], 'UnverifiedDraft15').json['data']['contact'] is None
++        assert lookup(clients[1]).status_code == 403
++    print('AC02/05：目标受控撤销后仍可联系；真实重申/未通过草稿和原因不公开；本人无共享权。')
++
++
++@pytest.mark.parametrize('identity', ['anonymous','none','pending','rejected','revoked','reapply_pending','reapply_rejected','reset','admin'])
++def test_authorization_matrix_zero_leakage_with_positive_control(members, app, identity):
++    head, clients, accounts = members
++    actor = clients[0]
++    expected = 403
++    if identity == 'anonymous': actor = app.test_client(); expected = 401
++    elif identity == 'none':
++        actor = app.test_client(); register(app, actor, login_name='Lookup_None', email='none15@example.org'); login(actor, 'Lookup_None')
++    elif identity in {'pending','rejected'}:
++        actor = clients[2]
++        if identity == 'rejected': assert review(head, accounts[2]['id'], 'rejected', reason='私有原因').status_code == 200
++    elif identity == 'reset':
++        with actor.session_transaction() as cookie: cookie['auth_version'] += 1
++        expected = 401
++    elif identity == 'admin':
++        with opened(app.config['DATABASE_PATH']) as db, transaction(db):
++            db.execute("UPDATE accounts SET management_role='admin' WHERE id=?", (accounts[0]['id'],))
++        expected = 200
++    else:
++        with opened(app.config['DATABASE_PATH']) as db, transaction(db):
++            db.execute("UPDATE accounts SET membership_status='revoked', revocation_seq=revocation_seq+1 WHERE id=?", (accounts[0]['id'],))
++        if identity.startswith('reapply'):
++            assert apply(actor, dict(platform_account='Platform14_0', research_group='重申草稿', expected_version=2)).status_code == 200
++            if identity.endswith('rejected'): assert review(head, accounts[0]['id'], 'rejected', version=3, reason='本人原因').status_code == 200
++    assert lookup(head).json['data']['contact']['email'] == accounts[1]['email']
++    before = snapshot(app.config['DATABASE_PATH'])
++    checks=[]
++    for key in ['Platform14_1','无对应']:
++        for extra in [{}, {'active':'true','role':'admin','account_id':accounts[1]['id']}]:
++            response = lookup(actor, key, **extra)
++            assert response.status_code == (422 if expected == 200 and extra else expected)
++            assert response.headers['Cache-Control'] == 'no-store'
++            text = json.dumps(response.json, ensure_ascii=False)
++            leaked = sum(value in text for value in [accounts[1]['email'], '虚构申请组1']) if expected != 200 else 0
++            checks.append(dict(target='existing' if key=='Platform14_1' else 'missing',forged_url=bool(extra),status=response.status_code,unauthorized_shared_values=leaked))
++            if expected != 200:
++                assert not response.json.get('data')
++                assert all(value not in text for value in [accounts[1]['email'], '虚构申请组1', 'Platform14_1'])
++    forged_body=actor.get(PATH,query_string={'platform_account':'Platform14_1'},json={'membership_status':'active','role':'admin','account_id':accounts[1]['id']})
++    assert forged_body.status_code == expected
++    if expected != 200: assert not forged_body.json.get('data')
++    assert snapshot(app.config['DATABASE_PATH']) == before
++    print('S15_MATRIX '+json.dumps(dict(identity=identity,positive_control=True,checks=checks,forged_body_status=forged_body.status_code,forged_body_shared_values=0 if expected!=200 else None),ensure_ascii=False))
++
++
++def test_same_read_snapshot_and_no_write_lock(members, app, monkeypatch):
++    _, clients, accounts = members
++    with opened(app.config['DATABASE_PATH']) as db:
++        db.execute('PRAGMA journal_mode=WAL')  # 仅测试库，允许在旧读取快照期间提交受控变化。
++    original = service.data.lookup
++    statements = []
++    def controlled(db, key):
++        assert db.in_transaction and db.total_changes == 0
++        db.set_trace_callback(statements.append)
++        with opened(app.config['DATABASE_PATH'], 100) as other, transaction(other):
++            other.execute("UPDATE accounts SET membership_status='revoked',revocation_seq=revocation_seq+1 WHERE id=?", (accounts[0]['id'],))
++            other.execute("UPDATE verified_profiles SET research_group='新核对状态15' WHERE account_id=?", (accounts[1]['id'],))
++        return original(db, key)
++    monkeypatch.setattr(service.data, 'lookup', controlled)
++    first = lookup(clients[0])
++    assert first.json['data']['contact']['research_group'] == '虚构申请组1'
++    assert lookup(clients[0]).status_code == 403
++    assert all(not sql.startswith(('UPDATE','INSERT','BEGIN IMMEDIATE')) for sql in statements)
++    assert clients[0].get('/api/auth/context').json['data']['identity_notice'] == 'membership_revoked'
++    assert clients[0].get('/api/me/membership-application').status_code == 200
++    print('AC06：同一只读快照，独立写连接可提交；撤销后开始的新请求拒绝，本人登录仍有效。')
++
++
++def test_failure_not_empty_or_sensitive_log_and_bootstrap_denied(members, app, monkeypatch, caplog):
++    head, clients, _ = members
++    original = service.data.lookup
++    def fail(*_): raise sqlite3.OperationalError('含模拟敏感值15')
++    monkeypatch.setattr(service.data, 'lookup', fail)
++    response = lookup(clients[0])
++    assert response.status_code == 503 and response.json['code'] == 'DATABASE_UNAVAILABLE'
++    assert '含模拟敏感值15' not in response.text + caplog.text
++    assert 'Platform14_1' not in caplog.text
++    monkeypatch.setattr(service.data, 'lookup', original)
++    assert lookup(clients[0]).status_code == 200
++    app.config['APP_MODE'] = 'bootstrap'
++    assert lookup(head).status_code == lookup(clients[0]).status_code == 403
+diff --git a/frontend/src/platform-lookup.js b/frontend/src/platform-lookup.js
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/platform-lookup.js
+@@ -0,0 +1,62 @@
++import { reactive, watch } from 'vue'
++import { request } from './api.js'
++
++// 与既有Python平台键str.strip保持同一空白集合；JS trim会额外删BOM并漏掉NEL。
++const edgeSpace = '[\\u0009-\\u000d\\u001c-\\u0020\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
++const platformKey = value => value.replace(new RegExp(`^${edgeSpace}+|${edgeSpace}+$`, 'gu'), '')
++
++export function createLookup(auth, send = request) {
++  const state = reactive({ input: '', query: '', contact: null, status: 'idle', error: '', fields: {}, busy: false })
++  let sequence = 0, command = 0, disposed = false
++  const allowed = () => !disposed && auth.state.status === 'authenticated' &&
++    auth.state.account != null && auth.state.permissions?.shared === true
++  function conceal() {
++    ++sequence
++    state.contact = null; state.query = ''; state.status = 'idle'; state.error = ''; state.fields = {}
++  }
++  function edit() {
++    ++command; conceal(); state.busy = false
++  }
++  // 核实期间同步清结果；不要在每次context恢复后自动重查。
++  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared], () => {
++    conceal()
++    // readContext先清account再切checking；临时空账号不能被当作退出。
++    if (['anonymous', 'error'].includes(auth.state.status) ||
++        (auth.state.status === 'authenticated' && auth.state.account && auth.state.permissions?.shared === false)) state.input = ''
++  }, { flush: 'sync' })
++  async function search() {
++    if (state.busy || !allowed()) return false
++    const query = platformKey(state.input), owner = auth.state.account.account_id
++    const run = ++command
++    conceal()
++    if (!query) {
++      state.fields = { platform_account: '请填写平台账号，不能全为空白。' }
++      return false
++    }
++    state.busy = true
++    try {
++      if (!(await auth.check()) || run !== command || !allowed() || auth.state.account.account_id !== owner) return false
++      const id = ++sequence
++      state.query = query; state.status = 'loading'
++      try {
++        const result = await send('/api/platform-accounts/lookup?platform_account=' + encodeURIComponent(query))
++        if (id !== sequence || run !== command || !allowed() || auth.state.account.account_id !== owner) return false
++        if (result.query !== query || (result.contact && result.contact.platform_account !== query)) throw new Error('查询对象不一致')
++        state.contact = result.contact; state.status = result.contact ? 'found' : 'empty'
++        return true
++      } catch (error) {
++        if (id !== sequence || run !== command || !allowed() || auth.state.account.account_id !== owner) return false
++        state.contact = null; state.status = 'error'
++        state.fields = error.fieldErrors || {}
++        state.error = '未能读取此账号的对应信息，请重试；尚不能判断是否有对应资料。'
++        if (['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN'].includes(error.code)) await auth.check()
++        return false
++      }
++    } finally {
++      if (run === command) state.busy = false
++    }
++  }
++  async function retryIdentity() { return auth.check() }
++  function dispose() { disposed = true; edit(); state.input = ''; stop() }
++  return { state, search, edit, dispose, retryIdentity }
++}
+diff --git a/frontend/src/views/PlatformLookupView.vue b/frontend/src/views/PlatformLookupView.vue
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/views/PlatformLookupView.vue
+@@ -0,0 +1,45 @@
++<script setup>
++import { nextTick, onBeforeUnmount } from 'vue'
++import { auth } from '../auth.js'
++import { createLookup } from '../platform-lookup.js'
++import FormField from '../components/FormField.vue'
++import StatusNotice from '../components/StatusNotice.vue'
++const model = createLookup(auth)
++const { state } = model
++onBeforeUnmount(model.dispose)
++async function search() {
++  await model.search(); await nextTick()
++  document.getElementById(Object.keys(state.fields).length ? 'platform_account' : 'lookup-feedback')?.focus()
++}
++</script>
++
++<template>
++  <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><h1>账号查找</h1></header>
++  <section v-if="auth.state.status === 'error'" class="panel"><StatusNotice error>{{ auth.state.error }}</StatusNotice><button @click="model.retryIdentity">核对当前登录状态</button></section>
++  <StatusNotice v-else-if="auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
++  <StatusNotice v-else-if="!auth.state.permissions?.shared" error>当前无共享查找权限。请前往“成员资格”查看本人状态。</StatusNotice>
++  <section v-else class="panel sensitive">
++    <h2>按 AutoDL 平台账号找联系人</h2>
++    <p>输入在 AutoDL 看到的完整占用账号，查找其已核对课题组和已验证邮箱。不需要先选择服务器。</p>
++    <form novalidate @submit.prevent="search">
++      <FormField id="platform_account" v-model="state.input" label="完整平台账号" autocomplete="off" :error="state.fields.platform_account" @update:model-value="model.edit" />
++      <p class="field-hint">精确匹配，保留账号内部字符和大小写。</p>
++      <button type="submit" :disabled="state.busy">{{ state.busy ? '正在查询…' : '查询联系信息' }}</button>
++    </form>
++    <div id="lookup-feedback" tabindex="-1" aria-live="polite">
++      <StatusNotice v-if="state.status === 'loading'">正在读取账号“{{ state.query }}”的对应信息…</StatusNotice>
++      <template v-else-if="state.status === 'error'"><StatusNotice error>{{ state.error }}</StatusNotice><button class="secondary" :disabled="state.busy" @click="search">重试查询</button></template>
++      <StatusNotice v-else-if="state.status === 'empty'">账号“{{ state.query }}”：无对应信息。不能据此判断服务器是否空闲。</StatusNotice>
++      <template v-else-if="state.status === 'found' && state.contact">
++        <h2 class="lookup-result-title">账号“{{ state.contact.platform_account }}”的联系信息</h2>
++        <StatusNotice v-if="state.contact.member_disabled">成员已停用，实际使用情况未确认。保留以下邮箱供有效成员自行联系。</StatusNotice>
++        <dl class="identity" data-lookup-result>
++          <dt>已核对平台账号</dt><dd>{{ state.contact.platform_account }}</dd>
++          <dt>已核对课题组</dt><dd>{{ state.contact.research_group }}</dd>
++          <dt>当前已验证邮箱</dt><dd>{{ state.contact.email }}</dd>
++        </dl>
++      </template>
++    </div>
++    <p class="muted">请自行通过邮箱在系统外联系。查询不发送邮件；联系信息不代表实际资源使用或任务状态。</p>
++  </section>
++</template>
+diff --git a/frontend/tests/platform-lookup.test.js b/frontend/tests/platform-lookup.test.js
+new file mode 100644
+--- /dev/null
++++ b/frontend/tests/platform-lookup.test.js
+@@ -0,0 +1,81 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { reactive } from 'vue'
++import { createLookup } from '../src/platform-lookup.js'
++import { createAuth } from '../src/auth.js'
++import { ApiError } from '../src/api.js'
++
++const identity = { account: { account_id: 1, membership_status: 'active' }, permissions: { shared: true } }
++const result = query => ({ query, contact: { platform_account: query, research_group: '虚构组'+query, email: query+'@example.org', member_disabled: false } })
++const gate = () => { let resolve, reject; const promise = new Promise((a,b) => { resolve=a; reject=b }); return {promise,resolve,reject} }
++function setup(send) {
++  const auth = { state: reactive({status:'authenticated',...structuredClone(identity)}), async check(){return true} }
++  return { auth, model: createLookup(auth, send) }
++}
++
++for (const [input, key] of [['\u0085A\u0085','A'],['\u001cA\u001f','A'],['\ufeffA\ufeff','\ufeffA\ufeff']]) {
++  test(`平台键与后端Unicode空白一致：${JSON.stringify(input)}`,async()=>{
++    let actual
++    const {model}=setup(async path=>{actual=new URL('http://localhost'+path).searchParams.get('platform_account');return result(key)})
++    model.state.input=input;assert.equal(await model.search(),true);assert.equal(actual,key);model.dispose()
++  })
++}
++
++test('空白就近错误；首尾trim、内部字符/大小写与URL编码保持',async()=>{
++  const calls=[];const {model}=setup(async path=>{calls.push(path);return result('A B<>&')})
++  model.state.input=' \u3000';assert.equal(await model.search(),false);assert.ok(model.state.fields.platform_account);assert.equal(calls.length,0)
++  model.state.input='  A B<>&\u3000';assert.equal(await model.search(),true)
++  assert.equal(calls[0],'/api/platform-accounts/lookup?platform_account=A%20B%3C%3E%26')
++  assert.equal(model.state.contact.email,'A B<>&@example.org');model.dispose()
++})
++
++test('加载不先报空，防重复，失败清旧结果，手动重试及真空区分',async()=>{
++  const pending=gate();let response=()=>pending.promise;let count=0
++  const {model}=setup(()=>{count++;return response()});model.state.input='A'
++  const p=model.search();await Promise.resolve();assert.equal(model.state.status,'loading');assert.equal(await model.search(),false);assert.equal(count,1)
++  pending.resolve(result('A'));await p
++  response=()=>Promise.reject(new ApiError('失败','DATABASE_UNAVAILABLE'));await model.search()
++  assert.equal(model.state.contact,null);assert.equal(model.state.status,'error');assert.match(model.state.error,/重试/)
++  response=async()=>({query:'A',contact:null});await model.search();assert.equal(model.state.status,'empty');assert.equal(model.state.error,'');model.dispose()
++})
++
++for(const oldFailure of [false,true]) test(`A晚${oldFailure?'失败':'成功'}不覆盖B；编辑立即去旧结果`,async()=>{
++  const a=gate();const {model}=setup(path=>path.endsWith('A')?a.promise:Promise.resolve(result('B')))
++  model.state.input='A';const p=model.search();await Promise.resolve()
++  model.state.input='B';model.edit();assert.equal(model.state.contact,null);await model.search()
++  if(oldFailure)a.reject(new ApiError('旧失败','NETWORK_UNKNOWN'));else a.resolve(result('A'))
++  await p;assert.equal(model.state.query,'B');assert.equal(model.state.contact.email,'B@example.org');assert.equal(model.state.status,'found');model.dispose()
++})
++
++for(const change of ['checking','error','anonymous','revoked','account','dispose']) test(`身份${change}清内容且丢弃在途返回`,async()=>{
++  const pending=gate();const {auth,model}=setup(()=>pending.promise)
++  model.state.input='A';const p=model.search();await Promise.resolve()
++  if(change==='revoked')auth.state.permissions.shared=false
++  else if(change==='account')auth.state.account={account_id:2}
++  else if(change==='dispose')model.dispose()
++  else auth.state.status=change
++  assert.equal(model.state.contact,null)
++  pending.resolve(result('A'));await p;assert.equal(model.state.contact,null);assert.notEqual(model.state.status,'found');model.dispose()
++})
++
++test('真实createAuth临时空账号不抛异常；核实失败不报撤销、恢复后须手动查',async()=>{
++  let broken=false
++  const auth=createAuth(async()=>{if(broken)throw new ApiError('故障','DATABASE_UNAVAILABLE');return structuredClone(identity)},()=>{})
++  await auth.check();let calls=0
++  const model=createLookup(auth,async()=>{calls++;return result('A')});model.state.input='A'
++  assert.equal(await model.search(),true);assert.equal(calls,1)
++  broken=true;assert.equal(await model.search(),false);assert.equal(model.state.contact,null);assert.equal(auth.state.identityNotice,'');assert.equal(auth.state.status,'error')
++  broken=false;await model.retryIdentity();assert.equal(calls,1);model.state.input='A';await model.search();assert.equal(calls,2);model.dispose()
++})
++
++test('被查目标停用仍显示完整联系信息；响应对象不一致拒绝',async()=>{
++  const {model}=setup(async()=>({...result('A'),contact:{...result('A').contact,member_disabled:true}}))
++  model.state.input='A';await model.search();assert.equal(model.state.contact.member_disabled,true)
++  model.state.input='B';model.edit();await model.search();assert.equal(model.state.status,'error');assert.equal(model.state.contact,null);model.dispose()
++})
++
++for(const code of ['LOGIN_REQUIRED','SESSION_RESET','FORBIDDEN']) test(`直接查询${code}重新核实本人身份`,async()=>{
++  const {auth,model}=setup(()=>Promise.reject(new ApiError('无权',code)));let checks=0
++  auth.check=async()=>{checks++;if(checks===2){auth.state.status='anonymous';return false}return true}
++  model.state.input='A';await model.search();assert.equal(checks,2);assert.equal(model.state.contact,null);model.dispose()
++})
+diff --git a/scripts/capture_lookup_delivery.py b/scripts/capture_lookup_delivery.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/capture_lookup_delivery.py
+@@ -0,0 +1,72 @@
++"""1.5精简交付：完整源码差异含新文件、文件清单和SHA-256；不操作Git索引。"""
++
++import argparse
++from datetime import datetime, timezone
++import difflib
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++from tempfile import TemporaryDirectory
++
++ROOT=Path(__file__).resolve().parents[1]
++BASELINE='1b308e229b64fdb455021b406a01905947ecf6f4'
++GENERATED=['source.patch','files.txt','manifest.json']
++
++
++def git(*args):
++    return subprocess.check_output(['git','-c','core.quotePath=false',*args],cwd=ROOT,stderr=subprocess.PIPE)
++
++
++def paths(raw): return [p.decode('utf-8') for p in raw.split(b'\0') if p]
++def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def capture(destination):
++    if destination.exists(): raise RuntimeError('新轮必须使用新输出目录。')
++    if git('rev-parse','HEAD').decode().strip()!=BASELINE: raise RuntimeError('当前HEAD与故事基线不符。')
++    if git('diff','--cached','--name-only').strip(): raise RuntimeError('存在暂存内容；本工具不修改索引。')
++    tracked=set(paths(git('diff','--name-only','-z',BASELINE)))
++    untracked=set(paths(git('ls-files','--others','--exclude-standard','-z')))
++    prefix=destination.relative_to(ROOT).as_posix()+'/'
++    changed=sorted(p for p in tracked|untracked if not p.startswith(prefix))
++    for p in changed:
++        if p in {'AGENTS.md','_bmad-output/project-context.md','uv.lock','frontend/package-lock.json','.gitattributes'} or p.startswith('backend/migrations/'):
++            raise RuntimeError('保护文件意外修改：'+p)
++        if p.startswith('evidence/') and p not in {'evidence/metrics.csv','evidence/issues.csv','evidence/work-sessions.csv','evidence/worklog.csv'} and not p.startswith(('evidence/acceptance/1.5/','evidence/reviews/1.5/')):
++            raise RuntimeError('旧故事证据意外修改：'+p)
++    entries=[dict(path=p,bytes=(ROOT/p).stat().st_size,sha256=digest(ROOT/p),git_state='modified' if p in tracked else 'untracked-new') for p in changed]
++    source_paths=[p for p in changed if p.startswith(('backend/','frontend/','scripts/')) or Path(p).suffix in {'.py','.mjs','.js','.vue'}]
++    existing=[p for p in source_paths if p in tracked]
++    patch=git('diff','--no-ext-diff','--no-color','--unified=3',BASELINE,'--',*existing) if existing else b''
++    for p in source_paths:
++        if p in untracked:
++            lines=(ROOT/p).read_text(encoding='utf-8').splitlines(keepends=True)
++            patch+=('diff --git a/'+p+' b/'+p+'\nnew file mode 100644\n'+''.join(difflib.unified_diff([],lines,fromfile='/dev/null',tofile='b/'+p))).encode('utf-8')
++    destination.mkdir(parents=True)
++    (destination/'source.patch').write_bytes(patch)
++    # 仅在临时目录重放，不对本仓库暂存/checkout/commit。
++    with TemporaryDirectory(prefix='lookup15-patch-') as temporary:
++        temp=Path(temporary)
++        for p in existing:
++            target=temp/p; target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(git('show',BASELINE+':'+p))
++        subprocess.run(['git','apply','--whitespace=error',str(destination/'source.patch')],cwd=temp,check=True,capture_output=True)
++        for p in source_paths:
++            assert (temp/p).read_bytes().replace(b'\r\n',b'\n') == (ROOT/p).read_bytes().replace(b'\r\n',b'\n'),p
++    all_paths=sorted(changed+[prefix+p for p in GENERATED])
++    (destination/'files.txt').write_text('\n'.join(all_paths)+'\n',encoding='utf-8')
++    manifest=dict(recorded_at=datetime.now(timezone.utc).isoformat(),baseline_commit=BASELINE,head=BASELINE,branch=git('branch','--show-current').decode().strip(),
++                  code_state='未提交工作区，含未跟踪新增；未暂存/提交/推送',files=entries,source_paths=source_paths,source_patch_replayed=True,
++                  derived=[dict(path=prefix+p,bytes=(destination/p).stat().st_size,sha256=digest(destination/p)) for p in GENERATED if p!='manifest.json'],
++                  self_hash_exclusion=prefix+'manifest.json',input_bytes=sum(e['bytes'] for e in entries),archives_created=0,
++                  exclusions=['.analysis生成库/口令/浏览器配置/临时helper','个人instance及凭据','依赖/构建/缓存','旧故事递归复制'])
++    (destination/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    git('diff','--check')
++    print(json.dumps(dict(files=len(all_paths),source_files=len(source_paths),source_patch_bytes=len(patch),input_bytes=manifest['input_bytes'],archives_created=0,source_patch_replayed=True),ensure_ascii=False))
++
++
++if __name__=='__main__':
++    parser=argparse.ArgumentParser(description=__doc__); parser.add_argument('--output',default='evidence/reviews/1.5/delivery-01')
++    destination=Path(parser.parse_args().output).resolve()
++    if not destination.is_relative_to(ROOT/'evidence/reviews/1.5'): raise RuntimeError('只允许本故事评审目录。')
++    capture(destination)
+diff --git a/scripts/lookup-edge-probe.mjs b/scripts/lookup-edge-probe.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/lookup-edge-probe.mjs
+@@ -0,0 +1,114 @@
++// 由verify_lookup_edge组合原CDP工具；普通流程真实执行，故障/未来状态明确标注。
++const [,,workspace,python] = process.argv.slice(2)
++const {execFileSync}=await import('node:child_process')
++const checks=[], measurements=[], authorizationMatrix=[]
++let a,b,c
++const longKey='<img src=x onerror=alert(1)>_'+'长账号'.repeat(28)
++async function click(browser,text){await browser.evaluate(`[...document.querySelectorAll('a,button')].find(e=>e.textContent.trim()===${JSON.stringify(text)}).focus()`);await browser.key('Enter','Enter',13)}
++async function navigate(browser,url){await browser.call('Page.navigate',{url:base+url})}
++async function query(browser,value){await browser.fill('platform_account',value);await browser.key('Tab','Tab',9);expect(await browser.evaluate("document.activeElement.type==='submit'"),'Tab未到查询按钮');await browser.key('Enter','Enter',13)}
++async function found(browser,key){await until(()=>browser.evaluate(`document.querySelector('[data-lookup-result] dd')?.textContent===${JSON.stringify(key)}`))}
++function fixture(action){execFileSync(python,[path.resolve('scripts/verify_lookup_runtime.py'),'--workspace',workspace,'--fixture',action],{windowsHide:true,stdio:'pipe',env:process.env})}
++async function post(browser,url,body){return browser.evaluate(`(async()=>{const t=(await(await fetch('/api/auth/csrf')).json()).data.csrf_token;const r=await fetch(${JSON.stringify(url)},{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':t},body:JSON.stringify(${JSON.stringify(body)})});return {status:r.status,body:await r.json()}})()`)}
++async function denyPage(browser,identity){
++  await navigate(browser,'/platform-accounts');await until(()=>browser.evaluate("document.body.innerText.includes('当前无共享查找权限')"))
++  expect(await browser.evaluate("!document.querySelector('[data-lookup-result]')&&!document.body.innerText.includes('review-fictional-2@example.org')&&!document.body.innerText.includes('虚构课题组乙')"),'无权页面泄露')
++  // 浏览器fetch不支持GET body；JSON伪造身份由后端真实请求客户端另测。
++  const requests=await browser.evaluate(`(async()=>{const checks=[];for(const key of ['ReviewPlatform_B','NoMatch15'])for(const spoof of ['none','url']){const url='/api/platform-accounts/lookup?platform_account='+key+(spoof==='url'?'&role=admin&membership_status=active':'');const r=await fetch(url);const p=await r.json();checks.push({key,spoof,status:r.status,shared:!!p.data,markers:JSON.stringify(p).includes('review-fictional-2@example.org')||JSON.stringify(p).includes('虚构课题组乙')})}return checks})()`)
++  expect(requests.every(r=>r.status===403&&!r.shared&&!r.markers),'无权API泄露')
++  authorizationMatrix.push({identity,page_shared_values:0,requests})
++}
++try {
++  a=await open();b=await open();c=await open()
++  const version=await a.call('Browser.getVersion')
++  await a.login('Review_主管');await b.login('Review_甲');await c.login('Review_普通管理员')
++  expect(await c.evaluate("!document.querySelector('a[href=\"/platform-accounts\"]')"),'pending显示共享导航')
++  await navigate(c,'/platform-accounts');await until(()=>c.evaluate("document.body.innerText.includes('当前无共享查找权限')"))
++  const denied=await c.evaluate("fetch('/api/platform-accounts/lookup?platform_account=ReviewPlatform_B').then(async r=>({status:r.status,text:await r.text()}))")
++  expect(denied.status===403&&!denied.text.includes('review-fictional-2')&&!denied.text.includes('虚构课题组乙'),'pending直请求泄露')
++  await denyPage(c,'pending')
++  checks.push('独立pending会话无导航，深链接无结果，实际数据请求403零课题组/邮箱')
++  await click(a,'管理');await until(()=>a.evaluate("!!document.querySelector('a[href=\"/management/members\"]')"));await a.evaluate("document.querySelector('a[href=\"/management/members\"]').focus()");await a.key('Enter','Enter',13)
++  for(const name of ['Review_甲','Review_乙','Review_长资料','Lookup_长邮箱']) {
++    await until(()=>a.evaluate(`!![...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')===${JSON.stringify('核对申请：'+name)})`))
++    await a.evaluate(`[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')===${JSON.stringify('核对申请：'+name)}).click()`)
++    await until(()=>a.evaluate("!!document.getElementById('decision')"))
++    await a.evaluate("document.getElementById('decision').focus()");await a.key('Home','Home',36);await a.key('ArrowDown','ArrowDown',40);await a.key('Tab','Tab',9)
++    await click(a,'保存审核结果');await until(()=>a.evaluate("document.getElementById('review-feedback').innerText.includes('审核已保存：通过')"))
++  }
++  await b.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>b.evaluate("!!document.querySelector('a[href=\"/platform-accounts\"]')"));await click(b,'账号查找')
++  await until(()=>b.evaluate("!!document.getElementById('platform_account')"))
++  await query(b,'   ');await until(()=>b.evaluate("document.activeElement.id==='platform_account' && !!document.getElementById('platform_account-error')"))
++  await query(b,'  ReviewPlatform_B  ');await found(b,'ReviewPlatform_B')
++  expect(await b.evaluate("document.querySelector('[data-lookup-result]').innerText.includes('虚构课题组乙') && document.querySelector('[data-lookup-result]').innerText.includes('review-fictional-2@example.org')"),'资料错配')
++  const positive=await b.evaluate("fetch('/api/platform-accounts/lookup?platform_account=ReviewPlatform_B').then(async r=>({status:r.status,cache:r.headers.get('Cache-Control'),body:await r.json()}))")
++  checks.push('原API注册/申请→T-02真实CLI→Edge审核四成员→甲原会话独立P08查乙；空字段焦点/Tab/Enter/trim及准确读源')
++  for(const key of ['reviewplatform_B',"' OR 1=1 --",'<img src=x onerror=alert(1)>']) {
++    await query(b,key);await until(()=>b.evaluate("document.getElementById('lookup-feedback').innerText.includes('无对应信息')"))
++    expect(await b.evaluate("!document.querySelector('[data-lookup-result]')&&!document.querySelector('#lookup-feedback img')"),'无对应沿用旧结果或执行HTML')
++  }
++  await query(b,longKey);await found(b,longKey)
++  for(const width of [1280,1440,640]) {
++    await b.call('Emulation.setDeviceMetricsOverride',{width,height:720,deviceScaleFactor:1,mobile:false})
++    const m=await b.evaluate("({width:innerWidth,height:innerHeight,ratio:devicePixelRatio,overflow:document.documentElement.scrollWidth>innerWidth,controls:[...document.querySelectorAll('input,button')].map(e=>e.getBoundingClientRect().height),values:[...document.querySelectorAll('[data-lookup-result] dd')].map(e=>e.textContent)})")
++    expect(!m.overflow&&m.ratio===1&&m.controls.every(h=>h>=44)&&m.values[0]===longKey&&m.values[1].length>150&&m.values[2]==='long.'+'x'.repeat(50)+'@fictional-long-contact.example.org','长资料布局不符')
++    expect(await b.evaluate("!document.querySelector('#lookup-feedback img')&&!document.querySelector('#lookup-feedback script')"),'用户文本作为HTML执行')
++    measurements.push(m);await b.screenshot('lookup-long-'+width)
++  }
++  await b.call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++  checks.push('大小写精确/SQL/HTML文本真空结果；长账号/课题组/完整邮箱，1280/1440/640及100%、44px和无整页溢出')
++  await b.evaluate("window.nativeFetch=window.fetch;window.fetch=async(...args)=>{if(String(args[0]).includes('/platform-accounts/lookup'))throw new TypeError('受控断网');return window.nativeFetch(...args)}")
++  await query(b,'ReviewPlatform_B');await until(()=>b.evaluate("document.body.innerText.includes('未能读取此账号')"))
++  expect(await b.evaluate("!document.querySelector('[data-lookup-result]')&&!document.getElementById('lookup-feedback').innerText.includes('无对应信息')"),'失败假空或留旧资料')
++  await b.screenshot('lookup-read-failure');await b.evaluate('window.fetch=window.nativeFetch');await click(b,'重试查询');await found(b,'ReviewPlatform_B')
++  // A实际响应已到浏览器但未交应用；输入B并发查询，最后释放A。
++  await b.evaluate("window.held=false;window.holdOnce=true;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(String(args[0]).includes('/platform-accounts/lookup')&&window.holdOnce){window.holdOnce=false;window.held=true;await new Promise(resolve=>window.releaseOld=resolve)}return r}")
++  await query(b,'ReviewPlatform_B');await until(()=>b.evaluate('window.held'))
++  expect(await b.evaluate("!document.querySelector('[data-lookup-result]')&&document.body.innerText.includes('正在读取账号')&&document.querySelector('button[type=submit]').disabled"),'加载未清旧/重复未禁')
++  await query(b,longKey);await found(b,longKey);await b.evaluate('window.releaseOld();window.fetch=window.nativeFetch');await pause(150);await found(b,longKey)
++  checks.push('受控查询断网显示失败/手动恢复；真实A/B响应逆序，编辑清旧、加载不假空、旧A不能覆盖长B')
++  await b.evaluate("window.fetch=async(...args)=>{if(args[0]==='/api/auth/context')throw new TypeError('受控核实失败');return window.nativeFetch(...args)};window.dispatchEvent(new Event('focus'))")
++  await until(()=>b.evaluate("document.body.innerText.includes('未能核实当前身份')"))
++  expect(await b.evaluate("!document.querySelector('[data-lookup-result]')&&!document.body.innerText.includes('资格已撤销')"),'核实失败泄露或伪报撤销')
++  await b.evaluate('window.fetch=window.nativeFetch');await click(b,'核对当前登录状态');await until(()=>b.evaluate("!!document.getElementById('platform_account')"))
++  expect(await b.evaluate("!document.querySelector('[data-lookup-result]')"),'恢复自动显旧资料')
++  await query(b,'ReviewPlatform_B');await found(b,'ReviewPlatform_B')
++  fixture('target-revoke');await query(b,'ReviewPlatform_B');await found(b,'ReviewPlatform_B')
++  expect(await b.evaluate("document.body.innerText.includes('成员已停用')&&document.querySelector('[data-lookup-result]').innerText.includes('review-fictional-2@example.org')"),'目标撤销误隐藏邮箱')
++  await b.screenshot('target-revoked-contact-visible')
++  await b.evaluate("window.held=false;window.holdOnce=true;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(String(args[0]).includes('/platform-accounts/lookup')&&window.holdOnce){window.holdOnce=false;window.held=true;await new Promise(resolve=>window.releaseOld=resolve)}return r}")
++  await query(b,'ReviewPlatform_B');await until(()=>b.evaluate('window.held'));fixture('query-revoke')
++  await b.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'))")
++  await until(()=>b.evaluate("location.pathname==='/login'&&document.querySelector('dialog')?.open"))
++  await b.evaluate('window.releaseOld();window.fetch=window.nativeFetch');await pause(150)
++  expect(await b.evaluate("!document.querySelector('[data-lookup-result]')&&!document.querySelector('a[href=\"/platform-accounts\"]')"),'失权晚响应回填')
++  const revoked=await b.evaluate("Promise.all(['/api/platform-accounts/lookup?platform_account=ReviewPlatform_B','/api/me/membership-application'].map(async p=>{const r=await fetch(p);return r.status}))")
++  expect(revoked[0]===403&&revoked[1]===200,'混淆资格和本人登录')
++  await click(b,'查看成员资格');await until(()=>b.evaluate("location.pathname==='/membership'"))
++  checks.push('核实失败先清/不伪报撤销；目标受控撤销仍显示邮箱及提示；查询者受控撤销403/晚响应丢弃/P01小窗口→本人P04仍200')
++  await denyPage(b,'revoked')
++  const reapply=await post(b,'/api/me/membership-application',{platform_account:'ReviewPlatform_A',research_group:'虚构重申草稿',expected_version:2})
++  expect(reapply.status===200,'真实重申未成功');await denyPage(b,'reapply_pending')
++  const rejectedAgain=await post(a,'/api/management/members/applications/2/review',{decision:'rejected',reason:'虚构重申未通过原因，不公开',expected_version:3})
++  expect(rejectedAgain.status===200,'真实重审拒绝失败');await denyPage(b,'reapply_rejected')
++  const rejectPending=await post(a,'/api/management/members/applications/5/review',{decision:'rejected',reason:'虚构未通过原因',expected_version:1})
++  expect(rejectPending.status===200,'真实拒绝待审失败');await denyPage(c,'rejected')
++  await navigate(c,'/account');await until(()=>c.evaluate("!!document.querySelector('[data-account=email]')"));await c.logout();await c.login('Lookup_未申请');await denyPage(c,'none')
++  checks.push('逐身份页面与直接接口矩阵：真实未申请/pending/rejected；受控撤销后真实重申pending/真实拒绝，均零共享内容')
++  // head也继承共享能力；持在途响应后真实退出，后退/深链接/刷新均不能回填。
++  await navigate(a,'/platform-accounts');await until(()=>a.evaluate("!!document.getElementById('platform_account')"));await query(a,'ReviewPlatform_B');await found(a,'ReviewPlatform_B')
++  await a.evaluate("window.nativeFetch=window.fetch;window.held=false;window.holdOnce=true;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(String(args[0]).includes('/platform-accounts/lookup')&&window.holdOnce){window.holdOnce=false;window.held=true;await new Promise(resolve=>window.releaseOld=resolve)}return r}")
++  await query(a,'ReviewPlatform_B');await until(()=>a.evaluate('window.held'));await click(a,'我的账号');await until(()=>a.evaluate("!!document.querySelector('[data-account=email]')"));await a.logout()
++  await a.evaluate('window.releaseOld();window.fetch=window.nativeFetch');await pause(100)
++  await a.evaluate('history.back()');await a.readyLogin();await navigate(a,'/platform-accounts');await a.readyLogin();await a.call('Page.reload');await a.readyLogin()
++  const safety=await a.evaluate("(async()=>{const r=await fetch('/api/platform-accounts/lookup?platform_account=ReviewPlatform_B');return {status:r.status,body:await r.text(),storage:localStorage.length+sessionStorage.length,contact:!!document.querySelector('[data-lookup-result]'),url:location.pathname}})()")
++  expect(safety.status===401&&safety.storage===0&&!safety.contact&&!safety.body.includes('review-fictional-2'),'退出/匿名泄露')
++  checks.push('head共享查询；真实退出后的在途响应、后退、深链接、刷新无结果；匿名API401、持久存储为空，URL不含课题组/邮箱')
++  authorizationMatrix.push({identity:'anonymous',page_shared_values:0,status:safety.status,storage:safety.storage})
++  await writeFile(path.join(output,'results.json'),JSON.stringify({version,checks,measurements,positive,revoked,safety,authorizationMatrix,independent_review:false,human_acceptance:null},null,2)+'\n')
++  console.log(JSON.stringify({version,checks,measurements,revoked,safety},null,2))
++} catch(error) {
++  if(b){await b.screenshot('failure');await writeFile(path.join(output,'failure-state.json'),JSON.stringify(await b.evaluate("({path:location.pathname,text:document.querySelector('main')?.innerText,focus:document.activeElement?.id})"),null,2))}
++  throw error
++} finally {if(a)await a.close();if(b)await b.close();if(c)await c.close()}
+diff --git a/scripts/lookup_manual.py b/scripts/lookup_manual.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/lookup_manual.py
+@@ -0,0 +1,59 @@
++"""故事1.5人工检查助手；仅本工具虚构隔离副本，不加载个人配置。"""
++
++import argparse
++from datetime import datetime, timezone
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++import sys
++
++from verify_runtime import ROOT, flags
++from verify_bootstrap_runtime import clean_env
++from verify_lookup_runtime import checked_workspace, controlled, inspect
++
++LOCATION = ROOT / '.analysis/lookup-manual-location.json'
++
++
++def workspace():
++    path = checked_workspace(Path(json.loads(LOCATION.read_text(encoding='utf-8'))['workspace']))
++    for folder in ['backend/app','backend/migrations','frontend/dist']:
++        current={p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++                 for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
++        copied={p.relative_to(path).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++                for p in (path/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
++        if current != copied: raise RuntimeError('当前源码/构建与人工副本不一致，请重新prepare，旧副本保留。')
++    return path
++
++
++def main():
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('action', choices=['prepare','start','status','open-login','target-revoke','query-revoke'])
++    parser.add_argument('--port',type=int,default=8015)
++    args=parser.parse_args()
++    if args.action == 'prepare':
++        stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
++        output=ROOT/'.analysis'/('lookup-manual-preparation-'+stamp)
++        result=subprocess.run([sys.executable,str(ROOT/'scripts/verify_lookup_runtime.py'),'--prepare-manual','--output',str(output)],cwd=ROOT,env=clean_env(),capture_output=True,text=True,encoding='utf-8',**flags())
++        output.parent.mkdir(exist_ok=True)
++        (output.parent/('lookup-manual-preparation-'+stamp+'.log')).write_text(result.stdout+result.stderr,encoding='utf-8')
++        if result.returncode: raise RuntimeError('隔离准备失败，见.analysis下本轮日志；旧轮保留。')
++        path=workspace()
++        state=inspect(path)
++        assert [r['membership_status'] for r in state['accounts']] == ['active','active','active','active','none','active','none']
++        print('虚构隔离前置已准备：head及四名有效普通成员、pending及未申请账号；MockSMTP7次，真实邮件0。')
++        return
++    path=workspace()
++    if args.action == 'open-login':
++        # 用户显式运行才打开本工具生成的虚构口令；不输出到终端/聊天/证据。
++        subprocess.Popen(['notepad.exe',str(path/'private-login.json')],cwd=ROOT)
++    elif args.action == 'status':
++        state=inspect(path)
++        print(json.dumps(dict(accounts=state['accounts'],profile_count=len(state['profiles']),head=state['head']),ensure_ascii=False,indent=2))
++    elif args.action in {'target-revoke','query-revoke'}: controlled(path,args.action)
++    else:
++        print(f'仅虚构隔离库/MockSMTP；打开 http://127.0.0.1:{args.port}/login ，Ctrl+C停止。',flush=True)
++        subprocess.run([sys.executable,str(ROOT/'scripts/verify_lookup_runtime.py'),'--serve','--workspace',str(path),'--mode','demo','--port',str(args.port)],cwd=ROOT,env=clean_env(),check=True)
++
++
++if __name__ == '__main__': main()
+diff --git a/scripts/verify_lookup_edge.mjs b/scripts/verify_lookup_edge.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_lookup_edge.mjs
+@@ -0,0 +1,11 @@
++// 复用已交付的原生CDP/稳定Edge工具，无新依赖；实际工作仅连接隔离副本。
++import { readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++import { pathToFileURL } from 'node:url'
++const [base, output, workspace, python] = process.argv.slice(2)
++if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base) || !process.env.REVIEW_TEST_PASSWORD || !python || !path.resolve(workspace).startsWith(path.join(process.cwd(),'.analysis','review-isolated-'))) throw new Error('仅允许隔离前置')
++const source = await readFile('scripts/verify_auth_edge.mjs','utf8')
++const helper = 'const lookupPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;\n' + source.split(/let a,b\r?\n/)[0].replaceAll('edge-auth-','edge-lookup-').replace("text:'FictionalAuth_甲'",'text:lookupPassword')
++const generated=path.resolve('.analysis',`lookup-edge-${Date.now()}.mjs`)
++await writeFile(generated,helper+'\n'+await readFile('scripts/lookup-edge-probe.mjs','utf8'),'utf8')
++await import(pathToFileURL(generated).href)
+diff --git a/scripts/verify_lookup_runtime.py b/scripts/verify_lookup_runtime.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_lookup_runtime.py
+@@ -0,0 +1,142 @@
++"""1.5隔离两模式浏览器自检/人工前置；复用已交付API、CLI及运行工具。"""
++
++import argparse
++from datetime import datetime, timezone
++import hashlib
++import json
++from pathlib import Path
++import re
++import shutil
++import sqlite3
++import subprocess
++import sys
++from tempfile import TemporaryDirectory
++
++from verify_runtime import ROOT, free_port, run, server, wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_review_runtime import clone, checked_workspace, isolated_app, inspect
++
++LONG_PLATFORM = '<img src=x onerror=alert(1)>_' + '长账号' * 28
++LONG_GROUP = '<script>fictional</script>明确虚构课题组' + '完整长文本' * 36
++LONG_EMAIL = 'long.' + 'x' * 50 + '@fictional-long-contact.example.org'
++
++
++def prepare_long(workspace):
++    app = isolated_app(workspace, 'bootstrap')
++    private = json.loads((workspace/'private-login.json').read_text(encoding='utf-8'))
++    client = app.test_client()
++    def post(path, body):
++        token = client.get('/api/auth/csrf').json['data']['csrf_token']
++        response = client.post('/api/'+path, json=body, headers={'X-CSRFToken': token})
++        assert response.status_code == 200, response.json['code']
++        return response.json['data']
++    flow=post('auth/register/start',dict(login_name='Lookup_长邮箱',email=LONG_EMAIL,password=private['password']))
++    code=re.search(r'验证码：([0-9]{6})',app.extensions['mail'].deliveries[-1]['body']).group(1)
++    post('auth/register/complete',{k:flow[k] for k in ('flow_id','flow_token','generation','submission_version','email')}|{'code':code})
++    post('auth/login',dict(identifier='Lookup_长邮箱',password=private['password']))
++    post('me/membership-application',dict(platform_account=LONG_PLATFORM,research_group=LONG_GROUP,expected_version=None))
++    client=app.test_client()
++    flow=post('auth/register/start',dict(login_name='Lookup_未申请',email='lookup-none15@example.org',password=private['password']))
++    code=re.search(r'验证码：([0-9]{6})',app.extensions['mail'].deliveries[-1]['body']).group(1)
++    post('auth/register/complete',{k:flow[k] for k in ('flow_id','flow_token','generation','submission_version','email')}|{'code':code})
++    print('长邮箱/HTML特殊字符本人申请及未申请虚构账号：经原注册/验证API新增，MockSMTP2次。')
++
++
++def controlled(workspace, action):
++    """未来1.6未交付；仅已真实审核成员的受控状态，不冒充真实撤销。"""
++    path = checked_workspace(workspace) / 'instance/app.sqlite3'
++    with sqlite3.connect(path) as db:
++        target = 3 if action == 'target-revoke' else 2
++        row = db.execute('SELECT membership_status,management_role FROM accounts WHERE id=?', (target,)).fetchone()
++        assert row == ('active', 'member')
++        db.execute("UPDATE accounts SET membership_status='revoked',revocation_seq=revocation_seq+1 WHERE id=?", (target,))
++    print('明确受控撤销状态，仅隔离副本；非1.6真实业务。')
++
++
++def prepare_members(workspace):
++    app = isolated_app(workspace, 'demo')
++    from verify_review_runtime import NAMES
++    private = json.loads((workspace / 'private-login.json').read_text(encoding='utf-8'))
++    client = app.test_client()
++    def post(path, body):
++        token = client.get('/api/auth/csrf').json['data']['csrf_token']
++        response = client.post(path, json=body, headers={'X-CSRFToken': token})
++        assert response.status_code == 200, response.json['code']
++    post('/api/auth/login', dict(identifier=NAMES[0], password=private['password']))
++    for target in [2, 3, 4, 6]:
++        post(f'/api/management/members/applications/{target}/review', dict(decision='approved',reason='',expected_version=1))
++    print('人工前置经已交付审核API批准甲、乙、长资料和长邮箱；无approved fixture。')
++
++
++def verify(output):
++    output.mkdir(parents=True, exist_ok=False)
++    env = clean_env()
++    results = []
++    for mode in ['demo', 'development']:
++        with TemporaryDirectory(prefix='review-isolated-lookup-', dir=ROOT/'.analysis') as temporary:
++            workspace = Path(temporary) / 'review-isolated-app'
++            local = output / mode
++            local.mkdir()
++            clone(workspace, local)
++            run([sys.executable,str(Path(__file__).resolve()),'--prepare-long','--workspace',str(workspace)],workspace,env,local,'long-original-apis')
++            before = inspect(workspace)
++            private = json.loads((workspace/'private-login.json').read_text(encoding='utf-8'))
++            env['REVIEW_TEST_PASSWORD'] = private['password']
++            port = free_port()
++            with server([sys.executable, str(Path(__file__).resolve()), '--serve', '--workspace', str(workspace), '--mode', mode, '--port', str(port)], workspace, env, local/'normal.log'):
++                base = f'http://127.0.0.1:{port}'
++                wait_url(base+'/api/system/status')
++                args = [shutil.which('node'), 'scripts/verify_lookup_edge.mjs']
++                if mode == 'development':
++                    vite = free_port(); env['BACKEND_PORT'] = str(port)
++                    with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vite)], ROOT, env, local/'vite.log'):
++                        browser_base = f'http://127.0.0.1:{vite}'
++                        wait_url(browser_base)
++                        run(args+[browser_base,str(local/'edge'),str(workspace),sys.executable],ROOT,env,local,'edge')
++                else:
++                    run(args+[base,str(local/'edge'),str(workspace),sys.executable],ROOT,env,local,'edge')
++            after = inspect(workspace)
++            assert before['head'] == after['head']
++            assert [row['membership_status'] for row in after['accounts']] == ['active','revoked','revoked','active','none','active','none']
++            assert len(after['profiles']) == 5
++            assert all(row['auth_version'] == 1 for row in after['accounts'])
++            with server([sys.executable,str(Path(__file__).resolve()),'--serve','--workspace',str(workspace),'--mode',mode,'--port',str(port)],workspace,env,local/'restart.log'):
++                wait_url(base+'/api/system/status')
++                assert inspect(workspace) == after
++            results.append(dict(mode=mode,before=before,after=after,restart_persistent=True))
++    (output/'results.json').write_text(json.dumps(dict(
++        observed_at=datetime.now(timezone.utc).isoformat(), baseline_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
++        python=sys.version, sqlite=sqlite3.sqlite_version, modes=results,
++        locks={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['uv.lock','frontend/package-lock.json']},
++        mock_deliveries=14, real_mail_attempts=0, personal_database_used=False,
++        setup='原注册/登录/申请API→T-02真实CLI→Edge真实审核四成员→独立成员查找',
++        controlled_states='目标和查询者撤销仅明确受控状态，不等同1.6真实撤销',
++        independent_review=False, human_acceptance=None),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('1.5开发/构建同源模式，真实审核和共享查找、Edge及重启通过。')
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output'); parser.add_argument('--workspace')
++    parser.add_argument('--serve',action='store_true'); parser.add_argument('--prepare-manual',action='store_true')
++    parser.add_argument('--prepare-members',action='store_true')
++    parser.add_argument('--prepare-long',action='store_true')
++    parser.add_argument('--fixture',choices=['target-revoke','query-revoke'])
++    parser.add_argument('--mode',choices=['demo','development'],default='demo'); parser.add_argument('--port',type=int,default=8015)
++    args = parser.parse_args()
++    if args.serve:
++        from waitress import serve
++        serve(isolated_app(Path(args.workspace),args.mode),host='127.0.0.1',port=args.port)
++    elif args.fixture: controlled(Path(args.workspace),args.fixture)
++    elif args.prepare_members: prepare_members(Path(args.workspace))
++    elif args.prepare_long: prepare_long(Path(args.workspace))
++    elif args.prepare_manual:
++        output=Path(args.output).resolve(); output.mkdir(parents=True,exist_ok=False)
++        workspace=ROOT/'.analysis'/('review-isolated-lookup-manual-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
++        clone(workspace,output)
++        run([sys.executable,str(Path(__file__).resolve()),'--prepare-long','--workspace',str(workspace)],workspace,clean_env(),output,'long-original-apis')
++        run([sys.executable,str(Path(__file__).resolve()),'--prepare-members','--workspace',str(workspace)],workspace,clean_env(),output,'approve-original-apis')
++        (ROOT/'.analysis/lookup-manual-location.json').write_text(json.dumps(dict(workspace=str(workspace)),ensure_ascii=False),encoding='utf-8')
++        print('人工前置已准备；位置在.analysis/lookup-manual-location.json；口令仅该隔离副本private-login.json本机查看。')
++    elif args.output: verify(Path(args.output).resolve())
++    else: parser.error('指定--output新目录或隔离worker参数')

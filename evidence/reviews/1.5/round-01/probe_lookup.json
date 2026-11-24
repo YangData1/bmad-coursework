@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "id": "IR-01",
+      "result": "pass",
+      "positive": {
+        "contact": {
+          "email": "apply14-1@example.org",
+          "member_disabled": false,
+          "platform_account": "Platform14_1",
+          "research_group": "虚构申请组1"
+        },
+        "query": "Platform14_1"
+      }
+    },
+    {
+      "id": "IR-02",
+      "result": "pass",
+      "controlled": "accounts当前邮箱读源；不是1.8流程"
+    },
+    {
+      "id": "IR-03",
+      "result": "pass",
+      "controlled": "目标撤销；真实重申/拒绝；目标可联系、本人403"
+    },
+    {
+      "id": "IR-04",
+      "result": "pass",
+      "controlled": "合法admin→member保留active共享能力；非史诗3流程"
+    },
+    {
+      "id": "IR-05",
+      "result": "pass",
+      "controlled": "正常模式同事务调用head核验；注入失败503零资料并恢复"
+    },
+    {
+      "id": "IR-06",
+      "result": "pass",
+      "controlled": "服务端登录版本变化使两个真实旧Cookie均401；非1.9流程"
+    }
+  ],
+  "test_database_only": true,
+  "real_smtp_attempts": 0,
+  "product_changes": false,
+  "human_acceptance": null
+}

@@ -1,0 +1,104 @@
+[
+  {
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-X",
+      "utf8",
+      "-m",
+      "pytest",
+      "-v",
+      "-s"
+    ],
+    "exit_code": 0,
+    "seconds": 88.206,
+    "log": "backend-all-01.log"
+  },
+  {
+    "command": [
+      "D:\\nodejs\\npm.cmd",
+      "--prefix",
+      "frontend",
+      "test"
+    ],
+    "exit_code": 0,
+    "seconds": 0.475,
+    "log": "frontend-01.log"
+  },
+  {
+    "command": [
+      "D:\\nodejs\\npm.cmd",
+      "--prefix",
+      "frontend",
+      "run",
+      "build"
+    ],
+    "exit_code": 0,
+    "seconds": 0.559,
+    "log": "build-01.log"
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-X",
+      "utf8",
+      "scripts/verify_lookup_runtime.py",
+      "--output",
+      "evidence\\reviews\\1.5\\round-01\\runtime-01"
+    ],
+    "exit_code": 0,
+    "seconds": 25.392,
+    "log": "runtime-01.log"
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-X",
+      "utf8",
+      "evidence\\reviews\\1.5\\round-01\\probe_lookup.py"
+    ],
+    "exit_code": 0,
+    "seconds": 1.092,
+    "log": "probe-lookup-01.log"
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-X",
+      "utf8",
+      "scripts/verify_review_runtime.py",
+      "--output",
+      "evidence\\reviews\\1.5\\round-01\\regression-review-01"
+    ],
+    "exit_code": 0,
+    "seconds": 21.457,
+    "log": "regression-review-01.log"
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-X",
+      "utf8",
+      "scripts/verify_auth_context_return.py",
+      "--output",
+      "evidence\\reviews\\1.5\\round-01\\regression-context-01"
+    ],
+    "exit_code": 0,
+    "seconds": 10.205,
+    "log": "regression-context-01.log"
+  }
+]

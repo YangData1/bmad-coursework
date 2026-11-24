@@ -1,5 +1,15 @@
 # 跨课题组服务器资源使用登记与协调系统
 
+**故事1.5已由A明确接受，执行规格与原生状态done。** 首轮独立评审通过（0待修改产品缺陷），M-01—M-09九项本人检查已逐批确认。 当前HEAD/main为`1b308e229b64fdb455021b406a01905947ecf6f4`，1.5全部为未提交工作区（含新增文件），未暂存、提交或推送。1.1—1.5已接受、累计34点（1.5计3点）；其余15条backlog，1.7/2.1继续冻结。
+
+有效成员从独立“账号查找”入口按完整平台账号取得已核对课题组与当前已验证邮箱；目标资格撤销仍显示联系方式及停用提示，查询者无资格拒绝。只读同一快照授权/查找，精确大小写、无草稿泄露、晚响应不回填；无新表/迁移/依赖或规则变更。
+
+- [1.5逐AC开发报告](evidence/acceptance/1.5/report.md)、[失败与重测](evidence/acceptance/1.5/failure-history.json)、[新聊天独立评审请求](evidence/reviews/1.5/new-review-request.md)。完整源码差异含未跟踪新增见[交付](evidence/reviews/1.5/delivery-01/source.patch)，全部文件/指纹见[manifest](evidence/reviews/1.5/delivery-01/manifest.json)。
+- [最终收口](evidence/acceptance/1.5/closeout.md)、[接受决定](evidence/acceptance/1.5/acceptance-decision.json)、[接受前汇总（历史原件）](evidence/acceptance/1.5/final-acceptance-summary.md)、[已确认九项本人记录](evidence/acceptance/1.5/manual-acceptance.md)、[首轮独立评审通过](evidence/reviews/1.5/round-01/report.md)。[人工指南，每批三项](evidence/acceptance/1.5/manual-check-guide.md)供复现；当前隔离甲乙已受控撤销，重新完整复现需先停服务再prepare；随后启动：`uv run --frozen python scripts/lookup_manual.py start`，打开[8015登录](http://127.0.0.1:8015/login)。旧副本保留；需新前置执行`uv run --frozen python scripts/lookup_manual.py prepare`。
+- 自动复验：`uv run --frozen python -m pytest -v -s`、`npm.cmd --prefix frontend test`、`npm.cmd --prefix frontend run build`；新查询真实Edge：`uv run --frozen python scripts/verify_lookup_runtime.py --output .analysis/lookup-new-check`（新目录）。仅虚构隔离库/MockSMTP，个人库/既有凭据不读取，真实邮件0。机器自检不替代A操作。
+
+以下1.4及更早说明保留历史时点；当前以本页首段、sprint-status和1.5最终收口为准。
+
 **故事1.4已由A明确接受，执行规格与原生故事状态done。** M-01—M-15本人检查均符合，第三轮独立复验通过，四项问题全部关闭；首轮、第二轮“需修改”保留。1.1—1.4累计已验收业务31点（13+5+5+8），T-01/T-02不计点。另16条backlog，史诗1仍in-progress，1.7/2.1继续冻结。
 
 接受首次可靠工具观测为`2026-11-24T02:03:02.094483+08:00`（非用户消息发送/点击精确时刻）。真实HEAD/main及本地origin/main仍为`289a9a443a31e95a308a2eacaad70b3f2e02b939`；故事1.4全部为未提交工作区，尚未暂存、提交或推送，不开始1.5。

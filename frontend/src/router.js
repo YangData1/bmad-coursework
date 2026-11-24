@@ -6,6 +6,7 @@ import AccountView from './views/AccountView.vue'
 import MembershipView from './views/MembershipView.vue'
 import ManagementHomeView from './views/ManagementHomeView.vue'
 import ManagementMembersView from './views/ManagementMembersView.vue'
+import PlatformLookupView from './views/PlatformLookupView.vue'
 import { auth } from './auth.js'
 
 const router = createRouter({
@@ -16,6 +17,7 @@ const router = createRouter({
     { path: '/login', component: LoginView },
     { path: '/account', component: AccountView, meta: { protected: true } },
     { path: '/membership', component: MembershipView, meta: { protected: true } },
+    { path: '/platform-accounts', component: PlatformLookupView, meta: { protected: true, shared: true } },
     { path: '/management', component: ManagementHomeView, meta: { protected: true, management: true } },
     { path: '/management/members', component: ManagementMembersView, meta: { protected: true, management: true } },
   ],

@@ -1,0 +1,40 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 28 items
+
+backend/tests/test_platform_lookup.py::test_real_membership_chain_exact_contact_read_only AC01/02/07/08/10：原注册→申请→CLI→真实审核两成员，精确联系信息及第三连接只读核对。
+PASSED
+backend/tests/test_platform_lookup.py::test_exact_trim_case_and_special_characters[  Platform14_1\u3000-True] PASSED
+backend/tests/test_platform_lookup.py::test_exact_trim_case_and_special_characters[platform14_1-False] PASSED
+backend/tests/test_platform_lookup.py::test_exact_trim_case_and_special_characters[\x85Platform14_1\x85-True] PASSED
+backend/tests/test_platform_lookup.py::test_exact_trim_case_and_special_characters[\x1cPlatform14_1\x1f-True] PASSED
+backend/tests/test_platform_lookup.py::test_exact_trim_case_and_special_characters[\ufeffPlatform14_1\ufeff-False] PASSED
+backend/tests/test_platform_lookup.py::test_exact_trim_case_and_special_characters[Platform14_ 1-False] PASSED
+backend/tests/test_platform_lookup.py::test_exact_trim_case_and_special_characters[\u4e0d\u5b58\u5728-False] PASSED
+backend/tests/test_platform_lookup.py::test_exact_trim_case_and_special_characters[' OR 1=1 ---False] PASSED
+backend/tests/test_platform_lookup.py::test_exact_trim_case_and_special_characters[<script>alert(1)</script>-False] PASSED
+backend/tests/test_platform_lookup.py::test_bad_input_no_write[params0] PASSED
+backend/tests/test_platform_lookup.py::test_bad_input_no_write[params1] PASSED
+backend/tests/test_platform_lookup.py::test_bad_input_no_write[params2] PASSED
+backend/tests/test_platform_lookup.py::test_bad_input_no_write[params3] PASSED
+backend/tests/test_platform_lookup.py::test_bad_input_no_write[params4] PASSED
+backend/tests/test_platform_lookup.py::test_special_and_long_verified_fields_not_truncated PASSED
+backend/tests/test_platform_lookup.py::test_target_revoked_reapplication_draft_cannot_replace_profile AC02/05：目标受控撤销后仍可联系；真实重申/未通过草稿和原因不公开；本人无共享权。
+PASSED
+backend/tests/test_platform_lookup.py::test_authorization_matrix_zero_leakage_with_positive_control[anonymous] PASSED
+backend/tests/test_platform_lookup.py::test_authorization_matrix_zero_leakage_with_positive_control[none] PASSED
+backend/tests/test_platform_lookup.py::test_authorization_matrix_zero_leakage_with_positive_control[pending] PASSED
+backend/tests/test_platform_lookup.py::test_authorization_matrix_zero_leakage_with_positive_control[rejected] PASSED
+backend/tests/test_platform_lookup.py::test_authorization_matrix_zero_leakage_with_positive_control[revoked] PASSED
+backend/tests/test_platform_lookup.py::test_authorization_matrix_zero_leakage_with_positive_control[reapply_pending] PASSED
+backend/tests/test_platform_lookup.py::test_authorization_matrix_zero_leakage_with_positive_control[reapply_rejected] PASSED
+backend/tests/test_platform_lookup.py::test_authorization_matrix_zero_leakage_with_positive_control[reset] PASSED
+backend/tests/test_platform_lookup.py::test_authorization_matrix_zero_leakage_with_positive_control[admin] PASSED
+backend/tests/test_platform_lookup.py::test_same_read_snapshot_and_no_write_lock AC06：同一只读快照，独立写连接可提交；撤销后开始的新请求拒绝，本人登录仍有效。
+PASSED
+backend/tests/test_platform_lookup.py::test_failure_not_empty_or_sensitive_log_and_bootstrap_denied PASSED
+
+============================= 28 passed in 17.48s =============================

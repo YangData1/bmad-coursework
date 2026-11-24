@@ -1,0 +1,59 @@
+{
+  "recorded_at": "2026-11-24T14:00:25.499985+08:00",
+  "history": [
+    {
+      "id": "S15-DEV-001",
+      "kind": "产品自检失败",
+      "failure": "frontend-01.log：132通过/1失败，临时空account导致普通输入被清空，第二次查询未核实身份",
+      "fix": "仅最终匿名/错误/明确无共享资格时清输入，核实期间清结果但保留普通输入",
+      "retest": [
+        "frontend-02.log",
+        "runtime-02/results.json"
+      ],
+      "status": "开发修复通过；非独立评审关闭"
+    },
+    {
+      "id": "S15-TOOL-001",
+      "kind": "浏览器工具定位失败",
+      "failure": "runtime-01/demo/edge.log：管理卡片textContent含附加说明，精确文本定位失败",
+      "fix": "按正式href定位卡片",
+      "retest": [
+        "runtime-02/results.json",
+        "runtime-04/results.json"
+      ],
+      "status": "已修复工具；非产品问题"
+    },
+    {
+      "id": "S15-DEV-002",
+      "kind": "产品自检边界失败",
+      "failure": "frontend-03.log：133通过/3失败，JS/Python首尾空白集合不同，查询对象被误判",
+      "fix": "新查询模型沿既有Python平台键strip集合，保留BOM/内部字符/大小写",
+      "retest": [
+        "frontend-04.log",
+        "build-02.log",
+        "runtime-04/results.json",
+        "backend-02.log"
+      ],
+      "status": "开发修复通过；非独立评审关闭"
+    },
+    {
+      "id": "S15-TOOL-002",
+      "kind": "证据标签纠正",
+      "failure": "runtime-05的spoof=body只设置JSON请求头，没有发送GET body；不得当body伪造证据",
+      "fix": "删除重复伪body浏览器项，body真实断言保留后端请求测试；最终runtime-06重测",
+      "retest": [
+        "runtime-06/results.json",
+        "backend-all-02.log"
+      ],
+      "status": "工具标签修正，原证据保留，不计产品问题"
+    }
+  ],
+  "earlier_successful_runs": [
+    "runtime-02",
+    "runtime-03",
+    "runtime-04",
+    "runtime-05"
+  ],
+  "final_product_runtime": "runtime-06",
+  "note": "每轮原件保留；backend-01最早输出编码不完整，后续UTF-8日志另存；不是虚构产品失败。"
+}
