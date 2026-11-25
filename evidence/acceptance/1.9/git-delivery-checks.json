@@ -1,0 +1,3645 @@
+{
+  "recorded_at": "2026-11-25T21:46:57.948512+08:00",
+  "operation": "Git只读交付准备，仅新增三个交付元数据文件，未写项目索引/提交/推送。",
+  "baseline_commit": "6b94dc1c8b49bc0a25c614372a746819417661df",
+  "actual_head": "6b94dc1c8b49bc0a25c614372a746819417661df",
+  "branch": "main",
+  "upstream": "origin/main",
+  "index_empty": true,
+  "story_status": "done",
+  "spec_status": "done",
+  "accepted_business_points": 58,
+  "decision": "D-169",
+  "frozen": [
+    "1.7",
+    "2.1"
+  ],
+  "next_story_or_experiment_started": false,
+  "statistics": {
+    "file_count": 631,
+    "total_bytes": 10255335,
+    "largest_file": {
+      "path": "decision-log.md",
+      "bytes": 239218
+    }
+  },
+  "path_groups": {
+    "README.md": 1,
+    "_bmad-output": 4,
+    "backend": 16,
+    "decision-log.md": 1,
+    "evidence/acceptance/1.9": 220,
+    "evidence/issues.csv": 1,
+    "evidence/metrics.csv": 1,
+    "evidence/reviews/1.9": 373,
+    "evidence/work-sessions.csv": 1,
+    "evidence/worklog.csv": 1,
+    "frontend": 7,
+    "scripts": 5
+  },
+  "accepted_fingerprints_matched": 640,
+  "accepted_closeout_checks_sha256": "ea8264914c226a7c852428c8d8a23869f9ea5aaa5c5019d1ad23e09e1b4445dd",
+  "reviewed_source_files_matched": 28,
+  "protected_files_matched": 13,
+  "historical_review_files_matched": 373,
+  "reviewed_source_paths": [
+    "backend/app/__init__.py",
+    "backend/app/api/password_reset.py",
+    "backend/app/data/email_change.py",
+    "backend/app/data/password_reset.py",
+    "backend/app/services/auth.py",
+    "backend/app/services/password_reset.py",
+    "backend/migrations/0005_password_reset.sql",
+    "backend/tests/test_bootstrap_head.py",
+    "backend/tests/test_boundaries.py",
+    "backend/tests/test_email_change.py",
+    "backend/tests/test_git_checkout.py",
+    "backend/tests/test_membership_migration.py",
+    "backend/tests/test_migrations.py",
+    "backend/tests/test_password_reset.py",
+    "backend/tests/test_password_reset_concurrency.py",
+    "backend/tests/test_registration_migration.py",
+    "frontend/src/auth.js",
+    "frontend/src/password-reset.js",
+    "frontend/src/router.js",
+    "frontend/src/views/LoginView.vue",
+    "frontend/src/views/PasswordResetView.vue",
+    "frontend/tests/auth.test.js",
+    "frontend/tests/password-reset.test.js",
+    "scripts/capture_password_reset_delivery.py",
+    "scripts/password-reset-edge-probe.mjs",
+    "scripts/password_reset_manual.py",
+    "scripts/verify_password_reset_edge.mjs",
+    "scripts/verify_password_reset_runtime.py"
+  ],
+  "protected_files": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 1441,
+      "sha256": "de09d102a19e5672822f246e0c39b4ab63a18a6b3a36bdcb7835d4dff55f2665"
+    },
+    {
+      "path": "_bmad-output/project-context.md",
+      "bytes": 24403,
+      "sha256": "83ccb3ed2a2f9955b2d27f16283e7826c8e1fe1ad2da8dbbadcaa54ad7bbb154"
+    },
+    {
+      "path": ".gitattributes",
+      "bytes": 139,
+      "sha256": "10f25c611b43707ce3eb0408472afab9e8f2e36be387b92813b756406271030d"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 475,
+      "sha256": "0b421fa41cce9d4f2bb31ac04208471db60b8e4e29a3d70c1a013d4c076e3547"
+    },
+    {
+      "path": "uv.lock",
+      "bytes": 25752,
+      "sha256": "b30e42ca95b55f962108b175149385aa1549dacd5ebc70bb27db908da97d81eb"
+    },
+    {
+      "path": "frontend/package.json",
+      "bytes": 384,
+      "sha256": "1e72dae5d40e56c30fa7e6e9bf75b3a1251b6be48dbe77ffa231d4b4e96a8953"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "bytes": 38539,
+      "sha256": "8c407b7fbd108d7cf584ad5ceef69b3cfef85a218146cff4aa682537e4c17b88"
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "bytes": 3453,
+      "sha256": "9b5837824201610987efc6f4e5b21c84bcda9d4ff776a6668deec2a8b39e8720"
+    },
+    {
+      "path": "backend/tests/test_test_isolation.py",
+      "bytes": 7041,
+      "sha256": "d0844395793e15b164a55a178bbd2aa30291760860978451fbbfd238a0b2adb5"
+    },
+    {
+      "path": "backend/migrations/0001_schema_metadata.sql",
+      "bytes": 259,
+      "sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115"
+    },
+    {
+      "path": "backend/migrations/0002_registration.sql",
+      "bytes": 2323,
+      "sha256": "4b6932d294801af5faf1491fb0939fba764d492b2d9b6e15d928f63b203f7b1f"
+    },
+    {
+      "path": "backend/migrations/0003_membership.sql",
+      "bytes": 1390,
+      "sha256": "94a69753b254fe0da2609ba57aa33a00b808125f6dd18535bcd9ac5d38777f77"
+    },
+    {
+      "path": "backend/migrations/0004_administration_head.sql",
+      "bytes": 1854,
+      "sha256": "efabe81bc385bc84c8f28b2d4a63d0137afc1f0223d70f092526153e54df1925"
+    }
+  ],
+  "accepted_recorded_changes": [
+    {
+      "path": "README.md",
+      "before_sha256": "0706e05552078606f4662c502343afba3838ccc756ac395959ff37671b4f4f46",
+      "after_sha256": "79cfb04378a430344c9831fb54b8b1a3692abd413b0e073baa6c8b3ebb63f962",
+      "change_type": "仅接受决定/状态/度量/文档同步"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/preparation-tasks.md",
+      "before_sha256": "a52d86b8e0afa1c563333c5a874454adb5639a0d55cb50a38553fda872c6297a",
+      "after_sha256": "056dabff028a7dd6b8a6fc0c9bc9232d3a58e10c52f47416da715e3c0357bc00",
+      "change_type": "仅接受决定/状态/度量/文档同步"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/spec-1-9-password-reset.md",
+      "before_sha256": "cb32c5de26fe62154fb0f6f5c65eaa2650a9b275582a14a5217f5b75abc3ab98",
+      "after_sha256": "451791479a1edcffdc5423502db329c71c6035f83ef7c0a872ed4aa12081aeab",
+      "change_type": "仅接受决定/状态/度量/文档同步"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/sprint-plan.md",
+      "before_sha256": "e24607de2046318bf928b85dbff9dcf061ec0e0c725273cf87b8e226f293b231",
+      "after_sha256": "a3c0a8d16ef96946a30d91e35abed982068634ef85dba36a2222870afa7dece3",
+      "change_type": "仅接受决定/状态/度量/文档同步"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/sprint-status.yaml",
+      "before_sha256": "10fb379a8c17ad8c33260a61f96a42e3f9a85513f416e50106cf6d668d51c4b0",
+      "after_sha256": "63cf87d01c0dd7e530504986972ef85f3a885789e2cd4bcbae90715116c1962f",
+      "change_type": "仅接受决定/状态/度量/文档同步"
+    },
+    {
+      "path": "decision-log.md",
+      "before_sha256": "69fbf0e608d1eda8ec78c22b230d8ec10c85f2c72d43304a2d435bd482061379",
+      "after_sha256": "bd869c78d817e925dd3ec4bf9a1ad0530317793610c053ed77abec01f3f40787",
+      "change_type": "仅接受决定/状态/度量/文档同步"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-acceptance.md",
+      "before_sha256": "55dfd524933db7d2daa2b9025cc209af8546ccf89699905d3b726c825d665855",
+      "after_sha256": "a941d76f2485c315367af174e1f8963ec3c3cf8c52bddd214d08d94c5ca9a6b8",
+      "change_type": "仅接受决定/状态/度量/文档同步"
+    },
+    {
+      "path": "evidence/metrics.csv",
+      "before_sha256": "e120efcde7e3401d6d78cbbec431adbc26c79d67b95ad6fe1801bf9ba2e27cd8",
+      "after_sha256": "98e6f61ec0fcbda93d09569988aca1fecafd1f0bc03c342f426b3b1473ef0a43",
+      "change_type": "仅接受决定/状态/度量/文档同步"
+    },
+    {
+      "path": "evidence/worklog.csv",
+      "before_sha256": "9eacc018c5e08bf1b490af8b35fda107fc74bdc91fb7cd5bf56821c0bd49c8e2",
+      "after_sha256": "e47b8838c1ba34dc182d6b5a831d07f9719d9b3fb88a77b9ae9365951d122774",
+      "change_type": "仅接受决定/状态/度量/文档同步"
+    }
+  ],
+  "source_patch": {
+    "path": "evidence/reviews/1.9/fix-001/delivery-01/source.patch",
+    "bytes": 134121,
+    "sha256": "d83ef975b643c1098aea470d6e7f111457a74f440a5d655ca6dcedd95b9420de"
+  },
+  "summary_sha256": "9185da9ba9075688d503dee95789a699079c026602e69170ef2c22825dc7080f",
+  "privacy": {
+    "scope": "仅白名单交付文件的路径/字节/定向文本检查，不读取个人配置/凭据/数据库或被忽略目录内容。",
+    "scan": {
+      "forbidden_paths": [],
+      "non_utf8_text": [],
+      "unexpected_binary": [],
+      "full_qq_addresses": [],
+      "private_key_headers": [],
+      "smtp_credential_literals": [
+        {
+          "path": "README.md",
+          "line": 196,
+          "characters": 12,
+          "known_placeholder_or_source": true
+        }
+      ],
+      "sensitive_json_literals": []
+    },
+    "png_files_unchanged": 148,
+    "real_mail_directory_images": 0,
+    "fixture_boundary": "源码测试中的明确虚构输入/配置/验证码不是现实个人秘密；原测试文件保持已接受原字节。",
+    "limitations": "定向文本和既有图片指纹核对，不声称对任意编码/图像提供通用秘密检测保证。"
+  },
+  "whitespace": {
+    "tracked": {
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    "files": [
+      {
+        "path": "evidence/acceptance/1.9/tests/backend-full-01.log",
+        "exit_code": 3,
+        "diagnostics": [
+          {
+            "line": 609,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 612,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 616,
+            "reason": "trailing whitespace"
+          }
+        ]
+      },
+      {
+        "path": "evidence/reviews/1.9/delivery-01/source.patch",
+        "exit_code": 3,
+        "diagnostics": [
+          {
+            "line": 19,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 35,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 36,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 56,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 57,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 96,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 97,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 156,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 160,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 161,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 211,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 212,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 237,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 241,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 242,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 271,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 309,
+            "reason": "trailing whitespace"
+          }
+        ]
+      },
+      {
+        "path": "evidence/reviews/1.9/fix-001/delivery-01/source.patch",
+        "exit_code": 3,
+        "diagnostics": [
+          {
+            "line": 19,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 35,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 36,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 56,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 57,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 96,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 97,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 156,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 160,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 161,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 211,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 212,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 237,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 241,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 242,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 293,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 331,
+            "reason": "trailing whitespace"
+          }
+        ]
+      },
+      {
+        "path": "evidence/reviews/1.9/fix-001/runs/frontend-red-01.log",
+        "exit_code": 3,
+        "diagnostics": [
+          {
+            "line": 221,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 223,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 238,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 240,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 255,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 257,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 272,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 274,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 289,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 291,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 306,
+            "reason": "trailing whitespace"
+          },
+          {
+            "line": 308,
+            "reason": "trailing whitespace"
+          }
+        ]
+      }
+    ],
+    "mode": "blank-at-eol,blank-at-eof,space-before-tab",
+    "method": "tracked git diff --check; untracked text git diff --no-index --check /dev/null file",
+    "file_count": 4,
+    "diagnostic_count": 49,
+    "all_diagnostics_are_historical": true,
+    "expected_future_cached_check_exit_code": 2,
+    "no_index_exit_3_meaning": "差异与空白诊断的组合退出；本轮所有有提示的新增文件均退出3且无fatal/error。"
+  },
+  "preserved_history": [
+    "首轮需修改/P2原open",
+    "两轮失败与修复红绿",
+    "开发初次失败/修复/重测",
+    "原评审二轮关闭",
+    "人工差异/重做/安装卡点/停服澄清",
+    "真实QQ脱敏授权及闭环"
+  ],
+  "fingerprints": [
+    {
+      "path": "README.md",
+      "bytes": 45320,
+      "sha256": "79cfb04378a430344c9831fb54b8b1a3692abd413b0e073baa6c8b3ebb63f962"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/preparation-tasks.md",
+      "bytes": 31500,
+      "sha256": "056dabff028a7dd6b8a6fc0c9bc9232d3a58e10c52f47416da715e3c0357bc00"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/spec-1-9-password-reset.md",
+      "bytes": 15501,
+      "sha256": "451791479a1edcffdc5423502db329c71c6035f83ef7c0a872ed4aa12081aeab"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/sprint-plan.md",
+      "bytes": 45103,
+      "sha256": "a3c0a8d16ef96946a30d91e35abed982068634ef85dba36a2222870afa7dece3"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/sprint-status.yaml",
+      "bytes": 3355,
+      "sha256": "63cf87d01c0dd7e530504986972ef85f3a885789e2cd4bcbae90715116c1962f"
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "bytes": 3687,
+      "sha256": "8c3784088dcd9103f74f85af0112a1a5ff4d753088144245d597c88d65357e85"
+    },
+    {
+      "path": "backend/app/api/password_reset.py",
+      "bytes": 1741,
+      "sha256": "4c966a710c53dd7cecbde927aa324adc2804eaa9fa61ddb22e06f1fdcd46ff38"
+    },
+    {
+      "path": "backend/app/data/email_change.py",
+      "bytes": 3069,
+      "sha256": "fc6c0ed92cdfc8f06bcddcb7027b6a683bb057698ce1ce28ffa72b3a27543590"
+    },
+    {
+      "path": "backend/app/data/password_reset.py",
+      "bytes": 4186,
+      "sha256": "1a7b176c11516d3e3a16bbd29ea54ad2fee08309228208196b194e045409f13b"
+    },
+    {
+      "path": "backend/app/services/auth.py",
+      "bytes": 4444,
+      "sha256": "f0a529599b3b82f511f94e15c487407ebd905b422bbbc63b67109f41a93353f4"
+    },
+    {
+      "path": "backend/app/services/password_reset.py",
+      "bytes": 7114,
+      "sha256": "518ba6292e3dcf5cd634aa4a1db7e9720e06f48216f2a1fa4158bbf90b02daa2"
+    },
+    {
+      "path": "backend/migrations/0005_password_reset.sql",
+      "bytes": 503,
+      "sha256": "0532b04ca80666ce8a2afcd61bc6524f8d12b9118d03250fc844e7877728ce8a"
+    },
+    {
+      "path": "backend/tests/test_bootstrap_head.py",
+      "bytes": 19148,
+      "sha256": "bcba723361a5a271000dc4f490f45f6d531a49c75cc42a2c3058cf4680f32a48"
+    },
+    {
+      "path": "backend/tests/test_boundaries.py",
+      "bytes": 11417,
+      "sha256": "dab1a8f98990ab52d8bdc4bae92b858a5625064860781e68f5d18dd742fe4d1f"
+    },
+    {
+      "path": "backend/tests/test_email_change.py",
+      "bytes": 12896,
+      "sha256": "232cbee0b1f71f4edfe08c2ae011a22343102107bd6fbdf833a95b90a3f5ea4f"
+    },
+    {
+      "path": "backend/tests/test_git_checkout.py",
+      "bytes": 7815,
+      "sha256": "136d19927a334f6e9bd9df15a924ba540821ce3b691b0813aaf47b2ceca975b3"
+    },
+    {
+      "path": "backend/tests/test_membership_migration.py",
+      "bytes": 3162,
+      "sha256": "b62e22edcea2388e54e12fd77c31bdeb3759bd22eb20611fc63cb9b2b50745d9"
+    },
+    {
+      "path": "backend/tests/test_migrations.py",
+      "bytes": 5726,
+      "sha256": "89f338266f5af90518b9fc27feb94c96e8812c4219cd1e3c95d25922664d8677"
+    },
+    {
+      "path": "backend/tests/test_password_reset.py",
+      "bytes": 19894,
+      "sha256": "bf1f6f82dcabd6d63fc27838130de74a17461438bb033d00e4088d4570e22099"
+    },
+    {
+      "path": "backend/tests/test_password_reset_concurrency.py",
+      "bytes": 12181,
+      "sha256": "90724fbe2ed9f666059afd17fbd705f7c2ff94214e4973bb2bb912f3c6927472"
+    },
+    {
+      "path": "backend/tests/test_registration_migration.py",
+      "bytes": 1618,
+      "sha256": "8c62dfe7943e419d09ee193a8d06e4a76c3098856ccab4b04a4539607f38fbc7"
+    },
+    {
+      "path": "decision-log.md",
+      "bytes": 239218,
+      "sha256": "bd869c78d817e925dd3ec4bf9a1ad0530317793610c053ed77abec01f3f40787"
+    },
+    {
+      "path": "evidence/acceptance/1.9/ac-evidence-final.json",
+      "bytes": 5665,
+      "sha256": "4a4676b3e732483f7fe36e796a1c8a4a9c48fe65b43f2c9ea9d3d9f67e4700d6"
+    },
+    {
+      "path": "evidence/acceptance/1.9/acceptance-decision.json",
+      "bytes": 2825,
+      "sha256": "754ad80c7b430cfd637a588c9696badcfbf4ec2183af3bf1777c1514b58c2898"
+    },
+    {
+      "path": "evidence/acceptance/1.9/acceptance-preflight.json",
+      "bytes": 2617,
+      "sha256": "8e6bd6d24ec4c7718307d6ee6ff72925d57f0aa5f6da4254885647adcbe660b3"
+    },
+    {
+      "path": "evidence/acceptance/1.9/closeout-checks.json",
+      "bytes": 5564,
+      "sha256": "ea8264914c226a7c852428c8d8a23869f9ea5aaa5c5019d1ad23e09e1b4445dd"
+    },
+    {
+      "path": "evidence/acceptance/1.9/closeout.md",
+      "bytes": 2814,
+      "sha256": "8bca480e3423453557ace6bb00680ff3e043c9e738644c6af489fa71721eb71a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/commit-paths.txt",
+      "bytes": 43142,
+      "sha256": "d572d48c00893ec2cdbc31ed46ae6aad692e2e014b5624b93587c8c5198998d5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/delivery-01-invocation.log",
+      "bytes": 169,
+      "sha256": "f3396602921be8f24ceb23995c937259a986634bd424a6df87840cd5a72c60b5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/failure-history.json",
+      "bytes": 2479,
+      "sha256": "6c1c5d23f4854f2e84c57e514d5eb923c9acbb13aea7172b232c4524e6046f3c"
+    },
+    {
+      "path": "evidence/acceptance/1.9/final-acceptance-summary.md",
+      "bytes": 8575,
+      "sha256": "9185da9ba9075688d503dee95789a699079c026602e69170ef2c22825dc7080f"
+    },
+    {
+      "path": "evidence/acceptance/1.9/final-checks.json",
+      "bytes": 2298,
+      "sha256": "db91bc21ecb9f9af78feb8d2cd4fd82d942c56a6b5bfd4c3c39983b9fc838841"
+    },
+    {
+      "path": "evidence/acceptance/1.9/final-readiness-checks.json",
+      "bytes": 2615,
+      "sha256": "9643b5a566558619f23beea3b43d056e89df4d4c92141d8c9c529ff206d3b972"
+    },
+    {
+      "path": "evidence/acceptance/1.9/git-delivery.md",
+      "bytes": 12199,
+      "sha256": "b7a3c6d03e6c3d1fafc2c4f17b32f0a8dcb33f23e9c9602a19fdc7e67470983d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-acceptance.md",
+      "bytes": 14953,
+      "sha256": "a941d76f2485c315367af174e1f8963ec3c3cf8c52bddd214d08d94c5ca9a6b8"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-check-guide.md",
+      "bytes": 8659,
+      "sha256": "a59637737bc41b23fda486c5521c683e91fa3b6eae30310e6866ed4408a833b2"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-prepare-01-invocation.log",
+      "bytes": 128,
+      "sha256": "b8c1a31fa8285bde224644b8ada35b7ae47f0e531e558a7d715c0e84426605d7"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-01/approve-original-api.log",
+      "bytes": 504,
+      "sha256": "3adb2c419d27649474ffe3ee0a006c1d90f55c0236727a12a7a2c9f914fe149e"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-01/bootstrap-head.log",
+      "bytes": 1114,
+      "sha256": "377758f83eca48baeeb74fad847d4700f5bb7d458c1bd35648f162eba6c5b561"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-01/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-01/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-01/preparation.json",
+      "bytes": 8122,
+      "sha256": "995b54cb5a33a6b0bac0b2203541fbd60308e16aad8bda05a24371fb74a88d24"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-01/seed-original-apis.log",
+      "bytes": 510,
+      "sha256": "7190b9a0a9a67857925553dd28bedb7bbcd75cc75ecacc395a9f4931bdd690f8"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-01/smoke-01/results.json",
+      "bytes": 125,
+      "sha256": "d1112856f185d942ca7ab160efc014020156cdc3d0f4983c8271e3849c925a16"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-01/smoke-01/server.log",
+      "bytes": 211,
+      "sha256": "4891d23eb4d90d979b1d22bbd023e12d3051b7b975095b7d9837f552fd3b4326"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-02/approve-original-api.log",
+      "bytes": 504,
+      "sha256": "2987b643b66c68b2168c2044369e8a4c9988e8508bd97b75b0b12c17ccc5c808"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-02/bootstrap-head.log",
+      "bytes": 1114,
+      "sha256": "78eb24be496ad4f0977d98f03ed9fb875feda14b4e6190e3f6adef7a597a82bf"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-02/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-02/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-02/preparation.json",
+      "bytes": 8122,
+      "sha256": "6f87b83a2e9a76a7d0469224b8edebd410e2f29cbb8e5d9a232e261a8bc9b4a4"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-02/seed-original-apis.log",
+      "bytes": 510,
+      "sha256": "dc0902971ac7514cdf9c06060feba6f1c15870ff0b7b3750a19c8d03a66d69bb"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-02/smoke-01/results.json",
+      "bytes": 125,
+      "sha256": "d1112856f185d942ca7ab160efc014020156cdc3d0f4983c8271e3849c925a16"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-02/smoke-01/server.log",
+      "bytes": 211,
+      "sha256": "98c90b460e7ba219df20997d7e65545fb3e07a5a581fe6609df9198507bdcb94"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-01-feedback.json",
+      "bytes": 1442,
+      "sha256": "5ae48df2a1cdd99fcda03bed7e5eef3458145f2ba735344908d18e3bd6b0ecdd"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-01-issued.json",
+      "bytes": 18907,
+      "sha256": "e913687b6ab5b19a586586083683779742a514b7d33852201b8874e9e8cd1b04"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-02-feedback.json",
+      "bytes": 2468,
+      "sha256": "4092abd3e29fd349fc1f5f25aa04757c5cc9fbdcf9cc8b769f3c5d6268ba864c"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-02-issued.json",
+      "bytes": 664,
+      "sha256": "ac7ba76c240137dd66e86d5a82ca460ecd9bb2138b3bc3dd29f245c189bdd683"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-03-feedback.json",
+      "bytes": 4066,
+      "sha256": "22a6daca7b48112038dc30a10ac43246ee783ce71903a72abb054d073b49533d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-03-issued.json",
+      "bytes": 942,
+      "sha256": "56add602183b7639cdd8904ac72ab5c63f75c2838b5c3df5e4000305482569c5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-04-feedback.json",
+      "bytes": 6179,
+      "sha256": "45cc3123ac1c4421c7241560c0dd64f12add9da742c0efb5814a5f51f39b9b9a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-04-issued.json",
+      "bytes": 1730,
+      "sha256": "fc4517704a10ef10f422d453200d21aaff98fa56e1b9adee2e86df030bf20fc2"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-04-retry-01-feedback.json",
+      "bytes": 8894,
+      "sha256": "a334299ac0b487b4f57a6ff710bb834aa2d269dbed58eaae91d712d0e7bccfdf"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-04-retry-01-issued.json",
+      "bytes": 1482,
+      "sha256": "bbe25e53414fc061c7acb2ee8a55da1cdf6249308b311fee0f36e55cc5254193"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-05-feedback.json",
+      "bytes": 7143,
+      "sha256": "d10a66d72d2127a5ef7add725708fc42b211721b7496a4288e49a83b238cd0c9"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-05-installation-feedback-01.json",
+      "bytes": 1261,
+      "sha256": "85a63eef4a1400d3c551dba7bc2f2f2775ac4dbb23467caee1d324e499305044"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-05-installation-issue-01.json",
+      "bytes": 966,
+      "sha256": "9640ba5e257d46c2da144ccca8d7537385891e99937b3f677be815e126a25c19"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-05-issued.json",
+      "bytes": 1807,
+      "sha256": "b4775b0569e60cc24e7e2fad4807a8de5c3bb28c90703a9f1ee08f1f9517cd82"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-05a-issued.json",
+      "bytes": 712,
+      "sha256": "c0c267a8adecdc5a70896569ec8897756828ed4917d6e788b0ba13c1cc755fc1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-06-feedback.json",
+      "bytes": 5384,
+      "sha256": "04cbe7c96e709f21b0789c3ac4aa5b7d939ece4356b3f06be84933eb2803a72c"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/batch-06-issued.json",
+      "bytes": 3489,
+      "sha256": "b02a5b5181f30f5bcb1ba9b2bf23b75638d77c00df0d55cc3fd2ef0cfc2938ca"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/environment-check.json",
+      "bytes": 3490,
+      "sha256": "8b83b4a9cf675f186faae853c7e93cd2d4a3ee7bceec68825c139ee99322d80b"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/response-loss-console.js",
+      "bytes": 1963,
+      "sha256": "5e54731844947cf8d64edaef34f290010d79a6db046500fa604ff273b0b94c72"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/response-loss-helper-check.json",
+      "bytes": 502,
+      "sha256": "21112820583c65313b30966ae91da629dac2678bbf34400f7711d630be6ae09b"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/smoke-01/results.json",
+      "bytes": 125,
+      "sha256": "d1112856f185d942ca7ab160efc014020156cdc3d0f4983c8271e3849c925a16"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/smoke-01/server.log",
+      "bytes": 211,
+      "sha256": "89576fc43d898189e707e91284a474e27040e4add8985b4c8edbcfd408ff2622"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-session-03/smoke-invocation.log",
+      "bytes": 92,
+      "sha256": "80f3de6424e593d6c1b26016c1911aad3538b900343f41b2ada5709e11adaeb6"
+    },
+    {
+      "path": "evidence/acceptance/1.9/manual-smoke-01-invocation.log",
+      "bytes": 92,
+      "sha256": "80f3de6424e593d6c1b26016c1911aad3538b900343f41b2ada5709e11adaeb6"
+    },
+    {
+      "path": "evidence/acceptance/1.9/preflight.json",
+      "bytes": 9733,
+      "sha256": "3efe88bffce687728657cebd477814fd61acf8b637e528619aa2c8b657f46351"
+    },
+    {
+      "path": "evidence/acceptance/1.9/preflight.md",
+      "bytes": 16284,
+      "sha256": "db8df65619ee17642ea152c8c29b7cbbb892511f6c039a7b560502bafeb0d6a3"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/authorization-request.json",
+      "bytes": 1080,
+      "sha256": "af360eca877030718073b0fe0ebc9bceb793fe475181636d38b29d1013c8fccf"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/control.py",
+      "bytes": 10474,
+      "sha256": "3387552b4637b9adb04652f3236cb968a4edcc06c22688190e12f1218eabe577"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/final-batch-feedback.json",
+      "bytes": 4389,
+      "sha256": "91a33673880dc22d52fbaba5390de68d52790fea8a6780317d6b4aa0ee687ddf"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/final-batch-issued.json",
+      "bytes": 1286,
+      "sha256": "4b171effc2cf262aa13fcb6c80e20c9aa73656bbeabde08417ef44f87a58baf3"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/final-state.json",
+      "bytes": 1816,
+      "sha256": "65efc578f33651937a13cccd45a89f2dddba22b91dd96dc3e7d2b5747ad43dfc"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/helper-self-check.json",
+      "bytes": 946,
+      "sha256": "93dd4266e3b4a3bd3f3bd0cb731a76628f6ff232689633d70b948fe24a030c1c"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/helper_self_check.py",
+      "bytes": 6761,
+      "sha256": "99c40ac3ab551dedc782396ec921f04c78cdcabe55214b4dba3bffcd3e798c36"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/mock-startup-smoke.log",
+      "bytes": 84,
+      "sha256": "a323bf60115e10423a64ce035acf67985e9731661bcb2b5df8e33eac861a23e5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/pending-approval-denial.log",
+      "bytes": 105,
+      "sha256": "44d333f7ed8441530a1efe859565ec61a8b4712801d706ece9d3aa6abc5ed3f7"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/pre-send-plan.md",
+      "bytes": 2285,
+      "sha256": "2048fb15d6be43ea3cd8e16c43ee2977dbd12d55f7013aa52828ac4cd7f62774"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/preparation-final-checks.json",
+      "bytes": 1402,
+      "sha256": "595b3be03c98d7a455ff0c61d685bf16cf0eb4b13cfd9fba648b051cfb50b110"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/preparation-run-01/approve-original-api.log",
+      "bytes": 502,
+      "sha256": "2d654741777e85da00680af4d93ee366291a6bffe0e6b5b05f0251346d55b85e"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/preparation-run-01/bind-target-mock.log",
+      "bytes": 248,
+      "sha256": "88d2daf427559b20f3dbc5a5eede361505979336e4c4b085bffaedc7fb101848"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/preparation-run-01/bootstrap-head.log",
+      "bytes": 1112,
+      "sha256": "5bea86806cb45bd5152b87103ecd4e7bb5e6852c4e86dc7c5a7112bed5d30ccc"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/preparation-run-01/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/preparation-run-01/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/preparation-run-01/seed-original-apis.log",
+      "bytes": 508,
+      "sha256": "7568b076e6641d3b288ddd61a39fcf746f799864552a82a0978ccf7366a23fad"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/preparation.json",
+      "bytes": 2811,
+      "sha256": "bcd7d1d11de6b31006ed984021a867a35d804c0fc83243167b151b43fb53a765"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/receipt-and-reset-feedback.json",
+      "bytes": 4196,
+      "sha256": "28a4d76add7578c09d67e721fd200ffda6a9e5d2ec14137072aea2598d1ca7e9"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/send-approval.json",
+      "bytes": 1022,
+      "sha256": "616af4864ef9704b091671f52ab29ea1718af6481f463f4b229729a9916e63e4"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/send-batch-01-issued.json",
+      "bytes": 1071,
+      "sha256": "656713b33c3c86210d6d220515372bc8872da7169e6cc920694342b41db2627a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/send-result.json",
+      "bytes": 322,
+      "sha256": "b5effe8fd8201fcb5bbf2daeee77d02ff209d5f7d46f89621a3c4c58d158985b"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/setup-batch-01-issued.json",
+      "bytes": 1013,
+      "sha256": "03dd163170b8e6f07e5f9e6be1ad1bb3656c05ac5bf17b6d130b4819a36d18b8"
+    },
+    {
+      "path": "evidence/acceptance/1.9/real-mail-session-01/setup-feedback.json",
+      "bytes": 3426,
+      "sha256": "0aaa70bffe853c1f60da988634b1e5841146552ab8eafe74f8a286ce2585c315"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01-invocation.log",
+      "bytes": 57,
+      "sha256": "4963c7a356b6735b99487080f82b6e9c747953c994dda85237e039371da49756"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/build.log",
+      "bytes": 494,
+      "sha256": "19a78dee22805d5885e69de8e5890f099d692ec770b47741eddee74f91fc380c"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/edge-vite.log",
+      "bytes": 2644,
+      "sha256": "913214123c157b566e6d40d8e28c068d9fc3d5bc71d1f7742ca5d9ce7eed6149"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/edge-waitress.log",
+      "bytes": 2648,
+      "sha256": "389fe1650757ea46c3a62cb03484c96f33e5c8d713c17011a6ae0e9c04a78eaa"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/helper-provenance.json",
+      "bytes": 164,
+      "sha256": "1aa9007141091c4ff50c23ee2c4734ad801749422ebf81505266f65492eb7255"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/vite.log",
+      "bytes": 139,
+      "sha256": "a2bcc3b93394bdf521c630b9c5a4503f4715e98784d69c1fddf62e3d4f699cbc"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/vite/fresh-failure-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/vite/fresh-failure-retry.png",
+      "bytes": 31114,
+      "sha256": "2aced996eabb3907ceb9bfa2ec68208e451ccb5588684171aeb1fe3e3e51cfb6"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/vite/home.png",
+      "bytes": 40868,
+      "sha256": "986000b8e428165fcba14a5974b6d169951f7584860be4c25b5e3158d4d9494f"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/vite/result.json",
+      "bytes": 3823,
+      "sha256": "21dd94cc710f07d953a856f32432794bb328c78b1d541735ed4654a01d3d798d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/vite/setup.png",
+      "bytes": 40868,
+      "sha256": "986000b8e428165fcba14a5974b6d169951f7584860be4c25b5e3158d4d9494f"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/vite/success-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/vite/twice-suspended-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/vite/twice-suspended-retry.png",
+      "bytes": 32379,
+      "sha256": "4439ec5f3d9b987d7572993e33967651885037ae98aceb20a6ed83aa5588caa6"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/vite/unknown-login-recovered.png",
+      "bytes": 41729,
+      "sha256": "d8b5c5590e53c9d686496d56246d1d86cda302ce20312d178b0b789a8f4d8917"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/vite/unknown-logout-recovered.png",
+      "bytes": 38228,
+      "sha256": "c20181dc26b017867679bd2a3d1da1415836e7ee112ebe387652609bb3ea46f1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/waitress.log",
+      "bytes": 103,
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/waitress/fresh-failure-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/waitress/fresh-failure-retry.png",
+      "bytes": 31114,
+      "sha256": "2aced996eabb3907ceb9bfa2ec68208e451ccb5588684171aeb1fe3e3e51cfb6"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/waitress/home.png",
+      "bytes": 40868,
+      "sha256": "986000b8e428165fcba14a5974b6d169951f7584860be4c25b5e3158d4d9494f"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/waitress/result.json",
+      "bytes": 3823,
+      "sha256": "21dd94cc710f07d953a856f32432794bb328c78b1d541735ed4654a01d3d798d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/waitress/setup.png",
+      "bytes": 40868,
+      "sha256": "986000b8e428165fcba14a5974b6d169951f7584860be4c25b5e3158d4d9494f"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/waitress/success-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/waitress/twice-suspended-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/waitress/twice-suspended-retry.png",
+      "bytes": 32379,
+      "sha256": "4439ec5f3d9b987d7572993e33967651885037ae98aceb20a6ed83aa5588caa6"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/waitress/unknown-login-recovered.png",
+      "bytes": 41729,
+      "sha256": "d8b5c5590e53c9d686496d56246d1d86cda302ce20312d178b0b789a8f4d8917"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-context-01/waitress/unknown-logout-recovered.png",
+      "bytes": 38228,
+      "sha256": "c20181dc26b017867679bd2a3d1da1415836e7ee112ebe387652609bb3ea46f1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01-invocation.log",
+      "bytes": 110,
+      "sha256": "55ac01450124ee5cbe6dee99bd7377b167b38f6ab0094da598109278975e94ff"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/approve-original-api.log",
+      "bytes": 499,
+      "sha256": "8c92bb3a0305bdd015c0e1ba51791d55438de5bbe8f1de1125ca0c85f9725a42"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/bootstrap-head.log",
+      "bytes": 1111,
+      "sha256": "5ba9761172b665e2531f600f5a4564413048f6b1a2faaa1a19c42515aecfb40d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/edge.log",
+      "bytes": 3232,
+      "sha256": "2b2db13a9c60fd50ed19534217c6d125cb349aa69b32cd331da892338cb9a0a3"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/edge/account-1280.png",
+      "bytes": 57247,
+      "sha256": "da62df1bd0eea6629658fecb0dd055c0c8454c3a84e3f1d6f35e6545e1aa6cd8"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/edge/account-1440.png",
+      "bytes": 68790,
+      "sha256": "3e73bd24bbab48ea92d78fbe243d939566eafb43dab5a8a88d97f0ad2945538a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/edge/account-640.png",
+      "bytes": 46861,
+      "sha256": "cb1b64452921a7c85f42e0e5b136479f184533e271dab92fb7653204c14350ec"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/edge/final-account.png",
+      "bytes": 45337,
+      "sha256": "86ddd3273c738c02d0d707519f3c9a11a3a988d4a7d9f8cecaaa2d8351aba156"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/edge/results.json",
+      "bytes": 3258,
+      "sha256": "47ffaabf0cf6ce8e74037a966c38de8a91266d30ba36cc2af1877fa15e2ec389"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/restart.log",
+      "bytes": 84,
+      "sha256": "81a818d339fd4260345c58b63976668cc2ab20139d2e4ae2298de4be44850210"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/seed-original-apis.log",
+      "bytes": 507,
+      "sha256": "d420a79fcd41781d83cc3bb0f70e40c2fed163a6f507edb5de832c95ea334ad6"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/demo/server.log",
+      "bytes": 84,
+      "sha256": "396a34734a7fb2ffed3977477780fb2d747ea754bb9eb3960f63241c4fbbb8de"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/approve-original-api.log",
+      "bytes": 499,
+      "sha256": "42a3424c55e49d0227be00c164a005598ce44566c62bba04835577360ae7cf1e"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/bootstrap-head.log",
+      "bytes": 1111,
+      "sha256": "7584ce7fb0ad944610de2cf4e89679213f02b07904f12c0e3493fd7dd33f6ebe"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/edge.log",
+      "bytes": 3239,
+      "sha256": "48e7506ba5929950187fab68516365f5532a51bec0754d0249232f273820da60"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/edge/account-1280.png",
+      "bytes": 57247,
+      "sha256": "da62df1bd0eea6629658fecb0dd055c0c8454c3a84e3f1d6f35e6545e1aa6cd8"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/edge/account-1440.png",
+      "bytes": 68790,
+      "sha256": "3e73bd24bbab48ea92d78fbe243d939566eafb43dab5a8a88d97f0ad2945538a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/edge/account-640.png",
+      "bytes": 46861,
+      "sha256": "cb1b64452921a7c85f42e0e5b136479f184533e271dab92fb7653204c14350ec"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/edge/final-account.png",
+      "bytes": 45337,
+      "sha256": "86ddd3273c738c02d0d707519f3c9a11a3a988d4a7d9f8cecaaa2d8351aba156"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/edge/results.json",
+      "bytes": 3258,
+      "sha256": "bf05aa9b3427137f8e7a8d82a2d3301635b641b55864019bece4cc1ae9497d12"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/restart.log",
+      "bytes": 84,
+      "sha256": "68545e3a4ed9363392f3d730ca0097022ad91583ccc08ffab441b7658cc48535"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/seed-original-apis.log",
+      "bytes": 507,
+      "sha256": "fb8f18e4f39c8b7bc26146ff55deef4348b87d9aaa4566618cfd65fd3904a380"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/server.log",
+      "bytes": 84,
+      "sha256": "6d0ca151d9a4ea58eedb1e0f52a5e662615b12d6d676fbf853be721405aade39"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/development/vite.log",
+      "bytes": 139,
+      "sha256": "d60ed6c9191f4e8b1d1e08e90091ced6313efce2764c990f985c9e575d41d4d6"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-email-change-01/results.json",
+      "bytes": 41826,
+      "sha256": "ae09d64ae62326b5a5f023d949775d65857697f289484a40985817a0ad8676d2"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-idna-01-invocation.log",
+      "bytes": 110,
+      "sha256": "6c019822a81a1bb1c612d2c8bdf661b766ae00862087cad78b672bfcf6d2b753"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-idna-01/browser-result.json",
+      "bytes": 4989,
+      "sha256": "f7cdf077615a5e153668ed47319ba555e12c784a3d20194d440ac863bc4fc3ac"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-idna-01/browser.log",
+      "bytes": 149,
+      "sha256": "5427807931045e3040cc7826f13bf1278ccd123974877f8f2e5d5bd94de319b1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-idna-01/idna-registration-success.png",
+      "bytes": 40495,
+      "sha256": "13bb74ab822dc6656c6c258ef313636b0776e1584e1ed590f63aab6f1f4c2a9c"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-idna-01/invalid-input.png",
+      "bytes": 49599,
+      "sha256": "105b8af3a9a86f81fee5889350d1d6a881aad00f82860d64a5efdfd8e67631d3"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-idna-01/provenance.json",
+      "bytes": 251,
+      "sha256": "7c92e4c8ac4f997b8b5b86901e6a8bfc2e9d794a1f8ee993d53517f75354b196"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-idna-01/result.json",
+      "bytes": 6099,
+      "sha256": "933b8863bd02a9c47eaf28f35555ef321b4ac41e3aeb2e04180bb581d896271a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-idna-01/server.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01-invocation.log",
+      "bytes": 103,
+      "sha256": "72828c01f46bb22c493a9809cc7fe5326690ceca45b04c135495acca25311523"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/bootstrap-head.log",
+      "bytes": 1098,
+      "sha256": "4d83ab7e95bbc1e7d2b830955ccff7fb7210c7410184a1e21fce820f5b2e737a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/edge.log",
+      "bytes": 492,
+      "sha256": "b5391944a400c83ee91b5c8031fc21992c80200560307da0329395178e6f6dde"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/edge/applicant-active-original-session.png",
+      "bytes": 45288,
+      "sha256": "0354a38df7ccaae36f91c073b69ccdd01251c380a094eaf2c81578e11b149eef"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/edge/demotion-notice.png",
+      "bytes": 59234,
+      "sha256": "f16d8e501ad8ca78fd958045bda17939b58ef3ed761ad0fa0526b407d425045e"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/edge/list-read-failure.png",
+      "bytes": 59074,
+      "sha256": "3baf18c1f5b23c66dba152b0613ae55f2f9e9cb38e37b5bc8f316db10315676d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/edge/management-long-1280.png",
+      "bytes": 72517,
+      "sha256": "fa8ecb9029e34c322f98a4a9f9c887a33bfd71404390b10c0a9c1c865e57221d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/edge/management-long-1440.png",
+      "bytes": 73522,
+      "sha256": "85d3bb81db0e33792bc49bef8cf17df7df83b48bed5061a7c53cc14677dca139"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/edge/management-long-640.png",
+      "bytes": 30523,
+      "sha256": "5dac06fe3af4d14b8a88e0183c6540004593b493b15757a02a67b64b1bd4bfe1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/edge/results.json",
+      "bytes": 2768,
+      "sha256": "3869a5ed53ee66fe21cbca5f8963c46969d409d24dc55c7d63c03064e325ff4d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/edge/unknown-review.png",
+      "bytes": 59705,
+      "sha256": "4b6a4c5b64c13d5b88eb8962853212b1c89d58be69dfa4f3085abd9502db341d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/normal.log",
+      "bytes": 84,
+      "sha256": "ce6661b9087a652b79a36f5b9c2a95a0a8f8369b96cea58b22b9cef2f38d0318"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/restart.log",
+      "bytes": 84,
+      "sha256": "fe117d5d5277b5fc774d8739efcbe85d2d7019501f847c9f9d67b78046780321"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/demo/seed-original-apis.log",
+      "bytes": 494,
+      "sha256": "6730f78af012bb96fb742488b218b411c6f19c6331e4684d42a81c5c97c45eba"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/bootstrap-head.log",
+      "bytes": 1098,
+      "sha256": "d778325e35a81923eaae9fbcef98c4500c9e3d32864fcabaacc78710a0958f53"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/edge.log",
+      "bytes": 499,
+      "sha256": "bf5b18e1cbedb33cbe2ca76c6a4624381e691bed758f68885306e3528f4fbef3"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/edge/applicant-active-original-session.png",
+      "bytes": 45288,
+      "sha256": "0354a38df7ccaae36f91c073b69ccdd01251c380a094eaf2c81578e11b149eef"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/edge/demotion-notice.png",
+      "bytes": 59234,
+      "sha256": "f16d8e501ad8ca78fd958045bda17939b58ef3ed761ad0fa0526b407d425045e"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/edge/list-read-failure.png",
+      "bytes": 59283,
+      "sha256": "2d4c78065808ce41346d3ca87e0ad83b858610f4e7b2c10b58c813b24e02e7fc"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/edge/management-long-1280.png",
+      "bytes": 72517,
+      "sha256": "fa8ecb9029e34c322f98a4a9f9c887a33bfd71404390b10c0a9c1c865e57221d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/edge/management-long-1440.png",
+      "bytes": 73522,
+      "sha256": "85d3bb81db0e33792bc49bef8cf17df7df83b48bed5061a7c53cc14677dca139"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/edge/management-long-640.png",
+      "bytes": 30523,
+      "sha256": "5dac06fe3af4d14b8a88e0183c6540004593b493b15757a02a67b64b1bd4bfe1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/edge/results.json",
+      "bytes": 2768,
+      "sha256": "3869a5ed53ee66fe21cbca5f8963c46969d409d24dc55c7d63c03064e325ff4d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/edge/unknown-review.png",
+      "bytes": 59705,
+      "sha256": "4b6a4c5b64c13d5b88eb8962853212b1c89d58be69dfa4f3085abd9502db341d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/normal.log",
+      "bytes": 84,
+      "sha256": "a1cd68647385b5fbca0ea869e5c95bfc0885b6001b422ded444686fc9a9c84c1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/restart.log",
+      "bytes": 84,
+      "sha256": "7585411cb4939b6d1e9fb3a4560f4631b136ea9519ac0df8e1a780d2dcf609f8"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/seed-original-apis.log",
+      "bytes": 494,
+      "sha256": "d49a997a4a4d636c53b990ad60a210de93b481f4402c6baec071aea8438d3a65"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/development/vite.log",
+      "bytes": 139,
+      "sha256": "6d7aeb4a33794379fa8896b03a54325979b043b651c671fe59b5f9da7b4b253c"
+    },
+    {
+      "path": "evidence/acceptance/1.9/regression-review-01/results.json",
+      "bytes": 21281,
+      "sha256": "34e743f7a584f1a7ce098d7e2e2ce5c7e197468309f123ede975cd64e0fa03bc"
+    },
+    {
+      "path": "evidence/acceptance/1.9/report.md",
+      "bytes": 12783,
+      "sha256": "c078b5d645bf047b6c8497a29af2135ed85e276c8e41ffbd0464a7aa8ff492ad"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01-invocation.log",
+      "bytes": 110,
+      "sha256": "f6affe62f30057a1f4a558dc41e43d36d2685c95e7019de6ec217e3ab00dbc5b"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/approve-original-api.log",
+      "bytes": 503,
+      "sha256": "3ed5076e2c906830794b702db64b32a197bc32f69006091e12391157c10d1821"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/bootstrap-head.log",
+      "bytes": 1113,
+      "sha256": "1de56672f79328e38617053158c238dad1f0418319a71d4baeb786fabfeb5235"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/edge.log",
+      "bytes": 5203,
+      "sha256": "05ef35c5e05793cac5090e1d92555d6135d51eace6fe15aa7fa1ed353ab83cda"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/edge/reset-code-1280.png",
+      "bytes": 51403,
+      "sha256": "38e36b94b20320a7bb59b6692875f78f913fa93e9f7363cdb0c5c4426d71af77"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/edge/reset-code-1440.png",
+      "bytes": 64356,
+      "sha256": "29a0f4cc5a35484d3afac45eafe4e3ba6142e0e5b4935cd4da944256d74be7fc"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/edge/reset-code-640.png",
+      "bytes": 37139,
+      "sha256": "539a42b618a68c5d570bf737b8db77b2a91f340995cd77a05b470a044dd229aa"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/edge/reset-result-unknown.png",
+      "bytes": 43716,
+      "sha256": "be9256312a76768cdd609489dad96ef9911bef19f41bb972c3892ea9315ab103"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/edge/results.json",
+      "bytes": 5211,
+      "sha256": "83d5d4ecfc890b0e4361ed770479d4d176a65b7dc8f4acfde711ac991503f12b"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/restart.log",
+      "bytes": 84,
+      "sha256": "4ca9e6fe5dba5f6ac39922816944eeb1eed691ca15c91fd2e8719ca63ba53b4d"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/seed-original-apis.log",
+      "bytes": 509,
+      "sha256": "a982276b61a3b1bd3c4cdf62bf1a0bccc56291b20b572df448d00beab117968a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/demo/server.log",
+      "bytes": 176,
+      "sha256": "c3679d28f54b31b48881801ee5e97975eb76ac62536a1bdb8238e1d1902ae2fe"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/approve-original-api.log",
+      "bytes": 503,
+      "sha256": "75c3e22e04e3e443ac8e23521ba293be252e895e031e3c1f8ab0e77f5d05d027"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/bootstrap-head.log",
+      "bytes": 1113,
+      "sha256": "988ac599c8373d3805701e6fb1f797e52982aebcd7973825e7344ed2bc502fe0"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/edge.log",
+      "bytes": 5210,
+      "sha256": "747aa4fde80fa383a87f0618233b856d6c4ed12c4bb72c16dd15d992ea905873"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/edge/reset-code-1280.png",
+      "bytes": 51403,
+      "sha256": "38e36b94b20320a7bb59b6692875f78f913fa93e9f7363cdb0c5c4426d71af77"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/edge/reset-code-1440.png",
+      "bytes": 64356,
+      "sha256": "29a0f4cc5a35484d3afac45eafe4e3ba6142e0e5b4935cd4da944256d74be7fc"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/edge/reset-code-640.png",
+      "bytes": 37139,
+      "sha256": "539a42b618a68c5d570bf737b8db77b2a91f340995cd77a05b470a044dd229aa"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/edge/reset-result-unknown.png",
+      "bytes": 43716,
+      "sha256": "be9256312a76768cdd609489dad96ef9911bef19f41bb972c3892ea9315ab103"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/edge/results.json",
+      "bytes": 5211,
+      "sha256": "83d5d4ecfc890b0e4361ed770479d4d176a65b7dc8f4acfde711ac991503f12b"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/restart.log",
+      "bytes": 84,
+      "sha256": "593f16e62ee94784a2481cbc9d561742a63b32461e8df3ae2ed22ad9f3d5a8d7"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/seed-original-apis.log",
+      "bytes": 509,
+      "sha256": "e3d4bc468a7dca2234a96e9014a9ea84b5c6ec67217523e72f619cc4964308c6"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/server.log",
+      "bytes": 176,
+      "sha256": "85e23f3eeb9707232b67c090408e075446ad0f93b5d31c7defe03f328288f898"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/development/vite.log",
+      "bytes": 139,
+      "sha256": "71e7147c6b5636304afd92aebd27d1f909788c67f4fbb8cb834b65d0df4a1148"
+    },
+    {
+      "path": "evidence/acceptance/1.9/runtime-01/results.json",
+      "bytes": 46264,
+      "sha256": "5478f3366c8c98776d8c9e29d4ab13e49d07d0f6b18a73db2e979c12652e4bb7"
+    },
+    {
+      "path": "evidence/acceptance/1.9/spec-approval.json",
+      "bytes": 511,
+      "sha256": "e123ce12a376f6e35c59d1f82c605324824c2ff25e908b5b19c9dcd9f7eaeb0c"
+    },
+    {
+      "path": "evidence/acceptance/1.9/summary-delivery-01/additional-helpers.patch",
+      "bytes": 142348,
+      "sha256": "71eff8579659e90854e7ca9c6e4970fcb8e8a3176ba50abd99a66851ec48ddb4"
+    },
+    {
+      "path": "evidence/acceptance/1.9/summary-delivery-01/files.txt",
+      "bytes": 43456,
+      "sha256": "6b7eaa9453837d1b1f628fe36dc3c2a933d30ef06f200a35fc68f46fdcd68fc8"
+    },
+    {
+      "path": "evidence/acceptance/1.9/summary-delivery-01/manifest.json",
+      "bytes": 174069,
+      "sha256": "1e64341dec12762aa7a484e69f72746d5a6b96bf59cf143517609fda1f07eec3"
+    },
+    {
+      "path": "evidence/acceptance/1.9/tests/backend-compat-retest-01.log",
+      "bytes": 1093,
+      "sha256": "d58bc5812d9baef5792e8d9bbea3c5c12353e425dfb9cfbc8f3adc8794ca030b"
+    },
+    {
+      "path": "evidence/acceptance/1.9/tests/backend-concurrency-01.log",
+      "bytes": 6459,
+      "sha256": "cc034b66e056a0a53a8a87a43bb79d0e305e501fe0f7028d4d1b439373c8f770"
+    },
+    {
+      "path": "evidence/acceptance/1.9/tests/backend-full-01.log",
+      "bytes": 81397,
+      "sha256": "d3f3ffc747e177e0b00fb4c437000249a4524565d8dca0b28642e7582235a9b1"
+    },
+    {
+      "path": "evidence/acceptance/1.9/tests/backend-full-retest-02.log",
+      "bytes": 76320,
+      "sha256": "2b358758a48eda1a607eb8a9d6da2d656c997605741f221a9540f187c434a23b"
+    },
+    {
+      "path": "evidence/acceptance/1.9/tests/backend-target-01.log",
+      "bytes": 14603,
+      "sha256": "473fd444faa0810a0555511a3cb5a5a6639352ee16a118ae15dbefb169966232"
+    },
+    {
+      "path": "evidence/acceptance/1.9/tests/build-01.log",
+      "bytes": 423,
+      "sha256": "5aeda117bf239b95d57c46e22eef9b1e9347c043d48a48616149b32abdc907cd"
+    },
+    {
+      "path": "evidence/acceptance/1.9/tests/frontend-01.log",
+      "bytes": 17055,
+      "sha256": "d00f4aa0a1a718d279635b8ee43f69f9b8936655c78f47f70121c636bb7dfef5"
+    },
+    {
+      "path": "evidence/issues.csv",
+      "bytes": 39369,
+      "sha256": "4ab5aedaef734c4d4033466010a01a0b0d04cf17aab32c890a727becedfdc74f"
+    },
+    {
+      "path": "evidence/metrics.csv",
+      "bytes": 31502,
+      "sha256": "98e6f61ec0fcbda93d09569988aca1fecafd1f0bc03c342f426b3b1473ef0a43"
+    },
+    {
+      "path": "evidence/reviews/1.9/delivery-01/files.txt",
+      "bytes": 11896,
+      "sha256": "7c73d032d7e2300bb699c635ce5f43a132c8da5fdc36af5e4415c828adc85fd9"
+    },
+    {
+      "path": "evidence/reviews/1.9/delivery-01/manifest.json",
+      "bytes": 49525,
+      "sha256": "6709ba429022fdebce63caa97efbcf7f36ddce16fe948e29d49a0c354cfbe680"
+    },
+    {
+      "path": "evidence/reviews/1.9/delivery-01/source.patch",
+      "bytes": 128992,
+      "sha256": "255cb5067e9f76abb3e757202b0c2dca8297fbe407113cf421042d5b89687dda"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/before-sources/frontend/src/auth.js",
+      "bytes": 5957,
+      "sha256": "8a188ad1461ca19aa90f2828ee49ef3c4e05c966a382c9fa539c71a48f1ef5f8"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/before-sources/frontend/tests/auth.test.js",
+      "bytes": 10836,
+      "sha256": "9fdebd7be8c1e9b33ffd2f57be8bf3029165dd4a3dfbf2e7f0313ea85d795202"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/delivery-01/files.txt",
+      "bytes": 33539,
+      "sha256": "b322d8a63e8a5f42ad00803d748d093d71bdc62a7912bbf6898e3d87093e0a8a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/delivery-01/manifest.json",
+      "bytes": 122821,
+      "sha256": "e02ffa563a07f29fa61f4cb799c05167a459a669763772861a156077cedb78ae"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/delivery-01/source.patch",
+      "bytes": 134121,
+      "sha256": "d83ef975b643c1098aea470d6e7f111457a74f440a5d655ca6dcedd95b9420de"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/failure-history.json",
+      "bytes": 2580,
+      "sha256": "eb2d614ae77e410e3d3d7bcf0f522299aad899d66dc189da03f913e4dd97f5c3"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/final-checks.json",
+      "bytes": 2376,
+      "sha256": "ecb67f7aa22867b72d0039fc5e00135247211c4b8bce22534164d1b05987fa69"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/fix-only.patch",
+      "bytes": 4915,
+      "sha256": "af82fdd152a53588b1463e24fb7431012ec28e1e62e9103e847de97e7025ea70"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/original-repro-retest-01/approve-original-api.log",
+      "bytes": 504,
+      "sha256": "eb93733c2597d811b9111af216d4309cd921069dba965adadc38da614c38ac30"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/original-repro-retest-01/bootstrap-head.log",
+      "bytes": 1114,
+      "sha256": "369eccc10cc1957ea684a4ea9bdcf611b61cef1aa249e8cc688a3af9f3411b21"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/original-repro-retest-01/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/original-repro-retest-01/edge.log",
+      "bytes": 856,
+      "sha256": "3595a8caf907bad46c089ce7dfa90c2221aebe5a04751088cf30bfac2fdf8274"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/original-repro-retest-01/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/original-repro-retest-01/old-cookie-recovery-click.png",
+      "bytes": 37957,
+      "sha256": "88e221eae4c9df883fd6860190bd3c2a476ce39cb69ec14429833bd70705d1aa"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/original-repro-retest-01/old-cookie-recovery-direct.png",
+      "bytes": 37955,
+      "sha256": "1fa66f8644154ebafbb0518fec196ffed527241e634707a049bf60c2b4901e30"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/original-repro-retest-01/old-cookie-recovery-focus.png",
+      "bytes": 39791,
+      "sha256": "1ad2543cc702c76f4a7d6ec6179d8394024feb0370d1c6a054ff3843e1f9adcc"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/original-repro-retest-01/results.json",
+      "bytes": 2300,
+      "sha256": "10ab1ae989fea7e90878045f3b21ce860d8a28df322922696507e63f24cdabb6"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/original-repro-retest-01/seed-original-apis.log",
+      "bytes": 510,
+      "sha256": "1dd9c9ca37259286bf5e0bbd12f994320a6e185e72f72f7e61e22a8ad1f1d8d8"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/original-repro-retest-01/server.log",
+      "bytes": 84,
+      "sha256": "56252e02891ced1b5e63ee9b64a5b0099cfc5e52c3930f949a02735d4a23d019"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/preflight.json",
+      "bytes": 22209,
+      "sha256": "2326668568889565fba3d70b1a10414ac0c820925cd45576532a2daca8baef70"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recheck-request.md",
+      "bytes": 3869,
+      "sha256": "62bdac2b273bf11080a116d79baaaffa191adb07d64f72495feca573ff36fd36"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/approve-original-api.log",
+      "bytes": 498,
+      "sha256": "7289caa803d090dc745666b56975b608379ec06c757f3292977900d720438562"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/bootstrap-head.log",
+      "bytes": 1108,
+      "sha256": "38c60fd406f029c91c0e95db98166f1e809df2a521b8bb60e0a9c61607fd708d"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/edge.log",
+      "bytes": 1021,
+      "sha256": "1c92c01bb86b36f4e876d3ea0e8a3d9ea3fe3d76fca7a2fbca4fd7aa2e8a19ed"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/edge/failure-head.json",
+      "bytes": 1044,
+      "sha256": "16c38621c92d1121c595cd7eb432a9bbd614e3a9e2a204bbee8def314dde5dd1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/edge/failure-head.png",
+      "bytes": 45011,
+      "sha256": "045585455cc9681e76f5ce372e899a206c106344ba535fa3a8fbf702dcad21f1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/edge/failure-old.json",
+      "bytes": 436,
+      "sha256": "660bc19339544ad5fd930d27803c5353248ba5ae2887a6d2448873604a008f6e"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/edge/failure-old.png",
+      "bytes": 39523,
+      "sha256": "09e05e288b287b02e099adb73ab638ea1b8d5b54e76fc3fdffecd05fe5f74db4"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/edge/failure-resetter.json",
+      "bytes": 481,
+      "sha256": "1b0cc3d4fe41b034d2bd48cffe5c8d9b7e876cfe5c71f6be1e6399846759bc2b"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/edge/failure-resetter.png",
+      "bytes": 39703,
+      "sha256": "fd6bd15ed2b21bf1ea288a51fd45641d502fd4f22a4e85815b6bcfa81cd36ccc"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/seed-original-apis.log",
+      "bytes": 504,
+      "sha256": "f553224b7814a4d80b288a6f8ec128e67d447c584211a40acd3f4d91598aec23"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/demo/server.log",
+      "bytes": 84,
+      "sha256": "fdbfe3790db721d6865087a9ceb979453f356847bbc90820e64f7d26033a1b0f"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/executed-probe.mjs",
+      "bytes": 13033,
+      "sha256": "5e2eda486fbd1ec6250bf14d8a77800c68db2d37aa673bf96f90d85e146a2a82"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-01/probe-source.mjs",
+      "bytes": 9171,
+      "sha256": "5452e52cf5470c6f12e5b07095c1c8d7d2cbbf2e2a62a53a74f7473f38fb803e"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/demo/approve-original-api.log",
+      "bytes": 498,
+      "sha256": "72297088c8c9db7d372afe4fad0efe4ad2e4e1c9824b63f114793bac62491360"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/demo/bootstrap-head.log",
+      "bytes": 1108,
+      "sha256": "35b8f03ab0fcb12febb23e50668f189e7ac91e7c159cfe34d6703854e9bedffa"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/demo/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/demo/edge.log",
+      "bytes": 1430,
+      "sha256": "62bb289e0a58b805a5609740e216f9bfd26a65cb9aa1615a9e0e58c7c06ecf78"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/demo/edge/public-new-password-after-return.png",
+      "bytes": 55478,
+      "sha256": "28eccc1195a0876d5a1ae23e17a1c292e8cb1388785ff581911f5a707af89b7b"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/demo/edge/recovered-original-account.png",
+      "bytes": 45288,
+      "sha256": "0354a38df7ccaae36f91c073b69ccdd01251c380a094eaf2c81578e11b149eef"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/demo/edge/results.json",
+      "bytes": 1102,
+      "sha256": "91973f6e69457ee08fd733ef29f63066a052443be19f705068f745590cc1812b"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/demo/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/demo/seed-original-apis.log",
+      "bytes": 504,
+      "sha256": "37cf4255b688cf6487da43dfc1e3e93d993a6ae9980dcff9acb71fd82031124c"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/demo/server.log",
+      "bytes": 84,
+      "sha256": "3a7f6757e24722341f5b4a124e090f1e66e03d436d28be36a1c454c0e9591173"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/development/approve-original-api.log",
+      "bytes": 498,
+      "sha256": "a9af61e324d45ac86bea7acb31a1bf9942d03f21e5779f895b5c07fb5b8139bf"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/development/bootstrap-head.log",
+      "bytes": 1108,
+      "sha256": "3a872e93caa3ce4333cbc6f2971e963e4efde2da544cfca27cb0ada801e365e5"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/development/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/development/edge.log",
+      "bytes": 1437,
+      "sha256": "298992072f074ee75dbfb30e5befe44821252c3d1422b9efb5e368820f22f1ae"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/development/edge/public-new-password-after-return.png",
+      "bytes": 55478,
+      "sha256": "28eccc1195a0876d5a1ae23e17a1c292e8cb1388785ff581911f5a707af89b7b"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/development/edge/recovered-original-account.png",
+      "bytes": 45288,
+      "sha256": "0354a38df7ccaae36f91c073b69ccdd01251c380a094eaf2c81578e11b149eef"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/development/edge/results.json",
+      "bytes": 1102,
+      "sha256": "f1005597124c639d13ff42bbd5d951962db4ee22cf895870f4583098af01c39c"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/development/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/development/seed-original-apis.log",
+      "bytes": 504,
+      "sha256": "d56b98b6339a6ea92ae5a0f5982ddfb6b4dd30cee2e0575a5b18d13ce1aba6e0"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/development/server.log",
+      "bytes": 84,
+      "sha256": "25758ff4ebf3c77d66dd3a1025dc2c97ab05d4e2e8367b5d9cba1d81cf7a0165"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/development/vite.log",
+      "bytes": 139,
+      "sha256": "3e7544178dc1f512e4d00ceb582b621127ca6a286ab48996d53e51688c16ebe3"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/recovery-runtime-02/results.json",
+      "bytes": 39069,
+      "sha256": "cda1ae70eeb33dfa6f3961e26c81e8a1d9743611c87a555fc5bc669c234ea365"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/build.log",
+      "bytes": 494,
+      "sha256": "24afcfbe01e1b3c3b2a5836999ca2aa28dc13c7acdbc16b20d170bc778c73b77"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/edge-vite.log",
+      "bytes": 2649,
+      "sha256": "14f828e8c7492de205afd9bd533604084ecc7e12aa7ce14ba4f9ee402f305f32"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/edge-waitress.log",
+      "bytes": 2653,
+      "sha256": "e680aad8b65b9a7d13017f54552078c36391c390abcf3bd18cc1af0aaebbccc0"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/helper-provenance.json",
+      "bytes": 164,
+      "sha256": "1aa9007141091c4ff50c23ee2c4734ad801749422ebf81505266f65492eb7255"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/vite.log",
+      "bytes": 139,
+      "sha256": "0aa6326c5a14dc72d2f04f5a323afcf3e55e04204f4ebd340857305d67df68ab"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/vite/fresh-failure-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/vite/fresh-failure-retry.png",
+      "bytes": 31114,
+      "sha256": "89663f29b0177c546b69e9f9b765649da72ed706cdfd2f68ff47c1ef27784b9f"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/vite/home.png",
+      "bytes": 40868,
+      "sha256": "986000b8e428165fcba14a5974b6d169951f7584860be4c25b5e3158d4d9494f"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/vite/result.json",
+      "bytes": 3823,
+      "sha256": "21dd94cc710f07d953a856f32432794bb328c78b1d541735ed4654a01d3d798d"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/vite/setup.png",
+      "bytes": 40868,
+      "sha256": "986000b8e428165fcba14a5974b6d169951f7584860be4c25b5e3158d4d9494f"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/vite/success-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/vite/twice-suspended-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/vite/twice-suspended-retry.png",
+      "bytes": 32379,
+      "sha256": "4439ec5f3d9b987d7572993e33967651885037ae98aceb20a6ed83aa5588caa6"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/vite/unknown-login-recovered.png",
+      "bytes": 41729,
+      "sha256": "d8b5c5590e53c9d686496d56246d1d86cda302ce20312d178b0b789a8f4d8917"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/vite/unknown-logout-recovered.png",
+      "bytes": 38228,
+      "sha256": "c20181dc26b017867679bd2a3d1da1415836e7ee112ebe387652609bb3ea46f1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/waitress.log",
+      "bytes": 103,
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/waitress/fresh-failure-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/waitress/fresh-failure-retry.png",
+      "bytes": 31116,
+      "sha256": "3667e95f0c403b2f37a218873269136f4a2f47491bcf14498ba71e48d0f90e60"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/waitress/home.png",
+      "bytes": 40868,
+      "sha256": "986000b8e428165fcba14a5974b6d169951f7584860be4c25b5e3158d4d9494f"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/waitress/result.json",
+      "bytes": 3823,
+      "sha256": "21dd94cc710f07d953a856f32432794bb328c78b1d541735ed4654a01d3d798d"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/waitress/setup.png",
+      "bytes": 40868,
+      "sha256": "986000b8e428165fcba14a5974b6d169951f7584860be4c25b5e3158d4d9494f"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/waitress/success-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/waitress/twice-suspended-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/waitress/twice-suspended-retry.png",
+      "bytes": 32381,
+      "sha256": "2b4ff96f9ef4784e0380fac91582b1078f0fa2700219fd95eba8b18d351697ba"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/waitress/unknown-login-recovered.png",
+      "bytes": 41729,
+      "sha256": "d8b5c5590e53c9d686496d56246d1d86cda302ce20312d178b0b789a8f4d8917"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-01/waitress/unknown-logout-recovered.png",
+      "bytes": 38228,
+      "sha256": "c20181dc26b017867679bd2a3d1da1415836e7ee112ebe387652609bb3ea46f1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/build.log",
+      "bytes": 494,
+      "sha256": "19c6de3718b054830d794c9fe9d0ce5d13720b1505b11799874f0098874be538"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/edge-vite.log",
+      "bytes": 2649,
+      "sha256": "6f0250bd62db27a6202886f07a82102db7bd7875eac7a43acbd069bd01672248"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/edge-waitress.log",
+      "bytes": 2653,
+      "sha256": "d4af7fbdc28e8e8dbcd9e744e309e39cb986c7f83cb15265fc38e6327ef4be5d"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/helper-provenance.json",
+      "bytes": 164,
+      "sha256": "1aa9007141091c4ff50c23ee2c4734ad801749422ebf81505266f65492eb7255"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/vite.log",
+      "bytes": 139,
+      "sha256": "51e3d32e95682dc79ec2fb99820f1bc9e78be42821ae2cd6372cd611db80375c"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/vite/fresh-failure-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/vite/fresh-failure-retry.png",
+      "bytes": 31116,
+      "sha256": "3667e95f0c403b2f37a218873269136f4a2f47491bcf14498ba71e48d0f90e60"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/vite/home.png",
+      "bytes": 40868,
+      "sha256": "986000b8e428165fcba14a5974b6d169951f7584860be4c25b5e3158d4d9494f"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/vite/result.json",
+      "bytes": 3823,
+      "sha256": "21dd94cc710f07d953a856f32432794bb328c78b1d541735ed4654a01d3d798d"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/vite/setup.png",
+      "bytes": 40868,
+      "sha256": "986000b8e428165fcba14a5974b6d169951f7584860be4c25b5e3158d4d9494f"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/vite/success-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/vite/twice-suspended-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/vite/twice-suspended-retry.png",
+      "bytes": 32381,
+      "sha256": "2b4ff96f9ef4784e0380fac91582b1078f0fa2700219fd95eba8b18d351697ba"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/vite/unknown-login-recovered.png",
+      "bytes": 41729,
+      "sha256": "d8b5c5590e53c9d686496d56246d1d86cda302ce20312d178b0b789a8f4d8917"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/vite/unknown-logout-recovered.png",
+      "bytes": 38228,
+      "sha256": "c20181dc26b017867679bd2a3d1da1415836e7ee112ebe387652609bb3ea46f1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/waitress.log",
+      "bytes": 103,
+      "sha256": "9abe13d00bc122bb7ace1dbce29c9713fde095d6a96b62aaecf4df4491f2eb29"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/waitress/fresh-failure-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/waitress/fresh-failure-retry.png",
+      "bytes": 31116,
+      "sha256": "3667e95f0c403b2f37a218873269136f4a2f47491bcf14498ba71e48d0f90e60"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/waitress/home.png",
+      "bytes": 40868,
+      "sha256": "986000b8e428165fcba14a5974b6d169951f7584860be4c25b5e3158d4d9494f"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/waitress/result.json",
+      "bytes": 3823,
+      "sha256": "21dd94cc710f07d953a856f32432794bb328c78b1d541735ed4654a01d3d798d"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/waitress/setup.png",
+      "bytes": 40868,
+      "sha256": "986000b8e428165fcba14a5974b6d169951f7584860be4c25b5e3158d4d9494f"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/waitress/success-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/waitress/twice-suspended-recovered.png",
+      "bytes": 43734,
+      "sha256": "e3331b291dd5c648479e066c9ddecc2f6637338b796b897fe47941dbc81cf2c1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/waitress/twice-suspended-retry.png",
+      "bytes": 32381,
+      "sha256": "2b4ff96f9ef4784e0380fac91582b1078f0fa2700219fd95eba8b18d351697ba"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/waitress/unknown-login-recovered.png",
+      "bytes": 41729,
+      "sha256": "d8b5c5590e53c9d686496d56246d1d86cda302ce20312d178b0b789a8f4d8917"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-context-02/waitress/unknown-logout-recovered.png",
+      "bytes": 38228,
+      "sha256": "c20181dc26b017867679bd2a3d1da1415836e7ee112ebe387652609bb3ea46f1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/approve-original-api.log",
+      "bytes": 499,
+      "sha256": "e4832778458b2ccc9511dff9dc8efca63a89fbf2e8bc7fb9c3b39c67f8f8e3a4"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/bootstrap-head.log",
+      "bytes": 1111,
+      "sha256": "f014f2fad473292afffbd037a9f37ab01ff90b84c09cbb52182f4309e7378ad4"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/edge.log",
+      "bytes": 3237,
+      "sha256": "e9a55e98cababd0f7634bd6925e5c7e1d97b1057102ec2344638762213da1708"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/edge/account-1280.png",
+      "bytes": 57247,
+      "sha256": "da62df1bd0eea6629658fecb0dd055c0c8454c3a84e3f1d6f35e6545e1aa6cd8"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/edge/account-1440.png",
+      "bytes": 68790,
+      "sha256": "3e73bd24bbab48ea92d78fbe243d939566eafb43dab5a8a88d97f0ad2945538a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/edge/account-640.png",
+      "bytes": 46861,
+      "sha256": "cb1b64452921a7c85f42e0e5b136479f184533e271dab92fb7653204c14350ec"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/edge/final-account.png",
+      "bytes": 45337,
+      "sha256": "86ddd3273c738c02d0d707519f3c9a11a3a988d4a7d9f8cecaaa2d8351aba156"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/edge/results.json",
+      "bytes": 3258,
+      "sha256": "a1068776b73f0c7632ac46d2b0400ae43b802648aebb89ebe138345424762711"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/restart.log",
+      "bytes": 84,
+      "sha256": "9399fc46376cc8a13c9e437e8de2a3ea11e79150e822dc046b1e6f2dbf8a531f"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/seed-original-apis.log",
+      "bytes": 507,
+      "sha256": "fe99015430100b36131c8e461b234a47211bd3a5a2b82673df47fbff3f736c8a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/demo/server.log",
+      "bytes": 84,
+      "sha256": "8462587047ccc9837a38e345402cb4ddc2b3783dbcc690b99574342db97eace4"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/approve-original-api.log",
+      "bytes": 499,
+      "sha256": "35fb7261a141d0dc4f909cb4156b5933f3e0071a60ee3eabe51577ac2eb025b9"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/bootstrap-head.log",
+      "bytes": 1111,
+      "sha256": "9e7592df9281d9e048955b72232492a84aa31e7bb68a886d0e3c96a89c09f06c"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/edge.log",
+      "bytes": 3244,
+      "sha256": "c6a70379a8c616db087049f22ba7da0f490f97b02cb996554dda43eda65faa69"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/edge/account-1280.png",
+      "bytes": 57247,
+      "sha256": "da62df1bd0eea6629658fecb0dd055c0c8454c3a84e3f1d6f35e6545e1aa6cd8"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/edge/account-1440.png",
+      "bytes": 68790,
+      "sha256": "3e73bd24bbab48ea92d78fbe243d939566eafb43dab5a8a88d97f0ad2945538a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/edge/account-640.png",
+      "bytes": 46861,
+      "sha256": "cb1b64452921a7c85f42e0e5b136479f184533e271dab92fb7653204c14350ec"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/edge/final-account.png",
+      "bytes": 45337,
+      "sha256": "86ddd3273c738c02d0d707519f3c9a11a3a988d4a7d9f8cecaaa2d8351aba156"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/edge/results.json",
+      "bytes": 3258,
+      "sha256": "183553500d0883dff9854e48c02a4a2d9b4b6f3d04542b9af960172bd5975e0e"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/restart.log",
+      "bytes": 84,
+      "sha256": "9ad909525e587bbc4411f8ca4cd4f1eb656d7081242a6121335ab34344da6391"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/seed-original-apis.log",
+      "bytes": 507,
+      "sha256": "c8486f962ae399268a547f1f8473521fee76c279b5639b62753e8681aee518c9"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/server.log",
+      "bytes": 84,
+      "sha256": "01ca0f9ffea0887cb4197b88749143220a9d06d55cd1354c529efa68e5467c3e"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/development/vite.log",
+      "bytes": 139,
+      "sha256": "b837fe9f1c5c5940afcb6d205ee5187413f1140ad75421ff2d2f09939674c810"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-email-change-01/results.json",
+      "bytes": 41826,
+      "sha256": "38d57bdb5757b76ce4ab472d948e8ff19abbe546ed2771208e0ba0b4a68627c2"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/approve-original-api.log",
+      "bytes": 503,
+      "sha256": "73ab6f0e001a5bdda46e7987dd02f2d52e3fafb6ba798e2ddc4bfda9ed94e6e3"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/bootstrap-head.log",
+      "bytes": 1113,
+      "sha256": "eb1a41b3830a62eb9454ab9645038ba2e451131bb7341c4df3db5afb6b9aa45a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/edge.log",
+      "bytes": 5226,
+      "sha256": "07f16be6b0ddcaa50b56087cf6f021e9d64fc3d1527a6af5acacc9e387b59587"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/edge/reset-code-1280.png",
+      "bytes": 51403,
+      "sha256": "38e36b94b20320a7bb59b6692875f78f913fa93e9f7363cdb0c5c4426d71af77"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/edge/reset-code-1440.png",
+      "bytes": 64356,
+      "sha256": "29a0f4cc5a35484d3afac45eafe4e3ba6142e0e5b4935cd4da944256d74be7fc"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/edge/reset-code-640.png",
+      "bytes": 37139,
+      "sha256": "539a42b618a68c5d570bf737b8db77b2a91f340995cd77a05b470a044dd229aa"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/edge/reset-result-unknown.png",
+      "bytes": 43716,
+      "sha256": "be9256312a76768cdd609489dad96ef9911bef19f41bb972c3892ea9315ab103"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/edge/results.json",
+      "bytes": 5211,
+      "sha256": "83d5d4ecfc890b0e4361ed770479d4d176a65b7dc8f4acfde711ac991503f12b"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/restart.log",
+      "bytes": 84,
+      "sha256": "78679204cb674f1de16419c8fd3a8ff2b87915e920bc89c09e31ceb2b090d7f8"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/seed-original-apis.log",
+      "bytes": 509,
+      "sha256": "f8639519227d522a5c6fad046a71d9a90bd283319fe7948532e0fd7c8ebe1e7c"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/demo/server.log",
+      "bytes": 176,
+      "sha256": "aa726944031fbbe09f285ed225b8186fa1b0d6239433ce3ac368c0b64d14bd36"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/approve-original-api.log",
+      "bytes": 503,
+      "sha256": "4ad3aea7bcbb055a8cf007787e0b1cff4ff252e5fe5170d9a9d9e1e2ceeb974f"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/bootstrap-head.log",
+      "bytes": 1113,
+      "sha256": "4fe918406fc4a48247f6d321b69c99dd21dc2cb9a727ee62601cb09d74d63102"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/edge.log",
+      "bytes": 5233,
+      "sha256": "3f57a6e56d4ed29ced35f6e2ee637a20c1dc25e246c8d5bba2011e67c185e11c"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/edge/reset-code-1280.png",
+      "bytes": 51403,
+      "sha256": "38e36b94b20320a7bb59b6692875f78f913fa93e9f7363cdb0c5c4426d71af77"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/edge/reset-code-1440.png",
+      "bytes": 64356,
+      "sha256": "29a0f4cc5a35484d3afac45eafe4e3ba6142e0e5b4935cd4da944256d74be7fc"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/edge/reset-code-640.png",
+      "bytes": 37139,
+      "sha256": "539a42b618a68c5d570bf737b8db77b2a91f340995cd77a05b470a044dd229aa"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/edge/reset-result-unknown.png",
+      "bytes": 43716,
+      "sha256": "be9256312a76768cdd609489dad96ef9911bef19f41bb972c3892ea9315ab103"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/edge/results.json",
+      "bytes": 5211,
+      "sha256": "83d5d4ecfc890b0e4361ed770479d4d176a65b7dc8f4acfde711ac991503f12b"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/restart.log",
+      "bytes": 84,
+      "sha256": "ca66bfa93098164116251ccd2079e78b28b127f84cdc48b00ce76546c597eb6a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/seed-original-apis.log",
+      "bytes": 509,
+      "sha256": "8e02c47e78655fba09acc755e869b999b443c30fd85c3651ae59499825c50ccd"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/server.log",
+      "bytes": 176,
+      "sha256": "ebf85d97edc4d2dba4cf230af4dcb12688014f264cf2dc0888559edce387ff1c"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/development/vite.log",
+      "bytes": 139,
+      "sha256": "2b666922636664057d6f27b99e6d0552e9cbd958ed592e231435e420514a1ebd"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-01/results.json",
+      "bytes": 46264,
+      "sha256": "82f54211f22ad1dbe5842869ec0d1c81e2e5a3ddf4a73abf8da5e1e0c654876c"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/approve-original-api.log",
+      "bytes": 503,
+      "sha256": "900039e8cc2a2448a08c0eb95636974fe42496bdd264b53ea9ddfc1618e743d7"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/bootstrap-head.log",
+      "bytes": 1113,
+      "sha256": "f70b61311bf337ae641efc7504046f9294c24d044d57b4e2302ac6e888d1547e"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/edge.log",
+      "bytes": 5226,
+      "sha256": "1fc6b80e6d3457a365e42a119e6dbc61cbbcbacb22617c4fec0eced18e35d548"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/edge/reset-code-1280.png",
+      "bytes": 51403,
+      "sha256": "38e36b94b20320a7bb59b6692875f78f913fa93e9f7363cdb0c5c4426d71af77"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/edge/reset-code-1440.png",
+      "bytes": 64356,
+      "sha256": "29a0f4cc5a35484d3afac45eafe4e3ba6142e0e5b4935cd4da944256d74be7fc"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/edge/reset-code-640.png",
+      "bytes": 37139,
+      "sha256": "539a42b618a68c5d570bf737b8db77b2a91f340995cd77a05b470a044dd229aa"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/edge/reset-result-unknown.png",
+      "bytes": 43716,
+      "sha256": "be9256312a76768cdd609489dad96ef9911bef19f41bb972c3892ea9315ab103"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/edge/results.json",
+      "bytes": 5211,
+      "sha256": "83d5d4ecfc890b0e4361ed770479d4d176a65b7dc8f4acfde711ac991503f12b"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/restart.log",
+      "bytes": 84,
+      "sha256": "61e3b7ffc965142f89986914f97564127e5c7f603c9a5aadb2978041690e725c"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/seed-original-apis.log",
+      "bytes": 509,
+      "sha256": "80ed0a85bd13b732fcebb4de83e0f862acc1263b2427bf0d737e812ae632158a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/demo/server.log",
+      "bytes": 176,
+      "sha256": "b219fe50d91df99f4e82f22846b4cc4cf829e189352147cb63324a7a1bd49a4b"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/approve-original-api.log",
+      "bytes": 503,
+      "sha256": "f210f62f91c07ca20dc306969a29481b88e2f6f5abc313ffd026f3abf2debcfd"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/bootstrap-head.log",
+      "bytes": 1113,
+      "sha256": "002bfb82f9510c5eee3c0c006cd8674e431e31325fa3b1afb7343fbf7eae5440"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/edge.log",
+      "bytes": 5233,
+      "sha256": "f5ea2d639fe0ec9b18654f0f0f725ca591f7df3eba2f726e46b0e941f67bceda"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/edge/reset-code-1280.png",
+      "bytes": 51403,
+      "sha256": "38e36b94b20320a7bb59b6692875f78f913fa93e9f7363cdb0c5c4426d71af77"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/edge/reset-code-1440.png",
+      "bytes": 64356,
+      "sha256": "29a0f4cc5a35484d3afac45eafe4e3ba6142e0e5b4935cd4da944256d74be7fc"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/edge/reset-code-640.png",
+      "bytes": 37139,
+      "sha256": "539a42b618a68c5d570bf737b8db77b2a91f340995cd77a05b470a044dd229aa"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/edge/reset-result-unknown.png",
+      "bytes": 43716,
+      "sha256": "be9256312a76768cdd609489dad96ef9911bef19f41bb972c3892ea9315ab103"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/edge/results.json",
+      "bytes": 5211,
+      "sha256": "83d5d4ecfc890b0e4361ed770479d4d176a65b7dc8f4acfde711ac991503f12b"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/restart.log",
+      "bytes": 84,
+      "sha256": "bec58ac34e78e2aa1602e522efc369e23d5f26b690cf5daf10cea7b513237e6a"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/seed-original-apis.log",
+      "bytes": 509,
+      "sha256": "129a3f4e9fe12738e915233636415905843459769a31b57851510077768a68f9"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/server.log",
+      "bytes": 176,
+      "sha256": "d6146a476acf683b5c1d347ace13443b2cf2070864ab6d666d56acbb6e4f8f94"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/development/vite.log",
+      "bytes": 139,
+      "sha256": "36ef36d5310b3c9128bab4a24d2464de7dd2c6b8288b81c2e3cdc104fad73ee1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/regression-password-reset-02/results.json",
+      "bytes": 46264,
+      "sha256": "1f0b1326b2ca19c8c57a07881714aa1db54a87ba3d6f73d56581e2f5c5e7086c"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/report.md",
+      "bytes": 7428,
+      "sha256": "8391a34371239c8f17d777f8a90673a11877515eb603d47d8ef72682b877ea76"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/build-01.log",
+      "bytes": 423,
+      "sha256": "1633654ae83371da930e19b051aed43d7b3569232de3e36aeaa852138e921444"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/frontend-green-01.log",
+      "bytes": 17649,
+      "sha256": "16c4ad3243de55f3cdee21e5db6d029ee0e7f51322207f63b5697d5ad7b061e6"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/frontend-red-01.log",
+      "bytes": 21846,
+      "sha256": "7f1eeafe1358eebde0f883cbbff167b8dc8072f045e00a10746b2d61ff7c2bf1"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/manual-prepare-02.log",
+      "bytes": 128,
+      "sha256": "b8c1a31fa8285bde224644b8ada35b7ae47f0e531e558a7d715c0e84426605d7"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/manual-smoke-02.log",
+      "bytes": 92,
+      "sha256": "80f3de6424e593d6c1b26016c1911aad3538b900343f41b2ada5709e11adaeb6"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/original-repro-retest-01.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/recovery-runtime-01.log",
+      "bytes": 805,
+      "sha256": "8996ac1d2cf828b4f4523f188c13450107baa6bd6f1394206660ac58fca26d49"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/recovery-runtime-02.log",
+      "bytes": 151,
+      "sha256": "f21f08200300bf11fc6860609854a78f53f7665bd1e8023ecb2174e171ae3f22"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/regression-context-01.log",
+      "bytes": 57,
+      "sha256": "4963c7a356b6735b99487080f82b6e9c747953c994dda85237e039371da49756"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/regression-context-02.log",
+      "bytes": 57,
+      "sha256": "4963c7a356b6735b99487080f82b6e9c747953c994dda85237e039371da49756"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/regression-email-change-01.log",
+      "bytes": 110,
+      "sha256": "55ac01450124ee5cbe6dee99bd7377b167b38f6ab0094da598109278975e94ff"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/regression-password-reset-01.log",
+      "bytes": 110,
+      "sha256": "f6affe62f30057a1f4a558dc41e43d36d2685c95e7019de6ec217e3ab00dbc5b"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/runs/regression-password-reset-02.log",
+      "bytes": 110,
+      "sha256": "f6affe62f30057a1f4a558dc41e43d36d2685c95e7019de6ec217e3ab00dbc5b"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/verify-recovery.mjs",
+      "bytes": 9285,
+      "sha256": "91a0f85a520116b9af3244f11fa1c3ceec15f5b2ae4fca802e7149a9d1141470"
+    },
+    {
+      "path": "evidence/reviews/1.9/fix-001/verify_recovery.py",
+      "bytes": 3844,
+      "sha256": "9e6f8e24b4ed7cf82eb2e4cd43c8731f621fd718034b52fd706ef44ebff6e70e"
+    },
+    {
+      "path": "evidence/reviews/1.9/new-review-request.md",
+      "bytes": 4790,
+      "sha256": "0d8f5310fe30317268f10ac179b51667f3c04fc1cbb74f37d6a829db36683ec4"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/backend-full-01.exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/backend-full-01.log",
+      "bytes": 78986,
+      "sha256": "955a6ce011dff9b3d1d09dc93b1f1dacdf59fb5452c3edb11e5e0280bcb3c751"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/build-01.exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/build-01.log",
+      "bytes": 423,
+      "sha256": "63301f92831cf267c929118748c721f8f5c07dfd2ca068e7b30b8c73902895bd"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/execution-context.json",
+      "bytes": 701,
+      "sha256": "a16f850091e5d19fff5f870a9e3f701af595806e486452dc1f708e16a7ffa629"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/failure-history.json",
+      "bytes": 1951,
+      "sha256": "a66f6e04cc600a938850b2603afc8ee5cc8f5293e481dd01c1d4a540a7271195"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/final-checks.json",
+      "bytes": 1338,
+      "sha256": "b2911a69938f6f8c1f240040af63df5f686c6b7ca2f7ed2fb9ce89c95d3f61fb"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/findings.json",
+      "bytes": 2120,
+      "sha256": "e2038e50a1fb80ecf8949ee74cbe05954d741fb336ad9ae3abfab66878a01006"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/frontend-01.exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/frontend-01.log",
+      "bytes": 17053,
+      "sha256": "17d0bc28fb8dec400bed597ff797283c45d6f13d454d57def22afc3714f39708"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/patch-replay.json",
+      "bytes": 349,
+      "sha256": "092eaea1b3660e3b36d827b8125aee147ca422abd7b3604ec591eac7d62322af"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/probe-public-recovery.mjs",
+      "bytes": 5033,
+      "sha256": "283affd030d6bca95125f276106db3f439b7be4447bcb7e32ebdcca0c33bba94"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/probe_public_recovery.py",
+      "bytes": 1758,
+      "sha256": "eaa62c1f285565dc410b83c5b5d632e1d0cc51a8264206e48d5cfc1033a819f1"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01-invocation.log",
+      "bytes": 939,
+      "sha256": "928ccb738f70fdbb03c4c06079605dde237ceb2db1d40d7cc9edaeb12fd995de"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01.exit.txt",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01/approve-original-api.log",
+      "bytes": 504,
+      "sha256": "e647eb913ca4038042068065e93909e0cdb51334b1be8a5cabd48bcb6bdb5f82"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01/bootstrap-head.log",
+      "bytes": 1114,
+      "sha256": "c653c91339e77d6b7df6d7558d66fb4ba0989fa3b00458b6ae2c37cbee9de294"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01/edge.log",
+      "bytes": 1432,
+      "sha256": "9911e8bd53330315bcceec8b99cd24cff9f84e51af6755a3002e59be68e40b4a"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01/executed-probe.mjs",
+      "bytes": 8343,
+      "sha256": "8bf4c781d7e91aaaab23d220dae0f0ea7403e999df690b2d95b82512ae1b0a06"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01/old-cookie-recovery-click.png",
+      "bytes": 37955,
+      "sha256": "1fa66f8644154ebafbb0518fec196ffed527241e634707a049bf60c2b4901e30"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01/old-cookie-recovery-direct.png",
+      "bytes": 55720,
+      "sha256": "14dfa763e2ce7df00038801b80b2561ca7a9ebda8f773540e1f8a7becb681ac3"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01/results.json",
+      "bytes": 1870,
+      "sha256": "a82782a8ec0e691d76892cb6ad10b4bf9afe4562def43fca774103a15452b3b2"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01/seed-original-apis.log",
+      "bytes": 510,
+      "sha256": "472acff2676dab4a99cc9c941a625b90294400b55192c386a7211a446f8c39cf"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-01/server.log",
+      "bytes": 84,
+      "sha256": "fbe4972d85b6c75f0931e0816e9cb52b17d70afb36ffff4ebb575f71c3879ffb"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02-invocation.log",
+      "bytes": 939,
+      "sha256": "928ccb738f70fdbb03c4c06079605dde237ceb2db1d40d7cc9edaeb12fd995de"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02.exit.txt",
+      "bytes": 3,
+      "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02/approve-original-api.log",
+      "bytes": 504,
+      "sha256": "ea16c436530fd7269908b112fe6a1ac7f4466f34b24c416852ab2346b53f06e2"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02/bootstrap-head.log",
+      "bytes": 1114,
+      "sha256": "ef530621771cc303b9b3b7ad5421439476fc859d2bd667c6df394538ba4d04d2"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02/edge.log",
+      "bytes": 1543,
+      "sha256": "9dab8b4c7ab8e887a2723a4515f114f28483906612e2faa4c8f8f13c7c14e3be"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02/executed-probe.mjs",
+      "bytes": 8881,
+      "sha256": "a6ff1194f4cfae4cc6b3ce1b90b6ad72167f135e293421e1d60af4bbc77d22ae"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02/old-cookie-recovery-click.png",
+      "bytes": 37957,
+      "sha256": "88e221eae4c9df883fd6860190bd3c2a476ce39cb69ec14429833bd70705d1aa"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02/old-cookie-recovery-direct.png",
+      "bytes": 55720,
+      "sha256": "14dfa763e2ce7df00038801b80b2561ca7a9ebda8f773540e1f8a7becb681ac3"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02/old-cookie-recovery-focus.png",
+      "bytes": 55718,
+      "sha256": "e0453c51cb7e51eea0889fde5f88ec429045f2599e813d0200c75cf536c3b756"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02/results.json",
+      "bytes": 2549,
+      "sha256": "a7a024f2cc2d75da49e115a1209050a4a272699dc12b46dba808dfebebbc2204"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02/seed-original-apis.log",
+      "bytes": 510,
+      "sha256": "a9c4e66dcca5cf4da317a1a421db1f8bdacdd3d3200029a071ee807712a7fcd3"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/public-recovery-02/server.log",
+      "bytes": 84,
+      "sha256": "a003ccc2db3e6ae12a20241bf7bda5573e1c6288fcf2f91caaf158e0e1fc1ae6"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/report-links.json",
+      "bytes": 2631,
+      "sha256": "f78cca333c043634c76fd710939b936585b6bc5caf0ff9401abf13381098883f"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/report.md",
+      "bytes": 15143,
+      "sha256": "824889c91193632766fb2dad3587ee341aecae21c422afe9af0fe9fb95470a04"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/review-artifacts-manifest.json",
+      "bytes": 12632,
+      "sha256": "9ae21f602c2926c000d00bfada8bb0f4030f6cb9cc44f6a5004b0a42a7601693"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01-invocation.log",
+      "bytes": 110,
+      "sha256": "f6affe62f30057a1f4a558dc41e43d36d2685c95e7019de6ec217e3ab00dbc5b"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01.exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/approve-original-api.log",
+      "bytes": 503,
+      "sha256": "5fcbd97d623e95f3e6dcc91f991cdf3efe6cc4436641b17fd1aa969931daa4aa"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/bootstrap-head.log",
+      "bytes": 1113,
+      "sha256": "8c96571f33d46c34f8f8f39268bc7b793bf3476782cd60296b9920bd2755d4ce"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/edge.log",
+      "bytes": 5209,
+      "sha256": "40d53c295e17a50ab7748b6b6dd82f506d105cae53f668b82b4fdbe029873cde"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/edge/reset-code-1280.png",
+      "bytes": 51403,
+      "sha256": "38e36b94b20320a7bb59b6692875f78f913fa93e9f7363cdb0c5c4426d71af77"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/edge/reset-code-1440.png",
+      "bytes": 64356,
+      "sha256": "29a0f4cc5a35484d3afac45eafe4e3ba6142e0e5b4935cd4da944256d74be7fc"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/edge/reset-code-640.png",
+      "bytes": 37139,
+      "sha256": "539a42b618a68c5d570bf737b8db77b2a91f340995cd77a05b470a044dd229aa"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/edge/reset-result-unknown.png",
+      "bytes": 43716,
+      "sha256": "be9256312a76768cdd609489dad96ef9911bef19f41bb972c3892ea9315ab103"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/edge/results.json",
+      "bytes": 5211,
+      "sha256": "83d5d4ecfc890b0e4361ed770479d4d176a65b7dc8f4acfde711ac991503f12b"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/restart.log",
+      "bytes": 84,
+      "sha256": "710d833b8778d1ada6b39528de17a28867c1c4c3c390f4e662f54ae357a283cd"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/seed-original-apis.log",
+      "bytes": 509,
+      "sha256": "30083dc6e62793efe240115d171d34a326d46b07cd8399eb9d0a28d71b4ab465"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/demo/server.log",
+      "bytes": 176,
+      "sha256": "fe208d5542ef4d83655f8648624261dbd596a980a8c557309e7946fcce458dec"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/approve-original-api.log",
+      "bytes": 503,
+      "sha256": "b7f2a0b2a77a3424ece55dbaa5bdef69a8d833970bbe1bd091425222634833bc"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/bootstrap-head.log",
+      "bytes": 1113,
+      "sha256": "1c051020c9ada0cc59bbe01731f9b1ac7057be1f8f664f58f15a2384d28ff88b"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/edge.log",
+      "bytes": 5216,
+      "sha256": "880c40800858cb0ea6b8bc992235b1efac82c614991dc137221ced772d17c4c4"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/edge/reset-code-1280.png",
+      "bytes": 51403,
+      "sha256": "38e36b94b20320a7bb59b6692875f78f913fa93e9f7363cdb0c5c4426d71af77"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/edge/reset-code-1440.png",
+      "bytes": 64356,
+      "sha256": "29a0f4cc5a35484d3afac45eafe4e3ba6142e0e5b4935cd4da944256d74be7fc"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/edge/reset-code-640.png",
+      "bytes": 37139,
+      "sha256": "539a42b618a68c5d570bf737b8db77b2a91f340995cd77a05b470a044dd229aa"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/edge/reset-result-unknown.png",
+      "bytes": 43716,
+      "sha256": "be9256312a76768cdd609489dad96ef9911bef19f41bb972c3892ea9315ab103"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/edge/results.json",
+      "bytes": 5211,
+      "sha256": "83d5d4ecfc890b0e4361ed770479d4d176a65b7dc8f4acfde711ac991503f12b"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/restart.log",
+      "bytes": 84,
+      "sha256": "bb697fded9f7ee29e8c027b7a28f7590f8f644aafe78d087d323eb9802d82df4"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/seed-original-apis.log",
+      "bytes": 509,
+      "sha256": "4a9142154550c1a9d9aa7d2a77ac4fa00b0599ef8ee940901e6ad2fc5df71256"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/server.log",
+      "bytes": 176,
+      "sha256": "e9309b08dd87f6ab62e2bc472a85c2e1a1848f64231e2b501a2fe975fa1d386e"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/development/vite.log",
+      "bytes": 139,
+      "sha256": "bc854f65d87eea9cf23620049f91c76e6c36be11c105d4c9bdae1b72dff72c69"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/runtime-01/results.json",
+      "bytes": 46264,
+      "sha256": "e90e1fbfd57e2b04a1f3bb717f553615903cf6c32ca19b0b99492b7d5675dfc2"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-01/scope-check.json",
+      "bytes": 29813,
+      "sha256": "00b28d053f6529fed9e2d19ec4a961be33691d6fd7f23b3bae1a7e50fd4d17b7"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/build-01.exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/build-01.log",
+      "bytes": 423,
+      "sha256": "ec0db0fe1b9631574383684a86f349c5a4324166b302bc94d24aa90cf829e7a8"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/execution-context.json",
+      "bytes": 1313,
+      "sha256": "3f82c095a0ba31224f4ab53e792419d85478b3b9d48bde40dab971b440e8f50c"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/failure-history.json",
+      "bytes": 1542,
+      "sha256": "f0b16dcfb74171ffb96ef535a59992e47abc700f6cf3cf66d0b06587197f1d15"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/final-checks.json",
+      "bytes": 1302,
+      "sha256": "f91c4e37ecaf2805052c67617e74fc7dbfd311b62d0591e76357c0b7b9df4687"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/finalize_evidence.py",
+      "bytes": 5326,
+      "sha256": "9f460d1d7c66e3df2749203602ed9f458b9a4b0447a0a143913cefb90d1e5b28"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/findings.json",
+      "bytes": 1203,
+      "sha256": "f7cfdc520dea6994204e4d8b4458f6974f878274195e19cfd890ea806e2f5863"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/frontend-01.exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/frontend-01.log",
+      "bytes": 17648,
+      "sha256": "a035bd31290c97815242bcb7b7c9a43dd651ea0a24cb02d61841b4768d8e2414"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01-invocation.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01.exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01/approve-original-api.log",
+      "bytes": 504,
+      "sha256": "602128ca54326a9491fd3e078475bebce7f1c2c104becde71a7173559f09c63d"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01/bootstrap-head.log",
+      "bytes": 1114,
+      "sha256": "32917cb81ed2898eb032e5bc2930847f4fa76e28585af2e67762df1bde44e8af"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01/edge.log",
+      "bytes": 850,
+      "sha256": "452590ba56141d0ab81da4a08dea22d99f20c279ea694c7f4031c9366e3042a5"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01/executed-probe.mjs",
+      "bytes": 8881,
+      "sha256": "a6ff1194f4cfae4cc6b3ce1b90b6ad72167f135e293421e1d60af4bbc77d22ae"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01/old-cookie-recovery-click.png",
+      "bytes": 37960,
+      "sha256": "8f9d9166aed55dddce21fb9fcb39da4fbbaf10f9af90892847232b839ebac08b"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01/old-cookie-recovery-direct.png",
+      "bytes": 37955,
+      "sha256": "1fa66f8644154ebafbb0518fec196ffed527241e634707a049bf60c2b4901e30"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01/old-cookie-recovery-focus.png",
+      "bytes": 39794,
+      "sha256": "9be3b26092831e2018f5a077187015f55630e0933d20b64f87c9f35e49cab211"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01/results.json",
+      "bytes": 2300,
+      "sha256": "10ab1ae989fea7e90878045f3b21ce860d8a28df322922696507e63f24cdabb6"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01/seed-original-apis.log",
+      "bytes": 510,
+      "sha256": "19ddeb3df353d855c162bfa3c43e023a53a96fe8072fcd7bb2698ed6b9231e57"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/original-repro-01/server.log",
+      "bytes": 84,
+      "sha256": "9178ab6966949366f9ba9e2f00f471a0de667943b56609ad81e1d7066167c544"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/record-updates.json",
+      "bytes": 634,
+      "sha256": "58ef61cbfcdaceeb27d4418ab60f8e697fc9915320716c5e904068145adc06c6"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01-invocation.log",
+      "bytes": 151,
+      "sha256": "f21f08200300bf11fc6860609854a78f53f7665bd1e8023ecb2174e171ae3f22"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01.exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/demo/approve-original-api.log",
+      "bytes": 498,
+      "sha256": "a33646c93a4e5ef2837a8d8d3e15bde371a542a8195ec887beb6c2a4cf5333ba"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/demo/bootstrap-head.log",
+      "bytes": 1108,
+      "sha256": "59045edbc5c168506b438d1a8518558ec2b2a0a3b255b23b948188e5778ea0a4"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/demo/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/demo/edge.log",
+      "bytes": 1431,
+      "sha256": "55426e51c8bd3d8d553bbab58b8820f456c646b18865df3acbb05fc09a84b543"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/demo/edge/executed-probe.mjs",
+      "bytes": 13147,
+      "sha256": "b73f9c39875e0e36e80216d6c0b65d318627960d2f8bcbef99b1253b69dc9cd2"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/demo/edge/public-new-password-after-return.png",
+      "bytes": 55478,
+      "sha256": "28eccc1195a0876d5a1ae23e17a1c292e8cb1388785ff581911f5a707af89b7b"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/demo/edge/recovered-original-account.png",
+      "bytes": 45288,
+      "sha256": "0354a38df7ccaae36f91c073b69ccdd01251c380a094eaf2c81578e11b149eef"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/demo/edge/results.json",
+      "bytes": 1102,
+      "sha256": "9c2ad17e364215e4b5f4846b2ac842878cb5c0d746fdb7607eb70a6af6414aa0"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/demo/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/demo/seed-original-apis.log",
+      "bytes": 504,
+      "sha256": "6dba53458997e1ba7668a24ff66daa4cb56967a98ffa9cc94b807379ae85f188"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/demo/server.log",
+      "bytes": 84,
+      "sha256": "b56faf9737c1e829baba674bef6e70a7934f70ea94ecd91bd967f22ad14f70f9"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/development/approve-original-api.log",
+      "bytes": 498,
+      "sha256": "cd7760e70506fea781f8c86e686126b34cea615fdc377f7cfafbc6702197b389"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/development/bootstrap-head.log",
+      "bytes": 1108,
+      "sha256": "bf258b9527f9cbed6aefb5b3fa1ae9b55d92f56430825c5410bb61a68c68d534"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/development/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/development/edge.log",
+      "bytes": 1438,
+      "sha256": "8875c5e9bb91fe3fc493908fd08718d0ed4bf5bae1b03eb88011fc80080c71ca"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/development/edge/executed-probe.mjs",
+      "bytes": 13147,
+      "sha256": "b73f9c39875e0e36e80216d6c0b65d318627960d2f8bcbef99b1253b69dc9cd2"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/development/edge/public-new-password-after-return.png",
+      "bytes": 55478,
+      "sha256": "28eccc1195a0876d5a1ae23e17a1c292e8cb1388785ff581911f5a707af89b7b"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/development/edge/recovered-original-account.png",
+      "bytes": 45288,
+      "sha256": "0354a38df7ccaae36f91c073b69ccdd01251c380a094eaf2c81578e11b149eef"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/development/edge/results.json",
+      "bytes": 1102,
+      "sha256": "7cdc895cf2a25d4252d161e032733c71c3d3c9ab0cc5dab7e4cd0fe7fcb72532"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/development/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/development/seed-original-apis.log",
+      "bytes": 504,
+      "sha256": "ced40347d495daeea4ca059ad2327dbfcccd795cdf0fca4811921c2840d083e7"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/development/server.log",
+      "bytes": 84,
+      "sha256": "fabaf215cf14455d5f4d50645b05c8b0b40487e30258542d4f07d0b162185796"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/development/vite.log",
+      "bytes": 139,
+      "sha256": "c090e66e982ba56bff53f787b793ffc905f95142e5ff34ad15f0ab8c207244d5"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/recovery-runtime-01/results.json",
+      "bytes": 39069,
+      "sha256": "18341e9103fbedbe781bdb9fa5b42beb61b423e31d5420caf08df94f21ed0369"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01-invocation.log",
+      "bytes": 110,
+      "sha256": "f6affe62f30057a1f4a558dc41e43d36d2685c95e7019de6ec217e3ab00dbc5b"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01.exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/approve-original-api.log",
+      "bytes": 503,
+      "sha256": "cd81852799e37ee6d742d7e2df18f75348a593e18056fc588d243fd7ffde2701"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/bootstrap-head.log",
+      "bytes": 1113,
+      "sha256": "918043cfbee0d9d820b7a28eeb99ff6c78875ddddf9b9880bdfbd13db609f4ad"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/edge.log",
+      "bytes": 5227,
+      "sha256": "af4e76568d51195b433fc656030162d0892366fffba14620ff840d540f1a2e5a"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/edge/reset-code-1280.png",
+      "bytes": 51403,
+      "sha256": "38e36b94b20320a7bb59b6692875f78f913fa93e9f7363cdb0c5c4426d71af77"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/edge/reset-code-1440.png",
+      "bytes": 64356,
+      "sha256": "29a0f4cc5a35484d3afac45eafe4e3ba6142e0e5b4935cd4da944256d74be7fc"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/edge/reset-code-640.png",
+      "bytes": 37139,
+      "sha256": "539a42b618a68c5d570bf737b8db77b2a91f340995cd77a05b470a044dd229aa"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/edge/reset-result-unknown.png",
+      "bytes": 43716,
+      "sha256": "be9256312a76768cdd609489dad96ef9911bef19f41bb972c3892ea9315ab103"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/edge/results.json",
+      "bytes": 5211,
+      "sha256": "83d5d4ecfc890b0e4361ed770479d4d176a65b7dc8f4acfde711ac991503f12b"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/restart.log",
+      "bytes": 84,
+      "sha256": "d7789e1351d10ca0ce69b2f8df24d8eb199fcbbd570c09c53e914b54e8182298"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/seed-original-apis.log",
+      "bytes": 509,
+      "sha256": "8dcacc53cc19dc0d3132566337f867ab12bc730bbaee0a72fcdf6e3a2338c47b"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/demo/server.log",
+      "bytes": 176,
+      "sha256": "24f9b93d28df4c5ac73ecd3f9f2899f927e50f81ad7daacc2f6f2c7d48c63850"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/approve-original-api.log",
+      "bytes": 503,
+      "sha256": "539146dc3db57d1e18faec6301aa8aba2ad180ce115935ef4fadd7416e7b6d91"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/bootstrap-head.log",
+      "bytes": 1113,
+      "sha256": "566afac3bb1dd9104895a5c1f4e9378297757044a2d09f3ffe178fd1a2eb9bb9"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/configure-local.log",
+      "bytes": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/edge.log",
+      "bytes": 5234,
+      "sha256": "97ebbb2e2479d69bb850f62c7574f0b77d07602108ca35b79b6b811a9bca6178"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/edge/reset-code-1280.png",
+      "bytes": 51403,
+      "sha256": "38e36b94b20320a7bb59b6692875f78f913fa93e9f7363cdb0c5c4426d71af77"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/edge/reset-code-1440.png",
+      "bytes": 64356,
+      "sha256": "29a0f4cc5a35484d3afac45eafe4e3ba6142e0e5b4935cd4da944256d74be7fc"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/edge/reset-code-640.png",
+      "bytes": 37139,
+      "sha256": "539a42b618a68c5d570bf737b8db77b2a91f340995cd77a05b470a044dd229aa"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/edge/reset-result-unknown.png",
+      "bytes": 43716,
+      "sha256": "be9256312a76768cdd609489dad96ef9911bef19f41bb972c3892ea9315ab103"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/edge/results.json",
+      "bytes": 5211,
+      "sha256": "83d5d4ecfc890b0e4361ed770479d4d176a65b7dc8f4acfde711ac991503f12b"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/init-db.log",
+      "bytes": 218,
+      "sha256": "90c0ce397d8b1329dda61dc4073af143e54962eca45b3ca75f23430b540a555a"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/restart.log",
+      "bytes": 84,
+      "sha256": "18b98eb432287398c03314482697ee498275ab5077070c6cfe274dba74478cfb"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/seed-original-apis.log",
+      "bytes": 509,
+      "sha256": "fa7a416792b3d85c7e1b111f89dbd0dc4e07881913729448e040cc373be551d0"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/server.log",
+      "bytes": 176,
+      "sha256": "8754c2c22fb6086deda31ceb03dd2c9f05a81b719a48a708454551bdc6573eaa"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/development/vite.log",
+      "bytes": 139,
+      "sha256": "100ced728e2184d04c42634c5127055c9cb57ef2b68f38938297e529f94575c2"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/regression-password-reset-01/results.json",
+      "bytes": 46264,
+      "sha256": "d67f69903f0ca1baf0318d4f4953b430b3978d6d0432cd1547953c5b8d795880"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/report-links.json",
+      "bytes": 2064,
+      "sha256": "87fd6566dbfa9cbf91465c535bbc5508fc402d75f0a02eff406d19784d86a019"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/report.md",
+      "bytes": 8730,
+      "sha256": "8284c043ae5bc53a7a37ca222165d7116dd9887198e11f8b11ee5715b981cc08"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/review-artifacts-manifest.json",
+      "bytes": 15230,
+      "sha256": "1080fc0fc3fc4eb4579db0018cf881b4e2f6b7f318176e9df970e7d471655481"
+    },
+    {
+      "path": "evidence/reviews/1.9/round-02/scope-check.json",
+      "bytes": 80562,
+      "sha256": "4a2b26b2d4c64bd7937e1bd9c26d6ef8f4a5e395c6d2f753bcf3f69e0027d749"
+    },
+    {
+      "path": "evidence/reviews/1.9/self-check.md",
+      "bytes": 2929,
+      "sha256": "57f8b206c6460b50c6c7233054a5226f2f822181bb32f6ccec32964c6a7f3b37"
+    },
+    {
+      "path": "evidence/work-sessions.csv",
+      "bytes": 26936,
+      "sha256": "150e79154068397509712b2dd38710a9d25c2a2724d50c777faf26b6c5b2089a"
+    },
+    {
+      "path": "evidence/worklog.csv",
+      "bytes": 19483,
+      "sha256": "e47b8838c1ba34dc182d6b5a831d07f9719d9b3fb88a77b9ae9365951d122774"
+    },
+    {
+      "path": "frontend/src/auth.js",
+      "bytes": 6635,
+      "sha256": "e6a419ead1011688c9affac607869e50598f5f25cebdb8353f8799ff7db71683"
+    },
+    {
+      "path": "frontend/src/password-reset.js",
+      "bytes": 6089,
+      "sha256": "fc9c4df1ce5fb527965fa4c295fc726224eafd9eec6f8967c156e0d816e6281a"
+    },
+    {
+      "path": "frontend/src/router.js",
+      "bytes": 1769,
+      "sha256": "5a6a7df150959fc2a049857986a4a8614fae6071834e1156b1692ff5d16b4a94"
+    },
+    {
+      "path": "frontend/src/views/LoginView.vue",
+      "bytes": 5169,
+      "sha256": "0d3d3d9b0065b60e032988352ae87f029de77dd1924e4890092d7a458cbd0aa1"
+    },
+    {
+      "path": "frontend/src/views/PasswordResetView.vue",
+      "bytes": 4930,
+      "sha256": "0976269d91fe6148b1cde4ca7966719cada6cdfd2f2dc492089693583a44c863"
+    },
+    {
+      "path": "frontend/tests/auth.test.js",
+      "bytes": 14339,
+      "sha256": "2a8006e81ab61809d1cbdb04c7759aa460d786d73e91c9e4fd1d0fd7d3db34e8"
+    },
+    {
+      "path": "frontend/tests/password-reset.test.js",
+      "bytes": 8443,
+      "sha256": "aab50d722ea6e0cb4aa0456d93f05b434bcfb3e11479021afa2bd79346d87358"
+    },
+    {
+      "path": "scripts/capture_password_reset_delivery.py",
+      "bytes": 4683,
+      "sha256": "615a8bc8d1a7ea60319f9704582ea8d257b68c948e0020efe41a56163c8ad2d5"
+    },
+    {
+      "path": "scripts/password-reset-edge-probe.mjs",
+      "bytes": 19320,
+      "sha256": "b7932c2cec5eccab1ae7a17bc31a5433e7d86d4b960f42cd58686aef42f4159f"
+    },
+    {
+      "path": "scripts/password_reset_manual.py",
+      "bytes": 5245,
+      "sha256": "a20bdcf7926e63feca1bdd8e0b2b5985c5c90d04f8f5900061c6f5efc2dbd56a"
+    },
+    {
+      "path": "scripts/verify_password_reset_edge.mjs",
+      "bytes": 1163,
+      "sha256": "4fde8bf0ee0dbad7f47874b0af067b38509d4df708a7ae67ed517ba132e8bd0c"
+    },
+    {
+      "path": "scripts/verify_password_reset_runtime.py",
+      "bytes": 8074,
+      "sha256": "3951271a4e6576cac433c96766f18fce48414bd4d3a89978ca3760e9ffcaaa97"
+    }
+  ],
+  "self_hash_exclusion": "evidence/acceptance/1.9/git-delivery-checks.json",
+  "self_size_included_in_statistics": true,
+  "fingerprint_format": "工作区原字节SHA-256，暂存后Git规范化blob需另核对。",
+  "archives_created": 0,
+  "source_or_old_evidence_modified": false,
+  "personal_database_or_credentials_accessed": false,
+  "real_mail_attempts_this_task": 0,
+  "application_tests_rerun": false,
+  "git_staged_committed_pushed": false,
+  "mechanical_history": [
+    {
+      "action": "首次全部新增文本只读空白扫描",
+      "failure": "辅助断言仅接受0/1/2，遇Git no-index --check退出3中断；未写Git或修改证据",
+      "correction": "单文件重核确认退出3仅伴三条行尾空白诊断、stderr空；按有诊断2/3、无诊断0/1处理并重跑未完成扫描",
+      "product_failure": false
+    },
+    {
+      "action": "交付说明生成器预执行语法检查",
+      "failure": "PowerShell示例内Windows路径在Python普通字符串中被当作Unicode转义，AST解析失败；尚未生成三个交付文件。",
+      "correction": "将PowerShell模板改用原始字符串，语法解析通过；路径清单换行确认是实际LF。",
+      "product_failure": false
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "recorded_at": "2026-11-25T00:54:50.453777+08:00",
+  "finding": "S19-R1-001",
+  "status": "开发修复自检通过；待独立复验，原findings保持open",
+  "events": [
+    {
+      "id": "S19-FIX-RED-001",
+      "kind": "修前产品反例",
+      "result": {
+        "passed": 196,
+        "failed": 6
+      },
+      "evidence": "runs/frontend-red-01.log",
+      "retest": {
+        "passed": 202,
+        "failed": 0,
+        "evidence": "runs/frontend-green-01.log"
+      }
+    },
+    {
+      "id": "S19-FIX-TOOL-001",
+      "kind": "扩展浏览器工具等待错误",
+      "initial": "退出提交开始时内存notice暂清，脚本仅等待modal关闭即检查Cookie，与退出响应竞争；首次误报未清理",
+      "evidence": "recovery-runtime-01/demo/edge.log",
+      "executed_probe": "recovery-runtime-01/executed-probe.mjs",
+      "fix": "等退出已完成、表单启用且明确显示当前浏览器已退出后检查Cookie",
+      "source_changed": "仅扩展工具等待条件，产品不改",
+      "retest": "recovery-runtime-02/results.json",
+      "retest_result": "demo/development均通过"
+    },
+    {
+      "id": "S19-FIX-TOOL-002",
+      "kind": "文档补丁校验",
+      "initial": "人工指南补丁含多余不匹配片段，工具拒绝未保存",
+      "fix": "rg定位原文后仅更新实际M05/副本说明",
+      "product_changed": false
+    },
+    {
+      "id": "S19-FIX-PROCESS-001",
+      "kind": "顺序执行偏差",
+      "initial": "一次wait仍报告运行中时启动了下一项context，两个隔离回归短暂重叠",
+      "observed": {
+        "reset_completed_utc": "2026-11-24T16:45:14.850769+00:00",
+        "context_started_utc": "2026-11-24T16:45:13.669408+00:00",
+        "overlap_seconds_approx": 1.18
+      },
+      "evidence": [
+        "regression-password-reset-01/results.json",
+        "runs/regression-context-01.log"
+      ],
+      "correction": "同一PowerShell命令等待各自退出后依次执行password-reset-02、context-02、email-change-01，三项均通过",
+      "final_evidence": [
+        "regression-password-reset-02/results.json",
+        "runs/regression-context-02.log",
+        "regression-email-change-01/results.json"
+      ],
+      "product_defect_count": 0
+    }
+  ],
+  "original_review_failures": [
+    "../round-01/public-recovery-01/results.json",
+    "../round-01/public-recovery-02/results.json"
+  ],
+  "original_files_preserved": true,
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

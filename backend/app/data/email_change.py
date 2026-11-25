@@ -37,7 +37,9 @@ def consume(db, challenge_id, now):
 
 
 def close_old_capabilities(db, account_id, old_version, now):
-    # 当前只存在flow。找回grant引入时须接续同事务失效，不在此预建未来表。
+    # 找回grant与换绑在同一事务失效；换邮箱保持auth_version。
+    db.execute('''UPDATE reset_grants SET invalidated_at=COALESCE(invalidated_at,?) WHERE account_id=?
+                  AND email_version<=? AND consumed_at IS NULL''', (now, account_id, old_version))
     db.execute('''UPDATE email_challenges SET invalidated_at=COALESCE(invalidated_at,?) WHERE consumed_at IS NULL
                   AND flow_id IN (SELECT id FROM email_flows WHERE account_id=? AND purpose IN ('change_email','reset_password')
                                   AND email_version<=? AND closed_at IS NULL)''', (now, account_id, old_version))

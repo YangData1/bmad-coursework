@@ -21,19 +21,19 @@ def normal_config(tmp_path, **extra):
     }
 
 
-def test_bootstrap_only_current_registration_tables_and_no_future_routes(tmp_path, monkeypatch):
+def test_bootstrap_only_current_identity_tables_and_no_future_routes(tmp_path, monkeypatch):
     import app.config as config
     monkeypatch.setattr(config, "PROJECT_ROOT", tmp_path)
     settings = normal_config(tmp_path)
     upgrade(settings["DATABASE_PATH"])
     application = create_app(settings)
     with opened(settings["DATABASE_PATH"]) as db:
-        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges", "membership_applications", "verified_profiles", "administration_head"}
+        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges", "membership_applications", "verified_profiles", "administration_head", "reset_grants"}
     client = application.test_client()
     assert client.get("/api/system/status").json["data"]["mode"] == "bootstrap"
     assert client.get("/api/system/status").json["data"]["mail_message"] == "邮件依赖未配置"
     assert client.get('/api/management/members').status_code == 401
-    for path in ("/api/servers", "/api/auth/register"):
+    for path in ("/api/servers", "/api/auth/register", "/api/management/administrators"):
         assert client.get(path).status_code == 404
     # 1.2正式引入POST登录；GET必须拒绝，不回退成页面。
     response = client.get('/api/auth/login')

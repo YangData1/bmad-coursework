@@ -1,0 +1,58 @@
+{
+  "recorded_at": "2026-11-25T00:01:12.583135+08:00",
+  "baseline_commit": "6b94dc1c8b49bc0a25c614372a746819417661df",
+  "history_policy": "原件保留，不把后续通过回写为首轮通过",
+  "events": [
+    {
+      "id": "S19-TOOL-001",
+      "kind": "只读路径查找",
+      "initial": "误猜0002_accounts_and_registration.sql不存在",
+      "fix": "rg --files确认0002_registration.sql后读取",
+      "evidence": "preflight.md",
+      "business_side_effects": false
+    },
+    {
+      "id": "S19-TOOL-002",
+      "kind": "终端诊断编码",
+      "initial": "规格批准记录的单次控制台中文诊断因输出编码显示乱码，UTF-8文件写入正确",
+      "fix": "后续命令显式PYTHONIOENCODING=utf-8",
+      "evidence": "规格批准后工具记录及后续UTF-8日志",
+      "product_failure": false
+    },
+    {
+      "id": "S19-TEST-001",
+      "kind": "旧测试当前结构基线接续",
+      "initial_result": {
+        "passed": 459,
+        "failed": 4
+      },
+      "initial_evidence": "tests/backend-full-01.log",
+      "cases": [
+        "test_0003_upgrade_backup_restore_and_preserved_identity",
+        "test_bootstrap_only_current_registration_tables_and_no_future_routes",
+        "test_0002_upgrade_preserves_old_account_hashes_backup_and_new_constraints",
+        "test_real_0001_database_upgrade_backup_and_registration_constraints"
+      ],
+      "root_cause": "新增正式0005/reset_grants后四项旧断言仍固定四版/旧表集合",
+      "fix": "期望最新迁移数按脚本链，加入本故事表，保持数据/备份/约束及未来入口检查",
+      "targeted_retest": {
+        "passed": 4,
+        "failed": 0,
+        "evidence": "tests/backend-compat-retest-01.log"
+      },
+      "final_retest": {
+        "passed": 464,
+        "failed": 0,
+        "evidence": "tests/backend-full-retest-02.log"
+      },
+      "count_note": "最终比首轮多一项新重置在旧哈希在途时胜出的真实竞争反例，不按差数计算缺陷"
+    },
+    {
+      "id": "S19-TOOL-003",
+      "kind": "最终机械日志解析",
+      "initial": "一次性审计正则未覆盖测试名带print后紧邻下一行PASSED，误报已通过主闭环未执行",
+      "fix": "按真实pytest测试边界分块，逐函数/参数核对PASSED，74个新增实例均已实际执行；不改原测试或日志",
+      "product_failure": false
+    }
+  ]
+}

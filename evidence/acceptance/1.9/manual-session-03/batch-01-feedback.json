@@ -1,0 +1,49 @@
+{
+  "observed_at": "2026-11-25T18:35:45.460017+08:00",
+  "user_reply": "全都符合",
+  "applies_to": [
+    "M-01",
+    "M-02",
+    "M-03"
+  ],
+  "human_confirmed": true,
+  "human_confirmed_checks": 3,
+  "meaning": "按前批实际操作反馈记录，非故事接受或真实邮件授权",
+  "read_only_database": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-manual-20261124T164948074693Z\\instance\\app.sqlite3",
+  "account": {
+    "id": 2,
+    "login_name": "Review_甲",
+    "email": "review-fictional-1@example.org",
+    "email_version": 1,
+    "auth_version": 1,
+    "membership_status": "active",
+    "management_role": "member"
+  },
+  "challenges": [
+    {
+      "id": 6,
+      "generation": 1,
+      "failed_attempts": 1,
+      "consumed_at": 1795602867658,
+      "invalidated_at": null,
+      "send_state": "accepted",
+      "expires_at": 1795603434300
+    }
+  ],
+  "grants": [
+    {
+      "id": 1,
+      "account_id": 2,
+      "email_version": 1,
+      "auth_version": 1,
+      "challenge_id": 6,
+      "expires_at": 1795603434300,
+      "consumed_at": null,
+      "invalidated_at": null
+    }
+  ],
+  "latest_grant_remaining_seconds": 488,
+  "expected": "相同密码拒绝后原auth_version1/资格角色保持；正确码消费、未消费grant可在原截止前纠正",
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

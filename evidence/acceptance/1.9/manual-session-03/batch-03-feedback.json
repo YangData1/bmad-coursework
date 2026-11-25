@@ -1,0 +1,153 @@
+{
+  "observed_at": "2026-11-25T18:53:47.252757+08:00",
+  "user_reply": "都符合预期",
+  "applies_to": [
+    "M-07",
+    "M-08",
+    "M-09"
+  ],
+  "human_confirmed": true,
+  "human_confirmed_checks": 9,
+  "note": "只记录前批三项的本人反馈；非最终接受。窗口/操作现象来自A反馈，只读落库核对另列，不替代本人操作。",
+  "read_only_database": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-manual-20261124T164948074693Z\\instance\\app.sqlite3",
+  "accounts": [
+    {
+      "id": 1,
+      "login_name": "Review_主管",
+      "email": "review-fictional-0@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "admin",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 2,
+      "login_name": "Review_甲",
+      "email": "review-fictional-1@example.org",
+      "email_version": 1,
+      "auth_version": 2,
+      "membership_status": "active",
+      "management_role": "member",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 3,
+      "login_name": "Review_乙",
+      "email": "revoked-current19@example.org",
+      "email_version": 2,
+      "auth_version": 2,
+      "membership_status": "revoked",
+      "management_role": "member",
+      "revocation_seq": 1,
+      "demotion_seq": 0
+    },
+    {
+      "id": 4,
+      "login_name": "Review_长资料",
+      "email": "review-fictional-3@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "none",
+      "management_role": "member",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 5,
+      "login_name": "Review_普通管理员",
+      "email": "review-fictional-4@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "none",
+      "management_role": "member",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    }
+  ],
+  "reset_grants": [
+    {
+      "id": 1,
+      "account_id": 2,
+      "email_version": 1,
+      "auth_version": 1,
+      "challenge_id": 6,
+      "expires_at": 1795603434300,
+      "consumed_at": 1795603233240,
+      "invalidated_at": null
+    },
+    {
+      "id": 2,
+      "account_id": 3,
+      "email_version": 1,
+      "auth_version": 1,
+      "challenge_id": 7,
+      "expires_at": 1795604178625,
+      "consumed_at": null,
+      "invalidated_at": 1795603629893
+    },
+    {
+      "id": 3,
+      "account_id": 3,
+      "email_version": 2,
+      "auth_version": 1,
+      "challenge_id": 9,
+      "expires_at": 1795604318408,
+      "consumed_at": 1795603742561,
+      "invalidated_at": null
+    }
+  ],
+  "account3_flows": [
+    {
+      "id": 3,
+      "purpose": "register",
+      "account_id": 3,
+      "current_generation": 1,
+      "email_version": null,
+      "auth_version": null,
+      "closed_at": 1795538989377
+    },
+    {
+      "id": 7,
+      "purpose": "reset_password",
+      "account_id": 3,
+      "current_generation": 1,
+      "email_version": 1,
+      "auth_version": 1,
+      "closed_at": 1795603629893
+    },
+    {
+      "id": 8,
+      "purpose": "change_email",
+      "account_id": 3,
+      "current_generation": 1,
+      "email_version": 1,
+      "auth_version": 1,
+      "closed_at": 1795603629893
+    },
+    {
+      "id": 9,
+      "purpose": "reset_password",
+      "account_id": 3,
+      "current_generation": 1,
+      "email_version": 2,
+      "auth_version": 1,
+      "closed_at": 1795603742561
+    }
+  ],
+  "original_profile_application_head_unchanged": {
+    "profiles": true,
+    "applications": true,
+    "head": true
+  },
+  "machine_observations": {
+    "old_email_grant_invalidated_before_its_original_expiry": true,
+    "new_email_grant_consumed": true,
+    "account3_still_revoked": true
+  },
+  "effective_minutes": null,
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

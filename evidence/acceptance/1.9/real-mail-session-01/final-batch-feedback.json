@@ -1,0 +1,129 @@
+{
+  "observed_at": "2026-11-25T21:21:43.869742+08:00",
+  "user_reply": "都符合预期",
+  "applies_to": [
+    "QQ-R04两份旧登录失效",
+    "QQ-R05双入口新旧密码与其他人对照",
+    "QQ-R06同库重启后的结果保持"
+  ],
+  "human_confirmed": true,
+  "human_reported": {
+    "both_old_sessions_session_reset_without_data": true,
+    "ack_clears_current_cookie_to_login_required": true,
+    "back_navigation_no_sensitive_content_restore": true,
+    "public_recovery_focus_stable": true,
+    "email_and_login_name_old_password_rejected_new_password_same_account": true,
+    "other_head_session_and_shared_positive_control_preserved": true,
+    "personally_restarted_same_database_and_rechecked_credentials_and_current_identity": true
+  },
+  "shutdown_clarification": {
+    "initial_observation_at": "2026-11-25T21:15:52.475374+08:00",
+    "initial_port_accepting": true,
+    "user_reply": "还没最终停止，我现在按Ctrl+C停止",
+    "note": "首次概括反馈不作为已停服；A澄清时尚未最终停服，随后完成停止。精确Ctrl+C时刻未提供。",
+    "final_observed_at": "2026-11-25T21:21:43.869742+08:00",
+    "get_net_tcp_connection_listeners": []
+  },
+  "read_only_database": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-real-20261125T123330284184Z\\instance\\app.sqlite3",
+  "read_only_after_restart": {
+    "accounts": [
+      {
+        "id": 1,
+        "login_name": "Review_主管",
+        "email": "review-fictional-0@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "admin"
+      },
+      {
+        "id": 2,
+        "login_name": "Review_甲",
+        "email": "118***183@qq.com",
+        "email_version": 2,
+        "auth_version": 2,
+        "membership_status": "active",
+        "management_role": "member"
+      },
+      {
+        "id": 3,
+        "login_name": "Review_乙",
+        "email": "review-fictional-2@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "member"
+      },
+      {
+        "id": 4,
+        "login_name": "Review_长资料",
+        "email": "review-fictional-3@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member"
+      },
+      {
+        "id": 5,
+        "login_name": "Review_普通管理员",
+        "email": "review-fictional-4@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member"
+      }
+    ],
+    "head": [
+      {
+        "slot": 1,
+        "account_id": 1,
+        "version": 1
+      }
+    ],
+    "reset_flows": [
+      {
+        "id": 7,
+        "purpose": "reset_password",
+        "account_id": 2,
+        "current_generation": 1,
+        "email_version": 2,
+        "auth_version": 1,
+        "closed_at": 1795612018958
+      }
+    ],
+    "reset_challenges": [
+      {
+        "id": 7,
+        "generation": 1,
+        "send_state": "accepted",
+        "consumed_at": 1795612011632,
+        "invalidated_at": null
+      }
+    ],
+    "reset_grants": [
+      {
+        "id": 1,
+        "account_id": 2,
+        "email_version": 2,
+        "auth_version": 1,
+        "challenge_id": 7,
+        "expires_at": 1795612591836,
+        "consumed_at": 1795612018958,
+        "invalidated_at": null
+      }
+    ],
+    "stable_data_sha256": {
+      "head": "33b3ac261e2d3c49bbd687e64121495c03fddcc7eedbef3a5e6350b46b959f76",
+      "profiles": "f26aa657215c70755730f956e66e6035fe3584e2952aa8c1dbcffbdeda3807aa",
+      "applications": "d66405027330a8829b9eeed66ca1405c56cc376fb7f69041f36a737d2e35bbc3"
+    },
+    "head_profiles_applications_unchanged": true
+  },
+  "evidence_boundary": "浏览器、两个独立Cookie、双入口和本人重启来自A反馈；助手仅只读核对数据和监听状态，未代操作登录/停服、读取秘密或个人配置。",
+  "actual_receipt_confirmed": true,
+  "smtp_attempts_total": 1,
+  "smtp_state": "accepted",
+  "budget_retained_after_restart": true,
+  "real_mail_closed_loop_complete": true,
+  "human_acceptance": null
+}

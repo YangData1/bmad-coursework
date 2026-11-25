@@ -1,0 +1,24 @@
+{
+  "issued_at": "2026-11-25T20:09:24.995075+08:00",
+  "batch": [
+    "M-13"
+  ],
+  "status": "待本人实际操作反馈",
+  "human_feedback": [],
+  "confirmed_pass_count_before": 12,
+  "reason_for_single_item": "结果不明需本人故障操作，分成三步避免把三大项挤入一批；M-14/M-15随后指导。",
+  "steps": {
+    "M-13a": "old2/ID4长邮箱正常新发码，手工安装仅8019/P03辅助脚本，正确验证真实提交后丢弃一次成功响应；页面提示验证未知且无新密码表单，计数verify1/dropped1，不自动重签。",
+    "M-13b": "同页恢复正常/按60秒重办，用新码正常验证；手动arm complete后设置ID4不同新密码，页面提示最终结果未知而非失败/成功，完整提交只有1次；前往现有登录页，以初始口令拒绝/新口令进入原ID4/none。计数verify2/complete1/dropped2，随后restore。",
+    "M-13c": "old1有效甲共享正向对照，Edge DevTools仅该页离线后切回，核实失败隐藏共享/本人内容且不误报重置或撤销；恢复正常网络并点击核对当前登录状态，可重新查询。"
+  },
+  "helper": {
+    "path": "evidence/acceptance/1.9/manual-session-03/response-loss-console.js",
+    "sha256": "5e54731844947cf8d64edaef34f290010d79a6db046500fa604ff273b0b94c72",
+    "purpose": "本人手工装配的一次响应丢弃；真实请求返回后不交给Vue，既不读请求体/响应正文，也不记录秘密、改产品文件、直接改库或发起请求。",
+    "helper_validation": "response-loss-helper-check.json；内存检查，不是本人或浏览器结果"
+  },
+  "expected_new_password_account": "ID4 Review_长资料；新虚构口令只由本人在本机记住",
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

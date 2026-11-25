@@ -1,0 +1,32 @@
+{
+  "issued_at": "2026-11-25T19:47:43.576372+08:00",
+  "attempt": 2,
+  "batch": [
+    "M-10",
+    "M-11",
+    "M-12"
+  ],
+  "status": "待本人重新执行反馈",
+  "human_feedback": [],
+  "confirmed_pass_count_before": 9,
+  "accounts": {
+    "failed_expiry": "ID5 Review_普通管理员 / review-fictional-4@example.org；实际none/member",
+    "unknown_refresh_layout": "ID4 Review_长资料 / review-fictional-3@example.org；实际none/member"
+  },
+  "planned_long_email": "manual-reset-long-address-for-keyboard-and-window-check19@example.org",
+  "execution_order": [
+    "M-10 failed(ID5)→unknown(ID4正确验证)→accepted",
+    "M-11刷新ID4已验证页；ID5重新发码，记录时间；降至540秒以内后验证且不改密",
+    "M-12等待期间old2以ID4完成长邮箱换绑和找回窗口/键盘检查",
+    "M-11原截止降至0观察阻止提交、记录时间、初始口令登录对照"
+  ],
+  "expected_by_item": {
+    "M-10": "明确失败禁验证，未知正确码可验证，恢复accepted",
+    "M-11": "刷新丢能力、沿60秒重办、实际原10分钟截止且验证不延长，前端禁提交，原密码仍可登录；不声称发出到期POST",
+    "M-12": "长邮箱换绑及找回、100%/1280x720/1440x900/800x720，键盘/焦点/文字错误/步骤/时限/全文/滚动可用"
+  },
+  "actual_wait_start": null,
+  "actual_expiry_observed_at": null,
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

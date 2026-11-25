@@ -1,0 +1,212 @@
+{
+  "observed_at": "2026-11-25T19:47:43.576372+08:00",
+  "applies_to": [
+    "M-10",
+    "M-11",
+    "M-12"
+  ],
+  "user_reply": "都符合预期",
+  "clarification_replies": [
+    {
+      "topic": "M-11等待起止",
+      "reply": "未记录时间"
+    },
+    {
+      "topic": "本批反馈与隔离库记录差异",
+      "reply": "上述任务你重新发给我我重新执行一遍"
+    }
+  ],
+  "human_reported_expected": true,
+  "complete_pass_recorded": false,
+  "human_confirmed_complete_checks": 9,
+  "result": "本人原反馈保留；与只读落库记录有差异，A要求重新执行本批，暂不追加完整通过项，不据此认定产品缺陷。",
+  "read_only_database": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-manual-20261124T164948074693Z\\instance\\app.sqlite3",
+  "mock_send_state": "failed",
+  "read_only_observations": {
+    "accounts": [
+      {
+        "id": 1,
+        "login_name": "Review_主管",
+        "email": "review-fictional-0@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "admin",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      },
+      {
+        "id": 2,
+        "login_name": "Review_甲",
+        "email": "review-fictional-1@example.org",
+        "email_version": 1,
+        "auth_version": 2,
+        "membership_status": "active",
+        "management_role": "member",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      },
+      {
+        "id": 3,
+        "login_name": "Review_乙",
+        "email": "revoked-current19@example.org",
+        "email_version": 2,
+        "auth_version": 2,
+        "membership_status": "revoked",
+        "management_role": "member",
+        "revocation_seq": 1,
+        "demotion_seq": 0
+      },
+      {
+        "id": 4,
+        "login_name": "Review_长资料",
+        "email": "review-fictional-3@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      },
+      {
+        "id": 5,
+        "login_name": "Review_普通管理员",
+        "email": "review-fictional-4@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      }
+    ],
+    "head": [
+      {
+        "slot": 1,
+        "account_id": 1,
+        "version": 1
+      }
+    ],
+    "grants": [
+      {
+        "id": 1,
+        "account_id": 2,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 6,
+        "expires_at": 1795603434300,
+        "consumed_at": 1795603233240,
+        "invalidated_at": null
+      },
+      {
+        "id": 2,
+        "account_id": 3,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 7,
+        "expires_at": 1795604178625,
+        "consumed_at": null,
+        "invalidated_at": 1795603629893
+      },
+      {
+        "id": 3,
+        "account_id": 3,
+        "email_version": 2,
+        "auth_version": 1,
+        "challenge_id": 9,
+        "expires_at": 1795604318408,
+        "consumed_at": 1795603742561,
+        "invalidated_at": null
+      }
+    ],
+    "flows": [
+      {
+        "id": 4,
+        "purpose": "register",
+        "account_id": 4,
+        "current_generation": 1,
+        "email_version": null,
+        "auth_version": null,
+        "created_at": 1795538989521,
+        "resend_at": 1795539049521,
+        "closed_at": 1795538989527
+      },
+      {
+        "id": 5,
+        "purpose": "register",
+        "account_id": 5,
+        "current_generation": 1,
+        "email_version": null,
+        "auth_version": null,
+        "created_at": 1795538989673,
+        "resend_at": 1795539049673,
+        "closed_at": 1795538989678
+      },
+      {
+        "id": 10,
+        "purpose": "reset_password",
+        "account_id": 5,
+        "current_generation": 1,
+        "email_version": 1,
+        "auth_version": 1,
+        "created_at": 1795604301965,
+        "resend_at": 1795604361965,
+        "closed_at": null
+      },
+      {
+        "id": 11,
+        "purpose": "reset_password",
+        "account_id": 4,
+        "current_generation": 1,
+        "email_version": 1,
+        "auth_version": 1,
+        "created_at": 1795604317843,
+        "resend_at": 1795604377843,
+        "closed_at": null
+      }
+    ],
+    "challenges": [
+      {
+        "id": 10,
+        "flow_id": 10,
+        "generation": 1,
+        "created_at": 1795604301965,
+        "expires_at": 1795604901965,
+        "failed_attempts": 0,
+        "consumed_at": null,
+        "invalidated_at": null,
+        "send_state": "failed"
+      },
+      {
+        "id": 11,
+        "flow_id": 11,
+        "generation": 1,
+        "created_at": 1795604317843,
+        "expires_at": 1795604917843,
+        "failed_attempts": 0,
+        "consumed_at": null,
+        "invalidated_at": null,
+        "send_state": "failed"
+      }
+    ],
+    "original_profile_application_head_unchanged": {
+      "profiles": true,
+      "applications": true,
+      "head": true
+    }
+  },
+  "discrepancies": [
+    "ID4/ID5各只有一代failed找回挑战，无本批验证消费或新增grant",
+    "ID4仍原短邮箱/email_version1，未有长邮箱换绑记录",
+    "Mock控制仍为failed，未恢复accepted",
+    "本人未记录等待起止时间，不能补造时间"
+  ],
+  "actual_wait_start": null,
+  "actual_expiry_observed_at": null,
+  "next": "重新发出M-10—M-12操作指南，等待实际反馈及本次起止时间；不提前M-13—M-15",
+  "real_mail_attempts": 0,
+  "human_acceptance": null,
+  "mechanical_history": [
+    "工具定位时两个rg路径及一个Get-Content猜测路径不存在；改查实际已知源文件。仅文件查找失误，无业务写入或产品结论。"
+  ]
+}

@@ -1,0 +1,2155 @@
+diff --git a/backend/app/__init__.py b/backend/app/__init__.py
+index b9f9ae1..49d2d3f 100644
+--- a/backend/app/__init__.py
++++ b/backend/app/__init__.py
+@@ -13,6 +13,7 @@ from .api.membership_review import membership_review_api
+ from .api.platform_lookup import platform_lookup_api
+ from .api.membership_revocation import membership_revocation_api
+ from .api.email_change import email_change_api
++from .api.password_reset import password_reset_api
+ from .config import ConfigurationError, PROJECT_ROOT, load_config
+ from .data.database import opened, teardown_db
+ from .data.migrations import upgrade, validate
+@@ -55,6 +56,7 @@ def create_app(overrides=None):
+     app.register_blueprint(platform_lookup_api)
+     app.register_blueprint(membership_revocation_api)
+     app.register_blueprint(email_change_api)
++    app.register_blueprint(password_reset_api)
+     app.teardown_appcontext(teardown_db)
+ 
+     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+@@ -75,7 +77,7 @@ def create_app(overrides=None):
+     def frontend(path):
+         if path == "api" or path.startswith("api/"):
+             abort(404)
+-        if path in {"", "setup", "register", "login", "account", "membership", "management", "management/members", "platform-accounts"}:
++        if path in {"", "setup", "register", "login", "password-reset", "account", "membership", "management", "management/members", "platform-accounts"}:
+             if not (dist / "index.html").is_file():
+                 abort(503)
+             return send_from_directory(dist, "index.html")
+diff --git a/backend/app/data/email_change.py b/backend/app/data/email_change.py
+index de280f4..330619e 100644
+--- a/backend/app/data/email_change.py
++++ b/backend/app/data/email_change.py
+@@ -37,7 +37,9 @@ def consume(db, challenge_id, now):
+ 
+ 
+ def close_old_capabilities(db, account_id, old_version, now):
+-    # 当前只存在flow。找回grant引入时须接续同事务失效，不在此预建未来表。
++    # 找回grant与换绑在同一事务失效；换邮箱保持auth_version。
++    db.execute('''UPDATE reset_grants SET invalidated_at=COALESCE(invalidated_at,?) WHERE account_id=?
++                  AND email_version<=? AND consumed_at IS NULL''', (now, account_id, old_version))
+     db.execute('''UPDATE email_challenges SET invalidated_at=COALESCE(invalidated_at,?) WHERE consumed_at IS NULL
+                   AND flow_id IN (SELECT id FROM email_flows WHERE account_id=? AND purpose IN ('change_email','reset_password')
+                                   AND email_version<=? AND closed_at IS NULL)''', (now, account_id, old_version))
+diff --git a/backend/app/services/auth.py b/backend/app/services/auth.py
+index d5d77ae..ea3a8d6 100644
+--- a/backend/app/services/auth.py
++++ b/backend/app/services/auth.py
+@@ -18,7 +18,7 @@ def current_account(db):
+     if account is None:
+         raise RegistrationError('LOGIN_REQUIRED', '登录已失效，请重新登录。', 401)
+     if account['auth_version'] != version:
+-        raise RegistrationError('SESSION_RESET', '原登录已失效，请使用当前密码重新登录。', 401)
++        raise RegistrationError('SESSION_RESET', '密码已重置，原登录已失效，请使用新密码重新登录。', 401)
+     return account
+ 
+ 
+diff --git a/backend/tests/test_bootstrap_head.py b/backend/tests/test_bootstrap_head.py
+index 2bb2b5c..06a1968 100644
+--- a/backend/tests/test_bootstrap_head.py
++++ b/backend/tests/test_bootstrap_head.py
+@@ -12,7 +12,7 @@ import pytest
+ from app import create_app
+ from app.config import ConfigurationError
+ from app.data.database import opened, transaction
+-from app.data.migrations import MIGRATIONS, upgrade, validate
++from app.data.migrations import MIGRATIONS, upgrade, validate, scripts
+ from app.services import administration as service
+ from app.services.runtime import require_head
+ from test_auth import register, login, auth_post
+@@ -311,15 +311,15 @@ def test_0003_upgrade_backup_restore_and_preserved_identity(tmp_path):
+         before = [tuple(r) for r in db.execute('SELECT * FROM accounts')]
+         history = [tuple(r) for r in db.execute('SELECT * FROM schema_migrations')]
+     result = upgrade(path)
+-    assert result['version'] == 4 and result['applied'] == 1
++    assert result['version'] == len(scripts()) and result['applied'] == len(scripts()) - 3
+     with opened(result['backup']) as backup:
+         assert validate(backup, chain) == 3
+         assert [tuple(r) for r in backup.execute('SELECT * FROM accounts')] == before
+     with opened(path) as db:
+-        assert validate(db) == 4
++        assert validate(db) == len(scripts())
+         assert [tuple(r) for r in db.execute('SELECT * FROM accounts')] == before
+         assert [tuple(r) for r in db.execute('SELECT * FROM schema_migrations WHERE version<4')] == history
+     restored = tmp_path / 'restored.sqlite3'
+     with opened(path) as db, opened(restored, create=True) as dest: db.backup(dest)
+-    with opened(restored) as db: assert validate(db) == 4
++    with opened(restored) as db: assert validate(db) == len(scripts())
+     assert b'\r' not in (MIGRATIONS / '0004_administration_head.sql').read_bytes()
+diff --git a/backend/tests/test_boundaries.py b/backend/tests/test_boundaries.py
+index 839297b..09a888c 100644
+--- a/backend/tests/test_boundaries.py
++++ b/backend/tests/test_boundaries.py
+@@ -21,19 +21,19 @@ def normal_config(tmp_path, **extra):
+     }
+ 
+ 
+-def test_bootstrap_only_current_registration_tables_and_no_future_routes(tmp_path, monkeypatch):
++def test_bootstrap_only_current_identity_tables_and_no_future_routes(tmp_path, monkeypatch):
+     import app.config as config
+     monkeypatch.setattr(config, "PROJECT_ROOT", tmp_path)
+     settings = normal_config(tmp_path)
+     upgrade(settings["DATABASE_PATH"])
+     application = create_app(settings)
+     with opened(settings["DATABASE_PATH"]) as db:
+-        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges", "membership_applications", "verified_profiles", "administration_head"}
++        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges", "membership_applications", "verified_profiles", "administration_head", "reset_grants"}
+     client = application.test_client()
+     assert client.get("/api/system/status").json["data"]["mode"] == "bootstrap"
+     assert client.get("/api/system/status").json["data"]["mail_message"] == "邮件依赖未配置"
+     assert client.get('/api/management/members').status_code == 401
+-    for path in ("/api/servers", "/api/auth/register"):
++    for path in ("/api/servers", "/api/auth/register", "/api/management/administrators"):
+         assert client.get(path).status_code == 404
+     # 1.2正式引入POST登录；GET必须拒绝，不回退成页面。
+     response = client.get('/api/auth/login')
+diff --git a/backend/tests/test_email_change.py b/backend/tests/test_email_change.py
+index f13f5fc..95c9c02 100644
+--- a/backend/tests/test_email_change.py
++++ b/backend/tests/test_email_change.py
+@@ -226,5 +226,5 @@ def test_real_revocation_contact_login_and_head_preserved(setup, app):
+     assert login(app.test_client(), flow['email']).json['data']['account']['account_id'] == target
+     assert own.get('/api/me/account').headers['Cache-Control'] == 'no-store'
+     with opened(app.config['DATABASE_PATH']) as db:
+-        assert not db.execute("SELECT name FROM sqlite_master WHERE name IN ('reset_grants','servers','registrations')").fetchall()
++        assert not db.execute("SELECT name FROM sqlite_master WHERE name IN ('servers','registrations')").fetchall()
+     print('正式撤销→本人换邮箱→有效成员新联系/停用提示→撤销本人403，head换址保持唯一归属；原资格/角色/profile/申请/登录版本保持。')
+diff --git a/backend/tests/test_git_checkout.py b/backend/tests/test_git_checkout.py
+index 4622c10..36f7240 100644
+--- a/backend/tests/test_git_checkout.py
++++ b/backend/tests/test_git_checkout.py
+@@ -46,7 +46,7 @@ def git_checkout(tmp_path, autocrlf, *, attributes=True, incoming_crlf=False, ex
+         if migration.name != Path(SQL_PATH).name:
+             (repo / "backend/migrations" / migration.name).write_bytes(migration.read_bytes())
+     if extra_sql:
+-        (repo / "backend/migrations/0005_probe.sql").write_bytes(extra_sql)
++        (repo / "backend/migrations/0006_probe.sql").write_bytes(extra_sql)
+     # 只在隔离仓库构造索引，不产生任何commit；add实际运行Git clean过滤。
+     git("add", "--", *([".gitattributes"] if (repo / ".gitattributes").exists() else []), "backend/migrations")
+     blob = git("show", f":{SQL_PATH}")
+@@ -148,7 +148,7 @@ def test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database(tmp_
+     probe = b"-- fictional test only\r\nCREATE TABLE checkout_probe(value TEXT);\r\n"
+     checkout, details = git_checkout(tmp_path, "true", extra_sql=probe)
+     print(json.dumps(details, ensure_ascii=False))
+-    assert (checkout / "backend/migrations/0005_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
++    assert (checkout / "backend/migrations/0006_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
+     result = upgrade(database, directory=checkout / "backend/migrations")
+     assert result["version"] == len(scripts()) + 1 and result["applied"] == 1
+     assert metadata(database)[0] == original
+diff --git a/backend/tests/test_membership_migration.py b/backend/tests/test_membership_migration.py
+index fbb2b2e..e58e067 100644
+--- a/backend/tests/test_membership_migration.py
++++ b/backend/tests/test_membership_migration.py
+@@ -6,7 +6,7 @@ import sqlite3
+ import pytest
+ 
+ from app.data.database import opened
+-from app.data.migrations import MIGRATIONS, upgrade, validate
++from app.data.migrations import MIGRATIONS, upgrade, validate, scripts
+ 
+ 
+ def test_0002_upgrade_preserves_old_account_hashes_backup_and_new_constraints(tmp_path):
+@@ -19,12 +19,12 @@ def test_0002_upgrade_preserves_old_account_hashes_backup_and_new_constraints(tm
+         before=[tuple(r) for r in db.execute('SELECT * FROM accounts')]
+         history=[tuple(r) for r in db.execute('SELECT * FROM schema_migrations ORDER BY version')]
+     result=upgrade(path)
+-    assert result['version']==4 and result['applied']==2
++    assert result['version']==len(scripts()) and result['applied']==len(scripts())-2
+     with opened(result['backup']) as backup:
+         assert validate(backup,old_chain)==2
+         assert [tuple(r) for r in backup.execute('SELECT * FROM accounts')]==before
+     with opened(path) as db:
+-        assert validate(db)==4
++        assert validate(db)==len(scripts())
+         assert [tuple(r) for r in db.execute('SELECT * FROM accounts')]==before
+         assert [tuple(r) for r in db.execute('SELECT * FROM schema_migrations WHERE version<3 ORDER BY version')]==history
+         assert db.execute('PRAGMA foreign_keys').fetchone()[0]==1
+diff --git a/backend/tests/test_migrations.py b/backend/tests/test_migrations.py
+index 3664997..051fa87 100644
+--- a/backend/tests/test_migrations.py
++++ b/backend/tests/test_migrations.py
+@@ -31,9 +31,9 @@ def test_upgrade_backs_up_and_preserves_existing_data(tmp_path):
+     upgrade(path, directory=directory)
+     with opened(path) as db:
+         original = tuple(db.execute("SELECT * FROM schema_migrations").fetchone())
+-    (directory / "0005_probe.sql").write_text("CREATE TABLE probe(id INTEGER PRIMARY KEY, value TEXT); INSERT INTO probe VALUES(1, 'fictional');", encoding="utf-8")
++    (directory / "0006_probe.sql").write_text("CREATE TABLE probe(id INTEGER PRIMARY KEY, value TEXT); INSERT INTO probe VALUES(1, 'fictional');", encoding="utf-8")
+     result = upgrade(path, directory=directory)
+-    assert result["version"] == 5 and result["applied"] == 1
++    assert result["version"] == len(scripts()) + 1 and result["applied"] == 1
+     with opened(path) as db:
+         assert db.execute("SELECT value FROM probe").fetchone()[0] == "fictional"
+         assert tuple(db.execute("SELECT * FROM schema_migrations WHERE version=1").fetchone()) == original
+@@ -47,7 +47,7 @@ def test_migration_failure_rolls_back_schema_and_version(tmp_path):
+     directory = chain_at(tmp_path)
+     path = tmp_path / "failure.sqlite3"
+     upgrade(path, directory=directory)
+-    (directory / "0005_broken.sql").write_text("CREATE TABLE partial(id INTEGER); INSERT INTO nonexistent VALUES(1);", encoding="utf-8")
++    (directory / "0006_broken.sql").write_text("CREATE TABLE partial(id INTEGER); INSERT INTO nonexistent VALUES(1);", encoding="utf-8")
+     with pytest.raises(sqlite3.DatabaseError):
+         upgrade(path, directory=directory)
+     with opened(path) as db:
+@@ -57,8 +57,8 @@ def test_migration_failure_rolls_back_schema_and_version(tmp_path):
+         with pytest.raises(MigrationError, match="尚未完成"):
+             validate(db, directory)
+     # 修复尚未应用的脚本并重测；已应用脚本不得改写。
+-    (directory / "0005_broken.sql").write_text("CREATE TABLE recovered(id INTEGER);", encoding="utf-8")
+-    assert upgrade(path, directory=directory)["version"] == 5
++    (directory / "0006_broken.sql").write_text("CREATE TABLE recovered(id INTEGER);", encoding="utf-8")
++    assert upgrade(path, directory=directory)["version"] == len(scripts()) + 1
+ 
+ 
+ def test_changed_applied_script_and_bad_version_refuse(tmp_path):
+@@ -105,7 +105,7 @@ def test_unsafe_or_incomplete_script_rolls_back(tmp_path, sql):
+     directory = chain_at(tmp_path)
+     path = tmp_path / "unsafe.sqlite3"
+     upgrade(path, directory=directory)
+-    (directory / "0005_unsafe.sql").write_text(sql, encoding="utf-8")
++    (directory / "0006_unsafe.sql").write_text(sql, encoding="utf-8")
+     with pytest.raises(MigrationError):
+         upgrade(path, directory=directory)
+     with opened(path) as db:
+@@ -119,6 +119,6 @@ def test_unknown_database_and_number_gap_refuse(tmp_path):
+     with pytest.raises(MigrationError, match="拒绝覆盖"):
+         upgrade(path)
+     directory = chain_at(tmp_path)
+-    (directory / "0006_gap.sql").write_text("SELECT 1;", encoding="utf-8")
++    (directory / "0007_gap.sql").write_text("SELECT 1;", encoding="utf-8")
+     with pytest.raises(MigrationError, match="连续递增"):
+         scripts(directory)
+diff --git a/backend/tests/test_registration_migration.py b/backend/tests/test_registration_migration.py
+index f1c20d1..8fa935b 100644
+--- a/backend/tests/test_registration_migration.py
++++ b/backend/tests/test_registration_migration.py
+@@ -3,7 +3,7 @@ import shutil
+ import subprocess
+ 
+ from app.data.database import opened
+-from app.data.migrations import MIGRATIONS, upgrade, validate
++from app.data.migrations import MIGRATIONS, upgrade, validate, scripts
+ 
+ 
+ def test_real_0001_database_upgrade_backup_and_registration_constraints(tmp_path):
+@@ -15,12 +15,12 @@ def test_real_0001_database_upgrade_backup_and_registration_constraints(tmp_path
+     with opened(path) as db:
+         metadata=tuple(db.execute('SELECT * FROM schema_migrations').fetchone())
+     result=upgrade(path)
+-    assert result['applied']==3 and result['version']==4
++    assert result['applied']==len(scripts())-1 and result['version']==len(scripts())
+     assert hashlib.sha256(original.read_bytes()).hexdigest()==metadata[1]
+     with opened(path) as db:
+         assert tuple(db.execute('SELECT * FROM schema_migrations WHERE version=1').fetchone())==metadata
+-        assert validate(db)==4
+-        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}=={'schema_migrations','accounts','email_flows','email_challenges','membership_applications','verified_profiles','administration_head'}
++        assert validate(db)==len(scripts())
++        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}=={'schema_migrations','accounts','email_flows','email_challenges','membership_applications','verified_profiles','administration_head','reset_grants'}
+     with opened(result['backup']) as db:
+         assert validate(db,old_chain)==1
+     # 0001历史字节和SQL LF保护真实Git读取核对。
+diff --git a/frontend/src/auth.js b/frontend/src/auth.js
+index 90d8be2..d4fe640 100644
+--- a/frontend/src/auth.js
++++ b/frontend/src/auth.js
+@@ -111,6 +111,17 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
+     ++operation; invalidate(); clear(); state.status = 'checking'
+   }
+   async function acknowledge() {
++    if (state.busy) return false
++    if (state.identityNotice === 'session_reset' && state.status !== 'authenticated') {
++      // 关闭此旧事件前清理当前浏览器的失效Cookie，公共找回切回不应再次受它打断。
++      // 复用退出的CSRF、在途响应隔离及结果核对；不改变账号版本或其他浏览器。
++      const cleared = await submit('logout', {})
++      if (!cleared || state.identityNotice === 'session_reset') {
++        if (state.status !== 'authenticated') state.identityNotice = 'session_reset'
++        state.error = '未能确认当前浏览器的旧登录已清理，请核对后重试。'
++        return false
++      }
++    }
+     if (state.status === 'authenticated') {
+       try { await send('/api/auth/notices/ack', { method: 'POST', body: {} }) }
+       catch (error) {
+diff --git a/frontend/src/router.js b/frontend/src/router.js
+index 664220a..05bf32f 100644
+--- a/frontend/src/router.js
++++ b/frontend/src/router.js
+@@ -7,6 +7,8 @@ import MembershipView from './views/MembershipView.vue'
+ import ManagementHomeView from './views/ManagementHomeView.vue'
+ import ManagementMembersView from './views/ManagementMembersView.vue'
+ import PlatformLookupView from './views/PlatformLookupView.vue'
++import PasswordResetView from './views/PasswordResetView.vue'
++import { passwordResetNotice } from './password-reset.js'
+ import { auth } from './auth.js'
+ 
+ const router = createRouter({
+@@ -15,6 +17,7 @@ const router = createRouter({
+     { path: '/', alias: '/setup', component: SetupView },
+     { path: '/register', component: RegisterView },
+     { path: '/login', component: LoginView },
++    { path: '/password-reset', component: PasswordResetView },
+     { path: '/account', component: AccountView, meta: { protected: true } },
+     { path: '/membership', component: MembershipView, meta: { protected: true } },
+     { path: '/platform-accounts', component: PlatformLookupView, meta: { protected: true, shared: true } },
+@@ -26,7 +29,7 @@ const router = createRouter({
+ router.beforeEach(async to => {
+   await auth.check()
+   if (to.meta.protected && auth.state.status === 'anonymous') return '/login'
+-  if (to.path === '/login' && auth.state.status === 'authenticated' && !auth.state.identityNotice) return '/account'
++  if (to.path === '/login' && auth.state.status === 'authenticated' && !auth.state.identityNotice && !passwordResetNotice.value) return '/account'
+   return true
+ })
+ export default router
+diff --git a/frontend/src/views/LoginView.vue b/frontend/src/views/LoginView.vue
+index 6c4b849..e2b12cb 100644
+--- a/frontend/src/views/LoginView.vue
++++ b/frontend/src/views/LoginView.vue
+@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+ import { useRouter } from 'vue-router'
+ import { auth, validateLogin } from '../auth.js'
+ import { registrationNotice } from '../registration.js'
++import { passwordResetNotice } from '../password-reset.js'
+ import FormField from '../components/FormField.vue'
+ import StatusNotice from '../components/StatusNotice.vue'
+ const router = useRouter()
+@@ -45,7 +46,7 @@ async function submit() {
+   document.getElementById(Object.keys(fields.value)[0] || 'password')?.focus()
+ }
+ async function retry() { if (await auth.check()) await router.replace('/account') }
+-onBeforeUnmount(() => { password.value = ''; registrationNotice.value = '' })
++onBeforeUnmount(() => { password.value = ''; registrationNotice.value = ''; passwordResetNotice.value = '' })
+ </script>
+ 
+ <template>
+@@ -55,13 +56,14 @@ onBeforeUnmount(() => { password.value = ''; registrationNotice.value = '' })
+       <h2 id="identity-notice-title">当前身份已变化</h2>
+       <p v-if="state.identityNotice === 'management_demoted'">管理员身份已降为普通成员，管理权限已收回。普通成员资格、本人资料和登记保留，可以免重输密码继续本人功能。</p>
+       <p v-else-if="state.identityNotice === 'membership_revoked'">成员资格已撤销，当前没有共享及登记权限。原账号和本人资料保留，可以查看本人成员资格。</p>
+-      <p v-else>原登录已失效，请使用当前新密码重新登录。</p>
++      <p v-else>密码已重置，原登录已失效，请使用新密码重新登录。</p>
+       <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>
+       <button v-if="state.status === 'authenticated'" @click="continueOwn">{{ state.identityNotice === 'membership_revoked' ? '查看成员资格' : '继续普通成员功能' }}</button>
+       <button v-else @click="closeNotice">{{ state.identityNotice === 'membership_revoked' ? '登录原账号' : '使用当前密码登录' }}</button>
+       <button class="secondary" @click="closeNotice">关闭提醒</button>
+     </dialog>
+     <StatusNotice v-if="registrationNotice">{{ registrationNotice }}</StatusNotice>
++    <StatusNotice v-if="passwordResetNotice">{{ passwordResetNotice }}</StatusNotice>
+     <StatusNotice v-if="state.notice">{{ state.notice }}</StatusNotice>
+     <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>
+     <template v-if="state.status === 'error' || state.uncertain">
+@@ -79,6 +81,6 @@ onBeforeUnmount(() => { password.value = ''; registrationNotice.value = '' })
+     </form>
+     <p>注册、邮箱验证和登录均不授予成员资格。</p>
+     <RouterLink to="/register" class="text-link">注册本人系统账号</RouterLink>
+-    <p class="muted">找回密码尚未开放。</p>
++    <RouterLink to="/password-reset" class="text-link">通过当前邮箱找回密码</RouterLink>
+   </section>
+ </template>
+diff --git a/frontend/tests/auth.test.js b/frontend/tests/auth.test.js
+index 4da6930..e25defd 100644
+--- a/frontend/tests/auth.test.js
++++ b/frontend/tests/auth.test.js
+@@ -222,3 +222,82 @@ test('撤销提醒打开后本人Cookie另已失效，ack失败重验为匿名
+   assert.equal(await auth.acknowledge(),true)
+   assert.equal(auth.state.identityNotice,'')
+ })
++
++test('关闭密码重置提醒清理当前旧Cookie，之后公共页切回不再旋转身份代次', async () => {
++  let staleCookie = true, invalidations = 0
++  const calls = []
++  const auth = createAuth(async (url, options) => {
++    calls.push(url)
++    if (options) { assert.equal(url, '/api/auth/logout'); staleCookie = false; return {} }
++    throw new ApiError('当前未登录', staleCookie ? 'SESSION_RESET' : 'LOGIN_REQUIRED')
++  }, () => invalidations++)
++  await auth.check()
++  assert.equal(auth.state.identityNotice, 'session_reset')
++  assert.equal(await auth.acknowledge(), true)
++  assert.equal(staleCookie, false)
++  const afterAcknowledgement = invalidations
++  for (let i = 0; i < 3; i++) await auth.check()
++  assert.equal(auth.state.identityNotice, '')
++  assert.equal(auth.state.status, 'anonymous')
++  assert.equal(auth.state.account, null)
++  assert.equal(invalidations, afterAcknowledgement, '公共找回在途请求不能被同一旧事件反复作废')
++  assert.equal(calls.filter(url => url.endsWith('/logout')).length, 1)
++})
++
++for (const outcome of ['cleared', 'still-reset', 'context-error']) {
++  test(`清理旧Cookie响应丢失后只核对一次：${outcome}，不自动重放退出`, async () => {
++    let attempts = 0, reads = 0
++    const auth = createAuth(async (url, options) => {
++      if (options) { attempts++; throw new ApiError('受控网络故障', 'NETWORK_UNKNOWN') }
++      reads++
++      if (reads === 1 || outcome === 'still-reset') throw new ApiError('旧登录失效', 'SESSION_RESET')
++      throw new ApiError('受控核对结果', outcome === 'context-error' ? 'DATABASE_UNAVAILABLE' : 'LOGIN_REQUIRED')
++    }, () => {})
++    await auth.check()
++    assert.equal(await auth.acknowledge(), outcome === 'cleared')
++    assert.equal(attempts, 1)
++    assert.equal(reads, 2)
++    assert.equal(auth.state.identityNotice, outcome === 'cleared' ? '' : 'session_reset')
++    assert.equal(auth.state.account, null)
++    if (outcome !== 'cleared') assert.match(auth.state.error, /重试|核对/)
++  })
++}
++
++test('清理旧登录被CSRF拒绝时保留提醒，手动纠正后才关闭', async () => {
++  let blocked = true, staleCookie = true, writes = 0
++  const auth = createAuth(async (url, options) => {
++    if (options) {
++      writes++
++      if (blocked) throw new ApiError('CSRF失效', 'CSRF_INVALID')
++      staleCookie = false; return {}
++    }
++    throw new ApiError('未登录', staleCookie ? 'SESSION_RESET' : 'LOGIN_REQUIRED')
++  }, () => {})
++  await auth.check()
++  assert.equal(await auth.acknowledge(), false)
++  assert.equal(auth.state.identityNotice, 'session_reset')
++  assert.equal(writes, 1)
++  blocked = false
++  assert.equal(await auth.acknowledge(), true)
++  assert.equal(writes, 2)
++  await auth.check()
++  assert.equal(auth.state.identityNotice, '')
++})
++
++test('重置提醒清理在途时防重复并排队切回核实，旧context不回填', async () => {
++  const gate = deferred()
++  let staleCookie = true, writes = 0
++  const auth = createAuth(async (url, options) => {
++    if (options) { writes++; await gate.promise; staleCookie = false; return {} }
++    throw new ApiError('未登录', staleCookie ? 'SESSION_RESET' : 'LOGIN_REQUIRED')
++  }, () => {})
++  await auth.check()
++  const closing = auth.acknowledge()
++  assert.equal(await auth.acknowledge(), false)
++  auth.suspend(); await auth.check()
++  gate.resolve()
++  assert.equal(await closing, true)
++  assert.equal(writes, 1)
++  assert.equal(auth.state.identityNotice, '')
++  assert.equal(auth.state.status, 'anonymous')
++})
+diff --git a/backend/app/api/password_reset.py b/backend/app/api/password_reset.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/api/password_reset.py
+@@ -0,0 +1,41 @@
++from flask import Blueprint, g, jsonify, request
++
++from ..responses import success
++from ..services import password_reset
++from ..services.registration_inputs import RegistrationError
++
++password_reset_api = Blueprint('password_reset', __name__, url_prefix='/api/auth/password-reset')
++
++
++@password_reset_api.errorhandler(RegistrationError)
++def reset_error(error):
++    payload = dict(ok=False, code=error.code, message=error.message, field_errors=error.field_errors, request_id=g.request_id)
++    if error.data is not None:
++        payload['data'] = error.data
++    return jsonify(payload), error.status
++
++
++@password_reset_api.before_request
++def no_query_fields():
++    if request.args:
++        raise RegistrationError('VALIDATION_ERROR', '找回密码不接受URL参数。')
++
++
++@password_reset_api.post('/start')
++def start():
++    result = password_reset.begin(request.get_json())
++    messages = {'accepted': '验证码已提交发送，请查收；验证后还需设置新密码。',
++                'failed': '邮件发送明确失败，本次码不可用；请按60秒规则重新获取。',
++                'unknown': '发送结果未确认，请先查收；如收到本次码可在有效期内验证。'}
++    return success(result, 'MAIL_' + result['send_state'].upper(), messages[result['send_state']])
++
++
++@password_reset_api.post('/verify')
++def verify():
++    return success(password_reset.verify(request.get_json()), 'RESET_VERIFIED', '验证码已验证，请在原截止前设置不同于当前密码的新密码。')
++
++
++@password_reset_api.post('/complete')
++def complete():
++    password_reset.finish(request.get_json())
++    return success(None, 'PASSWORD_RESET', '密码已重置，全部旧登录已失效，请使用新密码重新登录。')
+diff --git a/backend/app/data/password_reset.py b/backend/app/data/password_reset.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/data/password_reset.py
+@@ -0,0 +1,75 @@
++"""找回的参数化数据操作；提交和回滚只由最外层服务负责。"""
++
++
++def account_by_email(db, key):
++    return db.execute('SELECT * FROM accounts WHERE email_key=?', (key,)).fetchone()
++
++
++def account_by_id(db, account_id):
++    return db.execute('SELECT * FROM accounts WHERE id=?', (account_id,)).fetchone()
++
++
++def scope(db, account_id, key):
++    return db.execute("SELECT * FROM email_flows WHERE purpose='reset_password' AND subject_key=? AND target_email_key=?",
++                      (str(account_id), key)).fetchone()
++
++
++def invalidate_grants(db, account_id, now):
++    db.execute('''UPDATE reset_grants SET invalidated_at=COALESCE(invalidated_at,?)
++                  WHERE account_id=? AND consumed_at IS NULL''', (now, account_id))
++
++
++def prepare_flow(db, account, capability_hash, previous, now):
++    invalidate_grants(db, account['id'], now)
++    generation = previous['current_generation'] + 1 if previous else 1
++    if previous:
++        flow_id = previous['id']
++        db.execute('UPDATE email_challenges SET invalidated_at=COALESCE(invalidated_at,?) WHERE flow_id=? AND consumed_at IS NULL',
++                   (now, flow_id))
++        db.execute('''UPDATE email_flows SET target_email=?,current_generation=?,submission_version=?,flow_token_hash=?,
++                      resend_at=?,email_version=?,auth_version=?,closed_at=NULL WHERE id=?''',
++                   (account['email'], generation, generation, capability_hash, now + 60_000,
++                    account['email_version'], account['auth_version'], flow_id))
++    else:
++        flow_id = db.execute('''INSERT INTO email_flows(purpose,subject_key,account_id,target_email,target_email_key,
++                                current_generation,submission_version,flow_token_hash,resend_at,email_version,auth_version,created_at)
++                                VALUES('reset_password',?,?,?,?,?,?,?,?,?,?,?)''',
++                             (str(account['id']), account['id'], account['email'], account['email_key'], generation, generation,
++                              capability_hash, now + 60_000, account['email_version'], account['auth_version'], now)).lastrowid
++    return db.execute('SELECT * FROM email_flows WHERE id=?', (flow_id,)).fetchone()
++
++
++def consume_challenge(db, challenge_id, now):
++    db.execute('UPDATE email_challenges SET consumed_at=? WHERE id=?', (now, challenge_id))
++
++
++def issue_grant(db, digest, account, challenge):
++    db.execute('''INSERT INTO reset_grants(token_hash,account_id,email_version,auth_version,challenge_id,expires_at)
++                  VALUES(?,?,?,?,?,?)''', (digest, account['id'], account['email_version'], account['auth_version'],
++                                          challenge['id'], challenge['expires_at']))
++
++
++def grant(db, digest):
++    return db.execute('''SELECT g.*,c.consumed_at AS code_consumed_at,c.invalidated_at AS code_invalidated_at,
++                        c.generation,c.expires_at AS code_expires_at,f.purpose,f.account_id AS flow_account_id,
++                        f.subject_key,f.target_email_key,f.current_generation,f.closed_at,
++                        f.email_version AS flow_email_version,f.auth_version AS flow_auth_version
++                        FROM reset_grants g JOIN email_challenges c ON c.id=g.challenge_id
++                        JOIN email_flows f ON f.id=c.flow_id WHERE g.token_hash=?''', (digest,)).fetchone()
++
++
++def consume_grant(db, grant_id, now):
++    db.execute('UPDATE reset_grants SET consumed_at=? WHERE id=?', (now, grant_id))
++
++
++def replace_password(db, account_id, password_hash):
++    db.execute('UPDATE accounts SET password_hash=?,auth_version=auth_version+1 WHERE id=?', (password_hash, account_id))
++
++
++def close_capabilities(db, account_id, now):
++    invalidate_grants(db, account_id, now)
++    db.execute('''UPDATE email_challenges SET invalidated_at=COALESCE(invalidated_at,?) WHERE consumed_at IS NULL
++                  AND flow_id IN (SELECT id FROM email_flows WHERE account_id=? AND purpose='reset_password')''',
++               (now, account_id))
++    db.execute("UPDATE email_flows SET closed_at=? WHERE account_id=? AND purpose='reset_password' AND closed_at IS NULL",
++               (now, account_id))
+diff --git a/backend/app/services/password_reset.py b/backend/app/services/password_reset.py
+new file mode 100644
+--- /dev/null
++++ b/backend/app/services/password_reset.py
+@@ -0,0 +1,123 @@
++"""公开本人找回；验证码→一次能力→原子改密，不授予登录或资格。"""
++
++import hmac
++import secrets
++
++from flask import current_app
++from werkzeug.security import check_password_hash, generate_password_hash
++
++from ..data import password_reset as data, registration as verification_data
++from ..data.database import get_db, transaction
++from .email_verification import (now_ms, iso, token_hash, prepare_challenge, verify_challenge,
++                                 update_send_state, deliver)
++from .registration_inputs import RegistrationError, email_address, flow_request, password_value
++
++
++def unavailable():
++    return RegistrationError('RESET_UNAVAILABLE', '重置凭据已失效、已使用或账号凭据已变化，请按原流程重新办理。', 409)
++
++
++def send_callback(db, flow_id, generation, state):
++    update_send_state(db, flow_id, generation, state, now_ms())
++
++
++def begin(payload):
++    if not isinstance(payload, dict) or set(payload) != {'email'}:
++        raise RegistrationError('VALIDATION_ERROR', '找回仅接受当前邮箱字段。')
++    try:
++        _, key = email_address(payload['email'])
++    except ValueError as error:
++        raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段。', field_errors={'email': str(error)}) from None
++    db = get_db()
++    mail = current_app.extensions['mail']
++    if getattr(mail, 'configured', True) is False:
++        raise RegistrationError('MAIL_NOT_CONFIGURED', '邮件依赖未配置，请联系本机负责人配置后重试。', 503)
++    capability = secrets.token_urlsafe(32)
++    with transaction(db):
++        account = data.account_by_email(db, key)
++        if account is None:
++            raise RegistrationError('RESET_EMAIL_UNKNOWN', '该邮箱不是当前已注册邮箱，请核对地址或使用原系统登录名登录。', 409,
++                                    {'email': '请填写该账号当前已验证邮箱。'})
++        now = now_ms()
++        previous = data.scope(db, account['id'], key)
++        if previous and now < previous['resend_at']:
++            raise RegistrationError('RESEND_TOO_EARLY', '尚未到60秒，请等待后重新获取；原验证码或重置凭据未改变。', 409,
++                                    data={'resend_at': iso(previous['resend_at']), 'server_now': iso(now)})
++        flow = data.prepare_flow(db, account, token_hash(capability), previous, now)
++        code = prepare_challenge(db, flow, now)
++    state = deliver(mail, db, flow, code, send_callback, subject='重设本人密码验证码', purpose='找回并重设本人系统密码')
++    return {'flow_id': flow['id'], 'flow_token': capability, 'generation': flow['current_generation'],
++            'submission_version': flow['submission_version'], 'email': flow['target_email'], 'send_state': state,
++            'server_now': iso(now_ms()), 'expires_at': iso(now + 600_000), 'resend_at': iso(now + 60_000)}
++
++
++def verify(payload):
++    key = flow_request(payload, with_code=True, label='找回密码')
++    db = get_db()
++    wrong = None
++    capability = secrets.token_urlsafe(32)
++    with transaction(db):
++        now = now_ms()
++        flow = verification_data.flow(db, payload['flow_id'])
++        if (flow is None or flow['purpose'] != 'reset_password' or flow['account_id'] is None
++                or flow['subject_key'] != str(flow['account_id']) or flow['target_email_key'] != key
++                or flow['current_generation'] != payload['generation'] or flow['submission_version'] != payload['submission_version']
++                or not hmac.compare_digest(flow['flow_token_hash'], token_hash(payload['flow_token']))):
++            raise RegistrationError('FLOW_INVALID', '找回流程已失效或不匹配，请按原流程重新办理。', 409)
++        account = data.account_by_id(db, flow['account_id'])
++        if (account is None or account['email_key'] != key or flow['email_version'] != account['email_version']
++                or flow['auth_version'] != account['auth_version']):
++            raise unavailable()
++        challenge, wrong = verify_challenge(db, flow, payload['code'], now)
++        if wrong is None:
++            data.consume_challenge(db, challenge['id'], now)
++            data.issue_grant(db, token_hash(capability), account, challenge)
++            result = {'reset_grant': capability, 'email': flow['target_email'],
++                      'expires_at': iso(challenge['expires_at']), 'server_now': iso(now)}
++    if wrong:
++        raise wrong
++    return result
++
++
++def valid_grant(db, digest, now):
++    grant = data.grant(db, digest)
++    if (grant is None or grant['consumed_at'] is not None or grant['invalidated_at'] is not None
++            or now >= grant['expires_at'] or grant['expires_at'] > grant['code_expires_at']
++            or grant['purpose'] != 'reset_password' or grant['closed_at'] is not None
++            or grant['code_consumed_at'] is None or grant['code_invalidated_at'] is not None
++            or grant['generation'] != grant['current_generation']
++            or grant['flow_account_id'] != grant['account_id'] or grant['subject_key'] != str(grant['account_id'])):
++        raise unavailable()
++    account = data.account_by_id(db, grant['account_id'])
++    if (account is None or account['email_key'] != grant['target_email_key']
++            or account['email_version'] != grant['email_version'] or account['auth_version'] != grant['auth_version']
++            or grant['flow_email_version'] != account['email_version'] or grant['flow_auth_version'] != account['auth_version']):
++        raise unavailable()
++    return grant, account
++
++
++def finish(payload):
++    if (not isinstance(payload, dict) or set(payload) != {'reset_grant', 'password'}
++            or not isinstance(payload['reset_grant'], str) or len(payload['reset_grant']) != 43):
++        raise unavailable()
++    try:
++        password = password_value(payload['password'])
++    except ValueError as error:
++        raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段。', field_errors={'password': str(error)}) from None
++    db = get_db()
++    digest = token_hash(payload['reset_grant'])
++    _, original = valid_grant(db, digest, now_ms())
++    # 两次昂贵运算均在写锁外；写锁内只比原始hash/版本，不重复慢哈希。
++    if check_password_hash(original['password_hash'], password):
++        raise RegistrationError('PASSWORD_UNCHANGED', '新密码不能与当前密码相同，请设置不同的新密码。', 422,
++                                {'password': '请使用不同于当前密码的新密码。'})
++    replacement = generate_password_hash(password, method='scrypt')
++    with transaction(db):
++        now = now_ms()
++        grant, latest = valid_grant(db, digest, now)
++        if (latest['password_hash'] != original['password_hash'] or latest['auth_version'] != original['auth_version']
++                or latest['email_version'] != original['email_version']):
++            raise unavailable()
++        data.consume_grant(db, grant['id'], now)
++        data.replace_password(db, latest['id'], replacement)
++        data.close_capabilities(db, latest['id'], now)
+diff --git a/backend/migrations/0005_password_reset.sql b/backend/migrations/0005_password_reset.sql
+new file mode 100644
+--- /dev/null
++++ b/backend/migrations/0005_password_reset.sql
+@@ -0,0 +1,13 @@
++CREATE TABLE reset_grants (
++    id INTEGER PRIMARY KEY,
++    token_hash TEXT NOT NULL UNIQUE,
++    account_id INTEGER NOT NULL REFERENCES accounts(id),
++    email_version INTEGER NOT NULL CHECK (email_version >= 1),
++    auth_version INTEGER NOT NULL CHECK (auth_version >= 1),
++    challenge_id INTEGER NOT NULL UNIQUE REFERENCES email_challenges(id),
++    expires_at INTEGER NOT NULL,
++    consumed_at INTEGER,
++    invalidated_at INTEGER
++);
++
++CREATE INDEX ix_reset_grants_account ON reset_grants(account_id);
+diff --git a/backend/tests/test_password_reset.py b/backend/tests/test_password_reset.py
+new file mode 100644
+--- /dev/null
++++ b/backend/tests/test_password_reset.py
+@@ -0,0 +1,352 @@
++"""1.9原请求/CSRF/文件库；虚构配置与MockSMTP，不使用个人材料。"""
++
++import json
++import re
++import shutil
++import sqlite3
++
++import pytest
++from werkzeug.security import check_password_hash
++
++from app import create_app
++from app.data.database import opened
++from app.data.migrations import MIGRATIONS, upgrade, validate
++from app.infrastructure.mail import MailDependency
++from app.services import password_reset as service
++from test_auth import register, login
++from test_registration import rows, DETAILS, start as register_start, binding as register_binding
++from test_email_change import start as change_start, post as change_post, binding as change_binding
++from test_membership_review import setup, post as review
++from test_membership_revocation import revoke
++from test_membership import post as apply
++
++PATH = '/api/auth/password-reset/'
++NEW_PASSWORD = '  虚构新密码Reset_19  '
++TABLES = ['accounts', 'email_flows', 'email_challenges', 'reset_grants']
++
++
++def post(client, action, body):
++    csrf = client.get('/api/auth/csrf').json['data']['csrf_token']
++    return client.post(PATH + action, json=body, headers={'X-CSRFToken': csrf})
++
++
++def binding(flow, code):
++    return {k: flow[k] for k in ('flow_id', 'flow_token', 'generation', 'submission_version', 'email')} | {'code': code}
++
++
++def start(app, client, email=DETAILS['email']):
++    response = post(client, 'start', {'email': email})
++    assert response.status_code == 200, response.json['code']
++    code = re.search(r'验证码：([0-9]{6})', app.extensions['mail'].deliveries[-1]['body']).group(1)
++    return response.json['data'], code
++
++
++def grant(app, client, email=DETAILS['email']):
++    flow, code = start(app, client, email)
++    response = post(client, 'verify', binding(flow, code))
++    assert response.status_code == 200, response.json['code']
++    return flow, code, response.json['data']
++
++
++def complete(client, capability, password=NEW_PASSWORD):
++    return post(client, 'complete', {'reset_grant': capability['reset_grant'], 'password': password})
++
++
++def snapshot(app):
++    return {table: rows(app, table) for table in TABLES}
++
++
++@pytest.fixture
++def owner(app, client):
++    account = register(app, client)
++    assert login(client).status_code == 200
++    return client, account
++
++
++def test_public_reset_all_old_sessions_dual_login_and_other_account(owner, app, caplog):
++    first, account = owner
++    second = app.test_client(); assert login(second).status_code == 200
++    other = app.test_client(); register(app, other, login_name='Other19', email='other19@example.org')
++    assert login(other, 'Other19').status_code == 200
++    anonymous = app.test_client()
++    before = rows(app, 'accounts')
++    flow, code, capability = grant(app, anonymous)
++    assert anonymous.get('/api/me/account').status_code == 401
++    assert rows(app, 'accounts') == before
++    stored = rows(app, 'reset_grants')[0]
++    assert stored['token_hash'] != capability['reset_grant'] and stored['consumed_at'] is None
++    assert capability['expires_at'] == flow['expires_at']
++    assert post(anonymous, 'verify', binding(flow, code)).json['code'] == 'CODE_UNAVAILABLE'
++    response = complete(anonymous, capability)
++    assert response.json['code'] == 'PASSWORD_RESET' and response.json['data'] is None
++    assert anonymous.get('/api/me/account').status_code == 401  # 成功不自动登录
++    saved = rows(app, 'accounts')[0]
++    assert saved['auth_version'] == 2 and check_password_hash(saved['password_hash'], NEW_PASSWORD)
++    assert {k:v for k,v in saved.items() if k not in {'password_hash','auth_version'}} == {
++        k:v for k,v in account.items() if k not in {'password_hash','auth_version'}}
++    for c in [first, second]:
++        for path in ['/api/auth/context','/api/me/account','/api/me/membership-application',
++                     '/api/platform-accounts/lookup?platform_account=any', '/api/management/members']:
++            denied = c.get(path)
++            assert denied.status_code == 401 and denied.json['code'] == 'SESSION_RESET'
++            assert not denied.json.get('data') and denied.headers['Cache-Control'] == 'no-store'
++    assert other.get('/api/me/account').status_code == 200
++    for identifier in [account['email'], account['login_name']]:
++        assert login(app.test_client(), identifier).status_code == 401
++        assert login(app.test_client(), identifier, NEW_PASSWORD).json['data']['account']['account_id'] == account['id']
++    assert complete(anonymous, capability).json['code'] == 'RESET_UNAVAILABLE'
++    assert rows(app, 'reset_grants')[0]['consumed_at'] is not None
++    for secret in [NEW_PASSWORD, code, capability['reset_grant'], flow['flow_token']]:
++        assert secret not in caplog.text and secret not in response.text
++    print('AC07：两个独立旧Cookie全部已交付受保护入口401；双入口旧密码拒绝/新密码同ID；其他账号保持；无自动登录。')
++
++
++@pytest.mark.parametrize('value', ['', 'bad', None, 1, 'x@example.org\r\nBcc:y@example.org'])
++def test_invalid_email_no_mutation(owner, app, value):
++    before = snapshot(app)
++    response = post(app.test_client(), 'start', {'email': value})
++    assert response.status_code == 422 and 'email' in response.json['field_errors']
++    assert snapshot(app) == before
++
++
++def test_email_key_and_unknown_do_not_reset_original(app, client):
++    account = register(app, client, email='Local.Name+Tag@例子。公司.cn')
++    flow, code = start(app, app.test_client(), ' Local.Name+Tag@XN--FSQU00A.XN--55QX5D.CN ')
++    assert flow['email'] == account['email']
++    assert post(client, 'verify', binding(flow, code)).status_code == 200
++    before = snapshot(app)
++    for email in ['local.name+Tag@例子.公司.cn','LocalName@例子.公司.cn','unregistered@example.org']:
++        r = post(client, 'start', {'email': email})
++        assert r.json['code'] == 'RESET_EMAIL_UNKNOWN' and not r.json.get('data')
++    assert snapshot(app) == before
++
++
++@pytest.mark.parametrize('candidate,valid', [
++    ('a'*7,False),('a'*8,True),('a'*128,True),('a'*129,False),(' '*8,False),
++    ('\u3000'*8,False),('１２３４５６７８',False),('١٢٣٤٥٦٧٨',False),('12345678',False),
++    ('中文密码测试十九',True),('😀'*8,True),('😀'*128,True),('  abcdef  ',True),
++    ('abcdefgh',True),('ABCDEFGH',True),('²'*8,True),('e\u0301'*4,True)])
++def test_password_policy_raw_codepoints_and_reusable_grant(owner, app, candidate, valid):
++    c = app.test_client(); _, _, capability = grant(app, c)
++    before = rows(app, 'accounts')
++    r = complete(c, capability, candidate)
++    assert r.status_code == (200 if valid else 422)
++    if valid:
++        saved = rows(app, 'accounts')[0]
++        assert check_password_hash(saved['password_hash'], candidate)
++        if candidate != candidate.strip(): assert not check_password_hash(saved['password_hash'], candidate.strip())
++    else:
++        assert rows(app, 'accounts') == before and rows(app, 'reset_grants')[0]['consumed_at'] is None
++        assert complete(c, capability).status_code == 200
++
++
++def test_same_current_refused_and_historical_password_allowed(owner, app, monkeypatch):
++    clock=[1_800_000_000_000]; monkeypatch.setattr(service,'now_ms',lambda:clock[0])
++    c=app.test_client(); _,_,capability=grant(app,c)
++    before=rows(app,'accounts')
++    assert complete(c,capability,DETAILS['password']).json['code']=='PASSWORD_UNCHANGED'
++    assert rows(app,'accounts')==before and rows(app,'reset_grants')[0]['consumed_at'] is None
++    assert complete(c,capability).status_code==200
++    clock[0]+=60000
++    _,_,new=grant(app,c)
++    assert complete(c,new,DETAILS['password']).status_code==200
++    assert rows(app,'accounts')[0]['auth_version']==3
++    print('AC05：相同当前密码不消费；第二次重置允许回到已成为历史的原密码，无历史密码禁用库。')
++
++
++@pytest.mark.parametrize('value', [123456,'１２３４５６','12345','1234567',' 123456','12345a',None])
++def test_code_ascii_format(owner, app, value):
++    c=app.test_client(); flow,_=start(app,c)
++    assert post(c,'verify',binding(flow,value)).status_code==422
++    assert rows(app,'email_challenges')[-1]['failed_attempts']==0
++
++
++def test_five_errors_commit_and_leading_zero(owner, app, monkeypatch):
++    monkeypatch.setattr(service.secrets,'randbelow',lambda _:1234)
++    c=app.test_client(); flow,code=start(app,c); assert code=='001234'
++    for i in range(1,6):
++        assert post(c,'verify',binding(flow,'009999')).status_code==422
++        assert rows(app,'email_challenges')[-1]['failed_attempts']==i
++    assert post(c,'verify',binding(flow,code)).json['code']=='CODE_UNAVAILABLE'
++    assert rows(app,'reset_grants')==[]
++
++
++@pytest.mark.parametrize('elapsed', [599999,600000,600001])
++@pytest.mark.parametrize('stage', ['code','grant'])
++def test_expiry_no_extension(owner, app, monkeypatch, elapsed, stage):
++    clock=[1_800_000_000_000]; monkeypatch.setattr(service,'now_ms',lambda:clock[0])
++    c=app.test_client(); flow,code=start(app,c)
++    if stage=='grant':
++        clock[0]+=599000
++        capability=post(c,'verify',binding(flow,code)).json['data']
++        assert capability['expires_at']==flow['expires_at']
++    clock[0]=1_800_000_000_000+elapsed
++    r=post(c,'verify',binding(flow,code)) if stage=='code' else complete(c,capability)
++    assert r.status_code==(200 if elapsed<600000 else 409)
++
++
++@pytest.mark.parametrize('state', ['accepted','unknown','failed'])
++def test_resend_scope_rotation_and_failure_no_restore(owner, app, monkeypatch, state):
++    clock=[1_800_000_000_000]; monkeypatch.setattr(service,'now_ms',lambda:clock[0])
++    candidates=iter([1234,1234,9876]); monkeypatch.setattr(service.secrets,'randbelow',lambda _:next(candidates))
++    c=app.test_client(); flow,code,capability=grant(app,c)
++    before=snapshot(app); clock[0]+=59999
++    early=post(app.test_client(),'start',{'email':DETAILS['email']})
++    assert early.json['code']=='RESEND_TOO_EARLY' and 'flow_token' not in early.text
++    assert snapshot(app)==before
++    mail=app.extensions['mail']; original=mail.send
++    def send(**kwargs): original(**kwargs); return state
++    monkeypatch.setattr(mail,'send',send); clock[0]+=1
++    newer,new_code=start(app,c)
++    assert new_code=='009876' and newer['flow_token']!=flow['flow_token']
++    assert complete(c,capability).json['code']=='RESET_UNAVAILABLE'
++    assert post(c,'verify',binding(flow,code)).json['code']=='FLOW_INVALID'
++    r=post(c,'verify',binding(newer,new_code))
++    assert r.status_code==(409 if state=='failed' else 200)
++    assert rows(app,'accounts')[0]['auth_version']==1
++
++
++def test_unconfigured_and_prepared_callback_failure(owner, app, monkeypatch):
++    c=app.test_client(); mail=app.extensions['mail']; app.extensions['mail']=MailDependency()
++    before=snapshot(app)
++    assert post(c,'start',{'email':DETAILS['email']}).json['code']=='MAIL_NOT_CONFIGURED'
++    assert snapshot(app)==before
++    app.extensions['mail']=mail
++    def fail(*_): raise sqlite3.OperationalError('明确虚构回写失败')
++    monkeypatch.setattr(service,'send_callback',fail)
++    flow,code=start(app,c)
++    assert flow['send_state']=='unknown' and rows(app,'email_challenges')[-1]['send_state']=='prepared'
++    assert post(c,'verify',binding(flow,code)).status_code==200
++
++
++def test_csrf_binding_strict_fields_cross_purpose_and_no_secret_storage(owner, app):
++    c=app.test_client(); flow,code=start(app,c)
++    registration,regcode=register_start(app,app.test_client(),login_name='Unfinished19',email='unregistered19@example.org')
++    changed,changecode=change_start(app,owner[0])
++    for f,otp in [(registration,regcode),(changed,changecode)]:
++        assert post(c,'verify',binding(f,otp)).json['code']=='FLOW_INVALID'
++    for key,value in [('flow_token','x'*43),('email','other19@example.org'),('generation',2),('submission_version',2)]:
++        assert post(c,'verify',binding(flow,code)|{key:value}).json['code']=='FLOW_INVALID'
++    capability=post(c,'verify',binding(flow,code)).json['data']
++    bodies={'start':{'email':DETAILS['email']},'verify':binding(flow,code),
++            'complete':{'reset_grant':capability['reset_grant'],'password':NEW_PASSWORD}}
++    before=snapshot(app)
++    for action,body in bodies.items():
++        for headers in [{},{'X-CSRFToken':'bad'}]:
++            assert c.post(PATH+action,json=body,headers=headers).json['code']=='CSRF_INVALID'
++        for extra in [{'account_id':owner[1]['id']},{'role':'head'}]:
++            assert post(c,action,body|extra).status_code in {409,422}
++        assert post(c,action+'?token=fictional',body).status_code==422
++    for value in ['x'*43,'short',None,1]:
++        assert post(c,'complete',{'reset_grant':value,'password':NEW_PASSWORD}).json['code']=='RESET_UNAVAILABLE'
++    assert snapshot(app)==before
++    serialized=json.dumps(snapshot(app),ensure_ascii=False)
++    assert capability['reset_grant'] not in serialized and flow['flow_token'] not in serialized
++    with c.session_transaction() as session:
++        assert not any(k in session for k in ['reset_grant','password','code','flow_token'])
++
++
++@pytest.mark.parametrize('phase', ['consume_challenge','issue_grant'])
++def test_verification_failure_rolls_back_code_and_grant(owner, app, monkeypatch, phase):
++    c=app.test_client(); flow,code=start(app,c); before=snapshot(app)
++    original=getattr(service.data,phase)
++    def fail(*args): original(*args); raise RuntimeError('明确虚构验证中段故障')
++    monkeypatch.setattr(service.data,phase,fail)
++    assert post(c,'verify',binding(flow,code)).status_code==500 and snapshot(app)==before
++    monkeypatch.setattr(service.data,phase,original)
++    assert post(c,'verify',binding(flow,code)).status_code==200
++
++
++@pytest.mark.parametrize('phase', ['consume_grant','replace_password','close_capabilities'])
++def test_completion_failure_rolls_back_everything_then_retry(owner, app, monkeypatch, phase):
++    c=app.test_client(); _,_,capability=grant(app,c); before=snapshot(app)
++    original=getattr(service.data,phase)
++    def fail(*args): original(*args); raise RuntimeError('明确虚构改密中段故障')
++    monkeypatch.setattr(service.data,phase,fail)
++    assert complete(c,capability).status_code==500 and snapshot(app)==before
++    assert login(app.test_client()).status_code==200
++    monkeypatch.setattr(service.data,phase,original)
++    assert complete(c,capability).status_code==200
++
++
++@pytest.mark.parametrize('stage', ['flow','grant'])
++def test_real_email_change_invalidates_old_reset(owner, app, stage):
++    own,account=owner; c=app.test_client(); flow,code=start(app,c)
++    capability=post(c,'verify',binding(flow,code)).json['data'] if stage=='grant' else None
++    change,otp=change_start(app,own,'current19@example.org')
++    assert change_post(own,'complete',change_binding(change,otp)).status_code==200
++    before=rows(app,'accounts')
++    r=complete(c,capability) if capability else post(c,'verify',binding(flow,code))
++    assert r.status_code==409 and rows(app,'accounts')==before
++    if capability: assert rows(app,'reset_grants')[0]['invalidated_at'] is not None
++    assert post(c,'start',{'email':account['email']}).json['code']=='RESET_EMAIL_UNKNOWN'
++    _,_,new=grant(app,c,'current19@example.org'); assert complete(c,new).status_code==200
++    assert rows(app,'accounts')[0]['id']==account['id']
++
++
++def test_real_reset_before_old_email_change_rejects_and_email_change_fault_rolls_back_grant(owner, app, monkeypatch):
++    own,_=owner; c=app.test_client(); _,_,capability=grant(app,c)
++    change,otp=change_start(app,own)
++    from app.services import email_change
++    original=email_change.data.close_old_capabilities
++    def fail(*args): original(*args); raise RuntimeError('明确虚构换绑废grant失败')
++    monkeypatch.setattr(email_change.data,'close_old_capabilities',fail); before=snapshot(app)
++    assert change_post(own,'complete',change_binding(change,otp)).status_code==500
++    assert snapshot(app)==before
++    monkeypatch.setattr(email_change.data,'close_old_capabilities',original)
++    assert complete(c,capability).status_code==200
++    assert change_post(own,'complete',change_binding(change,otp)).json['code']=='SESSION_RESET'
++    assert rows(app,'accounts')[0]['email']==DETAILS['email']
++
++
++@pytest.mark.parametrize('status', ['pending','rejected','active','revoked','reapplied','head'])
++def test_real_status_paths_do_not_restore_qualification_or_change_identity(setup, app, status):
++    head,head_account,clients,accounts=setup
++    own,account=clients[0],accounts[0]
++    if status=='rejected': assert review(head,account['id'],'rejected',reason='虚构未通过').status_code==200
++    if status in {'active','revoked','reapplied'}:
++        assert review(head,account['id']).status_code==200
++    if status in {'revoked','reapplied'}:
++        assert revoke(head,account['id']).status_code==200
++    if status=='reapplied':
++        assert apply(own,dict(platform_account='Platform14_0',research_group='重申虚构组',expected_version=2)).status_code==200
++    if status=='head': own,account=head,head_account
++    assert review(head,accounts[1]['id']).status_code==200
++    lookup='/api/platform-accounts/lookup?platform_account=Platform14_1'
++    assert clients[1].get(lookup).json['data']['contact']['email']==accounts[1]['email']
++    before={t:rows(app,t) for t in ['accounts','verified_profiles','membership_applications','administration_head']}
++    resetter=app.test_client(); _,_,capability=grant(app,resetter,account['email'])
++    assert complete(resetter,capability).status_code==200
++    fresh=app.test_client(); result=login(fresh,account['login_name'],NEW_PASSWORD)
++    assert result.status_code==200 and result.json['data']['account']['account_id']==account['id']
++    for t in before.keys()-{'accounts'}: assert rows(app,t)==before[t]
++    for saved,old in zip(rows(app,'accounts'),before['accounts']):
++        assert all(saved[k]==v for k,v in old.items() if k not in {'password_hash','auth_version'})
++    r=fresh.get(lookup)
++    if status in {'active','head'}: assert r.status_code==200
++    else: assert r.status_code==403 and not r.json.get('data') and accounts[1]['email'] not in r.text
++    print('AC11真实前置状态 '+status+'：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。')
++
++
++def test_restart_and_new_schema_upgrade_preserve_records(owner, app, tmp_path):
++    c=app.test_client(); _,_,capability=grant(app,c); assert complete(c,capability).status_code==200
++    before=snapshot(app)
++    restarted=create_app({'APP_MODE':'bootstrap','DATABASE_PATH':app.config['DATABASE_PATH'],
++        'SECRET_KEY':'fictional19-signing-'*4,'OTP_HMAC_KEY':'fictional19-hmac-'*4})
++    assert login(restarted.test_client(),password=NEW_PASSWORD).status_code==200
++    assert snapshot(app)==before
++    old_chain=tmp_path/'old-chain'; old_chain.mkdir()
++    for p in sorted(MIGRATIONS.glob('*.sql'))[:4]: shutil.copy2(p,old_chain/p.name)
++    old=tmp_path/'old.sqlite3'; upgrade(old,directory=old_chain)
++    with opened(old) as db:
++        db.execute("INSERT INTO accounts(login_name,login_key,email,email_key,password_hash,created_at) VALUES('Old19','old19','old19@example.org','old19@example.org','fictional-hash',1)")
++        original=[tuple(r) for r in db.execute('SELECT * FROM accounts')]
++    result=upgrade(old); assert result['version']==5 and result['applied']==1 and result['backup']
++    with opened(old) as db:
++        assert validate(db)==5 and [tuple(r) for r in db.execute('SELECT * FROM accounts')]==original
++        assert db.execute('SELECT count(*) FROM reset_grants').fetchone()[0]==0
++        with pytest.raises(sqlite3.IntegrityError):
++            db.execute("INSERT INTO reset_grants(token_hash,account_id,email_version,auth_version,challenge_id,expires_at) VALUES('fictional',999,1,1,999,1)")
++    with opened(result['backup']) as db:
++        assert db.execute('PRAGMA user_version').fetchone()[0]==4
++        assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='reset_grants'").fetchone()
+diff --git a/backend/tests/test_password_reset_concurrency.py b/backend/tests/test_password_reset_concurrency.py
+new file mode 100644
+--- /dev/null
++++ b/backend/tests/test_password_reset_concurrency.py
+@@ -0,0 +1,222 @@
++"""同一临时文件库、独立真实请求/连接、屏障/受控先后及第三连接核对。"""
++
++from concurrent.futures import ThreadPoolExecutor
++from contextlib import contextmanager
++from threading import Barrier, Event, local, get_ident
++import json
++import time
++
++import pytest
++from werkzeug.security import check_password_hash
++
++from app.data.database import opened, transaction
++from app.services import password_reset as service, email_change, auth
++from test_auth import login
++from test_registration import rows, DETAILS
++from test_password_reset import owner, start, grant, post, binding, complete, snapshot, NEW_PASSWORD
++from test_email_change import start as change_start, post as change_post, binding as change_binding
++
++
++def race(monkeypatch, actions, modules=(service,), winner=None):
++    barrier, done, actor, trace = Barrier(2), Event(), local(), []
++    originals = [(module,module.get_db) for module in modules]
++    def wrapper(original):
++        def connected():
++            db=original()
++            trace.append(dict(actor=actor.name,thread=get_ident(),connection=id(db),entered_ns=time.monotonic_ns()))
++            barrier.wait(timeout=10)
++            if winner and actor.name!=winner: assert done.wait(timeout=10)
++            return db
++        return connected
++    for module,original in originals: monkeypatch.setattr(module,'get_db',wrapper(original))
++    def submit(name,action):
++        actor.name=name
++        try:
++            r=action()
++            return dict(status=r.status_code,code=r.json['code'],data=r.json.get('data'),finished_ns=time.monotonic_ns())
++        finally:
++            if name==winner: done.set()
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        jobs={name:pool.submit(submit,name,action) for name,action in actions.items()}
++        results={name:job.result(timeout=20) for name,job in jobs.items()}
++    for module,original in originals: monkeypatch.setattr(module,'get_db',original)
++    assert len({r['connection'] for r in trace})==len({r['thread'] for r in trace})==2
++    assert max(r['entered_ns'] for r in trace)<min(r['finished_ns'] for r in results.values())
++    print(json.dumps(dict(trace=trace,winner=winner,responses={n:{k:v for k,v in r.items() if k!='data'} for n,r in results.items()}),ensure_ascii=False))
++    return results
++
++
++@pytest.mark.parametrize('kind',['code','grant','scope'])
++def test_simultaneous_single_winner(owner,app,monkeypatch,kind):
++    a,b=app.test_client(),app.test_client()
++    if kind=='scope':
++        actions={n:(lambda c=c:post(c,'start',{'email':DETAILS['email']})) for n,c in [('a',a),('b',b)]}
++    elif kind=='code':
++        flow,code=start(app,a)
++        actions={n:(lambda c=c:post(c,'verify',binding(flow,code))) for n,c in [('a',a),('b',b)]}
++    else:
++        _,_,capability=grant(app,a)
++        actions={n:(lambda c=c,p=p:complete(c,capability,p)) for n,c,p in [('a',a,NEW_PASSWORD),('b',b,'虚构竞争新密码B_19')]}
++    results=race(monkeypatch,actions)
++    assert sorted(r['status'] for r in results.values())==[200,409]
++    saved=rows(app,'accounts')[0]
++    if kind=='scope':
++        assert len([f for f in rows(app,'email_flows') if f['purpose']=='reset_password'])==1
++        denied=next(r for r in results.values() if r['status']==409)
++        assert denied['code']=='RESEND_TOO_EARLY' and 'flow_token' not in json.dumps(denied)
++    elif kind=='code':
++        assert len(rows(app,'reset_grants'))==1
++        assert sum(c['consumed_at'] is not None for c in rows(app,'email_challenges') if c['flow_id']==flow['flow_id'])==1
++        assert saved['auth_version']==1
++    else:
++        win=next(n for n,r in results.items() if r['status']==200)
++        assert check_password_hash(saved['password_hash'],NEW_PASSWORD if win=='a' else '虚构竞争新密码B_19')
++        assert saved['auth_version']==2 and rows(app,'reset_grants')[0]['consumed_at'] is not None
++
++
++@pytest.mark.parametrize('winner',['resend','verify','fifth_wrong','correct'])
++def test_controlled_resend_or_fifth_error_with_verification(owner,app,monkeypatch,winner):
++    clock=[1_800_000_000_000]; monkeypatch.setattr(service,'now_ms',lambda:clock[0])
++    a,b=app.test_client(),app.test_client(); flow,code=start(app,a)
++    if winner in {'fifth_wrong','correct'}:
++        wrong='000000' if code!='000000' else '000001'
++        for _ in range(4): assert post(a,'verify',binding(flow,wrong)).status_code==422
++        actions={'fifth_wrong':lambda:post(a,'verify',binding(flow,wrong)), 'correct':lambda:post(b,'verify',binding(flow,code))}
++    else:
++        clock[0]+=60000
++        actions={'resend':lambda:post(a,'start',{'email':DETAILS['email']}), 'verify':lambda:post(b,'verify',binding(flow,code))}
++    results=race(monkeypatch,actions,winner=winner)
++    if winner=='resend':
++        assert results['verify']['code']=='FLOW_INVALID' and not rows(app,'reset_grants')
++    elif winner=='verify':
++        assert results['verify']['status']==200 and results['resend']['status']==200
++        assert rows(app,'reset_grants')[0]['invalidated_at'] is not None
++        assert complete(a,results['verify']['data']).json['code']=='RESET_UNAVAILABLE'
++    elif winner=='fifth_wrong':
++        assert results['correct']['code']=='CODE_UNAVAILABLE'
++        assert rows(app,'email_challenges')[-1]['failed_attempts']==5
++    else:
++        assert results['correct']['status']==200 and results['fifth_wrong']['status']==409
++        assert rows(app,'email_challenges')[-1]['failed_attempts']==4
++
++
++@pytest.mark.parametrize('winner',['change','reset'])
++def test_real_change_and_reset_two_orders(owner,app,monkeypatch,winner):
++    own,_=owner; c=app.test_client(); _,_,capability=grant(app,c)
++    change,code=change_start(app,own,'race-current19@example.org')
++    results=race(monkeypatch,{'change':lambda:change_post(own,'complete',change_binding(change,code)),
++                              'reset':lambda:complete(c,capability)},modules=(service,email_change),winner=winner)
++    assert results[winner]['status']==200
++    saved=rows(app,'accounts')[0]
++    if winner=='change':
++        assert results['reset']['code']=='RESET_UNAVAILABLE'
++        assert saved['email_version']==2 and saved['auth_version']==1
++        assert rows(app,'reset_grants')[0]['invalidated_at'] is not None
++    else:
++        assert results['change']['code']=='SESSION_RESET'
++        assert saved['email_version']==1 and saved['auth_version']==2
++
++
++@pytest.mark.parametrize('winner',['reset','login'])
++def test_login_validated_old_hash_then_real_reset(owner,app,monkeypatch,winner):
++    c=app.test_client(); pending=app.test_client(); _,_,capability=grant(app,c)
++    verified,release=Event(),Event(); trace=[]
++    original=auth.check_password_hash
++    def delayed(hash_value,password):
++        result=original(hash_value,password)
++        trace.append(dict(phase='old_password_verified_without_write_lock',at_ns=time.monotonic_ns()))
++        verified.set(); assert release.wait(timeout=10)
++        return result
++    monkeypatch.setattr(auth,'check_password_hash',delayed)
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        job=pool.submit(login,pending)
++        assert verified.wait(timeout=10)
++        if winner=='reset':
++            assert complete(c,capability).status_code==200
++            trace.append(dict(phase='reset_committed',at_ns=time.monotonic_ns()))
++            release.set(); response=job.result(timeout=10)
++            assert response.json['code']=='LOGIN_CHANGED'
++        else:
++            release.set(); response=job.result(timeout=10); assert response.status_code==200
++            assert complete(c,capability).status_code==200
++        assert pending.get('/api/me/account').status_code==401
++    monkeypatch.setattr(auth,'check_password_hash',original)
++    assert login(app.test_client(),password=NEW_PASSWORD).status_code==200
++    assert rows(app,'accounts')[0]['auth_version']==2
++    print(json.dumps(dict(case='真实登录旧密码锁外验证与重置',winner=winner,trace=trace,old_request=response.json['code'],old_cookie_rejected=True),ensure_ascii=False))
++
++
++def test_hash_work_does_not_hold_lock_and_locked_finish_rechecks_expiry(owner,app,monkeypatch):
++    clock=[1_800_000_000_000]; monkeypatch.setattr(service,'now_ms',lambda:clock[0])
++    c=app.test_client(); _,_,capability=grant(app,c)
++    original=service.generate_password_hash
++    def hashing(*args,**kwargs):
++        with opened(app.config['DATABASE_PATH']) as db:
++            with transaction(db): db.execute('UPDATE accounts SET email=email')
++        value=original(*args,**kwargs); clock[0]+=600000
++        return value
++    monkeypatch.setattr(service,'generate_password_hash',hashing)
++    before=snapshot(app)
++    assert complete(c,capability).json['code']=='RESET_UNAVAILABLE'
++    assert snapshot(app)==before
++
++
++def test_smtp_wait_other_write_and_new_generation_consumed_before_late_callback(owner,app,monkeypatch):
++    clock=[1_800_000_000_000]; monkeypatch.setattr(service,'now_ms',lambda:clock[0])
++    entered,release=Event(),Event(); mail=app.extensions['mail']; original=mail.send
++    def delayed(**kwargs):
++        original(**kwargs)
++        if not entered.is_set(): entered.set(); assert release.wait(timeout=10)
++        return 'accepted'
++    monkeypatch.setattr(mail,'send',delayed)
++    a,b=app.test_client(),app.test_client()
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        job=pool.submit(post,a,'start',{'email':DETAILS['email']})
++        assert entered.wait(timeout=10)
++        with opened(app.config['DATABASE_PATH']) as db:
++            with transaction(db): db.execute('UPDATE accounts SET email=email')
++        clock[0]+=60000
++        flow,code,capability=grant(app,b)
++        assert complete(b,capability).status_code==200 and not job.done()
++        release.set(); old=job.result(timeout=10).json['data']
++    assert old['generation']==1 and flow['generation']==2
++    current=next(f for f in rows(app,'email_flows') if f['id']==flow['flow_id'])
++    assert current['current_generation']==2 and current['closed_at'] is not None
++    assert post(a,'verify',binding(old,'000000')).status_code==409
++    assert rows(app,'reset_grants')[0]['consumed_at'] is not None
++    print('AC03：SMTP等待期间第三连接写入、新代验证和改密完成；晚回调不复活旧代或覆盖消费/关闭。')
++
++
++def test_database_busy_rollback_no_partial_consumption(owner,app):
++    c=app.test_client(); _,_,capability=grant(app,c); before=snapshot(app)
++    app.config['DB_BUSY_TIMEOUT_MS']=1
++    with opened(app.config['DATABASE_PATH']) as blocker:
++        with transaction(blocker):
++            response=complete(c,capability)
++            assert response.status_code==503 and response.json['code']=='DATABASE_BUSY'
++    assert snapshot(app)==before
++    assert complete(c,capability).status_code==200
++
++
++def test_new_reset_wins_while_old_reset_hash_is_in_flight(owner,app,monkeypatch):
++    clock=[1_800_000_000_000]; monkeypatch.setattr(service,'now_ms',lambda:clock[0])
++    first,second=app.test_client(),app.test_client(); _,_,old=grant(app,first)
++    entered,release=Event(),Event(); original=service.generate_password_hash
++    def delayed(*args,**kwargs):
++        result=original(*args,**kwargs)
++        if not entered.is_set(): entered.set(); assert release.wait(timeout=10)
++        return result
++    monkeypatch.setattr(service,'generate_password_hash',delayed)
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        pending=pool.submit(complete,first,old)
++        assert entered.wait(timeout=10)
++        clock[0]+=60000
++        _,_,new=grant(app,second)
++        winner_password='虚构新一轮胜者密码_19'
++        assert complete(second,new,winner_password).status_code==200
++        release.set(); assert pending.result(timeout=10).json['code']=='RESET_UNAVAILABLE'
++    saved=rows(app,'accounts')[0]
++    assert saved['auth_version']==2 and check_password_hash(saved['password_hash'],winner_password)
++    grants=rows(app,'reset_grants')
++    assert grants[0]['consumed_at'] is None and grants[0]['invalidated_at'] is not None and grants[1]['consumed_at'] is not None
++    print('AC06/09：旧改密在锁外哈希期间，新一轮真实发码/验证/改密先完成；旧请求锁内重验后拒绝，不能覆盖新密码。')
+diff --git a/frontend/src/password-reset.js b/frontend/src/password-reset.js
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/password-reset.js
+@@ -0,0 +1,99 @@
++import { reactive, ref } from 'vue'
++import { request } from './api.js'
++import { emailError, passwordError } from './registration.js'
++
++export const passwordResetNotice = ref('')
++export const passwordResetPath = '/api/auth/password-reset/'
++const rejected = new Set(['VALIDATION_ERROR', 'RESET_EMAIL_UNKNOWN', 'RESEND_TOO_EARLY', 'MAIL_NOT_CONFIGURED',
++  'FLOW_INVALID', 'CODE_UNAVAILABLE', 'CODE_INCORRECT', 'RESET_UNAVAILABLE', 'PASSWORD_UNCHANGED', 'CSRF_INVALID', 'DATABASE_BUSY'])
++
++export function createPasswordReset(send = request, clock = () => performance.now()) {
++  const state = reactive({ email: '', code: '', password: '', phase: 'email', flow: null, grant: null,
++    busy: false, fields: {}, error: '', notice: '', uncertainty: '', tick: clock(), resendAt: 0, expiresAt: 0 })
++  let active = true, sequence = 0, deadlineEmail = ''
++  const tick = () => { state.tick = clock() }
++  const remaining = () => Math.max(0, Math.ceil((state.expiresAt - state.tick) / 1000))
++  const cooldown = () => state.phase === 'email' && state.email !== deadlineEmail ? 0 : Math.max(0, Math.ceil((state.resendAt - state.tick) / 1000))
++  function clearSecrets() { state.code = ''; state.password = ''; state.grant = null; state.flow = null }
++  function timing(data) {
++    const now = clock(), server = Date.parse(data.server_now)
++    if (data.expires_at) state.expiresAt = now + Math.max(0, Date.parse(data.expires_at) - server)
++    if (data.resend_at) state.resendAt = now + Math.max(0, Date.parse(data.resend_at) - server)
++    tick()
++  }
++  function restart() {
++    if (state.busy) return
++    ++sequence; clearSecrets(); state.fields = {}; state.error = ''; state.uncertainty = ''; state.phase = 'email'
++    state.notice = '请重新办理邮箱验证，仍受原60秒限制；已消费验证码不能重复取得重置凭据。'
++  }
++  function unknown(kind) {
++    clearSecrets(); state.fields = {}; state.error = ''; state.uncertainty = kind
++    if (kind === 'start') {
++      deadlineEmail = state.email; state.resendAt = clock() + 60000; tick(); state.phase = 'email'
++      state.notice = '发送结果未确认，本页未取得流程能力。请先查收并等待原60秒限制后手动重新办理，不要立即重复发送。'
++    } else {
++      state.phase = 'uncertain'
++      state.notice = kind === 'verify'
++        ? '验证结果未确认，本页未取得重置凭据；验证码可能已消费，不能重复提交取得第二份能力。请按原流程重新办理。'
++        : '密码重置结果未确认。请先前往登录页，用本人当前可用凭据核对；不会自动重放改密。无法核实时请按原流程重新办理。'
++    }
++  }
++  async function perform(kind, body) {
++    const id = ++sequence
++    state.busy = true; state.error = ''; state.notice = ''; state.fields = {}; state.uncertainty = ''
++    try {
++      const result = await send(passwordResetPath + kind, { method: 'POST', body })
++      if (!active || id !== sequence) return false
++      if (kind === 'start') {
++        clearSecrets(); state.flow = result; state.email = result.email; deadlineEmail = result.email
++        state.phase = 'code'; timing(result)
++        state.notice = ({ accepted: '验证码已提交发送，请查收。验证后还需设置新密码；接受不代表保证投递。',
++          failed: '邮件发送明确失败，本次码不可用；旧码不恢复，请按60秒规则重新获取。',
++          unknown: '发送结果未确认，请先查收；如收到本次正确码，仍可在有效期内验证。请勿立即重复发送。' })[result.send_state]
++      } else if (kind === 'verify') {
++        state.grant = result; state.phase = 'password'; timing(result)
++        state.notice = '邮箱验证已完成，密码尚未重置。请在原截止前设置不同于当前密码的新密码。'
++      } else {
++        clearSecrets(); state.phase = 'success'
++        state.notice = '密码已重置，全部旧登录已失效，请使用新密码重新登录。'
++      }
++      return true
++    } catch (error) {
++      if (!active || id !== sequence) return false
++      if (!rejected.has(error.code)) unknown(kind)
++      else {
++        state.fields = error.fieldErrors || {}; state.error = error.message
++        if (error.code === 'RESEND_TOO_EARLY' && error.data) { deadlineEmail = state.email; timing(error.data) }
++        if (error.code === 'RESET_UNAVAILABLE' || error.code === 'FLOW_INVALID') {
++          clearSecrets(); state.phase = 'uncertain'; state.uncertainty = 'unavailable'
++        }
++      }
++      return false
++    } finally {
++      // 密码和验证码不留作自动重试；仅正常可纠正的新密码错误保留限时grant。
++      state.code = ''; state.password = ''; state.busy = false
++    }
++  }
++  async function begin() {
++    if (state.busy || cooldown() > 0 || state.phase === 'uncertain') return false
++    const error = emailError(state.email)
++    state.fields = error ? { email: error } : {}
++    if (error) return false
++    return perform('start', { email: state.email })
++  }
++  async function verify() {
++    if (state.busy || !state.flow || state.phase !== 'code' || remaining() <= 0 || state.flow.send_state === 'failed') return false
++    if (!/^[0-9]{6}$/.test(state.code)) { state.fields = { code: '请输入六位ASCII数字验证码，保留开头的0。' }; return false }
++    const body = Object.fromEntries(['flow_id', 'flow_token', 'generation', 'submission_version', 'email'].map(k => [k, state.flow[k]]))
++    return perform('verify', { ...body, code: state.code })
++  }
++  async function complete() {
++    if (state.busy || !state.grant || state.phase !== 'password' || remaining() <= 0) return false
++    const error = passwordError(state.password)
++    state.fields = error ? { password: error } : {}
++    if (error) { state.password = ''; return false }
++    return perform('complete', { reset_grant: state.grant.reset_grant, password: state.password })
++  }
++  function dispose() { active = false; ++sequence; clearSecrets(); state.email = '' }
++  return { state, begin, verify, complete, restart, remaining, cooldown, tick, dispose }
++}
+diff --git a/frontend/src/views/PasswordResetView.vue b/frontend/src/views/PasswordResetView.vue
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/views/PasswordResetView.vue
+@@ -0,0 +1,72 @@
++<script setup>
++import { nextTick, onBeforeUnmount, onMounted } from 'vue'
++import { useRouter } from 'vue-router'
++import { createPasswordReset, passwordResetNotice } from '../password-reset.js'
++import FormField from '../components/FormField.vue'
++import StatusNotice from '../components/StatusNotice.vue'
++
++const router = useRouter(), model = createPasswordReset(), { state } = model
++let timer
++async function act(action) {
++  await action()
++  if (state.phase === 'success') {
++    passwordResetNotice.value = state.notice
++    await router.replace('/login')
++    return
++  }
++  await nextTick()
++  const field = Object.keys(state.fields)[0] || ({ email: 'email', code: 'code', password: 'password' })[state.phase]
++  document.getElementById('reset-' + field)?.focus()
++}
++function checkLogin() {
++  passwordResetNotice.value = '密码重置结果尚未确认，请用本人当前可用凭据登录核对；本页不会自动重试改密。'
++  void router.push('/login')
++}
++onMounted(() => { timer = setInterval(model.tick, 250); document.getElementById('reset-email')?.focus() })
++onBeforeUnmount(() => { clearInterval(timer); model.dispose() })
++</script>
++
++<template>
++  <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><h1>找回密码</h1></header>
++  <section class="panel registration-panel password-reset" :aria-busy="state.busy">
++    <ol class="steps" aria-label="找回密码步骤">
++      <li :aria-current="state.phase === 'email' || state.phase === 'code' ? 'step' : undefined">1 验证当前邮箱</li>
++      <li :aria-current="state.phase === 'password' ? 'step' : undefined">2 设置新密码</li>
++    </ol>
++    <StatusNotice v-if="state.notice">{{ state.notice }}</StatusNotice>
++    <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>
++    <template v-if="state.phase === 'email'">
++      <form novalidate @submit.prevent="act(model.begin)">
++        <fieldset :disabled="state.busy">
++          <FormField id="reset-email" v-model="state.email" label="当前已验证邮箱" autocomplete="email" :error="state.fields.email" hint="填写该账号现在使用的邮箱，无需旧密码或成员资格。" />
++          <button type="submit" :disabled="model.cooldown() > 0">{{ state.busy ? '正在发送……' : '获取找回验证码' }}</button>
++        </fieldset>
++      </form>
++    </template>
++    <template v-else-if="state.phase === 'code'">
++      <p>本次验证邮箱：<strong data-reset-email>{{ state.flow.email }}</strong></p>
++      <form novalidate @submit.prevent="act(model.verify)">
++        <fieldset :disabled="state.busy">
++          <FormField id="reset-code" v-model="state.code" label="邮箱收到的六位验证码" autocomplete="one-time-code" :error="state.fields.code" hint="六位ASCII数字，保留开头的0；连续错误5次失效。" />
++          <button type="submit" :disabled="state.flow.send_state === 'failed' || model.remaining() <= 0">{{ state.busy ? '正在验证……' : '验证邮箱，继续设置密码' }}</button>
++        </fieldset>
++      </form>
++      <button class="secondary" :disabled="state.busy || model.cooldown() > 0" @click="act(model.begin)">重新获取找回验证码</button>
++    </template>
++    <template v-else-if="state.phase === 'password'">
++      <p>已验证邮箱：<strong data-reset-email>{{ state.grant.email }}</strong></p>
++      <form novalidate @submit.prevent="act(model.complete)">
++        <fieldset :disabled="state.busy">
++          <FormField id="reset-password" v-model="state.password" type="password" label="新密码" autocomplete="new-password" :error="state.fields.password" hint="8—128个字符，不能全为空白或全为数字；区分大小写，不强制组合，不能等于当前密码。空格不会被去除。" />
++          <button type="submit" :disabled="model.remaining() <= 0">{{ state.busy ? '正在设置……' : '设置新密码' }}</button>
++        </fieldset>
++      </form>
++    </template>
++    <p v-if="state.phase === 'code' || state.phase === 'password'" class="muted" data-reset-expiry>本次剩余约{{ model.remaining() }}秒，以服务器校验为准；验证后不延长原10分钟截止。{{ model.remaining() <= 0 ? '本次已到期，请重新办理。' : '' }}</p>
++    <p v-if="model.cooldown() > 0" class="muted">还需等待约{{ model.cooldown() }}秒才能重新获取。</p>
++    <button v-if="state.phase !== 'email'" class="secondary" :disabled="state.busy" @click="act(model.restart)">重新办理邮箱验证</button>
++    <button v-if="state.uncertainty === 'complete'" class="secondary" @click="checkLogin">前往登录核对结果</button>
++    <p class="muted">刷新或离开会丢失本页流程能力，已消费的验证码不能重复使用。重置成功后本人重新登录；原账号、资格和角色保持，被撤销资格不会恢复。</p>
++    <RouterLink to="/login" class="text-link">返回登录</RouterLink>
++  </section>
++</template>
+diff --git a/frontend/tests/password-reset.test.js b/frontend/tests/password-reset.test.js
+new file mode 100644
+--- /dev/null
++++ b/frontend/tests/password-reset.test.js
+@@ -0,0 +1,153 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { createPasswordReset, passwordResetPath } from '../src/password-reset.js'
++import { ApiError } from '../src/api.js'
++
++// 明确虚构的内存能力和时间；不会发信或访问真实数据库。
++const flow = { flow_id: 1, flow_token: 'f'.repeat(43), generation: 1, submission_version: 1,
++  email: 'fictional19@example.org', send_state: 'accepted', server_now: '2026-11-24T00:00:00Z',
++  expires_at: '2026-11-24T00:10:00Z', resend_at: '2026-11-24T00:01:00Z' }
++const capability = { reset_grant: 'g'.repeat(43), email: flow.email,
++  server_now: '2026-11-24T00:00:01Z', expires_at: flow.expires_at }
++const failure = code => new ApiError('明确虚构拒绝', code)
++function harness(handler) {
++  const calls = [], time = { now: 0 }
++  const model = createPasswordReset(async (path, options) => {
++    calls.push({ path, ...options })
++    if (handler) return handler(path.slice(passwordResetPath.length), options.body)
++    return path.endsWith('/start') ? { ...flow } : path.endsWith('/verify') ? { ...capability } : null
++  }, () => time.now)
++  model.state.email = flow.email
++  return { ...model, calls, time }
++}
++async function verified(model) {
++  assert.equal(await model.begin(), true)
++  model.state.code = '001234'
++  assert.equal(await model.verify(), true)
++}
++
++test('公共两步流程保留前导零，密码原值提交，成功不自动登录且清能力', async () => {
++  const m = harness(); await verified(m)
++  assert.equal(m.state.phase, 'password'); assert.equal(m.state.code, '')
++  assert.equal(m.calls[1].body.code, '001234')
++  m.state.password = '  中文虚构密码Ab  '
++  assert.equal(await m.complete(), true)
++  assert.equal(m.calls[2].body.password, '  中文虚构密码Ab  ')
++  assert.deepEqual(m.calls.map(c => c.path), ['start', 'verify', 'complete'].map(p => passwordResetPath + p))
++  assert.equal(m.state.phase, 'success'); assert.equal(m.state.grant, null); assert.equal(m.state.flow, null)
++  assert.equal(m.state.password, ''); assert.match(m.state.notice, /全部旧登录/)
++})
++
++test('邮箱与码就近错误，无多余请求', async () => {
++  const m = harness(); m.state.email = 'bad'
++  assert.equal(await m.begin(), false); assert.ok(m.state.fields.email); assert.equal(m.calls.length, 0)
++  m.state.email = flow.email; await m.begin()
++  for (const value of ['１２３４５６', '12345', '1234567', ' 123456']) {
++    m.state.code = value; assert.equal(await m.verify(), false); assert.ok(m.state.fields.code)
++  }
++  assert.equal(m.calls.length, 1)
++})
++
++test('验证码已用/错误只作相应反馈，不将验证等同改密', async () => {
++  const m = harness(kind => { if (kind === 'verify') throw failure('CODE_INCORRECT'); return { ...flow } })
++  await m.begin(); m.state.code = '001234'; assert.equal(await m.verify(), false)
++  assert.equal(m.state.phase, 'code'); assert.equal(m.state.grant, null); assert.equal(m.state.code, '')
++  assert.equal(m.state.uncertainty, '')
++})
++
++test('相同密码服务端拒绝保留限时grant，纠正后手动提交', async () => {
++  let attempt = 0
++  const m = harness(kind => {
++    if (kind === 'complete' && attempt++ === 0) throw new ApiError('不能相同', 'PASSWORD_UNCHANGED', null, { password: '不同于当前密码' })
++    return kind === 'start' ? { ...flow } : kind === 'verify' ? { ...capability } : null
++  })
++  await verified(m); m.state.password = '虚构当前密码abcd'
++  assert.equal(await m.complete(), false); assert.equal(m.state.phase, 'password'); assert.ok(m.state.grant)
++  assert.equal(m.state.password, ''); assert.ok(m.state.fields.password)
++  m.state.password = '虚构不同密码abcd'; assert.equal(await m.complete(), true)
++})
++
++test('密码按Unicode码点及批准策略，不trim或强制组合', async () => {
++  for (const value of ['a'.repeat(7), '😀'.repeat(129), '１２３４５６７８', '١٢٣٤٥٦٧٨', ' '.repeat(8)]) {
++    const m = harness(); await verified(m); m.state.password = value
++    assert.equal(await m.complete(), false); assert.equal(m.calls.length, 2); assert.equal(m.state.password, '')
++  }
++  for (const value of ['😀'.repeat(8), '😀'.repeat(128), 'abcdefgh', 'ABCDEFGH', '中文密码测试十九', '  abcdef  ', '²'.repeat(8)]) {
++    const m = harness(); await verified(m); m.state.password = value
++    assert.equal(await m.complete(), true); assert.equal(m.calls.at(-1).body.password, value)
++  }
++})
++
++test('原截止剩余时间不延长，到期不再提交或偷偷续期', async () => {
++  const m = harness(); await m.begin(); assert.equal(m.remaining(), 600)
++  m.time.now = 599000; m.tick(); m.state.code = '001234'
++  // 模拟在最后一秒验证；服务器仍只给原挑战截止。
++  const late = { ...capability, server_now: '2026-11-24T00:09:59Z' }
++  const v = createPasswordReset(async path => path.endsWith('/start') ? flow : late, () => m.time.now)
++  v.state.email = flow.email; m.time.now = 0; await v.begin()
++  m.time.now = 599000; v.tick(); v.state.code = '001234'; await v.verify()
++  assert.equal(v.remaining(), 1)
++  m.time.now = 600000; v.tick(); v.state.password = '虚构新的密码abcd'
++  assert.equal(await v.complete(), false)
++})
++
++test('60秒冷却按目标且合法重发清除旧grant', async () => {
++  const m = harness(); await verified(m)
++  assert.equal(await m.begin(), false); assert.equal(m.calls.length, 2)
++  m.time.now = 60000; m.tick(); assert.equal(await m.begin(), true)
++  assert.equal(m.state.grant, null); assert.equal(m.state.phase, 'code')
++  m.restart(); m.state.email = 'other-target19@example.org'; assert.equal(m.cooldown(), 0)
++})
++
++for (const state of ['accepted', 'failed', 'unknown']) test(`邮件${state}准确反馈，失败不可验证`, async () => {
++  const m = harness(() => ({ ...flow, send_state: state })); await m.begin()
++  assert.match(m.state.notice, state === 'failed' ? /明确失败/ : state === 'unknown' ? /发送结果未确认/ : /提交发送/)
++  if (state === 'failed') { m.state.code = '001234'; assert.equal(await m.verify(), false); assert.equal(m.calls.length, 1) }
++})
++
++for (const kind of ['start', 'verify', 'complete']) test(`${kind}丢响应如实未知，清秘密且不自动重放`, async () => {
++  const m = harness(action => {
++    if (action === kind) throw failure('NETWORK_UNKNOWN')
++    return action === 'start' ? { ...flow } : { ...capability }
++  })
++  if (kind === 'start') await m.begin()
++  else {
++    await m.begin(); m.state.code = '001234'; await m.verify()
++    if (kind === 'complete') { m.state.password = '虚构新密码abcd'; await m.complete() }
++  }
++  assert.equal(m.calls.length, { start: 1, verify: 2, complete: 3 }[kind])
++  assert.equal(m.state.uncertainty, kind); assert.equal(m.state.code, ''); assert.equal(m.state.password, '')
++  assert.equal(m.state.grant, null); assert.equal(m.state.flow, null)
++  assert.equal(await m.verify(), false); assert.equal(await m.complete(), false)
++  if (kind === 'verify') assert.match(m.state.notice, /验证码可能已消费/)
++  if (kind === 'complete') assert.match(m.state.notice, /前往登录页/)
++  m.restart(); assert.equal(m.state.phase, 'email')
++})
++
++test('提交处理中防重复', async () => {
++  let release
++  const m = harness(() => new Promise(resolve => { release = resolve }))
++  const first = m.begin(); assert.equal(m.state.busy, true)
++  assert.equal(await m.begin(), false); assert.equal(m.calls.length, 1)
++  release(flow); await first; assert.equal(m.state.busy, false)
++})
++
++test('离开页面后晚验证响应不回填能力', async () => {
++  let release
++  const m = harness(kind => kind === 'start' ? flow : new Promise(resolve => { release = resolve }))
++  await m.begin(); m.state.code = '001234'; const pending = m.verify()
++  m.dispose(); release(capability); assert.equal(await pending, false)
++  assert.equal(m.state.grant, null); assert.equal(m.state.flow, null); assert.equal(m.state.email, '')
++})
++
++test('已失效grant不允许继续；CSRF/BUSY确定拒绝保留原限时能力', async () => {
++  for (const code of ['RESET_UNAVAILABLE', 'CSRF_INVALID', 'DATABASE_BUSY']) {
++    const m = harness(kind => {
++      if (kind === 'complete') throw failure(code)
++      return kind === 'start' ? flow : capability
++    })
++    await verified(m); m.state.password = '虚构新密码abcd'; await m.complete()
++    assert.equal(m.state.phase, code === 'RESET_UNAVAILABLE' ? 'uncertain' : 'password')
++    assert.equal(Boolean(m.state.grant), code !== 'RESET_UNAVAILABLE')
++  }
++})
+diff --git a/scripts/capture_password_reset_delivery.py b/scripts/capture_password_reset_delivery.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/capture_password_reset_delivery.py
+@@ -0,0 +1,75 @@
++"""1.9完整源码差异、所有新增文件和原字节指纹；Git只读，无ZIP。"""
++
++import argparse
++from datetime import datetime, timezone
++import difflib
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++from tempfile import TemporaryDirectory
++
++ROOT=Path(__file__).resolve().parents[1]
++BASELINE='6b94dc1c8b49bc0a25c614372a746819417661df'
++
++
++def git(*args):
++    return subprocess.check_output(['git','-c','core.quotePath=false',*args],cwd=ROOT,stderr=subprocess.PIPE)
++
++
++def paths(raw): return [p.decode('utf-8') for p in raw.split(b'\0') if p]
++def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def capture(output):
++    if output.exists() or not output.is_relative_to(ROOT/'evidence/reviews/1.9'):
++        raise RuntimeError('仅允许本故事新评审目录，不覆盖历史。')
++    assert git('rev-parse','HEAD').decode().strip()==BASELINE
++    assert not git('diff','--cached','--name-only').strip()
++    tracked=set(paths(git('diff','--name-only','-z',BASELINE)))
++    new=set(paths(git('ls-files','--others','--exclude-standard','-z')))
++    prefix=output.relative_to(ROOT).as_posix()+'/'
++    changed=sorted(p for p in tracked|new if not p.startswith(prefix))
++    protected=json.loads((ROOT/'evidence/acceptance/1.9/preflight.json').read_text(encoding='utf-8'))['protected_files']
++    assert all(digest(ROOT/p['path'])==p['sha256'] for p in protected)
++    for p in changed:
++        if p.startswith('evidence/'):
++            assert p.startswith(('evidence/acceptance/1.9/','evidence/reviews/1.9/')) or p in {
++                'evidence/metrics.csv','evidence/work-sessions.csv','evidence/worklog.csv','evidence/issues.csv'},p
++        assert not p.startswith(('instance/','.analysis/')),p
++    source=[p for p in changed if p.startswith(('backend/','frontend/','scripts/'))]
++    existing=[p for p in source if p in tracked]
++    patch=git('diff','--no-ext-diff','--no-color','--unified=3',BASELINE,'--',*existing) if existing else b''
++    for p in source:
++        if p in new:
++            current=(ROOT/p).read_text(encoding='utf-8').splitlines(keepends=True)
++            patch+=('diff --git a/'+p+' b/'+p+'\nnew file mode 100644\n'+''.join(
++                difflib.unified_diff([],current,fromfile='/dev/null',tofile='b/'+p))).encode('utf-8')
++    output.mkdir(parents=True)
++    (output/'source.patch').write_bytes(patch)
++    with TemporaryDirectory(prefix='password19-diff-replay-') as directory:
++        destination=Path(directory).resolve()
++        for p in existing:
++            target=destination/p;assert target.resolve().is_relative_to(destination)
++            target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(git('show',BASELINE+':'+p))
++        subprocess.run(['git','apply','--whitespace=error',str(output/'source.patch')],cwd=destination,check=True,capture_output=True)
++        assert all((destination/p).read_bytes().replace(b'\r\n',b'\n')==(ROOT/p).read_bytes().replace(b'\r\n',b'\n') for p in source)
++    derived=['files.txt','source.patch','manifest.json']
++    (output/'files.txt').write_text('\n'.join(changed+[prefix+p for p in derived])+'\n',encoding='utf-8')
++    entries=[dict(path=p,bytes=(ROOT/p).stat().st_size,sha256=digest(ROOT/p),git_state='modified' if p in tracked else 'untracked-new') for p in changed]
++    manifest=dict(recorded_at=datetime.now(timezone.utc).isoformat(),baseline_commit=BASELINE,
++        actual_head=git('rev-parse','HEAD').decode().strip(),branch=git('branch','--show-current').decode().strip(),
++        code_state='未提交工作区；包含全部新增源码，索引无暂存，未提交推送',files=entries,source_paths=source,
++        source_patch_replayed=True,replay_comparison='Git规范化LF内容；各文件SHA-256为当前原始字节',
++        protected_files=protected,protected_files_unchanged=True,
++        derived=[dict(path=prefix+p,bytes=(output/p).stat().st_size,sha256=digest(output/p)) for p in derived if p!='manifest.json'],
++        self_hash_exclusion=prefix+'manifest.json',archives_created=0,
++        exclusions=['个人配置/库/既有凭据','隔离库/工具口令/Mock收件箱/Edge配置','依赖/构建/缓存','旧故事材料复制/递归ZIP'])
++    (output/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    git('diff','--check')
++    print(json.dumps(dict(baseline=BASELINE,source_files=len(source),files=len(entries),patch_bytes=len(patch),source_patch_replayed=True,archives_created=0),ensure_ascii=False))
++
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True)
++    capture(Path(p.parse_args().output).resolve())
+diff --git a/scripts/password-reset-edge-probe.mjs b/scripts/password-reset-edge-probe.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/password-reset-edge-probe.mjs
+@@ -0,0 +1,189 @@
++// 只由verify_password_reset_edge派生执行；四个独立Edge配置，所有数据虚构。
++const workspace = globalThis.process.argv[4]
++const checks = [], measurements = [], matrix = []
++let a, b, c, r
++async function click(browser, text) {
++  await browser.evaluate(`[...document.querySelectorAll('a,button')].find(e=>e.textContent.trim()===${JSON.stringify(text)}).focus()`)
++  await browser.key('Enter', 'Enter', 13)
++}
++async function navigate(browser, url) { await browser.call('Page.navigate', { url: base + url }) }
++async function account(browser) {
++  await navigate(browser, '/account')
++  await until(() => browser.evaluate("!!document.getElementById('email-change-target')"))
++}
++async function query(browser, target, expected) {
++  await navigate(browser, '/platform-accounts')
++  await until(() => browser.evaluate("!!document.getElementById('platform_account')"))
++  await browser.fill('platform_account', target); await browser.key('Tab', 'Tab', 9); await browser.key('Enter', 'Enter', 13)
++  await until(() => browser.evaluate(`document.querySelector('[data-lookup-result]')?.innerText.includes(${JSON.stringify(expected)})`))
++}
++async function resetPage(browser) {
++  await navigate(browser, '/password-reset')
++  await until(() => browser.evaluate("!!document.getElementById('reset-email') && !document.querySelector('.password-reset fieldset').disabled"))
++}
++async function begin(browser, email) {
++  await browser.fill('reset-email', email); await browser.key('Tab', 'Tab', 9)
++  expect(await browser.evaluate("document.activeElement.type==='submit'"), '邮箱Tab未到发码按钮')
++  await browser.key('Enter', 'Enter', 13)
++  await until(() => browser.evaluate("!!document.getElementById('reset-code') && !document.querySelector('.password-reset fieldset').disabled"))
++  expect(await browser.evaluate("document.activeElement.id==='reset-code'"), '发码后焦点未到验证码')
++}
++async function codeFor(email) {
++  const inbox = JSON.parse(await readFile(path.join(workspace, 'private-password-reset-inbox.json'), 'utf8'))
++  return inbox.findLast(x => x.recipient === email).code
++}
++async function verifyCode(browser, email) {
++  await browser.fill('reset-code', await codeFor(email)); await browser.key('Tab', 'Tab', 9); await browser.key('Enter', 'Enter', 13)
++  await until(() => browser.evaluate("!!document.getElementById('reset-password') && !document.querySelector('.password-reset fieldset').disabled"))
++  expect(await browser.evaluate("document.activeElement.id==='reset-password'"), '验证后焦点未到新密码')
++}
++async function submitPassword(browser, password) {
++  await browser.fill('reset-password', password); await browser.key('Tab', 'Tab', 9); await browser.key('Enter', 'Enter', 13)
++}
++async function loginWith(browser, identifier, password, success = true) {
++  await browser.readyLogin(); await browser.fill('identifier', identifier); await browser.fill('password', password)
++  await browser.key('Tab', 'Tab', 9); await browser.key('Enter', 'Enter', 13)
++  await until(() => browser.evaluate(success ? "location.pathname==='/account' && !!document.querySelector('[data-account=email]')"
++    : "document.body.innerText.includes('不匹配') && document.getElementById('password').value===''") )
++}
++async function closeResetNotice(browser) {
++  await until(() => browser.evaluate("location.pathname==='/login' && document.querySelector('dialog')?.open"))
++  expect(await browser.evaluate("document.querySelector('dialog').innerText.includes('密码已重置') && !document.querySelector('[data-account=email]') && !document.querySelector('[data-lookup-result]')"), '旧页未清除或重置原因错误')
++  expect(await browser.evaluate("!document.querySelector('dialog').innerText.includes('免重输')"), '重置提醒误用降级继续')
++  await click(browser, '关闭提醒')
++  expect(await browser.evaluate("location.pathname==='/login'&&!document.querySelector('dialog').open"), '关闭后回到旧页')
++}
++async function changeEmail(browser, email) {
++  await account(browser); await browser.fill('email-change-target', email)
++  await browser.key('Tab', 'Tab', 9); await browser.key('Enter', 'Enter', 13)
++  await until(() => browser.evaluate("!!document.getElementById('email-change-code') && !document.querySelector('.email-change fieldset').disabled"))
++  await browser.fill('email-change-code', await codeFor(email)); await browser.key('Tab', 'Tab', 9); await browser.key('Enter', 'Enter', 13)
++  await until(() => browser.evaluate(`document.querySelector('[data-current-email]')?.textContent===${JSON.stringify(email)}&&!document.getElementById('email-change-code')`))
++}
++async function oldRequests(browser, label) {
++  const results = await browser.evaluate(`(async()=>{const urls=['/api/auth/context','/api/me/account','/api/me/membership-application','/api/platform-accounts/lookup?platform_account=ReviewPlatform_B','/api/management/members'];return await Promise.all(urls.map(async url=>{const r=await fetch(url);const p=await r.json();return {url,status:r.status,code:p.code,shared_values:p.data?1:0,cache:r.headers.get('Cache-Control')}}))})()`)
++  expect(results.every(x => x.status === 401 && x.code === 'SESSION_RESET' && x.shared_values === 0 && x.cache === 'no-store'), '某旧Cookie仍能访问已交付入口')
++  matrix.push({ identity: label, results })
++}
++try {
++  a = await open(); b = await open(); c = await open(); r = await open()
++  const version = await a.call('Browser.getVersion')
++  await a.login('Review_主管'); await b.login('Review_甲'); await c.login('Review_甲')
++  await query(b, 'ReviewPlatform_B', 'review-fictional-2@example.org')
++  await c.evaluate("window.nativeFetch=window.fetch;window.fetch=async(...args)=>{if(args[0]==='/api/auth/context')throw new TypeError('明确虚构核实故障');return window.nativeFetch(...args)};window.dispatchEvent(new Event('focus'))")
++  await until(() => c.evaluate("document.body.innerText.includes('未能核实当前身份') && !document.querySelector('[data-current-email]')"))
++  expect(await c.evaluate("!document.querySelector('dialog')?.open && !document.body.innerText.includes('密码已重置')"), '核实失败误报重置')
++  await c.evaluate('window.fetch=window.nativeFetch'); await click(c, '核对当前登录状态')
++  await until(() => c.evaluate("!!document.querySelector('[data-current-email]')"))
++  checks.push('两个独立Edge登录原ID2；P08有效共享对照存在；身份核实网络失败隐藏内容并可恢复，不误报密码重置')
++  // P01公开入口，格式/关联/焦点及两步办理。
++  await r.readyLogin(); await click(r, '通过当前邮箱找回密码')
++  await until(() => r.evaluate("!!document.getElementById('reset-email')"))
++  await r.fill('reset-email', 'bad'); await r.key('Tab', 'Tab', 9); await r.key('Enter', 'Enter', 13)
++  await until(() => r.evaluate("document.activeElement.id==='reset-email' && document.activeElement.getAttribute('aria-invalid')==='true'"))
++  expect(await r.evaluate("document.activeElement.getAttribute('aria-describedby').includes('reset-email-error')"), '字段错误未关联')
++  await begin(r, 'review-fictional-1@example.org')
++  const correct = await codeFor('review-fictional-1@example.org')
++  await r.fill('reset-code', correct === '000000' ? '000001' : '000000'); await r.key('Tab', 'Tab', 9); await r.key('Enter', 'Enter', 13)
++  await until(() => r.evaluate("document.querySelector('.password-reset').innerText.includes('验证码错误') && document.getElementById('reset-code').value===''") )
++  await verifyCode(r, 'review-fictional-1@example.org')
++  expect(await r.evaluate("location.pathname==='/password-reset' && document.querySelector('[data-reset-expiry]').innerText.includes('不延长')"), '步骤不在同页或延长截止')
++  await submitPassword(r, originalPassword)
++  await until(() => r.evaluate("document.getElementById('reset-password').getAttribute('aria-invalid')==='true' && document.getElementById('reset-password').value===''") )
++  // 保留一个真实共享晚响应，重置后不得回填。
++  await b.evaluate(`window.nativeFetch=window.fetch;window.lookupHeld=false;window.holdLookupOnce=true;window.fetch=async(...args)=>{const response=await window.nativeFetch(...args);if(String(args[0]).startsWith('/api/platform-accounts/lookup')&&window.holdLookupOnce){window.holdLookupOnce=false;window.lookupHeld=true;await new Promise(resolve=>window.releaseLookup=resolve)}return response}`)
++  await b.fill('platform_account', 'ReviewPlatform_B'); await b.key('Tab', 'Tab', 9); await b.key('Enter', 'Enter', 13)
++  await until(() => b.evaluate('window.lookupHeld'))
++  await submitPassword(r, newPassword)
++  await r.readyLogin(); expect(await r.evaluate("location.pathname==='/login' && document.body.innerText.includes('全部旧登录已失效')"), '成功未回登录或自动登录')
++  await oldRequests(b, '独立旧Cookie1'); await oldRequests(c, '独立旧Cookie2')
++  await b.evaluate("window.dispatchEvent(new Event('focus'))"); await c.evaluate("window.dispatchEvent(new Event('pageshow'))")
++  await closeResetNotice(b); await closeResetNotice(c)
++  await b.evaluate('window.releaseLookup();window.fetch=window.nativeFetch'); await pause(200)
++  expect(await b.evaluate("!document.querySelector('[data-lookup-result]') && location.pathname==='/login'"), '晚共享响应回填')
++  const other = await a.evaluate("fetch('/api/me/account').then(async r=>({status:r.status,account:(await r.json()).data.account}))")
++  expect(other.status === 200 && other.account.account_id === 1, '另一账号会话被注销')
++  for (const identifier of ['review-fictional-1@example.org', 'Review_甲']) await loginWith(r, identifier, originalPassword, false)
++  await loginWith(b, 'review-fictional-1@example.org', newPassword)
++  await loginWith(c, 'Review_甲', newPassword)
++  checks.push('公开P01→P03同页两步/错误码/相同密码可纠正→成功回P01不自动登录；双入口旧密码拒绝、新密码同ID；两份旧Cookie各五入口401，切回/pageshow清内容和准确提醒，晚共享响应不回填；他人会话保持')
++  // 1.8真实换邮箱→1.6真实撤销→新邮箱找回，旧邮箱边界。
++  await c.logout(); await c.login('Review_乙')
++  await changeEmail(c, 'revoked-current19@example.org')
++  await navigate(a, '/management/members')
++  await until(() => a.evaluate("!![...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='选择成员：Review_乙')"))
++  await a.evaluate("[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='选择成员：Review_乙').click()")
++  await until(() => a.evaluate("document.querySelector('[data-member=login]')?.textContent.startsWith('Review_乙')"))
++  await click(a, '撤销普通成员资格'); await until(() => a.evaluate("document.getElementById('confirm-revocation')")); await click(a, '确认撤销资格')
++  await until(() => a.evaluate("document.querySelector('[data-member=status]')?.innerText.includes('已撤销')"))
++  await resetPage(r); await r.fill('reset-email', 'review-fictional-2@example.org'); await r.key('Tab', 'Tab', 9); await r.key('Enter', 'Enter', 13)
++  await until(() => r.evaluate("document.getElementById('reset-email').getAttribute('aria-invalid')==='true'"))
++  await begin(r, 'revoked-current19@example.org'); await verifyCode(r, 'revoked-current19@example.org'); await submitPassword(r, newPassword)
++  await r.readyLogin(); await loginWith(r, 'revoked-current19@example.org', newPassword)
++  expect(await r.evaluate("document.body.innerText.includes('成员资格已撤销')&&!document.querySelector('a[href=\"/platform-accounts\"]')"), '找回恢复被撤销资格')
++  const denied = await r.evaluate("fetch('/api/platform-accounts/lookup?platform_account=ReviewPlatform_A').then(async r=>({status:r.status,payload:await r.json()}))")
++  expect(denied.status === 403 && !denied.payload.data, '撤销者找回后获取共享内容')
++  matrix.push({ identity: '正式换邮箱/撤销后找回', status: denied.status, shared_values: 0 })
++  await query(b, 'ReviewPlatform_B', 'revoked-current19@example.org')
++  expect(await b.evaluate("document.getElementById('lookup-feedback').innerText.includes('成员已停用')"), '有效对照丢当前邮箱或停用提示')
++  checks.push('P05真实换邮箱→P10正式撤销→旧邮箱找回拒绝/新邮箱找回成功→新密码原ID3仍revoked，403共享0；有效成员仍能查当前邮箱及停用提示')
++  // 明确发送失败的页面路径。
++  await writeFile(path.join(workspace, 'private-password-reset-control.json'), JSON.stringify({ send_state: 'failed' }))
++  await resetPage(r); await begin(r, 'review-fictional-4@example.org')
++  expect(await r.evaluate("document.querySelector('.password-reset').innerText.includes('明确失败')&&document.querySelector('.password-reset button[type=submit]').disabled"), '明确失败可验证或误报成功')
++  // 长邮箱由真实1.8办理，pending身份保持。
++  await c.evaluate("window.dispatchEvent(new Event('focus'))"); await closeResetNotice(c); await c.login('Review_长资料')
++  const longEmail = 'long.' + 'x'.repeat(54) + '@example.org'
++  await writeFile(path.join(workspace, 'private-password-reset-control.json'), '{}')
++  await changeEmail(c, longEmail)
++  await writeFile(path.join(workspace, 'private-password-reset-control.json'), JSON.stringify({ send_state: 'unknown' }))
++  await resetPage(r); await begin(r, longEmail)
++  expect(await r.evaluate("document.querySelector('.password-reset').innerText.includes('发送结果未确认')"), '发送未知反馈错误')
++  for (const width of [1280,1440,640]) {
++    await r.call('Emulation.setDeviceMetricsOverride', { width, height: width === 1440 ? 900 : 720, deviceScaleFactor: 1, mobile: false })
++    const measure = await r.evaluate("({width:innerWidth,height:innerHeight,ratio:devicePixelRatio,overflow:document.documentElement.scrollWidth>innerWidth,controls:[...document.querySelector('.password-reset').querySelectorAll('input,button')].map(x=>x.getBoundingClientRect().height),email:document.querySelector('[data-reset-email]').textContent,background:getComputedStyle(document.body).backgroundColor,text:getComputedStyle(document.documentElement).color})")
++    expect(!measure.overflow && measure.ratio === 1 && measure.controls.every(x => x >= 44) && measure.email === longEmail, '正式窗口/控件/长邮箱错误')
++    measurements.push(measure); await r.screenshot('reset-code-' + width)
++  }
++  await r.call('Emulation.setDeviceMetricsOverride', { width:1280,height:720,deviceScaleFactor:1,mobile:false })
++  // 正确验证确实已提交，只丢失交给Vue的响应；不得再次使用已消费码。
++  await r.evaluate(`window.nativeFetch=window.fetch;window.verifyPosts=0;window.fetch=async(...args)=>{const response=await window.nativeFetch(...args);if(String(args[0]).endsWith('/password-reset/verify')){window.verifyPosts++;throw new TypeError('明确虚构验证响应丢失')}return response}`)
++  await r.fill('reset-code', await codeFor(longEmail)); await r.key('Tab', 'Tab', 9); await r.key('Enter', 'Enter', 13)
++  await until(() => r.evaluate("document.querySelector('.password-reset').innerText.includes('验证码可能已消费')&&!document.getElementById('reset-password')"))
++  expect(await r.evaluate('window.verifyPosts===1'), '验证未知自动重放')
++  await r.evaluate('window.fetch=window.nativeFetch')
++  await r.call('Page.reload'); await until(() => r.evaluate("!!document.getElementById('reset-email')"))
++  const safety = await r.evaluate("({storage:localStorage.length+sessionStorage.length,query:location.search,hash:location.hash})")
++  expect(safety.storage === 0 && !safety.query && !safety.hash, '能力进入URL或持久存储')
++  checks.push('明确发送失败禁验证；unknown当前正确码可提交，1280×720/100%、1440和640窄窗长邮箱/44px/无整页溢出；真实验证响应丢失仅POST一次、不取得第二grant；刷新丢能力，URL/持久存储为空')
++  // head最终提交已成功，但页面得到未知；引导到现有登录页手工核对。
++  await writeFile(path.join(workspace, 'private-password-reset-control.json'), '{}')
++  await resetPage(r); await begin(r, 'review-fictional-0@example.org'); await verifyCode(r, 'review-fictional-0@example.org')
++  await r.evaluate(`window.nativeFetch=window.fetch;window.completePosts=0;window.fetch=async(...args)=>{const response=await window.nativeFetch(...args);if(String(args[0]).endsWith('/password-reset/complete')){window.completePosts++;throw new TypeError('明确虚构最终响应丢失')}return response}`)
++  await submitPassword(r, newPassword)
++  await until(() => r.evaluate("document.querySelector('.password-reset').innerText.includes('密码重置结果未确认')&&!document.getElementById('reset-password')"))
++  expect(await r.evaluate('window.completePosts===1'), '最终未知自动重放改密')
++  await r.screenshot('reset-result-unknown')
++  await r.evaluate('window.fetch=window.nativeFetch'); await click(r, '前往登录核对结果')
++  await loginWith(r, 'Review_主管', newPassword)
++  const headContext = await r.evaluate("fetch('/api/me/account').then(r=>r.json()).then(x=>x.data)")
++  expect(headContext.account.account_id === 1 && headContext.account.role === 'head', 'head找回改变原ID或归属')
++  await a.evaluate("window.dispatchEvent(new Event('focus'))"); await closeResetNotice(a)
++  // 同账号新登录仍可用；其他账号的重置不影响ID2。后退不能恢复退出前内容。
++  await account(b); expect(await b.evaluate("document.querySelector('[data-account=login]').textContent==='Review_甲'"), '其他账号重置影响ID2')
++  await navigate(b, '/setup'); await until(() => b.evaluate("location.pathname==='/setup'"))
++  await b.evaluate(`(async()=>{const token=(await(await fetch('/api/auth/csrf')).json()).data.csrf_token;await fetch('/api/auth/logout',{method:'POST',headers:{'X-CSRFToken':token,'Content-Type':'application/json'},body:'{}'});history.back()})()`)
++  await b.readyLogin(); expect(await b.evaluate("!document.querySelector('[data-current-email]')"), '后退回填退出前本人内容')
++  checks.push('head真实改密最终响应丢失→仅一次POST/清密码和能力→前往现有P01新密码核对→原ID/head保持；head旧管理页清内容并重置提醒；其他账号新会话保持，退出后浏览器后退无旧内容')
++  await writeFile(path.join(output,'results.json'),JSON.stringify({version,checks,measurements,matrix,safety,headContext,
++    independent_review:false,human_acceptance:null,real_mail_attempts:0},null,2)+'\n')
++  console.log(JSON.stringify({version,checks,measurements,matrix,safety},null,2))
++} catch(error) {
++  for (const [name,browser] of [['head',a],['old1',b],['old2',c],['resetter',r]]) if(browser) {
++    // 失败截图前清除输入控件，防止虚构码/口令也进入证据。
++    await browser.evaluate("document.querySelectorAll('input').forEach(x=>x.value='')").catch(()=>{})
++    await browser.screenshot('failure-'+name)
++    await writeFile(path.join(output,'failure-'+name+'.json'),JSON.stringify(await browser.evaluate("({path:location.pathname,text:document.querySelector('main')?.innerText,focus:document.activeElement?.id})"),null,2))
++  }
++  throw error
++} finally { for(const browser of [a,b,c,r]) if(browser) await browser.close() }
+diff --git a/scripts/password_reset_manual.py b/scripts/password_reset_manual.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/password_reset_manual.py
+@@ -0,0 +1,83 @@
++"""1.9本人检查辅助；只连接本故事新建虚构副本和MockSMTP，反馈另记。"""
++
++import argparse
++from datetime import datetime, timezone
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++import sys
++
++from verify_runtime import ROOT, free_port, server, wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_password_reset_runtime import prepare, state, serve, checked_workspace
++
++LOCATION = ROOT / '.analysis/password-reset-manual-location.json'
++
++
++def workspace():
++    location = json.loads(LOCATION.read_text(encoding='utf-8'))
++    path = checked_workspace(Path(location['workspace']))
++    for folder in ['backend/app','backend/migrations','frontend/dist']:
++        def hashes(base):
++            return {p.relative_to(base).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
++                    for p in (base/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
++        if hashes(ROOT)!=hashes(path):
++            raise RuntimeError('源码/构建已变化，请另prepare；旧副本保持。')
++    return path
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('action',choices=['prepare','start','status','open-login','open-inbox','open-browser','smoke','mail-accepted','mail-failed','mail-unknown'])
++    p.add_argument('--profile',choices=['head','old1','old2','resetter'],default='resetter')
++    p.add_argument('--port',type=int,default=8019);p.add_argument('--output')
++    args=p.parse_args()
++    if args.action=='prepare':
++        stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
++        output=Path(args.output).resolve() if args.output else ROOT/'.analysis'/('password-reset-manual-'+stamp)
++        if not (output.is_relative_to(ROOT/'evidence/acceptance/1.9') or output.is_relative_to(ROOT/'.analysis')):
++            raise RuntimeError('仅允许本故事新证据目录或.analysis。')
++        output.mkdir(parents=True,exist_ok=False)
++        path=ROOT/'.analysis'/('review-isolated-password-reset-manual-'+stamp)
++        prepare(path,output)
++        LOCATION.write_text(json.dumps(dict(workspace=str(path),preparation_output=str(output)),ensure_ascii=False),encoding='utf-8')
++        (output/'preparation.json').write_text(json.dumps(dict(observed_at=datetime.now(timezone.utc).isoformat(),
++            initial=state(path),setup='虚构原API/CLI/审核；未重置/撤销/换邮箱',real_mail_attempts=0,
++            mock_registration_deliveries=5,human_checks=[],human_acceptance=None),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++        print('新建本故事隔离副本，MockSMTP；业务操作留待本人执行，新生成工具口令仅在本机open-login查看。')
++        return
++    path=workspace()
++    if args.action.startswith('mail-'):
++        value=args.action.removeprefix('mail-')
++        (path/'private-password-reset-control.json').write_text(json.dumps(dict(send_state=value)),encoding='utf-8')
++        print('仅本故事MockSMTP结果切为'+value+'，不会连接真实SMTP或发送邮件。')
++    elif args.action in {'open-login','open-inbox'}:
++        file=path/('private-login.json' if args.action=='open-login' else 'private-password-reset-inbox.json')
++        if not file.exists(): raise RuntimeError('尚无Mock邮件，请先在隔离页面获取验证码。')
++        # 仅由本人显式调用才打开；不打印秘密到聊天或证据。
++        subprocess.Popen(['notepad.exe',str(file)],cwd=ROOT)
++    elif args.action=='open-browser':
++        edge=next((x for x in [Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'),Path('C:/Program Files/Microsoft/Edge/Application/msedge.exe')] if x.is_file()),None)
++        if edge is None: raise RuntimeError('未找到稳定Edge。')
++        subprocess.Popen([str(edge),'--no-first-run','--no-default-browser-check',f'--user-data-dir={path/("edge-manual-"+args.profile)}',f'http://127.0.0.1:{args.port}/login'],cwd=ROOT)
++    elif args.action=='status':
++        print(json.dumps(state(path),ensure_ascii=False,indent=2))
++    elif args.action=='smoke':
++        output=Path(args.output).resolve()
++        if not output.is_relative_to(ROOT/'evidence/acceptance/1.9'): raise RuntimeError('仅允许本故事新smoke目录。')
++        output.mkdir(parents=True,exist_ok=False);before=state(path);port=free_port()
++        command=[sys.executable,str(Path(__file__).resolve()),'start','--port',str(port)]
++        with server(command,ROOT,clean_env(),output/'server.log'):
++            wait_url(f'http://127.0.0.1:{port}/api/system/status')
++        assert state(path)==before
++        (output/'results.json').write_text(json.dumps(dict(normal_demo_started=True,business_unchanged=True,
++            real_mail_attempts=0,human_acceptance=None),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++        print('本故事新人工副本正常demo启动smoke通过，业务未改，不是本人验收。')
++    else:
++        print(f'仅虚构隔离库/MockSMTP：http://127.0.0.1:{args.port}/login 。当前进程直接运行服务，Ctrl+C停止；同库重启。',flush=True)
++        try: serve(path,'demo',args.port)
++        except KeyboardInterrupt: print('本次隔离服务已停止。')
++
++
++if __name__=='__main__': main()
+diff --git a/scripts/verify_password_reset_edge.mjs b/scripts/verify_password_reset_edge.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_password_reset_edge.mjs
+@@ -0,0 +1,13 @@
++// 复用原生CDP的稳定Edge工具；只连接新建虚构隔离副本。
++import { readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++import { pathToFileURL } from 'node:url'
++const [base, output, workspace] = process.argv.slice(2)
++if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base) || !process.env.REVIEW_TEST_PASSWORD || !process.env.PASSWORD_RESET_TEST_NEW_PASSWORD ||
++    !path.resolve(workspace).startsWith(path.join(process.cwd(), '.analysis', 'review-isolated-'))) throw new Error('仅允许虚构隔离前置')
++const source = await readFile('scripts/verify_auth_edge.mjs', 'utf8')
++const helper = 'const originalPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;const newPassword=globalThis.process.env.PASSWORD_RESET_TEST_NEW_PASSWORD;\n' + source.split(/let a,b\r?\n/)[0]
++  .replaceAll('edge-auth-', 'edge-password-reset-').replace("text:'FictionalAuth_甲'", 'text:originalPassword')
++const generated = path.resolve('.analysis', `password-reset-edge-${Date.now()}.mjs`)
++await writeFile(generated, helper + '\n' + await readFile('scripts/password-reset-edge-probe.mjs', 'utf8'), 'utf8')
++await import(pathToFileURL(generated).href)
+diff --git a/scripts/verify_password_reset_runtime.py b/scripts/verify_password_reset_runtime.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify_password_reset_runtime.py
+@@ -0,0 +1,132 @@
++"""1.9隔离正常模式/真实Edge/重启；只用虚构配置和MockSMTP。"""
++
++import argparse
++from contextlib import closing
++from datetime import datetime, timezone
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import secrets
++import shutil
++import sqlite3
++import subprocess
++import sys
++from tempfile import TemporaryDirectory
++
++from verify_runtime import ROOT, free_port, run, server, wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_review_runtime import clone, checked_workspace, isolated_app
++from verify_email_change_runtime import approve
++
++
++def sanitize_environment():
++    # 只清当前工具进程的配置变量名；不读取或继承个人SMTP/数据库配置值。
++    for key in list(os.environ):
++        if key.startswith('SMTP_') or key in {'APP_MODE','DATABASE_PATH','SECRET_KEY','OTP_HMAC_KEY','DB_BUSY_TIMEOUT_MS','COOKIE_SECURE','PYTHONPATH'}:
++            os.environ.pop(key, None)
++
++
++def state(workspace):
++    with closing(sqlite3.connect(checked_workspace(workspace) / 'instance/app.sqlite3')) as db:
++        db.row_factory = sqlite3.Row
++        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
++        result = {name: [dict(r) for r in db.execute(sql)] for name, sql in {
++            'accounts': 'SELECT id,login_name,email,email_version,auth_version,membership_status,management_role,revocation_seq,demotion_seq FROM accounts ORDER BY id',
++            'profiles': 'SELECT * FROM verified_profiles', 'applications': 'SELECT * FROM membership_applications',
++            'head': 'SELECT * FROM administration_head',
++            'flows': 'SELECT id,purpose,account_id,current_generation,email_version,auth_version,closed_at FROM email_flows',
++            'challenges': 'SELECT id,flow_id,generation,failed_attempts,consumed_at,invalidated_at,send_state FROM email_challenges',
++            'grants': 'SELECT id,account_id,email_version,auth_version,challenge_id,expires_at,consumed_at,invalidated_at FROM reset_grants',
++        }.items()}
++        # 仅用于前后变化及重启核对，不导出密码hash或能力摘要。
++        result['password_fingerprints'] = {r['id']: hashlib.sha256(r['password_hash'].encode()).hexdigest()
++                                           for r in db.execute('SELECT id,password_hash FROM accounts')}
++        return result
++
++
++def prepare(workspace, output):
++    sanitize_environment()
++    clone(workspace, output)
++    run([sys.executable, str(Path(__file__).resolve()), '--approve', '--workspace', str(workspace)],
++        workspace, clean_env(), output, 'approve-original-api')
++    (workspace / 'private-reset-password.json').write_text(json.dumps(dict(new_password=secrets.token_urlsafe(24))), encoding='utf-8')
++
++
++def serve(workspace, mode, port):
++    sanitize_environment()
++    from waitress import serve as waitress
++    app = isolated_app(workspace, mode)
++    from app.infrastructure.mail import MockSMTP
++    class PrivateMockInbox(MockSMTP):
++        def send(self, **kwargs):
++            super().send(**kwargs)
++            delivery = dict(recipient=kwargs['recipient'], purpose=kwargs['subject'],
++                            code=re.search(r'验证码：([0-9]{6})', kwargs['body']).group(1))
++            inbox = workspace / 'private-password-reset-inbox.json'
++            previous = json.loads(inbox.read_text(encoding='utf-8')) if inbox.exists() else []
++            previous.append(delivery)
++            inbox.write_text(json.dumps(previous, ensure_ascii=False), encoding='utf-8')
++            control = workspace / 'private-password-reset-control.json'
++            options = json.loads(control.read_text(encoding='utf-8')) if control.exists() else {}
++            return options.get('send_state', 'accepted')
++    app.extensions['mail'] = PrivateMockInbox()
++    waitress(app, host='127.0.0.1', port=port)
++
++
++def verify(output):
++    output.mkdir(parents=True, exist_ok=False)
++    env = clean_env(); results = []
++    for mode in ['demo', 'development']:
++        with TemporaryDirectory(prefix='review-isolated-password-reset-', dir=ROOT / '.analysis') as directory:
++            workspace = Path(directory) / 'review-isolated-app'
++            local = output / mode; local.mkdir()
++            prepare(workspace, local)
++            before = state(workspace)
++            env['REVIEW_TEST_PASSWORD'] = json.loads((workspace / 'private-login.json').read_text(encoding='utf-8'))['password']
++            env['PASSWORD_RESET_TEST_NEW_PASSWORD'] = json.loads((workspace / 'private-reset-password.json').read_text(encoding='utf-8'))['new_password']
++            port = free_port()
++            command = [sys.executable, str(Path(__file__).resolve()), '--serve', '--workspace', str(workspace), '--mode', mode, '--port', str(port)]
++            with server(command, workspace, env, local / 'server.log'):
++                base = f'http://127.0.0.1:{port}'; wait_url(base + '/api/system/status')
++                args = [shutil.which('node'), 'scripts/verify_password_reset_edge.mjs']
++                if mode == 'development':
++                    vite = free_port(); env['BACKEND_PORT'] = str(port)
++                    with server([shutil.which('npm.cmd'), '--prefix', 'frontend', 'run', 'dev', '--', '--port', str(vite)], ROOT, env, local / 'vite.log'):
++                        browser = f'http://127.0.0.1:{vite}'; wait_url(browser)
++                        run(args + [browser, str(local / 'edge'), str(workspace)], ROOT, env, local, 'edge')
++                else:
++                    run(args + [base, str(local / 'edge'), str(workspace)], ROOT, env, local, 'edge')
++            after = state(workspace)
++            assert before['head'] == after['head'] and before['profiles'] == after['profiles']
++            assert before['applications'] == after['applications']
++            assert [a['auth_version'] for a in after['accounts']] == [2, 2, 2, 1, 1]
++            assert after['accounts'][2]['membership_status'] == 'revoked'
++            assert all((before['password_fingerprints'][i] != after['password_fingerprints'][i]) == (i in {1,2,3}) for i in before['password_fingerprints'])
++            with server(command, workspace, env, local / 'restart.log'):
++                wait_url(base + '/api/system/status')
++                assert state(workspace) == after
++            inbox = json.loads((workspace / 'private-password-reset-inbox.json').read_text(encoding='utf-8'))
++            results.append(dict(mode=mode, before=before, after=after, restart_persistent=True, mock_deliveries=len(inbox)))
++    result = dict(observed_at=datetime.now(timezone.utc).isoformat(), baseline_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
++                  python=sys.version, sqlite=sqlite3.sqlite_version, modes=results,
++                  locks={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['uv.lock','frontend/package-lock.json']},
++                  setup='虚构原API注册/登录/申请→T-02真实CLI→正式审核→Edge找回/撤销/换邮箱及旧会话',
++                  personal_database_used=False, personal_credentials_read=False, real_mail_attempts=0,
++                  independent_review=False, human_acceptance=None)
++    (output/'results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('1.9两模式Edge/两个独立旧登录/正式撤销与换邮箱/不明结果/重启通过；真实邮件0。')
++
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--output');p.add_argument('--workspace');p.add_argument('--serve',action='store_true');p.add_argument('--approve',action='store_true')
++    p.add_argument('--mode',choices=['demo','development'],default='demo');p.add_argument('--port',type=int,default=8019)
++    a=p.parse_args()
++    if a.serve: serve(checked_workspace(Path(a.workspace)),a.mode,a.port)
++    elif a.approve:
++        sanitize_environment()
++        approve(checked_workspace(Path(a.workspace)))
++    elif a.output: verify(Path(a.output).resolve())
++    else: p.error('指定新输出目录或隔离运行参数')

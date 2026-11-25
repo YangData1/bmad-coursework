@@ -46,7 +46,7 @@ def git_checkout(tmp_path, autocrlf, *, attributes=True, incoming_crlf=False, ex
         if migration.name != Path(SQL_PATH).name:
             (repo / "backend/migrations" / migration.name).write_bytes(migration.read_bytes())
     if extra_sql:
-        (repo / "backend/migrations/0005_probe.sql").write_bytes(extra_sql)
+        (repo / "backend/migrations/0006_probe.sql").write_bytes(extra_sql)
     # 只在隔离仓库构造索引，不产生任何commit；add实际运行Git clean过滤。
     git("add", "--", *([".gitattributes"] if (repo / ".gitattributes").exists() else []), "backend/migrations")
     blob = git("show", f":{SQL_PATH}")
@@ -148,7 +148,7 @@ def test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database(tmp_
     probe = b"-- fictional test only\r\nCREATE TABLE checkout_probe(value TEXT);\r\n"
     checkout, details = git_checkout(tmp_path, "true", extra_sql=probe)
     print(json.dumps(details, ensure_ascii=False))
-    assert (checkout / "backend/migrations/0005_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
+    assert (checkout / "backend/migrations/0006_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
     result = upgrade(database, directory=checkout / "backend/migrations")
     assert result["version"] == len(scripts()) + 1 and result["applied"] == 1
     assert metadata(database)[0] == original

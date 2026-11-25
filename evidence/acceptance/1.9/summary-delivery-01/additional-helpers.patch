@@ -1,0 +1,2081 @@
+diff --git a/evidence/acceptance/1.9/manual-session-03/response-loss-console.js b/evidence/acceptance/1.9/manual-session-03/response-loss-console.js
+new file mode 100644
+--- /dev/null
++++ b/evidence/acceptance/1.9/manual-session-03/response-loss-console.js
+@@ -0,0 +1,42 @@
++// 仅供A在故事1.9隔离页面手工安装；不发请求、不读请求体或响应正文、不保存秘密。
++// 安装后只丢弃下一次指定步骤的成功响应；刷新页面即可清除。
++(() => {
++  if (location.origin !== 'http://127.0.0.1:8019' || location.pathname !== '/password-reset') {
++    throw new Error('请先打开本故事8019端口的找回密码页面。');
++  }
++  if (window.s19Fault) throw new Error('已安装；需要重新开始时先刷新页面。');
++  const nativeFetch = window.fetch.bind(window);
++  const prefix = '/api/auth/password-reset/';
++  const counts = { verify: 0, complete: 0, dropped: 0 };
++  let armed = 'verify';
++  window.fetch = async (...args) => {
++    const input = args[0];
++    const url = new URL(typeof input === 'string' ? input : input.url || String(input), location.href);
++    const method = String(args[1]?.method || input?.method || 'GET').toUpperCase();
++    const stage = url.origin === location.origin && method === 'POST'
++      ? ['verify', 'complete'].find(value => url.pathname === prefix + value) : undefined;
++    if (stage) counts[stage]++;
++    const response = await nativeFetch(...args);
++    if (stage && stage === armed && response.ok) {
++      armed = '';
++      counts.dropped++;
++      if (response.body) await response.body.cancel().catch(() => {});
++      throw new TypeError('故事1.9人工模拟：成功响应未交给页面。');
++    }
++    return response;
++  };
++  window.s19Fault = Object.freeze({
++    arm(stage) {
++      if (!['verify', 'complete'].includes(stage)) throw new Error('只能指定verify或complete。');
++      armed = stage;
++      return '下一次' + stage + '成功响应将被丢弃一次。';
++    },
++    status() { return { ...counts, armed }; },
++    restore() {
++      window.fetch = nativeFetch;
++      delete window.s19Fault;
++      return '已恢复此页正常请求。';
++    },
++  });
++  return '已准备：只丢弃下一次成功的邮箱验证响应。';
++})();
+diff --git a/evidence/acceptance/1.9/real-mail-session-01/control.py b/evidence/acceptance/1.9/real-mail-session-01/control.py
+new file mode 100644
+--- /dev/null
++++ b/evidence/acceptance/1.9/real-mail-session-01/control.py
+@@ -0,0 +1,235 @@
++"""故事1.9真实邮件专用隔离辅助；准备不发信，明确批准后最多一次SMTP尝试。"""
++
++import argparse
++from contextlib import closing
++from datetime import datetime, timedelta, timezone
++from getpass import getpass
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import sqlite3
++import subprocess
++import sys
++
++ROOT = Path(__file__).resolve().parents[4]
++EVIDENCE = Path(__file__).resolve().parent
++LOCATION = ROOT / '.analysis/password-reset-real-mail-location.json'
++SEND_PATH = '/api/auth/password-reset/start'
++MAIL_PATHS = {SEND_PATH, '/api/auth/register/start', '/api/me/email-change/start'}
++
++
++def now():
++    return datetime.now(timezone(timedelta(hours=8))).isoformat()
++
++
++def clean_environment():
++    for key in list(os.environ):
++        if key.startswith('SMTP_') or key in {
++            'APP_MODE', 'DATABASE_PATH', 'SECRET_KEY', 'OTP_HMAC_KEY',
++            'COOKIE_SECURE', 'DB_BUSY_TIMEOUT_MS', 'PYTHONPATH',
++        }:
++            os.environ.pop(key, None)
++
++
++def write_json(path, value):
++    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
++
++
++def plan_hash(plan):
++    keys = ['story', 'workspace', 'database', 'sender', 'recipient', 'port', 'test_account_id', 'max_smtp_attempts']
++    value = json.dumps({key: plan[key] for key in keys}, sort_keys=True, ensure_ascii=False)
++    return hashlib.sha256(value.encode()).hexdigest()
++
++
++def load_plan():
++    plan = json.loads(LOCATION.read_text(encoding='utf-8'))
++    workspace = Path(plan['workspace']).resolve()
++    if (not workspace.is_relative_to((ROOT / '.analysis').resolve())
++            or not workspace.name.startswith('review-isolated-password-reset-real-')
++            or Path(plan['database']).resolve() != workspace / 'instance/app.sqlite3'
++            or plan['story'] != '1.9' or plan['max_smtp_attempts'] != 1
++            or plan['port'] != 8029 or plan['test_account_id'] != 2):
++        raise RuntimeError('隔离目标或单封邮件范围不符，未发信。')
++    return plan
++
++
++def is_approved(plan):
++    path = EVIDENCE / 'send-approval.json'
++    if not path.exists():
++        return False
++    value = json.loads(path.read_text(encoding='utf-8'))
++    return (value.get('explicit_user_approval') is True and value.get('story') == '1.9'
++            and value.get('approved_smtp_attempts') == 1 and value.get('plan_sha256') == plan_hash(plan))
++
++
++def budget_path(plan):
++    return Path(plan['database']).parent / 'private-real-mail-reservation.json'
++
++
++def reserve_once(path):
++    try:
++        with path.open('x', encoding='utf-8') as stream:
++            json.dump({'reserved_at': now(), 'max_smtp_attempts': 1}, stream)
++        return True
++    except FileExistsError:
++        return False
++
++
++def record_send(state):
++    write_json(EVIDENCE / 'send-result.json', {
++        'observed_at': now(), 'smtp_attempts': 1, 'smtp_state': state,
++        'sender_redacted': '118***183@qq.com', 'recipient_redacted': '118***183@qq.com',
++        'purpose': '故事1.9：找回并重设本人密码', 'actual_receipt_confirmed': False,
++        'human_acceptance': None,
++    })
++
++
++def install_mail_guard(app, plan, adapter, *, approval_check=is_approved, recorder=record_send):
++    from flask import g, request
++    from app.data.database import get_db
++    from app.services.registration_inputs import RegistrationError
++
++    @app.before_request
++    def restrict_mail_request():
++        if request.method != 'POST' or request.path not in MAIL_PATHS:
++            return
++        body = request.get_json(silent=True)
++        if (request.path != SEND_PATH or not isinstance(body, dict)
++                or set(body) != {'email'} or body['email'] != plan['recipient']):
++            raise RegistrationError('VALIDATION_ERROR', '本次只允许指定虚构账号当前邮箱的一次找回发码。', 403)
++        if not approval_check(plan):
++            raise RegistrationError('VALIDATION_ERROR', '本故事尚未取得明确发信确认，未发信。', 403)
++        if budget_path(plan).exists():
++            raise RegistrationError('VALIDATION_ERROR', '本次单封尝试已使用；请停止，重发需另行确认。', 409)
++        account = get_db().execute('SELECT id,email,email_version FROM accounts WHERE id=?',
++                                   (plan['test_account_id'],)).fetchone()
++        if account is None or account['email'] != plan['recipient'] or account['email_version'] != 2:
++            raise RegistrationError('VALIDATION_ERROR', '当前测试账号或邮箱已变化，未发信。', 409)
++        g.s19_mail_allowed = True
++
++    class ApprovedResetMail:
++        configured = True
++
++        def send(self, *, recipient, subject, body):
++            if (not getattr(g, 's19_mail_allowed', False) or not approval_check(plan)
++                    or recipient != plan['recipient'] or subject != '重设本人密码验证码'):
++                return 'failed'
++            if not reserve_once(budget_path(plan)):
++                return 'failed'
++            result = adapter.send(recipient=recipient, subject=subject, body=body)
++            recorder(result)
++            return result
++
++    app.extensions['mail'] = ApprovedResetMail()
++
++
++def import_isolated_app(plan):
++    clean_environment()
++    workspace = Path(plan['workspace'])
++    sys.path.insert(0, str(workspace / 'backend'))
++    from app import create_app
++    from app.config import PROJECT_ROOT
++    if PROJECT_ROOT != workspace:
++        raise RuntimeError('应用根路径不符，拒绝读取配置。')
++    return create_app
++
++
++def bind_mock_address(plan):
++    sys.path.insert(0, str(ROOT / 'scripts'))
++    from verify_review_runtime import isolated_app
++    clean_environment()
++    workspace = Path(plan['workspace'])
++    app = isolated_app(workspace, 'demo')
++    private = json.loads((workspace / 'private-login.json').read_text(encoding='utf-8'))
++    client = app.test_client()
++
++    def post(path, body):
++        token = client.get('/api/auth/csrf').json['data']['csrf_token']
++        response = client.post(path, json=body, headers={'X-CSRFToken': token})
++        if response.status_code != 200:
++            raise RuntimeError('虚构前置API失败：' + response.json['code'])
++        return response.json['data']
++
++    post('/api/auth/login', {'identifier': 'Review_甲', 'password': private['password']})
++    flow = post('/api/me/email-change/start', {'email': plan['recipient']})
++    code = re.search(r'验证码：([0-9]{6})', app.extensions['mail'].deliveries[-1]['body']).group(1)
++    post('/api/me/email-change/complete', {
++        **{key: flow[key] for key in ['flow_id', 'flow_token', 'generation', 'submission_version', 'email']},
++        'code': code,
++    })
++    print('新虚构库经原换邮箱API准备目标地址；仅内存MockSMTP，真实发信0。')
++
++
++def check_sources(plan):
++    workspace = Path(plan['workspace'])
++    for folder in ['backend/app', 'backend/migrations', 'frontend/dist']:
++        def hashes(base):
++            return {p.relative_to(base).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++                    for p in (base / folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
++        if hashes(ROOT) != hashes(workspace):
++            raise RuntimeError('源码或构建已变化，拒绝使用旧副本。')
++
++
++def start(plan):
++    if not is_approved(plan):
++        raise SystemExit('本故事尚未取得明确发信确认；未读取授权码、未启动真实SMTP服务、未发信。')
++    check_sources(plan)
++    if not sys.stdin.isatty():
++        raise SystemExit('请在本人本机交互PowerShell运行；不要重定向输入或把授权码写入命令。')
++    secret = getpass('请仅在本机输入本次QQ SMTP授权码（隐藏输入，不是QQ登录密码）：')
++    if not secret or any(ch.isspace() for ch in secret):
++        raise SystemExit('授权码为空或含空白，未启动、未发信。')
++    create_app = import_isolated_app(plan)
++    app = create_app({
++        'APP_MODE': 'demo', 'DATABASE_PATH': plan['database'],
++        'SMTP_HOST': 'smtp.qq.com', 'SMTP_PORT': 465, 'SMTP_TLS_MODE': 'ssl',
++        'SMTP_USERNAME': plan['sender'], 'SMTP_FROM': plan['sender'],
++        'SMTP_APP_PASSWORD': secret, 'SMTP_TIMEOUT_SECONDS': 15,
++    })
++    from app.infrastructure.mail import QQSMTP
++    adapter = app.extensions['mail']
++    if not isinstance(adapter, QQSMTP) or Path(app.config['DATABASE_PATH']).resolve() != Path(plan['database']):
++        raise RuntimeError('数据库或邮件装配不符，未发信。')
++    install_mail_guard(app, plan, adapter)
++    from waitress import serve
++    print('本故事专用服务：http://127.0.0.1:8029/login 。启动不发信；仅指定目标的一次找回发码。', flush=True)
++    try:
++        serve(app, host='127.0.0.1', port=plan['port'])
++    except KeyboardInterrupt:
++        print('本次隔离服务已停止；授权码仅存本进程内存。')
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('action', choices=['start', 'open-login', 'open-browser', '_bind-mock', '_smoke'])
++    parser.add_argument('--profile', choices=['old1', 'old2', 'resetter', 'head'], default='resetter')
++    parser.add_argument('--port', type=int)
++    args = parser.parse_args()
++    plan = load_plan()
++    if args.action == '_bind-mock':
++        bind_mock_address(plan)
++    elif args.action == '_smoke':
++        sys.path.insert(0, str(ROOT / 'scripts'))
++        from verify_review_runtime import isolated_app
++        clean_environment()
++        from waitress import serve
++        serve(isolated_app(Path(plan['workspace']), 'demo'), host='127.0.0.1', port=args.port)
++    elif args.action == 'start':
++        start(plan)
++    elif args.action == 'open-login':
++        subprocess.Popen(['notepad.exe', str(Path(plan['workspace']) / 'private-login.json')], cwd=ROOT)
++    else:
++        check_sources(plan)
++        edge = next((p for p in [Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'),
++                                Path('C:/Program Files/Microsoft/Edge/Application/msedge.exe')] if p.is_file()), None)
++        if edge is None:
++            raise SystemExit('未找到稳定版Edge。')
++        subprocess.Popen([str(edge), '--no-first-run', '--no-default-browser-check',
++                          f'--user-data-dir={Path(plan["workspace"]) / ("edge-real-" + args.profile)}',
++                          'http://127.0.0.1:8029/login'], cwd=ROOT)
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/evidence/acceptance/1.9/real-mail-session-01/helper_self_check.py b/evidence/acceptance/1.9/real-mail-session-01/helper_self_check.py
+new file mode 100644
+--- /dev/null
++++ b/evidence/acceptance/1.9/real-mail-session-01/helper_self_check.py
+@@ -0,0 +1,133 @@
++"""真实邮件辅助的授权/范围/单封限制检查；只在专用检查副库使用Mock。"""
++
++from concurrent.futures import ThreadPoolExecutor
++from contextlib import closing
++import hashlib
++import importlib.util
++import json
++from pathlib import Path
++import socket
++import sqlite3
++import subprocess
++import sys
++from threading import Barrier
++
++ROOT = Path(__file__).resolve().parents[4]
++OUTPUT = Path(__file__).resolve().parent
++sys.path.insert(0, str(ROOT / 'scripts'))
++from verify_bootstrap_runtime import clean_env
++from verify_review_runtime import isolated_app
++from verify_runtime import free_port, server, wait_url
++
++
++def run():
++    spec = importlib.util.spec_from_file_location('s19_real_mail_control', OUTPUT / 'control.py')
++    control = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(control)
++    plan = control.load_plan()
++    workspace = Path(plan['workspace'])
++    assert not control.is_approved(plan)
++    assert not control.budget_path(plan).exists()
++    assert not (OUTPUT / 'send-result.json').exists()
++
++    def original_state():
++        with closing(sqlite3.connect(Path(plan['database']).as_uri() + '?mode=ro', uri=True)) as db:
++            return {
++                'accounts': db.execute('SELECT id,email_version,auth_version,membership_status,management_role FROM accounts ORDER BY id').fetchall(),
++                'head': db.execute('SELECT slot,account_id,version FROM administration_head').fetchall(),
++                'reset_flows': db.execute("SELECT COUNT(*) FROM email_flows WHERE purpose='reset_password'").fetchone()[0],
++                'reset_grants': db.execute('SELECT COUNT(*) FROM reset_grants').fetchone()[0],
++            }
++
++    before = original_state()
++    copied = workspace / 'helper-check/instance/check.sqlite3'
++    copied.parent.mkdir(parents=True, exist_ok=False)
++    with closing(sqlite3.connect(Path(plan['database']).as_uri() + '?mode=ro', uri=True)) as source:
++        with closing(sqlite3.connect(copied)) as destination:
++            source.backup(destination)
++    test_plan = {**plan, 'database': str(copied)}
++    approved = False
++    calls, recorded_states = [], []
++
++    class SpySMTP:
++        def send(self, **_kwargs):
++            # 不检查、记录或输出验证码正文。
++            calls.append('mock-call')
++            return 'accepted'
++
++    control.clean_environment()
++    app = isolated_app(workspace, 'demo')  # 内部阻断所有真实SMTP构造。
++    app.config['DATABASE_PATH'] = copied
++    control.install_mail_guard(app, test_plan, SpySMTP(),
++                              approval_check=lambda _plan: approved, recorder=recorded_states.append)
++    client = app.test_client()
++
++    def post(path, body, *, csrf=True):
++        token = client.get('/api/auth/csrf').json['data']['csrf_token']
++        return client.post(path, json=body, headers={'X-CSRFToken': token} if csrf else {})
++
++    target = {'email': plan['recipient']}
++    assert 400 <= post(control.SEND_PATH, target, csrf=False).status_code < 500
++    assert post(control.SEND_PATH, target).status_code == 403
++    assert not calls and not control.budget_path(test_plan).exists()
++    approved = True  # 仅此内存Mock检查；不创建或修改真实发送批准文件。
++    assert post('/api/auth/register/start', target).status_code == 403
++    assert post('/api/me/email-change/start', target).status_code == 403
++    assert post(control.SEND_PATH, {'email': 'wrong-fictional@example.org'}).status_code == 403
++    assert post(control.SEND_PATH, {**target, 'account_id': 3}).status_code == 403
++    assert not calls
++    assert post(control.SEND_PATH, target).status_code == 200
++    assert calls == ['mock-call'] and recorded_states == ['accepted']
++    assert control.budget_path(test_plan).exists()
++    assert post(control.SEND_PATH, target).status_code == 409
++    assert len(calls) == 1
++
++    # 新app读取同一预算文件仍拒绝；不把此项冒称本人重启或真实SMTP。
++    restarted = isolated_app(workspace, 'demo')
++    restarted.config['DATABASE_PATH'] = copied
++    control.install_mail_guard(restarted, test_plan, SpySMTP(),
++                              approval_check=lambda _plan: True, recorder=recorded_states.append)
++    other = restarted.test_client()
++    token = other.get('/api/auth/csrf').json['data']['csrf_token']
++    assert other.post(control.SEND_PATH, json=target, headers={'X-CSRFToken': token}).status_code == 409
++    assert len(calls) == 1
++
++    barrier = Barrier(2)
++    race_path = copied.parent / 'race-reservation.json'
++    def reserve():
++        barrier.wait(timeout=5)
++        return control.reserve_once(race_path)
++    with ThreadPoolExecutor(max_workers=2) as executor:
++        winners = list(executor.map(lambda _: reserve(), range(2)))
++    assert sorted(winners) == [False, True]
++
++    denied = subprocess.run([sys.executable, str(OUTPUT / 'control.py'), 'start'],
++                            cwd=ROOT, env=clean_env(), capture_output=True, text=True, encoding='utf-8', timeout=10)
++    assert denied.returncode != 0 and '尚未取得明确发信确认' in denied.stderr + denied.stdout
++    (OUTPUT / 'pending-approval-denial.log').write_text(denied.stdout + denied.stderr, encoding='utf-8')
++
++    with socket.socket() as check:
++        check.bind(('127.0.0.1', 8029))
++    port = free_port()
++    with server([sys.executable, str(OUTPUT / 'control.py'), '_smoke', '--port', str(port)],
++                ROOT, clean_env(), OUTPUT / 'mock-startup-smoke.log'):
++        wait_url(f'http://127.0.0.1:{port}/api/system/status')
++    assert original_state() == before
++    assert not control.is_approved(plan) and not control.budget_path(plan).exists()
++    assert not (OUTPUT / 'send-result.json').exists()
++    result = {
++        'observed_at': control.now(), 'passed': True,
++        'checks': ['缺CSRF拒绝', '无批准拒绝且不读授权码', '注册/换邮箱/其他地址/多余字段拒绝',
++                   '指定地址一次Mock调用成功', '第二次及新app同预算拒绝', '两个文件预留竞争仅一个胜者',
++                   '正常demo实际Waitress启动/停止，仅MockSMTP', '8029端口可用', '正式待验证副本业务未改变'],
++        'tool_sha256': hashlib.sha256((OUTPUT / 'control.py').read_bytes()).hexdigest(),
++        'database_under_test': str(copied), 'mock_mail_calls': len(calls),
++        'actual_qq_environment_unchanged': True, 'actual_qq_send_approved': False,
++        'real_mail_attempts': 0, 'human_checks': [], 'human_acceptance': None,
++    }
++    (OUTPUT / 'helper-self-check.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
++    print('邮件辅助检查通过：独立检查副库/Mock，QQ待验证库未改；真实邮件0、未批准。')
++
++
++if __name__ == '__main__':
++    run()
+diff --git a/evidence/reviews/1.9/fix-001/before-sources/frontend/src/auth.js b/evidence/reviews/1.9/fix-001/before-sources/frontend/src/auth.js
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/fix-001/before-sources/frontend/src/auth.js
+@@ -0,0 +1,133 @@
++import { reactive } from 'vue'
++import { advanceIdentity, request } from './api.js'
++import { emailError, loginNameError, passwordError } from './registration.js'
++
++export function validateLogin(identifier, password) {
++  // 与注册共用预校验，域分隔符IDNA修复也同步用于登录。
++  return Object.fromEntries(Object.entries({ identifier: identifier.includes('@') ? emailError(identifier) : loginNameError(identifier),
++    password: passwordError(password) }).filter(([, value]) => value))
++}
++
++const unauthenticated = code => ['LOGIN_REQUIRED', 'SESSION_RESET'].includes(code)
++const knownRejection = code => ['VALIDATION_ERROR', 'INVALID_CREDENTIALS', 'LOGIN_CHANGED', 'CSRF_INVALID'].includes(code)
++
++export function createAuth(send = request, invalidate = advanceIdentity) {
++  const state = reactive({ status: 'idle', account: null, permissions: null, error: '',
++    notice: '', fields: {}, busy: false, uncertain: false, identityNotice: '' })
++  let operation = 0
++  let pendingVerification = false
++  function clear() { state.account = null; state.permissions = null }
++  async function readContext() {
++    pendingVerification = false
++    const id = ++operation
++    const hadIdentity = state.account !== null
++    state.error = ''
++    clear()
++    state.status = 'checking'
++    try {
++      const result = await send('/api/auth/context')
++      if (id !== operation) return false
++      state.account = result.account
++      state.permissions = result.permissions
++      state.identityNotice = result.identity_notice || ''
++      state.status = 'authenticated'
++      state.uncertain = false
++      return true
++    } catch (error) {
++      if (id !== operation) return false
++      clear()
++      if (unauthenticated(error.code)) {
++        if (hadIdentity || error.code === 'SESSION_RESET') invalidate()
++        state.status = 'anonymous'
++        state.uncertain = false
++        if (error.code === 'SESSION_RESET') state.notice = error.message
++        state.identityNotice = error.code === 'SESSION_RESET' ? 'session_reset' : ''
++      } else {
++        state.status = 'error'
++        state.error = '未能核实当前身份，请重试。'
++      }
++      return false
++    }
++  }
++  async function check() {
++    // 生命周期核实不能与提交自己的context争夺operation；提交结束负责补读。
++    if (state.busy) { pendingVerification = true; return false }
++    return readContext()
++  }
++  async function submit(kind, body) {
++    if (state.busy) return false
++    state.busy = true
++    let rejected = false, resultUnknown = false
++    state.error = ''; state.fields = {}; state.notice = ''; state.uncertain = false
++    invalidate(); ++operation; clear(); state.identityNotice = ''; state.status = 'checking'
++    try {
++      await send(`/api/auth/${kind}`, { method: 'POST', body })
++      invalidate()
++      if (kind === 'logout') {
++        state.status = 'anonymous'
++        state.notice = '当前浏览器已退出登录。'
++      } else await readContext()
++    } catch (error) {
++      if (kind === 'login' && knownRejection(error.code)) {
++        rejected = true
++        state.status = 'anonymous'; state.fields = error.fieldErrors || {}; state.error = error.message
++      } else {
++        resultUnknown = true
++        state.uncertain = true
++        await readContext()
++      }
++    } finally {
++      try {
++        // 挂起废弃旧context后，只补一次新的GET，不重放任何修改请求。
++        if (pendingVerification || state.status === 'checking') await readContext()
++        if (pendingVerification || state.status === 'checking') {
++          // 新核实再次被打断时给出可操作终态，避免无限重试或禁用表单。
++          ++operation; invalidate(); clear()
++          state.status = 'error'; state.uncertain = true
++          state.error = '身份核实被再次打断，请核对当前登录状态。'
++        }
++      } finally { pendingVerification = false; state.busy = false }
++    }
++    if (resultUnknown) {
++      if (state.status === 'error') {
++        state.uncertain = true
++        state.error = '暂未确认登录或退出结果，请先核对当前登录状态。'
++      } else if (state.status === 'authenticated') {
++        state.notice = kind === 'login' ? '已核对当前登录身份。' : '已核对：当前仍处于登录状态，可重试退出。'
++      } else {
++        state.notice = kind === 'logout' ? '已核对：当前未登录。' : '已核对：当前未登录，请重新输入密码登录。'
++      }
++    } else if (!rejected) {
++      if (kind === 'login' && state.status === 'anonymous' && !state.notice) {
++        state.notice = '已核对：当前未登录，请重新输入密码登录。'
++      } else if (kind === 'logout' && state.status === 'authenticated') {
++        state.notice = '已核对：当前仍处于登录状态，可重试退出。'
++      }
++    }
++    return !rejected && state.status === (kind === 'login' ? 'authenticated' : 'anonymous')
++  }
++  function suspend() {
++    if (state.busy) pendingVerification = true
++    ++operation; invalidate(); clear(); state.status = 'checking'
++  }
++  async function acknowledge() {
++    if (state.status === 'authenticated') {
++      try { await send('/api/auth/notices/ack', { method: 'POST', body: {} }) }
++      catch (error) {
++        const notice = state.identityNotice
++        if (unauthenticated(error.code)) {
++          await readContext()
++          // 已明确观察到撤销，但本人Cookie又失效时保留原账号入口。
++          if (state.status === 'anonymous' && error.code === 'LOGIN_REQUIRED' && notice === 'membership_revoked') state.identityNotice = notice
++        }
++        state.error = '未能确认身份提醒，请核对当前登录状态后重试。'
++        return false
++      }
++    }
++    state.identityNotice = ''
++    return true
++  }
++  return { state, check, suspend, acknowledge, login: body => submit('login', body), logout: () => submit('logout', {}) }
++}
++
++export const auth = createAuth()
+diff --git a/evidence/reviews/1.9/fix-001/before-sources/frontend/tests/auth.test.js b/evidence/reviews/1.9/fix-001/before-sources/frontend/tests/auth.test.js
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/fix-001/before-sources/frontend/tests/auth.test.js
+@@ -0,0 +1,224 @@
++import { afterEach, test } from 'node:test'
++import assert from 'node:assert/strict'
++import { createAuth, validateLogin } from '../src/auth.js'
++import { advanceIdentity, clearCsrf, request, ApiError } from '../src/api.js'
++
++const identity = { account: { account_id: 1, login_name: '虚构甲', email: 'fictional@example.org' }, permissions: { own_account: true } }
++const reject = code => Promise.reject(new ApiError('受控测试失败', code))
++const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r }); return { promise, resolve } }
++const originalFetch = globalThis.fetch
++afterEach(() => { globalThis.fetch = originalFetch; clearCsrf() })
++
++test('管理身份提醒保留当前成员登录；确认只提交ack，失败可重试且不恢复管理权', async () => {
++  let broken = true
++  const calls=[]
++  const auth=createAuth(async(path,options)=>{
++    calls.push([path,options])
++    if(options){if(broken)throw new ApiError('受控错误','NETWORK_UNKNOWN');return {}}
++    return {...identity,permissions:{own_account:true,shared:true,management:false},identity_notice:'management_demoted'}
++  },()=>{})
++  assert.equal(await auth.check(),true)
++  assert.equal(auth.state.identityNotice,'management_demoted')
++  assert.equal(auth.state.permissions.management,false)
++  assert.equal(await auth.acknowledge(),false)
++  assert.equal(auth.state.identityNotice,'management_demoted')
++  broken=false
++  assert.equal(await auth.acknowledge(),true)
++  assert.equal(auth.state.identityNotice,'')
++  assert.equal(auth.state.status,'authenticated')
++  assert.equal(auth.state.permissions.management,false)
++  assert.deepEqual(calls.filter(([,o])=>o).map(([p,o])=>[p,o.body]),[['/api/auth/notices/ack',{}],['/api/auth/notices/ack',{}]])
++})
++
++test('登录沿注册IDNA和码点规则，不修改密码原值', () => {
++  for (const separator of ['.', '。', '．', '｡']) assert.deepEqual(validateLogin(`Test@例子${separator}中国`, '😀'.repeat(128)), {})
++  assert.deepEqual(validateLogin('  USER_甲  ', '  密码Abcdef  '), {})
++  assert.ok(validateLogin('', '').identifier)
++  assert.ok(validateLogin('a b', '12345678').password)
++  assert.ok(validateLogin('Test@bad', 'a'.repeat(129)).identifier)
++})
++
++test('成功仅经context核对恢复本人，提交期间防重复', async () => {
++  const gate = deferred(), calls = []
++  const auth = createAuth(async (url, options) => {
++    calls.push([url, options])
++    if (options) { await gate.promise; return {} }
++    return identity
++  }, () => {})
++  const password = '  密码Abcdef  '
++  const pending = auth.login({ identifier: '虚构甲', password })
++  assert.equal(auth.state.account, null)
++  assert.equal(await auth.login({}), false)
++  gate.resolve()
++  assert.equal(await pending, true)
++  assert.equal(calls.length, 2)
++  assert.equal(calls[0][1].body.password, password)
++  assert.equal(auth.state.account.account_id, 1)
++})
++
++test('错误凭据保留字段错误，无自动再提交', async () => {
++  let count = 0
++  const auth = createAuth(() => { count++; return reject('INVALID_CREDENTIALS') }, () => {})
++  assert.equal(await auth.login({}), false)
++  assert.equal(count, 1)
++  assert.equal(auth.state.status, 'anonymous')
++  assert.equal(auth.state.account, null)
++})
++
++test('公共页重复核实未登录不旋转身份代次，保留在途注册流程；成功核对清理原错误', async () => {
++  let invalidations = 0, failed = true
++  const auth = createAuth(() => reject(failed ? 'DATABASE_UNAVAILABLE' : 'LOGIN_REQUIRED'), () => invalidations++)
++  await auth.check()
++  assert.equal(auth.state.status, 'error')
++  failed = false
++  await auth.check()
++  assert.equal(auth.state.status, 'anonymous')
++  assert.equal(auth.state.error, '')
++  assert.equal(invalidations, 0)
++})
++
++for (const kind of ['login', 'logout']) {
++  for (const current of ['authenticated', 'anonymous', 'failure']) {
++    test(`${kind}响应丢失后核对${current}，密码请求只执行一次`, async () => {
++      const calls = []
++      const auth = createAuth((url, options) => {
++        calls.push(url)
++        if (options) return reject('NETWORK_UNKNOWN')
++        return current === 'authenticated' ? Promise.resolve(identity) : reject(current === 'anonymous' ? 'LOGIN_REQUIRED' : 'DATABASE_UNAVAILABLE')
++      }, () => {})
++      await auth[kind]({ identifier: '虚构甲', password: 'only-memory' })
++      assert.deepEqual(calls, [`/api/auth/${kind}`, '/api/auth/context'])
++      assert.equal(auth.state.status, current === 'failure' ? 'error' : current)
++      assert.equal(auth.state.uncertain, current === 'failure')
++      if (current === 'failure') assert.equal(auth.state.account, null)
++    })
++  }
++}
++
++test('退出立即清内容，旧context晚到不得回填；合法退出仅当前浏览器', async () => {
++  const old = deferred()
++  const auth = createAuth(url => url.endsWith('/context') ? old.promise : Promise.resolve({}), () => {})
++  const reading = auth.check()
++  assert.equal(await auth.logout(), true)
++  old.resolve(identity)
++  await reading
++  assert.equal(auth.state.account, null)
++  assert.equal(auth.state.status, 'anonymous')
++})
++
++test('重新核实先清内容，失败显示重试；挂起期间旧响应作废', async () => {
++  let broken = false
++  const auth = createAuth(() => broken ? reject('DATABASE_UNAVAILABLE') : Promise.resolve(identity), () => {})
++  await auth.check()
++  broken = true
++  const reading = auth.check()
++  assert.equal(auth.state.account, null)
++  await reading
++  assert.equal(auth.state.status, 'error')
++  assert.ok(!auth.state.error.includes('撤销'))
++  const gate = deferred()
++  const second = createAuth(() => gate.promise, () => {})
++  const pending = second.check()
++  second.suspend()
++  gate.resolve(identity)
++  await pending
++  assert.equal(second.state.account, null)
++})
++
++test('接口代次拒绝旧本人响应，旧CSRF请求也不能发出密码POST', async () => {
++  const gate = deferred()
++  globalThis.fetch = () => gate.promise
++  const pending = request('/api/me/account')
++  advanceIdentity()
++  gate.resolve(new Response(JSON.stringify({ ok: true, data: identity })))
++  await assert.rejects(pending, { code: 'STALE_RESPONSE' })
++  const csrf = deferred(); let calls = 0
++  globalThis.fetch = () => { calls++; return csrf.promise }
++  const posting = request('/api/auth/login', { method: 'POST', body: { password: 'test-only' } })
++  advanceIdentity()
++  csrf.resolve(new Response(JSON.stringify({ ok: true, data: { csrf_token: 'old-token' } })))
++  await assert.rejects(posting, { code: 'STALE_RESPONSE' })
++  assert.equal(calls, 1)
++})
++
++for (const kind of ['login', 'logout']) {
++  for (const postUnknown of kind === 'login' ? [false, true] : [true]) {
++    for (const outcome of ['authenticated', 'anonymous', 'failure']) {
++      test(`提交收口：${kind}/${postUnknown ? '响应不明' : 'POST成功'}的context挂起后重新核实${outcome}`, async () => {
++        const old = deferred(), started = deferred(), fresh = deferred(), calls = []
++        const auth = createAuth((url, options) => {
++          calls.push(url)
++          if (options) return postUnknown ? reject('NETWORK_UNKNOWN') : Promise.resolve({})
++          if (calls.filter(p => p.endsWith('/context')).length === 1) { started.resolve(); return old.promise }
++          return fresh.promise
++        }, () => {})
++        const submitting = kind === 'login' ? auth.login({ identifier: '虚构甲', password: 'only-memory' }) : auth.logout()
++        await started.promise
++        assert.equal(auth.state.busy, true)
++        auth.suspend()
++        old.resolve({ account: { ...identity.account, login_name: '过时身份' }, permissions: identity.permissions })
++        await new Promise(resolve => setImmediate(resolve))
++        assert.equal(auth.state.account, null, '旧context不得填回本人内容')
++        assert.equal(calls.filter(p => p.endsWith('/context')).length, 2, '提交收口必须发起新context，无需刷新')
++        if (outcome === 'authenticated') fresh.resolve(identity)
++        else fresh.resolve(Promise.reject(new ApiError('受控核实失败', outcome === 'anonymous' ? 'LOGIN_REQUIRED' : 'DATABASE_UNAVAILABLE')))
++        const success = await submitting
++        assert.equal(auth.state.busy, false)
++        assert.equal(auth.state.status, outcome === 'failure' ? 'error' : outcome)
++        assert.equal(success, kind === 'login' ? outcome === 'authenticated' : outcome === 'anonymous')
++        assert.equal(calls.filter(p => p === `/api/auth/${kind}`).length, 1, '密码或退出POST不重放')
++        if (kind === 'login' && outcome === 'anonymous') assert.ok(auth.state.notice.includes('当前未登录'))
++        if (outcome === 'failure') {
++          assert.equal(auth.state.account, null)
++          assert.ok(auth.state.error.includes('核实') || auth.state.error.includes('核对'))
++          // 手动核对是GET，不要求页面刷新或再次提交密码。
++          await auth.check()
++          assert.equal(auth.state.status, 'error')
++        }
++      })
++    }
++  }
++}
++
++test('busy期间的切回请求排队，收口核实再次被挂起则转入可重试错误，不无限checking', async () => {
++  const reads = [deferred(), deferred()], begun = deferred(), calls = []
++  const auth = createAuth((url, options) => {
++    calls.push(url)
++    if (options) return Promise.resolve({})
++    const index = calls.filter(p => p.endsWith('/context')).length - 1
++    begun.resolve()
++    return reads[index].promise
++  }, () => {})
++  const submitting = auth.login({ identifier: '虚构甲', password: 'only-memory' })
++  await begun.promise
++  auth.suspend()
++  const returning = auth.check() // App的pageshow/focus：busy时只排队，不与提交竞争。
++  await new Promise(resolve => setImmediate(resolve))
++  assert.equal(calls.length, 2)
++  await returning
++  reads[0].resolve(identity)
++  await new Promise(resolve => setImmediate(resolve))
++  assert.equal(calls.length, 3)
++  auth.suspend()
++  reads[1].resolve(identity)
++  assert.equal(await submitting, false)
++  assert.equal(auth.state.busy, false)
++  assert.equal(auth.state.status, 'error')
++  assert.equal(auth.state.account, null)
++  assert.ok(auth.state.error.includes('核对'))
++  assert.equal(calls.filter(p => p.endsWith('/login')).length, 1)
++})
++test('撤销提醒打开后本人Cookie另已失效，ack失败重验为匿名并保留原账号登录入口',async()=>{
++  let expired=false
++  const auth=createAuth(async(url)=>{
++    if(expired)throw new ApiError('请登录原账号','LOGIN_REQUIRED')
++    return {...identity,identity_notice:'membership_revoked'}
++  },()=>{})
++  await auth.check();expired=true
++  assert.equal(await auth.acknowledge(),false)
++  assert.equal(auth.state.status,'anonymous')
++  assert.equal(auth.state.account,null)
++  assert.equal(auth.state.identityNotice,'membership_revoked')
++  assert.equal(await auth.acknowledge(),true)
++  assert.equal(auth.state.identityNotice,'')
++})
+diff --git a/evidence/reviews/1.9/fix-001/recovery-runtime-01/executed-probe.mjs b/evidence/reviews/1.9/fix-001/recovery-runtime-01/executed-probe.mjs
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/fix-001/recovery-runtime-01/executed-probe.mjs
+@@ -0,0 +1,153 @@
++const originalPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;const newPassword=globalThis.process.env.PASSWORD_RESET_TEST_NEW_PASSWORD;
++// 实际稳定Edge、独立浏览器配置、真实键盘和HTTP。只连接隔离工具。
++import { spawn } from 'node:child_process'
++import { existsSync } from 'node:fs'
++import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++const [base, output, mode] = process.argv.slice(2)
++const executable = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
++if (!executable) throw new Error('未找到稳定Edge')
++await mkdir(output, { recursive: true })
++const pause = ms => new Promise(r => setTimeout(r, ms))
++async function until(fn) {
++  const deadline = Date.now() + 15000
++  while (Date.now() < deadline) { try { if (await fn()) return } catch {} await pause(100) }
++  throw new Error('等待页面状态超时')
++}
++function expect(value, message) { if (!value) throw new Error(message) }
++async function open() {
++  const profile = await mkdtemp(path.resolve('.analysis/edge-fix19-public-'))
++  const process = spawn(executable, ['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'], { windowsHide: true, stdio: 'ignore' })
++  let port
++  await until(async () => { try { port = (await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]; return !!port } catch { return false } })
++  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(base+'/login')}`, { method:'PUT' })).json()
++  const socket = new WebSocket(target.webSocketDebuggerUrl)
++  await new Promise((r,j) => { socket.onopen=r;socket.onerror=j })
++  let next=0; const pending = new Map()
++  socket.onmessage = event => {
++    const result = JSON.parse(event.data), entry = pending.get(result.id)
++    if (!entry) return
++    pending.delete(result.id); clearTimeout(entry.timer)
++    if (result.error) entry.reject(new Error(result.error.message)); else entry.resolve(result.result)
++  }
++  function call(method, params={}) {
++    return new Promise((resolve,reject) => {
++      const id=++next, timer=setTimeout(() => { pending.delete(id);reject(new Error(method+'超时')) },15000)
++      pending.set(id,{resolve,reject,timer}); socket.send(JSON.stringify({id,method,params}))
++    })
++  }
++  async function evaluate(expression) {
++    const result=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true})
++    if (result.exceptionDetails) throw new Error('浏览器检查表达式失败')
++    return result.result.value
++  }
++  async function key(key, code, windowsVirtualKeyCode, modifiers=0) {
++    await call('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode,modifiers,...(key==='Enter'?{text:'\r'}:{})})
++    await call('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode,modifiers})
++  }
++  async function fill(id,value) {
++    await evaluate(`document.getElementById(${JSON.stringify(id)}).focus()`)
++    await key('a','KeyA',65,2)
++    await call('Input.insertText',{text:value})
++  }
++  async function readyLogin() { await until(() => evaluate("!!document.getElementById('identifier') && !document.querySelector('fieldset').disabled")) }
++  async function login(identifier) {
++    await readyLogin()
++    await fill('identifier',identifier)
++    await key('Tab','Tab',9)
++    expect(await evaluate("document.activeElement.id==='password'"),'Tab未到密码')
++    await call('Input.insertText',{text:originalPassword})
++    await key('Tab','Tab',9)
++    expect(await evaluate("document.activeElement.type==='submit'"),'Tab未到登录按钮')
++    await key('Enter','Enter',13)
++    await until(() => evaluate("location.pathname==='/account' && !!document.querySelector('[data-account=email]')"))
++  }
++  async function logout() {
++    await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='退出登录').focus()")
++    await key('Enter','Enter',13)
++    await readyLogin()
++  }
++  async function screenshot(name) {
++    await writeFile(path.join(output,name+'.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'))
++  }
++  await call('Page.enable'); await call('Network.enable')
++  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++  return {call,evaluate,key,fill,readyLogin,login,logout,screenshot, async close() {
++    try { await call('Browser.close') } catch {} socket.close(); if (process.exitCode===null) process.kill()
++  }}
++}
++
++
++const workspace = globalThis.process.argv[4], checks=[]
++let old, resetter, head
++const observe = browser => browser.evaluate("({path:location.pathname,email:!!document.getElementById('reset-email'),code:!!document.getElementById('reset-code'),password:!!document.getElementById('reset-password'),modal:!!document.querySelector('dialog')?.open})")
++const context = browser => browser.evaluate("fetch('/api/auth/context').then(async r=>{const p=await r.json();return {status:r.status,code:p.code,account_id:p.data?.account?.account_id}})")
++async function click(browser,text){await browser.evaluate('[...document.querySelectorAll("a,button")].find(x=>x.textContent.trim()==='+JSON.stringify(text)+').focus()');await browser.key('Enter','Enter',13)}
++async function codeFor(){const inbox=JSON.parse(await readFile(path.join(workspace,'private-password-reset-inbox.json'),'utf8'));return inbox.findLast(x=>x.recipient==='review-fictional-1@example.org').code}
++async function enterCode(browser){await browser.fill('reset-code',await codeFor());await browser.key('Tab','Tab',9);await browser.key('Enter','Enter',13)}
++async function enterPassword(browser,password){await browser.fill('reset-password',password);await browser.key('Tab','Tab',9);await browser.key('Enter','Enter',13)}
++try {
++  old=await open();resetter=await open();head=await open()
++  const version=await old.call('Browser.getVersion')
++  await old.login('Review_甲');await head.login('Review_主管')
++  await resetter.call('Page.navigate',{url:base+'/password-reset'})
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-email')"))
++  await resetter.fill('reset-email','review-fictional-1@example.org');await resetter.key('Tab','Tab',9);await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  await enterCode(resetter);await until(()=>resetter.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  await enterPassword(resetter,newPassword);await resetter.readyLogin()
++  await old.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>old.evaluate("location.pathname==='/login'&&document.querySelector('dialog')?.open"))
++  expect((await context(old)).code==='SESSION_RESET','初始旧Cookie应拒绝')
++  // 明确拒绝清理时不能谎称已关闭；恢复后由本人再次点击。
++  await old.evaluate("window.nativeFetch=window.fetch;window.cleanupWrites=0;window.fetch=async(...args)=>{if(args[0]==='/api/auth/logout'){window.cleanupWrites++;return new Response(JSON.stringify({ok:false,code:'CSRF_INVALID',message:'明确虚构CSRF拒绝'}),{status:422,headers:{'Content-Type':'application/json'}})}return window.nativeFetch(...args)}")
++  await click(old,'关闭提醒')
++  await until(()=>old.evaluate("document.querySelector('dialog')?.open&&document.querySelector('dialog').innerText.includes('未能确认')"))
++  expect(await old.evaluate('window.cleanupWrites===1'),'清理拒绝自动重放')
++  expect((await context(old)).code==='SESSION_RESET','清理被拒绝不应隐藏失效Cookie')
++  await old.evaluate('window.fetch=window.nativeFetch')
++  await click(old,'关闭提醒');await until(()=>old.evaluate("!document.querySelector('dialog')?.open"))
++  const cleared=await context(old);expect(cleared.status===401&&cleared.code==='LOGIN_REQUIRED','关闭后当前Cookie未清理')
++  checks.push('旧Cookie先SESSION_RESET/旧内容清除；清理被CSRF拒绝仅一次POST/保留错误和提醒，手动恢复后清理当前Cookie，仍401无登录')
++  await click(old,'通过当前邮箱找回密码');await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  await old.fill('reset-email','review-fictional-1@example.org')
++  await old.evaluate("window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('pageshow'))")
++  await pause(350)
++  expect((await observe(old)).email&&await old.evaluate("document.getElementById('reset-email').value==='review-fictional-1@example.org'"),'邮箱填写步骤切回丢失')
++  await old.call('Page.navigate',{url:base+'/password-reset'});await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  expect(!(await observe(old)).modal,'直接重开公共页重复提醒')
++  // 同一账号60秒仍由正式服务器规则执行，不改时钟/数据库/业务数值。
++  const cooldownWaitStarted=Date.now()
++  await old.fill('reset-email','review-fictional-1@example.org');await old.key('Tab','Tab',9);await old.key('Enter','Enter',13)
++  for(let n=0;n<140;n++){
++    if(await old.evaluate("!!document.getElementById('reset-code')"))break
++    if(await old.evaluate("!!document.querySelector('.password-reset button[type=submit]:not(:disabled)')"))await click(old,'获取找回验证码')
++    await pause(500)
++  }
++  await until(()=>old.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  const cooldownWaitMs=Date.now()-cooldownWaitStarted
++  await old.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('focus'))")
++  await pause(350);expect((await observe(old)).code&&!(await observe(old)).modal,'验证码步骤切回销毁flow')
++  // 真实正确码已消费，但响应尚未交给Vue；切回不能因同一旧事件丢弃grant响应。
++  await old.evaluate("window.nativeFetch=window.fetch;window.verifyHeld=false;window.verifyWrites=0;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(String(args[0]).endsWith('/password-reset/verify')){window.verifyWrites++;window.verifyHeld=true;await new Promise(resolve=>window.releaseVerify=resolve)}return r}")
++  await enterCode(old);await until(()=>old.evaluate('window.verifyHeld'))
++  await old.evaluate("window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('pageshow'))")
++  await pause(350);expect((await observe(old)).code,'在途验证切回离开P03')
++  await old.evaluate('window.releaseVerify();window.fetch=window.nativeFetch')
++  await until(()=>old.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  expect(await old.evaluate('window.verifyWrites===1'),'验证被自动重放')
++  await old.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('focus'))")
++  await pause(350);expect((await observe(old)).password&&!(await observe(old)).modal,'新密码步骤切回销毁grant')
++  await old.screenshot('public-new-password-after-return')
++  await enterPassword(old,originalPassword);await old.readyLogin()
++  expect(await old.evaluate("document.body.innerText.includes('密码已重置')"),'旧浏览器再次重置未成功回P01')
++  await old.fill('identifier','Review_甲');await old.fill('password',originalPassword);await old.key('Tab','Tab',9);await old.key('Enter','Enter',13)
++  await until(()=>old.evaluate("location.pathname==='/account'&&!!document.querySelector('[data-account=email]')"))
++  const own=await context(old), other=await context(head)
++  expect(own.account_id===2&&other.account_id===1,'清理当前旧Cookie影响原ID或其他账号会话')
++  await old.screenshot('recovered-original-account')
++  checks.push('关闭后公共P03点击/focus/pageshow/直接重开稳定；同账号再次发码遵守真实60秒，验证码步骤/真实验证响应在途/新密码步骤切回均保持；仅一次验证，第二次正常改密/原ID2登录，head其他会话保持')
++  await writeFile(path.join(output,'results.json'),JSON.stringify({version,checks,cleared,cooldownWaitMs,own,other,real_mail_attempts:0,independent_recheck:false,human_acceptance:null},null,2)+'\n')
++  console.log(JSON.stringify({version,checks,cleared,cooldownWaitMs,own,other},null,2))
++}catch(error){for(const [name,browser] of [['old',old],['resetter',resetter],['head',head]])if(browser){await browser.evaluate("document.querySelectorAll('input').forEach(x=>x.value='')").catch(()=>{});await browser.screenshot('failure-'+name);await writeFile(path.join(output,'failure-'+name+'.json'),JSON.stringify(await browser.evaluate("({path:location.pathname,text:document.querySelector('main')?.innerText})"),null,2))}throw error}
++finally{for(const b of [old,resetter,head])if(b)await b.close()}
+diff --git a/evidence/reviews/1.9/fix-001/recovery-runtime-01/probe-source.mjs b/evidence/reviews/1.9/fix-001/recovery-runtime-01/probe-source.mjs
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/fix-001/recovery-runtime-01/probe-source.mjs
+@@ -0,0 +1,85 @@
++// 新虚构副本、三个独立稳定Edge profile；原评审脚本和失败记录不改。
++import { readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++import { pathToFileURL } from 'node:url'
++const source = await readFile('scripts/verify_auth_edge.mjs', 'utf8')
++const helper = 'const originalPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;const newPassword=globalThis.process.env.PASSWORD_RESET_TEST_NEW_PASSWORD;\n' + source.split(/let a,b\r?\n/)[0]
++  .replaceAll('edge-auth-', 'edge-fix19-public-').replace("text:'FictionalAuth_甲'", 'text:originalPassword')
++const probe = `
++const workspace = globalThis.process.argv[4], checks=[]
++let old, resetter, head
++const observe = browser => browser.evaluate("({path:location.pathname,email:!!document.getElementById('reset-email'),code:!!document.getElementById('reset-code'),password:!!document.getElementById('reset-password'),modal:!!document.querySelector('dialog')?.open})")
++const context = browser => browser.evaluate("fetch('/api/auth/context').then(async r=>{const p=await r.json();return {status:r.status,code:p.code,account_id:p.data?.account?.account_id}})")
++async function click(browser,text){await browser.evaluate('[...document.querySelectorAll(\"a,button\")].find(x=>x.textContent.trim()==='+JSON.stringify(text)+').focus()');await browser.key('Enter','Enter',13)}
++async function codeFor(){const inbox=JSON.parse(await readFile(path.join(workspace,'private-password-reset-inbox.json'),'utf8'));return inbox.findLast(x=>x.recipient==='review-fictional-1@example.org').code}
++async function enterCode(browser){await browser.fill('reset-code',await codeFor());await browser.key('Tab','Tab',9);await browser.key('Enter','Enter',13)}
++async function enterPassword(browser,password){await browser.fill('reset-password',password);await browser.key('Tab','Tab',9);await browser.key('Enter','Enter',13)}
++try {
++  old=await open();resetter=await open();head=await open()
++  const version=await old.call('Browser.getVersion')
++  await old.login('Review_甲');await head.login('Review_主管')
++  await resetter.call('Page.navigate',{url:base+'/password-reset'})
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-email')"))
++  await resetter.fill('reset-email','review-fictional-1@example.org');await resetter.key('Tab','Tab',9);await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  await enterCode(resetter);await until(()=>resetter.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  await enterPassword(resetter,newPassword);await resetter.readyLogin()
++  await old.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>old.evaluate("location.pathname==='/login'&&document.querySelector('dialog')?.open"))
++  expect((await context(old)).code==='SESSION_RESET','初始旧Cookie应拒绝')
++  // 明确拒绝清理时不能谎称已关闭；恢复后由本人再次点击。
++  await old.evaluate("window.nativeFetch=window.fetch;window.cleanupWrites=0;window.fetch=async(...args)=>{if(args[0]==='/api/auth/logout'){window.cleanupWrites++;return new Response(JSON.stringify({ok:false,code:'CSRF_INVALID',message:'明确虚构CSRF拒绝'}),{status:422,headers:{'Content-Type':'application/json'}})}return window.nativeFetch(...args)}")
++  await click(old,'关闭提醒')
++  await until(()=>old.evaluate("document.querySelector('dialog')?.open&&document.querySelector('dialog').innerText.includes('未能确认')"))
++  expect(await old.evaluate('window.cleanupWrites===1'),'清理拒绝自动重放')
++  expect((await context(old)).code==='SESSION_RESET','清理被拒绝不应隐藏失效Cookie')
++  await old.evaluate('window.fetch=window.nativeFetch')
++  await click(old,'关闭提醒');await until(()=>old.evaluate("!document.querySelector('dialog')?.open"))
++  const cleared=await context(old);expect(cleared.status===401&&cleared.code==='LOGIN_REQUIRED','关闭后当前Cookie未清理')
++  checks.push('旧Cookie先SESSION_RESET/旧内容清除；清理被CSRF拒绝仅一次POST/保留错误和提醒，手动恢复后清理当前Cookie，仍401无登录')
++  await click(old,'通过当前邮箱找回密码');await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  await old.fill('reset-email','review-fictional-1@example.org')
++  await old.evaluate("window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('pageshow'))")
++  await pause(350)
++  expect((await observe(old)).email&&await old.evaluate("document.getElementById('reset-email').value==='review-fictional-1@example.org'"),'邮箱填写步骤切回丢失')
++  await old.call('Page.navigate',{url:base+'/password-reset'});await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  expect(!(await observe(old)).modal,'直接重开公共页重复提醒')
++  // 同一账号60秒仍由正式服务器规则执行，不改时钟/数据库/业务数值。
++  const cooldownWaitStarted=Date.now()
++  await old.fill('reset-email','review-fictional-1@example.org');await old.key('Tab','Tab',9);await old.key('Enter','Enter',13)
++  for(let n=0;n<140;n++){
++    if(await old.evaluate("!!document.getElementById('reset-code')"))break
++    if(await old.evaluate("!!document.querySelector('.password-reset button[type=submit]:not(:disabled)')"))await click(old,'获取找回验证码')
++    await pause(500)
++  }
++  await until(()=>old.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  const cooldownWaitMs=Date.now()-cooldownWaitStarted
++  await old.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('focus'))")
++  await pause(350);expect((await observe(old)).code&&!(await observe(old)).modal,'验证码步骤切回销毁flow')
++  // 真实正确码已消费，但响应尚未交给Vue；切回不能因同一旧事件丢弃grant响应。
++  await old.evaluate("window.nativeFetch=window.fetch;window.verifyHeld=false;window.verifyWrites=0;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(String(args[0]).endsWith('/password-reset/verify')){window.verifyWrites++;window.verifyHeld=true;await new Promise(resolve=>window.releaseVerify=resolve)}return r}")
++  await enterCode(old);await until(()=>old.evaluate('window.verifyHeld'))
++  await old.evaluate("window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('pageshow'))")
++  await pause(350);expect((await observe(old)).code,'在途验证切回离开P03')
++  await old.evaluate('window.releaseVerify();window.fetch=window.nativeFetch')
++  await until(()=>old.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  expect(await old.evaluate('window.verifyWrites===1'),'验证被自动重放')
++  await old.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('focus'))")
++  await pause(350);expect((await observe(old)).password&&!(await observe(old)).modal,'新密码步骤切回销毁grant')
++  await old.screenshot('public-new-password-after-return')
++  await enterPassword(old,originalPassword);await old.readyLogin()
++  expect(await old.evaluate("document.body.innerText.includes('密码已重置')"),'旧浏览器再次重置未成功回P01')
++  await old.fill('identifier','Review_甲');await old.fill('password',originalPassword);await old.key('Tab','Tab',9);await old.key('Enter','Enter',13)
++  await until(()=>old.evaluate("location.pathname==='/account'&&!!document.querySelector('[data-account=email]')"))
++  const own=await context(old), other=await context(head)
++  expect(own.account_id===2&&other.account_id===1,'清理当前旧Cookie影响原ID或其他账号会话')
++  await old.screenshot('recovered-original-account')
++  checks.push('关闭后公共P03点击/focus/pageshow/直接重开稳定；同账号再次发码遵守真实60秒，验证码步骤/真实验证响应在途/新密码步骤切回均保持；仅一次验证，第二次正常改密/原ID2登录，head其他会话保持')
++  await writeFile(path.join(output,'results.json'),JSON.stringify({version,checks,cleared,cooldownWaitMs,own,other,real_mail_attempts:0,independent_recheck:false,human_acceptance:null},null,2)+'\\n')
++  console.log(JSON.stringify({version,checks,cleared,cooldownWaitMs,own,other},null,2))
++}catch(error){for(const [name,browser] of [['old',old],['resetter',resetter],['head',head]])if(browser){await browser.evaluate("document.querySelectorAll('input').forEach(x=>x.value='')").catch(()=>{});await browser.screenshot('failure-'+name);await writeFile(path.join(output,'failure-'+name+'.json'),JSON.stringify(await browser.evaluate("({path:location.pathname,text:document.querySelector('main')?.innerText})"),null,2))}throw error}
++finally{for(const b of [old,resetter,head])if(b)await b.close()}
++`
++const generated = path.resolve('.analysis', `fix19-public-${Date.now()}.mjs`)
++await writeFile(generated, helper + '\n' + probe, 'utf8')
++await import(pathToFileURL(generated).href)
+diff --git a/evidence/reviews/1.9/fix-001/verify-recovery.mjs b/evidence/reviews/1.9/fix-001/verify-recovery.mjs
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/fix-001/verify-recovery.mjs
+@@ -0,0 +1,85 @@
++// 新虚构副本、三个独立稳定Edge profile；原评审脚本和失败记录不改。
++import { readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++import { pathToFileURL } from 'node:url'
++const source = await readFile('scripts/verify_auth_edge.mjs', 'utf8')
++const helper = 'const originalPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;const newPassword=globalThis.process.env.PASSWORD_RESET_TEST_NEW_PASSWORD;\n' + source.split(/let a,b\r?\n/)[0]
++  .replaceAll('edge-auth-', 'edge-fix19-public-').replace("text:'FictionalAuth_甲'", 'text:originalPassword')
++const probe = `
++const workspace = globalThis.process.argv[4], checks=[]
++let old, resetter, head
++const observe = browser => browser.evaluate("({path:location.pathname,email:!!document.getElementById('reset-email'),code:!!document.getElementById('reset-code'),password:!!document.getElementById('reset-password'),modal:!!document.querySelector('dialog')?.open})")
++const context = browser => browser.evaluate("fetch('/api/auth/context').then(async r=>{const p=await r.json();return {status:r.status,code:p.code,account_id:p.data?.account?.account_id}})")
++async function click(browser,text){await browser.evaluate('[...document.querySelectorAll(\"a,button\")].find(x=>x.textContent.trim()==='+JSON.stringify(text)+').focus()');await browser.key('Enter','Enter',13)}
++async function codeFor(){const inbox=JSON.parse(await readFile(path.join(workspace,'private-password-reset-inbox.json'),'utf8'));return inbox.findLast(x=>x.recipient==='review-fictional-1@example.org').code}
++async function enterCode(browser){await browser.fill('reset-code',await codeFor());await browser.key('Tab','Tab',9);await browser.key('Enter','Enter',13)}
++async function enterPassword(browser,password){await browser.fill('reset-password',password);await browser.key('Tab','Tab',9);await browser.key('Enter','Enter',13)}
++try {
++  old=await open();resetter=await open();head=await open()
++  const version=await old.call('Browser.getVersion')
++  await old.login('Review_甲');await head.login('Review_主管')
++  await resetter.call('Page.navigate',{url:base+'/password-reset'})
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-email')"))
++  await resetter.fill('reset-email','review-fictional-1@example.org');await resetter.key('Tab','Tab',9);await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  await enterCode(resetter);await until(()=>resetter.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  await enterPassword(resetter,newPassword);await resetter.readyLogin()
++  await old.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>old.evaluate("location.pathname==='/login'&&document.querySelector('dialog')?.open"))
++  expect((await context(old)).code==='SESSION_RESET','初始旧Cookie应拒绝')
++  // 明确拒绝清理时不能谎称已关闭；恢复后由本人再次点击。
++  await old.evaluate("window.nativeFetch=window.fetch;window.cleanupWrites=0;window.fetch=async(...args)=>{if(args[0]==='/api/auth/logout'){window.cleanupWrites++;return new Response(JSON.stringify({ok:false,code:'CSRF_INVALID',message:'明确虚构CSRF拒绝'}),{status:422,headers:{'Content-Type':'application/json'}})}return window.nativeFetch(...args)}")
++  await click(old,'关闭提醒')
++  await until(()=>old.evaluate("document.querySelector('dialog')?.open&&document.querySelector('dialog').innerText.includes('未能确认')"))
++  expect(await old.evaluate('window.cleanupWrites===1'),'清理拒绝自动重放')
++  expect((await context(old)).code==='SESSION_RESET','清理被拒绝不应隐藏失效Cookie')
++  await old.evaluate('window.fetch=window.nativeFetch')
++  await click(old,'关闭提醒');await until(()=>old.evaluate("!document.querySelector('dialog')?.open&&!document.querySelector('fieldset').disabled&&document.body.innerText.includes('当前浏览器已退出登录')"))
++  const cleared=await context(old);expect(cleared.status===401&&cleared.code==='LOGIN_REQUIRED','关闭后当前Cookie未清理')
++  checks.push('旧Cookie先SESSION_RESET/旧内容清除；清理被CSRF拒绝仅一次POST/保留错误和提醒，手动恢复后清理当前Cookie，仍401无登录')
++  await click(old,'通过当前邮箱找回密码');await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  await old.fill('reset-email','review-fictional-1@example.org')
++  await old.evaluate("window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('pageshow'))")
++  await pause(350)
++  expect((await observe(old)).email&&await old.evaluate("document.getElementById('reset-email').value==='review-fictional-1@example.org'"),'邮箱填写步骤切回丢失')
++  await old.call('Page.navigate',{url:base+'/password-reset'});await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  expect(!(await observe(old)).modal,'直接重开公共页重复提醒')
++  // 同一账号60秒仍由正式服务器规则执行，不改时钟/数据库/业务数值。
++  const cooldownWaitStarted=Date.now()
++  await old.fill('reset-email','review-fictional-1@example.org');await old.key('Tab','Tab',9);await old.key('Enter','Enter',13)
++  for(let n=0;n<140;n++){
++    if(await old.evaluate("!!document.getElementById('reset-code')"))break
++    if(await old.evaluate("!!document.querySelector('.password-reset button[type=submit]:not(:disabled)')"))await click(old,'获取找回验证码')
++    await pause(500)
++  }
++  await until(()=>old.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  const cooldownWaitMs=Date.now()-cooldownWaitStarted
++  await old.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('focus'))")
++  await pause(350);expect((await observe(old)).code&&!(await observe(old)).modal,'验证码步骤切回销毁flow')
++  // 真实正确码已消费，但响应尚未交给Vue；切回不能因同一旧事件丢弃grant响应。
++  await old.evaluate("window.nativeFetch=window.fetch;window.verifyHeld=false;window.verifyWrites=0;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(String(args[0]).endsWith('/password-reset/verify')){window.verifyWrites++;window.verifyHeld=true;await new Promise(resolve=>window.releaseVerify=resolve)}return r}")
++  await enterCode(old);await until(()=>old.evaluate('window.verifyHeld'))
++  await old.evaluate("window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('pageshow'))")
++  await pause(350);expect((await observe(old)).code,'在途验证切回离开P03')
++  await old.evaluate('window.releaseVerify();window.fetch=window.nativeFetch')
++  await until(()=>old.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  expect(await old.evaluate('window.verifyWrites===1'),'验证被自动重放')
++  await old.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('focus'))")
++  await pause(350);expect((await observe(old)).password&&!(await observe(old)).modal,'新密码步骤切回销毁grant')
++  await old.screenshot('public-new-password-after-return')
++  await enterPassword(old,originalPassword);await old.readyLogin()
++  expect(await old.evaluate("document.body.innerText.includes('密码已重置')"),'旧浏览器再次重置未成功回P01')
++  await old.fill('identifier','Review_甲');await old.fill('password',originalPassword);await old.key('Tab','Tab',9);await old.key('Enter','Enter',13)
++  await until(()=>old.evaluate("location.pathname==='/account'&&!!document.querySelector('[data-account=email]')"))
++  const own=await context(old), other=await context(head)
++  expect(own.account_id===2&&other.account_id===1,'清理当前旧Cookie影响原ID或其他账号会话')
++  await old.screenshot('recovered-original-account')
++  checks.push('关闭后公共P03点击/focus/pageshow/直接重开稳定；同账号再次发码遵守真实60秒，验证码步骤/真实验证响应在途/新密码步骤切回均保持；仅一次验证，第二次正常改密/原ID2登录，head其他会话保持')
++  await writeFile(path.join(output,'results.json'),JSON.stringify({version,checks,cleared,cooldownWaitMs,own,other,real_mail_attempts:0,independent_recheck:false,human_acceptance:null},null,2)+'\\n')
++  console.log(JSON.stringify({version,checks,cleared,cooldownWaitMs,own,other},null,2))
++}catch(error){for(const [name,browser] of [['old',old],['resetter',resetter],['head',head]])if(browser){await browser.evaluate("document.querySelectorAll('input').forEach(x=>x.value='')").catch(()=>{});await browser.screenshot('failure-'+name);await writeFile(path.join(output,'failure-'+name+'.json'),JSON.stringify(await browser.evaluate("({path:location.pathname,text:document.querySelector('main')?.innerText})"),null,2))}throw error}
++finally{for(const b of [old,resetter,head])if(b)await b.close()}
++`
++const generated = path.resolve('.analysis', `fix19-public-${Date.now()}.mjs`)
++await writeFile(generated, helper + '\n' + probe, 'utf8')
++await import(pathToFileURL(generated).href)
+diff --git a/evidence/reviews/1.9/fix-001/verify_recovery.py b/evidence/reviews/1.9/fix-001/verify_recovery.py
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/fix-001/verify_recovery.py
+@@ -0,0 +1,61 @@
++"""S19-R1-001开发复测：两模式/旧Cookie关闭/公共P03各步骤切回，仅新虚构库。"""
++import argparse
++from datetime import datetime, timezone
++import hashlib
++import json
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++from tempfile import TemporaryDirectory
++
++ROOT = Path(__file__).resolve().parents[4]
++sys.path.insert(0, str(ROOT / 'scripts'))
++from verify_password_reset_runtime import prepare, serve, checked_workspace, state, sanitize_environment
++from verify_runtime import free_port, run, server, wait_url
++from verify_bootstrap_runtime import clean_env
++
++
++def verify(output):
++    sanitize_environment()
++    output.mkdir(parents=True, exist_ok=False)
++    results = []
++    for mode in ['demo', 'development']:
++        local = output / mode; local.mkdir()
++        with TemporaryDirectory(prefix='review-isolated-reset-fix-', dir=ROOT / '.analysis') as folder:
++            workspace = Path(folder) / 'review-isolated-app'
++            prepare(workspace, local)
++            before = state(workspace)
++            env = clean_env()
++            env['REVIEW_TEST_PASSWORD'] = json.loads((workspace / 'private-login.json').read_text('utf-8'))['password']
++            env['PASSWORD_RESET_TEST_NEW_PASSWORD'] = json.loads((workspace / 'private-reset-password.json').read_text('utf-8'))['new_password']
++            port = free_port()
++            command = [sys.executable, str(Path(__file__).resolve()), '--serve', str(workspace), mode, str(port)]
++            with server(command, workspace, env, local / 'server.log'):
++                base = f'http://127.0.0.1:{port}'; wait_url(base + '/api/system/status')
++                args = [shutil.which('node'), str(Path(__file__).with_name('verify-recovery.mjs'))]
++                if mode == 'development':
++                    vite = free_port(); env['BACKEND_PORT'] = str(port)
++                    with server([shutil.which('npm.cmd'), '--prefix', 'frontend', 'run', 'dev', '--', '--port', str(vite)], ROOT, env, local / 'vite.log'):
++                        browser = f'http://127.0.0.1:{vite}'; wait_url(browser)
++                        run(args + [browser, str(local / 'edge'), str(workspace)], ROOT, env, local, 'edge')
++                else:
++                    run(args + [base, str(local / 'edge'), str(workspace)], ROOT, env, local, 'edge')
++            after = state(workspace)
++            assert before['head'] == after['head'] and before['profiles'] == after['profiles'] and before['applications'] == after['applications']
++            assert [a['auth_version'] for a in after['accounts']] == [1,3,1,1,1]
++            assert len(after['grants']) == 2 and all(g['consumed_at'] is not None for g in after['grants'])
++            results.append(dict(mode=mode, before=before, after=after, normal_flow_completed_after_real_60s_gate=True))
++    (output / 'results.json').write_text(json.dumps(dict(observed_at=datetime.now(timezone.utc).isoformat(),
++        finding='S19-R1-001', modes=results, baseline_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
++        source_hashes={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['frontend/src/auth.js','frontend/tests/auth.test.js']},
++        personal_config_or_database_read=False, real_mail_attempts=0, independent_recheck=False, human_acceptance=None),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('S19-R1-001两模式：原旧Cookie关闭后P03重开/切回、验证码在途/新密码步骤及再次正常重置通过；真实60秒规则保持。')
++
++
++if __name__ == '__main__':
++    if sys.argv[1] == '--serve':
++        serve(checked_workspace(Path(sys.argv[2])), sys.argv[3], int(sys.argv[4]))
++    else:
++        p = argparse.ArgumentParser(description=__doc__); p.add_argument('--output', required=True)
++        verify(Path(p.parse_args().output).resolve())
+diff --git a/evidence/reviews/1.9/round-01/probe-public-recovery.mjs b/evidence/reviews/1.9/round-01/probe-public-recovery.mjs
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/round-01/probe-public-recovery.mjs
+@@ -0,0 +1,58 @@
++// 评审专用；仅新生成的虚构副本/MockSMTP及新Edge配置，不读取个人材料。
++import { readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++import { pathToFileURL } from 'node:url'
++const source = await readFile('scripts/verify_auth_edge.mjs', 'utf8')
++const helper = 'const originalPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;const newPassword=globalThis.process.env.PASSWORD_RESET_TEST_NEW_PASSWORD;\n' + source.split(/let a,b\r?\n/)[0]
++  .replaceAll('edge-auth-', 'edge-review19-public-').replace("text:'FictionalAuth_甲'", 'text:originalPassword')
++const probe = `
++const workspace = globalThis.process.argv[4]
++let old, resetter
++try {
++  old = await open(); resetter = await open()
++  const version = await old.call('Browser.getVersion')
++  await old.login('Review_甲')
++  await resetter.call('Page.navigate', {url: base+'/password-reset'})
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-email')"))
++  await resetter.fill('reset-email', 'review-fictional-1@example.org')
++  await resetter.key('Tab','Tab',9); await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  const inbox=JSON.parse(await readFile(path.join(workspace,'private-password-reset-inbox.json'),'utf8'))
++  await resetter.fill('reset-code', inbox.findLast(x=>x.recipient==='review-fictional-1@example.org').code)
++  await resetter.key('Tab','Tab',9); await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  await resetter.fill('reset-password',newPassword)
++  await resetter.key('Tab','Tab',9); await resetter.key('Enter','Enter',13)
++  await resetter.readyLogin()
++  await old.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>old.evaluate("location.pathname==='/login'&&document.querySelector('dialog')?.open"))
++  await old.evaluate("[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='关闭提醒').click()")
++  await until(()=>old.evaluate("!document.querySelector('dialog')?.open"))
++  await old.evaluate("document.querySelector('a[href=\\\"/password-reset\\\"]').click()")
++  await pause(800)
++  const clicked=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email'),modal:!!document.querySelector('dialog')?.open,text:document.querySelector('main').innerText})")
++  await old.screenshot('old-cookie-recovery-click')
++  await old.fill('reset-email','review-fictional-1@example.org')
++  await old.evaluate("window.dispatchEvent(new Event('focus'))")
++  await pause(800)
++  const focused=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email'),modal:!!document.querySelector('dialog')?.open,text:document.querySelector('main').innerText})")
++  await old.screenshot('old-cookie-recovery-focus')
++  await old.call('Page.navigate',{url:base+'/password-reset'})
++  await pause(800)
++  const direct=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email'),modal:!!document.querySelector('dialog')?.open,text:document.querySelector('main').innerText})")
++  await old.screenshot('old-cookie-recovery-direct')
++  const api=await old.evaluate("fetch('/api/auth/context').then(async r=>({status:r.status,code:(await r.json()).code}))")
++  // 同一浏览器只清理当前Cookie后恢复找回，定位为旧Cookie/页面路由互动。
++  await old.evaluate("(async()=>{const t=(await(await fetch('/api/auth/csrf')).json()).data.csrf_token;await fetch('/api/auth/logout',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':t},body:'{}'})})()")
++  await old.call('Page.navigate',{url:base+'/password-reset'})
++  await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  const cleared=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email')})")
++  const result={version,expected:'失效旧Cookie不应阻止公共P03，关闭提醒后可重新办理邮箱找回',clicked,focused,direct,api,after_explicit_logout:cleared,real_mail_attempts:0,human_acceptance:null}
++  await writeFile(path.join(output,'results.json'),JSON.stringify(result,null,2)+'\\n')
++  console.log(JSON.stringify({clicked:{path:clicked.path,reset_form:clicked.reset_form,modal:clicked.modal},focused:{path:focused.path,reset_form:focused.reset_form,modal:focused.modal},direct:{path:direct.path,reset_form:direct.reset_form,modal:direct.modal},api,after_explicit_logout:cleared},null,2))
++  expect(clicked.reset_form&&focused.reset_form&&direct.reset_form,'公共P03在切回或重新打开时被失效旧Cookie重置提醒阻断')
++} finally {if(old)await old.close();if(resetter)await resetter.close()}
++`
++const generated = path.resolve('.analysis', `review19-public-recovery-${Date.now()}.mjs`)
++await writeFile(generated, helper+'\n'+probe, 'utf8')
++await import(pathToFileURL(generated).href)
+diff --git a/evidence/reviews/1.9/round-01/probe_public_recovery.py b/evidence/reviews/1.9/round-01/probe_public_recovery.py
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/round-01/probe_public_recovery.py
+@@ -0,0 +1,38 @@
++"""独立评审反例：重置失效的旧浏览器仍应能使用公共找回入口。仅新虚构副本。"""
++import json
++import os
++from pathlib import Path
++import shutil
++import sys
++from tempfile import TemporaryDirectory
++
++ROOT = Path(__file__).resolve().parents[4]
++sys.path.insert(0, str(ROOT / 'scripts'))
++from verify_password_reset_runtime import prepare, serve, checked_workspace, sanitize_environment
++from verify_runtime import free_port, run, server, wait_url
++from verify_bootstrap_runtime import clean_env
++
++
++def main():
++    sanitize_environment()
++    output = Path(sys.argv[2]).resolve()
++    output.mkdir(parents=True, exist_ok=False)
++    with TemporaryDirectory(prefix='review-isolated-public-recovery-', dir=ROOT / '.analysis') as folder:
++        workspace = Path(folder) / 'review-isolated-app'
++        prepare(workspace, output)
++        env = clean_env()
++        env['REVIEW_TEST_PASSWORD'] = json.loads((workspace / 'private-login.json').read_text('utf-8'))['password']
++        env['PASSWORD_RESET_TEST_NEW_PASSWORD'] = json.loads((workspace / 'private-reset-password.json').read_text('utf-8'))['new_password']
++        port = free_port()
++        command = [sys.executable, str(Path(__file__).resolve()), '--serve', str(workspace), str(port)]
++        with server(command, workspace, env, output / 'server.log'):
++            wait_url(f'http://127.0.0.1:{port}/api/system/status')
++            run([shutil.which('node'), str(Path(__file__).with_name('probe-public-recovery.mjs')),
++                 f'http://127.0.0.1:{port}', str(output), str(workspace)], ROOT, env, output, 'edge')
++
++
++if __name__ == '__main__':
++    if sys.argv[1] == '--serve':
++        serve(checked_workspace(Path(sys.argv[2])), 'demo', int(sys.argv[3]))
++    else:
++        main()
+diff --git a/evidence/reviews/1.9/round-01/public-recovery-01/executed-probe.mjs b/evidence/reviews/1.9/round-01/public-recovery-01/executed-probe.mjs
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/round-01/public-recovery-01/executed-probe.mjs
+@@ -0,0 +1,121 @@
++const originalPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;const newPassword=globalThis.process.env.PASSWORD_RESET_TEST_NEW_PASSWORD;
++// 实际稳定Edge、独立浏览器配置、真实键盘和HTTP。只连接隔离工具。
++import { spawn } from 'node:child_process'
++import { existsSync } from 'node:fs'
++import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++const [base, output, mode] = process.argv.slice(2)
++const executable = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
++if (!executable) throw new Error('未找到稳定Edge')
++await mkdir(output, { recursive: true })
++const pause = ms => new Promise(r => setTimeout(r, ms))
++async function until(fn) {
++  const deadline = Date.now() + 15000
++  while (Date.now() < deadline) { try { if (await fn()) return } catch {} await pause(100) }
++  throw new Error('等待页面状态超时')
++}
++function expect(value, message) { if (!value) throw new Error(message) }
++async function open() {
++  const profile = await mkdtemp(path.resolve('.analysis/edge-review19-public-'))
++  const process = spawn(executable, ['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'], { windowsHide: true, stdio: 'ignore' })
++  let port
++  await until(async () => { try { port = (await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]; return !!port } catch { return false } })
++  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(base+'/login')}`, { method:'PUT' })).json()
++  const socket = new WebSocket(target.webSocketDebuggerUrl)
++  await new Promise((r,j) => { socket.onopen=r;socket.onerror=j })
++  let next=0; const pending = new Map()
++  socket.onmessage = event => {
++    const result = JSON.parse(event.data), entry = pending.get(result.id)
++    if (!entry) return
++    pending.delete(result.id); clearTimeout(entry.timer)
++    if (result.error) entry.reject(new Error(result.error.message)); else entry.resolve(result.result)
++  }
++  function call(method, params={}) {
++    return new Promise((resolve,reject) => {
++      const id=++next, timer=setTimeout(() => { pending.delete(id);reject(new Error(method+'超时')) },15000)
++      pending.set(id,{resolve,reject,timer}); socket.send(JSON.stringify({id,method,params}))
++    })
++  }
++  async function evaluate(expression) {
++    const result=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true})
++    if (result.exceptionDetails) throw new Error('浏览器检查表达式失败')
++    return result.result.value
++  }
++  async function key(key, code, windowsVirtualKeyCode, modifiers=0) {
++    await call('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode,modifiers,...(key==='Enter'?{text:'\r'}:{})})
++    await call('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode,modifiers})
++  }
++  async function fill(id,value) {
++    await evaluate(`document.getElementById(${JSON.stringify(id)}).focus()`)
++    await key('a','KeyA',65,2)
++    await call('Input.insertText',{text:value})
++  }
++  async function readyLogin() { await until(() => evaluate("!!document.getElementById('identifier') && !document.querySelector('fieldset').disabled")) }
++  async function login(identifier) {
++    await readyLogin()
++    await fill('identifier',identifier)
++    await key('Tab','Tab',9)
++    expect(await evaluate("document.activeElement.id==='password'"),'Tab未到密码')
++    await call('Input.insertText',{text:originalPassword})
++    await key('Tab','Tab',9)
++    expect(await evaluate("document.activeElement.type==='submit'"),'Tab未到登录按钮')
++    await key('Enter','Enter',13)
++    await until(() => evaluate("location.pathname==='/account' && !!document.querySelector('[data-account=email]')"))
++  }
++  async function logout() {
++    await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='退出登录').focus()")
++    await key('Enter','Enter',13)
++    await readyLogin()
++  }
++  async function screenshot(name) {
++    await writeFile(path.join(output,name+'.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'))
++  }
++  await call('Page.enable'); await call('Network.enable')
++  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++  return {call,evaluate,key,fill,readyLogin,login,logout,screenshot, async close() {
++    try { await call('Browser.close') } catch {} socket.close(); if (process.exitCode===null) process.kill()
++  }}
++}
++
++
++const workspace = globalThis.process.argv[4]
++let old, resetter
++try {
++  old = await open(); resetter = await open()
++  const version = await old.call('Browser.getVersion')
++  await old.login('Review_甲')
++  await resetter.call('Page.navigate', {url: base+'/password-reset'})
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-email')"))
++  await resetter.fill('reset-email', 'review-fictional-1@example.org')
++  await resetter.key('Tab','Tab',9); await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  const inbox=JSON.parse(await readFile(path.join(workspace,'private-password-reset-inbox.json'),'utf8'))
++  await resetter.fill('reset-code', inbox.findLast(x=>x.recipient==='review-fictional-1@example.org').code)
++  await resetter.key('Tab','Tab',9); await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  await resetter.fill('reset-password',newPassword)
++  await resetter.key('Tab','Tab',9); await resetter.key('Enter','Enter',13)
++  await resetter.readyLogin()
++  await old.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>old.evaluate("location.pathname==='/login'&&document.querySelector('dialog')?.open"))
++  await old.evaluate("[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='关闭提醒').click()")
++  await until(()=>old.evaluate("!document.querySelector('dialog')?.open"))
++  await old.evaluate("document.querySelector('a[href=\"/password-reset\"]').click()")
++  await pause(800)
++  const clicked=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email'),modal:!!document.querySelector('dialog')?.open,text:document.querySelector('main').innerText})")
++  await old.screenshot('old-cookie-recovery-click')
++  await old.call('Page.navigate',{url:base+'/password-reset'})
++  await pause(800)
++  const direct=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email'),modal:!!document.querySelector('dialog')?.open,text:document.querySelector('main').innerText})")
++  await old.screenshot('old-cookie-recovery-direct')
++  const api=await old.evaluate("fetch('/api/auth/context').then(async r=>({status:r.status,code:(await r.json()).code}))")
++  // 同一浏览器只清理当前Cookie后恢复找回，定位为旧Cookie/页面路由互动。
++  await old.evaluate("(async()=>{const t=(await(await fetch('/api/auth/csrf')).json()).data.csrf_token;await fetch('/api/auth/logout',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':t},body:'{}'})})()")
++  await old.call('Page.navigate',{url:base+'/password-reset'})
++  await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  const cleared=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email')})")
++  const result={version,expected:'失效旧Cookie不应阻止公共P03，关闭提醒后可重新办理邮箱找回',clicked,direct,api,after_explicit_logout:cleared,real_mail_attempts:0,human_acceptance:null}
++  await writeFile(path.join(output,'results.json'),JSON.stringify(result,null,2)+'\n')
++  console.log(JSON.stringify({clicked:{path:clicked.path,reset_form:clicked.reset_form,modal:clicked.modal},direct:{path:direct.path,reset_form:direct.reset_form,modal:direct.modal},api,after_explicit_logout:cleared},null,2))
++  expect(clicked.reset_form&&direct.reset_form,'公共P03被失效旧Cookie重置提醒循环阻断')
++} finally {if(old)await old.close();if(resetter)await resetter.close()}
+diff --git a/evidence/reviews/1.9/round-01/public-recovery-02/executed-probe.mjs b/evidence/reviews/1.9/round-01/public-recovery-02/executed-probe.mjs
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/round-01/public-recovery-02/executed-probe.mjs
+@@ -0,0 +1,126 @@
++const originalPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;const newPassword=globalThis.process.env.PASSWORD_RESET_TEST_NEW_PASSWORD;
++// 实际稳定Edge、独立浏览器配置、真实键盘和HTTP。只连接隔离工具。
++import { spawn } from 'node:child_process'
++import { existsSync } from 'node:fs'
++import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++const [base, output, mode] = process.argv.slice(2)
++const executable = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
++if (!executable) throw new Error('未找到稳定Edge')
++await mkdir(output, { recursive: true })
++const pause = ms => new Promise(r => setTimeout(r, ms))
++async function until(fn) {
++  const deadline = Date.now() + 15000
++  while (Date.now() < deadline) { try { if (await fn()) return } catch {} await pause(100) }
++  throw new Error('等待页面状态超时')
++}
++function expect(value, message) { if (!value) throw new Error(message) }
++async function open() {
++  const profile = await mkdtemp(path.resolve('.analysis/edge-review19-public-'))
++  const process = spawn(executable, ['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'], { windowsHide: true, stdio: 'ignore' })
++  let port
++  await until(async () => { try { port = (await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]; return !!port } catch { return false } })
++  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(base+'/login')}`, { method:'PUT' })).json()
++  const socket = new WebSocket(target.webSocketDebuggerUrl)
++  await new Promise((r,j) => { socket.onopen=r;socket.onerror=j })
++  let next=0; const pending = new Map()
++  socket.onmessage = event => {
++    const result = JSON.parse(event.data), entry = pending.get(result.id)
++    if (!entry) return
++    pending.delete(result.id); clearTimeout(entry.timer)
++    if (result.error) entry.reject(new Error(result.error.message)); else entry.resolve(result.result)
++  }
++  function call(method, params={}) {
++    return new Promise((resolve,reject) => {
++      const id=++next, timer=setTimeout(() => { pending.delete(id);reject(new Error(method+'超时')) },15000)
++      pending.set(id,{resolve,reject,timer}); socket.send(JSON.stringify({id,method,params}))
++    })
++  }
++  async function evaluate(expression) {
++    const result=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true})
++    if (result.exceptionDetails) throw new Error('浏览器检查表达式失败')
++    return result.result.value
++  }
++  async function key(key, code, windowsVirtualKeyCode, modifiers=0) {
++    await call('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode,modifiers,...(key==='Enter'?{text:'\r'}:{})})
++    await call('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode,modifiers})
++  }
++  async function fill(id,value) {
++    await evaluate(`document.getElementById(${JSON.stringify(id)}).focus()`)
++    await key('a','KeyA',65,2)
++    await call('Input.insertText',{text:value})
++  }
++  async function readyLogin() { await until(() => evaluate("!!document.getElementById('identifier') && !document.querySelector('fieldset').disabled")) }
++  async function login(identifier) {
++    await readyLogin()
++    await fill('identifier',identifier)
++    await key('Tab','Tab',9)
++    expect(await evaluate("document.activeElement.id==='password'"),'Tab未到密码')
++    await call('Input.insertText',{text:originalPassword})
++    await key('Tab','Tab',9)
++    expect(await evaluate("document.activeElement.type==='submit'"),'Tab未到登录按钮')
++    await key('Enter','Enter',13)
++    await until(() => evaluate("location.pathname==='/account' && !!document.querySelector('[data-account=email]')"))
++  }
++  async function logout() {
++    await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='退出登录').focus()")
++    await key('Enter','Enter',13)
++    await readyLogin()
++  }
++  async function screenshot(name) {
++    await writeFile(path.join(output,name+'.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'))
++  }
++  await call('Page.enable'); await call('Network.enable')
++  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++  return {call,evaluate,key,fill,readyLogin,login,logout,screenshot, async close() {
++    try { await call('Browser.close') } catch {} socket.close(); if (process.exitCode===null) process.kill()
++  }}
++}
++
++
++const workspace = globalThis.process.argv[4]
++let old, resetter
++try {
++  old = await open(); resetter = await open()
++  const version = await old.call('Browser.getVersion')
++  await old.login('Review_甲')
++  await resetter.call('Page.navigate', {url: base+'/password-reset'})
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-email')"))
++  await resetter.fill('reset-email', 'review-fictional-1@example.org')
++  await resetter.key('Tab','Tab',9); await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  const inbox=JSON.parse(await readFile(path.join(workspace,'private-password-reset-inbox.json'),'utf8'))
++  await resetter.fill('reset-code', inbox.findLast(x=>x.recipient==='review-fictional-1@example.org').code)
++  await resetter.key('Tab','Tab',9); await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  await resetter.fill('reset-password',newPassword)
++  await resetter.key('Tab','Tab',9); await resetter.key('Enter','Enter',13)
++  await resetter.readyLogin()
++  await old.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>old.evaluate("location.pathname==='/login'&&document.querySelector('dialog')?.open"))
++  await old.evaluate("[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='关闭提醒').click()")
++  await until(()=>old.evaluate("!document.querySelector('dialog')?.open"))
++  await old.evaluate("document.querySelector('a[href=\"/password-reset\"]').click()")
++  await pause(800)
++  const clicked=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email'),modal:!!document.querySelector('dialog')?.open,text:document.querySelector('main').innerText})")
++  await old.screenshot('old-cookie-recovery-click')
++  await old.fill('reset-email','review-fictional-1@example.org')
++  await old.evaluate("window.dispatchEvent(new Event('focus'))")
++  await pause(800)
++  const focused=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email'),modal:!!document.querySelector('dialog')?.open,text:document.querySelector('main').innerText})")
++  await old.screenshot('old-cookie-recovery-focus')
++  await old.call('Page.navigate',{url:base+'/password-reset'})
++  await pause(800)
++  const direct=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email'),modal:!!document.querySelector('dialog')?.open,text:document.querySelector('main').innerText})")
++  await old.screenshot('old-cookie-recovery-direct')
++  const api=await old.evaluate("fetch('/api/auth/context').then(async r=>({status:r.status,code:(await r.json()).code}))")
++  // 同一浏览器只清理当前Cookie后恢复找回，定位为旧Cookie/页面路由互动。
++  await old.evaluate("(async()=>{const t=(await(await fetch('/api/auth/csrf')).json()).data.csrf_token;await fetch('/api/auth/logout',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':t},body:'{}'})})()")
++  await old.call('Page.navigate',{url:base+'/password-reset'})
++  await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  const cleared=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email')})")
++  const result={version,expected:'失效旧Cookie不应阻止公共P03，关闭提醒后可重新办理邮箱找回',clicked,focused,direct,api,after_explicit_logout:cleared,real_mail_attempts:0,human_acceptance:null}
++  await writeFile(path.join(output,'results.json'),JSON.stringify(result,null,2)+'\n')
++  console.log(JSON.stringify({clicked:{path:clicked.path,reset_form:clicked.reset_form,modal:clicked.modal},focused:{path:focused.path,reset_form:focused.reset_form,modal:focused.modal},direct:{path:direct.path,reset_form:direct.reset_form,modal:direct.modal},api,after_explicit_logout:cleared},null,2))
++  expect(clicked.reset_form&&focused.reset_form&&direct.reset_form,'公共P03在切回或重新打开时被失效旧Cookie重置提醒阻断')
++} finally {if(old)await old.close();if(resetter)await resetter.close()}
+diff --git a/evidence/reviews/1.9/round-02/finalize_evidence.py b/evidence/reviews/1.9/round-02/finalize_evidence.py
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/round-02/finalize_evidence.py
+@@ -0,0 +1,70 @@
++"""仅核对与记录本轮评审交付，不修改产品或送审/首轮历史。"""
++from pathlib import Path
++from datetime import datetime, timezone, timedelta
++import csv
++import hashlib
++import json
++import re
++import subprocess
++
++ROOT = Path(__file__).resolve().parents[4]
++OUT = Path(__file__).resolve().parent
++manifest = json.loads((ROOT / 'evidence/reviews/1.9/fix-001/delivery-01/manifest.json').read_text('utf-8'))
++preflight = json.loads((ROOT / 'evidence/reviews/1.9/fix-001/preflight.json').read_text('utf-8'))
++allowed = {'evidence/issues.csv', '_bmad-output/implementation-artifacts/spec-1-9-password-reset.md'}
++checks = []
++for group in ['files', 'protected_files', 'derived']:
++    for entry in manifest[group]:
++        raw = (ROOT / entry['path']).read_bytes()
++        checks.append({'path': entry['path'], 'ok': len(raw) == entry['bytes'] and hashlib.sha256(raw).hexdigest() == entry['sha256']})
++changed_records = [entry['path'] for entry in checks if not entry['ok']]
++assert set(changed_records) == allowed
++assert all(hashlib.sha256((ROOT / entry['path']).read_bytes()).hexdigest() == entry['sha256'] for entry in preflight['review_original_files'])
++head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
++staged = subprocess.check_output(['git', 'diff', '--cached', '--name-only'], cwd=ROOT, text=True).splitlines()
++assert head == manifest['baseline_commit'] and not staged
++actual = set()
++for command in [['git', 'diff', '--name-only', '-z', head], ['git', 'ls-files', '--others', '--exclude-standard', '-z']]:
++    actual.update(filter(None, subprocess.check_output(command, cwd=ROOT).decode('utf-8').split('\0')))
++expected = {entry['path'] for entry in manifest['files'] + manifest['derived']} | {'evidence/reviews/1.9/fix-001/delivery-01/manifest.json'}
++unexpected = sorted(path for path in actual if path not in expected and not path.startswith('evidence/reviews/1.9/round-02/'))
++assert not unexpected, unexpected
++state = (ROOT / '_bmad-output/implementation-artifacts/sprint-status.yaml').read_text('utf-8')
++spec = (ROOT / '_bmad-output/implementation-artifacts/spec-1-9-password-reset.md').read_text('utf-8')
++manual = (ROOT / 'evidence/acceptance/1.9/manual-acceptance.md').read_text('utf-8')
++assert re.search('1-9-.*: review', state) and re.search('1-7-.*: backlog', state) and re.search('2-1-.*: backlog', state)
++assert 'status: in-review' in spec and '本人确认完成0项' in manual
++issue = next(row for row in csv.DictReader((ROOT / 'evidence/issues.csv').read_text('utf-8').splitlines()) if row['event_id'] == 'S19-R1-001')
++assert '已关闭' in issue['resolution'] and issue['resolved_at'] == '2026-11-25T18:17:41+08:00'
++exits = ['frontend-01', 'build-01', 'original-repro-01', 'recovery-runtime-01', 'regression-password-reset-01']
++assert all((OUT / (name + '.exit.txt')).read_text().strip() == '0' for name in exits)
++result = {
++    'recorded_at': datetime.now(timezone(timedelta(hours=8))).isoformat(), 'head': head, 'branch': 'main', 'staged': staged,
++    'input_fingerprints': {'checked': len(checks), 'matched_at_review_start': True, 'matched_after_review_records': len(checks) - len(changed_records), 'record_only_differences': changed_records},
++    'first_review_74_files_unchanged': True, 'unexpected_paths': unexpected,
++    'product_source_unchanged_since_fix_delivery': all(entry['ok'] for entry in checks if entry['path'] in manifest['source_paths']),
++    'protected_files_unchanged': True, 'verdict': 'recheck_passed', 'closed_findings': ['S19-R1-001'],
++    'open_product_findings': 0, 'new_product_findings': 0, 'story_status': 'review', 'spec_status': 'in-review',
++    'human_checks': '0/15', 'human_acceptance': None, 'real_mail_attempts': 0, 'personal_config_or_database_accessed': False,
++    'frozen_stories': ['1.7', '2.1'], 'backend_rerun': False, 'backend_464_result_owner': 'round-01独立评审',
++    'checks': {'frontend_passed': 202, 'all_recorded_exits_zero': True, 'build': True, 'original_repro': True, 'expanded_two_modes': True, 'original_reset_two_modes': True},
++}
++
++def write(name, value):
++    (OUT / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
++
++write('final-checks.json', result)
++links = []
++for target in re.findall(r'\]\(([^)]+)\)', (OUT / 'report.md').read_text('utf-8')):
++    if not target.startswith(('http:', 'https:')):
++        links.append({'target': target, 'exists': (OUT / target.split('#', 1)[0]).resolve().exists()})
++assert all(entry['exists'] for entry in links), [entry for entry in links if not entry['exists']]
++write('report-links.json', links)
++result['report_links_valid'] = len(links)
++write('final-checks.json', result)
++artifacts = {'self_hash_excluded': 'review-artifacts-manifest.json', 'files': [
++    {'path': path.relative_to(OUT).as_posix(), 'bytes': path.stat().st_size, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
++    for path in sorted(OUT.rglob('*')) if path.is_file() and path.name != 'review-artifacts-manifest.json'
++]}
++write('review-artifacts-manifest.json', artifacts)
++print(json.dumps({'verdict': result['verdict'], 'closed': result['closed_findings'], 'open': 0, 'original_history_unchanged': True, 'record_only_changes': changed_records, 'staged': staged, 'artifacts': len(artifacts['files']), 'links_valid': len(links)}, ensure_ascii=False))
+diff --git a/evidence/reviews/1.9/round-02/original-repro-01/executed-probe.mjs b/evidence/reviews/1.9/round-02/original-repro-01/executed-probe.mjs
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/round-02/original-repro-01/executed-probe.mjs
+@@ -0,0 +1,126 @@
++const originalPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;const newPassword=globalThis.process.env.PASSWORD_RESET_TEST_NEW_PASSWORD;
++// 实际稳定Edge、独立浏览器配置、真实键盘和HTTP。只连接隔离工具。
++import { spawn } from 'node:child_process'
++import { existsSync } from 'node:fs'
++import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++const [base, output, mode] = process.argv.slice(2)
++const executable = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
++if (!executable) throw new Error('未找到稳定Edge')
++await mkdir(output, { recursive: true })
++const pause = ms => new Promise(r => setTimeout(r, ms))
++async function until(fn) {
++  const deadline = Date.now() + 15000
++  while (Date.now() < deadline) { try { if (await fn()) return } catch {} await pause(100) }
++  throw new Error('等待页面状态超时')
++}
++function expect(value, message) { if (!value) throw new Error(message) }
++async function open() {
++  const profile = await mkdtemp(path.resolve('.analysis/edge-review19-public-'))
++  const process = spawn(executable, ['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'], { windowsHide: true, stdio: 'ignore' })
++  let port
++  await until(async () => { try { port = (await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]; return !!port } catch { return false } })
++  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(base+'/login')}`, { method:'PUT' })).json()
++  const socket = new WebSocket(target.webSocketDebuggerUrl)
++  await new Promise((r,j) => { socket.onopen=r;socket.onerror=j })
++  let next=0; const pending = new Map()
++  socket.onmessage = event => {
++    const result = JSON.parse(event.data), entry = pending.get(result.id)
++    if (!entry) return
++    pending.delete(result.id); clearTimeout(entry.timer)
++    if (result.error) entry.reject(new Error(result.error.message)); else entry.resolve(result.result)
++  }
++  function call(method, params={}) {
++    return new Promise((resolve,reject) => {
++      const id=++next, timer=setTimeout(() => { pending.delete(id);reject(new Error(method+'超时')) },15000)
++      pending.set(id,{resolve,reject,timer}); socket.send(JSON.stringify({id,method,params}))
++    })
++  }
++  async function evaluate(expression) {
++    const result=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true})
++    if (result.exceptionDetails) throw new Error('浏览器检查表达式失败')
++    return result.result.value
++  }
++  async function key(key, code, windowsVirtualKeyCode, modifiers=0) {
++    await call('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode,modifiers,...(key==='Enter'?{text:'\r'}:{})})
++    await call('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode,modifiers})
++  }
++  async function fill(id,value) {
++    await evaluate(`document.getElementById(${JSON.stringify(id)}).focus()`)
++    await key('a','KeyA',65,2)
++    await call('Input.insertText',{text:value})
++  }
++  async function readyLogin() { await until(() => evaluate("!!document.getElementById('identifier') && !document.querySelector('fieldset').disabled")) }
++  async function login(identifier) {
++    await readyLogin()
++    await fill('identifier',identifier)
++    await key('Tab','Tab',9)
++    expect(await evaluate("document.activeElement.id==='password'"),'Tab未到密码')
++    await call('Input.insertText',{text:originalPassword})
++    await key('Tab','Tab',9)
++    expect(await evaluate("document.activeElement.type==='submit'"),'Tab未到登录按钮')
++    await key('Enter','Enter',13)
++    await until(() => evaluate("location.pathname==='/account' && !!document.querySelector('[data-account=email]')"))
++  }
++  async function logout() {
++    await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='退出登录').focus()")
++    await key('Enter','Enter',13)
++    await readyLogin()
++  }
++  async function screenshot(name) {
++    await writeFile(path.join(output,name+'.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'))
++  }
++  await call('Page.enable'); await call('Network.enable')
++  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++  return {call,evaluate,key,fill,readyLogin,login,logout,screenshot, async close() {
++    try { await call('Browser.close') } catch {} socket.close(); if (process.exitCode===null) process.kill()
++  }}
++}
++
++
++const workspace = globalThis.process.argv[4]
++let old, resetter
++try {
++  old = await open(); resetter = await open()
++  const version = await old.call('Browser.getVersion')
++  await old.login('Review_甲')
++  await resetter.call('Page.navigate', {url: base+'/password-reset'})
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-email')"))
++  await resetter.fill('reset-email', 'review-fictional-1@example.org')
++  await resetter.key('Tab','Tab',9); await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  const inbox=JSON.parse(await readFile(path.join(workspace,'private-password-reset-inbox.json'),'utf8'))
++  await resetter.fill('reset-code', inbox.findLast(x=>x.recipient==='review-fictional-1@example.org').code)
++  await resetter.key('Tab','Tab',9); await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  await resetter.fill('reset-password',newPassword)
++  await resetter.key('Tab','Tab',9); await resetter.key('Enter','Enter',13)
++  await resetter.readyLogin()
++  await old.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>old.evaluate("location.pathname==='/login'&&document.querySelector('dialog')?.open"))
++  await old.evaluate("[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='关闭提醒').click()")
++  await until(()=>old.evaluate("!document.querySelector('dialog')?.open"))
++  await old.evaluate("document.querySelector('a[href=\"/password-reset\"]').click()")
++  await pause(800)
++  const clicked=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email'),modal:!!document.querySelector('dialog')?.open,text:document.querySelector('main').innerText})")
++  await old.screenshot('old-cookie-recovery-click')
++  await old.fill('reset-email','review-fictional-1@example.org')
++  await old.evaluate("window.dispatchEvent(new Event('focus'))")
++  await pause(800)
++  const focused=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email'),modal:!!document.querySelector('dialog')?.open,text:document.querySelector('main').innerText})")
++  await old.screenshot('old-cookie-recovery-focus')
++  await old.call('Page.navigate',{url:base+'/password-reset'})
++  await pause(800)
++  const direct=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email'),modal:!!document.querySelector('dialog')?.open,text:document.querySelector('main').innerText})")
++  await old.screenshot('old-cookie-recovery-direct')
++  const api=await old.evaluate("fetch('/api/auth/context').then(async r=>({status:r.status,code:(await r.json()).code}))")
++  // 同一浏览器只清理当前Cookie后恢复找回，定位为旧Cookie/页面路由互动。
++  await old.evaluate("(async()=>{const t=(await(await fetch('/api/auth/csrf')).json()).data.csrf_token;await fetch('/api/auth/logout',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':t},body:'{}'})})()")
++  await old.call('Page.navigate',{url:base+'/password-reset'})
++  await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  const cleared=await old.evaluate("({path:location.pathname,reset_form:!!document.getElementById('reset-email')})")
++  const result={version,expected:'失效旧Cookie不应阻止公共P03，关闭提醒后可重新办理邮箱找回',clicked,focused,direct,api,after_explicit_logout:cleared,real_mail_attempts:0,human_acceptance:null}
++  await writeFile(path.join(output,'results.json'),JSON.stringify(result,null,2)+'\n')
++  console.log(JSON.stringify({clicked:{path:clicked.path,reset_form:clicked.reset_form,modal:clicked.modal},focused:{path:focused.path,reset_form:focused.reset_form,modal:focused.modal},direct:{path:direct.path,reset_form:direct.reset_form,modal:direct.modal},api,after_explicit_logout:cleared},null,2))
++  expect(clicked.reset_form&&focused.reset_form&&direct.reset_form,'公共P03在切回或重新打开时被失效旧Cookie重置提醒阻断')
++} finally {if(old)await old.close();if(resetter)await resetter.close()}
+diff --git a/evidence/reviews/1.9/round-02/recovery-runtime-01/demo/edge/executed-probe.mjs b/evidence/reviews/1.9/round-02/recovery-runtime-01/demo/edge/executed-probe.mjs
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/round-02/recovery-runtime-01/demo/edge/executed-probe.mjs
+@@ -0,0 +1,153 @@
++const originalPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;const newPassword=globalThis.process.env.PASSWORD_RESET_TEST_NEW_PASSWORD;
++// 实际稳定Edge、独立浏览器配置、真实键盘和HTTP。只连接隔离工具。
++import { spawn } from 'node:child_process'
++import { existsSync } from 'node:fs'
++import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++const [base, output, mode] = process.argv.slice(2)
++const executable = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
++if (!executable) throw new Error('未找到稳定Edge')
++await mkdir(output, { recursive: true })
++const pause = ms => new Promise(r => setTimeout(r, ms))
++async function until(fn) {
++  const deadline = Date.now() + 15000
++  while (Date.now() < deadline) { try { if (await fn()) return } catch {} await pause(100) }
++  throw new Error('等待页面状态超时')
++}
++function expect(value, message) { if (!value) throw new Error(message) }
++async function open() {
++  const profile = await mkdtemp(path.resolve('.analysis/edge-fix19-public-'))
++  const process = spawn(executable, ['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'], { windowsHide: true, stdio: 'ignore' })
++  let port
++  await until(async () => { try { port = (await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]; return !!port } catch { return false } })
++  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(base+'/login')}`, { method:'PUT' })).json()
++  const socket = new WebSocket(target.webSocketDebuggerUrl)
++  await new Promise((r,j) => { socket.onopen=r;socket.onerror=j })
++  let next=0; const pending = new Map()
++  socket.onmessage = event => {
++    const result = JSON.parse(event.data), entry = pending.get(result.id)
++    if (!entry) return
++    pending.delete(result.id); clearTimeout(entry.timer)
++    if (result.error) entry.reject(new Error(result.error.message)); else entry.resolve(result.result)
++  }
++  function call(method, params={}) {
++    return new Promise((resolve,reject) => {
++      const id=++next, timer=setTimeout(() => { pending.delete(id);reject(new Error(method+'超时')) },15000)
++      pending.set(id,{resolve,reject,timer}); socket.send(JSON.stringify({id,method,params}))
++    })
++  }
++  async function evaluate(expression) {
++    const result=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true})
++    if (result.exceptionDetails) throw new Error('浏览器检查表达式失败')
++    return result.result.value
++  }
++  async function key(key, code, windowsVirtualKeyCode, modifiers=0) {
++    await call('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode,modifiers,...(key==='Enter'?{text:'\r'}:{})})
++    await call('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode,modifiers})
++  }
++  async function fill(id,value) {
++    await evaluate(`document.getElementById(${JSON.stringify(id)}).focus()`)
++    await key('a','KeyA',65,2)
++    await call('Input.insertText',{text:value})
++  }
++  async function readyLogin() { await until(() => evaluate("!!document.getElementById('identifier') && !document.querySelector('fieldset').disabled")) }
++  async function login(identifier) {
++    await readyLogin()
++    await fill('identifier',identifier)
++    await key('Tab','Tab',9)
++    expect(await evaluate("document.activeElement.id==='password'"),'Tab未到密码')
++    await call('Input.insertText',{text:originalPassword})
++    await key('Tab','Tab',9)
++    expect(await evaluate("document.activeElement.type==='submit'"),'Tab未到登录按钮')
++    await key('Enter','Enter',13)
++    await until(() => evaluate("location.pathname==='/account' && !!document.querySelector('[data-account=email]')"))
++  }
++  async function logout() {
++    await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='退出登录').focus()")
++    await key('Enter','Enter',13)
++    await readyLogin()
++  }
++  async function screenshot(name) {
++    await writeFile(path.join(output,name+'.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'))
++  }
++  await call('Page.enable'); await call('Network.enable')
++  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++  return {call,evaluate,key,fill,readyLogin,login,logout,screenshot, async close() {
++    try { await call('Browser.close') } catch {} socket.close(); if (process.exitCode===null) process.kill()
++  }}
++}
++
++
++const workspace = globalThis.process.argv[4], checks=[]
++let old, resetter, head
++const observe = browser => browser.evaluate("({path:location.pathname,email:!!document.getElementById('reset-email'),code:!!document.getElementById('reset-code'),password:!!document.getElementById('reset-password'),modal:!!document.querySelector('dialog')?.open})")
++const context = browser => browser.evaluate("fetch('/api/auth/context').then(async r=>{const p=await r.json();return {status:r.status,code:p.code,account_id:p.data?.account?.account_id}})")
++async function click(browser,text){await browser.evaluate('[...document.querySelectorAll("a,button")].find(x=>x.textContent.trim()==='+JSON.stringify(text)+').focus()');await browser.key('Enter','Enter',13)}
++async function codeFor(){const inbox=JSON.parse(await readFile(path.join(workspace,'private-password-reset-inbox.json'),'utf8'));return inbox.findLast(x=>x.recipient==='review-fictional-1@example.org').code}
++async function enterCode(browser){await browser.fill('reset-code',await codeFor());await browser.key('Tab','Tab',9);await browser.key('Enter','Enter',13)}
++async function enterPassword(browser,password){await browser.fill('reset-password',password);await browser.key('Tab','Tab',9);await browser.key('Enter','Enter',13)}
++try {
++  old=await open();resetter=await open();head=await open()
++  const version=await old.call('Browser.getVersion')
++  await old.login('Review_甲');await head.login('Review_主管')
++  await resetter.call('Page.navigate',{url:base+'/password-reset'})
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-email')"))
++  await resetter.fill('reset-email','review-fictional-1@example.org');await resetter.key('Tab','Tab',9);await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  await enterCode(resetter);await until(()=>resetter.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  await enterPassword(resetter,newPassword);await resetter.readyLogin()
++  await old.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>old.evaluate("location.pathname==='/login'&&document.querySelector('dialog')?.open"))
++  expect((await context(old)).code==='SESSION_RESET','初始旧Cookie应拒绝')
++  // 明确拒绝清理时不能谎称已关闭；恢复后由本人再次点击。
++  await old.evaluate("window.nativeFetch=window.fetch;window.cleanupWrites=0;window.fetch=async(...args)=>{if(args[0]==='/api/auth/logout'){window.cleanupWrites++;return new Response(JSON.stringify({ok:false,code:'CSRF_INVALID',message:'明确虚构CSRF拒绝'}),{status:422,headers:{'Content-Type':'application/json'}})}return window.nativeFetch(...args)}")
++  await click(old,'关闭提醒')
++  await until(()=>old.evaluate("document.querySelector('dialog')?.open&&document.querySelector('dialog').innerText.includes('未能确认')"))
++  expect(await old.evaluate('window.cleanupWrites===1'),'清理拒绝自动重放')
++  expect((await context(old)).code==='SESSION_RESET','清理被拒绝不应隐藏失效Cookie')
++  await old.evaluate('window.fetch=window.nativeFetch')
++  await click(old,'关闭提醒');await until(()=>old.evaluate("!document.querySelector('dialog')?.open&&!document.querySelector('fieldset').disabled&&document.body.innerText.includes('当前浏览器已退出登录')"))
++  const cleared=await context(old);expect(cleared.status===401&&cleared.code==='LOGIN_REQUIRED','关闭后当前Cookie未清理')
++  checks.push('旧Cookie先SESSION_RESET/旧内容清除；清理被CSRF拒绝仅一次POST/保留错误和提醒，手动恢复后清理当前Cookie，仍401无登录')
++  await click(old,'通过当前邮箱找回密码');await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  await old.fill('reset-email','review-fictional-1@example.org')
++  await old.evaluate("window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('pageshow'))")
++  await pause(350)
++  expect((await observe(old)).email&&await old.evaluate("document.getElementById('reset-email').value==='review-fictional-1@example.org'"),'邮箱填写步骤切回丢失')
++  await old.call('Page.navigate',{url:base+'/password-reset'});await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  expect(!(await observe(old)).modal,'直接重开公共页重复提醒')
++  // 同一账号60秒仍由正式服务器规则执行，不改时钟/数据库/业务数值。
++  const cooldownWaitStarted=Date.now()
++  await old.fill('reset-email','review-fictional-1@example.org');await old.key('Tab','Tab',9);await old.key('Enter','Enter',13)
++  for(let n=0;n<140;n++){
++    if(await old.evaluate("!!document.getElementById('reset-code')"))break
++    if(await old.evaluate("!!document.querySelector('.password-reset button[type=submit]:not(:disabled)')"))await click(old,'获取找回验证码')
++    await pause(500)
++  }
++  await until(()=>old.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  const cooldownWaitMs=Date.now()-cooldownWaitStarted
++  await old.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('focus'))")
++  await pause(350);expect((await observe(old)).code&&!(await observe(old)).modal,'验证码步骤切回销毁flow')
++  // 真实正确码已消费，但响应尚未交给Vue；切回不能因同一旧事件丢弃grant响应。
++  await old.evaluate("window.nativeFetch=window.fetch;window.verifyHeld=false;window.verifyWrites=0;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(String(args[0]).endsWith('/password-reset/verify')){window.verifyWrites++;window.verifyHeld=true;await new Promise(resolve=>window.releaseVerify=resolve)}return r}")
++  await enterCode(old);await until(()=>old.evaluate('window.verifyHeld'))
++  await old.evaluate("window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('pageshow'))")
++  await pause(350);expect((await observe(old)).code,'在途验证切回离开P03')
++  await old.evaluate('window.releaseVerify();window.fetch=window.nativeFetch')
++  await until(()=>old.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  expect(await old.evaluate('window.verifyWrites===1'),'验证被自动重放')
++  await old.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('focus'))")
++  await pause(350);expect((await observe(old)).password&&!(await observe(old)).modal,'新密码步骤切回销毁grant')
++  await old.screenshot('public-new-password-after-return')
++  await enterPassword(old,originalPassword);await old.readyLogin()
++  expect(await old.evaluate("document.body.innerText.includes('密码已重置')"),'旧浏览器再次重置未成功回P01')
++  await old.fill('identifier','Review_甲');await old.fill('password',originalPassword);await old.key('Tab','Tab',9);await old.key('Enter','Enter',13)
++  await until(()=>old.evaluate("location.pathname==='/account'&&!!document.querySelector('[data-account=email]')"))
++  const own=await context(old), other=await context(head)
++  expect(own.account_id===2&&other.account_id===1,'清理当前旧Cookie影响原ID或其他账号会话')
++  await old.screenshot('recovered-original-account')
++  checks.push('关闭后公共P03点击/focus/pageshow/直接重开稳定；同账号再次发码遵守真实60秒，验证码步骤/真实验证响应在途/新密码步骤切回均保持；仅一次验证，第二次正常改密/原ID2登录，head其他会话保持')
++  await writeFile(path.join(output,'results.json'),JSON.stringify({version,checks,cleared,cooldownWaitMs,own,other,real_mail_attempts:0,independent_recheck:false,human_acceptance:null},null,2)+'\n')
++  console.log(JSON.stringify({version,checks,cleared,cooldownWaitMs,own,other},null,2))
++}catch(error){for(const [name,browser] of [['old',old],['resetter',resetter],['head',head]])if(browser){await browser.evaluate("document.querySelectorAll('input').forEach(x=>x.value='')").catch(()=>{});await browser.screenshot('failure-'+name);await writeFile(path.join(output,'failure-'+name+'.json'),JSON.stringify(await browser.evaluate("({path:location.pathname,text:document.querySelector('main')?.innerText})"),null,2))}throw error}
++finally{for(const b of [old,resetter,head])if(b)await b.close()}
+diff --git a/evidence/reviews/1.9/round-02/recovery-runtime-01/development/edge/executed-probe.mjs b/evidence/reviews/1.9/round-02/recovery-runtime-01/development/edge/executed-probe.mjs
+new file mode 100644
+--- /dev/null
++++ b/evidence/reviews/1.9/round-02/recovery-runtime-01/development/edge/executed-probe.mjs
+@@ -0,0 +1,153 @@
++const originalPassword=globalThis.process.env.REVIEW_TEST_PASSWORD;const newPassword=globalThis.process.env.PASSWORD_RESET_TEST_NEW_PASSWORD;
++// 实际稳定Edge、独立浏览器配置、真实键盘和HTTP。只连接隔离工具。
++import { spawn } from 'node:child_process'
++import { existsSync } from 'node:fs'
++import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++const [base, output, mode] = process.argv.slice(2)
++const executable = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
++if (!executable) throw new Error('未找到稳定Edge')
++await mkdir(output, { recursive: true })
++const pause = ms => new Promise(r => setTimeout(r, ms))
++async function until(fn) {
++  const deadline = Date.now() + 15000
++  while (Date.now() < deadline) { try { if (await fn()) return } catch {} await pause(100) }
++  throw new Error('等待页面状态超时')
++}
++function expect(value, message) { if (!value) throw new Error(message) }
++async function open() {
++  const profile = await mkdtemp(path.resolve('.analysis/edge-fix19-public-'))
++  const process = spawn(executable, ['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'], { windowsHide: true, stdio: 'ignore' })
++  let port
++  await until(async () => { try { port = (await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]; return !!port } catch { return false } })
++  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(base+'/login')}`, { method:'PUT' })).json()
++  const socket = new WebSocket(target.webSocketDebuggerUrl)
++  await new Promise((r,j) => { socket.onopen=r;socket.onerror=j })
++  let next=0; const pending = new Map()
++  socket.onmessage = event => {
++    const result = JSON.parse(event.data), entry = pending.get(result.id)
++    if (!entry) return
++    pending.delete(result.id); clearTimeout(entry.timer)
++    if (result.error) entry.reject(new Error(result.error.message)); else entry.resolve(result.result)
++  }
++  function call(method, params={}) {
++    return new Promise((resolve,reject) => {
++      const id=++next, timer=setTimeout(() => { pending.delete(id);reject(new Error(method+'超时')) },15000)
++      pending.set(id,{resolve,reject,timer}); socket.send(JSON.stringify({id,method,params}))
++    })
++  }
++  async function evaluate(expression) {
++    const result=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true})
++    if (result.exceptionDetails) throw new Error('浏览器检查表达式失败')
++    return result.result.value
++  }
++  async function key(key, code, windowsVirtualKeyCode, modifiers=0) {
++    await call('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode,modifiers,...(key==='Enter'?{text:'\r'}:{})})
++    await call('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode,modifiers})
++  }
++  async function fill(id,value) {
++    await evaluate(`document.getElementById(${JSON.stringify(id)}).focus()`)
++    await key('a','KeyA',65,2)
++    await call('Input.insertText',{text:value})
++  }
++  async function readyLogin() { await until(() => evaluate("!!document.getElementById('identifier') && !document.querySelector('fieldset').disabled")) }
++  async function login(identifier) {
++    await readyLogin()
++    await fill('identifier',identifier)
++    await key('Tab','Tab',9)
++    expect(await evaluate("document.activeElement.id==='password'"),'Tab未到密码')
++    await call('Input.insertText',{text:originalPassword})
++    await key('Tab','Tab',9)
++    expect(await evaluate("document.activeElement.type==='submit'"),'Tab未到登录按钮')
++    await key('Enter','Enter',13)
++    await until(() => evaluate("location.pathname==='/account' && !!document.querySelector('[data-account=email]')"))
++  }
++  async function logout() {
++    await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='退出登录').focus()")
++    await key('Enter','Enter',13)
++    await readyLogin()
++  }
++  async function screenshot(name) {
++    await writeFile(path.join(output,name+'.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'))
++  }
++  await call('Page.enable'); await call('Network.enable')
++  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++  return {call,evaluate,key,fill,readyLogin,login,logout,screenshot, async close() {
++    try { await call('Browser.close') } catch {} socket.close(); if (process.exitCode===null) process.kill()
++  }}
++}
++
++
++const workspace = globalThis.process.argv[4], checks=[]
++let old, resetter, head
++const observe = browser => browser.evaluate("({path:location.pathname,email:!!document.getElementById('reset-email'),code:!!document.getElementById('reset-code'),password:!!document.getElementById('reset-password'),modal:!!document.querySelector('dialog')?.open})")
++const context = browser => browser.evaluate("fetch('/api/auth/context').then(async r=>{const p=await r.json();return {status:r.status,code:p.code,account_id:p.data?.account?.account_id}})")
++async function click(browser,text){await browser.evaluate('[...document.querySelectorAll("a,button")].find(x=>x.textContent.trim()==='+JSON.stringify(text)+').focus()');await browser.key('Enter','Enter',13)}
++async function codeFor(){const inbox=JSON.parse(await readFile(path.join(workspace,'private-password-reset-inbox.json'),'utf8'));return inbox.findLast(x=>x.recipient==='review-fictional-1@example.org').code}
++async function enterCode(browser){await browser.fill('reset-code',await codeFor());await browser.key('Tab','Tab',9);await browser.key('Enter','Enter',13)}
++async function enterPassword(browser,password){await browser.fill('reset-password',password);await browser.key('Tab','Tab',9);await browser.key('Enter','Enter',13)}
++try {
++  old=await open();resetter=await open();head=await open()
++  const version=await old.call('Browser.getVersion')
++  await old.login('Review_甲');await head.login('Review_主管')
++  await resetter.call('Page.navigate',{url:base+'/password-reset'})
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-email')"))
++  await resetter.fill('reset-email','review-fictional-1@example.org');await resetter.key('Tab','Tab',9);await resetter.key('Enter','Enter',13)
++  await until(()=>resetter.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  await enterCode(resetter);await until(()=>resetter.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  await enterPassword(resetter,newPassword);await resetter.readyLogin()
++  await old.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>old.evaluate("location.pathname==='/login'&&document.querySelector('dialog')?.open"))
++  expect((await context(old)).code==='SESSION_RESET','初始旧Cookie应拒绝')
++  // 明确拒绝清理时不能谎称已关闭；恢复后由本人再次点击。
++  await old.evaluate("window.nativeFetch=window.fetch;window.cleanupWrites=0;window.fetch=async(...args)=>{if(args[0]==='/api/auth/logout'){window.cleanupWrites++;return new Response(JSON.stringify({ok:false,code:'CSRF_INVALID',message:'明确虚构CSRF拒绝'}),{status:422,headers:{'Content-Type':'application/json'}})}return window.nativeFetch(...args)}")
++  await click(old,'关闭提醒')
++  await until(()=>old.evaluate("document.querySelector('dialog')?.open&&document.querySelector('dialog').innerText.includes('未能确认')"))
++  expect(await old.evaluate('window.cleanupWrites===1'),'清理拒绝自动重放')
++  expect((await context(old)).code==='SESSION_RESET','清理被拒绝不应隐藏失效Cookie')
++  await old.evaluate('window.fetch=window.nativeFetch')
++  await click(old,'关闭提醒');await until(()=>old.evaluate("!document.querySelector('dialog')?.open&&!document.querySelector('fieldset').disabled&&document.body.innerText.includes('当前浏览器已退出登录')"))
++  const cleared=await context(old);expect(cleared.status===401&&cleared.code==='LOGIN_REQUIRED','关闭后当前Cookie未清理')
++  checks.push('旧Cookie先SESSION_RESET/旧内容清除；清理被CSRF拒绝仅一次POST/保留错误和提醒，手动恢复后清理当前Cookie，仍401无登录')
++  await click(old,'通过当前邮箱找回密码');await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  await old.fill('reset-email','review-fictional-1@example.org')
++  await old.evaluate("window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('pageshow'))")
++  await pause(350)
++  expect((await observe(old)).email&&await old.evaluate("document.getElementById('reset-email').value==='review-fictional-1@example.org'"),'邮箱填写步骤切回丢失')
++  await old.call('Page.navigate',{url:base+'/password-reset'});await until(()=>old.evaluate("!!document.getElementById('reset-email')"))
++  expect(!(await observe(old)).modal,'直接重开公共页重复提醒')
++  // 同一账号60秒仍由正式服务器规则执行，不改时钟/数据库/业务数值。
++  const cooldownWaitStarted=Date.now()
++  await old.fill('reset-email','review-fictional-1@example.org');await old.key('Tab','Tab',9);await old.key('Enter','Enter',13)
++  for(let n=0;n<140;n++){
++    if(await old.evaluate("!!document.getElementById('reset-code')"))break
++    if(await old.evaluate("!!document.querySelector('.password-reset button[type=submit]:not(:disabled)')"))await click(old,'获取找回验证码')
++    await pause(500)
++  }
++  await until(()=>old.evaluate("!!document.getElementById('reset-code')&&!document.querySelector('fieldset').disabled"))
++  const cooldownWaitMs=Date.now()-cooldownWaitStarted
++  await old.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('focus'))")
++  await pause(350);expect((await observe(old)).code&&!(await observe(old)).modal,'验证码步骤切回销毁flow')
++  // 真实正确码已消费，但响应尚未交给Vue；切回不能因同一旧事件丢弃grant响应。
++  await old.evaluate("window.nativeFetch=window.fetch;window.verifyHeld=false;window.verifyWrites=0;window.fetch=async(...args)=>{const r=await window.nativeFetch(...args);if(String(args[0]).endsWith('/password-reset/verify')){window.verifyWrites++;window.verifyHeld=true;await new Promise(resolve=>window.releaseVerify=resolve)}return r}")
++  await enterCode(old);await until(()=>old.evaluate('window.verifyHeld'))
++  await old.evaluate("window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('pageshow'))")
++  await pause(350);expect((await observe(old)).code,'在途验证切回离开P03')
++  await old.evaluate('window.releaseVerify();window.fetch=window.nativeFetch')
++  await until(()=>old.evaluate("!!document.getElementById('reset-password')&&!document.querySelector('fieldset').disabled"))
++  expect(await old.evaluate('window.verifyWrites===1'),'验证被自动重放')
++  await old.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('focus'))")
++  await pause(350);expect((await observe(old)).password&&!(await observe(old)).modal,'新密码步骤切回销毁grant')
++  await old.screenshot('public-new-password-after-return')
++  await enterPassword(old,originalPassword);await old.readyLogin()
++  expect(await old.evaluate("document.body.innerText.includes('密码已重置')"),'旧浏览器再次重置未成功回P01')
++  await old.fill('identifier','Review_甲');await old.fill('password',originalPassword);await old.key('Tab','Tab',9);await old.key('Enter','Enter',13)
++  await until(()=>old.evaluate("location.pathname==='/account'&&!!document.querySelector('[data-account=email]')"))
++  const own=await context(old), other=await context(head)
++  expect(own.account_id===2&&other.account_id===1,'清理当前旧Cookie影响原ID或其他账号会话')
++  await old.screenshot('recovered-original-account')
++  checks.push('关闭后公共P03点击/focus/pageshow/直接重开稳定；同账号再次发码遵守真实60秒，验证码步骤/真实验证响应在途/新密码步骤切回均保持；仅一次验证，第二次正常改密/原ID2登录，head其他会话保持')
++  await writeFile(path.join(output,'results.json'),JSON.stringify({version,checks,cleared,cooldownWaitMs,own,other,real_mail_attempts:0,independent_recheck:false,human_acceptance:null},null,2)+'\n')
++  console.log(JSON.stringify({version,checks,cleared,cooldownWaitMs,own,other},null,2))
++}catch(error){for(const [name,browser] of [['old',old],['resetter',resetter],['head',head]])if(browser){await browser.evaluate("document.querySelectorAll('input').forEach(x=>x.value='')").catch(()=>{});await browser.screenshot('failure-'+name);await writeFile(path.join(output,'failure-'+name+'.json'),JSON.stringify(await browser.evaluate("({path:location.pathname,text:document.querySelector('main')?.innerText})"),null,2))}throw error}
++finally{for(const b of [old,resetter,head])if(b)await b.close()}

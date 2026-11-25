@@ -1,0 +1,238 @@
+{
+  "observed_at": "2026-11-25T20:20:00.172953+08:00",
+  "applies_to": [
+    "M-13a",
+    "M-13b",
+    "M-13c"
+  ],
+  "initial_reply": "都符合",
+  "progress_clarification_reply": "M-13a、b、c都已完成，提示和计数均符合预期",
+  "human_confirmed": true,
+  "human_confirmed_checks": 13,
+  "human_reported": {
+    "verification_unknown_without_new_password_form": true,
+    "verification_count_expected_1_complete_0_dropped_1": true,
+    "completion_unknown_without_auto_replay": true,
+    "final_count_expected_verify_2_complete_1_dropped_2": true,
+    "initial_password_rejected_new_password_logs_in_account4_without_shared_permission": true,
+    "helper_restored": true,
+    "identity_network_failure_hides_content_without_reset_or_revocation_misreport": true,
+    "normal_network_restored_and_query_works": true
+  },
+  "evidence_boundary": "上述界面/计数/离线操作由A明确反馈，助手未遥控或观测其浏览器；机器只核对下列隔离库字段，不把落库结果当作响应确已丢失的证明。",
+  "read_only_database": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-manual-20261124T164948074693Z\\instance\\app.sqlite3",
+  "read_only_observations": {
+    "accounts": [
+      {
+        "id": 1,
+        "login_name": "Review_主管",
+        "email": "review-fictional-0@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "admin",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      },
+      {
+        "id": 2,
+        "login_name": "Review_甲",
+        "email": "review-fictional-1@example.org",
+        "email_version": 1,
+        "auth_version": 2,
+        "membership_status": "active",
+        "management_role": "member",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      },
+      {
+        "id": 3,
+        "login_name": "Review_乙",
+        "email": "revoked-current19@example.org",
+        "email_version": 2,
+        "auth_version": 2,
+        "membership_status": "revoked",
+        "management_role": "member",
+        "revocation_seq": 1,
+        "demotion_seq": 0
+      },
+      {
+        "id": 4,
+        "login_name": "Review_长资料",
+        "email": "manual-reset-long-address-for-keyboard-and-window-check19@example.org",
+        "email_version": 2,
+        "auth_version": 2,
+        "membership_status": "none",
+        "management_role": "member",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      },
+      {
+        "id": 5,
+        "login_name": "Review_普通管理员",
+        "email": "review-fictional-4@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      }
+    ],
+    "head": [
+      {
+        "slot": 1,
+        "account_id": 1,
+        "version": 1
+      }
+    ],
+    "grants": [
+      {
+        "id": 1,
+        "account_id": 2,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 6,
+        "expires_at": 1795603434300,
+        "consumed_at": 1795603233240,
+        "invalidated_at": null
+      },
+      {
+        "id": 2,
+        "account_id": 3,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 7,
+        "expires_at": 1795604178625,
+        "consumed_at": null,
+        "invalidated_at": 1795603629893
+      },
+      {
+        "id": 3,
+        "account_id": 3,
+        "email_version": 2,
+        "auth_version": 1,
+        "challenge_id": 9,
+        "expires_at": 1795604318408,
+        "consumed_at": 1795603742561,
+        "invalidated_at": null
+      },
+      {
+        "id": 4,
+        "account_id": 4,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 13,
+        "expires_at": 1795608043065,
+        "consumed_at": null,
+        "invalidated_at": 1795607814360
+      },
+      {
+        "id": 5,
+        "account_id": 5,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 14,
+        "expires_at": 1795608089227,
+        "consumed_at": null,
+        "invalidated_at": null
+      },
+      {
+        "id": 6,
+        "account_id": 4,
+        "email_version": 2,
+        "auth_version": 1,
+        "challenge_id": 16,
+        "expires_at": 1795608441012,
+        "consumed_at": null,
+        "invalidated_at": 1795608660970
+      },
+      {
+        "id": 7,
+        "account_id": 4,
+        "email_version": 2,
+        "auth_version": 1,
+        "challenge_id": 17,
+        "expires_at": 1795609260970,
+        "consumed_at": null,
+        "invalidated_at": 1795608895282
+      },
+      {
+        "id": 8,
+        "account_id": 4,
+        "email_version": 2,
+        "auth_version": 1,
+        "challenge_id": 18,
+        "expires_at": 1795609495282,
+        "consumed_at": 1795608946969,
+        "invalidated_at": null
+      }
+    ],
+    "challenges": [
+      {
+        "id": 11,
+        "flow_id": 11,
+        "generation": 1,
+        "created_at": 1795604317843,
+        "expires_at": 1795604917843,
+        "consumed_at": null,
+        "invalidated_at": 1795607443065,
+        "failed_attempts": 0,
+        "send_state": "failed"
+      },
+      {
+        "id": 13,
+        "flow_id": 11,
+        "generation": 2,
+        "created_at": 1795607443065,
+        "expires_at": 1795608043065,
+        "consumed_at": 1795607462273,
+        "invalidated_at": null,
+        "failed_attempts": 0,
+        "send_state": "unknown"
+      },
+      {
+        "id": 16,
+        "flow_id": 13,
+        "generation": 1,
+        "created_at": 1795607841012,
+        "expires_at": 1795608441012,
+        "consumed_at": 1795607860418,
+        "invalidated_at": null,
+        "failed_attempts": 0,
+        "send_state": "accepted"
+      },
+      {
+        "id": 17,
+        "flow_id": 13,
+        "generation": 2,
+        "created_at": 1795608660970,
+        "expires_at": 1795609260970,
+        "consumed_at": 1795608877706,
+        "invalidated_at": null,
+        "failed_attempts": 0,
+        "send_state": "accepted"
+      },
+      {
+        "id": 18,
+        "flow_id": 13,
+        "generation": 3,
+        "created_at": 1795608895282,
+        "expires_at": 1795609495282,
+        "consumed_at": 1795608939425,
+        "invalidated_at": null,
+        "failed_attempts": 0,
+        "send_state": "accepted"
+      }
+    ],
+    "original_profile_application_head_unchanged": {
+      "profiles": true,
+      "applications": true,
+      "head": true
+    }
+  },
+  "mock_send_state": "accepted",
+  "history_note": "先前按只安装提示理解都符合，随后只读发现ID4改密后即时补问，A明确已完成a/b/c；batch-05a-issued仅准备未向A重新发出操作，不要求重复。粘贴警告与语法错误原件保留。",
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

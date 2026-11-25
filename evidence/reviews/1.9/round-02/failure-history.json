@@ -1,0 +1,29 @@
+{
+  "policy": "首轮失败及开发修复历史原件保持；本轮另记，不回写首轮通过",
+  "product_test_failures_this_round": [],
+  "tool_events": [
+    {
+      "kind": "只读路径定位",
+      "initial": "rg读取猜测路径scripts/regression_auth_context.py不存在。",
+      "followup": "rg --files发现scripts/verify_auth_context_return.py后读取实际脚本。",
+      "product_side_effects": false
+    },
+    {
+      "kind": "只读路径定位",
+      "initial": "猜测scripts/probe_auth_context_return.mjs不存在。",
+      "followup": "实际probe内嵌在verify_auth_context_return.py中，按实际文件核对；未另行运行该回归。",
+      "product_side_effects": false
+    },
+    {
+      "kind": "最终机械核对顺序错误",
+      "initial": "链接检查在生成final-checks.json前执行，针对该待生成文件报AssertionError；未完成的检查未记通过。",
+      "followup": "先生成最终核对文件，再核对链接并生成artifact指纹；不重跑或改写已通过产品测试。",
+      "product_side_effects": false
+    }
+  ],
+  "preserved_history": ["../round-01/failure-history.json", "../round-01/public-recovery-01/results.json", "../round-01/public-recovery-02/results.json", "../fix-001/failure-history.json"],
+  "retest_original_probe": {"exit_code": 0, "evidence": "original-repro-01/results.json"},
+  "retest_extended_both_modes": {"exit_code": 0, "evidence": "recovery-runtime-01/results.json"},
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

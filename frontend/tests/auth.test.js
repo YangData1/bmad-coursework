@@ -222,3 +222,82 @@ test('撤销提醒打开后本人Cookie另已失效，ack失败重验为匿名�
   assert.equal(await auth.acknowledge(),true)
   assert.equal(auth.state.identityNotice,'')
 })
+
+test('关闭密码重置提醒清理当前旧Cookie，之后公共页切回不再旋转身份代次', async () => {
+  let staleCookie = true, invalidations = 0
+  const calls = []
+  const auth = createAuth(async (url, options) => {
+    calls.push(url)
+    if (options) { assert.equal(url, '/api/auth/logout'); staleCookie = false; return {} }
+    throw new ApiError('当前未登录', staleCookie ? 'SESSION_RESET' : 'LOGIN_REQUIRED')
+  }, () => invalidations++)
+  await auth.check()
+  assert.equal(auth.state.identityNotice, 'session_reset')
+  assert.equal(await auth.acknowledge(), true)
+  assert.equal(staleCookie, false)
+  const afterAcknowledgement = invalidations
+  for (let i = 0; i < 3; i++) await auth.check()
+  assert.equal(auth.state.identityNotice, '')
+  assert.equal(auth.state.status, 'anonymous')
+  assert.equal(auth.state.account, null)
+  assert.equal(invalidations, afterAcknowledgement, '公共找回在途请求不能被同一旧事件反复作废')
+  assert.equal(calls.filter(url => url.endsWith('/logout')).length, 1)
+})
+
+for (const outcome of ['cleared', 'still-reset', 'context-error']) {
+  test(`清理旧Cookie响应丢失后只核对一次：${outcome}，不自动重放退出`, async () => {
+    let attempts = 0, reads = 0
+    const auth = createAuth(async (url, options) => {
+      if (options) { attempts++; throw new ApiError('受控网络故障', 'NETWORK_UNKNOWN') }
+      reads++
+      if (reads === 1 || outcome === 'still-reset') throw new ApiError('旧登录失效', 'SESSION_RESET')
+      throw new ApiError('受控核对结果', outcome === 'context-error' ? 'DATABASE_UNAVAILABLE' : 'LOGIN_REQUIRED')
+    }, () => {})
+    await auth.check()
+    assert.equal(await auth.acknowledge(), outcome === 'cleared')
+    assert.equal(attempts, 1)
+    assert.equal(reads, 2)
+    assert.equal(auth.state.identityNotice, outcome === 'cleared' ? '' : 'session_reset')
+    assert.equal(auth.state.account, null)
+    if (outcome !== 'cleared') assert.match(auth.state.error, /重试|核对/)
+  })
+}
+
+test('清理旧登录被CSRF拒绝时保留提醒，手动纠正后才关闭', async () => {
+  let blocked = true, staleCookie = true, writes = 0
+  const auth = createAuth(async (url, options) => {
+    if (options) {
+      writes++
+      if (blocked) throw new ApiError('CSRF失效', 'CSRF_INVALID')
+      staleCookie = false; return {}
+    }
+    throw new ApiError('未登录', staleCookie ? 'SESSION_RESET' : 'LOGIN_REQUIRED')
+  }, () => {})
+  await auth.check()
+  assert.equal(await auth.acknowledge(), false)
+  assert.equal(auth.state.identityNotice, 'session_reset')
+  assert.equal(writes, 1)
+  blocked = false
+  assert.equal(await auth.acknowledge(), true)
+  assert.equal(writes, 2)
+  await auth.check()
+  assert.equal(auth.state.identityNotice, '')
+})
+
+test('重置提醒清理在途时防重复并排队切回核实，旧context不回填', async () => {
+  const gate = deferred()
+  let staleCookie = true, writes = 0
+  const auth = createAuth(async (url, options) => {
+    if (options) { writes++; await gate.promise; staleCookie = false; return {} }
+    throw new ApiError('未登录', staleCookie ? 'SESSION_RESET' : 'LOGIN_REQUIRED')
+  }, () => {})
+  await auth.check()
+  const closing = auth.acknowledge()
+  assert.equal(await auth.acknowledge(), false)
+  auth.suspend(); await auth.check()
+  gate.resolve()
+  assert.equal(await closing, true)
+  assert.equal(writes, 1)
+  assert.equal(auth.state.identityNotice, '')
+  assert.equal(auth.state.status, 'anonymous')
+})

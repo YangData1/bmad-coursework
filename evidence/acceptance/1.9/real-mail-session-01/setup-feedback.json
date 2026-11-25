@@ -1,0 +1,107 @@
+{
+  "observed_at": "2026-11-25T21:04:02.402394+08:00",
+  "user_reply": "符合预期",
+  "applies_to": [
+    "QQ-P01启动专用服务",
+    "QQ-P02本机查看新隔离测试口令",
+    "QQ-P03两份独立旧登录及有效对照"
+  ],
+  "human_confirmed": true,
+  "human_reported": {
+    "service_started_after_local_hidden_input": true,
+    "new_test_login_password_viewed_locally": true,
+    "old1_and_old2_logged_in_as_account2": true,
+    "old1_actual_lookup_positive_control": true,
+    "old2_current_email_correct": true,
+    "head_independent_management_control": true,
+    "resetter_anonymous": true,
+    "no_code_request_yet": true
+  },
+  "machine_check": {
+    "database": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-real-20261125T123330284184Z\\instance\\app.sqlite3",
+    "system_status": {
+      "http_status": 200,
+      "data": {
+        "mail_configured": true,
+        "mail_message": "邮件配置已填写，实际收信仍须验证。",
+        "mode": "demo",
+        "schema_version": 5
+      }
+    },
+    "accounts": [
+      {
+        "id": 1,
+        "login_name": "Review_主管",
+        "email": "review-fictional-0@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "admin"
+      },
+      {
+        "id": 2,
+        "login_name": "Review_甲",
+        "email": "118***183@qq.com",
+        "email_version": 2,
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "member"
+      },
+      {
+        "id": 3,
+        "login_name": "Review_乙",
+        "email": "review-fictional-2@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "member"
+      },
+      {
+        "id": 4,
+        "login_name": "Review_长资料",
+        "email": "review-fictional-3@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member"
+      },
+      {
+        "id": 5,
+        "login_name": "Review_普通管理员",
+        "email": "review-fictional-4@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member"
+      }
+    ],
+    "head": [
+      {
+        "slot": 1,
+        "account_id": 1,
+        "version": 1
+      }
+    ],
+    "stable_data_sha256": {
+      "head": "33b3ac261e2d3c49bbd687e64121495c03fddcc7eedbef3a5e6350b46b959f76",
+      "profiles": "f26aa657215c70755730f956e66e6035fe3584e2952aa8c1dbcffbdeda3807aa",
+      "applications": "d66405027330a8829b9eeed66ca1405c56cc376fb7f69041f36a737d2e35bbc3"
+    },
+    "reset_flows": 0,
+    "reset_grants": 0,
+    "smtp_budget_reserved": false,
+    "send_result_exists": false,
+    "new_profile_directories_exist": {
+      "old1": true,
+      "old2": true,
+      "resetter": true,
+      "head": true
+    }
+  },
+  "evidence_boundary": "本人登录/窗口/查询反馈与助手GET状态/mode=ro落库核对分列；未读取口令、授权码、浏览器Cookie或个人配置。",
+  "send_approved": true,
+  "approved_smtp_attempts": 1,
+  "real_mail_attempts": 0,
+  "actual_receipt_confirmed": false,
+  "human_acceptance": null
+}

@@ -1,0 +1,41 @@
+{
+  "policy": "原始日志与结果保留，不把后续补证或通过覆盖为首轮通过",
+  "events": [
+    {
+      "id": "S19-R1-TOOL-001",
+      "kind": "只读搜索参数",
+      "initial": "PowerShell下向rg传membership*.py作为路径未展开，两个路径报os error 123。",
+      "followup": "改为搜索services目录并使用-g membership*.py，读取成功。",
+      "business_side_effects": false
+    },
+    {
+      "id": "S19-R1-TOOL-002",
+      "kind": "控制台编码",
+      "initial": "普通后端测试日志部分中文print乱码；用例名/结果/隔离字段/退出码及汇总可核对，原件保留。",
+      "followup": "后续Python运行工具显式PYTHONIOENCODING=utf-8；未因编码问题重跑或改写已通过的普通全量测试。",
+      "evidence": "backend-full-01.log",
+      "product_failure": false
+    },
+    {
+      "id": "S19-R1-PROBE-001",
+      "kind": "独立Edge产品反例",
+      "result": "failed",
+      "exit_code": 1,
+      "evidence": "public-recovery-01/results.json",
+      "actual": "点击公共找回可进入；直接重新打开则被旧Cookie的SESSION_RESET提醒送回P01；显式退出后P03可用。",
+      "scope_correction": "没有声称点击始终失败；追加focus分支进一步验证实际触发。实际派生脚本保留在public-recovery-01/executed-probe.mjs。"
+    },
+    {
+      "id": "S19-R1-PROBE-002",
+      "kind": "同根因补充Edge反例",
+      "result": "failed",
+      "exit_code": 1,
+      "evidence": "public-recovery-02/results.json",
+      "actual": "点击进入P03并输入邮箱后，focus事件再次回P01弹窗；直接重开仍失败；清Cookie对照恢复。",
+      "finding": "S19-R1-001",
+      "product_fixed": false,
+      "fixed_retest": null
+    }
+  ],
+  "developer_history_preserved": "evidence/acceptance/1.9/failure-history.json；首轮459通过/4失败及后续4项针对复测/最终464原件均未改写"
+}

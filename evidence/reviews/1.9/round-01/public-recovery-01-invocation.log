@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\evidence\reviews\1.9\round-01\probe_public_recovery.py", line 38, in <module>
+    main()
+    ~~~~^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\evidence\reviews\1.9\round-01\probe_public_recovery.py", line 30, in main
+    run([shutil.which('node'), str(Path(__file__).with_name('probe-public-recovery.mjs')),
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         f'http://127.0.0.1:{port}', str(output), str(workspace)], ROOT, env, output, 'edge')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_runtime.py", line 78, in run
+    raise RuntimeError(f"{name}退出码{result.returncode}，详见单独日志")
+RuntimeError: edge退出码1，详见单独日志

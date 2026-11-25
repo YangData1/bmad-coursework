@@ -7,6 +7,8 @@ import MembershipView from './views/MembershipView.vue'
 import ManagementHomeView from './views/ManagementHomeView.vue'
 import ManagementMembersView from './views/ManagementMembersView.vue'
 import PlatformLookupView from './views/PlatformLookupView.vue'
+import PasswordResetView from './views/PasswordResetView.vue'
+import { passwordResetNotice } from './password-reset.js'
 import { auth } from './auth.js'
 
 const router = createRouter({
@@ -15,6 +17,7 @@ const router = createRouter({
     { path: '/', alias: '/setup', component: SetupView },
     { path: '/register', component: RegisterView },
     { path: '/login', component: LoginView },
+    { path: '/password-reset', component: PasswordResetView },
     { path: '/account', component: AccountView, meta: { protected: true } },
     { path: '/membership', component: MembershipView, meta: { protected: true } },
     { path: '/platform-accounts', component: PlatformLookupView, meta: { protected: true, shared: true } },
@@ -26,7 +29,7 @@ const router = createRouter({
 router.beforeEach(async to => {
   await auth.check()
   if (to.meta.protected && auth.state.status === 'anonymous') return '/login'
-  if (to.path === '/login' && auth.state.status === 'authenticated' && !auth.state.identityNotice) return '/account'
+  if (to.path === '/login' && auth.state.status === 'authenticated' && !auth.state.identityNotice && !passwordResetNotice.value) return '/account'
   return true
 })
 export default router

@@ -1,0 +1,313 @@
+{
+  "observed_at": "2026-11-25T20:09:24.995075+08:00",
+  "attempt": 2,
+  "user_reply": "全部符合预期",
+  "applies_to": [
+    "M-10",
+    "M-11",
+    "M-12"
+  ],
+  "human_confirmed": true,
+  "human_confirmed_checks": 12,
+  "note": "A对重做指导的实际反馈；不代填具体观察时刻。机器落库核对与本人界面操作分开，前次反馈及差异原件保持。",
+  "read_only_database": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-manual-20261124T164948074693Z\\instance\\app.sqlite3",
+  "mock_send_state": "accepted",
+  "read_only_observations": {
+    "accounts": [
+      {
+        "id": 1,
+        "login_name": "Review_主管",
+        "email": "review-fictional-0@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "admin",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      },
+      {
+        "id": 2,
+        "login_name": "Review_甲",
+        "email": "review-fictional-1@example.org",
+        "email_version": 1,
+        "auth_version": 2,
+        "membership_status": "active",
+        "management_role": "member",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      },
+      {
+        "id": 3,
+        "login_name": "Review_乙",
+        "email": "revoked-current19@example.org",
+        "email_version": 2,
+        "auth_version": 2,
+        "membership_status": "revoked",
+        "management_role": "member",
+        "revocation_seq": 1,
+        "demotion_seq": 0
+      },
+      {
+        "id": 4,
+        "login_name": "Review_长资料",
+        "email": "manual-reset-long-address-for-keyboard-and-window-check19@example.org",
+        "email_version": 2,
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      },
+      {
+        "id": 5,
+        "login_name": "Review_普通管理员",
+        "email": "review-fictional-4@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      }
+    ],
+    "head": [
+      {
+        "slot": 1,
+        "account_id": 1,
+        "version": 1
+      }
+    ],
+    "grants": [
+      {
+        "id": 1,
+        "account_id": 2,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 6,
+        "expires_at": 1795603434300,
+        "consumed_at": 1795603233240,
+        "invalidated_at": null
+      },
+      {
+        "id": 2,
+        "account_id": 3,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 7,
+        "expires_at": 1795604178625,
+        "consumed_at": null,
+        "invalidated_at": 1795603629893
+      },
+      {
+        "id": 3,
+        "account_id": 3,
+        "email_version": 2,
+        "auth_version": 1,
+        "challenge_id": 9,
+        "expires_at": 1795604318408,
+        "consumed_at": 1795603742561,
+        "invalidated_at": null
+      },
+      {
+        "id": 4,
+        "account_id": 4,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 13,
+        "expires_at": 1795608043065,
+        "consumed_at": null,
+        "invalidated_at": 1795607814360
+      },
+      {
+        "id": 5,
+        "account_id": 5,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 14,
+        "expires_at": 1795608089227,
+        "consumed_at": null,
+        "invalidated_at": null
+      },
+      {
+        "id": 6,
+        "account_id": 4,
+        "email_version": 2,
+        "auth_version": 1,
+        "challenge_id": 16,
+        "expires_at": 1795608441012,
+        "consumed_at": null,
+        "invalidated_at": null
+      }
+    ],
+    "flows": [
+      {
+        "id": 4,
+        "purpose": "register",
+        "account_id": 4,
+        "current_generation": 1,
+        "email_version": null,
+        "auth_version": null,
+        "created_at": 1795538989521,
+        "resend_at": 1795539049521,
+        "closed_at": 1795538989527
+      },
+      {
+        "id": 5,
+        "purpose": "register",
+        "account_id": 5,
+        "current_generation": 1,
+        "email_version": null,
+        "auth_version": null,
+        "created_at": 1795538989673,
+        "resend_at": 1795539049673,
+        "closed_at": 1795538989678
+      },
+      {
+        "id": 10,
+        "purpose": "reset_password",
+        "account_id": 5,
+        "current_generation": 3,
+        "email_version": 1,
+        "auth_version": 1,
+        "created_at": 1795604301965,
+        "resend_at": 1795607549227,
+        "closed_at": null
+      },
+      {
+        "id": 11,
+        "purpose": "reset_password",
+        "account_id": 4,
+        "current_generation": 2,
+        "email_version": 1,
+        "auth_version": 1,
+        "created_at": 1795604317843,
+        "resend_at": 1795607503065,
+        "closed_at": 1795607814360
+      },
+      {
+        "id": 12,
+        "purpose": "change_email",
+        "account_id": 4,
+        "current_generation": 1,
+        "email_version": 1,
+        "auth_version": 1,
+        "created_at": 1795607801681,
+        "resend_at": 1795607861681,
+        "closed_at": 1795607814360
+      },
+      {
+        "id": 13,
+        "purpose": "reset_password",
+        "account_id": 4,
+        "current_generation": 1,
+        "email_version": 2,
+        "auth_version": 1,
+        "created_at": 1795607841012,
+        "resend_at": 1795607901012,
+        "closed_at": null
+      }
+    ],
+    "challenges": [
+      {
+        "id": 10,
+        "flow_id": 10,
+        "generation": 1,
+        "created_at": 1795604301965,
+        "expires_at": 1795604901965,
+        "failed_attempts": 0,
+        "consumed_at": null,
+        "invalidated_at": 1795607419661,
+        "send_state": "failed"
+      },
+      {
+        "id": 11,
+        "flow_id": 11,
+        "generation": 1,
+        "created_at": 1795604317843,
+        "expires_at": 1795604917843,
+        "failed_attempts": 0,
+        "consumed_at": null,
+        "invalidated_at": 1795607443065,
+        "send_state": "failed"
+      },
+      {
+        "id": 12,
+        "flow_id": 10,
+        "generation": 2,
+        "created_at": 1795607419661,
+        "expires_at": 1795608019661,
+        "failed_attempts": 0,
+        "consumed_at": null,
+        "invalidated_at": 1795607489227,
+        "send_state": "failed"
+      },
+      {
+        "id": 13,
+        "flow_id": 11,
+        "generation": 2,
+        "created_at": 1795607443065,
+        "expires_at": 1795608043065,
+        "failed_attempts": 0,
+        "consumed_at": 1795607462273,
+        "invalidated_at": null,
+        "send_state": "unknown"
+      },
+      {
+        "id": 14,
+        "flow_id": 10,
+        "generation": 3,
+        "created_at": 1795607489227,
+        "expires_at": 1795608089227,
+        "failed_attempts": 0,
+        "consumed_at": 1795607582489,
+        "invalidated_at": null,
+        "send_state": "accepted"
+      },
+      {
+        "id": 15,
+        "flow_id": 12,
+        "generation": 1,
+        "created_at": 1795607801681,
+        "expires_at": 1795608401681,
+        "failed_attempts": 0,
+        "consumed_at": 1795607814360,
+        "invalidated_at": null,
+        "send_state": "accepted"
+      },
+      {
+        "id": 16,
+        "flow_id": 13,
+        "generation": 1,
+        "created_at": 1795607841012,
+        "expires_at": 1795608441012,
+        "failed_attempts": 0,
+        "consumed_at": 1795607860418,
+        "invalidated_at": null,
+        "send_state": "accepted"
+      }
+    ],
+    "original_profile_application_head_unchanged": {
+      "profiles": true,
+      "applications": true,
+      "head": true
+    }
+  },
+  "expiry_evidence": {
+    "human_confirmed_observed_zero_and_submission_disabled": true,
+    "human_wait_start": null,
+    "human_expiry_observed_at": null,
+    "human_clock_values_provided": false,
+    "machine_challenge_times": {
+      "created_at": "2026-11-25T19:51:29.227+08:00",
+      "expires_at": "2026-11-25T20:01:29.227+08:00",
+      "consumed_at": "2026-11-25T19:53:02.489+08:00"
+    },
+    "machine_challenge_duration_ms": 600000,
+    "machine_grant_deadline_equals_original_challenge": true,
+    "machine_grant_not_consumed_after_deadline": true,
+    "note": "机器创建/消费/到期字段不是本人点击或观察时间；未声称用户向服务端发出了到期POST。"
+  },
+  "previous_discrepancy_resolved_by_new_state": true,
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

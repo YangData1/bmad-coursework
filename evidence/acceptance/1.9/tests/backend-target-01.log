@@ -1,0 +1,127 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 102 items
+
+backend/tests/test_password_reset.py::test_public_reset_all_old_sessions_dual_login_and_other_account AC07：两个独立旧Cookie全部已交付受保护入口401；双入口旧密码拒绝/新密码同ID；其他账号保持；无自动登录。
+PASSED
+backend/tests/test_password_reset.py::test_invalid_email_no_mutation[] PASSED
+backend/tests/test_password_reset.py::test_invalid_email_no_mutation[bad] PASSED
+backend/tests/test_password_reset.py::test_invalid_email_no_mutation[None] PASSED
+backend/tests/test_password_reset.py::test_invalid_email_no_mutation[1] PASSED
+backend/tests/test_password_reset.py::test_invalid_email_no_mutation[x@example.org\r\nBcc:y@example.org] PASSED
+backend/tests/test_password_reset.py::test_email_key_and_unknown_do_not_reset_original PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[aaaaaaa-False] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[aaaaaaaa-True] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[candidate2-True] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[candidate3-False] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[        -False] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000-False] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18-False] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668-False] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[12345678-False] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[\u4e2d\u6587\u5bc6\u7801\u6d4b\u8bd5\u5341\u4e5d-True] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600\U0001f600-True] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[candidate11-True] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[  abcdef  -True] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[abcdefgh-True] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[ABCDEFGH-True] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[\xb2\xb2\xb2\xb2\xb2\xb2\xb2\xb2-True] PASSED
+backend/tests/test_password_reset.py::test_password_policy_raw_codepoints_and_reusable_grant[e\u0301e\u0301e\u0301e\u0301-True] PASSED
+backend/tests/test_password_reset.py::test_same_current_refused_and_historical_password_allowed AC05：相同当前密码不消费；第二次重置允许回到已成为历史的原密码，无历史密码禁用库。
+PASSED
+backend/tests/test_password_reset.py::test_code_ascii_format[123456] PASSED
+backend/tests/test_password_reset.py::test_code_ascii_format[\uff11\uff12\uff13\uff14\uff15\uff16] PASSED
+backend/tests/test_password_reset.py::test_code_ascii_format[12345] PASSED
+backend/tests/test_password_reset.py::test_code_ascii_format[1234567] PASSED
+backend/tests/test_password_reset.py::test_code_ascii_format[ 123456] PASSED
+backend/tests/test_password_reset.py::test_code_ascii_format[12345a] PASSED
+backend/tests/test_password_reset.py::test_code_ascii_format[None] PASSED
+backend/tests/test_password_reset.py::test_five_errors_commit_and_leading_zero PASSED
+backend/tests/test_password_reset.py::test_expiry_no_extension[code-599999] PASSED
+backend/tests/test_password_reset.py::test_expiry_no_extension[code-600000] PASSED
+backend/tests/test_password_reset.py::test_expiry_no_extension[code-600001] PASSED
+backend/tests/test_password_reset.py::test_expiry_no_extension[grant-599999] PASSED
+backend/tests/test_password_reset.py::test_expiry_no_extension[grant-600000] PASSED
+backend/tests/test_password_reset.py::test_expiry_no_extension[grant-600001] PASSED
+backend/tests/test_password_reset.py::test_resend_scope_rotation_and_failure_no_restore[accepted] PASSED
+backend/tests/test_password_reset.py::test_resend_scope_rotation_and_failure_no_restore[unknown] PASSED
+backend/tests/test_password_reset.py::test_resend_scope_rotation_and_failure_no_restore[failed] PASSED
+backend/tests/test_password_reset.py::test_unconfigured_and_prepared_callback_failure PASSED
+backend/tests/test_password_reset.py::test_csrf_binding_strict_fields_cross_purpose_and_no_secret_storage PASSED
+backend/tests/test_password_reset.py::test_verification_failure_rolls_back_code_and_grant[consume_challenge] PASSED
+backend/tests/test_password_reset.py::test_verification_failure_rolls_back_code_and_grant[issue_grant] PASSED
+backend/tests/test_password_reset.py::test_completion_failure_rolls_back_everything_then_retry[consume_grant] PASSED
+backend/tests/test_password_reset.py::test_completion_failure_rolls_back_everything_then_retry[replace_password] PASSED
+backend/tests/test_password_reset.py::test_completion_failure_rolls_back_everything_then_retry[close_capabilities] PASSED
+backend/tests/test_password_reset.py::test_real_email_change_invalidates_old_reset[flow] PASSED
+backend/tests/test_password_reset.py::test_real_email_change_invalidates_old_reset[grant] PASSED
+backend/tests/test_password_reset.py::test_real_reset_before_old_email_change_rejects_and_email_change_fault_rolls_back_grant PASSED
+backend/tests/test_password_reset.py::test_real_status_paths_do_not_restore_qualification_or_change_identity[pending] AC11真实前置状态 pending：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。
+PASSED
+backend/tests/test_password_reset.py::test_real_status_paths_do_not_restore_qualification_or_change_identity[rejected] AC11真实前置状态 rejected：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。
+PASSED
+backend/tests/test_password_reset.py::test_real_status_paths_do_not_restore_qualification_or_change_identity[active] AC11真实前置状态 active：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。
+PASSED
+backend/tests/test_password_reset.py::test_real_status_paths_do_not_restore_qualification_or_change_identity[revoked] AC11真实前置状态 revoked：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。
+PASSED
+backend/tests/test_password_reset.py::test_real_status_paths_do_not_restore_qualification_or_change_identity[reapplied] AC11真实前置状态 reapplied：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。
+PASSED
+backend/tests/test_password_reset.py::test_real_status_paths_do_not_restore_qualification_or_change_identity[head] AC11真实前置状态 head：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。
+PASSED
+backend/tests/test_password_reset.py::test_restart_and_new_schema_upgrade_preserve_records PASSED
+backend/tests/test_email_change.py::test_old_until_verified_and_atomic_identity_and_sessions PASSED
+backend/tests/test_email_change.py::test_invalid_email_keeps_old_and_flow[] PASSED
+backend/tests/test_email_change.py::test_invalid_email_keeps_old_and_flow[bad] PASSED
+backend/tests/test_email_change.py::test_invalid_email_keeps_old_and_flow[\nalpha@example.org] PASSED
+backend/tests/test_email_change.py::test_invalid_email_keeps_old_and_flow[a@exa\rmple.org] PASSED
+backend/tests/test_email_change.py::test_invalid_email_keeps_old_and_flow[None] PASSED
+backend/tests/test_email_change.py::test_invalid_email_keeps_old_and_flow[1] PASSED
+backend/tests/test_email_change.py::test_normalization_and_duplicate_at_prepare_and_finish PASSED
+backend/tests/test_email_change.py::test_auth_csrf_whitelist_and_cross_account_purpose_target PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[123456] PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[\uff11\uff12\uff13\uff14\uff15\uff16] PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[12345] PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[1234567] PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[ 123456] PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[12345a] PASSED
+backend/tests/test_email_change.py::test_ascii_string_format[None] PASSED
+backend/tests/test_email_change.py::test_expiry_boundary[599999-200] PASSED
+backend/tests/test_email_change.py::test_expiry_boundary[600000-409] PASSED
+backend/tests/test_email_change.py::test_expiry_boundary[600001-409] PASSED
+backend/tests/test_email_change.py::test_fifth_error_is_committed PASSED
+backend/tests/test_email_change.py::test_resend_boundaries_distinct_code_and_failed_no_restore[accepted-200] PASSED
+backend/tests/test_email_change.py::test_resend_boundaries_distinct_code_and_failed_no_restore[unknown-200] PASSED
+backend/tests/test_email_change.py::test_resend_boundaries_distinct_code_and_failed_no_restore[failed-409] PASSED
+backend/tests/test_email_change.py::test_unconfigured_and_callback_failure_prepared_usable PASSED
+backend/tests/test_email_change.py::test_fault_rolls_back_all_then_retry[replace_email] PASSED
+backend/tests/test_email_change.py::test_fault_rolls_back_all_then_retry[consume] PASSED
+backend/tests/test_email_change.py::test_fault_rolls_back_all_then_retry[close_old_capabilities] PASSED
+backend/tests/test_email_change.py::test_real_revocation_contact_login_and_head_preserved 正式撤销→本人换邮箱→有效成员新联系/停用提示→撤销本人403，head换址保持唯一归属；原资格/角色/profile/申请/登录版本保持。
+PASSED
+backend/tests/test_migrations.py::test_empty_initialization_is_idempotent PASSED
+backend/tests/test_migrations.py::test_upgrade_backs_up_and_preserves_existing_data PASSED
+backend/tests/test_migrations.py::test_migration_failure_rolls_back_schema_and_version PASSED
+backend/tests/test_migrations.py::test_changed_applied_script_and_bad_version_refuse PASSED
+backend/tests/test_migrations.py::test_startup_refuses_bad_hash PASSED
+backend/tests/test_migrations.py::test_foreign_key_violation_and_nested_transaction PASSED
+backend/tests/test_migrations.py::test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id); COMMIT;] PASSED
+backend/tests/test_migrations.py::test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id)] PASSED
+backend/tests/test_migrations.py::test_unknown_database_and_number_gap_refuse PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[true] {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[input] {"autocrlf": "input", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[false] {"autocrlf": "false", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_unprotected_checkout_reproduces_mismatch {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": false, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "65e6e90909134a66c37c05e04c9f45d8ca781d78c5f0570a08680e7b5a44867e", "checkout_crlf_count": 6}
+PASSED
+backend/tests/test_git_checkout.py::test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": true, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+============================ 102 passed in 30.36s =============================

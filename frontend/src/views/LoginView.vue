@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { auth, validateLogin } from '../auth.js'
 import { registrationNotice } from '../registration.js'
+import { passwordResetNotice } from '../password-reset.js'
 import FormField from '../components/FormField.vue'
 import StatusNotice from '../components/StatusNotice.vue'
 const router = useRouter()
@@ -45,7 +46,7 @@ async function submit() {
   document.getElementById(Object.keys(fields.value)[0] || 'password')?.focus()
 }
 async function retry() { if (await auth.check()) await router.replace('/account') }
-onBeforeUnmount(() => { password.value = ''; registrationNotice.value = '' })
+onBeforeUnmount(() => { password.value = ''; registrationNotice.value = ''; passwordResetNotice.value = '' })
 </script>
 
 <template>
@@ -55,13 +56,14 @@ onBeforeUnmount(() => { password.value = ''; registrationNotice.value = '' })
       <h2 id="identity-notice-title">当前身份已变化</h2>
       <p v-if="state.identityNotice === 'management_demoted'">管理员身份已降为普通成员，管理权限已收回。普通成员资格、本人资料和登记保留，可以免重输密码继续本人功能。</p>
       <p v-else-if="state.identityNotice === 'membership_revoked'">成员资格已撤销，当前没有共享及登记权限。原账号和本人资料保留，可以查看本人成员资格。</p>
-      <p v-else>原登录已失效，请使用当前新密码重新登录。</p>
+      <p v-else>密码已重置，原登录已失效，请使用新密码重新登录。</p>
       <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>
       <button v-if="state.status === 'authenticated'" @click="continueOwn">{{ state.identityNotice === 'membership_revoked' ? '查看成员资格' : '继续普通成员功能' }}</button>
       <button v-else @click="closeNotice">{{ state.identityNotice === 'membership_revoked' ? '登录原账号' : '使用当前密码登录' }}</button>
       <button class="secondary" @click="closeNotice">关闭提醒</button>
     </dialog>
     <StatusNotice v-if="registrationNotice">{{ registrationNotice }}</StatusNotice>
+    <StatusNotice v-if="passwordResetNotice">{{ passwordResetNotice }}</StatusNotice>
     <StatusNotice v-if="state.notice">{{ state.notice }}</StatusNotice>
     <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>
     <template v-if="state.status === 'error' || state.uncertain">
@@ -79,6 +81,6 @@ onBeforeUnmount(() => { password.value = ''; registrationNotice.value = '' })
     </form>
     <p>注册、邮箱验证和登录均不授予成员资格。</p>
     <RouterLink to="/register" class="text-link">注册本人系统账号</RouterLink>
-    <p class="muted">找回密码尚未开放。</p>
+    <RouterLink to="/password-reset" class="text-link">通过当前邮箱找回密码</RouterLink>
   </section>
 </template>

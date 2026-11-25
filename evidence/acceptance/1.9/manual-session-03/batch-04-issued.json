@@ -1,0 +1,32 @@
+{
+  "issued_at": "2026-11-25T18:53:47.252757+08:00",
+  "batch": [
+    "M-10",
+    "M-11",
+    "M-12"
+  ],
+  "status": "待本人实际操作反馈",
+  "human_feedback": [],
+  "confirmed_pass_count_before": 9,
+  "accounts": {
+    "failed_and_original_deadline": "ID5 Review_普通管理员 / review-fictional-4@example.org；实际none/member",
+    "unknown_refresh_and_layout": "ID4 Review_长资料 / review-fictional-3@example.org；未改密，原工具初始口令"
+  },
+  "expected_by_item": {
+    "M-10": "failed用ID5、unknown用ID4，正确unknown码可验证到新密码但不改密，最后mail-accepted恢复Mock正常。",
+    "M-11": "刷新ID4已验证页丢内存能力、不能恢复已消费码；ID5按原60秒再发，在发码至少60秒后验证，沿原截止实际等待到0，设置按钮禁用、不报成功，原密码仍登录。记录本人开始/到期时间，前端禁用不声称已发送服务端到期请求。",
+    "M-12": "等待ID5到期期间在old2用ID4经P05换虚构长邮箱，退出后公开找回；Edge100%及设备栏1280x720 CSS、1440x900、800x720，Tab/Shift+Tab/Enter、文字错误/焦点/目标全文/步骤与时限，正确验证后不提交改密。切回ID5不丢流程。"
+  },
+  "planned_long_email": "manual-reset-long-address-for-keyboard-and-window-check19@example.org",
+  "execution_order": [
+    "M-10",
+    "M-11开始到期计时",
+    "M-12（期间ID5计时不变）",
+    "M-11实际到期观察和初始口令登录对照"
+  ],
+  "actual_wait_start": null,
+  "actual_expiry_observed_at": null,
+  "mail_transport": "仅PrivateMockInbox(MockSMTP)，没有真实邮件",
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

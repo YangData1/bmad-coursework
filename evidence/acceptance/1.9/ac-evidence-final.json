@@ -1,0 +1,122 @@
+{
+  "observed_at": "2026-11-25T21:26:31.156417+08:00",
+  "story": "1.9",
+  "status": "当前故事适用断言均已有验证证据，最终接受待A明确决定",
+  "baseline_commit": "6b94dc1c8b49bc0a25c614372a746819417661df",
+  "formal_source": "_bmad-output/planning-artifacts/epics.md:2244",
+  "developer_source": "report.md",
+  "independent_source": "../../reviews/1.9/round-02/report.md",
+  "human_source": "manual-acceptance.md",
+  "items": [
+    {
+      "ac_id": "AC-1.9-01",
+      "requirement": "当前邮箱与公共找回",
+      "coverage": "M-02/M-07/M-09；QQ-R01—03",
+      "evidence": "manual-session-03/batch-03-feedback.json",
+      "result": "当前适用范围验证符合",
+      "limits": "未注册/旧址及不同资格状态另有自动矩阵。"
+    },
+    {
+      "ac_id": "AC-1.9-02",
+      "requirement": "验证码格式、次数、代次与时限",
+      "coverage": "M-02/M-10/M-11重做",
+      "evidence": "manual-session-03/batch-04-retry-01-feedback.json",
+      "result": "当前适用范围验证符合",
+      "limits": "严格边界/第五错/竞争由自动请求覆盖；M-11本人具体观察起止未提供，留空，机器创建/截止另列。"
+    },
+    {
+      "ac_id": "AC-1.9-03",
+      "requirement": "邮件结果与事务外发送",
+      "coverage": "M-10重做；QQ真实1次",
+      "evidence": "real-mail-session-01/receipt-and-reset-feedback.json",
+      "result": "当前适用范围验证符合",
+      "limits": "异常SMTP/等待/晚回调为自动及Mock，真实收信来自本人反馈，accepted本身不代表投递。"
+    },
+    {
+      "ac_id": "AC-1.9-04",
+      "requirement": "验证一次消费与原截止grant",
+      "coverage": "M-03/M-11/M-13a",
+      "evidence": "manual-session-03/batch-05-feedback.json",
+      "result": "当前适用范围验证符合",
+      "limits": "消费/签发回滚及重复证明由自动补全；本人手工模拟成功验证响应丢失并明确反馈。"
+    },
+    {
+      "ac_id": "AC-1.9-05",
+      "requirement": "密码规则与不同于当前",
+      "coverage": "M-03/M-04；QQ-R03",
+      "evidence": "manual-session-03/batch-01-feedback.json",
+      "result": "当前适用范围验证符合",
+      "limits": "自动覆盖码点/原值/Nd和允许历史密码；只禁止当前相同。"
+    },
+    {
+      "ac_id": "AC-1.9-06",
+      "requirement": "改密、消费与版本原子完成",
+      "coverage": "M-04及QQ落库",
+      "evidence": "real-mail-session-01/receipt-and-reset-feedback.json",
+      "result": "当前适用范围验证符合",
+      "limits": "中段故障/共同回滚及锁内重验为自动真实事务测试，不冒称本人手工执行。"
+    },
+    {
+      "ac_id": "AC-1.9-07",
+      "requirement": "旧密码和全部旧登录失效",
+      "coverage": "M-05/M-06/M-14；QQ-R04/05",
+      "evidence": "real-mail-session-01/final-batch-feedback.json",
+      "result": "当前适用范围验证符合",
+      "limits": "两个独立旧Cookie、清内容和双入口本人反馈；全部已交付接口/晚响应另有两模式自动证据。"
+    },
+    {
+      "ac_id": "AC-1.9-08",
+      "requirement": "换邮箱废旧重置能力",
+      "coverage": "M-07真实P05换绑",
+      "evidence": "manual-session-03/batch-03-feedback.json",
+      "result": "当前适用范围验证符合",
+      "limits": "旧grant原截止前作废；两种受控先后/失败共同回滚为自动测试。"
+    },
+    {
+      "ac_id": "AC-1.9-09",
+      "requirement": "正确码、grant和登录竞争",
+      "coverage": "独立连接/同步屏障/第三连接自动证据",
+      "evidence": "report.md",
+      "result": "当前适用范围验证符合",
+      "limits": "并发/登录在途不是人工点击验收，不以顺序请求冒充。"
+    },
+    {
+      "ac_id": "AC-1.9-10",
+      "requirement": "用途、账号、CSRF与秘密隔离",
+      "coverage": "自动绑定矩阵/浏览器；本人秘密仅本机输入",
+      "evidence": "report.md",
+      "result": "当前适用范围验证符合",
+      "limits": "未读取个人配置/数据库/既有凭据；秘密不入本次聊天/证据。"
+    },
+    {
+      "ac_id": "AC-1.9-11",
+      "requirement": "原身份、资格与head归属",
+      "coverage": "M-08/M-09/M-14；QQ原ID2",
+      "evidence": "manual-session-03/batch-06-feedback.json",
+      "result": "当前适用范围验证符合",
+      "limits": "撤销后找回仍无共享权，有效甲仍查当前联系；未来登记/任免交接待验证。"
+    },
+    {
+      "ac_id": "AC-1.9-12",
+      "requirement": "同页步骤、UX、未知及切回",
+      "coverage": "M-02/M-05/M-12/M-13；001独立关闭",
+      "evidence": "manual-session-03/batch-05-feedback.json",
+      "result": "当前适用范围验证符合",
+      "limits": "正式尺寸/窄窗/长邮箱/键盘本人反馈及两模式Edge；验证/最终未知与核实故障本人操作。"
+    },
+    {
+      "ac_id": "AC-1.9-13",
+      "requirement": "真实邮件、持久化和前序联动",
+      "coverage": "QQ-R01—06及Mock15项/自动联动",
+      "evidence": "real-mail-session-01/final-batch-feedback.json",
+      "result": "当前适用范围验证符合",
+      "limits": "真实SMTP1；本人确认收信/用码/双入口/两旧登录拒绝/重启；停服澄清后监听空。"
+    }
+  ],
+  "future_regressions": [
+    "原登记归属/终态及新入口旧登录矩阵",
+    "实际任免/降级/交接",
+    "完整全系统NFR-1/NFR-2"
+  ],
+  "human_acceptance": null
+}

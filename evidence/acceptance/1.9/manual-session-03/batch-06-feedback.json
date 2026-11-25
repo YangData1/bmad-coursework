@@ -1,0 +1,186 @@
+{
+  "observed_at": "2026-11-25T20:29:42.065817+08:00",
+  "user_reply": "都符合预期",
+  "applies_to": [
+    "M-14",
+    "M-15"
+  ],
+  "human_confirmed": true,
+  "human_confirmed_checks": 15,
+  "human_reported": {
+    "two_independent_old_head_logins_invalid": true,
+    "old_management_requests_session_reset_without_data": true,
+    "old_password_rejected_new_password_both_entries_same_head": true,
+    "personally_stopped_and_restarted_same_isolated_service": true,
+    "head_member_revoked_account_new_passwords_persist_old_passwords_rejected": true,
+    "revoked_membership_and_current_contact_query_preserved": true
+  },
+  "evidence_boundary": "本人浏览器、旧Cookie及停服重启结果来自A实际反馈；助手仅用mode=ro核对同一隔离库，未冒称观测了重启点击或进程时间。",
+  "read_only_database": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-manual-20261124T164948074693Z\\instance\\app.sqlite3",
+  "read_only_observations": {
+    "accounts": [
+      {
+        "id": 1,
+        "login_name": "Review_主管",
+        "email": "review-fictional-0@example.org",
+        "email_version": 1,
+        "auth_version": 2,
+        "membership_status": "active",
+        "management_role": "admin",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      },
+      {
+        "id": 2,
+        "login_name": "Review_甲",
+        "email": "review-fictional-1@example.org",
+        "email_version": 1,
+        "auth_version": 2,
+        "membership_status": "active",
+        "management_role": "member",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      },
+      {
+        "id": 3,
+        "login_name": "Review_乙",
+        "email": "revoked-current19@example.org",
+        "email_version": 2,
+        "auth_version": 2,
+        "membership_status": "revoked",
+        "management_role": "member",
+        "revocation_seq": 1,
+        "demotion_seq": 0
+      },
+      {
+        "id": 4,
+        "login_name": "Review_长资料",
+        "email": "manual-reset-long-address-for-keyboard-and-window-check19@example.org",
+        "email_version": 2,
+        "auth_version": 2,
+        "membership_status": "none",
+        "management_role": "member",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      },
+      {
+        "id": 5,
+        "login_name": "Review_普通管理员",
+        "email": "review-fictional-4@example.org",
+        "email_version": 1,
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member",
+        "revocation_seq": 0,
+        "demotion_seq": 0
+      }
+    ],
+    "head": [
+      {
+        "slot": 1,
+        "account_id": 1,
+        "version": 1
+      }
+    ],
+    "grants": [
+      {
+        "id": 1,
+        "account_id": 2,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 6,
+        "expires_at": 1795603434300,
+        "consumed_at": 1795603233240,
+        "invalidated_at": null
+      },
+      {
+        "id": 2,
+        "account_id": 3,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 7,
+        "expires_at": 1795604178625,
+        "consumed_at": null,
+        "invalidated_at": 1795603629893
+      },
+      {
+        "id": 3,
+        "account_id": 3,
+        "email_version": 2,
+        "auth_version": 1,
+        "challenge_id": 9,
+        "expires_at": 1795604318408,
+        "consumed_at": 1795603742561,
+        "invalidated_at": null
+      },
+      {
+        "id": 4,
+        "account_id": 4,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 13,
+        "expires_at": 1795608043065,
+        "consumed_at": null,
+        "invalidated_at": 1795607814360
+      },
+      {
+        "id": 5,
+        "account_id": 5,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 14,
+        "expires_at": 1795608089227,
+        "consumed_at": null,
+        "invalidated_at": null
+      },
+      {
+        "id": 6,
+        "account_id": 4,
+        "email_version": 2,
+        "auth_version": 1,
+        "challenge_id": 16,
+        "expires_at": 1795608441012,
+        "consumed_at": null,
+        "invalidated_at": 1795608660970
+      },
+      {
+        "id": 7,
+        "account_id": 4,
+        "email_version": 2,
+        "auth_version": 1,
+        "challenge_id": 17,
+        "expires_at": 1795609260970,
+        "consumed_at": null,
+        "invalidated_at": 1795608895282
+      },
+      {
+        "id": 8,
+        "account_id": 4,
+        "email_version": 2,
+        "auth_version": 1,
+        "challenge_id": 18,
+        "expires_at": 1795609495282,
+        "consumed_at": 1795608946969,
+        "invalidated_at": null
+      },
+      {
+        "id": 9,
+        "account_id": 1,
+        "email_version": 1,
+        "auth_version": 1,
+        "challenge_id": 19,
+        "expires_at": 1795610056268,
+        "consumed_at": 1795609478080,
+        "invalidated_at": null
+      }
+    ],
+    "original_profile_application_head_unchanged": {
+      "profiles": true,
+      "applications": true,
+      "head": true
+    }
+  },
+  "restart_time": null,
+  "human_acceptance": null,
+  "real_mail_attempts": 0
+}

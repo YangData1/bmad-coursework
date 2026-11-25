@@ -1,0 +1,98 @@
+{
+  "issued_at": "2026-11-25T20:20:00.172953+08:00",
+  "batch": [
+    "M-14",
+    "M-15"
+  ],
+  "status": "待本人实际操作反馈",
+  "human_feedback": [],
+  "confirmed_pass_count_before": 13,
+  "environment": {
+    "database": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-manual-20261124T164948074693Z\\instance\\app.sqlite3",
+    "base": "http://127.0.0.1:8019",
+    "transport": "PrivateMockInbox(MockSMTP)",
+    "current_mock_result": "accepted"
+  },
+  "expected_by_item": {
+    "M-14": "head保留原主管登录，resetter以主管初始密码再建另一独立旧登录；old2刷新清除临时脚本、退出ID4，从主管当前邮箱正常找回，设置不同新密码且回P01不自动登录；两独立旧主管页清内容/重置提醒，关闭前旧管理API为401 SESSION_RESET，关闭后无免输继续。新密码双入口同ID1/唯一head，原初始密码拒绝，甲对照不变。",
+    "M-15": "本人Ctrl+C仅停止当前隔离服务，再用原start --port8019沿同库重启；主管/甲/乙初始旧密码仍拒绝，各自新密码登录同原ID。head归属、乙revoked/当前新邮箱及甲有效查询当前联系结果保持；机器另只读核对已消费能力及固定ID，不替本人操作。"
+  },
+  "password_inputs": "用户只在本机查看初始工具密码、只在网页输入自己选择的新密码；不回聊天，不写入证据。",
+  "head_before": {
+    "id": 1,
+    "login_name": "Review_主管",
+    "email": "review-fictional-0@example.org",
+    "email_version": 1,
+    "auth_version": 1,
+    "membership_status": "active",
+    "management_role": "admin",
+    "revocation_seq": 0,
+    "demotion_seq": 0
+  },
+  "head_slot_before": [
+    {
+      "slot": 1,
+      "account_id": 1,
+      "version": 1
+    }
+  ],
+  "all_accounts_before": [
+    {
+      "id": 1,
+      "login_name": "Review_主管",
+      "email": "review-fictional-0@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "admin",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 2,
+      "login_name": "Review_甲",
+      "email": "review-fictional-1@example.org",
+      "email_version": 1,
+      "auth_version": 2,
+      "membership_status": "active",
+      "management_role": "member",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 3,
+      "login_name": "Review_乙",
+      "email": "revoked-current19@example.org",
+      "email_version": 2,
+      "auth_version": 2,
+      "membership_status": "revoked",
+      "management_role": "member",
+      "revocation_seq": 1,
+      "demotion_seq": 0
+    },
+    {
+      "id": 4,
+      "login_name": "Review_长资料",
+      "email": "manual-reset-long-address-for-keyboard-and-window-check19@example.org",
+      "email_version": 2,
+      "auth_version": 2,
+      "membership_status": "none",
+      "management_role": "member",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 5,
+      "login_name": "Review_普通管理员",
+      "email": "review-fictional-4@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "none",
+      "management_role": "member",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    }
+  ],
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

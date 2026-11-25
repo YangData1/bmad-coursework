@@ -18,7 +18,7 @@ def current_account(db):
     if account is None:
         raise RegistrationError('LOGIN_REQUIRED', '登录已失效，请重新登录。', 401)
     if account['auth_version'] != version:
-        raise RegistrationError('SESSION_RESET', '原登录已失效，请使用当前密码重新登录。', 401)
+        raise RegistrationError('SESSION_RESET', '密码已重置，原登录已失效，请使用新密码重新登录。', 401)
     return account
 
 

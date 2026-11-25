@@ -111,6 +111,17 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
     ++operation; invalidate(); clear(); state.status = 'checking'
   }
   async function acknowledge() {
+    if (state.busy) return false
+    if (state.identityNotice === 'session_reset' && state.status !== 'authenticated') {
+      // 关闭此旧事件前清理当前浏览器的失效Cookie，公共找回切回不应再次受它打断。
+      // 复用退出的CSRF、在途响应隔离及结果核对；不改变账号版本或其他浏览器。
+      const cleared = await submit('logout', {})
+      if (!cleared || state.identityNotice === 'session_reset') {
+        if (state.status !== 'authenticated') state.identityNotice = 'session_reset'
+        state.error = '未能确认当前浏览器的旧登录已清理，请核对后重试。'
+        return false
+      }
+    }
     if (state.status === 'authenticated') {
       try { await send('/api/auth/notices/ack', { method: 'POST', body: {} }) }
       catch (error) {

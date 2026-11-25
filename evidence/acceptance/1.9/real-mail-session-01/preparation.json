@@ -1,0 +1,81 @@
+{
+  "observed_at": "2026-11-25T20:33:33.266378+08:00",
+  "baseline_commit": "6b94dc1c8b49bc0a25c614372a746819417661df",
+  "branch": "main",
+  "reviewed_source_files_match": 28,
+  "protected_files_match": 13,
+  "workspace": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-real-20261125T123330284184Z",
+  "database": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-real-20261125T123330284184Z\\instance\\app.sqlite3",
+  "port": 8029,
+  "sender_redacted": "118***183@qq.com",
+  "recipient_redacted": "118***183@qq.com",
+  "address_arrangement": "根据A仅提供一个地址，拟发收同址；另待明确发送确认",
+  "purpose": "故事1.9：找回并重设本人密码；保持同账号并使全部旧登录失效",
+  "planned_max_smtp_attempts": 1,
+  "accounts": [
+    {
+      "id": 1,
+      "login_name": "Review_主管",
+      "email": "review-fictional-0@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "admin"
+    },
+    {
+      "id": 2,
+      "login_name": "Review_甲",
+      "email": "118***183@qq.com",
+      "email_version": 2,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "member"
+    },
+    {
+      "id": 3,
+      "login_name": "Review_乙",
+      "email": "review-fictional-2@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "member"
+    },
+    {
+      "id": 4,
+      "login_name": "Review_长资料",
+      "email": "review-fictional-3@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "none",
+      "management_role": "member"
+    },
+    {
+      "id": 5,
+      "login_name": "Review_普通管理员",
+      "email": "review-fictional-4@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "none",
+      "management_role": "member"
+    }
+  ],
+  "head": [
+    {
+      "slot": 1,
+      "account_id": 1,
+      "version": 1
+    }
+  ],
+  "reset_grants": 0,
+  "password_reset_flows": 0,
+  "foreign_key_violations": 0,
+  "setup": "原注册/申请/主管引导/审核API及CLI；ID2原换邮箱API仅Mock准备当前收件地址；不是A本人操作或真实收信证明",
+  "mock_registration_messages": 5,
+  "mock_email_change_messages": 1,
+  "personal_configuration_or_database_accessed": false,
+  "existing_credentials_read": false,
+  "smtp_password_storage": "未来仅本人在本机getpass输入，服务内存保存，不写配置文件或证据",
+  "send_authorized": false,
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

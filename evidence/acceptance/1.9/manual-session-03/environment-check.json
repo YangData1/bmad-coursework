@@ -1,0 +1,102 @@
+{
+  "observed_at": "2026-11-25T18:23:41.901138+08:00",
+  "stage": "本人验收前机器隔离检查；人工通过项0",
+  "baseline_commit": "6b94dc1c8b49bc0a25c614372a746819417661df",
+  "branch": "main",
+  "reviewed_product_sources_match": true,
+  "reviewed_source_files": 28,
+  "protected_files_match": true,
+  "workspace": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-manual-20261124T164948074693Z",
+  "database": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-password-reset-manual-20261124T164948074693Z\\instance\\app.sqlite3",
+  "reuse": "复用修后manual-session-02的未操作前置；本次03只新增核对/后续本人反馈，不复制旧材料或个人数据",
+  "source_and_built_assets_match": true,
+  "business_matches_preparation02": true,
+  "accounts": [
+    {
+      "id": 1,
+      "login_name": "Review_主管",
+      "email": "review-fictional-0@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "admin",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 2,
+      "login_name": "Review_甲",
+      "email": "review-fictional-1@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "member",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 3,
+      "login_name": "Review_乙",
+      "email": "review-fictional-2@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "active",
+      "management_role": "member",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 4,
+      "login_name": "Review_长资料",
+      "email": "review-fictional-3@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "none",
+      "management_role": "member",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 5,
+      "login_name": "Review_普通管理员",
+      "email": "review-fictional-4@example.org",
+      "email_version": 1,
+      "auth_version": 1,
+      "membership_status": "none",
+      "management_role": "member",
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    }
+  ],
+  "head": [
+    {
+      "slot": 1,
+      "account_id": 1,
+      "version": 1
+    }
+  ],
+  "reset_grants_count": 0,
+  "reset_or_change_flows_count": 0,
+  "mock_inbox_not_yet_created": true,
+  "manual_browser_profiles_not_yet_created": true,
+  "port_8019_free": true,
+  "transport": "PrivateMockInbox(MockSMTP)；serve阻断真实SMTP并清理APP/SMTP环境",
+  "original_config_or_personal_database_accessed": false,
+  "existing_credentials_read": false,
+  "real_mail_attempts": 0,
+  "review_finding": "S19-R1-001",
+  "independent_review_status": "closed",
+  "open_product_findings": 0,
+  "story_status": "review",
+  "spec_status": "in-review",
+  "human_confirmed_checks": 0,
+  "human_acceptance": null,
+  "accepted_business_points": 50,
+  "mechanical_history": [
+    {
+      "initial": "第一次直接比较Python整数键和JSON字符串键的password_fingerprints字典，机械断言误报业务变化",
+      "correction": "仅统一JSON序列化形式后逐字段核对，全部一致；未修改副本或原记录",
+      "product_or_business_failure": false
+    }
+  ]
+}

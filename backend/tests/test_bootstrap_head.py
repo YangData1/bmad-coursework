@@ -12,7 +12,7 @@ import pytest
 from app import create_app
 from app.config import ConfigurationError
 from app.data.database import opened, transaction
-from app.data.migrations import MIGRATIONS, upgrade, validate
+from app.data.migrations import MIGRATIONS, upgrade, validate, scripts
 from app.services import administration as service
 from app.services.runtime import require_head
 from test_auth import register, login, auth_post
@@ -311,15 +311,15 @@ def test_0003_upgrade_backup_restore_and_preserved_identity(tmp_path):
         before = [tuple(r) for r in db.execute('SELECT * FROM accounts')]
         history = [tuple(r) for r in db.execute('SELECT * FROM schema_migrations')]
     result = upgrade(path)
-    assert result['version'] == 4 and result['applied'] == 1
+    assert result['version'] == len(scripts()) and result['applied'] == len(scripts()) - 3
     with opened(result['backup']) as backup:
         assert validate(backup, chain) == 3
         assert [tuple(r) for r in backup.execute('SELECT * FROM accounts')] == before
     with opened(path) as db:
-        assert validate(db) == 4
+        assert validate(db) == len(scripts())
         assert [tuple(r) for r in db.execute('SELECT * FROM accounts')] == before
         assert [tuple(r) for r in db.execute('SELECT * FROM schema_migrations WHERE version<4')] == history
     restored = tmp_path / 'restored.sqlite3'
     with opened(path) as db, opened(restored, create=True) as dest: db.backup(dest)
-    with opened(restored) as db: assert validate(db) == 4
+    with opened(restored) as db: assert validate(db) == len(scripts())
     assert b'\r' not in (MIGRATIONS / '0004_administration_head.sql').read_bytes()

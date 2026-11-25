@@ -1,6 +1,44 @@
+# 当前：故事1.9已明确接受，累计58点
+
+A在Mock本人15项、真实QQ单封完整找回闭环及最终验收汇总后明确“接受故事1.9”（D-169）。规格和原生已同步done，本故事8点，累计已验收业务58点；8条done、12条backlog，史诗1仍in-progress。接受后首次显式工具时钟观测2026-11-25T21:32:10+08:00，非用户消息/点击精确时刻。
+
+[接受决定](evidence/acceptance/1.9/acceptance-decision.json)、[收口](evidence/acceptance/1.9/closeout.md)、[接受前最终汇总](evidence/acceptance/1.9/final-acceptance-summary.md)。001经原评审独立关闭、0待修改；后端464/前端202、构建/两模式Edge及前序回归证据保持。真实QQ实际1次SMTP，A确认收信/用码/双入口新旧密码/两独立旧登录拒绝/他人对照/同库重启，8029已最终停止；接受收口不新增邮件或重复测试。
+
+首轮需修改/失败/修复/复验、本人第四批差异重做、M-13安装卡点及最终停服澄清保留。M-11具体本人观察时刻和个人统计缺测仍空。1.7/2.1继续冻结，不开始其他故事/实验，不暂存、提交或推送Git；未来登记/任免/交接及完整NFR继续待对应故事验证。
+
+以下各段保留各阶段原时点事实，最新状态以上述接受记录为准。
+
+# 当前：故事1.9本人检查与真实QQ闭环完成，等待明确接受
+
+Mock本人15/15及新独立库真实QQ1次收信/用码/改密/双入口/两旧登录失效/同库重启已确认，8029最终停服。S19-R1-001经第二轮原评审独立关闭，当前待修改产品问题0；首轮需修改/失败/修复、本人第四批差异重做、M-13安装卡点及最终停服澄清历史保留。M-11具体观察起止时刻未提供仍为空。
+
+[最终验收汇总](evidence/acceptance/1.9/final-acceptance-summary.md)、[逐项AC证据](evidence/acceptance/1.9/ac-evidence-final.json)、[本人记录](evidence/acceptance/1.9/manual-acceptance.md)。当前review/in-review、accepted_at空、累计已接受50点，1.9的8点未计；等待A明确接受后再同步done。1.7/2.1继续冻结，不开始其他故事或Git暂存提交推送。
+
+以下各段保留各阶段原时点事实，最新状态以上述汇总为准。
+
 # 跨课题组服务器资源使用登记与协调系统
 
-## 故事1.8已由A明确接受，状态done
+## 故事1.9独立复验通过，开始隔离本人检查
+
+[第二轮原评审](evidence/reviews/1.9/round-02/report.md)已关闭S19-R1-001，当前待修改产品问题0；首轮需修改/失败/修复历史保持。A按D-167分批完成Mock本人检查15/15；第四批差异/重做及M-13安装卡点历史保留，M-11具体观察时刻缺测留空；最终接受仍为空。复用未操作修后副本02，本次[环境核对](evidence/acceptance/1.9/manual-session-03/environment-check.json)，[人工指南](evidence/acceptance/1.9/manual-check-guide.md)。review/in-review、已接受50点；[真实QQ专用新库和单封方案](evidence/acceptance/1.9/real-mail-session-01/pre-send-plan.md)已准备，本轮实际SMTP1次，A已确认真实收信/用码/改密，双入口/旧登录及同库重启待最后本人反馈；1.7/2.1冻结，未暂存提交推送。
+
+## 故事1.9修复送复验时点记录（历史）
+
+首轮独立评审发现1项P2：旧Cookie关闭重置提醒后，公共P03在切回/重开时被同一旧事件再次打断。[首轮报告](evidence/reviews/1.9/round-01/report.md)及两轮失败证据保持。现已在确认重置提醒时复用既有CSRF退出/结果核对，清理当前浏览器的失效登录；没有确认清理时保留错误及手动重试，其他账号会话保持。前端202项/构建、原反例及新两模式公共找回步骤切回开发复测通过；最终相关回归和完整指纹见[修复报告](evidence/reviews/1.9/fix-001/report.md)、[原评审复验请求](evidence/reviews/1.9/fix-001/recheck-request.md)。这不是独立关闭，S19-R1-001仍待原评审复验；review/in-review、人工0/15、真实QQ待验证/发信0、累计50点及冻结1.7/2.1保持。
+
+以下为首轮开发送审时点；最新源码交付为[fix-001完整差异/新增文件/指纹](evidence/reviews/1.9/fix-001/delivery-01/manifest.json)，另有[仅修复增量](evidence/reviews/1.9/fix-001/fix-only.patch)。原delivery-01及全部首轮评审材料不回写为当前修后状态。
+
+当前真实基线/HEAD为`6b94dc1c8b49bc0a25c614372a746819417661df`，main，本故事未提交工作区、索引无暂存。P01→P03同页当前邮箱验证→一次凭据→原子改密已实现，成功后全部旧登录失效，须本人用新密码登录；原ID/资格/角色/head/profile保持，撤销者找回不恢复资格。1.8换邮箱同步废弃旧邮箱grant，换邮箱本身仍不递增登录版本。
+
+最终普通后端464/前端196、构建、本故事两模式Edge158.0.4370.33及重启、原审核/换邮箱/context/IDNA回归通过。首轮459通过/4项旧基线断言失败、修正及重测保持。入口：[逐项AC开发报告](evidence/acceptance/1.9/report.md)、[失败历史](evidence/acceptance/1.9/failure-history.json)、[完整源码/新增文件/指纹](evidence/reviews/1.9/delivery-01/manifest.json)、[新聊天评审请求](evidence/reviews/1.9/new-review-request.md)。
+
+规格in-review、原生review，A本人检查0/15/接受空，真实QQ尚未安排、当前发信0；AC-13真实邮件闭环待验证，不标done。已接受七条业务共50点保持，1.9的8点未计入；1.7/2.1继续冻结，未来登记/任免/交接及完整NFR仍按对应范围接续。不暂存、提交或推送，不开始其他故事。
+
+仅在本故事新隔离副本/虚构配置/MockSMTP验证，未读取个人配置/库/既有凭据。新增0005只在隔离库运行，个人库未升级；个人库维护仍按原停服、备份及授权边界，不直接用个人正常服务作为验收环境。[人工指南](evidence/acceptance/1.9/manual-check-guide.md)每批最多三项，专用工具`uv run --frozen python scripts/password_reset_manual.py start --port 8019`已通过新副本启动smoke，检查尚未开始。
+
+已执行的本故事浏览器命令：`uv run --frozen python scripts/verify_password_reset_runtime.py --output evidence/acceptance/1.9/runtime-01`；复测必须另指定新目录，保留原件。普通后端入口继续自动使用1.8修复的公共隔离机制，不需wrapper。真实QQ必须另列本故事隔离环境、发件/收件地址、用途、预计数量并由A明确确认，不沿用1.8授权，秘密只在本机填写。
+
+## 故事1.8接受收口时点记录（历史）
 
 A在完成Mock环境12项本人检查、真实QQ一封邮件的收信/用码/联系查询/新旧邮箱登录及同库重启闭环，并阅读最终汇总后，明确回复“接受故事1.8”。规格与原生状态已同步done，本故事8点、累计已验收业务50点；7条done、13条backlog，史诗1仍in-progress。接受后首次时钟观测为2026-11-24T22:38:37+08:00（非消息/点击精确时刻）。
 
@@ -169,7 +207,7 @@ SMTP_TIMEOUT_SECONDS = 15
 
 ## 迁移和故障处理
 
-停掉所有应用进程后，**单个终端串行**执行`uv run python backend/manage.py init-db`。迁移按连续编号校验SHA-256，校验已有脚本与SQLite user_version；后续旧库升级先用SQLite backup写同目录带UTC时刻的`.bak`，整批DDL/版本元数据在显式事务中共同提交或回滚。不要改已应用脚本、手工改版本或删库来“修好启动”。当前迁移链为0001/0002/0003/0004；测试里的0005未来迁移探针只在临时目录，不属于应用迁移。
+停掉所有应用进程后，**单个终端串行**执行`uv run python backend/manage.py init-db`。迁移按连续编号校验SHA-256，校验已有脚本与SQLite user_version；后续旧库升级先用SQLite backup写同目录带UTC时刻的`.bak`，整批DDL/版本元数据在显式事务中共同提交或回滚。不要改已应用脚本、手工改版本或删库来“修好启动”。当前迁移链为0001/0002/0003/0004/0005；测试里的0006未来迁移探针只在临时目录，不属于应用迁移。
 
 结构不一致、脚本失败或库损坏时，保存原库/备份和错误，停止正常服务并核对迁移。恢复须在停服后先备份当前状态，将已有备份恢复到另一本机路径，用该路径运行校验并核对当期业务关系后再切换DATABASE_PATH。T-02另验证了隔离账号/申请/profile/head的backup与另路径恢复；个人库及未来登记完整恢复仍待对应范围验收，尚无全业务恢复命令。
 

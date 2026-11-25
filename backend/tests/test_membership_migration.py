@@ -6,7 +6,7 @@ import sqlite3
 import pytest
 
 from app.data.database import opened
-from app.data.migrations import MIGRATIONS, upgrade, validate
+from app.data.migrations import MIGRATIONS, upgrade, validate, scripts
 
 
 def test_0002_upgrade_preserves_old_account_hashes_backup_and_new_constraints(tmp_path):
@@ -19,12 +19,12 @@ def test_0002_upgrade_preserves_old_account_hashes_backup_and_new_constraints(tm
         before=[tuple(r) for r in db.execute('SELECT * FROM accounts')]
         history=[tuple(r) for r in db.execute('SELECT * FROM schema_migrations ORDER BY version')]
     result=upgrade(path)
-    assert result['version']==4 and result['applied']==2
+    assert result['version']==len(scripts()) and result['applied']==len(scripts())-2
     with opened(result['backup']) as backup:
         assert validate(backup,old_chain)==2
         assert [tuple(r) for r in backup.execute('SELECT * FROM accounts')]==before
     with opened(path) as db:
-        assert validate(db)==4
+        assert validate(db)==len(scripts())
         assert [tuple(r) for r in db.execute('SELECT * FROM accounts')]==before
         assert [tuple(r) for r in db.execute('SELECT * FROM schema_migrations WHERE version<3 ORDER BY version')]==history
         assert db.execute('PRAGMA foreign_keys').fetchone()[0]==1

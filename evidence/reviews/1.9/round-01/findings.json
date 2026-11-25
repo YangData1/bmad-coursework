@@ -1,0 +1,37 @@
+{
+  "story": "1.9",
+  "review_date": "2026-11-25",
+  "baseline_commit": "6b94dc1c8b49bc0a25c614372a746819417661df",
+  "verdict": "changes_requested",
+  "product_fixes_applied": 0,
+  "findings": [
+    {
+      "id": "S19-R1-001",
+      "title": "允许持重置失效Cookie的浏览器稳定办理公共P03找回",
+      "priority": 2,
+      "severity": "medium",
+      "category": "current_story_integration_defect",
+      "status": "open",
+      "triage_bucket": "patch",
+      "review_source": "单一评审者顺序契约/边界/验证缺口核查",
+      "location": {"path": "frontend/src/router.js", "line": 20},
+      "related_locations": [
+        {"path": "frontend/src/App.vue", "line": 8},
+        {"path": "frontend/src/App.vue", "line": 19},
+        {"path": "frontend/src/auth.js", "line": 39},
+        {"path": "frontend/src/views/PasswordResetView.vue", "line": 26}
+      ],
+      "acceptance_criteria": ["AC-1.9-01", "AC-1.9-12"],
+      "actual": "旧Cookie下关闭重置提醒后点击可进入P03，但focus切回或直接重开P03再次回P01并弹重置提醒。显式退出清Cookie后对照恢复。",
+      "impact": "公共找回依赖清理旧登录或先登录新密码；切去邮箱再返回可销毁P03及内存流程能力。未观察到敏感内容恢复或服务端越权。",
+      "evidence": ["public-recovery-01/results.json", "public-recovery-01/edge.log", "public-recovery-02/results.json", "public-recovery-02/edge.log", "public-recovery-02/old-cookie-recovery-focus.png"],
+      "verification_scope": "demo同源/Edge158.0.4370.33/新隔离副本/MockSMTP；focus事件由CDP注入；非A人工验收",
+      "coverage_gap": "既有测试覆盖旧受保护页清理后新密码登录，未覆盖失效旧Cookie继续进入公共P03后的切回/重开。此项不另计缺陷数。"
+    }
+  ],
+  "declared_pending": ["AC-1.9-13真实QQ收信及用码闭环", "A本人15项检查与明确接受", "未来登记/任免/降级/交接及完整NFR联动"],
+  "preexisting_findings_deferred": [],
+  "story_status_changed": false,
+  "human_acceptance": null,
+  "real_mail_attempts": 0
+}
