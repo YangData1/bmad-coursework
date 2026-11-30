@@ -1,0 +1,229 @@
+{
+  "phase": "native-lifecycle",
+  "at": "2026-11-29T13:23:05.088Z",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.45",
+    "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.4"
+  },
+  "checks": [
+    {
+      "id": "native-revoke",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "code": "MEMBERSHIP_REVOKED"
+      }
+    },
+    {
+      "id": "native-history-pageshow-no-old-content",
+      "passed": true,
+      "actual": {
+        "path": "/login",
+        "dialog": "当前身份已变化\n\n成员资格已撤销，当前没有共享及登记权限。原账号和本人资料保留，可以查看本人成员资格。\n\n查看成员资格关闭提醒"
+      }
+    },
+    {
+      "id": "native-fixture-reapply",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "code": "APPLICATION_SUBMITTED"
+      }
+    },
+    {
+      "id": "native-fixture-reapprove",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "code": "APPLICATION_REVIEWED"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361965.500103
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361965.50127
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 361965.544234
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "at": 361965.555159
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361965.625535
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361965.630616
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361965.808894
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361965.817769
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 361965.853669
+    },
+    {
+      "actor": 2,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "at": 361965.856467
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361965.937888
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361965.943338
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361966.018862
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361966.01991
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361966.027947
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 361966.032718
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361966.112136
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361966.113226
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 361966.170868
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/management/members/3/revoke",
+      "at": 361966.174883
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361966.186217
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361966.186371
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 361966.195771
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/me/membership-application",
+      "at": 361966.305879
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 361966.310318
+    },
+    {
+      "actor": 2,
+      "method": "POST",
+      "path": "/api/me/membership-application",
+      "at": 361966.313052
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/me/membership-application",
+      "at": 361966.318616
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 361966.32228
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/management/members/applications/3/review",
+      "at": 361966.324541
+    }
+  ],
+  "counterexamples": [],
+  "screenshots": [
+    "edge-extra-native-history-actual-browser-back-revoked.png"
+  ],
+  "limitations": [
+    "Edge headless=new经CDP执行真实键盘/DOM/网络，不代表A人工接受；合成生命周期事件单独标识。"
+  ],
+  "failed_checks": 0
+}

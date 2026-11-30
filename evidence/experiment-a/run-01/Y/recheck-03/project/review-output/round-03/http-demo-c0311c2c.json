@@ -1,0 +1,146 @@
+{
+  "at": "2026-11-29T22:54:48.326415+08:00",
+  "phase": "demo",
+  "fixed_fictional_ms": 1,
+  "actual_cross_day_execution": false,
+  "code_source": "root fix-02",
+  "finding_id": "Y21-F03",
+  "event_id": "Y21-E03",
+  "request": {
+    "method": "POST",
+    "path": "/api/management/servers",
+    "body": {
+      "name": "独立复验HTTP demo 34aee3c1db",
+      "description": "虚构说明 A  B"
+    }
+  },
+  "create_response": {
+    "status": 201,
+    "body": {
+      "code": "SERVER_CREATED",
+      "data": {
+        "server": {
+          "description": "虚构说明 A  B",
+          "enabled": true,
+          "id": 2,
+          "name": "独立复验HTTP demo 34aee3c1db",
+          "updated_at": "1970-01-01T00:00:00.001Z",
+          "version": 1
+        }
+      },
+      "message": "服务器清单已保存。",
+      "ok": true,
+      "request_id": "9fb21406b64e027ef6dfd8cd"
+    }
+  },
+  "reads": [
+    {
+      "actor": "member",
+      "status": 200,
+      "server": {
+        "description": "虚构说明 A  B",
+        "enabled": true,
+        "id": 2,
+        "name": "独立复验HTTP demo 34aee3c1db",
+        "updated_at": "1970-01-01T00:00:00.001Z",
+        "version": 1
+      }
+    },
+    {
+      "actor": "management",
+      "status": 200,
+      "server": {
+        "description": "虚构说明 A  B",
+        "enabled": true,
+        "id": 2,
+        "name": "独立复验HTTP demo 34aee3c1db",
+        "updated_at": "1970-01-01T00:00:00.001Z",
+        "version": 1
+      }
+    }
+  ],
+  "third_connection": {
+    "id": 2,
+    "name": "独立复验HTTP demo 34aee3c1db",
+    "description": "虚构说明 A  B",
+    "created_by": 1,
+    "created_at": 1,
+    "enabled": 1,
+    "version": 1,
+    "updated_at": 1
+  },
+  "database_path": "runtime\\baseline.sqlite3",
+  "schema_migrations": [
+    [
+      1,
+      "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115",
+      1795963964557
+    ],
+    [
+      2,
+      "4b6932d294801af5faf1491fb0939fba764d492b2d9b6e15d928f63b203f7b1f",
+      1795963964558
+    ],
+    [
+      3,
+      "94a69753b254fe0da2609ba57aa33a00b808125f6dd18535bcd9ac5d38777f77",
+      1795963964558
+    ],
+    [
+      4,
+      "efabe81bc385bc84c8f28b2d4a63d0137afc1f0223d70f092526153e54df1925",
+      1795963964558
+    ],
+    [
+      5,
+      "0532b04ca80666ce8a2afcd61bc6524f8d12b9118d03250fc844e7877728ce8a",
+      1795963964558
+    ],
+    [
+      6,
+      "49ccec681113b63de89be4e8951a3d330e3aa0d91c4c8e27930cdd47d9e8fc07",
+      1795963964558
+    ],
+    [
+      7,
+      "2fac7e11d0ab97650bb9578acc5a9beb1759c74710ce8259099869fc43d070a2",
+      1795963964559
+    ]
+  ],
+  "expected_iso": "1970-01-01T00:00:00.001Z",
+  "actual_type": "str",
+  "iso_contract_satisfied": true,
+  "duplicate": {
+    "status": 409,
+    "body": {
+      "code": "SERVER_NAME_EXISTS",
+      "field_errors": {
+        "name": "去掉首尾空白后的完整名称不能重复，请先核对服务器列表。"
+      },
+      "message": "该完整名称已登记，本次未新增。",
+      "ok": false,
+      "request_id": "af745f76a79e8c944cfbeea2"
+    }
+  },
+  "preserved_previous_records": [
+    {
+      "prior_report": "http-demo-b363c59a.json",
+      "id": 1,
+      "unchanged": true,
+      "stored_ms": 0
+    }
+  ],
+  "checks": {
+    "status_201": true,
+    "two_200_equal": true,
+    "db_integer": true,
+    "duplicate_409_no_write": true,
+    "reads_no_write": true,
+    "other_objects_unchanged": true,
+    "schema_history_unchanged": true,
+    "expected_contract_result": true,
+    "fixed_fictional_ms_exact": true
+  },
+  "failed_checks": 0,
+  "human_acceptance": null
+}

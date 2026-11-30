@@ -1,0 +1,128 @@
+{
+  "mode": "development",
+  "fictional": true,
+  "stage": "round-03本聊天新执行独立复核",
+  "steps": [
+    {
+      "name": "选择前context等待期间隐藏管理内容且不发资料请求",
+      "passed": true,
+      "events": [
+        "/api/auth/context"
+      ]
+    },
+    {
+      "name": "一次核实后恢复最新列表与正确新目标，不重复选择读取",
+      "passed": true,
+      "events": [
+        "/api/auth/context",
+        "/api/management/members/applications",
+        "/api/management/members",
+        "/api/management/members/profiles",
+        "/api/management/members/profiles/3"
+      ],
+      "target_id": 3,
+      "focus": "profile-target"
+    },
+    {
+      "name": "核实失败仅重试、无资料GET及撤销误报",
+      "passed": true,
+      "actual": {
+        "events": [
+          "/api/auth/context"
+        ],
+        "profileVisible": false,
+        "notice": false
+      }
+    },
+    {
+      "name": "网络恢复后重试并重新选择，焦点及版本表单可用",
+      "passed": true
+    },
+    {
+      "name": "原F01真实重置反例：先context401且旧内容已清，未发资料GET",
+      "passed": true,
+      "actual": {
+        "events": [
+          "/api/auth/context"
+        ],
+        "profileVisible": false,
+        "targetVisible": false
+      }
+    },
+    {
+      "name": "失效响应后回P01重置提醒，全部流程没有目标资料GET",
+      "passed": true,
+      "events": [
+        "/api/auth/context",
+        "/api/auth/context"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "pid": 142824,
+      "command": [
+        "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+        "--headless=new",
+        "--disable-gpu",
+        "--disable-background-networking",
+        "--disable-component-update",
+        "--disable-sync",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--force-device-scale-factor=1",
+        "--user-data-dir=D:\\CourseLabs\\ExperimentA\\run-01\\integration-independent-review\\project\\runtime\\round03\\project\\runtime\\f01-edge-development\\browser-profile",
+        "--remote-debugging-port=9241",
+        "about:blank"
+      ],
+      "exit_code": 0,
+      "stopped": true
+    },
+    {
+      "pid": 138636,
+      "command": [
+        "npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5141"
+      ],
+      "exit_code": 1,
+      "stopped": true
+    },
+    {
+      "pid": 139260,
+      "command": [
+        "D:\\CourseLabs\\ExperimentA\\run-01\\integration-independent-review\\project\\runtime\\round03\\project\\.venv\\Scripts\\python.exe",
+        "tools/f01_server.py",
+        "--mode",
+        "development",
+        "--database",
+        "f01-development.sqlite3",
+        "--port",
+        "5041"
+      ],
+      "exit_code": 1,
+      "stopped": true
+    }
+  ],
+  "human_acceptance": null,
+  "real_smtp_attempts": 0,
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.45",
+    "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.4"
+  },
+  "result": "passed",
+  "ports_released": {
+    "8041": true,
+    "5041": true,
+    "5141": true,
+    "9241": true
+  }
+}

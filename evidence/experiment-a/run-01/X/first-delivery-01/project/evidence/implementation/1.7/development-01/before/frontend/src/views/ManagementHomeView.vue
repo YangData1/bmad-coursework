@@ -1,0 +1,22 @@
+<script setup>
+import { auth } from '../auth.js'
+import StatusNotice from '../components/StatusNotice.vue'
+</script>
+
+<template>
+  <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><h1>管理</h1></header>
+  <section class="panel">
+    <template v-if="auth.state.status === 'error'">
+      <StatusNotice error>{{ auth.state.error }}</StatusNotice><button @click="auth.check">核对当前登录状态</button>
+    </template>
+    <StatusNotice v-else-if="auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
+    <template v-else-if="auth.state.permissions?.management">
+      <div class="sensitive"><h2>选择管理事项</h2><p>当前管理者：{{ auth.state.account.login_name }}</p>
+        <RouterLink to="/management/members" class="management-card"><strong>成员管理</strong><span>选择待审核申请，核对申请人、平台账号和课题组，反馈审核结果。</span></RouterLink>
+        <p class="muted">服务器管理、角色任免与交接将在对应故事交付后开放。</p>
+      </div>
+    </template>
+    <StatusNotice v-else error>当前无成员管理权限。请从本人入口继续办理。</StatusNotice>
+    <RouterLink to="/account" class="text-link">我的账号</RouterLink>
+  </section>
+</template>

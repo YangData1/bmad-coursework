@@ -1,0 +1,11 @@
+{"result": "failed", "report": "runtime\\story17-edge-demo-20261129T181400555300\\result.json", "ports_released": {"8041": true, "9241": true}}
+Traceback (most recent call last):
+  File "D:\CourseLabs\ExperimentA\run-01\X\project\tools\story17_edge_check.py", line 361, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "D:\CourseLabs\ExperimentA\run-01\X\project\tools\story17_edge_check.py", line 207, in main
+    browser=CDP(version['webSocketDebuggerUrl']);report['browser_version']=browser.call('Browser.getVersion')
+  File "D:\CourseLabs\ExperimentA\run-01\X\project\tools\story17_edge_check.py", line 48, in __init__
+    if b'101 Switching Protocols' not in header:raise RuntimeError('CDP握手失败')
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: CDP握手失败

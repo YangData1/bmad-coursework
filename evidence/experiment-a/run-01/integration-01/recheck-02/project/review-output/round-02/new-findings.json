@@ -1,0 +1,35 @@
+{
+  "product_findings": [],
+  "scope": "INT-R1-F01修复与受影响调用链/前端及两模式运行回归；不是新全量首评",
+  "material_observations": [
+    {
+      "id": "R1-M01",
+      "kind": "历史合并决策摘要滞后补记",
+      "result": "已机械核对，材料补记符合实际；不是第二产品事件",
+      "path": "recheck-materials/merge-decisions-addendum.json",
+      "evidence": [
+        "material-adaptation.diff",
+        "mechanical-check.json"
+      ],
+      "detail": "原132条表中X-only摘要524c6196…对应本地source-inputs/X；历史整合与当前均315c15ef…。实际只调整servers阶段前提，其他表不变和无registrations断言保留。全部冻结原件不改。"
+    },
+    {
+      "id": "R2-M01",
+      "kind": "累计patch行尾装配偏差",
+      "result": "内容完整；仅材料格式偏差，不计产品事件",
+      "path": "recheck-materials/cumulative-baseline-to-fixed.patch",
+      "evidence": [
+        "cumulative-check.json",
+        "cumulative-canonical.patch"
+      ],
+      "detail": "396处CRCRLF且新增测试文件块排在末尾。未经处理不是干净通用patch；本轮不应用。归一重复CR并按文件块比较后，39块均与实际baseline→当前差异相同。修复fix-only.patch及实际代码已直接读取，未因此缺测。"
+    }
+  ],
+  "process_reservations": [
+    {
+      "rule": "DOD-02",
+      "detail": "本聊天此前参与该修复。DOD-02明确同一助手顺序自检不得冒称独立评审；本轮实际重新取证通过，但不具备未参与修复者的独立性，不能自行独立关闭。"
+    }
+  ],
+  "original_history_changed": false
+}

@@ -1,0 +1,124 @@
+{
+  "phase": "before",
+  "at": "2026-11-29T22:58:21.721285+08:00",
+  "checks": [
+    {
+      "id": "v6-created-from-first-delivery-original-migrations",
+      "expected": 6,
+      "actual": 6,
+      "match": true
+    },
+    {
+      "id": "original-F01-reproduced",
+      "expected": 3,
+      "actual": 3,
+      "match": true
+    }
+  ],
+  "original_responses": [
+    {
+      "server": {
+        "description": "原v6创建的虚构识别说明 0",
+        "id": 1,
+        "name": "原v6 历史 A  B"
+      }
+    },
+    {
+      "server": {
+        "description": "原v6创建的虚构识别说明 1",
+        "id": 2,
+        "name": "原v6 历史 a  B"
+      }
+    }
+  ],
+  "original_counterexample": {
+    "event_id": "Y21-E01",
+    "expected_fields": [
+      "enabled",
+      "version",
+      "updated_at"
+    ],
+    "actual": {
+      "description": "原v6创建的虚构识别说明 0",
+      "id": 1,
+      "name": "原v6 历史 A  B"
+    },
+    "missing": [
+      "enabled",
+      "version",
+      "updated_at"
+    ]
+  },
+  "tables": [
+    "accounts",
+    "administration_head",
+    "email_challenges",
+    "email_flows",
+    "membership_applications",
+    "reset_grants",
+    "schema_migrations",
+    "servers",
+    "verified_profiles"
+  ],
+  "table_digests": {
+    "accounts": "6af5a073d16bd2905c9a349031778d093835b9548bf7f804d669e20d9ad5b6b8",
+    "administration_head": "0a5d5e44406e47a9edfb8c3ad7530dc5e3546611351cd6f7383a12da28ef2bbb",
+    "email_challenges": "8b466c090f4cd56e536ac6cf77f217d8d66c41bfd28c425831288df790e7fe61",
+    "email_flows": "68869a8f8d058711352e3de2763dc098f824c08c66f1455d3c02654b652c3f2d",
+    "membership_applications": "18ca58325f7780384560c37a0680ed626dbf9723931229f44b511881516ef985",
+    "reset_grants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "schema_migrations": "c566e2f9446f9aca72fbc34bfc94dc219ed3e1124596c8676d5f161d3e232e74",
+    "servers": "ce710f3e7f247150e93b4659193e0117dbef796e79b528ad8d45e1acaa099475",
+    "verified_profiles": "ca0ee6bfa30e6aa4c5f9afbe0bbf27b9debbc35f537091dcb3f5e3e9901afa4b"
+  },
+  "servers": [
+    {
+      "id": 1,
+      "name": "原v6 历史 A  B",
+      "description": "原v6创建的虚构识别说明 0",
+      "created_by": 1,
+      "created_at": 1795964301925
+    },
+    {
+      "id": 2,
+      "name": "原v6 历史 a  B",
+      "description": "原v6创建的虚构识别说明 1",
+      "created_by": 1,
+      "created_at": 1795964301929
+    }
+  ],
+  "migration_history": [
+    [
+      1,
+      "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115",
+      1795964301726
+    ],
+    [
+      2,
+      "4b6932d294801af5faf1491fb0939fba764d492b2d9b6e15d928f63b203f7b1f",
+      1795964301726
+    ],
+    [
+      3,
+      "94a69753b254fe0da2609ba57aa33a00b808125f6dd18535bcd9ac5d38777f77",
+      1795964301727
+    ],
+    [
+      4,
+      "efabe81bc385bc84c8f28b2d4a63d0137afc1f0223d70f092526153e54df1925",
+      1795964301727
+    ],
+    [
+      5,
+      "0532b04ca80666ce8a2afcd61bc6524f8d12b9118d03250fc844e7877728ce8a",
+      1795964301727
+    ],
+    [
+      6,
+      "49ccec681113b63de89be4e8951a3d330e3aa0d91c4c8e27930cdd47d9e8fc07",
+      1795964301727
+    ]
+  ],
+  "blocked_events": [],
+  "failed_checks": 0
+}

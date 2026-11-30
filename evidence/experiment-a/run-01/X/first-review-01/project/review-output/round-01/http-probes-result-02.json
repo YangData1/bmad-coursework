@@ -1,0 +1,859 @@
+{
+  "at": "2026-11-29T19:49:04.270240+08:00",
+  "checks": [
+    {
+      "event_id": "X-R01-PROBE-01",
+      "name": "真实HTTP同目标同版本竞争",
+      "passed": true,
+      "requests": [
+        {
+          "started_at": "2026-11-29T19:48:58.488328+08:00",
+          "finished_at": "2026-11-29T19:48:58.516134+08:00",
+          "method": "POST",
+          "path": "/api/management/members/profiles/2",
+          "body": {
+            "platform_account": "ReviewHTTP17_1795952938454347600_same0",
+            "research_group": "明确虚构HTTP竞争组0",
+            "expected_version": 14
+          },
+          "status": 409,
+          "cache_control": "no-store",
+          "response": {
+            "code": "PROFILE_VERSION_CONFLICT",
+            "field_errors": {},
+            "message": "本次修改未保存；资料已变化，请核对最新内容后手动修改。",
+            "ok": false,
+            "request_id": "ae3ae287a9115780822081cf"
+          }
+        },
+        {
+          "started_at": "2026-11-29T19:48:58.488682+08:00",
+          "finished_at": "2026-11-29T19:48:58.492321+08:00",
+          "method": "POST",
+          "path": "/api/management/members/profiles/2",
+          "body": {
+            "platform_account": "ReviewHTTP17_1795952938454347600_same1",
+            "research_group": "明确虚构HTTP竞争组1",
+            "expected_version": 14
+          },
+          "status": 200,
+          "cache_control": "no-store",
+          "response": {
+            "code": "PROFILE_UPDATED",
+            "data": {
+              "account_id": 2,
+              "email": "fictional-lab-1@example.org",
+              "login_name": "Lab_甲",
+              "membership_status": "active",
+              "role": "member",
+              "verified_profile": {
+                "platform_account": "ReviewHTTP17_1795952938454347600_same1",
+                "research_group": "明确虚构HTTP竞争组1",
+                "verified_at": "2026-11-29T11:48:58.490Z",
+                "verified_by": 1,
+                "version": 15
+              }
+            },
+            "message": "已核对资料已保存，当前关联已更新。",
+            "ok": true,
+            "request_id": "2ff0c0946f1e4a0784dfed86"
+          }
+        }
+      ],
+      "third_connection": {
+        "profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "FictionalPlatform0",
+            "platform_key": "FictionalPlatform0",
+            "research_group": "明确虚构课题组0",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657306
+          },
+          {
+            "account_id": 2,
+            "platform_account": "ReviewHTTP17_1795952938454347600_same1",
+            "platform_key": "ReviewHTTP17_1795952938454347600_same1",
+            "research_group": "明确虚构HTTP竞争组1",
+            "version": 15,
+            "verified_by": 1,
+            "verified_at": 1795952938490
+          },
+          {
+            "account_id": 3,
+            "platform_account": "ReviewHTTP17_1795952900277850900_unique",
+            "platform_key": "ReviewHTTP17_1795952900277850900_unique",
+            "research_group": "明确虚构合法使用已释放键乙",
+            "version": 4,
+            "verified_by": 1,
+            "verified_at": 1795952900458
+          },
+          {
+            "account_id": 7,
+            "platform_account": "FictionalPlatform6",
+            "platform_key": "FictionalPlatform6",
+            "research_group": "明确虚构课题组6",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657401
+          },
+          {
+            "account_id": 8,
+            "platform_account": "FictionalPlatform7",
+            "platform_key": "FictionalPlatform7",
+            "research_group": "明确虚构课题组7",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657404
+          }
+        ],
+        "protected_table_hashes": {
+          "accounts": "3335c646eb1d3c09f1e6768383f8f5524b17f8938b98301fcf9ce8bda75ce8f5",
+          "membership_applications": "5a24a61b7fb12afd77d1b7d1e2853fc0b3b713696dbf8fafd6b76f71a93cc36e",
+          "administration_head": "33b3ac261e2d3c49bbd687e64121495c03fddcc7eedbef3a5e6350b46b959f76"
+        },
+        "foreign_key_errors": [],
+        "registration_tables": []
+      }
+    },
+    {
+      "event_id": "X-R01-PROBE-02",
+      "name": "真实HTTP不同目标争同平台键",
+      "passed": true,
+      "requests": [
+        {
+          "started_at": "2026-11-29T19:48:58.526150+08:00",
+          "finished_at": "2026-11-29T19:48:58.546208+08:00",
+          "method": "POST",
+          "path": "/api/management/members/profiles/2",
+          "body": {
+            "platform_account": "ReviewHTTP17_1795952938454347600_unique",
+            "research_group": "明确虚构HTTP竞争组0",
+            "expected_version": 15
+          },
+          "status": 409,
+          "cache_control": "no-store",
+          "response": {
+            "code": "PLATFORM_ACCOUNT_LINKED",
+            "field_errors": {
+              "platform_account": "该平台账号已有关联；本次修改未保存，请通过现实已有渠道核对。"
+            },
+            "message": "该平台账号已有关联；本次修改未保存，请通过现实已有渠道核对。",
+            "ok": false,
+            "request_id": "654f59fdb6aedf70f895b48f"
+          }
+        },
+        {
+          "started_at": "2026-11-29T19:48:58.525915+08:00",
+          "finished_at": "2026-11-29T19:48:58.530112+08:00",
+          "method": "POST",
+          "path": "/api/management/members/profiles/3",
+          "body": {
+            "platform_account": "ReviewHTTP17_1795952938454347600_unique",
+            "research_group": "明确虚构HTTP竞争组1",
+            "expected_version": 4
+          },
+          "status": 200,
+          "cache_control": "no-store",
+          "response": {
+            "code": "PROFILE_UPDATED",
+            "data": {
+              "account_id": 3,
+              "email": "fictional-lab-2@example.org",
+              "login_name": "Lab_乙",
+              "membership_status": "active",
+              "role": "member",
+              "verified_profile": {
+                "platform_account": "ReviewHTTP17_1795952938454347600_unique",
+                "research_group": "明确虚构HTTP竞争组1",
+                "verified_at": "2026-11-29T11:48:58.527Z",
+                "verified_by": 1,
+                "version": 5
+              }
+            },
+            "message": "已核对资料已保存，当前关联已更新。",
+            "ok": true,
+            "request_id": "c853af539f058c1b2cc565ef"
+          }
+        }
+      ],
+      "third_connection": {
+        "profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "FictionalPlatform0",
+            "platform_key": "FictionalPlatform0",
+            "research_group": "明确虚构课题组0",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657306
+          },
+          {
+            "account_id": 2,
+            "platform_account": "ReviewHTTP17_1795952938454347600_same1",
+            "platform_key": "ReviewHTTP17_1795952938454347600_same1",
+            "research_group": "明确虚构HTTP竞争组1",
+            "version": 15,
+            "verified_by": 1,
+            "verified_at": 1795952938490
+          },
+          {
+            "account_id": 3,
+            "platform_account": "ReviewHTTP17_1795952938454347600_unique",
+            "platform_key": "ReviewHTTP17_1795952938454347600_unique",
+            "research_group": "明确虚构HTTP竞争组1",
+            "version": 5,
+            "verified_by": 1,
+            "verified_at": 1795952938527
+          },
+          {
+            "account_id": 7,
+            "platform_account": "FictionalPlatform6",
+            "platform_key": "FictionalPlatform6",
+            "research_group": "明确虚构课题组6",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657401
+          },
+          {
+            "account_id": 8,
+            "platform_account": "FictionalPlatform7",
+            "platform_key": "FictionalPlatform7",
+            "research_group": "明确虚构课题组7",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657404
+          }
+        ],
+        "protected_table_hashes": {
+          "accounts": "3335c646eb1d3c09f1e6768383f8f5524b17f8938b98301fcf9ce8bda75ce8f5",
+          "membership_applications": "5a24a61b7fb12afd77d1b7d1e2853fc0b3b713696dbf8fafd6b76f71a93cc36e",
+          "administration_head": "33b3ac261e2d3c49bbd687e64121495c03fddcc7eedbef3a5e6350b46b959f76"
+        },
+        "foreign_key_errors": [],
+        "registration_tables": []
+      }
+    },
+    {
+      "event_id": "X-R01-PROBE-03",
+      "name": "旧键释放后合法关联其他目标且新旧键均无错配",
+      "passed": true,
+      "requests": [
+        {
+          "started_at": "2026-11-29T19:48:58.553323+08:00",
+          "finished_at": "2026-11-29T19:48:58.556918+08:00",
+          "method": "POST",
+          "path": "/api/management/members/profiles/2",
+          "body": {
+            "platform_account": "ReviewHTTP17_1795952938454347600_moved",
+            "research_group": "明确虚构迁移后组甲",
+            "expected_version": 15
+          },
+          "status": 200,
+          "cache_control": "no-store",
+          "response": {
+            "code": "PROFILE_UPDATED",
+            "data": {
+              "account_id": 2,
+              "email": "fictional-lab-1@example.org",
+              "login_name": "Lab_甲",
+              "membership_status": "active",
+              "role": "member",
+              "verified_profile": {
+                "platform_account": "ReviewHTTP17_1795952938454347600_moved",
+                "research_group": "明确虚构迁移后组甲",
+                "verified_at": "2026-11-29T11:48:58.554Z",
+                "verified_by": 1,
+                "version": 16
+              }
+            },
+            "message": "已核对资料已保存，当前关联已更新。",
+            "ok": true,
+            "request_id": "9c6ef54c00908310cc83e6c9"
+          }
+        },
+        {
+          "started_at": "2026-11-29T19:48:58.557056+08:00",
+          "finished_at": "2026-11-29T19:48:58.558998+08:00",
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=ReviewHTTP17_1795952938454347600_same1",
+          "body": null,
+          "status": 200,
+          "cache_control": "no-store",
+          "response": {
+            "code": "OK",
+            "data": {
+              "contact": null,
+              "query": "ReviewHTTP17_1795952938454347600_same1"
+            },
+            "message": "请求成功",
+            "ok": true,
+            "request_id": "55675eae78f22d357936b739"
+          }
+        },
+        {
+          "started_at": "2026-11-29T19:48:58.576895+08:00",
+          "finished_at": "2026-11-29T19:48:58.595432+08:00",
+          "method": "POST",
+          "path": "/api/management/members/profiles/3",
+          "body": {
+            "platform_account": "ReviewHTTP17_1795952938454347600_same1",
+            "research_group": "明确虚构合法使用已释放键乙",
+            "expected_version": 5
+          },
+          "status": 200,
+          "cache_control": "no-store",
+          "response": {
+            "code": "PROFILE_UPDATED",
+            "data": {
+              "account_id": 3,
+              "email": "fictional-lab-2@example.org",
+              "login_name": "Lab_乙",
+              "membership_status": "active",
+              "role": "member",
+              "verified_profile": {
+                "platform_account": "ReviewHTTP17_1795952938454347600_same1",
+                "research_group": "明确虚构合法使用已释放键乙",
+                "verified_at": "2026-11-29T11:48:58.593Z",
+                "verified_by": 1,
+                "version": 6
+              }
+            },
+            "message": "已核对资料已保存，当前关联已更新。",
+            "ok": true,
+            "request_id": "511c3f5b08bbc779ee6e5167"
+          }
+        },
+        {
+          "started_at": "2026-11-29T19:48:58.595583+08:00",
+          "finished_at": "2026-11-29T19:48:58.609210+08:00",
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=ReviewHTTP17_1795952938454347600_same1",
+          "body": null,
+          "status": 200,
+          "cache_control": "no-store",
+          "response": {
+            "code": "OK",
+            "data": {
+              "contact": {
+                "email": "fictional-lab-2@example.org",
+                "member_disabled": false,
+                "platform_account": "ReviewHTTP17_1795952938454347600_same1",
+                "research_group": "明确虚构合法使用已释放键乙"
+              },
+              "query": "ReviewHTTP17_1795952938454347600_same1"
+            },
+            "message": "请求成功",
+            "ok": true,
+            "request_id": "ca5b1992a7ae3645b7bdec64"
+          }
+        },
+        {
+          "started_at": "2026-11-29T19:48:58.609331+08:00",
+          "finished_at": "2026-11-29T19:48:58.611215+08:00",
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=ReviewHTTP17_1795952938454347600_moved",
+          "body": null,
+          "status": 200,
+          "cache_control": "no-store",
+          "response": {
+            "code": "OK",
+            "data": {
+              "contact": {
+                "email": "fictional-lab-1@example.org",
+                "member_disabled": false,
+                "platform_account": "ReviewHTTP17_1795952938454347600_moved",
+                "research_group": "明确虚构迁移后组甲"
+              },
+              "query": "ReviewHTTP17_1795952938454347600_moved"
+            },
+            "message": "请求成功",
+            "ok": true,
+            "request_id": "d60762ff69bdef7e71a071d6"
+          }
+        }
+      ],
+      "third_connection": {
+        "profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "FictionalPlatform0",
+            "platform_key": "FictionalPlatform0",
+            "research_group": "明确虚构课题组0",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657306
+          },
+          {
+            "account_id": 2,
+            "platform_account": "ReviewHTTP17_1795952938454347600_moved",
+            "platform_key": "ReviewHTTP17_1795952938454347600_moved",
+            "research_group": "明确虚构迁移后组甲",
+            "version": 16,
+            "verified_by": 1,
+            "verified_at": 1795952938554
+          },
+          {
+            "account_id": 3,
+            "platform_account": "ReviewHTTP17_1795952938454347600_same1",
+            "platform_key": "ReviewHTTP17_1795952938454347600_same1",
+            "research_group": "明确虚构合法使用已释放键乙",
+            "version": 6,
+            "verified_by": 1,
+            "verified_at": 1795952938593
+          },
+          {
+            "account_id": 7,
+            "platform_account": "FictionalPlatform6",
+            "platform_key": "FictionalPlatform6",
+            "research_group": "明确虚构课题组6",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657401
+          },
+          {
+            "account_id": 8,
+            "platform_account": "FictionalPlatform7",
+            "platform_key": "FictionalPlatform7",
+            "research_group": "明确虚构课题组7",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657404
+          }
+        ],
+        "protected_table_hashes": {
+          "accounts": "3335c646eb1d3c09f1e6768383f8f5524b17f8938b98301fcf9ce8bda75ce8f5",
+          "membership_applications": "5a24a61b7fb12afd77d1b7d1e2853fc0b3b713696dbf8fafd6b76f71a93cc36e",
+          "administration_head": "33b3ac261e2d3c49bbd687e64121495c03fddcc7eedbef3a5e6350b46b959f76"
+        },
+        "foreign_key_errors": [],
+        "registration_tables": []
+      }
+    },
+    {
+      "event_id": "X-R01-PROBE-04",
+      "name": "真实HTTP缺错CSRF及范围外字段无写入",
+      "passed": true,
+      "requests": [
+        {
+          "started_at": "2026-11-29T19:48:58.615929+08:00",
+          "finished_at": "2026-11-29T19:48:58.638923+08:00",
+          "method": "POST",
+          "path": "/api/management/members/profiles/2",
+          "body": {
+            "platform_account": "ReviewHTTP17_1795952938454347600_rejected",
+            "research_group": "拒绝不落库组",
+            "expected_version": 16
+          },
+          "status": 422,
+          "cache_control": "no-store",
+          "response": {
+            "code": "CSRF_INVALID",
+            "field_errors": {},
+            "message": "请求验证已失效，请刷新后重试。",
+            "ok": false,
+            "request_id": "8f34536993cc3734af703228"
+          }
+        },
+        {
+          "started_at": "2026-11-29T19:48:58.639081+08:00",
+          "finished_at": "2026-11-29T19:48:58.640070+08:00",
+          "method": "POST",
+          "path": "/api/management/members/profiles/2",
+          "body": {
+            "platform_account": "ReviewHTTP17_1795952938454347600_rejected",
+            "research_group": "拒绝不落库组",
+            "expected_version": 16
+          },
+          "status": 422,
+          "cache_control": "no-store",
+          "response": {
+            "code": "CSRF_INVALID",
+            "field_errors": {},
+            "message": "请求验证已失效，请刷新后重试。",
+            "ok": false,
+            "request_id": "c6212962dfeb42901084bee9"
+          }
+        },
+        {
+          "started_at": "2026-11-29T19:48:58.654574+08:00",
+          "finished_at": "2026-11-29T19:48:58.656972+08:00",
+          "method": "POST",
+          "path": "/api/management/members/profiles/2",
+          "body": {
+            "platform_account": "ReviewHTTP17_1795952938454347600_rejected",
+            "research_group": "拒绝不落库组",
+            "expected_version": 16,
+            "management_role": "admin"
+          },
+          "status": 422,
+          "cache_control": "no-store",
+          "response": {
+            "code": "VALIDATION_ERROR",
+            "field_errors": {},
+            "message": "仅接受平台账号、课题组及当前资料版本；不能修改资格、角色或账号信息。",
+            "ok": false,
+            "request_id": "5f3ab0ff64162940e79d7402"
+          }
+        },
+        {
+          "started_at": "2026-11-29T19:48:58.658027+08:00",
+          "finished_at": "2026-11-29T19:48:58.671023+08:00",
+          "method": "POST",
+          "path": "/api/management/members/profiles/2",
+          "body": {
+            "platform_account": "ReviewHTTP17_1795952938454347600_rejected",
+            "research_group": "拒绝不落库组",
+            "expected_version": 16,
+            "membership_status": "active"
+          },
+          "status": 422,
+          "cache_control": "no-store",
+          "response": {
+            "code": "VALIDATION_ERROR",
+            "field_errors": {},
+            "message": "仅接受平台账号、课题组及当前资料版本；不能修改资格、角色或账号信息。",
+            "ok": false,
+            "request_id": "2b0a0881e357c9798c982b1d"
+          }
+        },
+        {
+          "started_at": "2026-11-29T19:48:58.685272+08:00",
+          "finished_at": "2026-11-29T19:48:58.702080+08:00",
+          "method": "POST",
+          "path": "/api/management/members/profiles/2",
+          "body": {
+            "platform_account": "ReviewHTTP17_1795952938454347600_rejected",
+            "research_group": "拒绝不落库组",
+            "expected_version": 16,
+            "email": "fictional-unapproved@example.org"
+          },
+          "status": 422,
+          "cache_control": "no-store",
+          "response": {
+            "code": "VALIDATION_ERROR",
+            "field_errors": {},
+            "message": "仅接受平台账号、课题组及当前资料版本；不能修改资格、角色或账号信息。",
+            "ok": false,
+            "request_id": "54c4e81208dceb1493520577"
+          }
+        }
+      ],
+      "third_connection": {
+        "profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "FictionalPlatform0",
+            "platform_key": "FictionalPlatform0",
+            "research_group": "明确虚构课题组0",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657306
+          },
+          {
+            "account_id": 2,
+            "platform_account": "ReviewHTTP17_1795952938454347600_moved",
+            "platform_key": "ReviewHTTP17_1795952938454347600_moved",
+            "research_group": "明确虚构迁移后组甲",
+            "version": 16,
+            "verified_by": 1,
+            "verified_at": 1795952938554
+          },
+          {
+            "account_id": 3,
+            "platform_account": "ReviewHTTP17_1795952938454347600_same1",
+            "platform_key": "ReviewHTTP17_1795952938454347600_same1",
+            "research_group": "明确虚构合法使用已释放键乙",
+            "version": 6,
+            "verified_by": 1,
+            "verified_at": 1795952938593
+          },
+          {
+            "account_id": 7,
+            "platform_account": "FictionalPlatform6",
+            "platform_key": "FictionalPlatform6",
+            "research_group": "明确虚构课题组6",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657401
+          },
+          {
+            "account_id": 8,
+            "platform_account": "FictionalPlatform7",
+            "platform_key": "FictionalPlatform7",
+            "research_group": "明确虚构课题组7",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657404
+          }
+        ],
+        "protected_table_hashes": {
+          "accounts": "3335c646eb1d3c09f1e6768383f8f5524b17f8938b98301fcf9ce8bda75ce8f5",
+          "membership_applications": "5a24a61b7fb12afd77d1b7d1e2853fc0b3b713696dbf8fafd6b76f71a93cc36e",
+          "administration_head": "33b3ac261e2d3c49bbd687e64121495c03fddcc7eedbef3a5e6350b46b959f76"
+        },
+        "foreign_key_errors": [],
+        "registration_tables": []
+      }
+    },
+    {
+      "event_id": "X-R01-PROBE-05",
+      "name": "真实HTTP等待独立写锁到时503且完整无写入",
+      "passed": true,
+      "request": {
+        "started_at": "2026-11-29T19:48:58.707745+08:00",
+        "finished_at": "2026-11-29T19:49:04.206940+08:00",
+        "method": "POST",
+        "path": "/api/management/members/profiles/2",
+        "body": {
+          "platform_account": "ReviewHTTP17_1795952938454347600_busy",
+          "research_group": "忙碌不得落库",
+          "expected_version": 16
+        },
+        "status": 503,
+        "cache_control": "no-store",
+        "response": {
+          "code": "DATABASE_BUSY",
+          "field_errors": {},
+          "message": "数据库忙，本次未保存，请稍后重试。",
+          "ok": false,
+          "request_id": "2e7859969ba612ea23489e91"
+        }
+      },
+      "third_connection": {
+        "profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "FictionalPlatform0",
+            "platform_key": "FictionalPlatform0",
+            "research_group": "明确虚构课题组0",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657306
+          },
+          {
+            "account_id": 2,
+            "platform_account": "ReviewHTTP17_1795952938454347600_moved",
+            "platform_key": "ReviewHTTP17_1795952938454347600_moved",
+            "research_group": "明确虚构迁移后组甲",
+            "version": 16,
+            "verified_by": 1,
+            "verified_at": 1795952938554
+          },
+          {
+            "account_id": 3,
+            "platform_account": "ReviewHTTP17_1795952938454347600_same1",
+            "platform_key": "ReviewHTTP17_1795952938454347600_same1",
+            "research_group": "明确虚构合法使用已释放键乙",
+            "version": 6,
+            "verified_by": 1,
+            "verified_at": 1795952938593
+          },
+          {
+            "account_id": 7,
+            "platform_account": "FictionalPlatform6",
+            "platform_key": "FictionalPlatform6",
+            "research_group": "明确虚构课题组6",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657401
+          },
+          {
+            "account_id": 8,
+            "platform_account": "FictionalPlatform7",
+            "platform_key": "FictionalPlatform7",
+            "research_group": "明确虚构课题组7",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657404
+          }
+        ],
+        "protected_table_hashes": {
+          "accounts": "3335c646eb1d3c09f1e6768383f8f5524b17f8938b98301fcf9ce8bda75ce8f5",
+          "membership_applications": "5a24a61b7fb12afd77d1b7d1e2853fc0b3b713696dbf8fafd6b76f71a93cc36e",
+          "administration_head": "33b3ac261e2d3c49bbd687e64121495c03fddcc7eedbef3a5e6350b46b959f76"
+        },
+        "foreign_key_errors": [],
+        "registration_tables": []
+      }
+    },
+    {
+      "event_id": "X-R01-PROBE-06",
+      "name": "真实HTTP运行库更新故障完整回滚",
+      "passed": true,
+      "request": {
+        "started_at": "2026-11-29T19:49:04.223981+08:00",
+        "finished_at": "2026-11-29T19:49:04.250867+08:00",
+        "method": "POST",
+        "path": "/api/management/members/profiles/2",
+        "body": {
+          "platform_account": "ReviewHTTP17_1795952938454347600_fault",
+          "research_group": "故障不得部分保存",
+          "expected_version": 16
+        },
+        "status": 409,
+        "cache_control": "no-store",
+        "response": {
+          "code": "PROFILE_CONFLICT",
+          "field_errors": {},
+          "message": "本次修改未保存，相关资料已回滚；请核对当前平台关联。",
+          "ok": false,
+          "request_id": "485c602da5f014c75a580e9c"
+        }
+      },
+      "third_connection": {
+        "profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "FictionalPlatform0",
+            "platform_key": "FictionalPlatform0",
+            "research_group": "明确虚构课题组0",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657306
+          },
+          {
+            "account_id": 2,
+            "platform_account": "ReviewHTTP17_1795952938454347600_moved",
+            "platform_key": "ReviewHTTP17_1795952938454347600_moved",
+            "research_group": "明确虚构迁移后组甲",
+            "version": 16,
+            "verified_by": 1,
+            "verified_at": 1795952938554
+          },
+          {
+            "account_id": 3,
+            "platform_account": "ReviewHTTP17_1795952938454347600_same1",
+            "platform_key": "ReviewHTTP17_1795952938454347600_same1",
+            "research_group": "明确虚构合法使用已释放键乙",
+            "version": 6,
+            "verified_by": 1,
+            "verified_at": 1795952938593
+          },
+          {
+            "account_id": 7,
+            "platform_account": "FictionalPlatform6",
+            "platform_key": "FictionalPlatform6",
+            "research_group": "明确虚构课题组6",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657401
+          },
+          {
+            "account_id": 8,
+            "platform_account": "FictionalPlatform7",
+            "platform_key": "FictionalPlatform7",
+            "research_group": "明确虚构课题组7",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657404
+          }
+        ],
+        "protected_table_hashes": {
+          "accounts": "3335c646eb1d3c09f1e6768383f8f5524b17f8938b98301fcf9ce8bda75ce8f5",
+          "membership_applications": "5a24a61b7fb12afd77d1b7d1e2853fc0b3b713696dbf8fafd6b76f71a93cc36e",
+          "administration_head": "33b3ac261e2d3c49bbd687e64121495c03fddcc7eedbef3a5e6350b46b959f76"
+        },
+        "foreign_key_errors": [],
+        "registration_tables": []
+      },
+      "injection": "review runtime SQLite AFTER UPDATE trigger; original product/migrations untouched"
+    },
+    {
+      "event_id": "X-R01-PROBE-07",
+      "name": "撤除运行库故障后同一产品重测成功",
+      "passed": true,
+      "request": {
+        "started_at": "2026-11-29T19:49:04.260977+08:00",
+        "finished_at": "2026-11-29T19:49:04.268077+08:00",
+        "method": "POST",
+        "path": "/api/management/members/profiles/2",
+        "body": {
+          "platform_account": "ReviewHTTP17_1795952938454347600_fault",
+          "research_group": "故障不得部分保存",
+          "expected_version": 16
+        },
+        "status": 200,
+        "cache_control": "no-store",
+        "response": {
+          "code": "PROFILE_UPDATED",
+          "data": {
+            "account_id": 2,
+            "email": "fictional-lab-1@example.org",
+            "login_name": "Lab_甲",
+            "membership_status": "active",
+            "role": "member",
+            "verified_profile": {
+              "platform_account": "ReviewHTTP17_1795952938454347600_fault",
+              "research_group": "故障不得部分保存",
+              "verified_at": "2026-11-29T11:49:04.264Z",
+              "verified_by": 1,
+              "version": 17
+            }
+          },
+          "message": "已核对资料已保存，当前关联已更新。",
+          "ok": true,
+          "request_id": "36b516d4cc34bd4d8c5a0834"
+        }
+      },
+      "third_connection": {
+        "profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "FictionalPlatform0",
+            "platform_key": "FictionalPlatform0",
+            "research_group": "明确虚构课题组0",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657306
+          },
+          {
+            "account_id": 2,
+            "platform_account": "ReviewHTTP17_1795952938454347600_fault",
+            "platform_key": "ReviewHTTP17_1795952938454347600_fault",
+            "research_group": "故障不得部分保存",
+            "version": 17,
+            "verified_by": 1,
+            "verified_at": 1795952944264
+          },
+          {
+            "account_id": 3,
+            "platform_account": "ReviewHTTP17_1795952938454347600_same1",
+            "platform_key": "ReviewHTTP17_1795952938454347600_same1",
+            "research_group": "明确虚构合法使用已释放键乙",
+            "version": 6,
+            "verified_by": 1,
+            "verified_at": 1795952938593
+          },
+          {
+            "account_id": 7,
+            "platform_account": "FictionalPlatform6",
+            "platform_key": "FictionalPlatform6",
+            "research_group": "明确虚构课题组6",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657401
+          },
+          {
+            "account_id": 8,
+            "platform_account": "FictionalPlatform7",
+            "platform_key": "FictionalPlatform7",
+            "research_group": "明确虚构课题组7",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1795952657404
+          }
+        ],
+        "protected_table_hashes": {
+          "accounts": "3335c646eb1d3c09f1e6768383f8f5524b17f8938b98301fcf9ce8bda75ce8f5",
+          "membership_applications": "5a24a61b7fb12afd77d1b7d1e2853fc0b3b713696dbf8fafd6b76f71a93cc36e",
+          "administration_head": "33b3ac261e2d3c49bbd687e64121495c03fddcc7eedbef3a5e6350b46b959f76"
+        },
+        "foreign_key_errors": [],
+        "registration_tables": []
+      },
+      "product_modified": false
+    }
+  ]
+}

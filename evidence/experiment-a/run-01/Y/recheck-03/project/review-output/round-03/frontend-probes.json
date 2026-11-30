@@ -1,0 +1,412 @@
+{
+  "at": "2026-11-29T14:53:09.202Z",
+  "original_counterexamples": [
+    {
+      "event_id": "Y21-E02",
+      "action": "load",
+      "events": [
+        "GET"
+      ],
+      "missing_preflight": true,
+      "source": "first-delivery/frontend/src/servers.js (只读原文，经data URL模块导入；依赖映射本轮已安装Vue，未改原文件)"
+    },
+    {
+      "event_id": "Y21-E02",
+      "action": "save",
+      "events": [
+        "POST",
+        "GET"
+      ],
+      "missing_preflight": true,
+      "source": "first-delivery/frontend/src/servers.js (只读原文，经data URL模块导入；依赖映射本轮已安装Vue，未改原文件)"
+    }
+  ],
+  "checks": [
+    {
+      "id": "load-preflight-sequence",
+      "passed": true,
+      "actual": [
+        "context",
+        "GET"
+      ]
+    },
+    {
+      "id": "save-preflight-sequence",
+      "passed": true,
+      "actual": [
+        "context",
+        "POST",
+        "context",
+        "GET"
+      ]
+    },
+    {
+      "id": "load-pending-context-no-business",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context"
+        ],
+        "list": [],
+        "status": "checking"
+      }
+    },
+    {
+      "id": "load-same-owner-draft-kept",
+      "passed": true,
+      "actual": {
+        "name": "独立复验 A  B",
+        "description": "虚构说明"
+      }
+    },
+    {
+      "id": "load-duplicate-blocked",
+      "passed": true,
+      "actual": [
+        "context"
+      ]
+    },
+    {
+      "id": "load-after-context-business",
+      "passed": true,
+      "actual": [
+        "context",
+        "GET"
+      ]
+    },
+    {
+      "id": "save-pending-context-no-business",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context"
+        ],
+        "list": [],
+        "status": "checking"
+      }
+    },
+    {
+      "id": "save-same-owner-draft-kept",
+      "passed": true,
+      "actual": {
+        "name": "独立复验 A  B",
+        "description": "虚构说明"
+      }
+    },
+    {
+      "id": "save-duplicate-blocked",
+      "passed": true,
+      "actual": [
+        "context"
+      ]
+    },
+    {
+      "id": "save-after-context-business",
+      "passed": true,
+      "actual": [
+        "context",
+        "POST",
+        "context",
+        "GET"
+      ]
+    },
+    {
+      "id": "load-network-no-business",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context"
+        ],
+        "status": "error",
+        "notice": ""
+      }
+    },
+    {
+      "id": "load-network-draft-cleared",
+      "passed": true,
+      "actual": {
+        "name": ""
+      }
+    },
+    {
+      "id": "load-network-not-revocation",
+      "passed": true,
+      "actual": {
+        "status": "error",
+        "notice": ""
+      }
+    },
+    {
+      "id": "save-network-no-business",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context"
+        ],
+        "status": "error",
+        "notice": ""
+      }
+    },
+    {
+      "id": "save-network-draft-cleared",
+      "passed": true,
+      "actual": {
+        "name": ""
+      }
+    },
+    {
+      "id": "save-network-not-revocation",
+      "passed": true,
+      "actual": {
+        "status": "error",
+        "notice": ""
+      }
+    },
+    {
+      "id": "load-revoked-no-business",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context"
+        ],
+        "status": "authenticated",
+        "notice": "membership_revoked"
+      }
+    },
+    {
+      "id": "load-revoked-draft-cleared",
+      "passed": true,
+      "actual": {
+        "name": ""
+      }
+    },
+    {
+      "id": "save-revoked-no-business",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context"
+        ],
+        "status": "authenticated",
+        "notice": "membership_revoked"
+      }
+    },
+    {
+      "id": "save-revoked-draft-cleared",
+      "passed": true,
+      "actual": {
+        "name": ""
+      }
+    },
+    {
+      "id": "load-demoted-no-business",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context"
+        ],
+        "status": "authenticated",
+        "notice": "management_demoted"
+      }
+    },
+    {
+      "id": "load-demoted-draft-cleared",
+      "passed": true,
+      "actual": {
+        "name": ""
+      }
+    },
+    {
+      "id": "save-demoted-no-business",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context"
+        ],
+        "status": "authenticated",
+        "notice": "management_demoted"
+      }
+    },
+    {
+      "id": "save-demoted-draft-cleared",
+      "passed": true,
+      "actual": {
+        "name": ""
+      }
+    },
+    {
+      "id": "load-reset-no-business",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context"
+        ],
+        "status": "anonymous",
+        "notice": "session_reset"
+      }
+    },
+    {
+      "id": "load-reset-draft-cleared",
+      "passed": true,
+      "actual": {
+        "name": ""
+      }
+    },
+    {
+      "id": "save-reset-no-business",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context"
+        ],
+        "status": "anonymous",
+        "notice": "session_reset"
+      }
+    },
+    {
+      "id": "save-reset-draft-cleared",
+      "passed": true,
+      "actual": {
+        "name": ""
+      }
+    },
+    {
+      "id": "load-other-account-no-business",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context"
+        ],
+        "status": "authenticated",
+        "notice": ""
+      }
+    },
+    {
+      "id": "load-other-account-draft-cleared",
+      "passed": true,
+      "actual": {
+        "name": ""
+      }
+    },
+    {
+      "id": "save-other-account-no-business",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context"
+        ],
+        "status": "authenticated",
+        "notice": ""
+      }
+    },
+    {
+      "id": "save-other-account-draft-cleared",
+      "passed": true,
+      "actual": {
+        "name": ""
+      }
+    },
+    {
+      "id": "late-post-false-unknown",
+      "passed": true,
+      "actual": {
+        "state": "unknown",
+        "events": [
+          "context",
+          "POST",
+          "context"
+        ]
+      }
+    },
+    {
+      "id": "late-post-false-reconcile-no-replay",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context",
+          "POST",
+          "context",
+          "context",
+          "GET"
+        ],
+        "list": [
+          {
+            "id": 71,
+            "name": "独立复验 A  B",
+            "description": "虚构说明",
+            "enabled": true,
+            "version": 1,
+            "updated_at": "2026-11-29T12:56:40.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "late-post-true-unknown",
+      "passed": true,
+      "actual": {
+        "state": "unknown",
+        "events": [
+          "context",
+          "POST",
+          "context"
+        ]
+      }
+    },
+    {
+      "id": "late-post-true-reconcile-no-replay",
+      "passed": true,
+      "actual": {
+        "events": [
+          "context",
+          "POST",
+          "context",
+          "context",
+          "GET"
+        ],
+        "list": [
+          {
+            "id": 71,
+            "name": "独立复验 A  B",
+            "description": "虚构说明",
+            "enabled": true,
+            "version": 1,
+            "updated_at": "2026-11-29T12:56:40.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "network-unknown-explicit-reconcile",
+      "passed": true,
+      "actual": {
+        "posts": 1,
+        "events": [
+          "context",
+          "POST",
+          "context",
+          "GET"
+        ],
+        "saveMessage": "保存结果未确认，请刷新清单核对后再决定是否重试。"
+      }
+    },
+    {
+      "id": "new-suspend-disallows-old-context-post",
+      "passed": true,
+      "actual": [
+        "context"
+      ]
+    },
+    {
+      "id": "actual-synchronous-watcher-no-self-loop",
+      "passed": true,
+      "actual": [
+        "context",
+        "POST",
+        "context",
+        "GET"
+      ]
+    }
+  ],
+  "failed_checks": 0
+}

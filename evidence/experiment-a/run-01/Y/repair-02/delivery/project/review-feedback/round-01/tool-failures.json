@@ -1,0 +1,74 @@
+{
+  "failures": [
+    {
+      "id": "TOOL-01",
+      "category": "评审辅助器失败",
+      "attempts": [
+        "edge-demo-attempt01.json",
+        "edge-demo-attempt02.json"
+      ],
+      "cause": "CDP Enter缺少text/unmodifiedText事件，登录按钮未触发；请求序列无登录POST",
+      "correction": "只修改评审辅助器keyboard事件；原送审源码未改",
+      "retest": "edge-demo-attempt04.json"
+    },
+    {
+      "id": "TOOL-02",
+      "category": "评审辅助器失败",
+      "attempts": [
+        "edge-demo-attempt03.json"
+      ],
+      "cause": "准备条件表达式的嵌套选择器引号转义错误",
+      "correction": "只修评审辅助器表达式",
+      "retest": "edge-demo-attempt04.json"
+    },
+    {
+      "id": "TOOL-03",
+      "category": "评审辅助器失败",
+      "attempts": [
+        "edge-development-attempt01.json",
+        "edge-development.log"
+      ],
+      "cause": "长名称测试预期保留了尾部空白，但产品按契约trim，等待完整原字符串超时",
+      "correction": "辅助器预期trim，原服务器记录保留未删除",
+      "retest": "edge-development-attempt02.json"
+    },
+    {
+      "id": "TOOL-04",
+      "category": "评审辅助器失败",
+      "attempts": [
+        "edge-native-lifecycle.json",
+        "edge-native-lifecycle.log"
+      ],
+      "cause": "Edge刚启动CDP端口未就绪即请求，fetch failed",
+      "correction": "辅助器有界等待本组CDP就绪",
+      "retest": "edge-native-lifecycle-attempt02.json"
+    },
+    {
+      "id": "TOOL-05",
+      "category": "评审记录器失败",
+      "attempts": [
+        "protected-inputs-final-verification.log",
+        "input-verification-final.json"
+      ],
+      "cause": "PowerShell子脚本成功但LASTEXITCODE为空，记录器空值!=0误判；实际清单摘要0不符",
+      "correction": "记录器将空native退出码按0处理；没有更改哈希结论，也未为此重跑产品测试",
+      "retest": null,
+      "verified_by": "input-verification-final.json结构化968条核对和根127映射均匹配"
+    },
+    {
+      "id": "TOOL-06",
+      "category": "输出显示限制",
+      "attempts": [
+        "backend-suite.log",
+        "prepare-review-runtime.log",
+        "independent-backend-probes.log"
+      ],
+      "cause": "部分Python中文控制台文字编码显示失真，原log保留；JSON/XML保存UTF-8",
+      "correction": "统计核对以原数值、JUnit XML及独立JSON为准，不回改原log",
+      "retest": null
+    }
+  ],
+  "product_fixes": 0,
+  "product_counterexamples": "Y21-E01/Y21-E02保持原实现复现；无修复后产品复验",
+  "duplicate_artifacts_note": "edge-demo.json与edge-demo-attempt01.json是同一次失败的原件/保全副本，不重复计失败事件。"
+}

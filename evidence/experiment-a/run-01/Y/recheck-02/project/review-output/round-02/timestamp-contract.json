@@ -1,0 +1,61 @@
+{
+  "at": "2026-11-29T21:19:45.889918+08:00",
+  "finding_id": "Y21-F03",
+  "event_id": "Y21-E03",
+  "source": "technical-contract.md §1 第7行：时刻库存UTC毫秒，接口转换为带Z的ISO8601；PC-12输出Z约束",
+  "request": {
+    "method": "POST",
+    "path": "/api/management/servers",
+    "body": {
+      "name": "独立时间契约核验 2026-11-29T21:19:45.883727+08:00",
+      "description": "只核对已批准的接口时间表示"
+    }
+  },
+  "create_response": {
+    "status": 201,
+    "body": {
+      "code": "SERVER_CREATED",
+      "data": {
+        "server": {
+          "description": "只核对已批准的接口时间表示",
+          "enabled": true,
+          "id": 4,
+          "name": "独立时间契约核验 2026-11-29T21:19:45.883727+08:00",
+          "updated_at": 1795958385885,
+          "version": 1
+        }
+      },
+      "message": "服务器清单已保存。",
+      "ok": true,
+      "request_id": "aa93ca99ebcff646ce0b501f"
+    }
+  },
+  "read_response": {
+    "status": 200,
+    "selected_server": {
+      "description": "只核对已批准的接口时间表示",
+      "enabled": true,
+      "id": 4,
+      "name": "独立时间契约核验 2026-11-29T21:19:45.883727+08:00",
+      "updated_at": 1795958385885,
+      "version": 1
+    }
+  },
+  "database": {
+    "id": 4,
+    "name": "独立时间契约核验 2026-11-29T21:19:45.883727+08:00",
+    "description": "只核对已批准的接口时间表示",
+    "created_by": 1,
+    "created_at": 1795958385885,
+    "enabled": 1,
+    "version": 1,
+    "updated_at": 1795958385885
+  },
+  "expected_api_updated_at": "2026-11-29T13:19:45.885Z",
+  "actual_json_type": "int",
+  "expectation_satisfied": false,
+  "storage_contract_satisfied": true,
+  "introduced_in_fix": "first-delivery创建/读取响应没有updated_at；本次修改backend/app/data/servers.py首次将库存毫秒直接暴露到接口",
+  "impact": "按正式接口契约解析ISO8601的调用者不能消费该字段；前端直接new Date(number)可显示北京时间，不代表统一API时间契约已满足。",
+  "blocked_events": []
+}

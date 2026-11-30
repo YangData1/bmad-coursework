@@ -75,7 +75,8 @@ def test_real_revocation_retains_original_identity_profile_application_and_conta
     assert revoke(head, target).json['code'] == 'ALREADY_REVOKED'
     assert snapshot(app.config['DATABASE_PATH']) == after
     with opened(app.config['DATABASE_PATH']) as third:
-        assert not third.execute("SELECT name FROM sqlite_master WHERE name IN ('servers','registrations')").fetchall()
+        assert not third.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
+        assert third.execute('SELECT count(*) FROM servers').fetchone()[0] == 0
         assert third.execute('PRAGMA foreign_key_check').fetchall() == []
     print('AC02/04/07：正式撤销→旧Cookie新共享请求403/零共享，原ID/邮箱/hash/登录版本/profile/申请/head不变；有效对照可联系目标，重复无写入。')
 

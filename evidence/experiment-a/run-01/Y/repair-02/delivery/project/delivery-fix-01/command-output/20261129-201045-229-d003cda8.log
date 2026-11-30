@@ -1,0 +1,47 @@
+✔ Y21-F02/Y21-E02：load业务请求前重核真实createAuth (1.974ms)
+✔ Y21-F02/Y21-E02：save业务请求前重核真实createAuth (0.6211ms)
+✔ Y21-F02：load核实期间清旧清单、禁止业务、同一管理者草稿保留 (1.1445ms)
+✔ Y21-F02：save核实期间清旧清单、禁止业务、同一管理者草稿保留 (0.4832ms)
+✔ Y21-F02：load前重核network时不发业务，不伪报撤销 (0.5102ms)
+✔ Y21-F02：load前重核revoked时不发业务，不伪报撤销 (0.4371ms)
+✖ Y21-F02：load前重核demoted时不发业务，不伪报撤销 (1.4105ms)
+✔ Y21-F02：load前重核reset时不发业务，不伪报撤销 (0.2689ms)
+✔ Y21-F02：load前重核other-account时不发业务，不伪报撤销 (0.2556ms)
+✔ Y21-F02：save前重核network时不发业务，不伪报撤销 (0.264ms)
+✔ Y21-F02：save前重核revoked时不发业务，不伪报撤销 (0.2268ms)
+✔ Y21-F02：save前重核demoted时不发业务，不伪报撤销 (0.1766ms)
+✔ Y21-F02：save前重核reset时不发业务，不伪报撤销 (0.1558ms)
+✔ Y21-F02：save前重核other-account时不发业务，不伪报撤销 (0.1792ms)
+✔ Y21-F02：普通成员降级后仍可读成员清单，但不能继续管理页读取 (0.1905ms)
+✔ Y21-F02：POST在途核实后晚success不回填、不重放，主动读取核对 (3.7486ms)
+✔ Y21-F02：POST在途核实后晚failure不回填、不重放，主动读取核对 (0.5098ms)
+✔ Y21-F02：操作前context晚到遇到新的挂起则不发POST (0.3437ms)
+✔ Y21-F02：同一管理者确定拒绝保留输入/字段；下一次动作仍先核实 (0.2638ms)
+✔ Y21-F02：页面同款同步身份监听不在自身重核后重复加载或无限核实 (0.5305ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 19
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.403
+
+✖ failing tests:
+
+test at frontend\tests\servers-fix01.test.js:60:3
+✖ Y21-F02：load前重核demoted时不发业务，不伪报撤销 (1.4105ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/Y/project/frontend/tests/servers-fix01.test.js:74:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

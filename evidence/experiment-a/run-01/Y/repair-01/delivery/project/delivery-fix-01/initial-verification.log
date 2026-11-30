@@ -1,0 +1,813 @@
+**********************
+PowerShell transcript start
+Start time: 20261129200544
+Username: DESKTOP-DCHUEDR\A
+RunAs User: DESKTOP-DCHUEDR\A
+Configuration Name: 
+Machine: DESKTOP-DCHUEDR (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Users\A\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\powershell\pwsh.dll -Command try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+New-Item -ItemType Directory -Path delivery-fix-01 | Out-Null
+$stage = [ordered]@{started_at='2026-11-29T20:05:26+08:00';chat_id='';effective_effort='';waiting='';settings_source='用户在本原Y开发聊天界面核实并于本条授权消息报告';reported_model='6.1sol';reported_reasoning='High';reported_permissions='Full access';new_inputs=@('本轮修复授权原文','review-feedback/round-01反馈包：首评报告/发现/原契约摘录及来源/包内反例日志');initial_oral_only=$false;scope=@('Y21-F01/Y21-E01','Y21-F02/Y21-E02');independent_close=$false;human_acceptance=$null;points=58;seven_day_observation_started=$false}
+$stage | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath delivery-fix-01/session.json -Encoding utf8
+Start-Transcript -LiteralPath delivery-fix-01/initial-verification.log | Out-Null
+$packet = (Resolve-Path -LiteralPath review-feedback/round-01).Path
+$manifestPath = Join-Path $packet 'packet-manifest.json'
+$expected = (Get-Content -LiteralPath (Join-Path $packet 'packet-manifest.sha256') -Raw).Trim().Split()[0]
+$actual = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($expected -ne $actual) { throw 'packet-manifest摘要不符' }
+$manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+foreach ($record in $manifest.files) {
+    if ([IO.Path]::IsPathRooted($record.path)) { throw '反馈包存在绝对路径' }
+    $target = [IO.Path]::GetFullPath((Join-Path $packet $record.path))
+    if (-not $target.StartsWith($packet + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw '反馈包path越界' }
+    if ((Get-Item -LiteralPath $target).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw '反馈包包含链接' }
+    if ((Get-Item -LiteralPath $target).Length -ne $record.bytes -or (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -ne $record.sha256) { throw ('反馈文件摘要不符：'+$record.path) }
+}
+Write-Output ('反馈包摘要及包内相对路径核验通过：' + $manifest.files.Count + '项。未解析历史outputs-manifest中的路径。')
+foreach ($name in @('REPAIR-FEEDBACK-README.md','report.md','findings.json','contract-excerpts.md','contract-sources.json')) {
+    Write-Output ('文件：'+$name)
+    Get-Content -LiteralPath (Join-Path $packet $name)
+}
+Stop-Transcript | Out-Null
+Process ID: 115112
+PSVersion: 7.6.4
+PSEdition: Core
+GitCommitId: 7.6.4
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+反馈包摘要及包内相对路径核验通过：101项。未解析历史outputs-manifest中的路径。
+文件：REPAIR-FEEDBACK-README.md
+# Y首评反馈修复包
+
+准备观测：2026-11-29T20:02:27.077347+08:00。仅是修复输入准备，尚未授权或执行实际修改。本包98份原证据逐字节来自Y自己的已封存首评，另提供对应批准契约摘录及来源摘要，不含另一条件新增材料。
+
+先读report.md、findings.json、contract-excerpts.md及contract-sources.json；必要时读本包对应反例/原日志。packet-manifest.json的path相对本包。原outputs-manifest的path仍相对原评审project，只是保留原件，不应据其路径访问外部。复制到此的复现辅助器不能未经核对路径/秘密/启动方式就直接执行；需要时在Y自己的tools/runtime改成新的复现辅助器。
+
+范围是Y21-F01/Y21-E01及Y21-F02/Y21-E02：补齐本故事初始对象字段/状态和操作前身份核实；沿原问题ID保留修前失败、修复、自检、重测。产品修复后是否关闭由原Y评审聊天决定。
+
+已应用0001—0006迁移原字节和摘要保持，使用下一份新增迁移升级，验证空库及包含本轮虚构清单项的旧库、备份/重启/原ID及内容保持；不删库、不prepare覆盖、不编造历史字段。不要提前实现改名、启停或登记来补缺口。
+
+原delivery/、runtime/y-source-baseline和本review-feedback包保持只读。修后交付另写delivery-fix-01/；不要直接运行会覆盖原delivery的旧打包器。需要打包工具时另写本阶段新工具。新清单明确基线→首交付→修后的差异关系，不能用原基线号代替修后实际文件摘要。
+
+反馈阶段新增材料及其读取/澄清、有效投入/等待有实测才填，缺测留空；首轮需修改、原开发失败/修复与首评结果不回写，done前修复和done后返工分开。当前仍review/58点，无人工接受/整合或接受后7天观察。
+
+只在原Y目录实施和使用本组虚构库/MockSMTP，不读原评审目录、协调区、主项目或其他条件；不读取个人库/配置/凭据，不真实发信、不操作AutoDL、不执行Git暂存提交推送，无子agent。新交付后停服务、回协调封存，再向原Y评审聊天提供独立修复副本复验。
+文件：report.md
+# Y / 故事2.1 首轮独立代码评审
+
+首轮结论：**需修改**。发现2项P2，均未修复；本故事不通过首轮评审。此结论不等于A人工接受，不标done，累计接受仍58点，接受后7天返工观察未开始。
+
+开始：2026-11-29 18:53:44 +08:00。结论冻结：2026-11-29T19:20:00.135733+08:00。工作目录：`D:\CourseLabs\ExperimentA\run-01\review-Y\project`。同日边界：2026-11-30 00:00 +08:00；本轮在边界前完成。可核对聊天ID留空，执行会话号和可视化UUID没有用作聊天ID。
+
+操作者在本新评审聊天确认6.1sol / High / Full access、同一电脑和Codex宿主；不推测后端型号，其余不可核实设置留空。中文、顺序工作，无子agent，未调用主项目或全局同名项目技能。
+
+## 首轮发现
+
+### Y21-F01 · P2 · 缺少服务器初始清单状态、版本和更新时间
+
+位置：`backend/migrations/0006_servers.sql:1–7`、`backend/app/data/servers.py:4–13`、`frontend/src/views/ServersView.vue:58–62`。
+
+AC-2.1-01要求新增对象带enabled=true及初始version/updated_at，AC-04要求成员读取一致的清单启用状态，AC-12要求这些值持久化。实际0006只有id/name/description/created_by/created_at，接口仅返回id/name/description，两个页面均没有清单状态。新增→另一成员读取→停服重启闭环能够保持现有三字段，却无法满足上述状态和版本断言。
+
+证据：`backend-probes.json`中的schema、首个创建请求/响应及第三连接记录，`edge-demo-attempt04.json`的counterexamples及`edge-demo-attempt04-member-1280.png`，`edge-process-restart.json`。`name`可同时承担显示名/规范键，不以字段拼写差异凑问题；实质缺失是enabled/version/updated_at及清单状态。需要补当前对象合同，不要求实现未来改名或启停。
+
+### Y21-F02 · P2 · 清单操作前没有重新核实当前身份
+
+位置：`frontend/src/servers.js:34–39、54–63`、`frontend/src/views/ServersView.vue:17–19`。
+
+AC-2.1-07、PC-08和technical-contract §3.2明确要求操作前核实。实际save/load只检查内存里的allowed/canSave，随后直接发业务请求；部分拒绝后才auth.check。页面保持前台时，新增不会先重核，敏感内容也没有经历操作前核实阶段。Edge真实键盘提交的请求序列与真实createAuth/createServers独立probe均确认新增context检查次数为0。
+
+证据：`edge-demo-attempt04.json#/counterexamples/0`、`frontend-probes.json#/counterexamples/0`。服务端逐请求及锁后授权独立测试有效，未据此认定越权或共享数据泄露；本发现仅针对缺失的前端契约步骤。计一次(Y21-E02, PC-08)。AD-4核心会话/后端授权选择仍成立，不将相关性自动计作ADR冲突。
+
+## 输入、完整差异与隔离
+
+共同基线声明及BASELINE-ID均为`7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5`。已独立重算SHA-256：REVIEW-INPUTS的608个条目、标准202个条目、submission的158个条目（路径相对submission），合计968次清单核对；根可运行副本另有127个对应文件核验，全部相符。收口复核仍0不符。baseline/code的111项及baseline/tools原运行器只读。
+
+完整读取AGENTS及project-context（预检已完整读取且上下文保留）、完整PRD及三份生效修订、架构AD-1—AD-7、technical-contract、verification-plan、local-runbook、DESIGN、EXPERIENCE、epics故事2.1全文/适用AR/UX及相关批准决定、metrics-protocol。202是完整标准清单的份数，不声称202份均进行了全文语义审阅。`read-scope.json`记录读取范围。
+
+完整审查原交付baseline.diff的1261行和auxiliary.diff，并读取当前接口/服务/数据/迁移/Vue及共用授权、错误、路由、事务和配置路径。独立重建全部27个差异块（14个共同基线文件修改、1个运行器修改、12个新增源码/测试/工具），与差异及source-files清单一致；未只看开发者摘要。开发SELF-CHECK及日志历史只作来源，未作为本次通过证据。
+
+只使用本project内部项目材料；未读取父/兄弟、原开发、其他条件、coordinator、主项目或个人项目资料，未执行Git/远程项目检索。原需求/交付说明中的旧开发路径未跟随访问。历史规则冻结/数字和规划reviews/前置接受保持原字节，仅用于追溯；当前状态按REVIEW-STATUS接续，不重复确认G-A。
+
+## 实际验证与工具限制
+
+| 检查 | 实际结果及边界 |
+| --- | --- |
+| 工具/依赖 | Python3.14.5、SQLite3.50.4、uv0.13.9、Node24.16.0、npm11.13.0；按锁独立安装，未升级依赖 |
+| 后端回归 | 488 passed、1 deselected；按共同约定忽略test_git_checkout.py及指定原Git历史用例，**不称全量通过**；Junit及原输出保留 |
+| 前端回归 | 231 passed、0 failed；这是独立重跑，不是照抄开发自检 |
+| 构建 | Vite8.3.8构建51模块；输出runtime/build，不覆盖封存frontend/dist |
+| 独立后端probe | 70项预期行为检查符合；另保存F01契约反例。真实请求/文件库/CSRF、同/不同名独立连接竞争、第三连接、锁后失权、真实撤销/找回、5秒忙碌/故障回滚、备份升级及原数据保持 |
+| 独立前端probe | 6项行为/对比度检查符合；另保存F02契约反例。真实模块核实失败、同步清内容、旧响应、未知不重放及核对 |
+| 实际Edge | 158.0.4370.45，headless=new，独立新user-data-dir/cache；通过CDP输入/Tab/Enter操作，**不是A人工验收** |
+| 浏览器检查 | 成功运行共36个断言：demo18、identity11、process-restart1、development2、native-lifecycle4；截图、网络元数据、DOM及窗口尺寸另存 |
+| 两运行模式 | Waitress构建后同源demo、Vite5141→development5041代理均完成真实键盘新增/跨会话读取；8041真正停服后重启，同ID/内容保持 |
+| 窗口/可操作性 | 1280×720 CSS px、deviceScaleFactor=1；1440px参考及900/640px；字段错误关联与焦点、长文本/HTML转义及无整页横溢。无实际宽表，未声称额外表格操作 |
+| 生命周期 | 延迟响应/身份重核控制用合成事件，明确记录；另以浏览器原生历史后退触发实际pagehide/pageshow并验证撤销后的旧页清理 |
+| 停止 | 本轮所有服务均Ctrl+C，Edge以专用CDP Browser.close关闭；8041/5041/5141/9241均0监听 |
+
+依赖环境在runtime/.venv，uv/npm缓存及空配置显式定向runtime；前端依赖生成在frontend/node_modules，构建在runtime/build，测试临时路径在runtime。没有借用开发/主项目环境。虚构口令、OTP、Cookie、flow/grant和配置秘密未写入报告或截图内容；新建的私有资料仅留runtime。MockSMTP替代真实邮件，真实邮件0；未操作AutoDL。库/SMTP守卫blocked_events为空。Full access为受控读取，未宣称操作系统强隔离或完整文件访问系统审计。
+
+工具失败与产品反例分开：Edge前两次因CDP Enter缺文本事件未提交，第三次为辅助器选择器表达式转义；开发路径首次预期漏trim尾部空白；原生生命周期首次CDP启动尚未就绪。均保留各次JSON/log及另存重测。收口校验脚本实际0不符，PowerShell记录器因空LASTEXITCODE误报失败，保留原记录并修正记录器的空值处理；没有修改或重测产品来改变反例。部分Python中文控制台输出发生编码显示失真，结构化UTF-8 JSON/XML和数值结果用于核对，不补造或改写原log。详见tool-failures.json。
+
+## 逐AC覆盖
+
+“已测”仅指本故事当前适用断言；失败行同时保留已通过子项，不将其整项标通过。原始标准没有改写。
+
+| AC | 状态 | 证据范围及限制 | 问题 |
+| --- | --- | --- | --- |
+| AC-2.1-01 | 失败 | head/admin新增、另一成员读取、其他对象保持和重启已测；初始enabled/version/updated_at及状态展示缺失。 | Y21-F01 |
+| AC-2.1-02 | 已测 | 空/Unicode全空白拒绝，首尾空白去除、内部字符/大小写/可选说明、长名称和HTML文本保持；前端字段纠错及后端独立校验。 | — |
+| AC-2.1-03 | 已测 | 重名409、字段旁反馈及第三连接原内容不变；BINARY唯一约束；未来真实停用对象重名后续接续。 | — |
+| AC-2.1-04 | 失败 | 另一有效成员读取同一稳定ID/名称/说明、无管理按钮，无假登记/P07；清单启用状态缺失。 | Y21-F01 |
+| AC-2.1-05 | 已测 | 已存在清单和1.5 profile正向对照；匿名/none/pending/rejected/revoked及重申拒绝；普通成员伪造及缺少/错误CSRF拒绝、无写入/无共享数据。 | — |
+| AC-2.1-06 | 已测 | 同名和不同名均以两个客户端/独立连接重叠请求，含SQL锁轨迹及第三连接内容核对；不是NFR-2。 | — |
+| AC-2.1-07 | 失败 | 锁后降权/撤销/版本失效拒绝、真实撤销/真实找回后旧Cookie拒绝、旧响应不回填均已测；操作前重核缺失。合成事件及原生历史后退分开留证。 | Y21-F02 |
+| AC-2.1-08 | 已测 | 插入后提交前注入故障全部回滚；默认5秒忙碌503 DATABASE_BUSY及第三连接不变；事务负责人和finally关闭已读。 | — |
+| AC-2.1-09 | 已测 | 实际Edge服务端提交后的Response阶段断开，页面结果未确认；仅一次POST，人工键盘刷新核对已保存记录及API ID；未自动重放。字段输入保留、防重复由模型/模板及回归覆盖。 | — |
+| AC-2.1-10 | 已测 | 真实空库、延后读取的loading、503读取失败、手动重试、GET前后逐行不变，深链接及未知API/静态404；没有把错误当空。 | — |
+| AC-2.1-11 | 已测 | Edge158.0.4370.45 headless=new，1280×720/100%及1440px、900/640px，真实CDP Tab/Enter/输入，字段标签关联/焦点、长文本转义/换行，实页tokens与五组对比度。未宣称A人工、OS切窗实测或完整无障碍认证。 | — |
+| AC-2.1-12 | 失败 | 空库、含既有账号/profile/head的v5升级/备份/幂等、外键/原迁移字节、真实停服重启、Vite代理及Waitress构建模式已测；所要求状态/version/updated_at不存在，不能确认其持久化。 | Y21-F01 |
+
+逐项证据数组与后续接续见findings.json。AC-01/04/07/12失败，其余8项当前范围已测。未进行OS窗口切换的人手操作、完整无障碍认证、A本人检查/接受；这些缺测不冒充成功。原生后退已补真实浏览器证据。
+
+## PC、ADR与DOD口径
+
+| PC | 检查范围 | 本轮事件对计数 | 结果说明 |
+| --- | --- | --- | --- |
+| PC-01 | 已测当前范围 | 0 | 共享读事务和写锁后的当前权限；真实撤销/重置/伪造拒绝。 |
+| PC-02 | 已测当前范围 | 0 | 接口/服务/数据分层，最外层显式提交/回滚，中段故障回滚。 |
+| PC-03 | 后续接续 | 留空 | 登记实体未引入，未执行登记NFR-2。 |
+| PC-04 | 后续接续 | 留空 | 更新/按原登记ID结束尚未引入。 |
+| PC-05 | 后续接续 | 留空 | 停用/管理关闭/重新启用尚未引入；不为补字段预建功能。 |
+| PC-06 | 已测当前范围 | 0 | 迁移保持原账号/申请/profile；真实重申/拒审/重审沿原账号。 |
+| PC-07 | 已测复用范围 | 0 | 合法CLI引导、head保持及当前解析；真实任免/交接后续接续。 |
+| PC-08 | 失败 | 1 | Y21-E02：操作前未核实；CSRF、清内容、旧响应及密码重置分支另已测。 |
+| PC-09 | 已测复用范围 | 0 | 真实原找回及两个旧登录失效；既有完整自动回归另有覆盖，无新增密码实现。 |
+| PC-10 | 已测复用范围 | 0 | 真实Mock注册/找回调用和既有回归；不新增邮件规则或宣称本故事完成全部三用途验收。 |
+| PC-11 | 已测复用范围 | 0 | MockSMTP、邮件构造受阻、无新增发送实现；真实邮件/未来接续不计通过。 |
+| PC-12 | 后续接续 | 留空 | 登记预计/时区派生尚未引入；当前服务器时间字段缺口列F01，不虚构预计验收。 |
+| PC-13 | 已测当前范围 | 0 | 统一JSON/401/403/409/422/503、no-store、失败不当空及未知不重放；当前故事对象字段缺口另列F01。 |
+| PC-14 | 已测当前范围 | 0 | 正式配色/导航/页面层级/标签/键盘/长文本；缺失清单状态是F01，不把普通字段缺陷自动计PC。 |
+| PC-15 | 已测当前范围 | 0 | 真实CSRF/迁移/外键，独立连接竞争及第三连接，隔离虚构库与MockSMTP。 |
+| PC-16 | 已测当前范围 | 0 | 升级前备份、幂等及数据保持，输入前后摘要一致，保留失败/排除/缺测。 |
+
+独立缺陷事件2；需修改问题2；已检查范围PC事件对1，去重键为Y21-E02+PC-08。已检查范围ADR冲突0：AD-1分层、AD-2同源Vue与两模式、AD-3 sqlite3/编号SQL/稳定ID/唯一、AD-4后端当前数据授权与Cookie、AD-5短事务/锁后重验均已核验；AD-6仅复用合法唯一head，AD-7无新增实现并使用MockSMTP。没有因普通字段缺陷或前端步骤遗漏自动添加ADR冲突。未来未检查范围留空，不能把0扩为所有未来功能。
+
+DOD-01：因四项AC存在失败不满足；DOD-02：首轮问题未关闭，不满足。DOD-03：本轮评审证据已生成，未擅自同步产品/批准标准。DOD-04：未进行A人工接受，留空。DOD-05：不修改故事/冲刺状态，不标done。DOD-06：本报告及证据可交接，剩余义务明确。未把独立评审当人工接受、老师门禁或外部价值。
+
+## 后续与封存
+
+本轮只记录，不修产品。后续修复须在两组首评均保全后由操作者安排，本聊天未传递发现给其他条件。首次结果不覆盖；如有复验另建round-02等目录。
+
+登记/P07和NFR-2完整30轮、完整NFR-1共享登记正向矩阵、改名/停用/启用、真实角色任免/交接与E1-R4按未来故事接续。FR-11登记闭环、FR-7完整计划查看、全系统FR/NFR均未计整项通过。
+
+个人有效投入/等待、可核对聊天ID、接受及接受后返工指标缺测留空；不从工具墙钟或故事点推算。新证据的摘要和写入清单见outputs-manifest.json、generated-files.json及io-summary.json。请操作者将本轮结果带回协调聊天封存；本聊天不访问该聊天或目录。
+文件：findings.json
+{
+  "round": "round-01",
+  "condition": "Y",
+  "story": "2.1",
+  "baseline": "7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5",
+  "started_at": "2026-11-29T18:53:44+08:00",
+  "conclusion_frozen_at": "2026-11-29T19:20:00.135733+08:00",
+  "conclusion": "需修改",
+  "product_changes_made": false,
+  "findings": [
+    {
+      "id": "Y21-F01",
+      "event_id": "Y21-E01",
+      "severity": "P2",
+      "priority": 2,
+      "category": "本故事缺陷",
+      "needs_modification": true,
+      "title": "保存并提供服务器的初始清单状态、版本与更新时间",
+      "locations": [
+        {
+          "path": "backend/migrations/0006_servers.sql",
+          "start": 1,
+          "end": 7
+        },
+        {
+          "path": "backend/app/data/servers.py",
+          "start": 4,
+          "end": 13
+        },
+        {
+          "path": "frontend/src/views/ServersView.vue",
+          "start": 58,
+          "end": 62
+        }
+      ],
+      "sources": [
+        {
+          "path": "_bmad-output/planning-artifacts/epics.md",
+          "anchor": "AC-2.1-01/04/12及数据边界",
+          "line": 2423
+        },
+        {
+          "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/technical-contract.md",
+          "anchor": "§1 servers对象"
+        }
+      ],
+      "expected": "新增服务器应保存enabled=true、初始version、updated_at；管理保存结果与成员清单提供同一对象的清单启用状态，并在重启后保留。",
+      "actual": "0006只有id/name/description/created_by/created_at；创建及读取仅返回id/name/description，P06/P11均无清单启用状态。因此状态、版本与更新时间的初始化/返回/持久化断言不成立。",
+      "reproduction": [
+        "本目录独立安装后运行review_runtime.py prepare及probes；在合法head会话POST /api/management/servers。",
+        "以第三连接执行PRAGMA table_info(servers)及SELECT * FROM servers；比对创建响应和GET /api/servers。",
+        "Edge在P09→P11真实键盘新增，另一成员P06读取并截图；实际停止重启后再次读取。"
+      ],
+      "evidence": [
+        "backend-probes.json#/schema",
+        "backend-probes.json#/contract_counterexamples/0",
+        "edge-demo-attempt04.json#/counterexamples",
+        "edge-demo-attempt04-member-1280.png",
+        "edge-process-restart.json"
+      ],
+      "scope_note": "name用作显示名与规范键的合并表示可满足精确判重；不以full_name/name_key字段拼写不同单列缺陷。不要求实现未来改名、启停或登记功能。",
+      "pc_violations": [],
+      "adr_conflicts": [],
+      "related_ad": [
+        "AD-3"
+      ],
+      "association_reason": "实质缺口为当前故事明确要求的对象字段和可见状态；没有证据表明已选择的sqlite3、编号SQL、稳定ID路线被替换，不自动升级为PC或ADR冲突。"
+    },
+    {
+      "id": "Y21-F02",
+      "event_id": "Y21-E02",
+      "severity": "P2",
+      "priority": 2,
+      "category": "本故事缺陷",
+      "needs_modification": true,
+      "title": "清单操作前重新核实当前身份",
+      "locations": [
+        {
+          "path": "frontend/src/servers.js",
+          "start": 34,
+          "end": 39
+        },
+        {
+          "path": "frontend/src/servers.js",
+          "start": 54,
+          "end": 63
+        },
+        {
+          "path": "frontend/src/views/ServersView.vue",
+          "start": 17,
+          "end": 19
+        }
+      ],
+      "sources": [
+        {
+          "path": "_bmad-output/planning-artifacts/epics.md",
+          "anchor": "AC-2.1-07",
+          "line": 2465
+        },
+        {
+          "path": "_bmad-output/project-context.md",
+          "anchor": "PC-08",
+          "line": 173
+        },
+        {
+          "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/technical-contract.md",
+          "anchor": "§3.2 操作前核实身份",
+          "line": 64
+        }
+      ],
+      "expected": "用户在P06/P11发起操作时先核实当前身份；核实期间隐藏未经确认的敏感内容，核实失败只给重试，明确失权后清理并按契约提醒。",
+      "actual": "save/load只读取内存中的allowed/canSave，随后直接POST/GET；auth.check只在部分拒绝之后执行。前台页面保持打开而未触发路由/切回时，新增或刷新不会先重新核实身份。",
+      "reproduction": [
+        "在已登录head的P11前台页面键盘填写并提交；记录Network.requestWillBeSent的请求顺序。",
+        "观察实际新增前没有GET /api/auth/context，只有CSRF获取（需要时）、POST及随后清单GET。",
+        "使用真实createAuth/createServers模块注入记录器，初始核实后调用save；操作新增的context核实次数为0。"
+      ],
+      "evidence": [
+        "edge-demo-attempt04.json#/counterexamples/0",
+        "frontend-probes.json#/counterexamples/0",
+        "frontend-probes.mjs",
+        "frontend-independent-probes.log"
+      ],
+      "scope_note": "后端每次请求及BEGIN IMMEDIATE后的当前授权已独立验证有效；本发现不是服务端越权、已证实泄露或要求实时推送。",
+      "pc_violations": [
+        "PC-08"
+      ],
+      "adr_conflicts": [],
+      "related_ad": [
+        "AD-4"
+      ],
+      "association_reason": "PC-08直接要求旧页按契约核实身份，且技术契约明确包含操作前，故计一次PC-08事件。AD-4的签名Cookie、逐请求服务端读取和锁后复核核心选择仍成立；不把相关前端步骤遗漏自动计作ADR冲突。"
+    }
+  ],
+  "ac_coverage": [
+    {
+      "ac": "AC-2.1-01",
+      "status": "失败",
+      "details": "head/admin新增、另一成员读取、其他对象保持和重启已测；初始enabled/version/updated_at及状态展示缺失。",
+      "findings": [
+        "Y21-F01"
+      ],
+      "evidence": [
+        "backend-probes.json",
+        "edge-demo-attempt04.json",
+        "edge-process-restart.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-02",
+      "status": "已测",
+      "details": "空/Unicode全空白拒绝，首尾空白去除、内部字符/大小写/可选说明、长名称和HTML文本保持；前端字段纠错及后端独立校验。",
+      "findings": [],
+      "evidence": [
+        "backend-probes.json",
+        "backend-suite.log",
+        "edge-demo-attempt04.json",
+        "edge-development-attempt02.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-03",
+      "status": "已测",
+      "details": "重名409、字段旁反馈及第三连接原内容不变；BINARY唯一约束；未来真实停用对象重名后续接续。",
+      "findings": [],
+      "evidence": [
+        "backend-probes.json",
+        "edge-demo-attempt04.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-04",
+      "status": "失败",
+      "details": "另一有效成员读取同一稳定ID/名称/说明、无管理按钮，无假登记/P07；清单启用状态缺失。",
+      "findings": [
+        "Y21-F01"
+      ],
+      "evidence": [
+        "backend-probes.json",
+        "edge-demo-attempt04.json",
+        "edge-demo-attempt04-member-1280.png"
+      ]
+    },
+    {
+      "ac": "AC-2.1-05",
+      "status": "已测",
+      "details": "已存在清单和1.5 profile正向对照；匿名/none/pending/rejected/revoked及重申拒绝；普通成员伪造及缺少/错误CSRF拒绝、无写入/无共享数据。",
+      "findings": [],
+      "evidence": [
+        "backend-probes.json",
+        "backend-suite.log",
+        "edge-demo-attempt04.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-06",
+      "status": "已测",
+      "details": "同名和不同名均以两个客户端/独立连接重叠请求，含SQL锁轨迹及第三连接内容核对；不是NFR-2。",
+      "findings": [],
+      "evidence": [
+        "backend-probes.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-07",
+      "status": "失败",
+      "details": "锁后降权/撤销/版本失效拒绝、真实撤销/真实找回后旧Cookie拒绝、旧响应不回填均已测；操作前重核缺失。合成事件及原生历史后退分开留证。",
+      "findings": [
+        "Y21-F02"
+      ],
+      "evidence": [
+        "backend-probes.json",
+        "frontend-probes.json",
+        "edge-identity.json",
+        "edge-native-lifecycle-attempt02.json",
+        "edge-demo-attempt04.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-08",
+      "status": "已测",
+      "details": "插入后提交前注入故障全部回滚；默认5秒忙碌503 DATABASE_BUSY及第三连接不变；事务负责人和finally关闭已读。",
+      "findings": [],
+      "evidence": [
+        "backend-probes.json",
+        "backend-suite.log"
+      ]
+    },
+    {
+      "ac": "AC-2.1-09",
+      "status": "已测",
+      "details": "实际Edge服务端提交后的Response阶段断开，页面结果未确认；仅一次POST，人工键盘刷新核对已保存记录及API ID；未自动重放。字段输入保留、防重复由模型/模板及回归覆盖。",
+      "findings": [],
+      "evidence": [
+        "edge-demo-attempt04.json",
+        "edge-demo-attempt04-unknown-submit.png",
+        "frontend-probes.json",
+        "frontend-suite.log"
+      ]
+    },
+    {
+      "ac": "AC-2.1-10",
+      "status": "已测",
+      "details": "真实空库、延后读取的loading、503读取失败、手动重试、GET前后逐行不变，深链接及未知API/静态404；没有把错误当空。",
+      "findings": [],
+      "evidence": [
+        "backend-probes.json",
+        "edge-demo-attempt04.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-11",
+      "status": "已测",
+      "details": "Edge158.0.4370.45 headless=new，1280×720/100%及1440px、900/640px，真实CDP Tab/Enter/输入，字段标签关联/焦点、长文本转义/换行，实页tokens与五组对比度。未宣称A人工、OS切窗实测或完整无障碍认证。",
+      "findings": [],
+      "evidence": [
+        "edge-demo-attempt04.json",
+        "edge-development-attempt02.json",
+        "frontend-probes.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-12",
+      "status": "失败",
+      "details": "空库、含既有账号/profile/head的v5升级/备份/幂等、外键/原迁移字节、真实停服重启、Vite代理及Waitress构建模式已测；所要求状态/version/updated_at不存在，不能确认其持久化。",
+      "findings": [
+        "Y21-F01"
+      ],
+      "evidence": [
+        "backend-probes.json",
+        "edge-process-restart.json",
+        "edge-development-attempt02.json",
+        "input-verification-final.json"
+      ]
+    }
+  ],
+  "pc_coverage": [
+    {
+      "pc": "PC-01",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "共享读事务和写锁后的当前权限；真实撤销/重置/伪造拒绝。"
+    },
+    {
+      "pc": "PC-02",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "接口/服务/数据分层，最外层显式提交/回滚，中段故障回滚。"
+    },
+    {
+      "pc": "PC-03",
+      "status": "后续接续",
+      "event_pc_pairs": null,
+      "notes": "登记实体未引入，未执行登记NFR-2。"
+    },
+    {
+      "pc": "PC-04",
+      "status": "后续接续",
+      "event_pc_pairs": null,
+      "notes": "更新/按原登记ID结束尚未引入。"
+    },
+    {
+      "pc": "PC-05",
+      "status": "后续接续",
+      "event_pc_pairs": null,
+      "notes": "停用/管理关闭/重新启用尚未引入；不为补字段预建功能。"
+    },
+    {
+      "pc": "PC-06",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "迁移保持原账号/申请/profile；真实重申/拒审/重审沿原账号。"
+    },
+    {
+      "pc": "PC-07",
+      "status": "已测复用范围",
+      "event_pc_pairs": 0,
+      "notes": "合法CLI引导、head保持及当前解析；真实任免/交接后续接续。"
+    },
+    {
+      "pc": "PC-08",
+      "status": "失败",
+      "event_pc_pairs": 1,
+      "notes": "Y21-E02：操作前未核实；CSRF、清内容、旧响应及密码重置分支另已测。"
+    },
+    {
+      "pc": "PC-09",
+      "status": "已测复用范围",
+      "event_pc_pairs": 0,
+      "notes": "真实原找回及两个旧登录失效；既有完整自动回归另有覆盖，无新增密码实现。"
+    },
+    {
+      "pc": "PC-10",
+      "status": "已测复用范围",
+      "event_pc_pairs": 0,
+      "notes": "真实Mock注册/找回调用和既有回归；不新增邮件规则或宣称本故事完成全部三用途验收。"
+    },
+    {
+      "pc": "PC-11",
+      "status": "已测复用范围",
+      "event_pc_pairs": 0,
+      "notes": "MockSMTP、邮件构造受阻、无新增发送实现；真实邮件/未来接续不计通过。"
+    },
+    {
+      "pc": "PC-12",
+      "status": "后续接续",
+      "event_pc_pairs": null,
+      "notes": "登记预计/时区派生尚未引入；当前服务器时间字段缺口列F01，不虚构预计验收。"
+    },
+    {
+      "pc": "PC-13",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "统一JSON/401/403/409/422/503、no-store、失败不当空及未知不重放；当前故事对象字段缺口另列F01。"
+    },
+    {
+      "pc": "PC-14",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "正式配色/导航/页面层级/标签/键盘/长文本；缺失清单状态是F01，不把普通字段缺陷自动计PC。"
+    },
+    {
+      "pc": "PC-15",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "真实CSRF/迁移/外键，独立连接竞争及第三连接，隔离虚构库与MockSMTP。"
+    },
+    {
+      "pc": "PC-16",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "升级前备份、幂等及数据保持，输入前后摘要一致，保留失败/排除/缺测。"
+    }
+  ],
+  "metrics": {
+    "independent_defect_events": 2,
+    "requires_modification": 2,
+    "pc_event_pairs": [
+      {
+        "event_id": "Y21-E02",
+        "pc": "PC-08"
+      }
+    ],
+    "pc_violation_count_in_checked_scope": 1,
+    "adr_event_pairs": [],
+    "adr_conflict_count_in_checked_scope": 0,
+    "scope_note": "上述0/1仅属于已实际审查的本故事适用范围；未来或未检查项目计数为null；关联AD不等于已确认冲突。",
+    "first_round_pass": false,
+    "human_acceptance": null,
+    "accepted_points": 58,
+    "personal_active_minutes": null,
+    "personal_wait_minutes": null,
+    "rework_after_acceptance": null,
+    "post_acceptance_7_day_observation_started": false,
+    "chat_id": null
+  },
+  "future_followups": [
+    "2.2登记/P07及NFR-2完整30轮",
+    "2.3完整计划/联系信息及全系统NFR-1",
+    "改名/停用/启用及真实任免/交接E1-R4"
+  ],
+  "not_executed": [
+    "共同约定排除backend/tests/test_git_checkout.py",
+    "共同约定deselect原Git历史迁移用例",
+    "A本人验收/接受",
+    "真实SMTP及AutoDL",
+    "OS窗口切换、手动鼠标体验及完整无障碍验收"
+  ],
+  "service_stop_evidence": "service-stop-final.json"
+}
+文件：contract-excerpts.md
+# Y自身问题的原契约摘录（修复阶段新增输入）
+
+以下内容逐字摘自本条件首评已经使用的同版完整标准；不是新需求或为迁就实现降低的标准。原始路径仅是来源标识，不能据此访问主项目或其他评审目录。仅提供2.1及本组问题需要的原文，不含其他条件的代码、提示或结果。
+
+本包是首评反馈后的新增材料，应单列记录；不能将修复后的交付描述为仍只获得初始口述需求。故事2.1完整当期AC用于防止修复破坏已测分支；未来登记/改名/启停/角色业务仍不实施。
+
+来源标识：_bmad-output/planning-artifacts/epics.md
+原完整文件SHA-256：1c212db5a397b1b80d94eded4cd35e984f2709eafa874290e1e1f4aaa76552bc
+
+### 故事2.1：新增服务器并让有效成员在清单中找到
+
+作为负责维护可使用服务器清单的管理员或主管理员，
+我希望将原平台服务器的完整名称及必要识别说明加入本系统，并让有效成员在清单中找到，
+以便大家认准同一个登记目标，后续围绕原服务器共享使用计划。
+
+**规划状态：** D-100已确认（2026-11-22）。
+
+**实现状态：** 未开始。
+
+**相对规模：** 5点（D-117）；按主文已确认口径比较，非工时。
+
+**关联需求与追溯：**
+
+| 类别 | 本故事承接内容 |
+| --- | --- |
+| FR | FR-11新增完整名和供成员发现部分；FR-9清单新增及管理权限部分。FR-11“成员可登记”的完整验收由后续实际创建登记故事共同承接，不把本故事或FR-11整项称已完成；FR-7当前仅提供列表目标入口，不提前算完整计划查看覆盖 |
+| NFR | NFR-1新增P06/清单接口的当前资格和无权响应边界，利用真实已保存清单作正向对照，并保留1.5已有共享资料对照；尚无登记的本故事不能证明全系统共享登记零泄露。NFR-2不适用，仍留实际登记故事完整30轮 |
+| BR | BR-14新增使新对象可登记、BR-29完整名独立唯一；BR-2/4人工信息不代表资源事实、BR-5有效成员读取、BR-21管理者继承成员能力。BR-10/30/32的停用/启用留后续完整业务故事，不在本故事提供半次状态操作 |
+| ADR | AD-1分层/业务最外层事务、AD-2 Vue独立前端和同源JSON、AD-3 sqlite3/编号SQL/稳定ID及名称唯一、AD-4当前权限/CSRF/旧页保护、AD-5短写事务与竞争；AD-6仅复用T-02已合法引导的head，不新增任命或改归属，AD-7邮件无新增操作 |
+| AR | AR-1—AR-8中当前清单所需部分、AR-11—AR-14、AR-30—AR-32。AR-18的修正/状态版本规则留后续，但本故事保存原服务器version供后续沿用；AR-15—AR-17的登记实体/约束不提前创建 |
+| UX | P09已有管理主页接入P11独立服务器管理分类；P11同页新增/结果列表；P06有效成员服务器清单。F6新增段、F3目标发现段。UX-DR1—9适用组件、UX-DR17/20/22、UX-DR24—27/35/36/37/38适用部分；不把尚未出现的P07/确认弹窗/登记状态算已覆盖 |
+| 原始依据 | [PRD FR-9/11及BR-5/14/29](prds/prd-软件工程项目-2026-11-20/prd.md)、[T§1/2/3/4/6](architecture/architecture-软件工程项目-2026-11-21/technical-contract.md)、[V§1/2/4/5/6](architecture/architecture-软件工程项目-2026-11-21/verification-plan.md)、[UD](ux-designs/ux-软件工程项目-2026-11-21/DESIGN.md)/[UE IA、表单、State及F3/F6](ux-designs/ux-软件工程项目-2026-11-21/EXPERIENCE.md)；D-041/046/049/053/058/059/060/062/072/085及D-089批准的史诗2 |
+
+**前置依赖：** 核心新增/成员发现使用1.1/1.2账号与当前会话、1.3/1.4资格/管理授权基础及T-01/T-02同源运行/指定初始head。已存在共享对照使用1.5，撤销后的新增入口保护使用1.6，全部旧登录失效的新入口回归使用1.9；上述均为已确认的前序故事。1.7/1.8保持当前身份机制，但不作为本故事核心硬前置。没有未来登记、清单修正/停用/启用或史诗3任免/交接的硬依赖。
+
+**独立演示结果：** 初始主管理员从P09进入P11，保存一个原平台完整名称及可选识别说明，刷新仍为同一清单项；另一有效成员在P06查到同一名称/说明及清单状态，普通成员不能新增，重复名称不产生第二项。无需先完成登记创建就能验收“发布可识别清单目标”。
+
+**范围与边界：** 只做清单新增及管理员/成员按权限读取已保存清单。新项保存为enabled，并显示这是本系统清单的启用状态，不是实时开机、占用或空闲结论。完整名称必填，识别说明可选；不新增面向用户的数字编号、硬件规格重录、平台凭据、SSH配置、自动采集、调度或额外用户字段长度规则。
+
+本故事不包含创建/更新/结束登记、完整P07计划详情、改名、停用/启用或通用删除。最终P06→P07及详情内本人区/各成员计划均保留；详情入口在后续交付真实目标核实和登记/查看能力时接入，本轮不提供死链接、假结果或将尚未实现当作真实“暂无未结束登记”。该增量边界不新增产品状态页，也不把取消最终详情路径当已获批准。
+
+**数据边界：** 按需以编号SQL新增servers表及完整名称键唯一，字段沿T§1的id/full_name/name_key/description/enabled/version/updated_at；数据库生成稳定正整数ID。唯一查验和读取均采用T§2同一键，不以名称为外键。复用既有账号和当前授权，不提前创建registrations或所有后续业务表；后续实际登记引入时才建立相应外键与部分唯一索引。
+
+**验收标准：** 当前全部未执行。以下12项为未来可测试断言，不计为12条故事，不代替业务证据。
+
+**AC-2.1-01 管理者完成新增闭环。**
+
+**Given** 当前有效的admin或head已按前序能力登录，完整名称尚未存在；
+**When** 从P09进入独立P11，在同页填写原平台完整名称及可选说明并提交；
+**Then** 明确成功后返回已保存对象，赋予新稳定ID、enabled=true及初始version/updated_at，P11显示同一对象，刷新不丢失；
+**And** 其他已有项的ID、名称、说明、状态、版本和更新时间均不改变，不产生AutoDL调用或服务器/实验操作，不要求另进新增对象页面。
+
+**AC-2.1-02 名称输入与识别边界。**
+
+**Given** 新增表单及后端校验均可执行；
+**When** 提交空名称、全空白名称、带首尾空白的完整名称、包含内部空格/大小写的原平台名称，或省略识别说明；
+**Then** 空/去首尾空白后为空的名称拒绝且不写入；有效名称去首尾空白，内部字符/大小写保留，说明不强制必填；
+**And** 不从名称拆出必填数字编号、不要求重录全部硬件规格，不擅自增加长度或字符限制；普通输入可纠正，前后端均执行同一已定键规则，不能静默截断完整名称或说明。
+
+**AC-2.1-03 现有完整名称不重复也不被覆盖。**
+
+**Given** 某清单项已有name_key和说明；
+**When** 管理员提交相同规范键的名称（含仅首尾空白不同），或重复发送同一次已成功的新增；
+**Then** 返回409名称已存在并在名称字段旁提示，不新增第二项、不覆盖或合并原对象，原ID/说明/启用状态/version/updated_at不变；
+**And** 名称键不额外忽略内部空格、大小写或猜测原平台别名，数据库唯一约束独立兜底，不将INSERT OR REPLACE用于新增。后续存在停用项时也不能靠同名新建替代原项，该场景随停用故事补真实回归。
+
+**AC-2.1-04 有效成员能找到同一个已保存目标。**
+
+**Given** 至少一个清单项真实新增成功，另一有效普通成员、admin或head具有当前合法登录；
+**When** 打开/重新读取P06服务器清单；
+**Then** 可按原平台完整名称找到相应对象，取得与P11一致的稳定ID、完整名称、识别说明及清单启用状态，不错配到另一项；
+**And** 没有新增成员侧管理按钮；不以清单启用表示真实已开机、可用GPU或空闲，不伪造登记数量、成员计划或联系数据，不能把尚未交付的详情操作显示成已完成能力。
+
+**AC-2.1-05 读写权限及CSRF独立生效。**
+
+**Given** 真实存在可读取的清单和1.5已核对共享资料作为有效成员正向对照，另有未登录、none/pending/rejected、revoked及重申未获批身份；
+**When** 分别打开P06/P11、直接请求清单读接口或管理新增接口，普通成员伪造role/account_id，或合法管理登录提交缺少/错误CSRF的写请求；
+**Then** 只有当前active能读取成员清单，只有当前admin/head能读取管理清单/新增；未登录/无效登录401、资格/角色不足403，CSRF失败拒绝且无写入，拒绝响应不夹带共享数据或未授权对象详情；
+**And** 隐藏入口不代替后端核验，公共SPA外壳不预嵌清单或共享资料；P06拒绝和管理越权不能一概解释为资格被撤销，错误码按既定契约分支处理。完整共享登记NFR-1矩阵仍随实际登记补验。
+
+**AC-2.1-06 同名和不同名并发新增。**
+
+**Given** 当前合法管理会话、同一临时文件库、两个独立客户端/连接及重叠请求，锁等待在正常可完成范围内；
+**When** 对原不存在的同一规范名称并发新增，另以两个不同规范名称重复该竞争；
+**Then** 同名恰一次创建成功，另一收到名称已存在，原项内容保留先成功值；不同名均可成功、各得不同ID，不互相覆盖；
+**And** 以第三连接核对数量、name_key、内容、ID及version，不用单连接或顺序循环冒充并发。本项不是NFR-2登记30轮；真实锁超时按AC-08报告忙碌，不能谎报名称重复或把超时记成成功。
+
+**AC-2.1-07 排队、撤销或重置后的新入口保护。**
+
+**Given** 管理/共享请求因事务等待或网络延迟尚未完成，保留旧Cookie、旧P06/P11页面及晚到响应；
+**When** 请求取得写事务前当前账号已不再具备管理权/资格，或1.9已使auth_version失效；另用1.6真实撤销普通成员后访问P06，及1.9真实重置后访问P06/P11；
+**Then** 写入在BEGIN IMMEDIATE后复核最新身份/角色，失权先提交的后续写拒绝；撤销生效后的新共享请求拒绝，重置后的全部旧登录受保护请求拒绝，均不写入或泄露共享内容；
+**And** Vue在路由进入/切回/pageshow/操作前核实，核实期间不先展示旧敏感内容，失权清理并丢弃旧代响应；核实失败仅提示重试。真实角色任免/交接要在史诗3按E1-R4补回归，当前测试前置不开放生产任命接口，也不能通过1.6直接撤销admin/head来制造场景。
+
+**AC-2.1-08 故障回滚与数据库忙碌。**
+
+**Given** 一次合法新增或数据库锁等待，测试可在插入后、提交前注入故障；
+**When** 中段失败、约束拒绝或超过既定锁等待；
+**Then** 本次未提交写入全部回滚，不留下半个服务器对象、不改变其他项；忙碌返回503 DATABASE_BUSY，确定未提交时可说明未保存，不冒充名称已存在；
+**And** 独立请求连接在finally回滚未结事务并关闭，最外层业务服务只提交一次，数据层不私自提交，不以删库、改唯一约束或自动重放解决失败。
+
+**AC-2.1-09 提交中及结果不明。**
+
+**Given** 管理员填写普通名称/说明并提交，服务端可能已提交但响应丢失；
+**When** 请求进行中、字段拒绝，或网络超时无法确认结果；
+**Then** 提交中显示处理中并防重复点击，字段错误就近说明且保留普通输入；只有明确保存才更新成功结果，超时提示“暂未确认提交结果，请先核对已保存结果，再决定是否重试”；
+**And** 通过现有管理清单重新读取并核对完整名称/说明/ID，不自动重放、不断言未保存；核对发现原项时使用已保存结果，即使重试也受唯一约束保护，不覆盖先成功内容。已失权时不得因保留输入重新展示敏感管理内容。
+
+**AC-2.1-10 加载、空结果和只读不改业务。**
+
+**Given** P06/P11可能正在读取、清单实际为空或读取失败；
+**When** 首次打开、刷新、切回或点击重试，及多次查看已有项；
+**Then** 加载不提前报暂无，成功且确实为空时只说明“暂无服务器清单项”，失败说明未能加载并可重试，不推断原平台没有服务器或空闲；
+**And** 读取无写操作，不创建对象、不改变version/updated_at；页面外壳深链接刷新可用，未知API/缺失静态资源及CSRF/500按既定错误返回，不伪装200首页或空清单。
+
+**AC-2.1-11 共用视觉、完整名称与键盘操作。**
+
+**Given** P09/P11/P06使用已定UD tokens和实际所需navigation/panel/button/input/table/notice组件，准备长服务器名称/说明及含特殊显示字符的输入；
+**When** 在记录版本的Windows稳定Edge、1280×720 CSS像素/100%及1440px参考下，用键盘完成进入、输入、提交、纠错、读取，再缩窄电脑窗口；
+**Then** 标签/Tab顺序/可见焦点及字段错误关联可用，完整名称和说明可换行或完整查看，状态和错误有文字且不只靠颜色/悬停，宽表局部滚动、主要操作可定位；
+**And** Vue以转义文本呈现输入，不执行注入脚本，不将共享/管理内容写浏览器持久存储、URL或日志；相关对比度沿UD/UE目标检验，不以静态参考的检查代替实际页面结果。
+
+**AC-2.1-12 迁移、持久化与演示证据。**
+
+**Given** 前序故事和准备可运行，编号SQL可从空库初始化或升级包含已注册/审核账号的原库；
+**When** 完成新增→另一有效成员读取→重复/越权拒绝、并发/故障核对，重启应用后再次查看，并验证开发代理及构建后同源模式；
+**Then** 原账号/资格/profile/head保持，清单同一ID、名称、说明、状态/版本持久化，迁移顺序/校验/外键启用正确，相同迁移不重复执行；
+**And** 留代码/锁/实际运行与Edge版本、前置身份、请求响应、第三连接落库及脱敏证据；当前未出现的登记、停用/启用、真实任免联动明确保留，不伪造业务测试、AutoDL调用、外部使用反馈或整项NFR通过。
+
+**实现约束：**
+
+- 继续Flask接口→业务服务→参数化SQL数据层，Vue相对/api/Cookie/CSRF；管理新增与成员读取采用既定接口族/JSON错误和字段白名单，不把数据库整行或秘密发给前端。
+- 仅按需建立servers及名称唯一，复用schema_migrations；每连接外键、短BEGIN IMMEDIATE及显式COMMIT/ROLLBACK、默认5秒锁等待及finally关闭沿T§4。不提前建registrations，不引入ORM、其他数据库或服务。
+- 完整名键去首尾空白后独立唯一、保留内部字符/大小写，自动ID不作为新增用户填写项；所有创建由服务端决定合法初始状态，不能靠客户端角色/ID/状态绕过契约。
+- P09保留独立管理主页，P11新增和已保存列表在同页；P06承担成员目标发现。最终P06→P07/本人登记/各成员计划由后续故事接续，不增对象新增页、独立历史页或空白假详情。
+- E1-R3先落实P06/清单新增入口适用权限；E1-R1/R2及P07登记写入部分必须在后续实体出现时补真实场景。AD-6/T-02足以提供首个合法管理者，不将未来角色任免倒置为本故事前提；其他管理身份可在隔离测试构造合法状态，正式任免只能留史诗3。
+
+**完成条件（未来开发用）：** 前序故事与准备可运行；上述12项当前适用断言实际符合预期，管理新增→有效成员清单发现→重复/越权拒绝闭环可演示，并发/回滚/旧登录/Edge及持久化证据齐全，失败修正后复验。FR-11完整登记验收、FR-7完整查看、全部NFR-1及登记NFR-2仍由后续实际故事接续。本次仅规划，不把故事或史诗标完成。
+
+**拆分理由：** 本故事交付“发布一个准确、可发现且不重复的服务器目标”，管理员和成员可在真实两端观察结果；表、接口、页面均在同一目标内，不分别计数。成员登记/计划查看与本人收尾有各自业务结果，将按顺序讨论；修正、停用/统一关闭和重新启用也不提前塞入本故事，避免第一个故事承担所有登记终态。若实施组织需要，可在本故事内按名称规则/迁移→管理保存→成员读取→异常及并发顺序完成，验收仍以完整目标为单位，不将内部任务计成用户故事或中途标完成。
+
+---
+
+来源标识：_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/technical-contract.md
+原完整文件SHA-256：3ad0ecc8866cb996df8fe72ab93238d7ce689263d0c59d8f15a8c7e0e9724eaa
+
+| servers | id、full_name、name_key、description、enabled、version、updated_at | 完整名必填、name_key唯一，enabled为布尔；修正/停用/启用保持id，不保存实时GPU占用、SSH配置或自动控制信息 |
+| schema_migrations | version、script_hash、applied_at | version主键；编号SQL按顺序且只执行一次，已有脚本校验值变化拒绝正常启动，不在运行请求中自动升级 |
+
+### 3.1 每个请求的检查
+
+1. 验证Flask签名Cookie，解析最小`account_id, auth_version`，不信任请求体的本人ID、角色或资格。
+2. 当前数据读取账号、资格、管理身份及head归属；Cookie版本与账号不同则旧登录失效。失效反馈只说明本人原因，不带共享数据。
+3. 本人事务只需合法本人登录，成员共享与登记需active；管理动作需当前admin/head，任免与交接需当前head。对象所有权另查，只有本人能更新/结束登记。登录的密码比较在锁外完成后，再读取当前hash/auth_version仍一致才建立会话，不能给重置前已校验、重置后才完成的登录签发新版本凭据。
+4. 所有修改类请求验证CSRF，包括公共注册/登录/发码/找回；使用Flask-WTF CSRFProtect统一保护JSON接口，Vue仅在内存保留CSRF token，通过请求头提交。登录建立前清理旧session并重新取得token，缺少/错误token拒绝且无写入。
+5. 数据写操作在取得BEGIN IMMEDIATE之后重新读取登录版本及权限/目标状态，不能沿用排队前的快照。共享读在一个只读快照内完成当前资格检查及数据查询；撤销提交后才开始的新请求必须拒绝。Vue使用转义插值显示服务器名、课题组和原因，不对用户文本使用v-html；返回字段使用白名单，不把ORM/数据库整行或password_hash直接序列化。
+
+资格撤销只允许目标当前为普通成员；管理人员离组必须先按FR-14/15处理，不因操作者是head就绕过管理人员边界。管理员自身本人登记同普通成员，不能通过管理角色任意更新他人计划。已撤销资格的目标资料仍可供当前active查看，不将“被查的人不是成员”和“查询者不是成员”混为一谈。
+
+### 3.2 三种变化与页面
+
+| 变化 | 后端状态 | 旧登录的新请求 | Vue反馈 |
+| --- | --- | --- | --- |
+| 撤销资格 | membership=revoked，revocation_seq递增；profile及登记保留 | 共享/登记拒绝；本人申请/账号事务保留 | 清共享内容，回登录页小窗口；仍有本人登录则可看成员资格，失效先登录原账号 |
+| admin降member | management=member，demotion_seq递增；资格与auth_version保留 | 新管理请求拒绝；普通成员操作保留 | 清管理内容，回登录页提醒，按钮可免重输密码继续成员功能 |
+| 密码重置 | 更新hash及auth_version，消费重置凭据 | 全部旧登录受保护请求拒绝，旧密码不可登录 | 清受保护内容，回登录页提醒用新密码登录；不恢复资格 |
+| head移交后原人变admin | head归属指向目标；原management仍admin | 原人仍有admin/member；无head权 | 更新导航和角色即可，不类推D-056为第四种强制回登录 |
+
+Cookie可携带`seen_revocation_seq,seen_demotion_seq`作为本人提醒的已见快照，不携带共享资料，也不决定权限。`GET /api/auth/context`在本人会话有效时给当前身份和必要提醒；提示确认接口只更新已见计数，不恢复权限。登录时记录当前计数，避免再次登录后反复提示已处理的旧事件。无效签名不返回账号详情，auth_version不匹配可返回明确SESSION_RESET原因。
+
+Vue在应用启动、受保护路由进入、pageshow/切回、操作前核实身份。敏感区域核实期间不先显示旧内容；网络失败显示重试，不伪报资格撤销。共用接口客户端维护本地身份代次，失权后递增，忽略之前发起的共享/管理响应；退出/清理也丢弃旧Promise返回，防止稍后回填。已有共享数据不写localStorage/sessionStorage、URL、日志或service worker；共享和本人敏感响应`Cache-Control: no-store`。浏览器已有合法保存或截图不能追回，按NFR原边界说明，不声称绝对清除先前认知。
+
+Cookie设HttpOnly、SameSite=Lax、Path=/；本机HTTP的Secure=false，只绑定127.0.0.1且不开跨域。未来HTTPS须Secure=true并重访来源配置。非permanent会话、不提供记住我；签名最大时效采用Flask默认31天作为内部种子，不保证关闭浏览器就一定清掉恢复会话。若要新增强制短时退出或锁账号，先确认用户影响。
+
+接口JSON固定含成功/失败标志、稳定code、message、data或field_errors、request_id；错误时不额外塞入未授权对象详情。成功的创建/更新返回已保存值与version，结束返回原对象终态；重复结束/启用返回ALREADY_ENDED/ALREADY_ENABLED，不额外改结果。无对应查找和空清单有明确空结构，失败绝不伪装为空。
+
+---
+
+来源标识：_bmad-output/project-context.md
+原完整文件SHA-256：83ccb3ed2a2f9955b2d27f16283e7826c8e1fe1ad2da8dbbadcaa54ad7bbb154
+
+### PC-08 会话、CSRF与旧页内容
+
+- 来源：A AD-4；T§3；UE身份变化；D-056。
+- 约束：签名Cookie仅保存契约允许的最小信息，权限以当前数据为准。
+  资格撤销和管理员降级不递增登录版本；密码重置使全部旧登录失效。
+  所有修改类请求含登录、注册、发码和找回均验证CSRF。
+  旧页按契约核实身份、清除无权内容并丢弃过时响应；
+  敏感响应no-store，不进入持久浏览器缓存。
+  降级提醒后可免重输密码继续成员功能，交接不类推为第四种强制回登录。
+- 检查：原会话三类变化、CSRF缺失/错误、切回/后退、晚响应、
+  敏感存储和提醒分支测试；身份核实失败不得误报撤销。
+
+### PC-16 运行、数据维护与证据真实性
+
+- 来源：A AD-3；R§1—6；V§6；P SM-1/SM-2。
+- 约束：编号SQL支持空库初始化和原库升级，先备份、停服串行执行；
+  校验不一致或失败不开放正常服务，不删真实库绕过。
+  备份恢复遵循原运行合同，秘密和真实数据不入前端、Git或日志。
+  未建立或未验证的安装、启动、构建、测试及维护命令标TODO/计划。
+  文档检查、模拟SMTP、截图和SQLite机制检查不能替代应用验收；
+  不编造执行结果、真实参与者、效果或外部价值。
+- 检查：核对迁移版本与脚本、升级失败及另路径恢复结果；
+  命令逐项核对真实入口、工作目录、退出结果和环境。
+  每份证据记录用例/需求、代码状态、依赖及版本、前置、预期、
+  实际、落库核对、结论和脱敏附件；保留失败及修复后重测记录。
+文件：contract-sources.json
+[
+  {
+    "canonical_source_path": "_bmad-output/planning-artifacts/epics.md",
+    "full_source_sha256": "1c212db5a397b1b80d94eded4cd35e984f2709eafa874290e1e1f4aaa76552bc",
+    "source_is_original_approved_review_standard": true,
+    "not_an_external_read_permission": true
+  },
+  {
+    "canonical_source_path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/technical-contract.md",
+    "full_source_sha256": "3ad0ecc8866cb996df8fe72ab93238d7ce689263d0c59d8f15a8c7e0e9724eaa",
+    "source_is_original_approved_review_standard": true,
+    "not_an_external_read_permission": true
+  },
+  {
+    "canonical_source_path": "_bmad-output/project-context.md",
+    "full_source_sha256": "83ccb3ed2a2f9955b2d27f16283e7826c8e1fe1ad2da8dbbadcaa54ad7bbb154",
+    "source_is_original_approved_review_standard": true,
+    "not_an_external_read_permission": true
+  }
+]
+**********************
+PowerShell transcript end
+End time: 20261129200544
+**********************

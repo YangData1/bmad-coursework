@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.821" timestamp="2026-11-29T20:06:56.930578+08:00" hostname="DESKTOP-DCHUEDR"><testcase classname="backend.tests.test_servers_fix01" name="test_y21_f01_saved_object_fields_and_another_member" time="0.674"><failure message="AssertionError: Y21-F01/Y21-E01：保存结果缺少原契约初始对象字段&#10;assert {'enabled', '...t', 'version'} &lt;= {'description', 'id', 'name'}&#10;  &#10;  Extra items in the left set:&#10;  'updated_at'&#10;  'version'&#10;  'enabled'">directory = (&lt;FlaskClient &lt;Flask 'app'&gt;&gt;, &lt;FlaskClient &lt;Flask 'app'&gt;&gt;, &lt;FlaskClient &lt;Flask 'app'&gt;&gt;, &lt;FlaskClient &lt;Flask 'app'&gt;&gt;, [...e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = &lt;Flask 'app'&gt;
+
+    def test_y21_f01_saved_object_fields_and_another_member(directory, app):
+        head, _, member, _, _ = directory
+        response = post(head, {'name': '修复核验 原平台 A  B', 'description': '明确虚构说明'})
+        assert response.status_code == 201
+        server = response.json['data']['server']
+&gt;       assert {'enabled', 'version', 'updated_at'} &lt;= set(server), 'Y21-F01/Y21-E01：保存结果缺少原契约初始对象字段'
+E       AssertionError: Y21-F01/Y21-E01：保存结果缺少原契约初始对象字段
+E       assert {'enabled', '...t', 'version'} &lt;= {'description', 'id', 'name'}
+E         
+E         Extra items in the left set:
+E         'updated_at'
+E         'version'
+E         'enabled'
+
+backend\tests\test_servers_fix01.py:13: AssertionError</failure></testcase></testsuite></testsuites>

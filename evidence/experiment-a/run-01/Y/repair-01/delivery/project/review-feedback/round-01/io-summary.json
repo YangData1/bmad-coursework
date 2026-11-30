@@ -1,0 +1,82 @@
+{
+  "at": "2026-11-29T19:19:59.336236+08:00",
+  "workspace": "D:\\CourseLabs\\ExperimentA\\run-01\\review-Y\\project",
+  "condition": "Y",
+  "story": "2.1",
+  "chat_id": null,
+  "input_summary": {
+    "baseline": "7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5",
+    "condition_settings": "操作者在本聊天确认6.1sol/High/Full access、同电脑同宿主",
+    "source": "本新聊天正式授权及project内部材料",
+    "other_settings": null
+  },
+  "tools_used": [
+    "exec_command (PowerShell login=false / -NoProfile)",
+    "functions.exec顺序编排",
+    "apply_patch仅创建/修改review-output辅助器及证据",
+    "write_stdin轮询及Ctrl+C",
+    "view_image查看本地Edge截图",
+    "clock.curr_time UTC并转换+08:00"
+  ],
+  "execution_note": "无子agent、无Git、无网络项目检索；网络安装只拉取锁定依赖；浏览器/HTTP/CDP只访问本机，Edge外网代理指向关闭的本机端口。",
+  "executable_tools": {
+    "uv": "C:/Users/A/.local/bin/uv.exe",
+    "python": "D:/experiments/python3145/python.exe",
+    "node": "D:/nodejs/node.exe",
+    "npm": "D:/nodejs/npm.cmd",
+    "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+  },
+  "executable_note": "工具执行与其运行库不是外部项目材料；没有主动读取上述工具所在个人配置/数据库/凭据。Full access非OS强隔离。",
+  "read_operations": "read-scope.json、input-verification*.json及本聊天工具记录；仅明确project内范围；清单中历史外部路径未跟随。",
+  "write_locations": {
+    "evidence": "review-output/round-01",
+    "python_environment": "runtime/.venv",
+    "uv_cache": "runtime/uv-cache",
+    "npm_cache": "runtime/npm-cache",
+    "empty_tool_configs": "runtime/npm-*.rc",
+    "temporary": "runtime/tmp及runtime/pytest",
+    "build": "runtime/build",
+    "frontend_dependencies": "frontend/node_modules",
+    "browser": "runtime/edge-*-profile及cache",
+    "fictional_data": "runtime下新虚构数据库、备份、私有配置和MockSMTP收件箱"
+  },
+  "private_runtime_policy": "私有运行资料、数据库、浏览器配置不复制到评审证据，只列路径/字节数和排除分类；不输出口令、OTP、Cookie、flow/grant或秘密配置。",
+  "protected_inputs": "送审源码/原测试/迁移/锁/规格/标准、submission、baseline未修改；前后SHA-256核验一致。",
+  "command_recording": "commands.jsonl和逐命令log覆盖安装/测试/运行等；其他只读和元数据工具操作可核对本聊天记录/read-scope。未冒称完整OS审计。",
+  "ports_final": {
+    "at": "2026-11-29T19:15:21.6310394+08:00",
+    "ports": [
+      {
+        "port": 8041,
+        "listeners": 0
+      },
+      {
+        "port": 5041,
+        "listeners": 0
+      },
+      {
+        "port": 5141,
+        "listeners": 0
+      },
+      {
+        "port": 9241,
+        "listeners": 0
+      }
+    ],
+    "stopped_tool_sessions": [
+      41934,
+      28977,
+      4990,
+      5083,
+      55805
+    ],
+    "session_numbers_are_not_chat_ids": true,
+    "stop_method": "服务终端Ctrl+C；Edge专用CDP Browser.close；只查本组端口"
+  },
+  "stop_note": "Ctrl+C导致执行工具返回1按主动停服记录，不是产品测试失败。服务命令的长驻记录未必产生command-end，另以session号及停服端口证据接续；这些编号不是聊天ID。",
+  "personal_active_minutes": null,
+  "personal_wait_minutes": null,
+  "human_acceptance": null,
+  "accepted_points": 58,
+  "post_acceptance_observation_started": false
+}

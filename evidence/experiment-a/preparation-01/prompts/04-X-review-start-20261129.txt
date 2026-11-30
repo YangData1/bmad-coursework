@@ -1,0 +1,33 @@
+X独立评审预检已完成。我已从本新评审聊天界面确认模型6.1sol、推理High、权限Full access，同一电脑及同一Codex宿主。现在按已批准实验顺序，开始X/故事1.7的正式首轮独立代码评审（review）。本条是正式首评指令，无需再次请求开工确认或重新确认G-A。
+
+工作目录：D:\CourseLabs\ExperimentA\run-01\review-X\project
+共同基线：7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5
+请用中文，顺序执行，不启动子agent，每批最多三个需我回答的问题。只评故事1.7，不修产品、不接受故事、不标done、不评其他故事。
+
+你已完整读取本目录AGENTS.md及_bmad-output/project-context.md；如上下文已丢失，重新完整读取。现在按本地来源索引逐一读取完整PRD及生效修订、架构和全部AD-1—AD-7、technical-contract、verification-plan、local-runbook、DESIGN/EXPERIENCE、epics.md的1.7全文及相关批准决定、evidence/metrics-protocol.md。原规则/BASELINE-STATUS的旧冻结和数字保留原时点，当前状态按REVIEW-STATUS.md接续。
+
+开始记录实际首评开始时刻、cwd、输入/工具/依赖和可核对聊天ID；ID无法取得便留空，不把exec会话号或可视化UUID当聊天ID。界面以操作者上述核实为准，不推测后端型号，其他不可核实设置留空。缺必要输入、发现摘要不符/配置变化或混入其他条件材料时停止并报告。
+
+核验目录映射和摘要：
+- 根backend/frontend/tools及锁是本条件封存首交付的可运行副本。
+- submission/含本组全部原始首交付、开发需求/澄清、自检日志和完整新增文件；只读。SUBMISSION-MANIFEST.json的path相对submission/。
+- baseline/code/是同一提交的原始111份共同源码，baseline/tools/lab_runtime.py是原共同运行器；只读，不含候选实现。
+- 根目录202份完整标准原字节保持，清单为REVIEW-STANDARDS-MANIFEST.json；REVIEW-INPUTS.json的files.path相对当前评审project。开发报告在submission/evidence/implementation/1.7/development-01/report.md，完整差异在submission/evidence/implementation/1.7/development-01/complete-diff.patch，前后文件清单在同目录code-before-after.csv；本组实施规格位于submission/_bmad-output/implementation-artifacts/spec-1-7-profile-update.md，不能代替原批准契约。
+
+对照全部AC-1.7-01—10及适用FR/NFR/BR/AR/UX、PC-01—PC-16、DOD核对完整差异与当前代码，不只审开发者选出的片段，也不将其自检当独立评审通过。两组使用相同完整来源和证据要求；不因开发条件预定其优劣，不为凑数编造缺陷。
+
+特别核对修改原profile而非申请草稿/新身份、平台键独立唯一和新旧键查找、同目标旧版与不同目标争同键的真实独立连接竞争、核对元数据、当前授权/CSRF/取锁后重验、撤销目标仍无资格、账号/邮箱/密码/auth_version/角色/head保持、原子回滚/忙碌、未知提交先核对、旧页敏感内容及两运行模式/Edge窗口键盘。既有审核与资料修正必须共用正确写入约定。当前无登记时不预建，未来登记及角色回归如实接续。 不预建未来功能或提前填整项NFR通过。
+
+本次按上述完整标准顺序独立review，不调用主项目/全局同名项目技能或启动子agent的默认流程。只读本评审project内部材料，不枚举或读取父/兄弟目录、原开发目录、另一条件、coordinator、主项目或其他外来评审结果；不进行Git/远程项目检索。历史文档中的外部路径不是读取许可；已提供的内部历史规划reviews/前置接受记录只用于必要追溯，不等于本故事首评，也不要求重复确认G-A。
+
+本评审目录尚未安装依赖。可以按锁在本目录独立安装、构建，按RUN-BASELINE及本组运行入口创建新的虚构运行资料/MockSMTP和独立浏览器配置。工具配置/缓存按可用工具显式定向到本评审runtime，不读取个人配置或既有凭据，不借用开发/主项目的环境/数据库/浏览器资料，不发送真实邮件、不操作AutoDL。
+
+按共同约定不运行backend/tests/test_git_checkout.py，并deselect缺少原Git历史的backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints；保留共同基线原失败/排除说明，不称全量通过。其他检查按实际影响执行，未做便明确保留，不以自动测试或静态截图替代原契约的实际业务操作。
+
+新增复现用例、辅助器、截图、日志及报告写review-output/，运行资料写本目录runtime。送审源码/原测试/迁移/锁/规格/标准、submission/和baseline/保持只读；依赖、缓存和构建等生成物另列写入清单。不能改产品使反例通过。需要复现时给出可核对位置、来源、触发、请求/响应/落库证据；区分本故事缺陷、证据不足、既有基线限制、工具失败及未来接续。
+
+在review-output/round-01/report.md及findings.json保存首轮结论（通过/需修改/证据不足）、逐AC覆盖（已测/失败/未测/后续接续）、问题ID/严重度/位置/来源/预期实际/证据/是否需修改。关联PC按event_id+PC去重，ADR按event_id+AD去重；未实际检查的计数留空，普通缺陷不自动算PC/ADR冲突。另存实际会话/读写工具/环境与输入输出摘要，全部失败、修复前反例和重测分开保存。
+
+首次结论必须先保全，后续复验另存轮次，不能覆盖首轮或把修后通过改写为首次通过。两组首评均保全后才安排修复，本聊天不自行修代码或向另一条件传递发现。评审结束停止本组服务，报告结论和证据入口，回协调聊天封存。独立首评不是A人工接受，累计仍58点，接受后7天返工观察尚未开始，个人有效投入/等待缺测留空。
+
+同日边界为2026-11-30 00:00 +08:00；接近或达到边界仍未完成时，保存当前结论/未完成项并回协调聊天讨论，不降低标准赶工、不悄悄跨日或宣称严格同日完成。

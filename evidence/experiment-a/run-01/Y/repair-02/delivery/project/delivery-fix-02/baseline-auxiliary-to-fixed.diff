@@ -1,0 +1,35 @@
+--- a/tools/lab_runtime.py
++++ b/tools/lab_runtime.py
+@@ -153,13 +153,14 @@
+         db.row_factory = sqlite3.Row
+         assert not db.execute('PRAGMA foreign_key_check').fetchall()
+         tables = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
+-        assert 'servers' not in tables and 'registrations' not in tables
++        assert 'registrations' not in tables
+         return {'accounts': [dict(r) for r in db.execute(
+             'SELECT id,login_name,email,auth_version,membership_status,management_role FROM accounts ORDER BY id')],
+             'profiles': [dict(r) for r in db.execute('SELECT * FROM verified_profiles ORDER BY account_id')],
+             'applications': [dict(r) for r in db.execute(
+                 'SELECT account_id,status,version FROM membership_applications ORDER BY account_id')],
+-            'head': [dict(r) for r in db.execute('SELECT * FROM administration_head')], 'tables': tables}
++            'head': [dict(r) for r in db.execute('SELECT * FROM administration_head')],
++            'servers': [dict(r) for r in db.execute('SELECT * FROM servers ORDER BY id')], 'tables': tables}
+ 
+ 
+ def prepare():
+@@ -274,11 +275,14 @@
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument('action', choices=['prepare', 'smoke', 'guard-probe', 'serve'])
++    parser.add_argument('action', choices=['prepare', 'migrate', 'smoke', 'guard-probe', 'serve'])
+     parser.add_argument('--mode', choices=['demo', 'development'], default='demo')
+     parser.add_argument('--port', type=int, default=8041)
+     args = parser.parse_args()
+     if args.action == 'prepare': prepare()
++    elif args.action == 'migrate':
++        result = upgrade(checked_database('baseline.sqlite3'))
++        print(f'本目录虚构库迁移：版本{result["version"]}，应用{result["applied"]}项，已备份{result["backup"] is not None}。')
+     elif args.action == 'smoke': smoke()
+     elif args.action == 'guard-probe': guard_probe()
+     else:

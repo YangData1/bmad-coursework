@@ -1,0 +1,61 @@
+{
+  "mode": "demo",
+  "observed_at": "2026-11-29T18:14:00.556093+08:00",
+  "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+  "automated": true,
+  "headless": true,
+  "human_acceptance": null,
+  "independent_review": false,
+  "steps": [],
+  "screenshots": [],
+  "owned_processes": [],
+  "cleanup": [
+    {
+      "pid": 107348,
+      "command": [
+        "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+        "--headless=new",
+        "--disable-gpu",
+        "--disable-background-networking",
+        "--disable-component-update",
+        "--disable-sync",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--force-device-scale-factor=1",
+        "--window-size=1280,720",
+        "--user-data-dir=D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-edge-demo-20261129T181400555300\\browser-profile",
+        "--remote-debugging-port=9241",
+        "about:blank"
+      ],
+      "exit_code": 1,
+      "stopped": true
+    },
+    {
+      "pid": 102648,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "tools/lab_runtime.py",
+        "serve",
+        "--mode",
+        "demo",
+        "--port",
+        "8041"
+      ],
+      "exit_code": 1,
+      "stopped": true
+    }
+  ],
+  "result": "failed",
+  "failure": {
+    "type": "RuntimeError",
+    "message": "CDP握手失败"
+  },
+  "ports_released": {
+    "8041": true,
+    "9241": true
+  },
+  "finished_at": "2026-11-29T18:14:03.392991+08:00"
+}

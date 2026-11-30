@@ -49,6 +49,9 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .lookup-result-title { margin-top: 24px; overflow-wrap: anywhere; }
 .nav-identity { padding: 0 12px; font-size: 13px; }
 .identity-unverified .sensitive { visibility: hidden; }
+@media (min-width: 701px) {
+  .layout > aside { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; }
+}
 .text-link { display: inline-flex; align-items: center; min-height: 44px; }
 .button-link { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; padding: 10px 20px; color: var(--primary-text); background: var(--primary); text-decoration: none; }
 .status-tag { display: inline-block; border-radius: 6px; padding: 4px 12px; background: var(--raised); color: var(--text); }
@@ -84,3 +87,10 @@ select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(-
 .email-change { margin: 24px 0; border-top: 1px solid var(--border); padding-top: 24px; }
 .dialog-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .danger-button { color: var(--danger, #FFB4BD); background: var(--raised, #202D45); border: 1px solid currentColor; }
+.management-card + .management-card { margin-top: 16px; }
+.server-panel + .server-panel { margin-top: 24px; }
+.server-back { margin-left: 24px; }
+.server-list { list-style: none; padding: 0; }
+.server-list li { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.server-list h3 { font-size: 17px; margin: 0 0 8px; }
+.server-text { white-space: pre-wrap; overflow-wrap: anywhere; }

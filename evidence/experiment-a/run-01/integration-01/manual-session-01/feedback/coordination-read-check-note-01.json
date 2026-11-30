@@ -1,0 +1,21 @@
+{
+  "observed_at": "2026-11-30T14:18:57.376894+08:00",
+  "phase": "协调辅助只读落库核对",
+  "failed_command_result": "sqlite3.OperationalError: no such column: full_name",
+  "cause": "协调临时查询按设计文档字段名写full_name；当前已交付数据库实际列名name。",
+  "correction": "只读查看现有数据层及PRAGMA确认后改查name；不修改产品或库。",
+  "previous_effect": "已记录A的M-04—06真实反馈；失败在只读SELECT阶段，未生成辅助通过报告。",
+  "retry_result": {
+    "target_id_2": true,
+    "platform_unchanged": true,
+    "group_saved": true,
+    "version_2": true,
+    "all_public_account_fields_unchanged": true,
+    "other_profiles_unchanged": true,
+    "head_unchanged": true,
+    "servers_still_empty": true
+  },
+  "product_defect_inferred": false,
+  "new_pc_or_adr_event": false,
+  "human_result_source": "A原回复，保留；自动查询不是人工检查。"
+}

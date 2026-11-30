@@ -1,0 +1,75 @@
+{
+  "started_at": "2026-11-30T14:09:42.058993+08:00",
+  "human_results": null,
+  "human_acceptance": null,
+  "fingerprint_checks": {
+    "PRODUCT-MANIFEST.json": {
+      "count": 134,
+      "mismatches": []
+    },
+    "STANDARD-MANIFEST.json": {
+      "count": 202,
+      "mismatches": []
+    }
+  },
+  "ports_free_before_start": [
+    8041,
+    5041,
+    5141,
+    9241
+  ],
+  "initial_state": {
+    "fictional_accounts": 8,
+    "unique_head": true,
+    "servers": 0,
+    "target_profile_version": 1
+  },
+  "server": {
+    "pid": 137280,
+    "command": [
+      "D:\\CourseLabs\\ExperimentA\\run-01\\integration\\manual-session-01\\.venv\\Scripts\\python.exe",
+      "tools/lab_runtime.py",
+      "serve",
+      "--mode",
+      "demo",
+      "--port",
+      "8041"
+    ],
+    "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\integration\\manual-session-01",
+    "started_at": "2026-11-30T14:09:43.391130+08:00"
+  },
+  "liveness": {
+    "http_status": 200,
+    "vue_shell_present": true,
+    "checked_at": "2026-11-30T14:09:44.481528+08:00",
+    "human_check": false
+  },
+  "browser": {
+    "launch_pid": 144616,
+    "command": [
+      "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "--user-data-dir=D:\\CourseLabs\\ExperimentA\\run-01\\integration\\manual-session-01\\runtime\\browser-manager",
+      "--no-first-run",
+      "--disable-sync",
+      "--disable-background-networking",
+      "--disable-component-update",
+      "--no-default-browser-check",
+      "--remote-debugging-port=9241",
+      "--remote-debugging-address=127.0.0.1",
+      "--new-window",
+      "--window-size=1280,720",
+      "--window-position=0,0",
+      "http://127.0.0.1:8041/login"
+    ],
+    "profile": "D:\\CourseLabs\\ExperimentA\\run-01\\integration\\manual-session-01\\runtime\\browser-manager",
+    "headed": true,
+    "started_at": "2026-11-30T14:09:44.499034+08:00",
+    "version_from_executable": "158.0.4370.45"
+  },
+  "ended_at": "2026-11-30T14:09:44.499044+08:00",
+  "limitations": [
+    "Full access不是操作系统级隔离。",
+    "依赖安装和HTTP存活检查不是人工通过。",
+    "没有替用户登录或操作业务功能。"
+  ]
+}

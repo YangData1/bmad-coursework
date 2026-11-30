@@ -1,0 +1,2149 @@
+--- /dev/null
++++ b/_bmad-output/implementation-artifacts/epic-1-context.md
+@@ -0,0 +1,39 @@
++# Epic 1 Context: 成为可信成员并找到联系对象
++
++<!-- Compiled from planning artifacts. Edit freely. Regenerate with compile-epic-context if planning docs change. -->
++
++## Goal
++
++本人使用稳定系统身份办理注册、登录、申请与补正、邮箱维护和找回；管理员核对资格及关联，有效成员找到正确课题组和邮箱。系统只补充人工资料，不连接或控制 AutoDL。当前 X 仅获授权实施 1.7，既有接受累计58点保持，后续新聊天独立首评和人工接受另行办理。
++
++## Stories
++
++- Story 1.1: 通过邮箱验证注册本人系统账号
++- Story 1.2: 使用邮箱或系统登录名登录同一账号，并能退出
++- Story 1.3: 申请成员资格、查看本人结果并补正
++- Story 1.4: 管理员核对申请并反馈审核结果
++- Story 1.5: 按平台占用账号找到课题组和邮箱
++- Story 1.6: 撤销普通成员资格并保留原账号与遗留记录
++- Story 1.7: 核对并更新成员的平台账号或课题组关联
++- Story 1.8: 验证新邮箱后更换本人联系与登录地址
++- Story 1.9: 通过邮箱验证重设密码并使全部旧登录失效
++
++## Requirements & Constraints
++
++登录、验证邮箱、成员资格和管理角色分开，重申或找回不恢复资格。邮箱、登录名、平台关联分别唯一。成员通过现实渠道联系管理员核对关联变更，核对前旧资料生效；申请草稿不是当前共享资料，核对不能由唯一键或邮箱验证代替。普通管理员不得借资格维护任免或停用管理人员。无权读取者的新请求取得的共享信息必须为零，并以确实存在的资料作有效成员正向对照。
++
++账号和资料归属稳定，资格撤销保留资料，查询目标已撤销时仍可向有效查询者提供邮箱并标明状态。平台账号去首尾空白，保留内部字符及大小写，查找与唯一用同一精确键，不猜别名；必填文本不得为空白，不自行新增用户字段长度限制。密码和验证流程沿批准规则，不能为演示便利改变。
++
++## Technical Decisions
++
++采用 Vue 与 Flask 分层单体、同源相对 API、sqlite3 和编号迁移。服务是唯一事务负责人，写操作先取得短写事务，再核对当前登录版本、资格、角色和目标；共享读在同一只读快照授权和查询。profile 是当前已核对关联的唯一读源，原账号不复制，维护成功递增资料版本并更新核对元数据。平台独立唯一约束兜底，竞争或旧版本不能覆盖胜者。
++
++Cookie 仅保存最小身份及提醒计数，服务端逐次核权；所有修改请求含公共认证均保护 CSRF。敏感响应 no-store，字段白名单和参数化 SQL，Vue 转义文本。失权先清内容并丢弃晚响应，核实失败可重试，不误报被撤销；结果不明先 GET 核对，不能自动重放。测试采用真实迁移、外键、CSRF、文件库及独立请求连接，第三连接核对并发结果，测试前置不冒充未来业务。
++
++## UX & Interaction Patterns
++
++沿正式深蓝与蓝紫 tokens、系统中文字体、完整文字导航、持续标签和可见焦点，控件至少44px。管理主页进入独立成员管理页，选对象同页处理，不增加对象编辑页。普通保存直接提交、页内及字段旁反馈；关键撤销等动作使用原确认窗口。状态区分加载、失败、空、确定拒绝和结果不明；长资料完整可查看，窄窗局部滚动。Windows 实际稳定版 Edge 记录版本，核对1280×720/100%、1440px及更窄窗口。
++
++## Cross-Story Dependencies
++
++T-01/T-02及1.1—1.5提供运行、合法管理者、真实申请审核产生的资料和共享查找；1.6提供真实撤销联动。1.8/1.9已接受，回归保留其当前邮箱及会话边界。登记尚未引入，不预建表：当前资料变更保持真实登记归属和终态的联合回归待史诗2接续；真实任命、降级、交接待史诗3，不提前开发或计通过。开发自检、独立评审、人工操作和明确接受分别记录。
+--- /dev/null
++++ b/_bmad-output/implementation-artifacts/spec-1-7-profile-update.md
+@@ -0,0 +1,98 @@
++---
++title: '故事1.7：核对并更新成员的平台账号或课题组关联'
++type: 'feature'
++created: '2026-11-29'
++status: 'in-review'
++development_self_check_completed_at: '2026-11-29T18:32:00+08:00'
++baseline_commit: null
++baseline_declared: '7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5'
++baseline_verification: '操作者禁止Git；未读取HEAD，111项独立SHA-256匹配CSV的sha256'
++approved_observed_at: '2026-11-29T17:54:54+08:00'
++route: 'dispatch'
++story_key: '1-7-核对并更新成员的平台账号或课题组关联'
++review_loop_iteration: 0
++context:
++  - '{project-root}/AGENTS.md'
++  - '{project-root}/_bmad-output/project-context.md'
++  - '{project-root}/_bmad-output/implementation-artifacts/epic-1-context.md'
++---
++
++<frozen-after-approval reason="人工批准的意图；更改须由操作者重新决定">
++
++## Intent
++
++P10缺少已核对关联的维护。管理者按现实联系及核对结果，在原页修改原profile；P08新查询显示当前资料。唯一权威契约是`_bmad-output/planning-artifacts/epics.md`完整1.7（AC-01—10），本规格不替代或降低它。
++
++## Boundaries & Constraints
++
++只写原profile的平台账号/精确键、课题组、版本、核对人/时刻。保留账号、申请、邮箱、密码、资格、角色/head；不增加工单、邮件、登记或任免。仅当前admin/head办理，取锁后复核身份与目标版本；CSRF、no-store、白名单和短事务沿现有合同。字段只trim，不加长度限制或猜别名。保存前仍旧关联；失败共同回滚，未知结果先读后决定，不重放。
++
++X内顺序无子agent，不执行Git或独立首评。仅X隔离依赖、runtime虚构库和MockSMTP；不prepare、不读个人配置/库/凭据、不真实发信。开发自检首交付后停服务、停review，人工接受留空；58点保持。2026-11-30零点前未完成则保存停工，不跨日赶工。
++
++## I/O & Edge-Case Matrix
++
++| 情景 | 结果 |
++|---|---|
++| 空白/额外字段/不合法版本 | 422、就近纠错、无写入 |
++| 他人平台键/旧资料版本 | 409、保留胜者、提示核对 |
++| 未登录/无权/失效登录/错误CSRF | 拒绝且无资料泄露或写入 |
++| 读失败/数据库忙/提交未知 | 分别重试读、503未保存、先核对结果 |
++
++</frozen-after-approval>
++
++## Code Map
++
++- `backend/app/data/membership_review.py`：已有profile写入、版本递增及唯一约束；复用读源。
++- `backend/app/services/auth.py`、`backend/app/data/database.py`：复用当前授权和显式事务，不改会话机制。
++- `backend/app/services/platform_lookup.py`：P08已读当前profile，不另建共享数据源。
++- `frontend/src/views/ManagementMembersView.vue`：P10原页，挂载资料维护组件；保留审核和撤销。
++- `frontend/src/auth.js`、`api.js`：复用身份核实与代次，处理核实期间清空状态的生命周期。
++- `backend/tests/test_membership_review.py`：正常前置用注册/登录/申请/CLI/审核，不能用fixture替代完整联动。
++- `tools/lab_runtime.py`、`RUN-BASELINE.txt`：虚构运行唯一入口；保持原字节。
++
++## Tasks & Acceptance
++
++**顺序计划：**
++- [x] `backend/app/data/member_profile.py`：新增原profile查询/条件更新，沿同一版本与唯一规则。
++- [x] `backend/app/services/member_profile.py`、`backend/app/api/member_profile.py`、`backend/app/__init__.py`：增加管理资料读写入口；授权、白名单、版本、唯一及事务回滚。
++- [x] `frontend/src/member-profile.js`、`frontend/src/components/MemberProfilePanel.vue`、`frontend/src/views/ManagementMembersView.vue`：同页选目标、核对后保存/取消编辑、字段纠错、重试与未知结果核对、失权清理。
++- [x] `backend/tests/test_member_profile.py`、`frontend/tests/member-profile.test.js`：验证以下完整AC的当期断言，双连接竞争及第三连接、故障/忙碌、生命周期/草稿/晚响应。
++- [x] `tools/story17_runtime_check.py`、`tools/story17_edge_check.py`：在runtime虚构库及新副本验证真实前序、两模式、重启与实际Edge；工具失败及重测如实记录。
++- [x] `evidence/implementation/1.7/development-01/`：命令/cwd/读写路径、问答、失败修复重测、前后哈希、含新增文件完整差异、逐AC证据及人工指南；本X状态交付时仅review。
++
++**AC（编号对应主文，Given/When/Then）：**
++- 01：Given已核对目标，When管理者同页修正一项/两项，Then原ID及他人资料保留、版本和核对元数据同步。
++- 02：Given未保存/申请草稿，When查询或取消/离开/拒绝，Then旧profile生效、不批准申请。
++- 03：Given空白/原键/他人键，When前后端核验，Then必填、精确独立唯一、原键不误报。
++- 04：Given成功A→B或只改课题组，WhenP08新查，ThenB正确、A真实空、同一当前邮箱。
++- 05：Given不同权限/CSRF/伪造字段，When读写，Then当前管理权及锁内复核、拒绝无写入。
++- 06：Given同版本或不同目标争同键，When独立请求并发，Then一胜一冲突、第三连接核对胜者全部字段。
++- 07：Givenactive/revoked/admin/head目标，When改资料，Then身份资格角色不变；未来登记归属/终态待接续。
++- 08：Given故障/忙碌/丢响应，When保存或读，Then原子回滚/明确拒绝/先核对不重放；只读不改时刻。
++- 09：GivenEdge三种窗口与长/特殊文本，When键盘及越权请求，Then正式同页布局、转义/参数化、无泄露/持久缓存、失权丢晚响应。
++- 10：Given真实前序审核资料，When查旧→修改→查新→重启，Then权限与持久化一致、有效对照下未授权零内容，保留真实证据与未执行项。
++
++## Implementation Notes
++
++- 2026-11-29：操作者原话“1. 保留完整规格，同意并继续实施”，17:54:54+08:00首次观测并从磁盘重读；冻结内容保持。Git禁止，baseline_commit留空，声明版本和独立哈希分别记录；不以声明冒充实际HEAD。
++- 复用当前profile结构，不新增迁移；新增分层资料端点及P10组件，新增36项后端/26项前端场景。额外复用`frontend/src/platform-lookup.js`既有空白规范化函数，仅导出以避免JS/Python集合偏差；`frontend/src/styles.css`固定桌面长页导航，组件按钮间隔沿tokens。
++- 前端暂态身份导致目标绑定丢失、Unicode空白偏差已保留失败并修复；工具回显/握手/复跑前置失败另记，不冒充产品或首评问题计数。原始日志见本组SESSION/report。
++- 后端约定回归491通过/1指定deselect（另ignore整份Git checkout测试）；后加管理对象保留用例后，1.7针对性36项通过。前端最终228通过；最终CSS细调后构建及两模式实际Edge均通过。Edge158.0.4370.45、独立headless配置、三种尺寸，实际重启原Cookie及资料版本保持。未做A人工检查。
++- 只用X/runtime虚构副本或既有虚构基线、MockSMTP，无真实邮件/AutoDL/个人库。最终Edge检查推进虚构库版本，已通过真实API保留短关联并恢复Lab_乙资格，不prepare回退。服务全部停止。
++- 交付辅助器新增`tools/story17_command.py`与`tools/story17_delivery.py`，保存命令/cwd/输出、含新增文件差异、前后指纹及附件。开发自检不接step-04；登记和真实角色联动按E1-R2/E1-R4保留，累计接受58点。
++- 18:32:00+08:00：已读取基于变更前快照生成的完整backend/frontend/tools/documents差异，逐任务及矩阵核对；结果见本组self-check.md。置in-review及X原生review，未执行独立评审或A接受；后续仅交付指纹核对与停止。
++
++## Spec Change Log
++
++## Review Triage Log
++
++## Design Notes
++
++采用独立profile端点和P10组件，避免把申请版本与资料版本混用。已有0003足够，不新增迁移；审核继续以当前profile版本递增和平台独立唯一写入。规格单一交付目标，当前无待人工裁决的业务缺口。持久化只操作可恢复的虚构副本，无外部副作用。
++
++## Verification
++
++- `uv run --frozen python -m pytest --ignore=backend/tests/test_git_checkout.py --deselect=backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints -q`：按共同约定排除Git写入/历史依赖两项，不称全量。
++- `npm.cmd --prefix frontend test`、`npm.cmd --prefix frontend run build`：前端与构建。
++- 按`RUN-BASELINE.txt`启动demo 8041、development 5041及Vite 5141；实际Edge检查三种窗口、焦点/Tab、错误/取消、重查和失权；重启读回保存结果，结束后核对端口释放。
++- 测试临时目录指向X的runtime，锁和依赖版本记录；独立首评与A本人验收不在本阶段执行。
+--- a/_bmad-output/implementation-artifacts/sprint-status.yaml
++++ b/_bmad-output/implementation-artifacts/sprint-status.yaml
+@@ -35,7 +35,7 @@
+ # Project instructions require sequential work and human acceptance before done.
+ 
+ generated: "11-22-2026 17:51"
+-last_updated: "2026-11-25T21:35:02.019292+08:00"
++last_updated: "2026-11-29T18:32:00+08:00"
+ project: "软件工程项目"
+ project_key: "NOKEY"
+ tracking_system: "file-system"
+@@ -49,7 +49,7 @@
+   1-4-管理员核对申请并反馈审核结果: done
+   1-5-按平台占用账号找到课题组和邮箱: done
+   1-6-撤销普通成员资格并保留原账号与遗留记录: done
+-  1-7-核对并更新成员的平台账号或课题组关联: backlog
++  1-7-核对并更新成员的平台账号或课题组关联: review
+   1-8-验证新邮箱后更换本人联系与登录地址: done
+   1-9-通过邮箱验证重设密码并使全部旧登录失效: done
+   epic-1-retrospective: optional
+--- a/backend/app/__init__.py
++++ b/backend/app/__init__.py
+@@ -14,6 +14,7 @@
+ from .api.membership_revocation import membership_revocation_api
+ from .api.email_change import email_change_api
+ from .api.password_reset import password_reset_api
++from .api.member_profile import member_profile_api
+ from .config import ConfigurationError, PROJECT_ROOT, load_config
+ from .data.database import opened, teardown_db
+ from .data.migrations import upgrade, validate
+@@ -57,6 +58,7 @@
+     app.register_blueprint(membership_revocation_api)
+     app.register_blueprint(email_change_api)
+     app.register_blueprint(password_reset_api)
++    app.register_blueprint(member_profile_api)
+     app.teardown_appcontext(teardown_db)
+ 
+     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+--- /dev/null
++++ b/backend/app/api/member_profile.py
+@@ -0,0 +1,29 @@
++from flask import Blueprint, g, jsonify, request
++
++from ..responses import success
++from ..services import member_profile
++from ..services.registration_inputs import RegistrationError
++
++member_profile_api = Blueprint('member_profile', __name__, url_prefix='/api/management/members/profiles')
++
++
++@member_profile_api.errorhandler(RegistrationError)
++def profile_error(error):
++    return jsonify(ok=False, code=error.code, message=error.message,
++                   field_errors=error.field_errors, request_id=g.request_id), error.status
++
++
++@member_profile_api.get('')
++def listing():
++    return success(member_profile.listing(has_query=bool(request.args)))
++
++
++@member_profile_api.get('/<int:account_id>')
++def read(account_id):
++    return success(member_profile.read(account_id, has_query=bool(request.args)))
++
++
++@member_profile_api.post('/<int:account_id>')
++def save(account_id):
++    return success(member_profile.save(account_id, request.get_json(), has_query=bool(request.args)),
++                   'PROFILE_UPDATED', '已核对资料已保存，当前关联已更新。')
+--- /dev/null
++++ b/backend/app/data/member_profile.py
+@@ -0,0 +1,15 @@
++"""只维护原已核对资料；外层服务负责事务，不创建身份或资料副本。"""
++
++from .membership_review import profile
++
++
++def targets(db):
++    return db.execute('SELECT account_id FROM verified_profiles ORDER BY account_id').fetchall()
++
++
++def update(db, account_id, platform, group, version, actor_id, now):
++    return db.execute(
++        'UPDATE verified_profiles SET platform_account=?,platform_key=?,research_group=?,'
++        'version=version+1,verified_by=?,verified_at=? WHERE account_id=? AND version=?',
++        (platform, platform, group, actor_id, now, account_id, version),
++    ).rowcount
+--- /dev/null
++++ b/backend/app/services/member_profile.py
+@@ -0,0 +1,82 @@
++"""关联核对保存：当前管理授权、资料版本和平台唯一在同一短事务核验。"""
++
++import sqlite3
++
++from ..data import auth as accounts, member_profile as data, membership
++from ..data.database import get_db, transaction
++from .auth import require_scope
++from .registration import iso, now_ms
++from .registration_inputs import RegistrationError
++
++
++def snapshot(db, account_id):
++    account = accounts.by_id(db, account_id)
++    row = data.profile(db, account_id)
++    if account is None or row is None:
++        raise RegistrationError('PROFILE_NOT_FOUND', '未找到该账号的已核对资料，请重新选择。', 404)
++    return {
++        'account_id': account_id, 'login_name': account['login_name'], 'email': account['email'],
++        'membership_status': account['membership_status'],
++        'role': 'head' if accounts.head_id(db) == account_id else account['management_role'],
++        'verified_profile': {key: row[key] for key in (
++            'platform_account', 'research_group', 'version', 'verified_by',
++        )} | {'verified_at': iso(row['verified_at'])},
++    }
++
++
++def no_query(has_query):
++    if has_query:
++        raise RegistrationError('VALIDATION_ERROR', '资料维护接口不接受额外查询字段。')
++
++
++def listing(*, has_query=False):
++    db = get_db()
++    with transaction(db, write=False):
++        require_scope(db, 'management')
++        no_query(has_query)
++        return {'members': [snapshot(db, row['account_id']) for row in data.targets(db)]}
++
++
++def read(account_id, *, has_query=False):
++    db = get_db()
++    with transaction(db, write=False):
++        require_scope(db, 'management')
++        no_query(has_query)
++        return snapshot(db, account_id)
++
++
++def details(payload):
++    if not isinstance(payload, dict) or set(payload) != {'platform_account', 'research_group', 'expected_version'}:
++        raise RegistrationError('VALIDATION_ERROR', '仅接受平台账号、课题组及当前资料版本；不能修改资格、角色或账号信息。')
++    fields = {}
++    for field, label in [('platform_account', '平台账号'), ('research_group', '课题组')]:
++        if not isinstance(payload[field], str) or not payload[field].strip():
++            fields[field] = f'请填写{label}，不能全为空白。'
++    version = payload['expected_version']
++    if type(version) is not int or version < 1:
++        fields['expected_version'] = '请核对最新已保存资料后再修改。'
++    if fields:
++        raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段。', field_errors=fields)
++    return payload['platform_account'].strip(), payload['research_group'].strip(), version
++
++
++def save(account_id, payload, *, has_query=False):
++    db = get_db()
++    try:
++        with transaction(db):
++            actor = require_scope(db, 'management')
++            no_query(has_query)
++            platform, group, version = details(payload)
++            current = data.profile(db, account_id)
++            if current is None:
++                raise RegistrationError('PROFILE_NOT_FOUND', '未找到该账号的已核对资料，请重新选择。', 404)
++            if current['version'] != version:
++                raise RegistrationError('PROFILE_VERSION_CONFLICT', '本次修改未保存；资料已变化，请核对最新内容后手动修改。', 409)
++            if membership.occupied(db, platform, account_id):
++                message = '该平台账号已有关联；本次修改未保存，请通过现实已有渠道核对。'
++                raise RegistrationError('PLATFORM_ACCOUNT_LINKED', message, 409, {'platform_account': message})
++            if data.update(db, account_id, platform, group, version, actor['id'], now_ms()) != 1:
++                raise RegistrationError('PROFILE_VERSION_CONFLICT', '本次修改未保存；请核对最新资料后手动修改。', 409)
++            return snapshot(db, account_id)
++    except sqlite3.IntegrityError:
++        raise RegistrationError('PROFILE_CONFLICT', '本次修改未保存，相关资料已回滚；请核对当前平台关联。', 409) from None
+--- /dev/null
++++ b/backend/tests/test_member_profile.py
+@@ -0,0 +1,291 @@
++"""1.7：正常资料来自真实前序API/CLI，角色变更fixture明确标记为未来联动。"""
++from concurrent.futures import ThreadPoolExecutor, TimeoutError
++from contextlib import contextmanager
++import json
++import sqlite3
++from threading import Barrier, Event
++
++import pytest
++
++from app.data.database import opened, transaction
++from app.services import member_profile as service, membership_review as review_service
++from test_auth import login
++from test_membership import post as apply
++from test_membership_review import setup, post as review
++
++PATH = '/api/management/members/profiles'
++
++
++def post(client, target, platform='Updated17', group='明确虚构修正组', version=1, extra=None, query=''):
++    token = client.get('/api/auth/csrf').json['data']['csrf_token']
++    return client.post(f'{PATH}/{target}{query}', json=dict(platform_account=platform, research_group=group,
++        expected_version=version) | (extra or {}), headers={'X-CSRFToken': token})
++
++
++def snapshot(app):
++    with opened(app.config['DATABASE_PATH']) as db:
++        names = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
++        return {name: [dict(r) for r in db.execute('SELECT * FROM ' + name)] for name in names}
++
++
++@pytest.fixture
++def profiles(setup, app):
++    head, actor, clients, accounts = setup
++    for account in accounts:
++        assert review(head, account['id']).status_code == 200
++    return head, actor, clients, accounts
++
++
++@pytest.mark.parametrize('which', ['platform', 'group', 'both'])
++def test_real_original_profile_save_lookup_and_identity(profiles, app, which):
++    head, actor, clients, accounts = profiles
++    target = accounts[0]['id']
++    before = snapshot(app)
++    platform = 'Updated17' if which != 'group' else 'Platform14_0'
++    group = '明确虚构修正组' if which != 'platform' else '虚构申请组0'
++    assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account': 'Platform14_0'}).json['data']['contact']
++    saved = post(head, target, platform, group)
++    assert saved.status_code == 200 and saved.json['code'] == 'PROFILE_UPDATED'
++    p = saved.json['data']['verified_profile']
++    assert p['platform_account'] == platform and p['research_group'] == group and p['version'] == 2
++    assert p['verified_by'] == actor['id']
++    after = snapshot(app)
++    assert {k: v for k, v in before.items() if k != 'verified_profiles'} == {k: v for k, v in after.items() if k != 'verified_profiles'}
++    assert len(after['verified_profiles']) == len(before['verified_profiles'])
++    for old, new in zip(before['verified_profiles'], after['verified_profiles']):
++        if old['account_id'] != target:
++            assert old == new
++        else:
++            assert new['version'] == old['version'] + 1 and new['platform_key'] == platform
++    found = clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account': platform}).json['data']['contact']
++    assert found == dict(platform_account=platform, research_group=group, email=accounts[0]['email'], member_disabled=False)
++    if which != 'group':
++        assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'Platform14_0'}).json['data']['contact'] is None
++    assert not {'servers', 'registrations'} & set(after)
++    print('AC01/04/07/10：真实注册/申请/CLI/审核→资料更新→原P08查找，第三连接核对身份及其他全部表不变；无登记实体。')
++
++
++def test_revoked_real_reapplication_drafts_not_shared_and_profile_change_does_not_approve(profiles, app):
++    head, _, clients, accounts = profiles
++    a = accounts[0]['id']
++    token = head.get('/api/auth/csrf').json['data']['csrf_token']
++    assert head.post(f'/api/management/members/{a}/revoke', json={}, headers={'X-CSRFToken':token}).status_code == 200
++    assert apply(clients[0], dict(platform_account='UnverifiedDraft17', research_group='待核对草稿17', expected_version=2)).status_code == 200
++    assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'UnverifiedDraft17'}).json['data']['contact'] is None
++    assert post(head, a).status_code == 200
++    current = snapshot(app)
++    account = next(r for r in current['accounts'] if r['id'] == a)
++    application = next(r for r in current['membership_applications'] if r['account_id'] == a)
++    assert account['membership_status'] == 'revoked' and application['status'] == 'pending' and application['version'] == 3
++    assert clients[0].get('/api/platform-accounts/lookup', query_string={'platform_account':'Updated17'}).status_code == 403
++    contact = clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'Updated17'}).json['data']['contact']
++    assert contact['member_disabled'] is True and contact['email'] == accounts[0]['email']
++    assert review(head, a, 'rejected', 3, '本轮明确虚构未通过原因').status_code == 200
++    before = snapshot(app)
++    assert post(head, a, 'UpdatedAgain17', version=2).status_code == 200
++    after = snapshot(app)
++    assert after['membership_applications'] == before['membership_applications'] and after['accounts'] == before['accounts']
++    assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'UnverifiedDraft17'}).json['data']['contact'] is None
++    print('AC02/07：真实1.6撤销→原账号申请→1.7维护不恢复资格/不批准pending；拒绝草稿也不共享。')
++
++
++@pytest.mark.parametrize('field,value', [('platform_account',' \u3000\t'),('research_group',''),('research_group',None),
++    ('platform_account',17),('expected_version',True),('expected_version',None),('expected_version',0)])
++def test_invalid_fields_no_write(profiles, app, field, value):
++    head, _, _, accounts = profiles
++    before = snapshot(app)
++    result = post(head, accounts[0]['id'], extra={field:value})
++    assert result.status_code == 422 and field in result.json['field_errors']
++    assert snapshot(app) == before
++
++
++@pytest.mark.parametrize('extra', [{'role':'head'}, {'account_id':1}, {'email':'wrong@example.org'}, {'password':'not-a-real-secret'},
++    {'auth_version':99}, {'membership_status':'active'}, {'management_role':'admin'}, {'verified_by':1}, {'version':3}])
++def test_non_operation_fields_rejected(profiles, app, extra):
++    head, _, _, accounts = profiles
++    before = snapshot(app)
++    assert post(head, accounts[0]['id'], extra=extra).status_code == 422
++    assert snapshot(app) == before
++
++
++def test_input_exact_key_self_preserve_unique_and_long_special_text(profiles, app):
++    head, _, clients, accounts = profiles
++    a = accounts[0]['id']
++    before = snapshot(app)
++    assert post(head, a, 'Platform14_1').json['code'] == 'PLATFORM_ACCOUNT_LINKED'
++    assert snapshot(app) == before
++    assert post(head, a, '  Platform14_0\u3000', '  原账号只改课题组  ').status_code == 200
++    special = "Long17 ' OR 1=1; <script>window.injection17=1</script> " + '长平台' * 150
++    group = '<img src=x onerror=alert(1)> ' + '长课题组' * 150
++    assert post(head, a, ' ' + special + ' ', group, 2).status_code == 200
++    assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':special}).json['data']['contact']['research_group'] == group
++    assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':special.lower()}).json['data']['contact'] is None
++    assert len(snapshot(app)['accounts']) == len(before['accounts'])
++
++
++def test_authorization_privacy_csrf_and_read_only(profiles, app):
++    head, _, clients, accounts = profiles
++    target = accounts[0]['id']
++    before = snapshot(app)
++    for url in [PATH, f'{PATH}/{target}']:
++        r = head.get(url)
++        assert r.status_code == 200 and r.headers['Cache-Control'] == 'no-store'
++        assert 'password_hash' not in r.text and 'reason' not in r.text and 'proposed_' not in r.text
++    assert snapshot(app) == before
++    anonymous = app.test_client()
++    # pending/rejected保持真实申请，另建未审核身份。
++    from test_auth import register
++    pending = app.test_client()
++    register(app, pending, login_name='Pending17', email='pending17@example.org')
++    login(pending, 'Pending17')
++    assert apply(pending, dict(platform_account='PendingPlatform17',research_group='PendingGroup17',expected_version=None)).status_code == 200
++    for client, expected in [(anonymous,401), (pending,403), *[(c,403) for c in clients]]:
++        for url in [PATH, f'{PATH}/{target}', f'{PATH}/99999']:
++            r = client.get(url)
++            assert r.status_code == expected and not r.json.get('data') and r.headers['Cache-Control'] == 'no-store'
++            assert not any(marker in r.text for marker in ['Platform14_', 'apply14-', '虚构申请组'])
++        r = post(client, target, extra={'role':'head','account_id':1})
++        assert r.status_code == expected and not r.json.get('data')
++    current = snapshot(app)
++    for headers in [{}, {'X-CSRFToken':'wrong'}]:
++        assert head.post(f'{PATH}/{target}',json={},headers=headers).json['code'] == 'CSRF_INVALID'
++    assert post(head, target, query='?role=head').status_code == 422
++    assert head.get(f'{PATH}/{target}?role=head').status_code == 422
++    assert head.get(PATH+'?role=head').status_code == 422
++    assert head.get(f'{PATH}/99999').status_code == post(head,99999).status_code == 404
++    assert post(head, target, version=999).json['code'] == 'PROFILE_VERSION_CONFLICT'
++    assert snapshot(app) == current
++    with head.session_transaction() as cookie: cookie['auth_version'] += 1
++    assert head.get(PATH).json['code'] == post(head,target).json['code'] == 'SESSION_RESET'
++    assert snapshot(app) == current
++
++
++@pytest.mark.parametrize('same', [True, False])
++def test_independent_overlapping_updates_third_connection_complete_winner(profiles, app, monkeypatch, same):
++    head, actor, _, accounts = profiles
++    second = app.test_client(); assert login(second, 'Review_主管').status_code == 200
++    before = snapshot(app)
++    barrier = Barrier(2); connections = []; original = service.transaction
++    @contextmanager
++    def overlap(db, **kwargs):
++        connections.append(id(db)); barrier.wait(timeout=10)
++        with original(db, **kwargs): yield db
++    monkeypatch.setattr(service, 'transaction', overlap)
++    targets = [accounts[0]['id'], accounts[0 if same else 1]['id']]
++    platforms = ['WinnerA17','WinnerB17'] if same else ['Contested17','Contested17']
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        jobs = [pool.submit(post,c,target,p,f'ConcurrentGroup17-{i}') for i,(c,target,p) in enumerate(zip([head,second],targets,platforms))]
++        results = [job.result(timeout=15) for job in jobs]
++    assert sorted(r.status_code for r in results) == [200,409] and len(set(connections)) == 2
++    winner = next(r.json['data'] for r in results if r.status_code == 200)
++    index = next(i for i,r in enumerate(results) if r.status_code == 200)
++    with opened(app.config['DATABASE_PATH']) as third:
++        row = dict(third.execute('SELECT * FROM verified_profiles WHERE account_id=?',(winner['account_id'],)).fetchone())
++        assert row['platform_key'] == row['platform_account'] == platforms[index]
++        assert row['research_group'] == f'ConcurrentGroup17-{index}' and row['version'] == 2 and row['verified_by'] == actor['id']
++        assert winner['verified_profile']['verified_at'] == service.iso(row['verified_at'])
++        assert third.execute('SELECT count(*) FROM verified_profiles WHERE platform_key=?',(platforms[index],)).fetchone()[0] == 1
++        if not same:
++            loser = targets[1-index]
++            assert dict(third.execute('SELECT * FROM verified_profiles WHERE account_id=?',(loser,)).fetchone()) == next(p for p in before['verified_profiles'] if p['account_id']==loser)
++        assert not third.execute('PRAGMA foreign_key_check').fetchall()
++    print(json.dumps(dict(case='同目标同版本' if same else '不同目标同平台键',statuses=[r.status_code for r in results],connections=connections,third_checked=True)))
++
++
++@pytest.mark.parametrize('fault', ['exception', 'constraint'])
++def test_mid_write_fault_rolls_back_all_metadata_and_retest(profiles, app, monkeypatch, fault):
++    head, _, _, accounts = profiles
++    before = snapshot(app); original = service.data.update
++    def fail(*args):
++        original(*args)
++        raise (sqlite3.IntegrityError('fictional constraint') if fault == 'constraint' else RuntimeError('fictional fault'))
++    monkeypatch.setattr(service.data, 'update', fail)
++    assert post(head,accounts[0]['id']).status_code == (409 if fault=='constraint' else 500)
++    assert snapshot(app) == before
++    monkeypatch.setattr(service.data, 'update', original)
++    assert post(head,accounts[0]['id']).status_code == 200
++
++
++def test_database_busy_definite_no_write(profiles, app):
++    head, _, _, accounts = profiles
++    before = snapshot(app)
++    app.config['DB_BUSY_TIMEOUT_MS'] = 20
++    with opened(app.config['DATABASE_PATH']) as blocker, transaction(blocker):
++        result = post(head, accounts[0]['id'])
++        assert result.status_code == 503 and result.json['code'] == 'DATABASE_BUSY'
++    assert snapshot(app) == before
++
++
++@pytest.mark.parametrize('target_kind', ['head','admin'])
++def test_ordinary_admin_can_update_management_profiles_without_role_changes(profiles,app,target_kind):
++    head,actor,clients,accounts=profiles
++    admin_id=accounts[2]['id']
++    with opened(app.config['DATABASE_PATH']) as db,transaction(db):
++        db.execute("UPDATE accounts SET management_role='admin' WHERE id=?",(admin_id,))  # 非3.1真实任命
++    target=actor['id'] if target_kind=='head' else admin_id
++    before=snapshot(app)
++    result=post(clients[2],target,'ManagementTarget17_'+target_kind)
++    assert result.status_code==200
++    after=snapshot(app)
++    assert after['accounts']==before['accounts'] and after['administration_head']==before['administration_head']
++    assert result.json['data']['role']==target_kind
++
++
++@pytest.mark.parametrize('change,expected', [('demotion','FORBIDDEN'),('revocation','FORBIDDEN'),('auth_version','SESSION_RESET'),
++    ('profile_version','PROFILE_VERSION_CONFLICT'),('platform_occupied','PLATFORM_ACCOUNT_LINKED')])
++def test_waiting_write_rechecks_current_identity_profile_and_unique(profiles, app, monkeypatch, change, expected):
++    head, _, clients, accounts = profiles
++    admin, target = clients[2], accounts[0]['id']; admin_id=accounts[2]['id']
++    with opened(app.config['DATABASE_PATH']) as db, transaction(db):
++        db.execute("UPDATE accounts SET management_role='admin' WHERE id=?",(admin_id,))  # 明确未来角色fixture
++    entered=Event(); original=service.get_db
++    def traced():
++        db=original(); db.set_trace_callback(lambda sql: entered.set() if sql=='BEGIN IMMEDIATE' else None); return db
++    monkeypatch.setattr(service,'get_db',traced)
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        with opened(app.config['DATABASE_PATH']) as blocker, transaction(blocker):
++            job=pool.submit(post,admin,target)
++            assert entered.wait(10)
++            with pytest.raises(TimeoutError): job.result(timeout=.05)
++            if change=='demotion': blocker.execute("UPDATE accounts SET management_role='member',demotion_seq=demotion_seq+1 WHERE id=?",(admin_id,))
++            elif change=='revocation': blocker.execute("UPDATE accounts SET management_role='member',membership_status='revoked',revocation_seq=revocation_seq+1 WHERE id=?",(admin_id,))
++            elif change=='auth_version': blocker.execute('UPDATE accounts SET auth_version=auth_version+1 WHERE id=?',(admin_id,))
++            elif change=='profile_version': blocker.execute("UPDATE verified_profiles SET research_group='已先保存组17',version=version+1 WHERE account_id=?",(target,))
++            else: blocker.execute("UPDATE verified_profiles SET platform_account='Updated17',platform_key='Updated17',version=version+1 WHERE account_id=?",(admin_id,))
++        assert job.result(timeout=10).json['code']==expected
++    with opened(app.config['DATABASE_PATH']) as third:
++        profile=dict(third.execute('SELECT * FROM verified_profiles WHERE account_id=?',(target,)).fetchone())
++        assert profile['platform_account']=='Platform14_0' and profile['version']==(2 if change=='profile_version' else 1)
++
++
++@pytest.mark.parametrize('profile_first', [True,False])
++def test_real_reapproval_and_profile_use_same_version_source(profiles,app,monkeypatch,profile_first):
++    head, _, clients, accounts=profiles
++    target=accounts[0]['id']; token=head.get('/api/auth/csrf').json['data']['csrf_token']
++    assert head.post(f'/api/management/members/{target}/revoke',json={},headers={'X-CSRFToken':token}).status_code==200
++    assert apply(clients[0],dict(platform_account='Reapproved17',research_group='真实重审组17',expected_version=2)).status_code==200
++    second=app.test_client(); login(second,'Review_主管')
++    barrier=Barrier(2); release=Event(); connections=[]
++    def ordered(first):
++        @contextmanager
++        def operation(db,**kwargs):
++            connections.append(id(db));barrier.wait(timeout=10)
++            if not first: assert release.wait(10)
++            try:
++                with transaction(db,**kwargs): yield db
++            finally:
++                if first: release.set()
++        return operation
++    monkeypatch.setattr(service,'transaction',ordered(profile_first))
++    monkeypatch.setattr(review_service,'transaction',ordered(not profile_first))
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        update=pool.submit(post,head,target)
++        approve=pool.submit(review,second,target,'approved',3)
++        u,r=update.result(timeout=15),approve.result(timeout=15)
++    assert r.status_code==200 and u.status_code==(200 if profile_first else 409)
++    with opened(app.config['DATABASE_PATH']) as third:
++        row=dict(third.execute('SELECT * FROM verified_profiles WHERE account_id=?',(target,)).fetchone())
++        assert row['platform_key']=='Reapproved17' and row['research_group']=='真实重审组17'
++        assert row['version']==(3 if profile_first else 2)
++        assert third.execute('SELECT membership_status FROM accounts WHERE id=?',(target,)).fetchone()[0]=='active'
++    assert len(set(connections))==2
+--- /dev/null
++++ b/evidence/implementation/1.7/development-01/SESSION.md
+@@ -0,0 +1,96 @@
++# X故事1.7：开发会话记录
++
++- 实际开始：2026-11-29 17:31:32 +08:00（第一次Get-Date观测，不倒填精确点击时刻）。
++- cwd：D:\CourseLabs\ExperimentA\run-01\X\project。
++- 聊天ID：
++- 个人有效投入分钟：
++- 等待分钟：
++- 操作者已核实界面：6.1sol / High / Full access；同一电脑、同一Codex宿主。
++- 其他不可核实设置：
++- 共同基线声明：7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5；不执行Git取得或推断实际HEAD。
++- G-A：操作者明确2026-11-29已确认；本聊天明确获1.7开发授权，其他故事不启动。
++- 当前累计接受58点；开发自检、独立首评、人工检查及接受分开，不标done。
++- 零点边界：2026-11-30 00:00:00 +08:00。
++
++## 原始委托及执行限制
++
++本聊天上条完整开发委托为需求原始记录：仅1.7；先读X规则和完整规划/生效修订/AD-1—AD-7/技术与验证运行UX/完整AC及批准决定。使用X本地bmad-build入口，按render_skill.py打印工作流，不加载外部同名技能；顺序中文、每批最多三问、无子agent；规格确认等待，不重新请求开工授权。开发自检及首交付后停止，独立首评另新聊天；不自动done或Git暂存提交推送。
++
++只读写X自己的源码、测试、规格、状态及证据；不读其他条件/实验评审/协调区新增材料。运行只用RUN-BASELINE及lab_runtime，独立依赖、runtime虚构库/MockSMTP，不prepare、不个人库/配置/凭据、无真实邮件/AutoDL；按锁不升级。测试排除test_git_checkout.py及依赖原Git历史的指定迁移用例。交付含完整差异、新文件、前后SHA-256、逐AC证据、两端/构建/两模式/实际Edge、未执行项及人工步骤。原规则字节保持。
++
++## 读取边界澄清及等待（原文保留）
++
++第一次列举命令：`rg --files --hidden _bmad-output/planning-artifacts _bmad-output/implementation-artifacts`。
++实际cwd为本X根，工具输出chunk_id：6b9e24（不是聊天ID）；完整命令及完整路径输出保留于本聊天工具记录。列出的历史规划审查路径为：
++
++```text
++_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/reviews/review-rubric.md
++_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/reviews/review-reality.md
++_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/reviews/review-consistency.md
++_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/reviews/editorial-review.md
++_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/reviews/editorial-metrics.json
++```
++
++当时只列路径、未读正文。助手立即暂停，请求澄清：“X 内已批准规划材料自身的 reviews/ 子目录，是否也属于禁止枚举范围？”
++
++操作者原文：
++
++> 不属于这次禁止范围，X可以按原授权继续。我原先“其他评审目录”的措辞不够具体，需要明确区分。
++> 已核实：这个X内部 reviews/ 目录中的五份文件，原本就在X准备材料清单中，摘要未变。它们是历史规划审查材料；本次禁止访问的是其他实验开发目录、实验评审目录、协调区及其新增结果。历史审查意见也不能替代已批准契约。
++> 因此，这次仅列出上述路径，按“读取边界澄清及暂停”保留记录，不据此判为材料泄露、产品缺陷或PC/ADR违规。
++
++操作者随后明确要求打开一个准确命名的继续提示词并原文回传。本次仅按该明确指示单文件读取`D:/UserData/Documents/ChatGPT/软件工程项目/evidence/experiment-a/preparation-01/prompts/02-X-reading-boundary-clarified-20261129.txt`，未枚举其目录或读取其他文件。该次明确指定读取是用户授权的例外，未把旧文档外部路径当许可；原调用和原文保留于聊天工具chunk_id 7fd539。本次读取不含其他开发代码或评审结果，后续不沿该目录读取。
++
++继续提示词全文：
++
++```text
++读取边界已由协调聊天按原始X材料清单核清，请在原授权下继续故事1.7，不需要重新确认G-A或开工，也不要重新执行已经成功的render_skill.py。
++
++本次所列X内部规划目录：
++D:\CourseLabs\ExperimentA\run-01\X\project\_bmad-output\planning-artifacts\architecture\architecture-软件工程项目-2026-11-21\reviews
++其中五份文件均已列入实验准备时的X-input-manifest。这些是随X完整规划快照预先提供的历史规划审查材料，属于X已提供的规划输入。仅列出它们的路径不属于访问另一个实验条件或本次实验独立评审输出。不要仅因路径中含reviews就判为越界；也不要把历史审查意见自动视为批准契约或当前功能的评审结论。
++
++原“不得枚举其他评审目录”指本X项目之外的实验评审目录、另一开发条件及协调区，以及从其他位置补取的评审或旧证据。不是禁止枚举本次材料清单已经纳入的X内部规划历史文件；未列入输入的新外来材料也不能仅因放在X内部就获得读取许可。
++
++后续按本X目录AGENTS.md和project-context.md的来源索引逐一读取本故事需要的权威文件；需要查找时仅限明确的X内部文件或小范围目录，避免再次递归枚举全部规划。历史reviews无需默认读取，只有在权威索引/批准决定需要追溯时，才读取已提供的相关文件。缺必要材料时报告相对路径，不能转到主项目或其他目录补读。
++
++保留本次列举命令、路径输出、停止及澄清原文，并在本组SESSION/工具记录中登记实际开始2026-11-29 17:31:32 +08:00；这是一次读取边界澄清及等待，不据此新增产品缺陷、PC违反、ADR冲突或用户否决计数。个人投入/等待分钟缺测仍留空。保留已生成的X内工作流快照，从已读取工作流的下一步继续。
++
++其余开发、自检、证据、同日边界、无子agent、无真实邮件/个人库/凭据、无Git暂存提交推送和交付后停止等限制全部沿用原授权。本聊天不开展独立首评，不读取任何其他条件的新增材料。
++```
++
++随后用户两次路径更正，最终明确的是上述完整带日期的X内reviews路径（聊天输入含重复反斜杠分隔符）；最后回复“更正后沿原工作流继续1.7”。路径按Windows规范化为单分隔符，不读取历史reviews正文。无需重新运行渲染器。
++
++## 工具与当前进度
++
++- Get-Location：指定X目录；Get-Date：17:31:32 +08:00。
++- 唯一一次渲染命令：`uv run --no-cache "D:/CourseLabs/ExperimentA/run-01/X/project/_bmad/scripts/render_skill.py" --project-root "D:/CourseLabs/ExperimentA/run-01/X/project" --skill "D:/CourseLabs/ExperimentA/run-01/X/project/.agents/skills/bmad-build"`，退出0。
++- 工作流：`_bmad/render/bmad-build/project-a1c044949c81/41d7e2188e73d42f80aa/workflow.md`；已完整读step-01、compile-epic-context、step-02及spec-template。无子agent、Git或独立首评。
++- 预检已完整读AGENTS/project-context及四份基线材料，当前上下文保留。开发又逐一读PRD/三生效修订/架构/技术/验证/运行/DESIGN/EXPERIENCE、epics正式1.7及UX追溯、D-012/023/037/058/059/074/075/081/085/096/116、X源码及sprint-status。
++- 先前大批输出发生截断：未据截断声称全部可见；随后重读架构主文、技术契约缺段及正式1.7完整117行。历史story-1.7-proposal标明审阅副本，只作为历史背景。
++- 无前序done规格文件可载入：本X implementation-artifacts原始清单只有sprint-plan、preparation-tasks、sprint-status；不去其他目录补取。
++- 规划条目为单一目标，采用dispatch完整规格，不执行技能默认并行/独立评审/自动done。
++
++## 变更前指纹与工具失败
++
++- 原始业务源码变更前快照：`before/`、`before-sha256.csv`，121个文件（源码/测试/迁移/锁/规则/跟踪/声明），不含数据库、凭据、node_modules或其他旧证据。
++- 第一轮snapshot命令退出1：`基线清单路径未覆盖：backend/manage.py`；实际尚未完成比较，保留原工具输出chunk_id ce73fb。补入该明确源码后重做比较，未改业务源码。
++- `baseline-hash-comparison.csv`：首个比较针对CSV的历史worktree_sha256，111项中7项不同；这7项当前哈希全部等于CSV的sha256，均为CSV原标line-endings-only项目。
++- `baseline-hash-comparison-final.csv`：独立重算111项，111项全部等于声明sha256；7项与历史worktree_sha256不同。没有执行Git，不能据此声称独立验证实际HEAD或完整提交树。
++- 截至规格draft：未运行测试/服务，未安装依赖，业务源码未修改。已生成工作流快照、上下文、规格及本组证据；规则原字节不改。
++
++## 待规格确认
++
++将展示完整规格入口和当期AC范围，按本地step-02 CHECKPOINT 1等待确认。此等待是规格确认，不是重新请求G-A或开工授权。
++
++## 后续确认、开发自检与停止
++
++- 操作者回复：“1. **保留完整规格，同意并继续实施**”。收到后首次观测17:54:54+08:00，重读原文件，draft→ready-for-dev→in-progress，冻结意图不改；原生1.7进入in-progress。
++- 已沿step-03直接实施（用户禁止子agent），加载上下文沿本聊天完整规则和批准来源；不进入step-04独立首评。无业务新选择或额外人工问答。
++- 后端约定回归491项通过、指定迁移用例1项deselect、Git checkout整文件ignore。后补管理对象保留分支后1.7针对性36项通过。前端最终228项通过，最终CSS细调后构建及两模式实际Edge通过；完整日志/失败/修复及逐AC记录见report。
++- 最终Edge为158.0.4370.45、X内独立headless配置；最终两轮目录为story17-edge-demo-20261129T182122928385和story17-edge-development-20261129T182205876334；两模式实际停服重启、原Cookie及资料版本保持，每组服务已停止。
++- 18:32:00+08:00自检任务/矩阵及实际完整差异核对完成，1.7→review，规格→in-review。原生其他故事、AGENTS/project-context、批准规划、迁移及依赖锁不改；未执行Git/首评/真实邮件/AutoDL或A接受，累计58点。
++- 对第一轮曾中断的本组node测试进程做精确命令行匹配，未发现残留；没有广泛结束进程。服务端口8041/5041/5141/9241均释放。
++- 本组runtime虚构库因实际API检查推进版本，未prepare覆盖，不把检查后字节说成初始值。后续人工指南按当前页面资料及版本办理。
++- 交付目录含含新增文件完整文本差异、前后SHA-256、附件清单/摘要、规则/迁移/锁保护核对、需求问答及人工步骤。个人分钟/等待/聊天ID/其他不可核实设置保持空。
++- 完成后的行为仅整理并核对本X交付，等待协调聊天封存及后续新聊天首评；不自动开始任何下一阶段。
+--- /dev/null
++++ b/evidence/implementation/1.7/development-01/manual-check-guide.md
+@@ -0,0 +1,62 @@
++# 1.7后续人工检查指南（尚未执行）
++
++本文件供后续独立首评通过后的A本人检查，不自动安排或冒称已经完成。当前服务全部停止；先完成协调封存与新聊天首评，再另行启动。所有资料为明确虚构，不能输入个人账号、真实SMTP或AutoDL信息。
++
++## 在X内启动
++
++打开PowerShell，明确工作目录：
++
++```powershell
++Set-Location -LiteralPath 'D:\CourseLabs\ExperimentA\run-01\X\project'
++```
++
++普通演示使用：
++
++```powershell
++uv run --frozen python tools/lab_runtime.py serve --mode demo --port 8041
++```
++
++Edge打开`http://127.0.0.1:8041/login`。开发模式分别在两个本X终端运行：
++
++```powershell
++uv run --frozen python tools/lab_runtime.py serve --mode development --port 5041
++```
++
++```powershell
++$env:BACKEND_PORT='5041'
++npm.cmd --prefix frontend run dev -- --port 5141
++```
++
++Edge打开`http://127.0.0.1:5141/login`。构建已提供；如源码变化需重新构建，不能展示旧产物。不运行prepare，不读取常规个人配置启动入口。若需临时目录/配置环境覆盖，沿本组命令辅助器中已记录的X/runtime空配置与缓存路径设置。
++
++本机虚构登录名：`Lab_主管`、`Lab_甲`、`Lab_乙`；虚构密码只由操作者在X内`runtime/private-login.json`本机查看，勿复制到聊天/证据。不同角色必须用Edge独立配置或InPrivate隔离窗口，不能用共享Cookie标签页冒充不同人。开发自检已推进资料/申请版本，按页面当前保存值核对，不照抄初始平台账号或版本号。
++
++## 第1批：正常修正（最多三项）
++
++1. 用Lab_主管登录，“管理”→“成员管理”→“平台账号与课题组关联维护”，选Lab_甲，记下页面当前保存的平台账号。预期同页显示稳定ID、邮箱、当前资格/角色、资料版本及已保存值。另一个隔离Edge窗口用Lab_乙进入“账号查找”，按刚记下的平台账号找到课题组和邮箱。
++2. 只改课题组为明确虚构新值，“保存已核对关联”；乙重新查询原平台账号。预期新课题组、原邮箱、原平台账号；甲的资格/身份不变，保存版本递增。
++3. 同时修正平台账号和课题组并保存。乙查询新键得到当前信息，旧键无对应（前提是没有其他合法关联）。预期不能把“无对应”说成服务器空闲。
++
++等待A逐项反馈后再进入下一批；不将自动结果代填成人工反馈。
++
++## 第2批：不保存与拒绝（最多三项）
++
++4. 在甲的表单输入草稿但不保存，乙仍按旧键查询；随后点击“取消编辑，恢复已保存值”。再输入另一草稿，离开该页后重新进入选甲。预期草稿从未成为共享资料，取消/离开不保存。
++5. 平台账号或课题组填空白后保存。预期字段旁中文错误、焦点可定位、原保存值不变；修正输入后可手动保存，没有新增导师/手机号/长度限制等字段。
++6. 拟改为乙已关联的平台账号。预期明确冲突、双方原关联不变、保留草稿供纠正；自己保留原平台账号只改组不误报重复。
++
++## 第3批：旧版本与显示（最多三项）
++
++7. 使用两个独立管理会话都选甲并读取同一版本。一方先保存新组，另一方提交旧草稿。预期旧方提示本次未保存，先成功资料/版本/核对时刻不被覆盖；旧方主动核对最新资料后重新填写，不能一键覆盖。
++8. 检查1280×720 CSS像素/100%、1440px及约900px窄电脑窗口。预期滚动时左侧完整文字导航可见，平台账号、课题组、邮箱可完整查看，无整页横向失控；本人当前对象、错误和结果都有文字。
++9. 用Tab依次到平台账号、课题组、保存、取消，观察焦点清楚、按钮至少44px。仅使用虚构长文本或`<script>虚构文字</script>`作数据，预期显示为文本，不执行代码；不在真实业务中植入试验脚本。
++
++## 第4批：结果核对与持续权限（最多三项）
++
++10. 响应丢失是开发自检已通过的受控浏览器模拟；人工如无安全可控故障工具，记录“未执行”，不要乱断服务冒称必然保存失败。预期未知结果先点击核对当前资料，确认保存值后再决定，不自动重放。
++11. 针对虚构已撤销成员核对修改资料，使用本人原会话查看。预期仅profile变化，本人仍无共享访问；有效查询者仍能查到当前邮箱并看到停用提示。不要借本步骤任免或撤销管理人员。
++12. 正常退出当前启动服务：对应终端Ctrl+C，确认仅本组8041或5041/5141端口释放；重新按原命令启动。预期原Cookie会话及资料/版本保持、深链接刷新可进入原页；检查完成后再次停止本组服务，不广泛结束Python/Node进程。
++
++## 记录与接受边界
++
++记录每项实际结果、Edge版本、模式/地址、前置资料及脱敏截图。缺测留空，测试、首评和人工接受分别记录。全部当期人工检查后先展示最终汇总，再由A明确决定是否接受；当前不得标done或新增5点。登记/真实角色联合回归和外部价值按原批准接续保持，不能为了本次人工表凑满而预建后续故事。
+--- /dev/null
++++ b/evidence/implementation/1.7/development-01/report.md
+@@ -0,0 +1,74 @@
++# X · 故事1.7首交付（开发自检）
++
++本次交付在原P10成员管理页加入平台账号/课题组关联维护，管理者核对后修改原profile；P08继续从同一当前profile读源查找。取短写事务后核验当前管理权限、资料版本和平台键独立唯一，只保存profile字段与核对元数据，账号、申请、资格、角色及head保持。没有新增迁移或登记/任免业务。
++
++当前状态为**开发自检完成、送首评前**：规格in-review，X内原生故事review；独立首评未执行，A人工操作和明确接受均留空，累计接受仍58点。等待协调聊天封存，本聊天不继续首评或其他故事。
++
++## 时间、环境与输入
++
++- 开始观测：2026-11-29 17:31:32 +08:00；个人投入/等待分钟及聊天ID缺测留空，未从墙钟差换算。
++- cwd固定为`D:\CourseLabs\ExperimentA\run-01\X\project`，所有仓库读写在本X内。原始授权、暂停/澄清及规格确认见[SESSION](SESSION.md)与[需求问答](requirements-and-qa.md)。用户唯一另行指定的外部继续提示词单文件读取已逐项记录，不沿它访问其他目录。
++- 基线文件声明`7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5`。未执行Git、未读取实际HEAD；独立重算111项，全部匹配CSV的`sha256`。其中7项与历史`worktree_sha256`不同，均为CSV原标注line-endings-only项目，见[比较](baseline-hash-comparison-final.csv)。不能把此结论扩大为独立验证完整提交树。
++- 操作者界面核实：6.1sol / High / Full access；同一电脑、同一Codex宿主。其他不可核实设置留空。没有子agent或独立评审阶段。
++- 实测Python3.14.5、SQLite3.50.4、Node24.16.0、npm11.13.0、uv0.13.9；框架/依赖实际元数据见`runtime-results/story17-runtime-20261129T181107240965/result.json`，锁文件原字节保持。未安装或升级依赖。
++- 实际Edge：**158.0.4370.45**，Windows已安装Edge，独立X/runtime用户目录、自动化headless模式；1280×720、1440×900、900×720 CSS像素，devicePixelRatio=1。此为真实Edge自动检查，不等于操作者亲手验收、其他浏览器兼容认证或完整无障碍审计。
++- 规划按权威索引逐一读取：PRD及三生效修订、架构AD-1—AD-7、technical-contract、verification-plan、local-runbook、DESIGN/EXPERIENCE、epics正式完整1.7、相关D决定。AGENTS/project-context等规则原字节保持，历史冻结状态不回改。
++
++## 实际变更
++
++新增`/api/management/members/profiles`及`/:account_id`管理列表/详情和原资料POST保存；读写均使用当前管理授权、白名单结果、no-store，POST保护CSRF并拒绝额外字段。更新条件绑定原account_id及expected_version，独立唯一冲突或中段故障回滚全部profile数据。
++
++P10新增同页组件，显示目标账号、当前邮箱/资格/角色、保存值、资料版本及核对时刻。平台和课题组可单独或共同修改，普通保存直接提交并就近反馈；取消/离开不保存。草稿绑定操作者、目标与profile版本，未知结果先读取，不自动重放；切换目标/失权/晚响应受序号及身份代次约束。复用P08既有Python空白集合，避免JS trim误判。长页面桌面导航保持可见，按钮及字段沿正式tokens。
++
++新增36项后端和26项前端场景，以及本组命令留证、运行链与Edge辅助器。完整改动及新增文件见`complete-diff.patch`、`code-before-after.csv`；新增二进制截图和原始日志独立保存并列入附件清单，不嵌入文本补丁，也没有递归打包历史证据。
++
++## 已执行验证
++
++| 项目 | 实际结果与边界 |
++|---|---|
++| 后端约定回归 | 491 passed，1 deselected；整份test_git_checkout.py按约定ignore。保存代码与依赖已记录，不能称全量通过 |
++| 后端最终1.7集 | 36 passed，含真实前序、并发独立连接/第三连接、锁后重验、审批交错、故障/忙碌、身份保留；后两项管理对象测试在回归后补入，仅针对性重测，未声称再次跑完整493项 |
++| 前端最终集 | 228 passed、0 fail、0 skipped，含本故事26项；最终两处CSS细调后另做构建及两模式实际Edge，未机械重复单元集 |
++| 交付构建 | 通过；当前dist含`index-DpyPqPqU.css`及`index-CrKT1N6v.js`，哈希清单随附 |
++| demo与development业务链 | 两个runtime新副本分别真实注册→登录→申请→审核→只改组/共同修改→P08→实际撤销→维护不恢复资格→重申重审；工厂重启读回一致，原虚构基线在该轮副本检查中未改 |
++| 最终demo Edge | `story17-edge-demo-20261129T182122928385`，10个检查组通过；实际服务停服重启、原Cookie、深链接及资料版本保持 |
++| 最终development Edge | `story17-edge-development-20261129T182205876334`，同样10组通过，Vite代理与Waitress后端均实际重启 |
++| 停服 | 每轮停止本组明确PID树；最终8041/5041/5141/9241释放，具体命令/PID/退出结果在两份Edge报告和最终核对中 |
++
++原始命令、cwd、起止观测、退出码、临时环境覆盖及原始stdout/stderr在[commands](commands)。Python测试临时目录在X/runtime；普通测试入口隔离个人配置/库及真实网络，最终后端隔离记录的阻断尝试为[]。运行沿共同lab_runtime，使用虚构私密配置与登录资料只在内存消费，不将其内容复制入交付；真实SMTP构造已由该辅助器禁止。后期命令还显式把uv/npm配置与缓存重定向到X/runtime。未把Full access宣称为操作系统强隔离，也不把工具stdout记录冒充所有底层文件访问的完整审计。
++
++实际Edge检查操作了准备好的X/runtime虚构基线；未再次prepare。长特殊测试值最后通过真实API清理为短虚构关联，Lab_乙真实撤销后经原账号重申/重审恢复active。该库的资料版本、申请版本已因检查推进，**不声称最终虚构库字节等同初始基线**。未操作个人库、现实账号、真实邮件或AutoDL。
++
++## 逐AC开发自检证据
++
++权威编号对应epics正式1.7；以下是当前实体/入口可执行的断言，不替代原完整AC，不计人工接受。
++
++| AC | 具体前置、预期与实际 | 主要证据 |
++|---|---|---|
++| 01 | 真实前序建立profile；一项/两项保存均更新原目标及版本/核对元数据，他人资料及其他表不变 | 后端`test_real_original_profile_save_lookup_and_identity`三分支；runtime双模式；Edge组1/3 |
++| 02 | 未保存/取消/离开、pending/rejected草稿不生效；只维护profile不审批申请 | 后端`test_revoked_real_reapplication_drafts_not_shared_and_profile_change_does_not_approve`；前端取消/切目标；Edge组2 |
++| 03 | 必填/精确键/原键保留/他人键冲突；长特殊字符不截断，前后端空白集合一致 | 后端invalid/input_exact_key，前端3项Unicode红绿及必填；Edge组3/4/7 |
++| 04 | 新键查到原身份的当前邮箱与新组，旧键真实空；单改组不改变平台键 | 后端normal三分支，runtime双模式，Edge组3/6 |
++| 05 | 匿名/未获资格/普通成员/撤销/旧登录/伪造字段拒绝，CSRF拒绝无写；锁内重验 | 后端authorization、non_operation、waiting_write；Edge组8；真实角色变更业务仍E1-R4 |
++| 06 | 两独立请求连接争同目标旧版或同平台键，均一胜一409；第三连接核对完整胜者元数据；真实重审与维护遵同一版本 | 后端independent_overlapping及real_reapproval两序；最终feature日志中的连接ID/状态；Edge组5另验证真实两会话旧页 |
++| 07 | active/revoked/admin/head身份、账号、资格、角色及head保留；撤销后的维护不恢复资格 | 后端normal、revoked、ordinary_admin两分支；runtime双模式。当前无servers/registrations，不预建，不把登记断言记通过 |
++| 08 | 数据更新后故障/约束注入完整回滚并重测，锁忙503无写；只读不改时刻；响应丢失后GET核对且仅一次POST | 后端mid_write/busy/authorization；前端unknown/conflict/prelist；Edge组6（明确标注受控丢弃fetch响应，服务实际保存） |
++| 09 | 实际Edge三个尺寸、Tab顺序、焦点2px、控件44px以上、长值完整DOM及局部查看、无脚本执行/整页横溢；无权请求无共享内容、no-store、storage为空、真实撤销旧页清内容 | 两份最终Edge报告组7/8/9及PNG；后端参数化/授权；前端身份变化/晚响应；截图已人工由助手读图核查，无A本人结果 |
++| 10 | 真实API/CLI既有head及真实注册/申请/审核→更新→查询、真实撤销重申重审、两模式实际服务重启/原Cookie保持；有确实存在资料的有效正向对照 | runtime报告及两份最终Edge报告全部步骤、第三连接记录、命令原日志。现实联系/核对和真实跨组采用未发生 |
++
++## 失败、修复及重测（原件全部保留）
++
++1. 变更前清单首轮漏选`backend/manage.py`，命令退出1，补入明确路径后111项比较完成。第一比较针对历史worktree字段的7处差异已按CSV canonical字段独立核清；原记录不删，不计产品缺陷。
++2. 后端首轮34项实际已通过，但命令辅助器中文回显触发GBK编码异常。原字节日志保留，按GB18030解码核对；后续统一UTF-8并保存元数据。产品测试成功与回显失败分别报告。
++3. 前端首轮操作前context清空账号的暂态被当成换账号，丢失原目标绑定；多项失败且等待用例未结束，助手中断该轮。加非空身份判断，先22项通过；原部分输出和中断事实保留，不伪造完整首轮计数。
++4. 自检补测确认JS trim与Python strip对NEL、控制空白、BOM行为不一致，3项修前均失败。导出复用P08既有platformKey并用于字段非空判断；修后前端最终228项通过。
++5. 实际Edge的CDP状态描述不是固定“Switching Protocols”，第一次辅助器握手判断失败，端口已释放；改按HTTP101及accept摘要核验后通过。后来复跑旧/新平台键相同使“旧键应空”前置不成立，改每轮唯一虚构键，原失败保留。这两项是工具/前置问题。
++6. 读图发现长页面导航离开视野，按正式桌面导航契约补sticky及完整视口背景，并为保存/取消保留12px间隔；最终构建后两模式完整Edge重跑通过，图片另存。
++
++这些是开发自检及工具记录，不是独立首评问题统计；读取边界暂停仅按已澄清事实记录，不新增泄露、PC/ADR违规或用户否决计数。
++
++## 未执行项与交接
++
++未执行独立首评、A本人实际检查/接受、真实系统外联系或现实人员核对、真实邮件、AutoDL、真实跨组采用与外部价值验证。全系统NFR-1、NFR-2及其他浏览器/完整无障碍没有因此宣告通过。实际任命/降级/交接留E1-R4和史诗3；登记实体/三类终态及当前资料展示/归属保留按E1-R2在2.2/2.3及后续终态故事接续。当前角色变化测试为明确fixture，不能冒充真实史诗3操作。
++
++后续先协调聊天封存，再在新聊天按相同输入与标准独立首评。本聊天不读取其他条件结果，不预填首评结论或人工接受。通过首评后，可按[人工步骤](manual-check-guide.md)逐批指导，每批最多三项。
+--- /dev/null
++++ b/evidence/implementation/1.7/development-01/requirements-and-qa.md
+@@ -0,0 +1,68 @@
++# 原始需求与澄清问答
++
++聊天中的原始消息与工具调用是首要原件。本文件保存本轮开发授权原文、实质澄清及规格确认，不把工具会话编号当聊天ID。个人投入和等待缺测留空。
++
++## 开发授权原文
++
++> G-A已于2026-11-29确认。X只读预检已完成，我已在协调聊天明确“授权在X聊天开始1.7开发”，现在将该授权交接到本聊天，请开始。
++>
++> 工作目录：D:\CourseLabs\ExperimentA\run-01\X\project
++> 共同基线：7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5
++> 操作者已从本X聊天界面核实：6.1sol / High / Full access，沿用同一电脑、同一Codex宿主。其他不可核实的设置留空，不猜测。
++>
++> 请用中文逐步协作，顺序执行，不启动子agent，每批最多三个需我回答的问题。本次仅实施故事1.7“核对并更新成员的平台账号或课题组关联”，完成开发自检及首交付后停止；独立首评由后续新聊天进行，不在这里执行技能的独立评审阶段。
++>
++> 你已在预检完整读取本目录AGENTS.md和_bmad-output/project-context.md；如上下文已丢失则重新完整读取。随后按本目录来源索引读取PRD及生效修订、架构/AD-1—AD-7、technical-contract、verification-plan、local-runbook、DESIGN/EXPERIENCE、epics.md的完整1.7及相关批准决定。X是完整规划条件，应按全部当期AC及规则实施，不能只依据本条简述。缺少必要文件时报告具体相对路径，不去外部补读。
++>
++> T-01/T-02及1.1—1.6、1.8/1.9已接受，累计58点。材料内旧“G-A未放行/继续冻结”是准备时点历史，本条是当前1.7授权；保留已批准AGENTS/project-context等规则原字节。不要修改故事业务契约、降低AC或扩大范围，不开始2.1、登记、任免或其他故事。尚未引入的未来联动如实列为待接续。
++>
++> 使用X目录内已准备的bmad-build。先读取本地入口：
++> D:\CourseLabs\ExperimentA\run-01\X\project\\.agents\skills\bmad-build\SKILL.md
++> 严格按该入口从本X目录调用本地render_skill.py，成功后读取打印的workflow路径；不加载主项目或全局同名项目技能。沿技能进行规格/计划/实现及开发自检；本次用户限制覆盖技能的子agent、并行、自动独立评审、自动done、Git和额外范围默认行为。需要实质澄清或规格确认时按流程展示并等待，不反复询问已经获得的开工授权。
++>
++> 仅使用X自己的文件和独立依赖环境。不得枚举、搜索或读取父/兄弟目录、主项目、coordinator、其他开发/评审目录及其代码、提示、澄清或结果；不访问项目Git远程或网络检索本项目。历史文档中的外部路径不是读取许可。Full access不是强隔离，保留实际命令、cwd、读写路径及工具调用证据，发生越界或配置变化时立即停止并报告。
++>
++> 运行按本目录RUN-BASELINE.txt及共同tools/lab_runtime.py，只用本X目录runtime下已准备的虚构库和MockSMTP，不读取个人数据库、个人配置或既有凭据，不发送真实邮件，不调用AutoDL。不要重新prepare覆盖初始环境；必要迁移先按合同备份、停服串行执行。依赖按锁，不静默升级。按共同基线约定不运行会执行git add的backend/tests/test_git_checkout.py，并排除缺少原Git历史的test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints；保留排除说明，不称全量通过。
++>
++> 记录真实开发开始时刻、需求和澄清全部问答、实际失败/修复/重测、代码与依赖版本。交付包含完整差异（包括新增文件）、前后SHA-256清单、逐AC证据、后端/前端/构建、两运行模式及实际Edge检查结果、未执行项和后续人工操作步骤。未做的检查如实写未执行；自检不等于独立评审或人工接受。聊天ID无法取得便留空，不把工具执行会话编号当聊天ID；个人投入/等待缺测留空，不从点数或墙钟差换算。
++>
++> 只在X内保存实施规格、源码、测试和交付证据；不写回主项目状态，不暂存、提交或推送Git，不标人工接受或done。开发自检完停止本组服务，报告交付入口，等待协调聊天封存；封存后另行安排首评。
++>
++> 同日边界为2026-11-30 00:00:00 +08:00。若接近或达到边界而未完成，保存当前代码/日志并停止回协调聊天讨论；不降低标准赶工，不悄悄跨日或声称严格同日完成。
++
++## Q1 读取边界
++
++助手问题：X内已批准规划材料自身的reviews子目录是否也属于禁止枚举范围？当时只列路径，未读正文，已暂停。
++
++用户回答原文、继续提示词全文及单文件读取授权保存在[SESSION对应章节](SESSION.md)。核心原话：
++
++> 不属于这次禁止范围，X可以按原授权继续。我原先“其他评审目录”的措辞不够具体，需要明确区分。
++> 已核实：这个X内部 reviews/ 目录中的五份文件，原本就在X准备材料清单中，摘要未变。它们是历史规划审查材料；本次禁止访问的是其他实验开发目录、实验评审目录、协调区及其新增结果。历史审查意见也不能替代已批准契约。
++> 因此，这次仅列出上述路径，按“读取边界澄清及暂停”保留记录，不据此判为材料泄露、产品缺陷或PC/ADR违规。
++
++随后用户要求“打开准确的继续提示词、复制全文发送到原X聊天，只发送文件内容”，精确路径和实际调用已记录。没有读取协调区其他文件。
++
++用户路径更正原文：
++
++```text
++其中目录路径少了一个分隔符，正确写法是：
++D:\CourseLabs\ExperimentA\run-01\X\project\_bmad-output\planning-artifacts\architecture\architecture-软件工程项目
++```
++
++随后完整路径补充：
++
++```text
++D:\CourseLabs\ExperimentA\run-01\X\project\\\_bmad-output\planning-artifacts\architecture\architecture-软件工程项目-2026-11-21\reviews
++```
++
++最后明确：“更正后沿原工作流继续1.7”。未另述理由，不代写AI解释为用户理由。
++
++## Q2 规格确认
++
++助手展示完整规格链接、完整10项AC范围、预计无需迁移、约2129 token启发式估算（非精确分词），给出保留完整规格继续/同意后停止/修改三项选择；同时报告111项canonical哈希全部匹配及7项历史worktree差异。
++
++用户原话：
++
++> 1. **保留完整规格，同意并继续实施**
++
++收到后第一次重读规格/时间观测：2026-11-29T17:54:54+08:00。规格从draft→ready-for-dev→in-progress，冻结内容不改；未补造新的业务限制或新取舍。此后没有需要另行人工决定的业务缺口，也未再次请求G-A或开工授权。
+--- /dev/null
++++ b/evidence/implementation/1.7/development-01/self-check.md
+@@ -0,0 +1,20 @@
++# 开发者交付自检（非独立首评）
++
++2026-11-29 18:32:00 +08:00记录：已完整读取生成的diff-backend.patch、diff-frontend.patch、diff-tools.patch（分两段）、diff-documents.patch（分两段），由本实现助手按实际差异核对任务和AC，而非依据另一代理的报告。没有子agent、独立评审或真实接受结论。
++
++业务差异仅新增profile读写及P10关联维护；既有工厂注册、P10挂载、P08键函数导出和长页导航样式属于本故事配套。无账号/申请/资格/角色写入，无新迁移，无登记/任免故事。新增源码和工具均在差异中；原始日志/截图/变更前快照作为独立附件由manifest完整列举，不递归嵌入旧归档。
++
++| 批准规格矩阵 | 实际运行过的测试或检查 |
++|---|---|
++| 空白/额外字段/不合法版本→422，无写入 | 最终后端36项中的invalid_fields、non_operation_fields；前端26项中的空白及3项Unicode边界，字段/非操作边界已实际运行 |
++| 他人平台键/旧版本→409、保留胜者 | 最终后端36项中的input_exact_key、independent_overlapping两分支、waiting_write、real_reapproval两序；前端旧版本/唯一拒绝；最终两模式Edge真实唯一和两会话旧页 |
++| 未登录/无权/失效登录/CSRF→拒绝、无写入/泄露 | 最终后端36项的authorization、waiting_write；runtime双模式的已存在资料正向对照及拒绝矩阵；最终两模式Edge独立身份矩阵和真实撤销旧页清理 |
++| 读失败/忙碌/未知→分别重试、503无写、先核对 | 后端busy及mid_write两种故障；前端读取/提交前列表失败、未知结果核对、晚响应；最终两模式Edge服务实际保存后受控丢响应，GET核对且一次POST |
++
++最终后端feature集完整文件运行36项且无skip，前端完整集228项含本故事26项且无skip；没有拿仅存在未执行的测试当覆盖。完整逐AC预期/实际及原始日志入口见report。36项feature集晚于491项约定回归，后加两项管理对象前置仅针对性重测，没有虚称最终493项完整重跑。
++
++已读图核对1280和900px截图，后续最终两处CSS细调又构建并完整重跑两模式Edge；导航背景/可见性、按钮间距、焦点及长文本操作符合当前契约。Edge是实际安装稳定版的headless自动检查，不是A亲手验收。
++
++6个实施任务当前可执行部分已完成；登记归属/三类终态、真实任免/降级/交接及完整NFR仍按批准的较晚故事接续，未列为通过。规格冻结块保持；根规则、依赖/迁移保护文件由前后哈希复核。1.7仅review/in-review，58点、人工接受空、独立首评空。
++
++最后仅重生成交付指纹并只读核验清单与状态；服务已停止，等待协调封存，不转入独立评审阶段。
+--- /dev/null
++++ b/evidence/implementation/1.7/development-01/tool-read-write-log.md
+@@ -0,0 +1,29 @@
++# 工具读写路径与命令证据
++
++所有仓库命令均显式`workdir=D:\CourseLabs\ExperimentA\run-01\X\project`。本聊天原始exec/apply_patch/view_image调用保留精确命令、路径、stdout和退出码；应用自检和运行命令另由本组辅助器保存原始log及JSON。工具执行会话编号仅用于定位原调用，不是聊天ID。
++
++## 读取集合与例外
++
++- 根规则：AGENTS.md、_bmad-output/project-context.md（预检完整读取，上下文保留）；四份BASELINE/RUN声明。
++- X本地技能：.agents/skills/bmad-build/SKILL.md；唯一一次指定render命令输出的workflow/step-01/compile-epic-context/step-02/spec-template/step-03/sync-sprint-status。未执行step-04独立评审阶段或其他项目/全局同名技能。
++- 批准规划：本X下PRD、三份生效amendment、ARCHITECTURE-SPINE、technical-contract、verification-plan、local-runbook、DESIGN、EXPERIENCE、epics正式完整1.7及相关追溯；decision-log指定D-012/023/037/058/059/074/075/081/085/096/116。历史1.7 proposal仅识别其historical-review-copy状态，不代替主文。
++- 第一次技能规定的规划/实施文件清单递归列举包含历史规划reviews路径，随后暂停，用户明确属于准备输入；命令、五个路径、停止和澄清见SESSION。后续只按明确路径读取，不默认读取历史reviews正文。
++- 唯一用户另行精确指定的外部继续提示词单文件读取见SESSION原命令；未沿该父目录搜索，不读取其他开发/评审/协调材料。其全文已由操作者主动交接，当前开发仍只用X材料与批准契约。
++- 代码调查/自检：backend/app、backend/tests、backend/migrations、frontend/src、frontend/tests、tools小范围路径，以及明确根锁/依赖/跟踪文件；不会进入node_modules、个人instance或凭据目录调查业务。变更前复制的121项路径在before-sha256.csv精确列出。
++- 运行消费：共同lab_runtime在X/runtime读取虚构baseline.sqlite3、虚构private-config/private-login及副本；这些只用于既有隔离演示，不读取个人库/现实凭据，也不将其内容复制入交付。pytest临时目录在X/runtime/story17-temp。Python应用审计拒绝个人配置/库和真实SMTP；实际阻断记录为空。
++- 实际Edge：明确安装位置的系统Edge可执行文件作为工具启动（非项目外材料输入）；独立用户配置/截图/日志全部在本X/runtime/story17-edge-*，本机CDP 9241。没有读取操作者既有浏览器配置。Node/Python及系统运行库作为运行依赖使用。
++
++## 写入集合
++
++- 源码/测试/工具：code-before-after.csv逐路径列出新增与修改；完整内容差异complete-diff.patch含新增源码。
++- 本X实施规格、epic上下文及sprint-status中1.7状态；不写主项目或其他条件。
++- 本组evidence/implementation/1.7/development-01：原始命令、变更前快照、需求问答、逐AC报告、人工指南、哈希/差异和脱敏运行结果/截图；不递归包装历史证据。
++- frontend/dist：按锁构建产物，build-sha256.csv记录。
++- runtime：虚构副本、Edge独立profile/截图/日志、测试临时文件和本组工具缓存。没有prepare覆盖，检查通过真实API推进了虚构基线中的关联/申请版本；不回退或重置掩盖事实。
++- 本地技能渲染生成的工作流快照已从首次成功结果沿用，没有重跑渲染器。
++
++没有执行Git、网络检索、远程项目操作、子agent、真实发信、AutoDL或独立首评。没有新增或升级应用依赖。Full access沿操作者核实记录；这些是调用及应用审计证据，不声称存在操作系统强沙箱或对所有原生进程底层文件访问完成全面审计。
++
++## 保留失败与修复
++
++原始stdout见commands及聊天：变更前清单漏manage.py、GBK回显异常、前端暂态绑定失败/中断、Unicode空白红绿、Edge握手判断失败/复跑键前置失败均保留。第一轮前端中断没有完整JSON收口，不补造总结果；另外附interrupted-frontend.json说明。所有成功重测是另一个带时刻文件，不覆盖失败。
+--- /dev/null
++++ b/frontend/src/components/MemberProfilePanel.vue
+@@ -0,0 +1,70 @@
++<script setup>
++import { nextTick, onBeforeUnmount, watch } from 'vue'
++import { auth } from '../auth.js'
++import { createProfile } from '../member-profile.js'
++import StatusNotice from './StatusNotice.vue'
++const model = createProfile(auth)
++const { state } = model
++const memberships = { active: '有效成员', revoked: '成员资格已撤销', none: '尚未获得成员资格' }
++const roles = { member: '普通成员', admin: '管理员', head: '主管理员' }
++const time = value => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(value))
++watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.management], () => {
++  if (auth.state.status === 'authenticated' && auth.state.permissions?.management && !state.busy) void model.resume()
++}, { immediate: true, flush: 'sync' })
++async function choose(id) { if (await model.select(id)) { await nextTick(); document.getElementById('profile-target')?.focus() } }
++async function submit() {
++  await model.submit(); await nextTick()
++  const field = Object.keys(state.fields).find(key => ['platform_account', 'research_group'].includes(key))
++  document.getElementById(field ? `profile-${field}` : 'profile-feedback')?.focus()
++}
++onBeforeUnmount(model.dispose)
++</script>
++
++<template>
++  <section v-if="auth.state.status === 'authenticated' && auth.state.permissions?.management" class="panel profile-panel sensitive">
++    <h2>平台账号与课题组关联维护</h2>
++    <p>成员通过现实已有渠道联系提出变更后，请先核对平台账号归属和课题组，再修改原关联。保存前仍使用旧的已核对资料。</p>
++    <button class="secondary" :disabled="state.busy" @click="model.refresh">核对最新资料列表及所选成员</button>
++    <StatusNotice v-if="state.listStatus === 'loading'">正在读取已核对资料列表…</StatusNotice>
++    <StatusNotice v-else-if="state.listStatus === 'error'" error>{{ state.listError }}</StatusNotice>
++    <p v-else-if="state.listStatus === 'ready' && !state.members.length">暂无已核对资料。申请草稿不属于可修改的当前关联。</p>
++    <div v-else-if="state.listStatus === 'ready'" class="table-scroll" tabindex="0" aria-label="已核对关联列表">
++      <table><thead><tr><th>系统账号及当前平台账号</th><th>资格与角色</th><th>处理</th></tr></thead><tbody>
++        <tr v-for="row in state.members" :key="row.account_id" :aria-selected="state.selected === row.account_id">
++          <td><strong>{{ row.login_name }}</strong><span class="table-detail">{{ row.verified_profile.platform_account }}</span></td>
++          <td>{{ memberships[row.membership_status] }} · {{ roles[row.role] }}</td>
++          <td><button class="secondary" :disabled="state.busy" :aria-label="`核对资料：${row.login_name}`" @click="choose(row.account_id)">核对并修改关联</button></td>
++        </tr>
++      </tbody></table>
++    </div>
++    <h2 id="profile-target" tabindex="-1">{{ state.selected === null ? '选择成员后在此核对资料' : '当前所选成员的关联资料' }}</h2>
++    <div id="profile-feedback" tabindex="-1" aria-live="polite"><StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice><StatusNotice v-if="state.notice">{{ state.notice }}</StatusNotice></div>
++    <StatusNotice v-if="state.busy">正在核实或保存所选资料，请勿重复提交…</StatusNotice>
++    <StatusNotice v-else-if="state.status === 'loading'">正在读取目标已保存资料…</StatusNotice>
++    <button v-if="state.status === 'error' || state.uncertain || state.needsRefresh" :disabled="state.busy" @click="model.refresh">核对目标当前已保存资料</button>
++    <template v-if="state.target">
++      <dl class="identity">
++        <dt>目标系统账号</dt><dd data-profile="login">{{ state.target.login_name }}（ID {{ state.target.account_id }}）</dd>
++        <dt>当前已验证邮箱</dt><dd>{{ state.target.email }}</dd>
++        <dt>当前资格和角色</dt><dd>{{ memberships[state.target.membership_status] }} · {{ roles[state.target.role] }}</dd>
++        <dt>已读取的保存平台账号</dt><dd data-profile="platform">{{ state.target.verified_profile.platform_account }}</dd>
++        <dt>已读取的保存课题组</dt><dd data-profile="group">{{ state.target.verified_profile.research_group }}</dd>
++        <dt>资料版本及核对时刻（北京时间）</dt><dd>版本 {{ state.target.verified_profile.version }} · {{ time(state.target.verified_profile.verified_at) }}</dd>
++      </dl>
++      <StatusNotice>仅修改下方已核对关联；不会授予或恢复成员资格、修改邮箱或任免管理角色。平台账号必须与其他系统账号分别关联。</StatusNotice>
++      <form @submit.prevent="submit" novalidate>
++        <fieldset :disabled="state.busy || state.uncertain || state.needsRefresh">
++          <div class="form-field"><label for="profile-platform_account">核对后的平台账号（必填）</label><input id="profile-platform_account" v-model="state.draft.platform_account" :aria-invalid="!!state.fields.platform_account" :aria-describedby="state.fields.platform_account ? 'profile-platform-error' : undefined"><p v-if="state.fields.platform_account" id="profile-platform-error" class="field-error">{{ state.fields.platform_account }}</p></div>
++          <div class="form-field"><label for="profile-research_group">核对后的课题组（必填）</label><textarea id="profile-research_group" v-model="state.draft.research_group" rows="3" :aria-invalid="!!state.fields.research_group" :aria-describedby="state.fields.research_group ? 'profile-group-error' : undefined"></textarea><p v-if="state.fields.research_group" id="profile-group-error" class="field-error">{{ state.fields.research_group }}</p></div>
++          <button type="submit">{{ state.busy ? '处理中…' : '保存已核对关联' }}</button>
++          <button type="button" class="secondary" @click="model.cancel">取消编辑，恢复已保存值</button>
++        </fieldset>
++      </form>
++    </template>
++  </section>
++</template>
++
++<style scoped>
++.profile-panel { margin-top: 24px; }
++.profile-panel fieldset > button { margin-right: 12px; }
++</style>
+--- /dev/null
++++ b/frontend/src/member-profile.js
+@@ -0,0 +1,154 @@
++import { reactive, watch } from 'vue'
++import { request } from './api.js'
++import { platformKey } from './platform-lookup.js'
++
++export const profilesPath = '/api/management/members/profiles'
++const authErrors = new Set(['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID'])
++const definiteErrors = new Set(['VALIDATION_ERROR', 'CSRF_INVALID', 'PROFILE_NOT_FOUND', 'PROFILE_VERSION_CONFLICT',
++  'PLATFORM_ACCOUNT_LINKED', 'PROFILE_CONFLICT', 'DATABASE_BUSY', 'BAD_REQUEST', 'REQUEST_TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE'])
++const copy = value => JSON.parse(JSON.stringify(value))
++
++export function createProfile(auth, send = request) {
++  const state = reactive({ owner: null, selected: null, members: [], target: null, draft: { platform_account: '', research_group: '' },
++    binding: null, fields: {}, listStatus: 'idle', listError: '', status: 'idle', busy: false,
++    uncertain: false, needsRefresh: false, error: '', notice: '' })
++  let active = true, listSequence = 0, targetSequence = 0
++  const allowed = owner => active && Number.isInteger(owner) && auth.state.status === 'authenticated' &&
++    auth.state.account?.account_id === owner && auth.state.permissions?.management === true
++  function clearDraft() { state.draft = { platform_account: '', research_group: '' }; state.binding = null; state.fields = {} }
++  function conceal() {
++    ++listSequence; ++targetSequence
++    state.members = []; state.target = null; clearDraft()
++    state.listStatus = state.status = 'idle'; state.listError = state.error = state.notice = ''
++    if (auth.state.status === 'anonymous' || (auth.state.status === 'authenticated' && auth.state.account &&
++      (!auth.state.permissions?.management || auth.state.account?.account_id !== state.owner))) {
++      state.owner = null; state.selected = null; state.uncertain = state.needsRefresh = false
++    }
++  }
++  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.management], conceal, { flush: 'sync' })
++  function adopt(target) {
++    if (target?.account_id !== state.selected || !Number.isInteger(target.verified_profile?.version) || target.verified_profile.version < 1) {
++      throw new Error('资料响应与目标不一致')
++    }
++    state.target = target; state.status = 'ready'
++    state.draft = { platform_account: target.verified_profile.platform_account, research_group: target.verified_profile.research_group }
++    state.binding = { owner: state.owner, account: state.selected, version: target.verified_profile.version }
++    state.fields = {}; state.needsRefresh = false
++  }
++  async function authFailure(error) { if (authErrors.has(error.code)) await auth.check() }
++  async function load() {
++    const owner = auth.state.account?.account_id
++    if (state.busy || !allowed(owner)) return false
++    if (state.owner !== owner) { conceal(); state.owner = owner; state.selected = null; state.uncertain = false }
++    const id = ++listSequence
++    state.members = []; state.listStatus = 'loading'; state.listError = ''
++    try {
++      const result = await send(profilesPath)
++      if (id !== listSequence || !allowed(owner)) return false
++      state.members = result.members; state.listStatus = 'ready'
++      return true
++    } catch (error) {
++      if (id !== listSequence || !allowed(owner)) return false
++      state.listStatus = 'error'; state.listError = '未能读取已核对资料列表，请重试；不能据此判断是否有资料。'
++      await authFailure(error)
++      return false
++    }
++  }
++  async function readTarget(accountId, owner) {
++    const id = ++targetSequence
++    state.target = null; clearDraft(); state.status = 'loading'
++    try {
++      const result = await send(`${profilesPath}/${accountId}`)
++      if (id !== targetSequence || !allowed(owner) || state.selected !== accountId) return false
++      adopt(result)
++      return true
++    } catch (error) {
++      if (id !== targetSequence || !allowed(owner) || state.selected !== accountId) return false
++      state.status = 'error'; state.error = '未能读取目标已保存资料，请重试核对。'
++      await authFailure(error)
++      return false
++    }
++  }
++  async function select(accountId) {
++    if (state.busy || !allowed(state.owner)) return false
++    state.selected = accountId; state.uncertain = false; state.error = state.notice = ''; state.needsRefresh = false
++    return readTarget(accountId, state.owner)
++  }
++  async function resume() {
++    if (!(await load())) return false
++    return state.selected === null || await readTarget(state.selected, state.owner)
++  }
++  async function refresh() {
++    if (state.busy) return false
++    const owner = state.owner, selected = state.selected, uncertain = state.uncertain
++    state.busy = true
++    let verified
++    try { verified = await auth.check() } finally { state.busy = false }
++    if (!verified || (owner !== null && !allowed(owner))) return false
++    const loaded = await resume()
++    if (loaded && (selected === null || state.target)) {
++      state.uncertain = false; state.error = ''
++      state.notice = uncertain ? '已读取当前保存结果，请核对下方资料；不会自动重放修改。' : '已核对最新资料；如需修改，请基于当前版本重新填写。'
++    }
++    return loaded
++  }
++  function cancel() {
++    if (state.busy || state.uncertain || !allowed(state.owner) || !state.target) return false
++    adopt(copy(state.target)); state.error = ''; state.notice = '已取消本次编辑，恢复已读取的保存值；未提交修改。'
++    return true
++  }
++  async function submit() {
++    const owner = state.owner, selected = state.selected, binding = state.binding
++    if (state.busy || state.uncertain || state.needsRefresh || !allowed(owner) || !state.target ||
++      binding?.owner !== owner || binding.account !== selected || binding.version !== state.target.verified_profile.version) return false
++    state.fields = {}; state.error = state.notice = ''
++    for (const [key, label] of [['platform_account', '平台账号'], ['research_group', '课题组']]) {
++      if (!platformKey(state.draft[key])) state.fields[key] = `请填写${label}，不能全为空白。`
++    }
++    if (Object.keys(state.fields).length) { state.error = '请修改标出的字段。'; return false }
++    const original = copy(state.target), body = { ...copy(state.draft), expected_version: binding.version }
++    state.busy = true
++    let submitted = false, id
++    try {
++      if (!(await auth.check()) || !allowed(owner) || state.selected !== selected) return false
++      id = ++targetSequence
++      const listId = ++listSequence
++      state.listStatus = 'loading'
++      const listing = await send(profilesPath)
++      if (listId !== listSequence || id !== targetSequence || !allowed(owner) || state.selected !== selected) return false
++      state.members = listing.members; state.listStatus = 'ready'
++      submitted = true
++      const saved = await send(`${profilesPath}/${selected}`, { method: 'POST', body })
++      if (id !== targetSequence || !allowed(owner) || state.selected !== selected) {
++        if (allowed(owner) && state.selected === selected) {
++          state.uncertain = true; state.error = '暂未确认提交结果，请先核对已保存结果，再决定是否重试。'
++        }
++        return false
++      }
++      adopt(saved); state.uncertain = false
++      state.members = state.members.map(row => row.account_id === selected ? saved : row)
++      state.notice = '已核对关联已保存；平台账号查找将使用当前资料，系统身份及资格不变。'
++      return true
++    } catch (error) {
++      if (!allowed(owner) || state.selected !== selected) return false
++      if (id !== undefined && id !== targetSequence) {
++        if (submitted) { state.uncertain = true; state.error = '暂未确认提交结果，请先核对已保存结果，再决定是否重试。' }
++        return false
++      }
++      if (authErrors.has(error.code)) {
++        state.target = null; clearDraft(); await authFailure(error)
++      } else if (definiteErrors.has(error.code)) {
++        if (!submitted) { state.listStatus = 'error'; state.listError = '未能重新读取资料列表，请重试核对。' }
++        adopt(original); state.draft = { platform_account: body.platform_account, research_group: body.research_group }
++        state.fields = error.fieldErrors || {}; state.error = error.message
++        state.needsRefresh = ['PROFILE_VERSION_CONFLICT', 'PROFILE_NOT_FOUND'].includes(error.code)
++      } else {
++        state.target = null; clearDraft(); state.status = 'error'; state.uncertain = submitted
++        state.error = submitted ? '暂未确认提交结果，请先核对已保存结果，再决定是否重试。' : '未能核实身份，请重试核对。'
++      }
++      return false
++    } finally { state.busy = false }
++  }
++  return { state, load, select, resume, refresh, cancel, submit, conceal,
++    dispose() { active = false; stop(); conceal() } }
++}
+--- a/frontend/src/platform-lookup.js
++++ b/frontend/src/platform-lookup.js
+@@ -3,7 +3,7 @@
+ 
+ // 与既有Python平台键str.strip保持同一空白集合；JS trim会额外删BOM并漏掉NEL。
+ const edgeSpace = '[\\u0009-\\u000d\\u001c-\\u0020\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
+-const platformKey = value => value.replace(new RegExp(`^${edgeSpace}+|${edgeSpace}+$`, 'gu'), '')
++export const platformKey = value => value.replace(new RegExp(`^${edgeSpace}+|${edgeSpace}+$`, 'gu'), '')
+ 
+ export function createLookup(auth, send = request) {
+   const state = reactive({ input: '', query: '', contact: null, status: 'idle', error: '', fields: {}, busy: false })
+--- a/frontend/src/styles.css
++++ b/frontend/src/styles.css
+@@ -49,6 +49,9 @@
+ .lookup-result-title { margin-top: 24px; overflow-wrap: anywhere; }
+ .nav-identity { padding: 0 12px; font-size: 13px; }
+ .identity-unverified .sensitive { visibility: hidden; }
++@media (min-width: 701px) {
++  .layout > aside { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; }
++}
+ .text-link { display: inline-flex; align-items: center; min-height: 44px; }
+ .button-link { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; padding: 10px 20px; color: var(--primary-text); background: var(--primary); text-decoration: none; }
+ .status-tag { display: inline-block; border-radius: 6px; padding: 4px 12px; background: var(--raised); color: var(--text); }
+--- a/frontend/src/views/ManagementMembersView.vue
++++ b/frontend/src/views/ManagementMembersView.vue
+@@ -4,6 +4,7 @@
+ import { createReview } from '../membership-review.js'
+ import StatusNotice from '../components/StatusNotice.vue'
+ import MemberRevocationPanel from '../components/MemberRevocationPanel.vue'
++import MemberProfilePanel from '../components/MemberProfilePanel.vue'
+ const model = createReview(auth)
+ const { state } = model
+ const labels = { pending: '待审核', approved: '通过', rejected: '未通过' }
+@@ -77,5 +78,6 @@
+       </template>
+     </section>
+   </div>
++  <MemberProfilePanel />
+   <MemberRevocationPanel />
+ </template>
+--- /dev/null
++++ b/frontend/tests/member-profile.test.js
+@@ -0,0 +1,193 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { createAuth } from '../src/auth.js'
++import { createProfile, profilesPath } from '../src/member-profile.js'
++import { ApiError } from '../src/api.js'
++
++const clone = value => JSON.parse(JSON.stringify(value))
++const identity = id => ({ account: { account_id:id }, permissions: { management:true, shared:true } })
++const member = (id=2, version=1) => ({ account_id:id, login_name:`虚构成员${id}`, email:`fictional${id}@example.org`,
++  membership_status:'active', role:'member', verified_profile:{platform_account:`Platform${id}`,research_group:`课题组${id}`,
++    version, verified_by:1, verified_at:'2026-11-29T00:00:00.000Z'} })
++const gate = () => { let resolve, reject; const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject} }
++
++async function setup(handler) {
++  let current=member(), authIdentity=identity(1)
++  const calls=[]
++  const auth=createAuth(async()=>clone(authIdentity),()=>{})
++  await auth.check()
++  const send=async(path,options={})=>{
++    calls.push({path,...clone(options)})
++    if(handler)return handler(path,options)
++    if(options.method==='POST') {
++      current={...current,verified_profile:{...current.verified_profile,platform_account:options.body.platform_account.trim(),
++        research_group:options.body.research_group.trim(),version:options.body.expected_version+1}}
++      return clone(current)
++    }
++    return path===profilesPath?{members:[clone(current),member(3)]}:clone(current)
++  }
++  const model=createProfile(auth,send)
++  await model.load();await model.select(2)
++  return {model,auth,calls,setIdentity(value){authIdentity=value}}
++}
++
++test('真实身份核实后同页只改原资料，保存后绑定新版且列表仍可选',async()=>{
++  const {model,calls}=await setup()
++  model.state.draft.platform_account=' New17 ';model.state.draft.research_group=' 新课题组 '
++  assert.equal(await model.submit(),true)
++  assert.deepEqual(calls.find(c=>c.method==='POST'),{path:profilesPath+'/2',method:'POST',
++    body:{platform_account:' New17 ',research_group:' 新课题组 ',expected_version:1}})
++  assert.equal(model.state.target.verified_profile.platform_account,'New17')
++  assert.deepEqual({...model.state.binding},{owner:1,account:2,version:2})
++  assert.equal(model.state.listStatus,'ready');assert.equal(model.state.members[0].verified_profile.version,2)
++  assert.match(model.state.notice,/已保存/);model.dispose()
++})
++
++test('未保存输入不改已保存资料；取消恢复原值，不发送POST',async()=>{
++  const {model,calls}=await setup()
++  model.state.draft.platform_account='未保存';model.state.draft.research_group='草稿'
++  assert.equal(model.state.target.verified_profile.platform_account,'Platform2')
++  assert.equal(model.cancel(),true)
++  assert.equal(model.state.draft.platform_account,'Platform2')
++  assert.equal(calls.filter(c=>c.method==='POST').length,0);model.dispose()
++})
++
++for(const [value,valid] of [['\u0085',false],['\u001c\u001f',false],['\ufeff',true]])test(`空白集合与Python一致：${JSON.stringify(value)}`,async()=>{
++  const {model,calls}=await setup()
++  model.state.draft.platform_account=value
++  assert.equal(await model.submit(),valid)
++  assert.equal(calls.filter(c=>c.method==='POST').length,valid?1:0)
++  model.dispose()
++})
++
++for(const key of ['platform_account','research_group'])test(`空白${key}就近纠错且不提交`,async()=>{
++  const {model,calls}=await setup();model.state.draft[key]=' \t\u3000'
++  assert.equal(await model.submit(),false);assert.ok(model.state.fields[key])
++  assert.equal(calls.filter(c=>c.method==='POST').length,0);model.dispose()
++})
++
++for(const code of ['VALIDATION_ERROR','PLATFORM_ACCOUNT_LINKED','DATABASE_BUSY','CSRF_INVALID','PROFILE_CONFLICT'])test(`确定拒绝${code}保留原保存值和对应版本草稿`,async()=>{
++  const {model,calls}=await setup((path,options)=>{
++    if(options.method==='POST')throw new ApiError('本次未保存，请核对',code,null,{platform_account:'字段反馈'})
++    return path===profilesPath?{members:[member()]}:member()
++  })
++  model.state.draft.platform_account='待修正17'
++  assert.equal(await model.submit(),false)
++  assert.equal(model.state.target.verified_profile.platform_account,'Platform2')
++  assert.equal(model.state.draft.platform_account,'待修正17');assert.equal(model.state.binding.version,1)
++  assert.equal(model.state.fields.platform_account,'字段反馈');assert.equal(model.state.uncertain,false)
++  assert.equal(calls.filter(c=>c.method==='POST').length,1);model.dispose()
++})
++
++test('旧版本拒绝后须主动重核；新版本不自动沿用旧草稿或自动提交',async()=>{
++  let current=member()
++  const {model,calls}=await setup((path,options)=>{
++    if(options.method==='POST'){current=member(2,2);current.verified_profile.research_group='他人先保存';throw new ApiError('本次未保存；核对最新资料','PROFILE_VERSION_CONFLICT')}
++    return path===profilesPath?{members:[clone(current)]}:clone(current)
++  })
++  model.state.draft.research_group='旧草稿17';await model.submit()
++  assert.equal(model.state.needsRefresh,true);assert.equal(await model.submit(),false)
++  await model.refresh();assert.equal(model.state.binding.version,2)
++  assert.equal(model.state.draft.research_group,'他人先保存')
++  assert.equal(calls.filter(c=>c.method==='POST').length,1);model.dispose()
++})
++
++test('提交响应丢失先查当前结果，核对失败不解锁，也不重放',async()=>{
++  let saved=false, failRead=false
++  const {model,calls}=await setup((path,options)=>{
++    if(options.method==='POST'){saved=true;throw new ApiError('响应丢失','NETWORK_UNKNOWN')}
++    if(failRead)throw new ApiError('读取失败','DATABASE_UNAVAILABLE')
++    const current=member(2,saved?2:1)
++    return path===profilesPath?{members:[current]}:current
++  })
++  await model.submit();assert.equal(model.state.uncertain,true);assert.equal(model.state.target,null)
++  assert.equal(await model.submit(),false);assert.equal(model.cancel(),false)
++  failRead=true;assert.equal(await model.refresh(),false);assert.equal(model.state.uncertain,true)
++  failRead=false;assert.equal(await model.refresh(),true);assert.equal(model.state.uncertain,false)
++  assert.equal(model.state.target.verified_profile.version,2);assert.match(model.state.notice,/不会自动重放/)
++  assert.equal(calls.filter(c=>c.method==='POST').length,1);model.dispose()
++})
++
++test('切换目标放弃旧草稿，保存仍使用当前目标版本',async()=>{
++  const {model,calls}=await setup((path,options)=>{
++    if(options.method==='POST')return member(Number(path.split('/').at(-1)),options.body.expected_version+1)
++    return path===profilesPath?{members:[member(),member(3,8)]}:member(Number(path.split('/').at(-1)),path.endsWith('/3')?8:1)
++  })
++  model.state.draft.research_group='旧成员草稿';await model.select(3)
++  assert.equal(model.state.draft.research_group,'课题组3');assert.equal(model.state.binding.version,8)
++  assert.equal(await model.submit(),true)
++  const posted=calls.find(c=>c.method==='POST');assert.equal(posted.path,profilesPath+'/3');assert.equal(posted.body.expected_version,8)
++  model.dispose()
++})
++
++for(const lateError of [false,true])test(`旧目标晚${lateError?'失败':'成功'}不覆盖新目标`,async()=>{
++  let delayed=null
++  const {model}=await setup(path=>path===profilesPath?{members:[member(),member(3)]}:
++    path.endsWith('/2')&&delayed?delayed.promise:member(Number(path.split('/').at(-1))))
++  delayed=gate();const old=model.select(2);await model.select(3)
++  if(lateError)delayed.reject(new ApiError('旧错误','NETWORK_UNKNOWN'));else delayed.resolve(member(2))
++  await old;assert.equal(model.state.target.account_id,3);assert.equal(model.state.error,'');model.dispose()
++})
++
++for(const change of ['checking','anonymous','lost','account','dispose'])test(`身份${change}清理资料/草稿且晚响应不回填`,async()=>{
++  let delayed=null
++  const {model,auth}=await setup(path=>path===profilesPath?{members:[member()]}:delayed?delayed.promise:member())
++  model.state.draft.research_group='敏感草稿17'
++  delayed=gate();const reading=model.select(2)
++  if(change==='lost')auth.state.permissions.management=false
++  else if(change==='account')auth.state.account={account_id:9}
++  else if(change==='dispose')model.dispose()
++  else auth.state.status=change
++  assert.equal(model.state.target,null);assert.equal(model.state.members.length,0);assert.equal(model.state.draft.research_group,'')
++  delayed.resolve(member());await reading;assert.equal(model.state.target,null);model.dispose()
++})
++
++test('实际createAuth在操作前发现换账号，不提交原成员草稿',async()=>{
++  const {model,calls,setIdentity}=await setup();model.state.draft.research_group='原操作者草稿'
++  setIdentity(identity(9));assert.equal(await model.submit(),false)
++  assert.equal(model.state.target,null);assert.equal(model.state.binding,null)
++  assert.equal(calls.filter(c=>c.method==='POST').length,0);model.dispose()
++})
++
++test('双提交受阻；提交中再次核实后晚响应不展示为确定保存',{timeout:5000},async()=>{
++  const submitted=gate(), reached=gate()
++  const {model,auth,calls}=await setup((path,options)=>{
++    if(options.method==='POST'){reached.resolve();return submitted.promise}
++    return path===profilesPath?{members:[member()]}:member()
++  })
++  const saving=model.submit();await reached.promise
++  assert.equal(await model.submit(),false)
++  auth.suspend();await auth.check()
++  submitted.resolve(member(2,2));assert.equal(await saving,false)
++  assert.equal(model.state.target,null);assert.equal(model.state.uncertain,true)
++  assert.equal(calls.filter(c=>c.method==='POST').length,1);model.dispose()
++})
++
++test('空列表与读失败不同，长特殊文本完整传递且不新增字段',async()=>{
++  let empty=false, fail=false
++  const {model,calls}=await setup((path,options)=>{
++    if(fail)throw new ApiError('暂不可读','DATABASE_UNAVAILABLE')
++    if(options.method==='POST')return member(2,2)
++    return path===profilesPath?{members:empty?[]:[member()]}:member()
++  })
++  const text="<script>window.test17=1</script> ' OR 1=1 " + '长文本'.repeat(300)
++  model.state.draft.platform_account=text;model.state.draft.research_group=text
++  assert.equal(await model.submit(),true);assert.equal(calls.find(c=>c.method==='POST').body.platform_account,text)
++  assert.deepEqual(Object.keys(calls.find(c=>c.method==='POST').body).sort(),['expected_version','platform_account','research_group'])
++  empty=true;await model.load();assert.equal(model.state.listStatus,'ready');assert.deepEqual([...model.state.members],[])
++  fail=true;await model.load();assert.equal(model.state.listStatus,'error');assert.match(model.state.listError,/不能据此判断/)
++  model.dispose()
++})
++
++test('保存前重新读列表失败有终态反馈，不误称已提交且不发送POST',async()=>{
++  let fail=false
++  const {model,calls}=await setup(path=>{
++    if(fail&&path===profilesPath)throw new ApiError('数据库忙，本次未保存','DATABASE_BUSY')
++    return path===profilesPath?{members:[member()]}:member()
++  })
++  model.state.draft.research_group='保留纠正草稿17';fail=true
++  assert.equal(await model.submit(),false);assert.equal(model.state.uncertain,false)
++  assert.equal(model.state.listStatus,'error');assert.equal(model.state.binding.version,1)
++  assert.equal(model.state.draft.research_group,'保留纠正草稿17')
++  assert.equal(calls.filter(c=>c.method==='POST').length,0);model.dispose()
++})
+--- /dev/null
++++ b/tools/story17_command.py
+@@ -0,0 +1,48 @@
++"""记录X内自检命令的原始输出和执行元数据；不调用Git或安装依赖。"""
++from datetime import datetime
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++
++ROOT = Path(__file__).resolve().parents[1]
++OUT = ROOT / 'evidence/implementation/1.7/development-01/commands'
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8')
++    label, *command = sys.argv[1:]
++    if not command or not label.replace('-', '').replace('_', '').isalnum():
++        raise SystemExit('须提供简单标签及命令参数。')
++    if Path.cwd().resolve() != ROOT or any(Path(arg).name.lower() in {'git', 'git.exe'} for arg in command):
++        raise SystemExit('仅从X根执行，不允许Git。')
++    OUT.mkdir(parents=True, exist_ok=True)
++    temporary = ROOT / 'runtime/story17-temp'
++    temporary.mkdir(exist_ok=True)
++    env = os.environ.copy()
++    overrides = {'TEMP': str(temporary), 'TMP': str(temporary), 'PYTHONDONTWRITEBYTECODE': '1',
++                 'PYTHONUTF8': '1', 'PYTHONIOENCODING': 'utf-8',
++                 'UV_CACHE_DIR': str(ROOT / 'runtime/uv-cache'), 'UV_NO_PROGRESS': '1', 'UV_NO_CONFIG': '1',
++                 'NPM_CONFIG_USERCONFIG': str(temporary / 'empty-user.npmrc'),
++                 'NPM_CONFIG_GLOBALCONFIG': str(temporary / 'empty-global.npmrc'),
++                 'NPM_CONFIG_CACHE': str(ROOT / 'runtime/npm-cache'), 'NPM_CONFIG_UPDATE_NOTIFIER': 'false'}
++    for name in ['empty-user.npmrc','empty-global.npmrc']:
++        (temporary / name).touch(exist_ok=True)
++    env.update(overrides)
++    started = datetime.now().astimezone()
++    stem = started.strftime('%Y%m%dT%H%M%S%f') + '-' + label
++    logfile = OUT / (stem + '.log')
++    with logfile.open('wb') as stream:
++        result = subprocess.run(command, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT)
++    record = {'label': label, 'command': command, 'cwd': str(ROOT), 'started': started.isoformat(),
++              'finished': datetime.now().astimezone().isoformat(), 'exit_code': result.returncode,
++              'environment_overrides': overrides, 'stdout_stderr': str(logfile.relative_to(ROOT))}
++    (OUT / (stem + '.json')).write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding='utf-8')
++    print(logfile.read_text(encoding='utf-8', errors='replace'))
++    print(json.dumps(record, ensure_ascii=False))
++    raise SystemExit(result.returncode)
++
++
++if __name__ == '__main__':
++    main()
+--- /dev/null
++++ b/tools/story17_delivery.py
+@@ -0,0 +1,141 @@
++"""从本轮变更前快照生成含新增源码的差异、前后指纹及附件清单，不调用Git。"""
++import ast
++import csv
++from datetime import datetime
++import difflib
++import hashlib
++import importlib.metadata
++import json
++from pathlib import Path
++import shutil
++import socket
++import sys
++
++ROOT=Path(__file__).resolve().parents[1]
++OUT=ROOT/'evidence/implementation/1.7/development-01'
++SOURCE_DIRS=['backend/app','backend/tests','backend/migrations','frontend/src','frontend/tests','tools']
++EXTRAS=['_bmad-output/implementation-artifacts/spec-1-7-profile-update.md','_bmad-output/implementation-artifacts/epic-1-context.md']
++RUNS=['story17-runtime-20261129T181107240965','story17-edge-demo-20261129T181400555300',
++      'story17-edge-demo-20261129T181419536895','story17-edge-demo-20261129T181509483408',
++      'story17-edge-demo-20261129T181532111794','story17-edge-development-20261129T181601580669',
++      'story17-edge-demo-20261129T181918100502','story17-edge-development-20261129T181950021317',
++      'story17-edge-demo-20261129T182122928385','story17-edge-development-20261129T182205876334']
++
++
++def sha(data):return hashlib.sha256(data).hexdigest()
++
++
++def checked(path):
++    if path.is_symlink() or not path.resolve().is_relative_to(ROOT):raise RuntimeError('拒绝X之外或链接路径')
++    return path
++
++
++def write_json(path,value):
++    checked(path).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++
++
++def csv_file(path,rows,fields):
++    with checked(path).open('w',encoding='utf-8',newline='') as stream:
++        writer=csv.DictWriter(stream,fieldnames=fields);writer.writeheader();writer.writerows(rows)
++
++
++def released(port):
++    with socket.socket() as sock:
++        sock.settimeout(.2);return sock.connect_ex(('127.0.0.1',port))!=0
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8')
++    if Path.cwd().resolve()!=ROOT:raise RuntimeError('须从X项目根执行')
++    if datetime.now().astimezone().isoformat()[:10]!='2026-11-29':raise RuntimeError('已非约定同日，停止交付生成')
++    with (OUT/'before-sha256.csv').open(encoding='utf-8-sig',newline='') as stream:
++        before={row['path']:row for row in csv.DictReader(stream)}
++    for relative,row in before.items():
++        if sha(checked(OUT/'before'/relative).read_bytes())!=row['sha256']:raise RuntimeError('变更前快照指纹不一致：'+relative)
++    for name in RUNS:
++        source=checked(ROOT/'runtime'/name);destination=OUT/'runtime-results'/name
++        destination.mkdir(parents=True,exist_ok=True)
++        for filename in ['result.json','backend.log','vite.log','restart-backend.log','restart-vite.log']:
++            original=source/filename
++            if original.is_file():shutil.copyfile(checked(original),checked(destination/filename))
++        record=json.loads((source/'result.json').read_text(encoding='utf-8'))
++        for image in record.get('screenshots',[]):
++            original=checked(ROOT/image)
++            if original.suffix!='.png' or original.parent!=source:raise RuntimeError('截图路径不属于本次运行')
++            shutil.copyfile(original,checked(destination/original.name))
++    spec=ROOT/EXTRAS[0];spec_text=spec.read_text(encoding='utf-8')
++    frozen=spec_text[spec_text.index('<frozen-after-approval'):spec_text.index('</frozen-after-approval>')+len('</frozen-after-approval>')]
++    approved=OUT/'approved-intent.md'
++    if approved.exists() and approved.read_text(encoding='utf-8')!=frozen+'\n':
++        raise RuntimeError('批准意图与首次交付快照不一致，停止生成')
++    (OUT/'approved-intent.md').write_text(frozen+'\n',encoding='utf-8')
++    paths=set(before)|set(EXTRAS)
++    for directory in SOURCE_DIRS:
++        for path in (ROOT/directory).rglob('*'):
++            if path.is_file() and path.suffix in {'.py','.js','.vue','.css','.sql','.ps1'}:
++                paths.add(checked(path).relative_to(ROOT).as_posix())
++    for name in ['SESSION.md','report.md','manual-check-guide.md','requirements-and-qa.md','tool-read-write-log.md','self-check.md']:
++        paths.add((OUT/name).relative_to(ROOT).as_posix())
++    changes=[];patch=[];groups={'backend':[],'frontend':[],'tools':[],'documents':[]}
++    for relative in sorted(paths):
++        path=checked(ROOT/relative)
++        old=checked(OUT/'before'/relative).read_bytes() if relative in before else b''
++        new=path.read_bytes() if path.is_file() else b''
++        status='unchanged' if relative in before and old==new else 'modified' if relative in before and path.exists() else 'deleted' if relative in before else 'added'
++        changes.append(dict(path=relative,status=status,before_bytes=len(old) if relative in before else '',before_sha256=sha(old) if relative in before else '',
++            after_bytes=len(new) if path.is_file() else '',after_sha256=sha(new) if path.is_file() else ''))
++        if path.suffix=='.py' and path.is_file():ast.parse(new.decode('utf-8-sig'),filename=relative)
++        if status=='unchanged':continue
++        section=''.join(difflib.unified_diff(old.decode('utf-8-sig').splitlines(keepends=True),new.decode('utf-8-sig').splitlines(keepends=True),
++            fromfile='a/'+relative if relative in before else '/dev/null',tofile='b/'+relative if path.exists() else '/dev/null'))
++        if section and not section.endswith('\n'):section+='\n'
++        patch.append(section)
++        group='backend' if relative.startswith('backend/') else 'frontend' if relative.startswith('frontend/') else 'tools' if relative.startswith('tools/') else 'documents'
++        groups[group].append(section)
++    (OUT/'complete-diff.patch').write_text(''.join(patch),encoding='utf-8',newline='')
++    for name,sections in groups.items():(OUT/('diff-'+name+'.patch')).write_text(''.join(sections),encoding='utf-8',newline='')
++    csv_file(OUT/'code-before-after.csv',changes,['path','status','before_bytes','before_sha256','after_bytes','after_sha256'])
++    protected=['AGENTS.md','_bmad-output/project-context.md','tools/lab_runtime.py','uv.lock','frontend/package-lock.json','pyproject.toml',
++               'frontend/package.json','.gitattributes','.python-version','decision-log.md','README.md','RUN-BASELINE.txt','BASELINE-ID.txt','BASELINE-FILES.csv','BASELINE-STATUS.txt']
++    protected += [relative for relative in before if relative.startswith('backend/migrations/')]
++    integrity={p:sha(checked(ROOT/p).read_bytes())==before[p]['sha256'] for p in protected}
++    if not all(integrity.values()):raise RuntimeError('保护文件意外变化')
++    ports={str(p):released(p) for p in [8041,5041,5141,9241]}
++    if not all(ports.values()):raise RuntimeError('本组端口尚未释放')
++    final_edge=[json.loads((OUT/'runtime-results'/name/'result.json').read_text(encoding='utf-8')) for name in RUNS[-2:]]
++    if any(r['result']!='passed' for r in final_edge):raise RuntimeError('最终Edge未通过')
++    commands=[json.loads(p.read_text(encoding='utf-8')) for p in sorted((OUT/'commands').glob('*.json'))]
++    final=dict(observed_at=datetime.now().astimezone().isoformat(),cwd=str(ROOT),packaging_command=[sys.executable,*sys.argv],
++        development_started='2026-11-29T17:31:32+08:00',chat_id=None,personal_minutes=None,waiting_minutes=None,
++        baseline_declared='7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5',actual_head=None,git_executed=False,
++        baseline_sha256_matches=111,protected_unchanged=integrity,approved_intent_sha256=sha(frozen.encode()),
++        python_version=sys.version,python_prefix=sys.prefix,sqlite_version=__import__('sqlite3').sqlite_version,
++        dependency_versions={n:importlib.metadata.version(n) for n in ['Flask','Werkzeug','Flask-WTF','waitress','pytest','email-validator']},
++        source_inventory_counts={k:sum(r['status']==k for r in changes) for k in ['added','modified','unchanged','deleted']},
++        source_inventory_scope='变更前121项及本轮新增源码、工具、规格和说明；构建和原始证据另列附件',
++        tests=dict(backend_regression='491 passed, 1 deselected, test_git_checkout.py ignored',backend_feature_final='36 passed',frontend_final='228 passed',
++            build='passed',edge='两模式各10组通过，包括实际重启及三种窗口'),
++        excluded_tests=['backend/tests/test_git_checkout.py','backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints'],
++        ports_released=ports,browser_versions=[r['browser_version'] for r in final_edge],
++        independent_review=False,human_acceptance=None,accepted_points=58,story_status='review',spec_status='in-review',
++        real_mail_attempts=0,real_autodl_calls=0,other_stories_started=False,commands=commands,
++        same_day_observed=True,read_boundary_clarification_is_not_product_finding=True)
++    write_json(OUT/'final-checks.json',final)
++    build=[]
++    for path in sorted((ROOT/'frontend/dist').rglob('*')):
++        if path.is_file():build.append(dict(path=path.relative_to(ROOT).as_posix(),bytes=path.stat().st_size,sha256=sha(checked(path).read_bytes())))
++    csv_file(OUT/'build-sha256.csv',build,['path','bytes','sha256'])
++    # 清单不把自身及其摘要算入自身，避免递归哈希；所有原始日志、图片、快照都列明。
++    excluded={'artifact-manifest.csv','artifact-manifest.sha256'}
++    artifacts=[]
++    for path in sorted(OUT.rglob('*')):
++        if path.is_file() and path.name not in excluded:
++            artifacts.append(dict(path=path.relative_to(ROOT).as_posix(),bytes=path.stat().st_size,sha256=sha(checked(path).read_bytes())))
++    csv_file(OUT/'artifact-manifest.csv',artifacts,['path','bytes','sha256'])
++    digest=sha((OUT/'artifact-manifest.csv').read_bytes())
++    (OUT/'artifact-manifest.sha256').write_text(digest+'  artifact-manifest.csv\n',encoding='ascii')
++    print(json.dumps(dict(observed_at=final['observed_at'],source_changes=final['source_inventory_counts'],attachments=len(artifacts),
++        ports_released=ports,protected_unchanged=True,artifact_manifest_sha256=digest,git_executed=False),ensure_ascii=False))
++
++
++if __name__=='__main__':main()
+--- /dev/null
++++ b/tools/story17_edge_check.py
+@@ -0,0 +1,384 @@
++"""本机已安装Edge的CDP自检；独立runtime浏览器配置，无个人浏览器会话。"""
++import argparse
++import base64
++from contextlib import closing
++from datetime import datetime
++import hashlib
++import json
++import os
++from pathlib import Path
++import socket
++import sqlite3
++import struct
++import subprocess
++import time
++import urllib.request
++from urllib.parse import urlsplit
++
++ROOT=Path(__file__).resolve().parents[1]
++RUNTIME=ROOT/'runtime'
++HTTP=urllib.request.build_opener(urllib.request.ProxyHandler({}))
++PROFILE_PATH='/api/management/members/profiles'
++
++
++def http_json(url):
++    with HTTP.open(url,timeout=3) as response:return json.load(response)
++
++
++def wait_until(action,label,seconds=20):
++    end=time.monotonic()+seconds
++    while time.monotonic()<end:
++        try:
++            value=action()
++            if value:return value
++        except (OSError,ValueError,RuntimeError):pass
++        time.sleep(.08)
++    raise RuntimeError('等待超时：'+label)
++
++
++class CDP:
++    def __init__(self,url):
++        parsed=urlsplit(url)
++        if parsed.hostname!='127.0.0.1':raise RuntimeError('仅允许本机CDP')
++        self.sock=socket.create_connection((parsed.hostname,parsed.port),timeout=25)
++        key=base64.b64encode(os.urandom(16)).decode()
++        request=f'GET {parsed.path} HTTP/1.1\r\nHost: 127.0.0.1:{parsed.port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n'
++        self.sock.sendall(request.encode());header=b''
++        while not header.endswith(b'\r\n\r\n'):header+=self.sock.recv(1)
++        if header.split(b'\r\n',1)[0].split()[1:2]!=[b'101']:raise RuntimeError('CDP握手失败')
++        expected=base64.b64encode(hashlib.sha1((key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode()).digest())
++        if expected not in header:raise RuntimeError('CDP握手校验失败')
++        self.serial=0;self.responses={}
++
++    def exact(self,length):
++        data=b''
++        while len(data)<length:
++            chunk=self.sock.recv(length-len(data))
++            if not chunk:raise RuntimeError('CDP连接结束')
++            data+=chunk
++        return data
++
++    def frame(self,payload,opcode=1):
++        payload=payload.encode() if isinstance(payload,str) else payload
++        mask=os.urandom(4);length=len(payload)
++        header=bytes([0x80|opcode,0x80|length]) if length<126 else bytes([0x80|opcode,0x80|126])+struct.pack('!H',length) if length<65536 else bytes([0x80|opcode,0x80|127])+struct.pack('!Q',length)
++        self.sock.sendall(header+mask+bytes(value^mask[i%4] for i,value in enumerate(payload)))
++
++    def receive(self):
++        data=b''
++        while True:
++            first,second=self.exact(2);opcode=first&15;length=second&127
++            if length==126:length=struct.unpack('!H',self.exact(2))[0]
++            elif length==127:length=struct.unpack('!Q',self.exact(8))[0]
++            mask=self.exact(4) if second&128 else None
++            chunk=self.exact(length)
++            if mask:chunk=bytes(value^mask[i%4] for i,value in enumerate(chunk))
++            if opcode==8:raise RuntimeError('CDP连接关闭')
++            if opcode==9:self.frame(chunk,10);continue
++            data+=chunk
++            if first&128:return json.loads(data)
++
++    def call(self,method,params=None):
++        self.serial+=1;identifier=self.serial
++        self.frame(json.dumps(dict(id=identifier,method=method,params=params or {})))
++        while identifier not in self.responses:
++            message=self.receive()
++            if 'id' in message:self.responses[message['id']]=message
++        response=self.responses.pop(identifier)
++        if 'error' in response:raise RuntimeError('CDP命令失败：'+method)
++        return response.get('result',{})
++
++    def evaluate(self,expression):
++        result=self.call('Runtime.evaluate',dict(expression=expression,awaitPromise=True,returnByValue=True))
++        if 'exceptionDetails' in result:raise RuntimeError('浏览器执行步骤失败')
++        return result.get('result',{}).get('value')
++
++    def wait(self,expression,label):return wait_until(lambda:self.evaluate(expression),label)
++    def close(self):self.sock.close()
++
++
++def literal(value):return json.dumps(value,ensure_ascii=False)
++
++
++def fill(page,selector,value):
++    page.evaluate("(()=>{const el=document.querySelector("+literal(selector)+");if(!el)throw Error('no field');const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,"+literal(value)+");el.dispatchEvent(new Event('input',{bubbles:true}));return true})()")
++
++
++def click(page,selector):
++    page.evaluate("(()=>{const el=document.querySelector("+literal(selector)+");if(!el||el.disabled)throw Error('no enabled control');el.click();return true})()")
++
++
++def button(page,text):
++    page.evaluate("(()=>{const el=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==="+literal(text)+");if(!el||el.disabled)throw Error('no enabled button');el.click();return true})()")
++
++
++def api(page,path,body=None):
++    expression="(async()=>{const path="+literal(path)+";"
++    if body is not None:
++        expression+="const token=(await(await fetch('/api/auth/csrf',{cache:'no-store'})).json()).data.csrf_token;const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':token},body:JSON.stringify("+literal(body)+")});"
++    else:expression+="const r=await fetch(path,{cache:'no-store'});"
++    expression+="const j=await r.json();return {status:r.status,cache:r.headers.get('Cache-Control'),request_id:j.request_id,code:j.code,data:j.data}})()"
++    return page.evaluate(expression)
++
++
++def login(page,url,name,password):
++    page.call('Page.navigate',{'url':url+'/login'})
++    page.wait("!!document.querySelector('#identifier') && !document.querySelector('fieldset')?.disabled",'登录表单')
++    fill(page,'#identifier',name);fill(page,'#password',password);click(page,'form button[type=submit]')
++    page.wait("location.pathname==='/account' && !!document.querySelector('a[href=\"/platform-accounts\"]')",'正常登录')
++
++
++def choose(page,account_name):
++    selector='button[aria-label="核对资料：'+account_name+'"]'
++    page.wait('!!document.querySelector('+literal(selector)+')','资料列表')
++    click(page,selector)
++    page.wait("!!document.querySelector('#profile-platform_account') && !document.querySelector('.profile-panel fieldset').disabled",'所选资料')
++
++
++def open_management(page):
++    click(page,'a[href="/management"]')
++    page.wait("!!document.querySelector('a[href=\"/management/members\"]')",'管理主页')
++    click(page,'a[href="/management/members"]')
++    page.wait("!!document.querySelector('.profile-panel')",'成员管理同页')
++
++
++def lookup(page,key):
++    if page.evaluate('location.pathname')!='/platform-accounts':
++        click(page,'a[href="/platform-accounts"]')
++    page.wait("!!document.querySelector('#platform_account')",'查找表单')
++    fill(page,'#platform_account',key);click(page,'form button[type=submit]')
++    page.wait("!!document.querySelector('[data-lookup-result]') || document.querySelector('#lookup-feedback')?.innerText.includes('无对应信息')",'查找结果')
++    return page.evaluate("document.querySelector('#lookup-feedback').innerText")
++
++
++def screenshot(page,path,selector='.profile-panel'):
++    page.evaluate('document.querySelector('+literal(selector)+')?.scrollIntoView({block:"start"})')
++    image=page.call('Page.captureScreenshot',dict(format='png',captureBeyondViewport=False))['data']
++    path.write_bytes(base64.b64decode(image))
++
++
++def available(port):
++    with socket.socket() as sock:
++        sock.settimeout(.3);return sock.connect_ex(('127.0.0.1',port))!=0
++
++
++def launch(command,log):
++    stream=log.open('wb')
++    process=subprocess.Popen(command,cwd=ROOT,stdout=stream,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
++    return process,stream,command
++
++
++def stop(owned):
++    process,stream,command=owned
++    if process.poll() is None:
++        subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=False)
++    try:process.wait(timeout=8)
++    except subprocess.TimeoutExpired:raise RuntimeError('本组进程未停止')
++    stream.close()
++    return dict(pid=process.pid,command=command,exit_code=process.returncode,stopped=True)
++
++
++def main():
++    parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=['demo','development'],required=True);args=parser.parse_args()
++    mode=args.mode;port=8041 if mode=='demo' else 5141
++    ports=[8041,9241] if mode=='demo' else [5041,5141,9241]
++    if not all(available(p) for p in ports):raise RuntimeError('本组所需端口已被占用；不结束未知进程')
++    directory=RUNTIME/('story17-edge-'+mode+'-'+datetime.now().strftime('%Y%m%dT%H%M%S%f'));directory.mkdir()
++    executable=next((p for p in [Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'),Path('C:/Program Files/Microsoft/Edge/Application/msedge.exe')] if p.is_file()),None)
++    if executable is None:raise RuntimeError('未找到约定安装位置的Edge；未安装或搜索其他目录')
++    private=json.loads((RUNTIME/'private-login.json').read_text(encoding='utf-8'))
++    report=dict(mode=mode,observed_at=datetime.now().astimezone().isoformat(),cwd=str(ROOT),automated=True,headless=True,
++        human_acceptance=None,independent_review=False,steps=[],screenshots=[],owned_processes=[],cleanup=[])
++    owned=[];pages=[];browser=None
++    def record(name,**data):report['steps'].append(dict(name=name,passed=True,**data));print('EDGE_STEP '+name,flush=True)
++    try:
++        command=['uv','run','--frozen','python','tools/lab_runtime.py','serve','--mode',mode,'--port',str(8041 if mode=='demo' else 5041)]
++        owned.append(launch(command,directory/'backend.log'))
++        if mode=='development':
++            os.environ['BACKEND_PORT']='5041'
++            owned.append(launch(['npm.cmd','--prefix','frontend','run','dev','--','--port','5141'],directory/'vite.log'))
++        url=f'http://127.0.0.1:{port}'
++        wait_until(lambda:http_json(url+'/api/system/status'),'服务就绪')
++        edge_command=[str(executable),'--headless=new','--disable-gpu','--disable-background-networking','--disable-component-update',
++            '--disable-sync','--no-first-run','--no-default-browser-check','--force-device-scale-factor=1','--window-size=1280,720',
++            '--user-data-dir='+str(directory/'browser-profile'),'--remote-debugging-port=9241','about:blank']
++        owned.append(launch(edge_command,directory/'edge.log'))
++        version=wait_until(lambda:http_json('http://127.0.0.1:9241/json/version'),'独立Edge配置')
++        browser=CDP(version['webSocketDebuggerUrl']);report['browser_version']=browser.call('Browser.getVersion')
++        def page():
++            context=browser.call('Target.createBrowserContext')['browserContextId']
++            target=browser.call('Target.createTarget',dict(url='about:blank',browserContextId=context))['targetId']
++            info=wait_until(lambda:next((t for t in http_json('http://127.0.0.1:9241/json/list') if t['id']==target),None),'浏览器隔离上下文')
++            p=CDP(info['webSocketDebuggerUrl']);p.call('Page.enable');p.call('Runtime.enable')
++            p.call('Emulation.setDeviceMetricsOverride',dict(width=1280,height=720,deviceScaleFactor=1,mobile=False))
++            pages.append(p);return p
++        head,viewer=page(),page()
++        login(head,url,'Lab_主管',private['password']);login(viewer,url,'Lab_乙',private['password'])
++        target=next(r['account_id'] for r in private['accounts'] if r['login_name']=='Lab_甲')
++        current=api(head,f'{PROFILE_PATH}/{target}')['data'];old=current['verified_profile']['platform_account']
++        expected_email=current['email'];original_group=current['verified_profile']['research_group']
++        assert expected_email in lookup(viewer,old)
++        open_management(head);choose(head,'Lab_甲')
++        record('真实独立会话登录及P09到P10、P08旧关联正向对照')
++        # 未保存、取消和离开均不生效。
++        fill(head,'#profile-platform_account','NotSaved17_'+mode)
++        assert expected_email in lookup(viewer,old)
++        button(head,'取消编辑，恢复已保存值')
++        assert head.evaluate("document.querySelector('#profile-platform_account').value")==old
++        fill(head,'#profile-research_group','离开草稿17')
++        click(head,'a[href="/account"]');head.wait("location.pathname==='/account'",'离开P10')
++        open_management(head);choose(head,'Lab_甲')
++        assert head.evaluate("document.querySelector('#profile-research_group').value")==original_group
++        record('未保存查询仍旧关联、取消及离开丢弃草稿')
++        fill(head,'#profile-platform_account',' \u3000 ');button(head,'保存已核对关联')
++        head.wait("!!document.querySelector('#profile-platform-error')",'字段就近错误')
++        assert head.evaluate('document.activeElement.id')=='profile-platform_account'
++        fill(head,'#profile-platform_account',old)
++        group='明确虚构Edge只改课题组17-'+mode;fill(head,'#profile-research_group',group);button(head,'保存已核对关联')
++        head.wait("document.querySelector('#profile-feedback')?.innerText.includes('已保存')",'只改课题组保存')
++        assert group in lookup(viewer,old)
++        record('空白纠错焦点及沿用原平台账号只改课题组')
++        other=next(r['account_id'] for r in private['accounts'] if r['login_name']=='Lab_乙')
++        other_key=api(head,f'{PROFILE_PATH}/{other}')['data']['verified_profile']['platform_account']
++        fill(head,'#profile-platform_account',other_key);button(head,'保存已核对关联')
++        head.wait("document.querySelector('#profile-feedback')?.innerText.includes('已有关联')",'唯一冲突')
++        assert api(head,f'{PROFILE_PATH}/{target}')['data']['verified_profile']['platform_account']==old
++        button(head,'取消编辑，恢复已保存值');record('真实唯一冲突无写入、草稿可纠正')
++        # 另一合法管理员会话先保存，旧页随后提交应409。
++        second=page();login(second,url,'Lab_主管',private['password'])
++        latest=api(second,f'{PROFILE_PATH}/{target}')['data']['verified_profile']
++        assert api(second,f'{PROFILE_PATH}/{target}',dict(platform_account=old,research_group='另一页先保存17',expected_version=latest['version']))['status']==200
++        fill(head,'#profile-research_group','不可覆盖的旧草稿17');button(head,'保存已核对关联')
++        head.wait("document.querySelector('#profile-feedback')?.innerText.includes('资料已变化')",'旧版冲突')
++        button(head,'核对目标当前已保存资料')
++        head.wait("document.querySelector('#profile-research_group')?.value==='另一页先保存17'",'冲突后重核')
++        record('两合法会话真实旧版本冲突、核对后重新填写')
++        # 服务已保存后，仅在当前测试页面丢弃一次fetch响应。
++        head.evaluate("window.story17NativeFetch=window.fetch;window.story17Posts=0;window.story17Drop=true;window.fetch=async(...args)=>{const r=await window.story17NativeFetch(...args);if(args[1]?.method==='POST'&&String(args[0]).endsWith("+literal(f'{PROFILE_PATH}/{target}')+")){window.story17Posts++;if(window.story17Drop){window.story17Drop=false;throw new TypeError('fictional response loss17')}}return r};true")
++        new_key='FictionalEdge17_'+mode+'_'+str(time.time_ns());new_group='明确虚构响应核对组17-'+mode
++        fill(head,'#profile-platform_account',new_key);fill(head,'#profile-research_group',new_group);button(head,'保存已核对关联')
++        head.wait("document.querySelector('#profile-feedback')?.innerText.includes('暂未确认提交结果')",'响应丢失未知')
++        assert head.evaluate('window.story17Posts')==1
++        button(head,'核对目标当前已保存资料')
++        head.wait("document.querySelector('#profile-platform_account')?.value==="+literal(new_key),'未知后GET核对')
++        assert head.evaluate('window.story17Posts')==1
++        head.evaluate('window.fetch=window.story17NativeFetch;true')
++        assert new_group in lookup(viewer,new_key) and '无对应信息' in lookup(viewer,old)
++        record('真实服务保存后受控丢响应、GET核对且仅一次POST、新旧键查找正确')
++        # 真实键盘、三种尺寸、完整长文本和转义。
++        long_key="Edge17_'<script>window.injected17=1</script>_"+('长平台账号'*24)+'_'+mode
++        long_group='<img src=x onerror=window.injected17=1> '+('明确虚构长课题组'*24)
++        fill(head,'#profile-platform_account',long_key);fill(head,'#profile-research_group',long_group)
++        head.evaluate("document.querySelector('#profile-platform_account').focus();true")
++        order=[]
++        for i in range(3):
++            head.call('Input.dispatchKeyEvent',dict(type='keyDown',key='Tab',code='Tab',windowsVirtualKeyCode=9))
++            head.call('Input.dispatchKeyEvent',dict(type='keyUp',key='Tab',code='Tab',windowsVirtualKeyCode=9))
++            order.append(head.evaluate("document.activeElement.id || document.activeElement.textContent.trim()"))
++        assert order[0]=='profile-research_group' and order[1]=='保存已核对关联' and order[2]=='取消编辑，恢复已保存值'
++        button(head,'保存已核对关联');head.wait("document.querySelector('#profile-feedback')?.innerText.includes('已保存')",'长文本保存')
++        assert long_group in lookup(viewer,long_key)
++        assert head.evaluate('window.injected17===undefined') and viewer.evaluate('window.injected17===undefined')
++        sizes=[]
++        for width,height in [(1280,720),(1440,900),(900,720)]:
++            head.call('Emulation.setDeviceMetricsOverride',dict(width=width,height=height,deviceScaleFactor=1,mobile=False))
++            metrics=head.evaluate("({width:innerWidth,height:innerHeight,dpr:devicePixelRatio,scrollWidth:document.documentElement.scrollWidth,nav:[...document.querySelectorAll('aside a')].map(x=>x.textContent.trim()),controlHeights:[...document.querySelectorAll('.profile-panel input,.profile-panel textarea,.profile-panel button')].map(x=>x.getBoundingClientRect().height),complete:document.querySelector('[data-profile=platform]')?.textContent})")
++            assert metrics['width']==width and metrics['height']==height and metrics['dpr']==1
++            assert metrics['scrollWidth']<=width and min(metrics['controlHeights'])>=44 and metrics['complete']==long_key
++            head.evaluate("document.querySelector('#profile-platform_account').focus();true")
++            metrics['focus_outline']=head.evaluate("getComputedStyle(document.querySelector('#profile-platform_account')).outlineWidth")
++            image=directory/f'profile-{width}.png';screenshot(head,image)
++            report['screenshots'].append(str(image.relative_to(ROOT)))
++            form_image=directory/f'profile-form-{width}.png';screenshot(head,form_image,'.profile-panel form')
++            report['screenshots'].append(str(form_image.relative_to(ROOT)))
++            nav_visible=head.evaluate("(()=>{const el=document.querySelector('aside a[href=\"/management\"]');const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()")
++            assert nav_visible
++            metrics['management_navigation_visible_while_scrolled']=nav_visible;sizes.append(metrics)
++        record('实际Edge三尺寸、100%比例、长文本转义、Tab及44px控件',tab_order=order,sizes=sizes)
++        assert head.evaluate('localStorage.length===0 && sessionStorage.length===0')
++        assert viewer.evaluate('localStorage.length===0 && sessionStorage.length===0')
++        # 匿名/未申请/待审/未通过/撤销/重申管理拒绝有共享正向对照。
++        privacy=[]
++        for name in [None,'Lab_未申请','Lab_待审','Lab_未通过','Lab_已撤销','Lab_重申']:
++            denied=page()
++            if name:
++                denied.call('Page.navigate',dict(url=url+'/login'))
++                denied.wait("!!document.querySelector('#identifier')",'无资格身份登录表单')
++                fill(denied,'#identifier',name);fill(denied,'#password',private['password']);click(denied,'form button[type=submit]')
++                denied.wait("location.pathname==='/account'",'无资格本人登录')
++            else:
++                denied.call('Page.navigate',dict(url=url+'/login'));denied.wait("!!document.querySelector('#identifier')",'匿名页面')
++            for path in [PROFILE_PATH,f'{PROFILE_PATH}/{target}','/api/platform-accounts/lookup?platform_account='+urllib.parse.quote(long_key)]:
++                r=api(denied,path)
++                assert r['status']==(401 if name is None else 403) and not r.get('data') and r['cache']=='no-store'
++                privacy.append(dict(actor=name or 'anonymous',path=path.split('?')[0],status=r['status'],returned_shared_fields=0))
++            denied.call('Page.navigate',dict(url=url+'/management/members'))
++            denied.wait("location.pathname!=='/management/members' || document.readyState==='complete'",'无权管理页面')
++            assert not denied.evaluate("!!document.querySelector('.profile-panel')")
++        record('真实独立身份页面及API隐私矩阵、本地持久存储为空',privacy=privacy)
++        # 原active查询者真实撤销：页面不再获取共享内容，随后原账号重申重审恢复前置。
++        assert expected_email in lookup(viewer,long_key)
++        assert api(head,f'/api/management/members/{other}/revoke',{})['status']==200
++        viewer.evaluate("window.dispatchEvent(new Event('pageshow'));true")
++        viewer.wait("location.pathname==='/login' && !!document.querySelector('dialog[open]')",'真实撤销旧页提醒')
++        assert not viewer.evaluate("!!document.querySelector('[data-lookup-result]')")
++        denied=api(viewer,'/api/platform-accounts/lookup?platform_account='+urllib.parse.quote(long_key))
++        assert denied['status']==403 and not denied.get('data')
++        own=api(viewer,'/api/me/membership-application')['data']['application']
++        other_profile=api(head,f'{PROFILE_PATH}/{other}')['data']['verified_profile']
++        assert api(viewer,'/api/me/membership-application',dict(platform_account=other_profile['platform_account'],research_group=other_profile['research_group'],expected_version=own['version']))['status']==200
++        pending=api(viewer,'/api/me/membership-application')['data']['application']
++        assert api(head,f'/api/management/members/applications/{other}/review',dict(decision='approved',reason='',expected_version=pending['version']))['status']==200
++        record('真实1.6撤销后旧页清共享、提醒及403；原账号重申重审恢复')
++        persisted=api(head,f'{PROFILE_PATH}/{target}')['data']
++        with closing(sqlite3.connect(RUNTIME/'baseline.sqlite3')) as third:
++            third.row_factory=sqlite3.Row
++            p=dict(third.execute('SELECT * FROM verified_profiles WHERE account_id=?',(target,)).fetchone())
++            assert p['platform_account']==long_key and p['research_group']==long_group and p['version']==persisted['verified_profile']['version']
++            assert not third.execute('PRAGMA foreign_key_check').fetchall()
++            headrow=third.execute('SELECT account_id FROM administration_head WHERE slot=1').fetchone()[0]
++        report['third_connection']=dict(target=target,profile_version=p['version'],head_id=headrow,foreign_keys=True)
++        # 清理长测试值，沿同一真实保存路径留一个可人工检查的短值。
++        short=api(head,f'{PROFILE_PATH}/{target}',dict(platform_account=new_key,research_group=new_group,expected_version=p['version']))
++        assert short['status']==200
++        report['persisted_profile']=short['data']
++        # 实际停止并重启本组服务，保留浏览器原Cookie，再读持久化结果。
++        services,edge_owned=owned[:-1],owned[-1]
++        for item in reversed(services):report['cleanup'].append(stop(item))
++        owned=[edge_owned]
++        for service_port in ports:
++            if service_port!=9241:wait_until(lambda service_port=service_port:available(service_port),'重启前端口释放',10)
++        owned.append(launch(command,directory/'restart-backend.log'))
++        if mode=='development':
++            owned.append(launch(['npm.cmd','--prefix','frontend','run','dev','--','--port','5141'],directory/'restart-vite.log'))
++        wait_until(lambda:http_json(url+'/api/system/status'),'重启服务就绪')
++        reread=api(head,f'{PROFILE_PATH}/{target}')
++        assert reread['status']==200 and reread['data']==short['data']
++        head.call('Page.reload',dict(ignoreCache=True))
++        head.wait("location.pathname==='/management/members' && !!document.querySelector('.profile-panel')",'重启后的同页深链接')
++        choose(head,'Lab_甲')
++        assert head.evaluate("document.querySelector('#profile-platform_account').value")==new_key
++        assert head.evaluate("document.querySelector('#profile-research_group').value")==new_group
++        record('实际服务停服重启、原Cookie与深链接及profile版本资料保持')
++        report['result']='passed'
++    except Exception as error:
++        report['result']='failed';report['failure']=dict(type=type(error).__name__,message=str(error))
++        if pages:
++            try:
++                failure=directory/'failure.png';screenshot(pages[0],failure,'body');report['screenshots'].append(str(failure.relative_to(ROOT)))
++            except Exception:pass
++        raise
++    finally:
++        for p in pages:p.close()
++        if browser:
++            try:browser.call('Browser.close')
++            except (OSError,RuntimeError):pass
++            browser.close()
++        for item in reversed(owned):report['cleanup'].append(stop(item))
++        report['ports_released']={str(p):wait_until(lambda p=p:available(p),'本组端口释放',10) for p in ports}
++        report['finished_at']=datetime.now().astimezone().isoformat()
++        (directory/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
++        print(json.dumps(dict(result=report.get('result'),report=str((directory/'result.json').relative_to(ROOT)),ports_released=report['ports_released']),ensure_ascii=False),flush=True)
++
++
++if __name__=='__main__':main()
+--- /dev/null
++++ b/tools/story17_runtime_check.py
+@@ -0,0 +1,121 @@
++"""通过共同运行辅助器，在runtime新副本验证1.7及真实前序业务链。"""
++from contextlib import closing
++from datetime import datetime
++import hashlib
++import importlib.metadata
++import json
++from pathlib import Path
++import secrets
++import sqlite3
++
++import lab_runtime as lab
++
++PATH = '/api/management/members/profiles'
++
++
++def saved(dbname):
++    with closing(sqlite3.connect(lab.checked_database(dbname))) as db:
++        db.row_factory = sqlite3.Row
++        names = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")]
++        return {name:[dict(r) for r in db.execute('SELECT * FROM '+name)] for name in names}
++
++
++def clone_database(name):
++    with closing(sqlite3.connect(lab.checked_database('baseline.sqlite3'))) as source:
++        with closing(sqlite3.connect(lab.checked_database(name))) as target:
++            source.backup(target)
++
++
++def main():
++    directory = lab.RUNTIME / ('story17-runtime-' + datetime.now().strftime('%Y%m%dT%H%M%S%f'))
++    directory.mkdir()
++    private = json.loads((lab.RUNTIME/'private-login.json').read_text(encoding='utf-8'))
++    baseline_before = hashlib.sha256(lab.checked_database('baseline.sqlite3').read_bytes()).hexdigest()
++    report = {'observed_at':lab.now(),'cwd':str(lab.ROOT),'modes':[], 'real_mail_attempts':0,
++              'independent_review':False,'human_acceptance':None,
++              'versions':{name:importlib.metadata.version(name) for name in ['Flask','Werkzeug','Flask-WTF','waitress','pytest','email-validator']},
++              'sqlite_version':sqlite3.sqlite_version}
++    for mode in ['demo','development']:
++        dbname=directory.name+'/'+mode+'.sqlite3';clone_database(dbname)
++        app=lab.application(mode,dbname,directory.name+'/'+mode+'-private-inbox.json')
++        head=lab.login(app,'Lab_主管',private['password'])
++        viewer=lab.login(app,'Lab_乙',private['password'])
++        # 原注册/申请/审核建立本轮新目标；不使用直接INSERT代替实际前序业务。
++        member=app.test_client();password=secrets.token_urlsafe(24)
++        flow=lab.post(member,'/api/auth/register/start',dict(login_name='Story17_'+mode,email='story17-'+mode+'@example.org',password=password))
++        lab.post(member,'/api/auth/register/complete',lab.binding(flow,lab.code(app)))
++        account=lab.post(member,'/api/auth/login',dict(identifier='Story17_'+mode,password=password))['account']
++        target=account['account_id'];platform='Source17_'+mode
++        lab.post(member,'/api/me/membership-application',dict(platform_account=platform,research_group='明确虚构初始组17',expected_version=None))
++        lab.post(head,f'/api/management/members/applications/{target}/review',dict(decision='approved',reason='',expected_version=1))
++        before=saved(dbname)
++        initial=head.get(f'{PATH}/{target}').json['data']
++        old_lookup=viewer.get('/api/platform-accounts/lookup',query_string={'platform_account':platform})
++        assert old_lookup.json['data']['contact']['email']==account['email']
++        requests=[]
++        def update(value,group,version):
++            token=head.get('/api/auth/csrf').json['data']['csrf_token']
++            r=head.post(f'{PATH}/{target}',json=dict(platform_account=value,research_group=group,expected_version=version),headers={'X-CSRFToken':token})
++            requests.append(dict(method='POST',path=f'{PATH}/{target}',status=r.status_code,code=r.json['code'],
++                request_id=r.json['request_id'],cache_control=r.headers.get('Cache-Control')))
++            assert r.status_code==200,r.json['code']
++            return r.json['data']
++        group_only=update(platform,'明确虚构只改课题组17',1)
++        assert group_only['verified_profile']['version']==2
++        updated=update('Updated17_'+mode,'明确虚构更新组17',2)
++        key=updated['verified_profile']['platform_account']
++        lookup=viewer.get('/api/platform-accounts/lookup',query_string={'platform_account':key})
++        assert lookup.json['data']['contact']==dict(platform_account=key,research_group='明确虚构更新组17',email=account['email'],member_disabled=False)
++        assert viewer.get('/api/platform-accounts/lookup',query_string={'platform_account':platform}).json['data']['contact'] is None
++        after=saved(dbname)
++        assert {k:v for k,v in before.items() if k!='verified_profiles'}=={k:v for k,v in after.items() if k!='verified_profiles'}
++        assert len(after['verified_profiles'])==len(before['verified_profiles'])
++        unauthorized=[]
++        actors=[('anonymous',app.test_client(),401)]
++        for name in ['Lab_未申请','Lab_待审','Lab_未通过','Lab_已撤销','Lab_重申']:
++            actors.append((name,lab.login(app,name,private['password']),403))
++        actors.append(('ordinary-active',viewer,403))
++        for label,client,status in actors:
++            for path in [PATH,f'{PATH}/{target}']:
++                r=client.get(path)
++                assert r.status_code==status and not r.json.get('data')
++                assert not any(marker in r.text for marker in [key,'明确虚构更新组17',account['email']])
++                assert r.headers['Cache-Control']=='no-store'
++                unauthorized.append(dict(actor=label,path=path,status=r.status_code,shared_fields_returned=0,request_id=r.json['request_id']))
++            if label!='ordinary-active':
++                r=client.get('/api/platform-accounts/lookup',query_string={'platform_account':key})
++                assert r.status_code==status and not r.json.get('data')
++                unauthorized.append(dict(actor=label,path='/api/platform-accounts/lookup',status=r.status_code,shared_fields_returned=0))
++        # 真实1.6撤销后只维护profile，不恢复资格，再走原申请/审核。
++        lab.post(head,f'/api/management/members/{target}/revoke',{})
++        revoked_before=saved(dbname)
++        update(key,'明确虚构撤销后核对组17',3)
++        assert member.get('/api/platform-accounts/lookup',query_string={'platform_account':key}).status_code==403
++        assert viewer.get('/api/platform-accounts/lookup',query_string={'platform_account':key}).json['data']['contact']['member_disabled'] is True
++        revoked_after=saved(dbname)
++        assert revoked_before['accounts']==revoked_after['accounts'] and revoked_before['membership_applications']==revoked_after['membership_applications']
++        lab.post(member,'/api/me/membership-application',dict(platform_account=key,research_group='明确虚构重审组17',expected_version=2))
++        lab.post(head,f'/api/management/members/applications/{target}/review',dict(decision='approved',reason='',expected_version=3))
++        persisted=head.get(f'{PATH}/{target}').json['data']
++        restart=lab.application(mode,dbname,directory.name+'/'+mode+'-restart-private-inbox.json')
++        restarted_head=lab.login(restart,'Lab_主管',private['password'])
++        assert restarted_head.get(f'{PATH}/{target}').json['data']==persisted
++        assert member.get('/api/auth/context').json['data']['account']['membership_status']=='active'
++        with closing(sqlite3.connect(lab.checked_database(dbname))) as third:
++            assert not third.execute('PRAGMA foreign_key_check').fetchall()
++            assert not third.execute("SELECT name FROM sqlite_master WHERE name IN ('servers','registrations')").fetchall()
++        report['modes'].append(dict(mode=mode,database=str(lab.checked_database(dbname).relative_to(lab.ROOT)),
++            normal_predecessors=['registration','login','application','existing-bootstrap-head','review'],
++            group_only=True,both_fields=True,old_key_empty=True,current_lookup_correct=True,identity_other_tables_unchanged=True,
++            real_revocation_reapply_review=True,revoked_profile_edit_did_not_restore_qualification=True,
++            restart_equal=True,foreign_keys=True,no_registration_tables=True,initial_version=initial['verified_profile']['version'],
++            final_profile=persisted,requests=requests,unauthorized=unauthorized))
++    report['baseline_database_unchanged']=baseline_before==hashlib.sha256(lab.checked_database('baseline.sqlite3').read_bytes()).hexdigest()
++    report['blocked_events']=lab.BLOCKED
++    assert report['baseline_database_unchanged'] and not lab.BLOCKED
++    (directory/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
++    print(json.dumps(dict(result='passed',report=str((directory/'result.json').relative_to(lab.ROOT)),modes=['demo','development'],
++        real_predecessor_chain=True,real_mail_attempts=0,baseline_unchanged=True),ensure_ascii=False))
++
++
++if __name__=='__main__':main()

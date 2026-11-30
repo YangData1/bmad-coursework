@@ -1,0 +1,48 @@
+{
+  "at": "2026-11-29T21:29:12.312934+08:00",
+  "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\review-Y\\project\\recheck-02\\project",
+  "same_original_Y_review_chat": true,
+  "chat_id": null,
+  "chat_count_increment": 0,
+  "chat_count_total": null,
+  "settings_source": "操作者本轮正式授权消息：6.1sol / High / Full access，同电脑同Codex宿主；不推测后端型号",
+  "tools": [
+    "exec_command / PowerShell login=false，每条显式workdir为本副本",
+    "apply_patch仅review-output/round-02绝对路径",
+    "write_stdin仅本轮启动的会话轮询/停服",
+    "view_image仅本副本截图",
+    "clock.curr_time UTC转+08:00"
+  ],
+  "workdir_guard": "environment.ps1对每条记录命令断言cwd，未用一次Set-Location假定后续工具cwd；write_stdin继承已明确workdir的本轮进程。",
+  "program_paths": {
+    "uv": "C:/Users/A/.local/bin/uv.exe",
+    "python": "D:/experiments/python3145/python.exe",
+    "node": "D:/nodejs/node.exe",
+    "npm": "D:/nodejs/npm.cmd",
+    "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+  },
+  "program_note": "仅执行所需程序及运行库；没有主动读取个人配置/数据库/凭据。网络只用于按锁下载依赖；未做项目网络或Git检索。",
+  "sources": "全部项目材料仅本副本，包括first-delivery/submission-fix-01/first-review/baseline及根202标准；清单路径按各自相对语义解析。",
+  "writes": [
+    "review-output/round-02新辅助器、报告、日志、截图及摘要",
+    "runtime下新虚构库/配置/MockSMTP收件箱/备份、.venv、工具缓存、测试临时资料、build、独立Edge profile/cache",
+    "frontend/node_modules及其工具生成缓存"
+  ],
+  "read_only_preserved": [
+    "根送审源码/原测试/迁移/锁/规则/标准",
+    "first-delivery",
+    "submission-fix-01",
+    "first-review",
+    "baseline"
+  ],
+  "private_data_policy": "口令、OTP、Cookie、flow/grant、秘密配置仅本轮runtime使用，不输出或复制为证据；数据库及浏览器profile归档时只列路径和大小，内容摘要不读取。",
+  "runtime_origin": "全部本轮新建；旧v6库通过本轮新库中的虚构账号数据及原v6迁移/原应用产生，不借用开发/首评业务库，不在first-delivery写运行资料。",
+  "browser": "Edge158.0.4370.45 headless=new/CDP真实键盘与DOM；故障注入及合成事件单列，另有原生历史后退；非A人工操作，非OS强隔离声明。",
+  "network": "应用/HTTP/CDP只监听127.0.0.1；Edge默认外网代理关闭本机端口；真实邮件0、AutoDL操作0、Git操作0、子agent0。",
+  "commands": "commands.jsonl逐命令含cwd/start/end/输出摘要，长驻服务可能无end，以service-stop-final接续；只读工具操作另见本聊天/read-scope，不冒称OS全量审计。",
+  "personal_active_minutes": null,
+  "personal_wait_minutes": null,
+  "human_acceptance": null,
+  "accepted_points": 58,
+  "post_acceptance_7_day_observation_started": false
+}

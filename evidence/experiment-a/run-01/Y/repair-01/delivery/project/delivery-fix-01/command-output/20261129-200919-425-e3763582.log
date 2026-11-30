@@ -1,0 +1,118 @@
+✔ Y21-F02/Y21-E02：load业务请求前重核真实createAuth (2.1771ms)
+✔ Y21-F02/Y21-E02：save业务请求前重核真实createAuth (0.5966ms)
+[Vue warn]: Property "serverUpdatedAt" was accessed during render but is not defined on instance. 
+  at <App>
+[Vue warn]: Unhandled error during execution of render function 
+  at <App>
+✔ 实际模板区分加载、空清单、读取错误，不将错误显示成空 (4.7109ms)
+✔ 实际模板普通成员不显示新增表单，失权不显示清单，管理员可输入 (1.5583ms)
+✖ 实际模板完整显示名称内部空格，HTML仅作文本，保存结果与清单错误可同时显示 (0.9444ms)
+✔ 名称边界与后端strip一致，保留BOM、内部空白和大小写 (0.6727ms)
+✖ 加载、空清单、读取失败和重试区分；失败不保留旧内容 (1.464ms)
+✔ 空白名称就近报错，保存去掉首尾空白，刷新后显示同一ID (0.9464ms)
+✖ 保存中防重复点击；确认保存但随后读取失败仍报告保存成功 (0.2699ms)
+✔ 保存SERVER_NAME_EXISTS保留输入、明确结果、不自动重放 (0.2541ms)
+✔ 保存VALIDATION_ERROR保留输入、明确结果、不自动重放 (0.1669ms)
+✔ 保存CSRF_INVALID保留输入、明确结果、不自动重放 (0.1663ms)
+✔ 保存DATABASE_BUSY保留输入、明确结果、不自动重放 (0.1537ms)
+✔ 保存NETWORK_UNKNOWN保留输入、明确结果、不自动重放 (0.1963ms)
+✔ 保存INVALID_RESPONSE保留输入、明确结果、不自动重放 (0.1774ms)
+✔ member不能从表单发出新增请求 (0.9204ms)
+✔ revoked不能从表单发出新增请求 (0.1269ms)
+✔ anonymous不能从表单发出新增请求 (0.1071ms)
+✔ checking不能从表单发出新增请求 (0.0644ms)
+✔ 身份checking同步清清单，并丢弃读取和保存的晚到响应 (0.1998ms)
+✔ 身份error同步清清单，并丢弃读取和保存的晚到响应 (0.081ms)
+✔ 身份anonymous同步清清单，并丢弃读取和保存的晚到响应 (0.0672ms)
+✔ 身份account同步清清单，并丢弃读取和保存的晚到响应 (0.0884ms)
+✔ 身份revoked同步清清单，并丢弃读取和保存的晚到响应 (0.0735ms)
+✔ 身份dispose同步清清单，并丢弃读取和保存的晚到响应 (0.0533ms)
+✖ 较早读取成功或失败均不能覆盖后发读取 (0.2198ms)
+✔ 接口LOGIN_REQUIRED重新核实身份 (0.1501ms)
+✔ 接口SESSION_RESET重新核实身份 (0.2561ms)
+✔ 接口FORBIDDEN重新核实身份 (0.0809ms)
+✔ 接口HEAD_INVALID重新核实身份 (0.1159ms)
+✔ 真实身份重核临时空账号不清同一管理者草稿，换账号及核实失败清草稿 (0.4562ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 27
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 220.141
+
+✖ failing tests:
+
+test at frontend\tests\servers-view.test.js:46:1
+✖ 实际模板完整显示名称内部空格，HTML仅作文本，保存结果与清单错误可同时显示 (0.9444ms)
+  TypeError: _ctx.serverUpdatedAt is not a function
+      at eval (eval at renderFile (file:///D:/CourseLabs/ExperimentA/run-01/Y/project/frontend/tests/servers-view.test.js:12:10), <anonymous>:190:156)
+      at renderList (D:\CourseLabs\ExperimentA\run-01\Y\project\frontend\node_modules\@vue\runtime-core\dist\runtime-core.cjs.js:3379:16)
+      at Proxy.render (eval at renderFile (file:///D:/CourseLabs/ExperimentA/run-01/Y/project/frontend/tests/servers-view.test.js:12:10), <anonymous>:183:85)
+      at renderComponentRoot (D:\CourseLabs\ExperimentA\run-01\Y\project\frontend\node_modules\@vue\runtime-core\dist\runtime-core.cjs.js:4802:16)
+      at renderComponentSubTree (D:\CourseLabs\ExperimentA\run-01\Y\project\frontend\node_modules\@vue\server-renderer\dist\server-renderer.cjs.js:521:28)
+      at renderComponentVNode (D:\CourseLabs\ExperimentA\run-01\Y\project\frontend\node_modules\@vue\server-renderer\dist\server-renderer.cjs.js:446:14)
+      at renderToString (D:\CourseLabs\ExperimentA\run-01\Y\project\frontend\node_modules\@vue\server-renderer\dist\server-renderer.cjs.js:748:20)
+      at page (file:///D:/CourseLabs/ExperimentA/run-01/Y/project/frontend/tests/servers-view.test.js:26:10)
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/Y/project/frontend/tests/servers-view.test.js:47:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+
+test at frontend\tests\servers.test.js:22:1
+✖ 加载、空清单、读取失败和重试区分；失败不保留旧内容 (1.464ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'idle' !== 'loading'
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/Y/project/frontend/tests/servers.test.js:26:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'idle',
+    expected: 'loading',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\servers.test.js:53:1
+✖ 保存中防重复点击；确认保存但随后读取失败仍报告保存成功 (0.2699ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'idle' !== 'saving'
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/Y/project/frontend/tests/servers.test.js:60:74)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'idle',
+    expected: 'saving',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\servers.test.js:108:1
+✖ 较早读取成功或失败均不能覆盖后发读取 (0.2198ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'empty' !== 'ready'
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/Y/project/frontend/tests/servers.test.js:114:25)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'empty',
+    expected: 'ready',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

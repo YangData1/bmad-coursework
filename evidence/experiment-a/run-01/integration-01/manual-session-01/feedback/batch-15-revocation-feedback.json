@@ -1,0 +1,37 @@
+{
+  "batch": "15-revocation",
+  "feedback_observed_at": "2026-11-30T16:45:31.114210+08:00",
+  "actual_operation_at": null,
+  "operator_reply": "M-42：符合\nM-43：符合\nM-44：符合",
+  "checks": [
+    {
+      "id": "M-42",
+      "title": "主管通过真实业务路径撤销虚构普通成员乙",
+      "actual": "A确认主管在成员资格维护中选择虚构Lab_乙ID3，经确认小窗口撤销成功，当前资格已撤销且原账号资料保留，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-42：符合",
+      "feedback_observed_at": "2026-11-30T16:45:31.114210+08:00"
+    },
+    {
+      "id": "M-43",
+      "title": "乙旧登录切回得到真实撤销提醒且旧清单隐藏",
+      "actual": "A确认乙原登录切回后出现真实资格撤销提醒，旧清单不再显示，提示原账号/本人资料保留，无需先主动退出重登，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-43：符合",
+      "feedback_observed_at": "2026-11-30T16:45:31.114210+08:00"
+    },
+    {
+      "id": "M-44",
+      "title": "乙确认提醒后仍可本人查看但直达共享清单被拒绝",
+      "actual": "A确认查看成员资格可用原登录读取本人撤销状态，再直达P06被拒且不显示四项清单，拒绝不当作空清单，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-44：符合",
+      "feedback_observed_at": "2026-11-30T16:45:31.114210+08:00"
+    }
+  ],
+  "auxiliary_evidence": "after-batch-15-public-state.json",
+  "human_pass_count": 44,
+  "human_acceptance": null,
+  "accepted_points": 58,
+  "main_applied": false
+}

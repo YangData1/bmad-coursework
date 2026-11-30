@@ -1,0 +1,46 @@
+✖ Y21-F02/Y21-E02：load业务请求前重核真实createAuth (2.2152ms)
+✖ Y21-F02/Y21-E02：save业务请求前重核真实createAuth (0.4494ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.7551
+
+✖ failing tests:
+
+test at frontend\tests\servers-fix01.test.js:9:40
+✖ Y21-F02/Y21-E02：load业务请求前重核真实createAuth (2.2152ms)
+  AssertionError [ERR_ASSERTION]: Y21-F02/Y21-E02：实际请求顺序 GET
+  
+  'GET' !== 'context'
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/Y/project/frontend/tests/servers-fix01.test.js:20:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'GET',
+    expected: 'context',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\servers-fix01.test.js:9:40
+✖ Y21-F02/Y21-E02：save业务请求前重核真实createAuth (0.4494ms)
+  AssertionError [ERR_ASSERTION]: Y21-F02/Y21-E02：实际请求顺序 POST → GET
+  
+  'POST' !== 'context'
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/Y/project/frontend/tests/servers-fix01.test.js:20:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'POST',
+    expected: 'context',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

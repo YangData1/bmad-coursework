@@ -1,0 +1,53 @@
+{
+  "failures": [
+    {
+      "id": "T01",
+      "kind": "工具断言",
+      "actual": "产品变化列表顺序与清单顺序不同，集合完全一致。首次断言在写入前退出。",
+      "resolution": "排序集合后重测通过，无输入修复。"
+    },
+    {
+      "id": "T02",
+      "kind": "工具启动",
+      "actual": "prepare未启动：Windows Popen相对可执行文件不按子cwd解析，WinError2。",
+      "resolution": "只改本轮runner将.venv入口解析为本轮绝对路径；首次空日志保留，prepare-fictional-02首次实际执行成功，未覆盖已有数据库。"
+    },
+    {
+      "id": "T03",
+      "kind": "材料定位",
+      "actual": "首次按交接摘要猜测历史输出直接位于history/project，7路径显示MISSING。",
+      "resolution": "在本副本索引确认实际位于review-output/round-01后完整读取；没有沿历史绝对路径补读。"
+    }
+  ],
+  "unexecuted": [
+    {
+      "item": "完整后端541与迁移矩阵/独立连接竞争、备份升级复跑",
+      "executed": false,
+      "reason": "本轮3变化路径均前端，后端/迁移/锁及其余产品摘要不变；新前端/实际HTTP/Edge未见需扩大后端验证的影响。不把原首评541或开发旧结果记作本轮。",
+      "required_exclusions_if_later_needed": [
+        "--ignore=backend/tests/test_git_checkout.py",
+        "--deselect=backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints"
+      ]
+    },
+    {
+      "item": "guard-probe",
+      "executed": false,
+      "reason": "公开正文含project外路径，依用户禁止不运行。"
+    },
+    {
+      "item": "真实角色任免/交接、未来登记及完整NFR",
+      "executed": false,
+      "reason": "沿原故事范围接续，不预建、不假报。"
+    },
+    {
+      "item": "真实SMTP/AutoDL/现实联系与核对/人工接受",
+      "executed": false,
+      "reason": "未授权，全部虚构example.org与MockSMTP，自动Edge不等于A人工接受。"
+    },
+    {
+      "item": "精确聊天ID/个人投入/等待",
+      "value": null,
+      "reason": "缺测，不由墙钟估算。"
+    }
+  ]
+}

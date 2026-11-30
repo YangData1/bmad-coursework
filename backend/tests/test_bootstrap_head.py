@@ -101,9 +101,10 @@ def test_first_bootstrap_original_identity_normal_start_login_and_logout(app, cl
         assert current.get('/api/me/membership-application').json['data']['application']['status'] == 'approved'
         assert auth_post(current, 'logout').status_code == 200
         assert current.get('/api/auth/context').status_code == 401
-    # 1.6已交付成员处理，但匿名仍不能读取；未来业务仍不存在。
+    # 已交付成员及服务器清单，但匿名仍不能读取；角色交接未实现。
     assert running.test_client().get('/api/management/members').status_code == 401
-    for route in ['/api/management/head/transfer', '/api/servers']:
+    assert running.test_client().get('/api/servers').status_code == 401
+    for route in ['/api/management/head/transfer']:
         assert running.test_client().get(route).status_code == 404
     print('T02-C1/C2/C4：原API注册/登录/申请→CLI一次引导→关闭bootstrap正常工厂→双入口原密码同ID→退出；第三连接核对四对象。')
 

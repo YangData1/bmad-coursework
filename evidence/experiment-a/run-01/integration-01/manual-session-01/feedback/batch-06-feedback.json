@@ -1,0 +1,38 @@
+{
+  "batch": "06",
+  "feedback_observed_at": "2026-11-30T14:59:54.155113+08:00",
+  "actual_operation_at": null,
+  "operator_reply": "M-16：符合\nM-17：符合\nM-18：符合",
+  "checks": [
+    {
+      "id": "M-16",
+      "title": "服务器空名称和纯空白名称拒绝",
+      "actual": "A确认空名称及仅三个普通空格分别保存均被必填拒绝，清单仍为空，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-16：符合",
+      "feedback_observed_at": "2026-11-30T14:59:54.155113+08:00"
+    },
+    {
+      "id": "M-17",
+      "title": "主管新增一条完整虚构服务器清单",
+      "actual": "A确认主管新增一条明确虚构服务器成功，首尾空格去除、内部空格和大小写保留，说明/已启用/版本1/北京时间显示符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-17：符合",
+      "feedback_observed_at": "2026-11-30T14:59:54.155113+08:00"
+    },
+    {
+      "id": "M-18",
+      "title": "管理深链接刷新保持清单内容和版本时间",
+      "actual": "A确认F5刷新后同一条清单名称/说明/状态/版本1/更新时间均保持，符合预期；刷新前时间未由助手独立采样，依据A现场比对反馈。",
+      "result": "pass",
+      "operator_feedback": "M-18：符合",
+      "feedback_observed_at": "2026-11-30T14:59:54.155113+08:00"
+    }
+  ],
+  "auxiliary_evidence": "after-batch-06-public-state.json",
+  "stable_server_id_from_read_only_query": 1,
+  "human_pass_count": 18,
+  "human_acceptance": null,
+  "accepted_points": 58,
+  "main_applied": false
+}

@@ -1,0 +1,43 @@
+{
+  "product_failures_before_repair": [
+    {
+      "id": "INT-R1-F01",
+      "result": "新增8项反例修前全部失败，regression-red.log；原首评反例及需修改结论原件保持。",
+      "retest": "regression-green.log及两模式f01-edge结果符合预期；仅开发自检，不独立关闭"
+    }
+  ],
+  "tool_adjustments": [
+    {
+      "item": "既有晚响应测试时序",
+      "reason": "选择增加context异步前置后，必须确认目标GET已在途，再触发切换/失权；保留全部原终态断言。"
+    },
+    {
+      "item": "新测试换行",
+      "reason": "新文件最终统一LF，与既有前端风格一致；最终292项重新执行通过。"
+    },
+    {
+      "item": "读取定位",
+      "reason": "rg在明确目录中未找到另行命名的本地F01修复方案文件（退出1）；按本聊天已有F01建议和明确授权实施，不从外部补找。"
+    }
+  ],
+  "not_executed": [
+    {
+      "item": "修后独立复验/人工接受/主线应用",
+      "actual": null,
+      "reason": "本聊天实施修复，独立复验须另行进行；本次不接受、不done/加点/主线应用"
+    },
+    {
+      "item": "完整后端541及迁移矩阵重跑",
+      "actual": null,
+      "reason": "未改后端/迁移/锁；本轮实际Edge和前序业务链与原完整后端结果分开记录"
+    },
+    {
+      "item": "真实SMTP/AutoDL/个人资料及7天观察",
+      "actual": null,
+      "reason": "授权范围外，仍未执行"
+    }
+  ],
+  "exact_chat_id": null,
+  "personal_minutes": null,
+  "waiting_minutes": null
+}

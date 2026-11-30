@@ -1,0 +1,62 @@
+frontend/tests\servers-view.test.js:8:import { serverUpdatedAt } from '../src/servers.js'
+frontend/tests\servers-view.test.js:23:    state, model: { load() {} }, save() {}, serverUpdatedAt }) })
+frontend/tests\servers-view.test.js:49:    name: '<script> A  B </script>', description: '<img src=x onerror=alert(1)>', enabled: true, version: 1, updated_at: 1795940000000 }] } })
+frontend/tests\servers-fix01.test.js:9:const server = { id: 1, name: '修复核验 原平台 A  B', description: '', enabled: true, version: 1, updated_at: 1795910000000 }
+backend/tests\test_servers_fix01.py:20:    assert {'enabled', 'version', 'updated_at'} <= set(server), 'Y21-F01/Y21-E01：保存结果缺少原契约初始对象字段'
+backend/tests\test_servers_fix01.py:22:    assert isinstance(server['updated_at'], int) and server['updated_at'] > 0
+backend/tests\test_servers_fix01.py:27:        assert saved['updated_at'] == saved['created_at'] == server['updated_at']
+backend/tests\test_servers_fix01.py:39:        assert {key: row[key] for key in ('id', 'name', 'description', 'enabled', 'version', 'updated_at')} == original
+backend/tests\test_servers_fix01.py:42:@pytest.mark.parametrize('extra', [{'enabled': False}, {'version': 99}, {'updated_at': 1}])
+backend/tests\test_servers_fix01.py:77:        assert row['enabled'] == 1 and row['version'] == 1 and row['updated_at'] == row['created_at'] == 123456
+backend/tests\test_servers_fix01.py:82:        for sql in ["UPDATE servers SET enabled=2", "UPDATE servers SET version=0", "UPDATE servers SET updated_at=-1"]:
+backend/tests\test_servers_fix01.py:94:        assert {'enabled', 'version', 'updated_at'} <= {row['name'] for row in db.execute('PRAGMA table_info(servers)')}
+"""注册服务拥有准备、回写和最终消费的各自短事务；网络/哈希在锁外。"""
+
+import hmac
+import secrets
+
+from flask import current_app
+from werkzeug.security import generate_password_hash
+
+from ..data import registration as data
+from ..data.database import get_db, transaction
+from .registration_inputs import RegistrationError, flow_request, registration_details
+from .email_verification import (now_ms, iso, token_hash, prepare_challenge, verify_challenge,
+                                 update_send_state, deliver)
+
+
+def reject_duplicate(db, login_key, email_key):
+    field = data.duplicate_field(db, login_key, email_key)
+    if field:
+        message = '该邮箱已经注册' if field == 'email' else '该系统登录名已被使用'
+        raise RegistrationError('EMAIL_REGISTERED' if field == 'email' else 'LOGIN_NAME_EXISTS', message, 409, {field: message})
+
+
+def bound_flow(db, payload, email_key):
+    flow = data.flow(db, payload['flow_id'])
+    if (flow is None or flow['purpose'] != 'register' or flow['subject_key'] != email_key
+            or flow['target_email_key'] != email_key
+            or flow['current_generation'] != payload['generation']
+            or flow['submission_version'] != payload['submission_version']
+            or not hmac.compare_digest(flow['flow_token_hash'], token_hash(payload['flow_token']))):
+        raise RegistrationError('FLOW_INVALID', '注册流程已失效或不匹配，请重新填写并获取验证码。', 409)
+    return flow
+
+
+def send_callback(db, flow_id, generation, state):
+    update_send_state(db, flow_id, generation, state, now_ms())
+import { reactive, watch } from 'vue'
+import { request } from './api.js'
+
+// 与后端 str.strip() 使用相同的 Unicode 空白集合；不改内部字符及大小写。
+const edgeSpace = '[\\u0009-\\u000d\\u001c-\\u0020\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
+export const serverName = value => value.replace(new RegExp(`^${edgeSpace}+|${edgeSpace}+$`, 'gu'), '')
+export const serverUpdatedAt = value => new Date(value).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) + '（北京时间）'
+
+const denied = code => ['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID'].includes(code)
+const knownFailure = code => ['VALIDATION_ERROR', 'SERVER_NAME_EXISTS', 'CSRF_INVALID', 'DATABASE_BUSY',
+  'LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID', 'BAD_REQUEST', 'UNSUPPORTED_MEDIA_TYPE', 'REQUEST_TOO_LARGE'].includes(code)
+
+const unknownMessage = '保存结果未确认，请刷新清单核对后再决定是否重试。'
+
+export function createServers(auth, send = request, { managing = false } = {}) {

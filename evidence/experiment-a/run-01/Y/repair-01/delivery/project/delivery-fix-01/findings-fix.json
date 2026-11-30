@@ -1,0 +1,23 @@
+{
+  "stage": "Y repair fix-01 after sealed first review",
+  "first_review_conclusion": "需修改（封存原件不变）",
+  "new_inputs": ["本阶段授权原文", "本Y反馈包首评报告与原契约摘录及对应反例"],
+  "findings": [
+    {
+      "id": "Y21-F01", "event_id": "Y21-E01", "adopted": true,
+      "pre_fix": {"result": "failed", "tests": ["backend/tests/test_servers_fix01.py::test_y21_f01_saved_object_fields_and_another_member"], "evidence": ["pre-fix-backend.xml", "commands.log"]},
+      "changes": ["0007追加enabled/version/updated_at，不改0001—0006", "数据层初始化和白名单返回", "成员及管理页面清单状态/版本/更新时间", "旧项updated_at来自已有created_at，不编造历史修改事件"],
+      "post_fix": {"result": "developer_self_check_passed", "evidence": ["post-fix-targeted-backend-retest.xml", "backend-regression.xml", "checks/existing-v6-upgrade.json", "edge-summary.json", "source-after.json"]},
+      "independent_status": "待原Y评审聊天独立round-02决定关闭与否"
+    },
+    {
+      "id": "Y21-F02", "event_id": "Y21-E02", "adopted": true,
+      "pre_fix": {"result": "failed", "tests": ["frontend/tests/servers-fix01.test.js::load业务请求前重核真实createAuth", "frontend/tests/servers-fix01.test.js::save业务请求前重核真实createAuth"], "actual": ["GET", "POST → GET"], "evidence": ["commands.log"]},
+      "changes": ["操作前await现有auth.check", "核实期间同步清清单及隐藏敏感DOM", "核实失败/明确失权/身份变化/旧响应/同身份草稿按原契约处理", "POST结果不明提示先读取核对且不重放", "自身核实不递归触发页面加载，idle明确为待核对", "后端逐请求/锁后权限及CSRF保留"],
+      "post_fix": {"result": "developer_self_check_passed", "evidence": ["frontend/tests/servers-fix01.test.js", "frontend/tests/servers-view.test.js", "edge-summary.json", "commands.log", "source-after.json"]},
+      "independent_status": "待原Y评审聊天独立round-02决定关闭与否"
+    }
+  ],
+  "not_adopted": [], "independent_close": false, "human_acceptance": null,
+  "points": 58, "seven_day_observation_started": false
+}

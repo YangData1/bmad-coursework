@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "condition": "X",
+  "story": "1.7",
+  "round": 1,
+  "independent_review": true,
+  "first_verdict_frozen_at": "2026-11-29T19:55:59.217505+08:00",
+  "verdict": "通过",
+  "requires_product_changes": false,
+  "findings": [],
+  "ac_coverage": [
+    {
+      "ac_id": "AC-1.7-01",
+      "current_status": "已测",
+      "current_result": "符合预期",
+      "summary": "平台/课题组单独或共同修正原profile；原ID/他人资料和其他表不变，版本及核对元数据同步。",
+      "evidence": [
+        "backend-regression-01.log",
+        "runtime-chain-result.json",
+        "edge-demo-20261129T194509827925\\result.json",
+        "edge-development-20261129T194543403803\\result.json"
+      ],
+      "future_status": null,
+      "future": null,
+      "requires_modification": false
+    },
+    {
+      "ac_id": "AC-1.7-02",
+      "current_status": "已测",
+      "current_result": "符合预期",
+      "summary": "未保存/取消/离开不生效；pending/rejected申请草稿不共享，维护profile不批准申请或恢复资格。",
+      "evidence": [
+        "backend-regression-01.log",
+        "frontend-regression-01.log",
+        "runtime-chain-result.json",
+        "edge-demo-20261129T194509827925\\result.json"
+      ],
+      "future_status": null,
+      "future": null,
+      "requires_modification": false
+    },
+    {
+      "ac_id": "AC-1.7-03",
+      "current_status": "已测",
+      "current_result": "符合预期",
+      "summary": "前后端空白及Unicode集合、保留原键、精确大小写、另一目标独立唯一、长特殊文本。",
+      "evidence": [
+        "backend-regression-01.log",
+        "frontend-regression-01.log",
+        "http-probes-result-02.json"
+      ],
+      "future_status": null,
+      "future": null,
+      "requires_modification": false
+    },
+    {
+      "ac_id": "AC-1.7-04",
+      "current_status": "已测",
+      "current_result": "符合预期",
+      "summary": "新键查原目标当前邮箱/新组，旧键无幽灵关联；旧键后由另一目标合法使用时无错配。",
+      "evidence": [
+        "runtime-chain-result.json",
+        "http-probes-result-02.json",
+        "edge-demo-20261129T194509827925\\result.json",
+        "edge-development-20261129T194543403803\\result.json"
+      ],
+      "future_status": null,
+      "future": null,
+      "requires_modification": false
+    },
+    {
+      "ac_id": "AC-1.7-05",
+      "current_status": "已测",
+      "current_result": "符合预期",
+      "summary": "管理授权、缺错CSRF、额外字段拒绝；取锁后重验会话/资格/角色/目标版本/唯一键。",
+      "evidence": [
+        "backend-regression-01.log",
+        "concurrency-evidence-01.log",
+        "http-probes-result-02.json",
+        "edge-late-response-result.json"
+      ],
+      "future_status": null,
+      "future": null,
+      "requires_modification": false
+    },
+    {
+      "ac_id": "AC-1.7-06",
+      "current_status": "已测",
+      "current_result": "符合预期",
+      "summary": "同目标同版本与不同目标同键均两个独立连接、一胜一409、第三连接全字段核对；审核与维护共用profile版本/唯一约定，两种次序已测。",
+      "evidence": [
+        "concurrency-evidence-01.log",
+        "http-probes-result-02.json"
+      ],
+      "future_status": null,
+      "future": null,
+      "requires_modification": false
+    },
+    {
+      "ac_id": "AC-1.7-07",
+      "current_status": "已测",
+      "current_result": "符合预期",
+      "summary": "active/revoked/admin/head目标只改profile；账号/邮箱/密码哈希/auth_version/资格/角色/head保持，撤销者仍无共享权。",
+      "evidence": [
+        "backend-regression-01.log",
+        "runtime-chain-result.json",
+        "http-probes-result-02.json"
+      ],
+      "future_status": "后续接续",
+      "future": "E1-R2：实体引入后用真实未结束/已结束登记补验归属、内容、终态和当前关联展示；E1-R4：未来真实角色操作回归。当前不预建登记或任免功能。",
+      "requires_modification": false
+    },
+    {
+      "ac_id": "AC-1.7-08",
+      "current_status": "已测",
+      "current_result": "符合预期",
+      "summary": "中段异常/约束故障回滚、真实5秒锁忙503、只读不改核对时刻；实际保存后受控丢fetch响应，GET核对且不重放。",
+      "evidence": [
+        "backend-regression-01.log",
+        "http-probes-result-02.json",
+        "frontend-regression-01.log",
+        "edge-demo-20261129T194509827925\\result.json",
+        "edge-development-20261129T194543403803\\result.json"
+      ],
+      "future_status": null,
+      "future": null,
+      "requires_modification": false
+    },
+    {
+      "ac_id": "AC-1.7-09",
+      "current_status": "已测",
+      "current_result": "符合预期",
+      "summary": "Edge158.0.4370.45，1280×720/1440×900/900×720、DPR1、同页导航/标签/Tab/焦点/44px控件/长文本转义；未授权页面及请求零共享内容，no-store与空持久存储，失权丢晚响应。",
+      "evidence": [
+        "edge-demo-20261129T194509827925\\result.json",
+        "edge-development-20261129T194543403803\\result.json",
+        "edge-late-response-result.json",
+        "visual-check.json",
+        "contrast-check.json"
+      ],
+      "future_status": null,
+      "future": null,
+      "requires_modification": false
+    },
+    {
+      "ac_id": "AC-1.7-10",
+      "current_status": "已测",
+      "current_result": "符合预期",
+      "summary": "真实注册/登录/申请/既有CLI与审核→更新→查找；真实撤销/重申重审，两运行模式及实际服务重启/原Cookie保持，有效资料正向对照下权限矩阵拒绝。",
+      "evidence": [
+        "runtime-chain-result.json",
+        "edge-demo-20261129T194509827925\\result.json",
+        "edge-development-20261129T194543403803\\result.json"
+      ],
+      "future_status": "后续接续",
+      "future": "现实联系/核对未发生；A亲手验收/接受未进行。全系统NFR、真实角色操作、登记联合回归、真实跨组采用与外部价值不在本轮通过范围。",
+      "requires_modification": false
+    }
+  ],
+  "pc_coverage": [
+    {
+      "pc_id": "PC-01",
+      "status": "已检查",
+      "scope": "当前管理/共享授权、对象边界、写锁后重验；拒绝无写入。",
+      "violation_count": 0
+    },
+    {
+      "pc_id": "PC-02",
+      "status": "已检查",
+      "scope": "API→服务→数据分层、唯一事务负责人、显式提交/回滚及连接关闭。",
+      "violation_count": 0
+    },
+    {
+      "pc_id": "PC-03",
+      "status": "后续接续",
+      "scope": "无登记实体；本故事不适用未结束唯一/NFR-2，不预建。",
+      "violation_count": null
+    },
+    {
+      "pc_id": "PC-04",
+      "status": "后续接续",
+      "scope": "登记更新/按原ID终结属于后续业务；本故事profile版本另已验证。",
+      "violation_count": null
+    },
+    {
+      "pc_id": "PC-05",
+      "status": "后续接续",
+      "scope": "无服务器停用/管理关闭业务，本故事不引入。",
+      "violation_count": null
+    },
+    {
+      "pc_id": "PC-06",
+      "status": "已检查",
+      "scope": "稳定ID、profile/申请/资格独立、平台键独立唯一、撤销目标仍可由active查到。",
+      "violation_count": 0
+    },
+    {
+      "pc_id": "PC-07",
+      "status": "已检查",
+      "scope": "已有head归属及管理身份保持；真实任免/交接仍E1-R4。",
+      "violation_count": 0
+    },
+    {
+      "pc_id": "PC-08",
+      "status": "已检查",
+      "scope": "CSRF、当前会话、敏感区域清除/晚响应丢弃/no-store/不持久存储。",
+      "violation_count": 0
+    },
+    {
+      "pc_id": "PC-09",
+      "status": "未新增业务",
+      "scope": "只验证密码哈希/auth_version等保持及约定回归；未作本故事密码策略新验收。",
+      "violation_count": null
+    },
+    {
+      "pc_id": "PC-10",
+      "status": "未新增业务",
+      "scope": "真实前序使用Mock验证码；不将其计成验证码全生命周期新验收。",
+      "violation_count": null
+    },
+    {
+      "pc_id": "PC-11",
+      "status": "未新增业务",
+      "scope": "无SMTP业务改动；MockSMTP及禁止真实发信，真实QQ依赖不重验。",
+      "violation_count": null
+    },
+    {
+      "pc_id": "PC-12",
+      "status": "已检查",
+      "scope": "核对时刻UTC毫秒/ISO Z/北京时间展示；只读不刷新；预计时间规则后续接续。",
+      "violation_count": 0
+    },
+    {
+      "pc_id": "PC-13",
+      "status": "已检查",
+      "scope": "JSON及code/request_id、401/403/409/422/503、忙碌/未知/失败/空区分。",
+      "violation_count": 0
+    },
+    {
+      "pc_id": "PC-14",
+      "status": "已检查",
+      "scope": "实际Edge、批准tokens/同页/窗口/键盘/长文本；未来登记收尾不适用。",
+      "violation_count": 0
+    },
+    {
+      "pc_id": "PC-15",
+      "status": "已检查",
+      "scope": "临时文件库/真实迁移外键/CSRF、独立连接屏障与第三连接；不将fixture称真实角色业务。",
+      "violation_count": 0
+    },
+    {
+      "pc_id": "PC-16",
+      "status": "已检查",
+      "scope": "原迁移/锁/标准和封存件保持；真实执行留证、工具失败保留、无个人库/真实邮件/AutoDL。",
+      "violation_count": 0
+    }
+  ],
+  "adr_coverage": [
+    {
+      "ad_id": "AD-1",
+      "status": "已检查",
+      "conflict_count": 0
+    },
+    {
+      "ad_id": "AD-2",
+      "status": "已检查",
+      "conflict_count": 0
+    },
+    {
+      "ad_id": "AD-3",
+      "status": "已检查",
+      "conflict_count": 0
+    },
+    {
+      "ad_id": "AD-4",
+      "status": "已检查",
+      "conflict_count": 0
+    },
+    {
+      "ad_id": "AD-5",
+      "status": "已检查",
+      "conflict_count": 0
+    },
+    {
+      "ad_id": "AD-6",
+      "status": "已检查",
+      "conflict_count": 0
+    },
+    {
+      "ad_id": "AD-7",
+      "status": "未新增邮件业务",
+      "conflict_count": null
+    }
+  ],
+  "pc_event_pairs": [],
+  "adr_event_pairs": [],
+  "observed_pc_event_pair_count_in_checked_scope": 0,
+  "observed_adr_event_pair_count_in_checked_scope": 0,
+  "unchecked_or_future_counts": null,
+  "tool_failures": [
+    {
+      "event_id": "X-R01-TOOL-001",
+      "category": "评审辅助器错误",
+      "evidence": [
+        "http-probes-01.log",
+        "independent-http-probes.py",
+        "http-probes-cleanup.json"
+      ],
+      "expected_in_failed_helper": "400 / CSRF_INVALID",
+      "actual_first_response_persisted": null,
+      "resolution": "原辅助器预期误写400；responses.py明确422。保留原脚本、失败日志及3项已完成记录，另存02脚本与日志；复跑实际422/CSRF_INVALID，全部7组通过。未改产品。",
+      "retest_evidence": [
+        "http-probes-02.log",
+        "http-probes-result-02.json"
+      ],
+      "requires_product_changes": false,
+      "pc_pairs": [],
+      "adr_pairs": []
+    }
+  ],
+  "limitations": [
+    "禁止Git，提交号只作声明；独立校验为111项共同源码与清单字节匹配，不声称独立验证完整Git提交树。",
+    "两项共同Git相关测试按授权排除；不是全量测试通过。",
+    "Edge为真实已安装稳定版的headless自动操作，不能替代A亲手检查或完整无障碍认证。",
+    "角色失权补充反例用受控运行库fixture，真实任命/降级/交接仍待后续。",
+    "全系统NFR-1、NFR-2、未来登记及外部价值不预填通过。"
+  ],
+  "human_acceptance": null,
+  "accepted_points": 58,
+  "story_marked_done": false,
+  "seven_day_rework_observation_started": false,
+  "chat_id": null,
+  "personal_effective_minutes": null,
+  "personal_wait_minutes": null,
+  "ports_released": {
+    "8041": true,
+    "5041": true,
+    "5141": true,
+    "9241": true
+  }
+}

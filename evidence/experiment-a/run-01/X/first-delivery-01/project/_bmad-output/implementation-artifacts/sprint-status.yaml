@@ -1,0 +1,74 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+#
+# Plan and sprint membership: sprint-plan.md
+# Preparation tasks T-01/T-02 and experiment hold: preparation-tasks.md
+# Source: ../planning-artifacts/epics.md (Chinese headings; native template fallback)
+# Project instructions require sequential work and human acceptance before done.
+
+generated: "11-22-2026 17:51"
+last_updated: "2026-11-29T18:32:00+08:00"
+project: "软件工程项目"
+project_key: "NOKEY"
+tracking_system: "file-system"
+story_location: "_bmad-output/implementation-artifacts"
+
+development_status:
+  epic-1: in-progress
+  1-1-通过邮箱验证注册本人系统账号: done
+  1-2-使用邮箱或系统登录名登录同一账号-并能退出: done
+  1-3-申请成员资格-查看本人结果并补正: done
+  1-4-管理员核对申请并反馈审核结果: done
+  1-5-按平台占用账号找到课题组和邮箱: done
+  1-6-撤销普通成员资格并保留原账号与遗留记录: done
+  1-7-核对并更新成员的平台账号或课题组关联: review
+  1-8-验证新邮箱后更换本人联系与登录地址: done
+  1-9-通过邮箱验证重设密码并使全部旧登录失效: done
+  epic-1-retrospective: optional
+
+  epic-2: backlog
+  2-1-新增服务器并让有效成员在清单中找到: backlog
+  2-2-在目标服务器创建本人使用登记并核对保存结果: backlog
+  2-3-查看服务器各成员计划与当前联系信息: backlog
+  2-4-确认结束本人登记并保留原记录: backlog
+  2-5-更新本人计划并按规则说明延期: backlog
+  2-6-修正原服务器名称或识别说明并保留登记关联: backlog
+  2-7-停用服务器清单项并统一管理关闭未结束登记: backlog
+  2-8-核实后重新启用原服务器并保持旧登记结束: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-任命有效成员为管理员并分担管理工作: backlog
+  3-2-降级管理员并立即收回管理权-保留成员能力: backlog
+  3-3-向现有有效管理员移交唯一主管理员职责: backlog
+  epic-3-retrospective: optional
+
+action_items: []

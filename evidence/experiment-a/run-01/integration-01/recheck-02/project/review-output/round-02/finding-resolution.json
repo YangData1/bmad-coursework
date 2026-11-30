@@ -1,0 +1,60 @@
+{
+  "round": "round-02",
+  "finding_id": "INT-R1-F01",
+  "rule": "PC-08",
+  "technical_result": "通过",
+  "independently_passed": false,
+  "independently_closed": false,
+  "status": "open_pending_uninvolved_review",
+  "original_round_01_status_unchanged": "open",
+  "conclusion": "有保留",
+  "reason": "本聊天此前参与该修复。DOD-02明确同一助手顺序自检不得冒称独立评审；本轮实际重新取证通过，但不具备未参与修复者的独立性，不能自行独立关闭。",
+  "regression_observed": false,
+  "product_findings_new": [],
+  "basis": [
+    {
+      "path": "frontend/src/member-profile.js",
+      "line": 72,
+      "detail": "select保存owner/selected，busy下先auth.check；成功后列表→原所选目标GET；失败不发资料GET。"
+    },
+    {
+      "path": "frontend/src/member-profile.js",
+      "line": 19,
+      "detail": "同步身份watch清members/target/draft/binding及序列；allowed含active/原owner；dispose不回填。"
+    },
+    {
+      "path": "frontend/src/components/MemberProfilePanel.vue",
+      "line": 11,
+      "detail": "同款sync watcher在busy时不resume，避免重复加载。"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/epics.md",
+      "line": 2088,
+      "detail": "AC-1.7-09/10当前隐私、旧页与真实取证范围"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/technical-contract.md",
+      "line": 75,
+      "detail": "§3.2操作前核实、等待隐藏、网络失败可重试"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-软件工程项目-2026-11-21/EXPERIENCE.md",
+      "line": 139,
+      "detail": "D-056旧页与三类身份变化"
+    }
+  ],
+  "evidence": [
+    "profile-preflight-probe.json",
+    "profile-34.log",
+    "frontend-full.log",
+    "frontend-build.log",
+    "artifacts/f01-edge-demo/result.json",
+    "artifacts/f01-edge-development/result.json",
+    "artifacts/extra-edge-demo/result.json",
+    "artifacts/extra-edge-development/result.json",
+    "execution-summary.json",
+    "mechanical-check.json"
+  ],
+  "dedup": "沿原F01+PC-08，不重复计原产品事件，不回填X/Y或原累计PC2。",
+  "human_acceptance": null
+}

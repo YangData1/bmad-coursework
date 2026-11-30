@@ -13,10 +13,10 @@ import StatusNotice from '../components/StatusNotice.vue'
     <template v-else-if="auth.state.permissions?.management">
       <div class="sensitive"><h2>选择管理事项</h2><p>当前管理者：{{ auth.state.account.login_name }}</p>
         <RouterLink to="/management/members" class="management-card"><strong>成员管理</strong><span>选择待审核申请，核对申请人、平台账号和课题组，反馈审核结果。</span></RouterLink>
-        <p class="muted">服务器管理、角色任免与交接将在对应故事交付后开放。</p>
+        <RouterLink to="/management/servers" class="management-card"><strong>服务器管理</strong><span>登记原平台完整名称及可选识别说明，供有效成员查看服务器清单。</span></RouterLink>
       </div>
     </template>
-    <StatusNotice v-else error>当前无成员管理权限。请从本人入口继续办理。</StatusNotice>
+    <StatusNotice v-else error>当前无管理权限。请从本人入口继续办理。</StatusNotice>
     <RouterLink to="/account" class="text-link">我的账号</RouterLink>
   </section>
 </template>

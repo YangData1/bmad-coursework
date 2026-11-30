@@ -1,0 +1,12 @@
+--- 
++++ 
+@@ -61,7 +61,8 @@
+     assert found == dict(platform_account=platform, research_group=group, email=accounts[0]['email'], member_disabled=False)
+     if which != 'group':
+         assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'Platform14_0'}).json['data']['contact'] is None
+-    assert not {'servers', 'registrations'} & set(after)
++    # 整合2.1后servers已存在；资料维护仍不得创建/改变清单，登记尚未引入。
++    assert 'registrations' not in after and after['servers'] == before['servers'] == []
+     print('AC01/04/07/10：真实注册/申请/CLI/审核→资料更新→原P08查找，第三连接核对身份及其他全部表不变；无登记实体。')
+ 
+ 

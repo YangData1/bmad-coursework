@@ -1,0 +1,35 @@
+{
+  "batch": "03",
+  "feedback_observed_at": "2026-11-30T14:24:24.045144+08:00",
+  "actual_operation_at": null,
+  "operator_reply": "M-07：符合\nM-08：符合\nM-09：符合",
+  "checks": [
+    {
+      "id": "M-07",
+      "title": "独立普通成员登录身份",
+      "actual": "A确认独立成员窗口亲手登录Lab_乙，身份为有效普通账号，左侧共享入口存在而管理入口不显示，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-07：符合",
+      "feedback_observed_at": "2026-11-30T14:24:24.045144+08:00"
+    },
+    {
+      "id": "M-08",
+      "title": "独立普通成员查到甲的新课题组",
+      "actual": "A确认以Lab_乙查询FictionalPlatform1，读到甲的新课题组明确虚构课题组1-人工核对及原邮箱，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-08：符合",
+      "feedback_observed_at": "2026-11-30T14:24:24.045144+08:00"
+    },
+    {
+      "id": "M-09",
+      "title": "普通成员直接进入成员管理被拒绝",
+      "actual": "A确认以Lab_乙直接访问成员管理出现无成员管理权限提示，未显示成员列表/申请详情/关联维护表单，符合预期；此结论限本次UI人工检查。",
+      "result": "pass",
+      "operator_feedback": "M-09：符合",
+      "feedback_observed_at": "2026-11-30T14:24:24.045144+08:00"
+    }
+  ],
+  "human_pass_count": 9,
+  "human_acceptance": null,
+  "accepted_points": 58
+}

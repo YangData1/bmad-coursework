@@ -1,0 +1,86 @@
+:root {
+  color-scheme: dark;
+  --background: #101624; --navigation: #151d2e; --surface: #192338;
+  --raised: #202d45; --border: #354560; --input-border: #7386a6;
+  --text: #f1f5fc; --muted: #b5c1d7; --primary: #b4b9ff;
+  --primary-text: #171b42; --selected: #2b355c;
+  --notice: #1e3046; --notice-text: #bbddf6; --danger: #ffb4bd;
+  font: 15px/1.6 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, sans-serif;
+  color: var(--text); background: var(--background);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.layout { display: grid; grid-template-columns: 202px minmax(0, 1fr); min-height: 100vh; }
+aside { padding: 24px 12px; background: var(--navigation); border-right: 1px solid var(--border); }
+.brand { font-weight: 600; padding: 0 12px; margin: 0 0 24px; }
+.navigation { display: block; color: var(--text); text-decoration: none; padding: 12px; border-radius: 6px; border-left: 3px solid transparent; }
+.navigation.selected { background: var(--selected); border-left-color: var(--primary); }
+main { padding: 28px; min-width: 0; }
+header { margin-bottom: 24px; }
+h1 { font-size: 27px; line-height: 1.4; font-weight: 600; margin: 8px 0 12px; }
+h2 { font-size: 18px; font-weight: 600; margin: 0 0 16px; }
+p { overflow-wrap: anywhere; }
+.eyebrow, .muted { color: var(--muted); }
+.eyebrow { margin: 0; font-size: 13px; }
+.panel { max-width: 850px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.notice { padding: 12px 16px; border-radius: 8px; background: var(--notice); color: var(--notice-text); }
+.notice.error { color: var(--danger); }
+button { min-height: 44px; padding: 10px 20px; border: 1px solid var(--primary); border-radius: 8px; margin-top: 16px; font: inherit; background: var(--primary); color: var(--primary-text); cursor: pointer; }
+button:disabled { cursor: wait; opacity: .7; }
+button:hover:not(:disabled) { outline: 1px solid var(--primary); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.boundary { max-width: 850px; margin-top: 24px; }
+a { color: var(--primary); overflow-wrap: anywhere; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.registration-panel { max-width: 760px; }
+.steps { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 0; list-style: none; color: var(--muted); margin: 0 0 20px; }
+.steps [aria-current] { color: var(--primary); font-weight: 600; }
+.form-field { margin-top: 16px; }
+label { display: block; margin-bottom: 8px; }
+input { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; color: var(--text); background: var(--background); border: 1px solid var(--input-border); border-radius: 8px; }
+input[aria-invalid="true"] { border-color: var(--danger); }
+.field-hint, .field-error { font-size: 13px; margin: 6px 0 0; }
+.field-error { color: var(--danger); }
+.secondary { background: var(--raised); color: var(--text); margin-right: 12px; }
+.resend-area { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px; }
+.identity { margin: 16px 0; }
+.identity dt { color: var(--muted); font-size: 13px; }
+.identity dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+.lookup-result-title { margin-top: 24px; overflow-wrap: anywhere; }
+.nav-identity { padding: 0 12px; font-size: 13px; }
+.identity-unverified .sensitive { visibility: hidden; }
+.text-link { display: inline-flex; align-items: center; min-height: 44px; }
+.button-link { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; padding: 10px 20px; color: var(--primary-text); background: var(--primary); text-decoration: none; }
+.status-tag { display: inline-block; border-radius: 6px; padding: 4px 12px; background: var(--raised); color: var(--text); }
+.application-reason { white-space: pre-wrap; }
+.membership-panel form { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px; }
+.membership-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 20px; }
+.membership-actions button { margin-top: 0; }
+.management-grid { display: grid; grid-template-columns: minmax(260px, .85fr) minmax(340px, 1.15fr); gap: 24px; align-items: start; }
+.management-grid .panel { min-width: 0; }
+.management-card { display: block; border: 1px solid var(--input-border); padding: 20px; border-radius: 8px; text-decoration: none; }
+.management-card span, .table-detail { display: block; margin-top: 8px; }
+.management-card span { color: var(--muted); }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: var(--raised); text-align: left; }
+th, td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+td:first-child { max-width: 280px; }
+td button { margin: 0; white-space: nowrap; }
+tr[aria-selected="true"] { background: var(--selected); }
+select, textarea { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; color: var(--text); background: var(--background); border: 1px solid var(--input-border); border-radius: 8px; }
+textarea { resize: vertical; }
+dialog { max-width: min(520px, calc(100vw - 32px)); color: var(--text); background: var(--surface); border: 1px solid var(--input-border); border-radius: 12px; padding: 24px; box-shadow: 0 16px 48px #0008; }
+dialog::backdrop { background: #0009; }
+select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--danger); }
+@media (max-width: 1050px) { .management-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  aside { border-right: 0; border-bottom: 1px solid var(--border); padding: 16px; }
+  .brand { padding: 0; margin-bottom: 12px; }
+  main { padding: 20px; }
+}
+.revocation-panel { margin-top: 24px; }
+.email-change { margin: 24px 0; border-top: 1px solid var(--border); padding-top: 24px; }
+.dialog-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.danger-button { color: var(--danger, #FFB4BD); background: var(--raised, #202D45); border: 1px solid currentColor; }

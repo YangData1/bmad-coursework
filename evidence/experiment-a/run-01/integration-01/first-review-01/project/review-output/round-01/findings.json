@@ -1,0 +1,77 @@
+{
+  "round": "integration-round-01",
+  "conclusion": "需修改",
+  "product_findings": [
+    {
+      "id": "INT-R1-F01",
+      "priority": "P2",
+      "status": "open",
+      "title": "选择成员资料前未核实当前身份，旧管理内容在拒绝响应等待期间仍显示",
+      "location": {
+        "path": "frontend/src/member-profile.js",
+        "start_line": 72,
+        "end_line": 75
+      },
+      "related_locations": [
+        {
+          "path": "frontend/src/member-profile.js",
+          "line": 61
+        },
+        {
+          "path": "frontend/src/member-profile.js",
+          "line": 38
+        },
+        {
+          "path": "frontend/src/components/MemberProfilePanel.vue",
+          "line": 13
+        }
+      ],
+      "trigger": "合法管理者保持P10前台；另一独立会话经真实Mock找回流程完成其密码重置；原页面点击另一成员的“核对并修改关联”，延迟目标GET的拒绝响应。",
+      "expected": "操作前先GET /api/auth/context，核实期间清除/隐藏旧敏感内容；重置失效后不再发目标资料业务GET，回P01提醒；核实故障仅重试。",
+      "actual": "实际Edge先且仅发 /api/management/members/profiles/3，后端已返回401；客户端等待该响应时，profile列表仍可见、含5行，未开始context。释放响应后才核实并清理。独立Node故障反例同样无context调用，auth仍authenticated，旧列表保留2行。",
+      "impact": "不符合操作前核实、核实前不展示旧敏感内容的批准契约；网络失败路径可能长期保留过时管理列表。后端新请求拒绝有效，未观察到新的未授权数据返回或写入，不夸大为服务端越权。",
+      "contracts": [
+        {
+          "path": "_bmad-output/project-context.md",
+          "rule": "PC-08"
+        },
+        {
+          "path": "_bmad-output/planning-artifacts/epics.md",
+          "rule": "AC-1.7-09 / AR-13 / UX-DR25",
+          "line": 2093
+        },
+        {
+          "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/technical-contract.md",
+          "line": 75
+        },
+        {
+          "path": "_bmad-output/planning-artifacts/ux-designs/ux-软件工程项目-2026-11-21/EXPERIENCE.md",
+          "line": 139
+        }
+      ],
+      "evidence": [
+        "profile-preflight-probe.mjs",
+        "profile-preflight-probe.json",
+        "profile-preflight-probe.log",
+        "counterexample-edge.py",
+        "counterexample-edge.log",
+        "artifacts/counterexample-edge/result.json",
+        "artifacts/counterexample-edge/preflight-missing.png"
+      ],
+      "suggested_resolution": "为显式资料选择/读取操作补当前身份核实；核实前隐藏管理内容，失败不发目标请求，并保留目标代次/版本及晚响应防护。仅建议，未修改产品。",
+      "dedup_key": "P10资料选择缺少操作前核实+PC-08",
+      "historical_scope": "本轮整合发现；该代码来自X，仍不回填或覆盖X原首评通过、Y各轮历史或PC累计2。"
+    }
+  ],
+  "product_event_rule_dedup": [
+    {
+      "finding_id": "INT-R1-F01",
+      "rule": "PC-08",
+      "events": 1
+    }
+  ],
+  "historical_pc_total_unchanged": 2,
+  "adr_treatment": "F01关联AD-4实现契约；未新增/修改ADR，不将同一根因按多个引用重复计事件。",
+  "human_acceptance": null,
+  "story_status_changed": false
+}

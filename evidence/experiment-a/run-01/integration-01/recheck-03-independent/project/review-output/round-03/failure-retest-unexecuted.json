@@ -1,0 +1,60 @@
+{
+  "process_errors": [
+    {
+      "kind": "工具回传截断",
+      "actual": "预检首次合并回传及部分正式阅读批次输出被截断。",
+      "resolution": "规则/状态完整重读；三个JSON整体内存解析；关键契约、测试与工具分段重读。未把截断回传冒充完整阅读。"
+    },
+    {
+      "kind": "证据写入编码",
+      "actual": "首次通过PowerShell管道送入Python的中文说明编码受损；摘要核验数值正常。",
+      "resolution": "仅修正本轮input-start.json的说明为英文，并以UTF-8脚本保存中文正式角色说明；原输入未动。"
+    },
+    {
+      "kind": "装配脚本保存失败",
+      "actual": "Set-Content未找到review-output/round-03/tools/assemble.py父目录；Python报告Errno 2。",
+      "resolution": "先建立本轮tools目录，再保存并成功执行装配；失败发生在产品装配执行前。"
+    },
+    {
+      "kind": "命令包装器终端编码",
+      "actions": [
+        "frontend-focused",
+        "frontend-all",
+        "build"
+      ],
+      "actual": "子命令退出0且完整日志已保存；包装器打印Unicode勾选字符时UnicodeEncodeError: gbk codec cannot encode character。",
+      "resolution": "直接UTF-8读取原日志确认34/292及构建成功；后续包装命令使用python -X utf8。未重跑这三项以增加计数。"
+    },
+    {
+      "kind": "累计审阅稿整文件比较不相等",
+      "actual": "独立稿按路径排序；送审稿把新增测试块放末尾。",
+      "resolution": "逐路径39块完全一致；只记录次序区别，无产品影响，不计新事件、不应用补丁。"
+    }
+  ],
+  "product_test_failures": [],
+  "unexecuted": [
+    {
+      "item": "本轮完整后端541、后端竞争/回滚/锁及空库/v5/v6迁移矩阵",
+      "reason": "三路径修复仅前端；后端/迁移/锁与原首评相同，本轮受影响前端/HTTP/Edge未见扩大测试风险。沿用原首评实际执行证据，明确是历史。",
+      "if_needed": [
+        "--ignore=backend/tests/test_git_checkout.py",
+        "--deselect=backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints"
+      ],
+      "claim_full_backend_this_round": false
+    },
+    {
+      "item": "guard-probe",
+      "reason": "源工具包含project外路径，本轮未调用；本轮适配副本已移除其定义和入口。"
+    },
+    {
+      "item": "真实史诗3任免/交接及未来登记/完整NFR",
+      "reason": "本轮未实施；降级/换账号等部分由模型注入探针验证前端隔离，不能冒充真实未交付业务。"
+    },
+    {
+      "item": "A本人验收、现实跨组联系/核对、真实SMTP/AutoDL",
+      "reason": "没有执行，也未获本轮范围授权。"
+    }
+  ],
+  "personal_active_minutes": null,
+  "waiting_minutes": null
+}

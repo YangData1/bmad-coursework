@@ -1,0 +1,142 @@
+{
+  "at": "2026-11-29T11:13:25.885Z",
+  "checks": [
+    {
+      "id": "unknown-one-post-only",
+      "passed": true,
+      "actual": {
+        "postsBefore": 1,
+        "postsAfter": 2,
+        "message": "保存结果未确认，请刷新清单核对后再决定是否重试。",
+        "saved": [
+          {
+            "id": 19,
+            "name": "结果未确认",
+            "description": "原说明"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-reconcile-stable-id",
+      "passed": true,
+      "actual": {
+        "status": "unknown",
+        "id": 19
+      }
+    },
+    {
+      "id": "suspend-clears-list-sync",
+      "passed": true,
+      "actual": {
+        "status": "checking",
+        "list": []
+      }
+    },
+    {
+      "id": "suspend-discards-late-response",
+      "passed": true,
+      "actual": {
+        "list": []
+      }
+    },
+    {
+      "id": "context-failure-not-revocation",
+      "passed": true,
+      "actual": {
+        "status": "error",
+        "notice": "",
+        "error": "未能核实当前身份，请重试。"
+      }
+    },
+    {
+      "id": "actual-token-contrast-targets",
+      "passed": true,
+      "actual": [
+        {
+          "label": "正文/卡片",
+          "a": "#F1F5FC",
+          "b": "#192338",
+          "target": 4.5,
+          "ratio": 14.345701662209436
+        },
+        {
+          "label": "辅助/卡片",
+          "a": "#B5C1D7",
+          "b": "#192338",
+          "target": 4.5,
+          "ratio": 8.644716292754008
+        },
+        {
+          "label": "按钮文字/主色",
+          "a": "#171B42",
+          "b": "#B4B9FF",
+          "target": 4.5,
+          "ratio": 8.903587213327745
+        },
+        {
+          "label": "输入边界/背景",
+          "a": "#7386A6",
+          "b": "#101624",
+          "target": 3,
+          "ratio": 4.895281264047769
+        },
+        {
+          "label": "焦点/卡片",
+          "a": "#B4B9FF",
+          "b": "#192338",
+          "target": 3,
+          "ratio": 8.45817440229711
+        }
+      ]
+    }
+  ],
+  "counterexamples": [
+    {
+      "event_id": "Y21-E02",
+      "expected": "操作前重新核实当前身份",
+      "context_checks_before_action": 1,
+      "context_checks_after_action": 1,
+      "actual_new_context_checks": 0,
+      "post_count": 1,
+      "product_source": "frontend/src/servers.js:53; ServersView.vue:18"
+    }
+  ],
+  "contrast_pairs": [
+    {
+      "label": "正文/卡片",
+      "a": "#F1F5FC",
+      "b": "#192338",
+      "target": 4.5,
+      "ratio": 14.345701662209436
+    },
+    {
+      "label": "辅助/卡片",
+      "a": "#B5C1D7",
+      "b": "#192338",
+      "target": 4.5,
+      "ratio": 8.644716292754008
+    },
+    {
+      "label": "按钮文字/主色",
+      "a": "#171B42",
+      "b": "#B4B9FF",
+      "target": 4.5,
+      "ratio": 8.903587213327745
+    },
+    {
+      "label": "输入边界/背景",
+      "a": "#7386A6",
+      "b": "#101624",
+      "target": 3,
+      "ratio": 4.895281264047769
+    },
+    {
+      "label": "焦点/卡片",
+      "a": "#B4B9FF",
+      "b": "#192338",
+      "target": 3,
+      "ratio": 8.45817440229711
+    }
+  ]
+}

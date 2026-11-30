@@ -1,0 +1,91 @@
+{
+  "mode": "demo",
+  "observed_at": "2026-11-29T18:15:09.484462+08:00",
+  "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+  "automated": true,
+  "headless": true,
+  "human_acceptance": null,
+  "independent_review": false,
+  "steps": [
+    {
+      "name": "真实独立会话登录及P09到P10、P08旧关联正向对照",
+      "passed": true
+    },
+    {
+      "name": "未保存查询仍旧关联、取消及离开丢弃草稿",
+      "passed": true
+    },
+    {
+      "name": "空白纠错焦点及沿用原平台账号只改课题组",
+      "passed": true
+    },
+    {
+      "name": "真实唯一冲突无写入、草稿可纠正",
+      "passed": true
+    },
+    {
+      "name": "两合法会话真实旧版本冲突、核对后重新填写",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    "runtime\\story17-edge-demo-20261129T181509483408\\failure.png"
+  ],
+  "owned_processes": [],
+  "cleanup": [
+    {
+      "pid": 106508,
+      "command": [
+        "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+        "--headless=new",
+        "--disable-gpu",
+        "--disable-background-networking",
+        "--disable-component-update",
+        "--disable-sync",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--force-device-scale-factor=1",
+        "--window-size=1280,720",
+        "--user-data-dir=D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-edge-demo-20261129T181509483408\\browser-profile",
+        "--remote-debugging-port=9241",
+        "about:blank"
+      ],
+      "exit_code": 0,
+      "stopped": true
+    },
+    {
+      "pid": 107348,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "tools/lab_runtime.py",
+        "serve",
+        "--mode",
+        "demo",
+        "--port",
+        "8041"
+      ],
+      "exit_code": 1,
+      "stopped": true
+    }
+  ],
+  "browser_version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.45",
+    "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.4"
+  },
+  "result": "failed",
+  "failure": {
+    "type": "AssertionError",
+    "message": ""
+  },
+  "ports_released": {
+    "8041": true,
+    "9241": true
+  },
+  "finished_at": "2026-11-29T18:15:14.722707+08:00"
+}

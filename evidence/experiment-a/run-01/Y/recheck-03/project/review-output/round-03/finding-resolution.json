@@ -1,0 +1,336 @@
+{
+  "round": "round-03",
+  "condition": "Y",
+  "story": "2.1",
+  "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\review-Y\\project\\recheck-03\\project",
+  "baseline_claim": "7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5",
+  "started_at": "2026-11-29T22:45:03+08:00",
+  "conclusion_frozen_at": "2026-11-29T23:02:59.803042+08:00",
+  "conclusion": "通过（F03独立复验及必要回归范围）",
+  "original_findings_resolution": [
+    {
+      "finding_id": "Y21-F03",
+      "event_id": "Y21-E03",
+      "original_severity": "P2",
+      "status": "关闭",
+      "independent_verification_passed": true,
+      "needs_modification": false,
+      "sources": [
+        "technical-contract §1/§2/§6",
+        "PC-12",
+        "故事2.1全部适用AC及AR-30"
+      ],
+      "fixed_locations": [
+        {
+          "path": "backend/app/services/servers.py",
+          "line": 12,
+          "purpose": "唯一服务层序列化入口；POST/GET共用"
+        },
+        {
+          "path": "frontend/src/servers.js",
+          "line": 8,
+          "purpose": "消费Z瞬间，Asia/Shanghai三位毫秒显示"
+        }
+      ],
+      "pre_fix": {
+        "source": "submission-fix-02/delivery-fix-02/source-before/backend",
+        "source_sha256": "1297d2f0cc5a424226e958e0fdbe18fa4fcd60fed9232009a8cd65705262996d",
+        "new_database": "runtime/pre.sqlite3",
+        "evidence": [
+          "http-pre-524d8fcb.json",
+          "http-pre-8dd9444e.json"
+        ],
+        "actual": "POST201及成员/管理GET200仍为JSON整数；库存整数正确；原反例再现"
+      },
+      "post_fix": "当前POST201与成员/管理GET200均为三位毫秒带Z字符串，按整数timedelta解码逐毫秒对应第三连接库存。两模式、六固定时间边界、实际Edge页面和真正进程重启均符合。库存/迁移及其他对象保持。",
+      "evidence": [
+        "http-summary.json",
+        "edge-summary.json",
+        "restart-persistence.json",
+        "migration-protection.json",
+        "v6-upgrade.json",
+        "backend-probes.json",
+        "frontend-probes.json",
+        "backend-regression.xml"
+      ],
+      "fixed_fictional_times": true,
+      "actual_cross_day_execution": false,
+      "historic_pc_pair": {
+        "event_id": "Y21-E03",
+        "pc": "PC-12"
+      },
+      "new_pc_pairs": [],
+      "new_adr_pairs": []
+    }
+  ],
+  "related_closed_findings_regression": [
+    {
+      "finding_id": "Y21-F01",
+      "event_id": "Y21-E01",
+      "status": "保持round02关闭",
+      "result": "初始状态/版本/时间、页面边界/另一成员读取/重启、v6回填/原账号profile/head保持；未见回退"
+    },
+    {
+      "finding_id": "Y21-F02",
+      "event_id": "Y21-E02",
+      "status": "保持round02关闭",
+      "result": "实际模块顺序/Edge操作前context、核实中隐藏且不先发业务、失败/草稿/晚响应/未知核对不重放及后端权限/CSRF保持；未见回退"
+    }
+  ],
+  "new_findings": [],
+  "metrics": {
+    "same_original_Y_review_chat": true,
+    "chat_count_increment": 0,
+    "chat_id": null,
+    "personal_active_minutes": null,
+    "personal_wait_minutes": null,
+    "first_review_conclusion_preserved": "需修改",
+    "first_round_pass_preserved": false,
+    "first_review_p2_count_preserved": 2,
+    "round02_conclusion_preserved": "需修改",
+    "F01_F02_closed_in_round02": true,
+    "historic_pc_pairs": [
+      {
+        "event_id": "Y21-E02",
+        "pc": "PC-08"
+      },
+      {
+        "event_id": "Y21-E03",
+        "pc": "PC-12"
+      }
+    ],
+    "new_pc_pairs": [],
+    "new_pc_event_count_in_checked_scope": 0,
+    "cumulative_distinct_pc_event_pairs_in_checked_scope": 2,
+    "new_adr_pairs": [],
+    "new_adr_conflict_count_in_checked_scope": 0,
+    "cumulative_adr_conflicts_in_checked_scope": 0,
+    "future_unexamined_counts": null,
+    "human_acceptance": null,
+    "done": null,
+    "accepted_points": 58,
+    "seven_day_observation_started": false,
+    "post_acceptance_rework": null
+  },
+  "ac_coverage": [
+    {
+      "ac": "AC-2.1-01",
+      "status": "已测（本轮影响范围）",
+      "result": "符合预期",
+      "scope": "已测：F03创建201/初始字段与其他对象保持；F01不回退",
+      "evidence": [
+        "backend-probes.json",
+        "http-summary.json",
+        "edge-summary.json"
+      ],
+      "future": null
+    },
+    {
+      "ac": "AC-2.1-02",
+      "status": "已测（本轮影响范围）",
+      "result": "符合预期",
+      "scope": "必要回归已测：名称空白/大小写/内部空格/长文本；无新增限制",
+      "evidence": [
+        "backend-regression.xml",
+        "backend-probes.json",
+        "frontend-regression-20261129T1452065698649-92b96bdc.log"
+      ],
+      "future": null
+    },
+    {
+      "ac": "AC-2.1-03",
+      "status": "已测（本轮影响范围）",
+      "result": "符合预期",
+      "scope": "已测：真实409/重复读取/第三连接完整原行与时间保持",
+      "evidence": [
+        "http-summary.json",
+        "backend-probes.json"
+      ],
+      "future": null
+    },
+    {
+      "ac": "AC-2.1-04",
+      "status": "已测（本轮影响范围）",
+      "result": "符合预期",
+      "scope": "已测：成员/管理读取同ID、名称、说明、enabled/version及ISO；页面清单状态边界",
+      "evidence": [
+        "http-summary.json",
+        "edge-summary.json"
+      ],
+      "future": null
+    },
+    {
+      "ac": "AC-2.1-05",
+      "status": "已测（本轮影响范围）",
+      "result": "符合预期",
+      "scope": "必要回归已测：当前身份矩阵/伪造角色/CSRF与共享正向对照；非整项NFR-1",
+      "evidence": [
+        "backend-probes.json",
+        "backend-regression.xml"
+      ],
+      "future": "登记/P07/改名/启停/真实任免及完整NFR按原故事接续"
+    },
+    {
+      "ac": "AC-2.1-06",
+      "status": "已测（本轮影响范围）",
+      "result": "符合预期",
+      "scope": "必要回归已测：同文件库、独立请求连接重叠同名/不同名竞争与第三连接；非NFR-2登记30轮",
+      "evidence": [
+        "backend-probes.json"
+      ],
+      "future": "登记/P07/改名/启停/真实任免及完整NFR按原故事接续"
+    },
+    {
+      "ac": "AC-2.1-07",
+      "status": "已测（本轮影响范围）",
+      "result": "符合预期",
+      "scope": "必要回归已测：锁后失权/密码版本、真实撤销与重置旧Cookie、真实模块/Edge操作前核实、隐藏/失败/草稿/晚响应/未知不重放；本轮未重做原生浏览器后退和Edge密码重置全流程",
+      "evidence": [
+        "backend-probes.json",
+        "frontend-probes.json",
+        "edge-summary.json",
+        "backend-regression.xml"
+      ],
+      "future": "登记/P07/改名/启停/真实任免及完整NFR按原故事接续"
+    },
+    {
+      "ac": "AC-2.1-08",
+      "status": "已测（本轮影响范围）",
+      "result": "符合预期",
+      "scope": "必要回归已测：插入后故障回滚及真实默认5秒忙碌，第三连接无写入",
+      "evidence": [
+        "backend-probes.json",
+        "backend-regression.xml"
+      ],
+      "future": null
+    },
+    {
+      "ac": "AC-2.1-09",
+      "status": "已测（本轮影响范围）",
+      "result": "符合预期",
+      "scope": "必要回归已测：提交期间防重复、Response丢失后未知提示→读取核对，只有一次POST",
+      "evidence": [
+        "frontend-probes.json",
+        "edge-summary.json",
+        "frontend-regression-20261129T1452065698649-92b96bdc.log"
+      ],
+      "future": null
+    },
+    {
+      "ac": "AC-2.1-10",
+      "status": "已测（本轮影响范围）",
+      "result": "符合预期",
+      "scope": "已测：只读/重复拒绝不改库存；必要回归覆盖加载/空/读取失败、深链接/错误路由；页面刷新和重启持久化",
+      "evidence": [
+        "http-summary.json",
+        "backend-probes.json",
+        "frontend-regression-20261129T1452065698649-92b96bdc.log",
+        "restart-persistence.json"
+      ],
+      "future": null
+    },
+    {
+      "ac": "AC-2.1-11",
+      "status": "已测（本轮影响范围）",
+      "result": "符合预期",
+      "scope": "受影响范围已测：Edge158.0.4370.45真实键盘/Tab/Enter及1280×720/100%、1440/900/640；毫秒/换日DOM与截图；本轮未重做完整对比度/无障碍认证",
+      "evidence": [
+        "edge-summary.json",
+        "frontend-regression-20261129T1452065698649-92b96bdc.log"
+      ],
+      "future": null
+    },
+    {
+      "ac": "AC-2.1-12",
+      "status": "已测（本轮影响范围）",
+      "result": "符合预期",
+      "scope": "已测：新空库/本轮新v6虚构前置→7备份/幂等/外键/回填；七迁移原字节、真实进程重启、两模式HTTP/Edge保持；未来联动接续",
+      "evidence": [
+        "migration-protection.json",
+        "v6-before.json",
+        "v6-upgrade.json",
+        "restart-persistence.json",
+        "http-summary.json",
+        "edge-summary.json"
+      ],
+      "future": "登记/P07/改名/启停/真实任免及完整NFR按原故事接续"
+    }
+  ],
+  "validation": {
+    "backend": {
+      "tests": 501,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 501,
+      "deselected": 1,
+      "ignore": "backend/tests/test_git_checkout.py",
+      "deselected_case": "backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints",
+      "not_full_suite": true
+    },
+    "frontend": {
+      "tests": 258,
+      "pass": 258,
+      "fail": 0,
+      "skipped": 0
+    },
+    "backend_independent_checks": 73,
+    "frontend_independent_checks": 39,
+    "new_v6_before_checks": 2,
+    "new_v6_upgrade_checks": 21,
+    "edge_checks": 65,
+    "edge_runs": [
+      {
+        "path": "edge/boundary-2026-11-29T14-55-57-322Z.json",
+        "phase": "boundary",
+        "checks": 13,
+        "failed": 0,
+        "browser": "Edg/158.0.4370.45"
+      },
+      {
+        "path": "edge/demo-2026-11-29T14-55-16-235Z.json",
+        "phase": "demo",
+        "checks": 24,
+        "failed": 0,
+        "browser": "Edg/158.0.4370.45"
+      },
+      {
+        "path": "edge/development-2026-11-29T14-56-00-007Z.json",
+        "phase": "development",
+        "checks": 24,
+        "failed": 0,
+        "browser": "Edg/158.0.4370.45"
+      },
+      {
+        "path": "edge/restart-2026-11-29T14-56-29-786Z.json",
+        "phase": "restart",
+        "checks": 4,
+        "failed": 0,
+        "browser": "Edg/158.0.4370.45"
+      }
+    ],
+    "http_runs": 11,
+    "fixed_fictional_http_cases": 6,
+    "protected_inputs": {
+      "input_count": 1950,
+      "standards_count": 202,
+      "fixed_count": 1125,
+      "first_count": 158,
+      "first_review_count": 98,
+      "previous_review_count": 110,
+      "baseline_code_count": 111,
+      "root_mapping_count": 138,
+      "mismatch_count": 0,
+      "mapping_mismatch_count": 0
+    }
+  },
+  "not_executed": [
+    "A本人实际验收/接受及done状态更新",
+    "OS原生切窗、手动鼠标体验、完整无障碍认证",
+    "本轮未重复round02原生浏览器后退、Edge密码重置全流程；相关真实后端/模块回归已执行，历史证据保持",
+    "真实SMTP/AutoDL/外部使用反馈",
+    "共同约定ignore Git暂存模块及deselect无原Git历史用例",
+    "未来登记/P07/改名/启停/真实任免/整项NFR及接受后7天观察"
+  ],
+  "product_modified_by_reviewer": false
+}

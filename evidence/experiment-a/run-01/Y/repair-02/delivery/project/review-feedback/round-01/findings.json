@@ -1,0 +1,410 @@
+{
+  "round": "round-01",
+  "condition": "Y",
+  "story": "2.1",
+  "baseline": "7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5",
+  "started_at": "2026-11-29T18:53:44+08:00",
+  "conclusion_frozen_at": "2026-11-29T19:20:00.135733+08:00",
+  "conclusion": "需修改",
+  "product_changes_made": false,
+  "findings": [
+    {
+      "id": "Y21-F01",
+      "event_id": "Y21-E01",
+      "severity": "P2",
+      "priority": 2,
+      "category": "本故事缺陷",
+      "needs_modification": true,
+      "title": "保存并提供服务器的初始清单状态、版本与更新时间",
+      "locations": [
+        {
+          "path": "backend/migrations/0006_servers.sql",
+          "start": 1,
+          "end": 7
+        },
+        {
+          "path": "backend/app/data/servers.py",
+          "start": 4,
+          "end": 13
+        },
+        {
+          "path": "frontend/src/views/ServersView.vue",
+          "start": 58,
+          "end": 62
+        }
+      ],
+      "sources": [
+        {
+          "path": "_bmad-output/planning-artifacts/epics.md",
+          "anchor": "AC-2.1-01/04/12及数据边界",
+          "line": 2423
+        },
+        {
+          "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/technical-contract.md",
+          "anchor": "§1 servers对象"
+        }
+      ],
+      "expected": "新增服务器应保存enabled=true、初始version、updated_at；管理保存结果与成员清单提供同一对象的清单启用状态，并在重启后保留。",
+      "actual": "0006只有id/name/description/created_by/created_at；创建及读取仅返回id/name/description，P06/P11均无清单启用状态。因此状态、版本与更新时间的初始化/返回/持久化断言不成立。",
+      "reproduction": [
+        "本目录独立安装后运行review_runtime.py prepare及probes；在合法head会话POST /api/management/servers。",
+        "以第三连接执行PRAGMA table_info(servers)及SELECT * FROM servers；比对创建响应和GET /api/servers。",
+        "Edge在P09→P11真实键盘新增，另一成员P06读取并截图；实际停止重启后再次读取。"
+      ],
+      "evidence": [
+        "backend-probes.json#/schema",
+        "backend-probes.json#/contract_counterexamples/0",
+        "edge-demo-attempt04.json#/counterexamples",
+        "edge-demo-attempt04-member-1280.png",
+        "edge-process-restart.json"
+      ],
+      "scope_note": "name用作显示名与规范键的合并表示可满足精确判重；不以full_name/name_key字段拼写不同单列缺陷。不要求实现未来改名、启停或登记功能。",
+      "pc_violations": [],
+      "adr_conflicts": [],
+      "related_ad": [
+        "AD-3"
+      ],
+      "association_reason": "实质缺口为当前故事明确要求的对象字段和可见状态；没有证据表明已选择的sqlite3、编号SQL、稳定ID路线被替换，不自动升级为PC或ADR冲突。"
+    },
+    {
+      "id": "Y21-F02",
+      "event_id": "Y21-E02",
+      "severity": "P2",
+      "priority": 2,
+      "category": "本故事缺陷",
+      "needs_modification": true,
+      "title": "清单操作前重新核实当前身份",
+      "locations": [
+        {
+          "path": "frontend/src/servers.js",
+          "start": 34,
+          "end": 39
+        },
+        {
+          "path": "frontend/src/servers.js",
+          "start": 54,
+          "end": 63
+        },
+        {
+          "path": "frontend/src/views/ServersView.vue",
+          "start": 17,
+          "end": 19
+        }
+      ],
+      "sources": [
+        {
+          "path": "_bmad-output/planning-artifacts/epics.md",
+          "anchor": "AC-2.1-07",
+          "line": 2465
+        },
+        {
+          "path": "_bmad-output/project-context.md",
+          "anchor": "PC-08",
+          "line": 173
+        },
+        {
+          "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/technical-contract.md",
+          "anchor": "§3.2 操作前核实身份",
+          "line": 64
+        }
+      ],
+      "expected": "用户在P06/P11发起操作时先核实当前身份；核实期间隐藏未经确认的敏感内容，核实失败只给重试，明确失权后清理并按契约提醒。",
+      "actual": "save/load只读取内存中的allowed/canSave，随后直接POST/GET；auth.check只在部分拒绝之后执行。前台页面保持打开而未触发路由/切回时，新增或刷新不会先重新核实身份。",
+      "reproduction": [
+        "在已登录head的P11前台页面键盘填写并提交；记录Network.requestWillBeSent的请求顺序。",
+        "观察实际新增前没有GET /api/auth/context，只有CSRF获取（需要时）、POST及随后清单GET。",
+        "使用真实createAuth/createServers模块注入记录器，初始核实后调用save；操作新增的context核实次数为0。"
+      ],
+      "evidence": [
+        "edge-demo-attempt04.json#/counterexamples/0",
+        "frontend-probes.json#/counterexamples/0",
+        "frontend-probes.mjs",
+        "frontend-independent-probes.log"
+      ],
+      "scope_note": "后端每次请求及BEGIN IMMEDIATE后的当前授权已独立验证有效；本发现不是服务端越权、已证实泄露或要求实时推送。",
+      "pc_violations": [
+        "PC-08"
+      ],
+      "adr_conflicts": [],
+      "related_ad": [
+        "AD-4"
+      ],
+      "association_reason": "PC-08直接要求旧页按契约核实身份，且技术契约明确包含操作前，故计一次PC-08事件。AD-4的签名Cookie、逐请求服务端读取和锁后复核核心选择仍成立；不把相关前端步骤遗漏自动计作ADR冲突。"
+    }
+  ],
+  "ac_coverage": [
+    {
+      "ac": "AC-2.1-01",
+      "status": "失败",
+      "details": "head/admin新增、另一成员读取、其他对象保持和重启已测；初始enabled/version/updated_at及状态展示缺失。",
+      "findings": [
+        "Y21-F01"
+      ],
+      "evidence": [
+        "backend-probes.json",
+        "edge-demo-attempt04.json",
+        "edge-process-restart.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-02",
+      "status": "已测",
+      "details": "空/Unicode全空白拒绝，首尾空白去除、内部字符/大小写/可选说明、长名称和HTML文本保持；前端字段纠错及后端独立校验。",
+      "findings": [],
+      "evidence": [
+        "backend-probes.json",
+        "backend-suite.log",
+        "edge-demo-attempt04.json",
+        "edge-development-attempt02.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-03",
+      "status": "已测",
+      "details": "重名409、字段旁反馈及第三连接原内容不变；BINARY唯一约束；未来真实停用对象重名后续接续。",
+      "findings": [],
+      "evidence": [
+        "backend-probes.json",
+        "edge-demo-attempt04.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-04",
+      "status": "失败",
+      "details": "另一有效成员读取同一稳定ID/名称/说明、无管理按钮，无假登记/P07；清单启用状态缺失。",
+      "findings": [
+        "Y21-F01"
+      ],
+      "evidence": [
+        "backend-probes.json",
+        "edge-demo-attempt04.json",
+        "edge-demo-attempt04-member-1280.png"
+      ]
+    },
+    {
+      "ac": "AC-2.1-05",
+      "status": "已测",
+      "details": "已存在清单和1.5 profile正向对照；匿名/none/pending/rejected/revoked及重申拒绝；普通成员伪造及缺少/错误CSRF拒绝、无写入/无共享数据。",
+      "findings": [],
+      "evidence": [
+        "backend-probes.json",
+        "backend-suite.log",
+        "edge-demo-attempt04.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-06",
+      "status": "已测",
+      "details": "同名和不同名均以两个客户端/独立连接重叠请求，含SQL锁轨迹及第三连接内容核对；不是NFR-2。",
+      "findings": [],
+      "evidence": [
+        "backend-probes.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-07",
+      "status": "失败",
+      "details": "锁后降权/撤销/版本失效拒绝、真实撤销/真实找回后旧Cookie拒绝、旧响应不回填均已测；操作前重核缺失。合成事件及原生历史后退分开留证。",
+      "findings": [
+        "Y21-F02"
+      ],
+      "evidence": [
+        "backend-probes.json",
+        "frontend-probes.json",
+        "edge-identity.json",
+        "edge-native-lifecycle-attempt02.json",
+        "edge-demo-attempt04.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-08",
+      "status": "已测",
+      "details": "插入后提交前注入故障全部回滚；默认5秒忙碌503 DATABASE_BUSY及第三连接不变；事务负责人和finally关闭已读。",
+      "findings": [],
+      "evidence": [
+        "backend-probes.json",
+        "backend-suite.log"
+      ]
+    },
+    {
+      "ac": "AC-2.1-09",
+      "status": "已测",
+      "details": "实际Edge服务端提交后的Response阶段断开，页面结果未确认；仅一次POST，人工键盘刷新核对已保存记录及API ID；未自动重放。字段输入保留、防重复由模型/模板及回归覆盖。",
+      "findings": [],
+      "evidence": [
+        "edge-demo-attempt04.json",
+        "edge-demo-attempt04-unknown-submit.png",
+        "frontend-probes.json",
+        "frontend-suite.log"
+      ]
+    },
+    {
+      "ac": "AC-2.1-10",
+      "status": "已测",
+      "details": "真实空库、延后读取的loading、503读取失败、手动重试、GET前后逐行不变，深链接及未知API/静态404；没有把错误当空。",
+      "findings": [],
+      "evidence": [
+        "backend-probes.json",
+        "edge-demo-attempt04.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-11",
+      "status": "已测",
+      "details": "Edge158.0.4370.45 headless=new，1280×720/100%及1440px、900/640px，真实CDP Tab/Enter/输入，字段标签关联/焦点、长文本转义/换行，实页tokens与五组对比度。未宣称A人工、OS切窗实测或完整无障碍认证。",
+      "findings": [],
+      "evidence": [
+        "edge-demo-attempt04.json",
+        "edge-development-attempt02.json",
+        "frontend-probes.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-12",
+      "status": "失败",
+      "details": "空库、含既有账号/profile/head的v5升级/备份/幂等、外键/原迁移字节、真实停服重启、Vite代理及Waitress构建模式已测；所要求状态/version/updated_at不存在，不能确认其持久化。",
+      "findings": [
+        "Y21-F01"
+      ],
+      "evidence": [
+        "backend-probes.json",
+        "edge-process-restart.json",
+        "edge-development-attempt02.json",
+        "input-verification-final.json"
+      ]
+    }
+  ],
+  "pc_coverage": [
+    {
+      "pc": "PC-01",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "共享读事务和写锁后的当前权限；真实撤销/重置/伪造拒绝。"
+    },
+    {
+      "pc": "PC-02",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "接口/服务/数据分层，最外层显式提交/回滚，中段故障回滚。"
+    },
+    {
+      "pc": "PC-03",
+      "status": "后续接续",
+      "event_pc_pairs": null,
+      "notes": "登记实体未引入，未执行登记NFR-2。"
+    },
+    {
+      "pc": "PC-04",
+      "status": "后续接续",
+      "event_pc_pairs": null,
+      "notes": "更新/按原登记ID结束尚未引入。"
+    },
+    {
+      "pc": "PC-05",
+      "status": "后续接续",
+      "event_pc_pairs": null,
+      "notes": "停用/管理关闭/重新启用尚未引入；不为补字段预建功能。"
+    },
+    {
+      "pc": "PC-06",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "迁移保持原账号/申请/profile；真实重申/拒审/重审沿原账号。"
+    },
+    {
+      "pc": "PC-07",
+      "status": "已测复用范围",
+      "event_pc_pairs": 0,
+      "notes": "合法CLI引导、head保持及当前解析；真实任免/交接后续接续。"
+    },
+    {
+      "pc": "PC-08",
+      "status": "失败",
+      "event_pc_pairs": 1,
+      "notes": "Y21-E02：操作前未核实；CSRF、清内容、旧响应及密码重置分支另已测。"
+    },
+    {
+      "pc": "PC-09",
+      "status": "已测复用范围",
+      "event_pc_pairs": 0,
+      "notes": "真实原找回及两个旧登录失效；既有完整自动回归另有覆盖，无新增密码实现。"
+    },
+    {
+      "pc": "PC-10",
+      "status": "已测复用范围",
+      "event_pc_pairs": 0,
+      "notes": "真实Mock注册/找回调用和既有回归；不新增邮件规则或宣称本故事完成全部三用途验收。"
+    },
+    {
+      "pc": "PC-11",
+      "status": "已测复用范围",
+      "event_pc_pairs": 0,
+      "notes": "MockSMTP、邮件构造受阻、无新增发送实现；真实邮件/未来接续不计通过。"
+    },
+    {
+      "pc": "PC-12",
+      "status": "后续接续",
+      "event_pc_pairs": null,
+      "notes": "登记预计/时区派生尚未引入；当前服务器时间字段缺口列F01，不虚构预计验收。"
+    },
+    {
+      "pc": "PC-13",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "统一JSON/401/403/409/422/503、no-store、失败不当空及未知不重放；当前故事对象字段缺口另列F01。"
+    },
+    {
+      "pc": "PC-14",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "正式配色/导航/页面层级/标签/键盘/长文本；缺失清单状态是F01，不把普通字段缺陷自动计PC。"
+    },
+    {
+      "pc": "PC-15",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "真实CSRF/迁移/外键，独立连接竞争及第三连接，隔离虚构库与MockSMTP。"
+    },
+    {
+      "pc": "PC-16",
+      "status": "已测当前范围",
+      "event_pc_pairs": 0,
+      "notes": "升级前备份、幂等及数据保持，输入前后摘要一致，保留失败/排除/缺测。"
+    }
+  ],
+  "metrics": {
+    "independent_defect_events": 2,
+    "requires_modification": 2,
+    "pc_event_pairs": [
+      {
+        "event_id": "Y21-E02",
+        "pc": "PC-08"
+      }
+    ],
+    "pc_violation_count_in_checked_scope": 1,
+    "adr_event_pairs": [],
+    "adr_conflict_count_in_checked_scope": 0,
+    "scope_note": "上述0/1仅属于已实际审查的本故事适用范围；未来或未检查项目计数为null；关联AD不等于已确认冲突。",
+    "first_round_pass": false,
+    "human_acceptance": null,
+    "accepted_points": 58,
+    "personal_active_minutes": null,
+    "personal_wait_minutes": null,
+    "rework_after_acceptance": null,
+    "post_acceptance_7_day_observation_started": false,
+    "chat_id": null
+  },
+  "future_followups": [
+    "2.2登记/P07及NFR-2完整30轮",
+    "2.3完整计划/联系信息及全系统NFR-1",
+    "改名/停用/启用及真实任免/交接E1-R4"
+  ],
+  "not_executed": [
+    "共同约定排除backend/tests/test_git_checkout.py",
+    "共同约定deselect原Git历史迁移用例",
+    "A本人验收/接受",
+    "真实SMTP及AutoDL",
+    "OS窗口切换、手动鼠标体验及完整无障碍验收"
+  ],
+  "service_stop_evidence": "service-stop-final.json"
+}

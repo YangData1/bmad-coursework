@@ -1,0 +1,167 @@
+✖ F01：选择前先context，等待期间同步清内容，核实后恢复列表及新目标版本 (2.7923ms)
+✖ F01：选择前核实network不发任何资料GET且清旧内容 (0.5932ms)
+✖ F01：选择前核实reset不发任何资料GET且清旧内容 (0.3775ms)
+✖ F01：选择前核实revoked不发任何资料GET且清旧内容 (0.289ms)
+✖ F01：选择前核实demoted不发任何资料GET且清旧内容 (0.3625ms)
+✖ F01：选择前核实other-account不发任何资料GET且清旧内容 (0.8116ms)
+✖ F01：核实被新的挂起打断，晚context不恢复资料、不发目标GET (1.0008ms)
+✖ F01：页面同款同步监听不会因选择重核产生重复加载；仍可继续选择 (0.4662ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 137.1942
+
+✖ failing tests:
+
+test at frontend\tests\member-profile-preflight.test.js:25:1
+✖ F01：选择前先context，等待期间同步清内容，核实后恢复列表及新目标版本 (2.7923ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '/api/management/members/profiles/3'
+  -   'context'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/integration/project/runtime/int-r1-f01-selfcheck-01/frontend/tests/member-profile-preflight.test.js:29:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '/api/management/members/profiles/3' ],
+    expected: [ 'context' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\member-profile-preflight.test.js:44:3
+✖ F01：选择前核实network不发任何资料GET且清旧内容 (0.5932ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/integration/project/runtime/int-r1-f01-selfcheck-01/frontend/tests/member-profile-preflight.test.js:54:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\member-profile-preflight.test.js:44:3
+✖ F01：选择前核实reset不发任何资料GET且清旧内容 (0.3775ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/integration/project/runtime/int-r1-f01-selfcheck-01/frontend/tests/member-profile-preflight.test.js:54:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\member-profile-preflight.test.js:44:3
+✖ F01：选择前核实revoked不发任何资料GET且清旧内容 (0.289ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/integration/project/runtime/int-r1-f01-selfcheck-01/frontend/tests/member-profile-preflight.test.js:54:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\member-profile-preflight.test.js:44:3
+✖ F01：选择前核实demoted不发任何资料GET且清旧内容 (0.3625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/integration/project/runtime/int-r1-f01-selfcheck-01/frontend/tests/member-profile-preflight.test.js:54:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\member-profile-preflight.test.js:44:3
+✖ F01：选择前核实other-account不发任何资料GET且清旧内容 (0.8116ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/integration/project/runtime/int-r1-f01-selfcheck-01/frontend/tests/member-profile-preflight.test.js:54:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\member-profile-preflight.test.js:66:1
+✖ F01：核实被新的挂起打断，晚context不恢复资料、不发目标GET (1.0008ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '/api/management/members/profiles/3'
+  -   'context'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/integration/project/runtime/int-r1-f01-selfcheck-01/frontend/tests/member-profile-preflight.test.js:72:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '/api/management/members/profiles/3' ],
+    expected: [ 'context' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\member-profile-preflight.test.js:78:1
+✖ F01：页面同款同步监听不会因选择重核产生重复加载；仍可继续选择 (0.4662ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'context',
+  -   '/api/management/members/profiles',
+      '/api/management/members/profiles/3'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/CourseLabs/ExperimentA/run-01/integration/project/runtime/int-r1-f01-selfcheck-01/frontend/tests/member-profile-preflight.test.js:84:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '/api/management/members/profiles/3' ],
+    expected: [ 'context', '/api/management/members/profiles', '/api/management/members/profiles/3' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

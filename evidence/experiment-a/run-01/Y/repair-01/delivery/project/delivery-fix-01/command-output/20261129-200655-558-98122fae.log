@@ -1,0 +1,26 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________ test_y21_f01_saved_object_fields_and_another_member _____________
+
+directory = (<FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, [...e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>
+
+    def test_y21_f01_saved_object_fields_and_another_member(directory, app):
+        head, _, member, _, _ = directory
+        response = post(head, {'name': '修复核验 原平台 A  B', 'description': '明确虚构说明'})
+        assert response.status_code == 201
+        server = response.json['data']['server']
+>       assert {'enabled', 'version', 'updated_at'} <= set(server), 'Y21-F01/Y21-E01：保存结果缺少原契约初始对象字段'
+E       AssertionError: Y21-F01/Y21-E01：保存结果缺少原契约初始对象字段
+E       assert {'enabled', '...t', 'version'} <= {'description', 'id', 'name'}
+E         
+E         Extra items in the left set:
+E         'updated_at'
+E         'version'
+E         'enabled'
+
+backend\tests\test_servers_fix01.py:13: AssertionError
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+=========================== short test summary info ===========================
+FAILED backend/tests/test_servers_fix01.py::test_y21_f01_saved_object_fields_and_another_member
+1 failed in 0.85s

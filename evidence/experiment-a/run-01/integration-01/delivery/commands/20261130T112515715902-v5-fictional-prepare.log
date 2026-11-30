@@ -1,0 +1,17 @@
+[2026-11-30 11:25:16,533] WARNING in mail: 邮件依赖未配置（未发信）。
+Traceback (most recent call last):
+  File "D:\CourseLabs\ExperimentA\run-01\integration\project\runtime\v5-source\tools\lab_runtime.py", line 291, in <module>
+    main()
+    ~~~~^^
+  File "D:\CourseLabs\ExperimentA\run-01\integration\project\runtime\v5-source\tools\lab_runtime.py", line 281, in main
+    if args.action == 'prepare': prepare()
+                                 ~~~~~~~^^
+  File "D:\CourseLabs\ExperimentA\run-01\integration\project\runtime\v5-source\tools\lab_runtime.py", line 189, in prepare
+    app = application()
+  File "D:\CourseLabs\ExperimentA\run-01\integration\project\runtime\v5-source\tools\lab_runtime.py", line 121, in application
+    app = create_app({'APP_MODE': mode, 'DATABASE_PATH': str(checked_database(database)),
+                      **config(), 'FRONTEND_DIST': str(ROOT / 'frontend/dist'),
+                      'SMTP_CONFIGURED': False, 'MAIL_TRANSPORT': 'mock'})
+  File "D:\CourseLabs\ExperimentA\run-01\integration\project\runtime\v5-source\backend\app\__init__.py", line 41, in create_app
+    raise ConfigurationError("缺少前端构建，请先运行 npm.cmd --prefix frontend run build。")
+app.config.ConfigurationError: 缺少前端构建，请先运行 npm.cmd --prefix frontend run build。

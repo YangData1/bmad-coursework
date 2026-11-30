@@ -1,0 +1,530 @@
+--- /dev/null
++++ b/_bmad-output/implementation-artifacts/epic-1-context.md
+@@ -0,0 +1,39 @@
++# Epic 1 Context: 成为可信成员并找到联系对象
++
++<!-- Compiled from planning artifacts. Edit freely. Regenerate with compile-epic-context if planning docs change. -->
++
++## Goal
++
++本人使用稳定系统身份办理注册、登录、申请与补正、邮箱维护和找回；管理员核对资格及关联，有效成员找到正确课题组和邮箱。系统只补充人工资料，不连接或控制 AutoDL。当前 X 仅获授权实施 1.7，既有接受累计58点保持，后续新聊天独立首评和人工接受另行办理。
++
++## Stories
++
++- Story 1.1: 通过邮箱验证注册本人系统账号
++- Story 1.2: 使用邮箱或系统登录名登录同一账号，并能退出
++- Story 1.3: 申请成员资格、查看本人结果并补正
++- Story 1.4: 管理员核对申请并反馈审核结果
++- Story 1.5: 按平台占用账号找到课题组和邮箱
++- Story 1.6: 撤销普通成员资格并保留原账号与遗留记录
++- Story 1.7: 核对并更新成员的平台账号或课题组关联
++- Story 1.8: 验证新邮箱后更换本人联系与登录地址
++- Story 1.9: 通过邮箱验证重设密码并使全部旧登录失效
++
++## Requirements & Constraints
++
++登录、验证邮箱、成员资格和管理角色分开，重申或找回不恢复资格。邮箱、登录名、平台关联分别唯一。成员通过现实渠道联系管理员核对关联变更，核对前旧资料生效；申请草稿不是当前共享资料，核对不能由唯一键或邮箱验证代替。普通管理员不得借资格维护任免或停用管理人员。无权读取者的新请求取得的共享信息必须为零，并以确实存在的资料作有效成员正向对照。
++
++账号和资料归属稳定，资格撤销保留资料，查询目标已撤销时仍可向有效查询者提供邮箱并标明状态。平台账号去首尾空白，保留内部字符及大小写，查找与唯一用同一精确键，不猜别名；必填文本不得为空白，不自行新增用户字段长度限制。密码和验证流程沿批准规则，不能为演示便利改变。
++
++## Technical Decisions
++
++采用 Vue 与 Flask 分层单体、同源相对 API、sqlite3 和编号迁移。服务是唯一事务负责人，写操作先取得短写事务，再核对当前登录版本、资格、角色和目标；共享读在同一只读快照授权和查询。profile 是当前已核对关联的唯一读源，原账号不复制，维护成功递增资料版本并更新核对元数据。平台独立唯一约束兜底，竞争或旧版本不能覆盖胜者。
++
++Cookie 仅保存最小身份及提醒计数，服务端逐次核权；所有修改请求含公共认证均保护 CSRF。敏感响应 no-store，字段白名单和参数化 SQL，Vue 转义文本。失权先清内容并丢弃晚响应，核实失败可重试，不误报被撤销；结果不明先 GET 核对，不能自动重放。测试采用真实迁移、外键、CSRF、文件库及独立请求连接，第三连接核对并发结果，测试前置不冒充未来业务。
++
++## UX & Interaction Patterns
++
++沿正式深蓝与蓝紫 tokens、系统中文字体、完整文字导航、持续标签和可见焦点，控件至少44px。管理主页进入独立成员管理页，选对象同页处理，不增加对象编辑页。普通保存直接提交、页内及字段旁反馈；关键撤销等动作使用原确认窗口。状态区分加载、失败、空、确定拒绝和结果不明；长资料完整可查看，窄窗局部滚动。Windows 实际稳定版 Edge 记录版本，核对1280×720/100%、1440px及更窄窗口。
++
++## Cross-Story Dependencies
++
++T-01/T-02及1.1—1.5提供运行、合法管理者、真实申请审核产生的资料和共享查找；1.6提供真实撤销联动。1.8/1.9已接受，回归保留其当前邮箱及会话边界。登记尚未引入，不预建表：当前资料变更保持真实登记归属和终态的联合回归待史诗2接续；真实任命、降级、交接待史诗3，不提前开发或计通过。开发自检、独立评审、人工操作和明确接受分别记录。
+--- /dev/null
++++ b/_bmad-output/implementation-artifacts/spec-1-7-profile-update.md
+@@ -0,0 +1,98 @@
++---
++title: '故事1.7：核对并更新成员的平台账号或课题组关联'
++type: 'feature'
++created: '2026-11-29'
++status: 'in-review'
++development_self_check_completed_at: '2026-11-29T18:32:00+08:00'
++baseline_commit: null
++baseline_declared: '7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5'
++baseline_verification: '操作者禁止Git；未读取HEAD，111项独立SHA-256匹配CSV的sha256'
++approved_observed_at: '2026-11-29T17:54:54+08:00'
++route: 'dispatch'
++story_key: '1-7-核对并更新成员的平台账号或课题组关联'
++review_loop_iteration: 0
++context:
++  - '{project-root}/AGENTS.md'
++  - '{project-root}/_bmad-output/project-context.md'
++  - '{project-root}/_bmad-output/implementation-artifacts/epic-1-context.md'
++---
++
++<frozen-after-approval reason="人工批准的意图；更改须由操作者重新决定">
++
++## Intent
++
++P10缺少已核对关联的维护。管理者按现实联系及核对结果，在原页修改原profile；P08新查询显示当前资料。唯一权威契约是`_bmad-output/planning-artifacts/epics.md`完整1.7（AC-01—10），本规格不替代或降低它。
++
++## Boundaries & Constraints
++
++只写原profile的平台账号/精确键、课题组、版本、核对人/时刻。保留账号、申请、邮箱、密码、资格、角色/head；不增加工单、邮件、登记或任免。仅当前admin/head办理，取锁后复核身份与目标版本；CSRF、no-store、白名单和短事务沿现有合同。字段只trim，不加长度限制或猜别名。保存前仍旧关联；失败共同回滚，未知结果先读后决定，不重放。
++
++X内顺序无子agent，不执行Git或独立首评。仅X隔离依赖、runtime虚构库和MockSMTP；不prepare、不读个人配置/库/凭据、不真实发信。开发自检首交付后停服务、停review，人工接受留空；58点保持。2026-11-30零点前未完成则保存停工，不跨日赶工。
++
++## I/O & Edge-Case Matrix
++
++| 情景 | 结果 |
++|---|---|
++| 空白/额外字段/不合法版本 | 422、就近纠错、无写入 |
++| 他人平台键/旧资料版本 | 409、保留胜者、提示核对 |
++| 未登录/无权/失效登录/错误CSRF | 拒绝且无资料泄露或写入 |
++| 读失败/数据库忙/提交未知 | 分别重试读、503未保存、先核对结果 |
++
++</frozen-after-approval>
++
++## Code Map
++
++- `backend/app/data/membership_review.py`：已有profile写入、版本递增及唯一约束；复用读源。
++- `backend/app/services/auth.py`、`backend/app/data/database.py`：复用当前授权和显式事务，不改会话机制。
++- `backend/app/services/platform_lookup.py`：P08已读当前profile，不另建共享数据源。
++- `frontend/src/views/ManagementMembersView.vue`：P10原页，挂载资料维护组件；保留审核和撤销。
++- `frontend/src/auth.js`、`api.js`：复用身份核实与代次，处理核实期间清空状态的生命周期。
++- `backend/tests/test_membership_review.py`：正常前置用注册/登录/申请/CLI/审核，不能用fixture替代完整联动。
++- `tools/lab_runtime.py`、`RUN-BASELINE.txt`：虚构运行唯一入口；保持原字节。
++
++## Tasks & Acceptance
++
++**顺序计划：**
++- [x] `backend/app/data/member_profile.py`：新增原profile查询/条件更新，沿同一版本与唯一规则。
++- [x] `backend/app/services/member_profile.py`、`backend/app/api/member_profile.py`、`backend/app/__init__.py`：增加管理资料读写入口；授权、白名单、版本、唯一及事务回滚。
++- [x] `frontend/src/member-profile.js`、`frontend/src/components/MemberProfilePanel.vue`、`frontend/src/views/ManagementMembersView.vue`：同页选目标、核对后保存/取消编辑、字段纠错、重试与未知结果核对、失权清理。
++- [x] `backend/tests/test_member_profile.py`、`frontend/tests/member-profile.test.js`：验证以下完整AC的当期断言，双连接竞争及第三连接、故障/忙碌、生命周期/草稿/晚响应。
++- [x] `tools/story17_runtime_check.py`、`tools/story17_edge_check.py`：在runtime虚构库及新副本验证真实前序、两模式、重启与实际Edge；工具失败及重测如实记录。
++- [x] `evidence/implementation/1.7/development-01/`：命令/cwd/读写路径、问答、失败修复重测、前后哈希、含新增文件完整差异、逐AC证据及人工指南；本X状态交付时仅review。
++
++**AC（编号对应主文，Given/When/Then）：**
++- 01：Given已核对目标，When管理者同页修正一项/两项，Then原ID及他人资料保留、版本和核对元数据同步。
++- 02：Given未保存/申请草稿，When查询或取消/离开/拒绝，Then旧profile生效、不批准申请。
++- 03：Given空白/原键/他人键，When前后端核验，Then必填、精确独立唯一、原键不误报。
++- 04：Given成功A→B或只改课题组，WhenP08新查，ThenB正确、A真实空、同一当前邮箱。
++- 05：Given不同权限/CSRF/伪造字段，When读写，Then当前管理权及锁内复核、拒绝无写入。
++- 06：Given同版本或不同目标争同键，When独立请求并发，Then一胜一冲突、第三连接核对胜者全部字段。
++- 07：Givenactive/revoked/admin/head目标，When改资料，Then身份资格角色不变；未来登记归属/终态待接续。
++- 08：Given故障/忙碌/丢响应，When保存或读，Then原子回滚/明确拒绝/先核对不重放；只读不改时刻。
++- 09：GivenEdge三种窗口与长/特殊文本，When键盘及越权请求，Then正式同页布局、转义/参数化、无泄露/持久缓存、失权丢晚响应。
++- 10：Given真实前序审核资料，When查旧→修改→查新→重启，Then权限与持久化一致、有效对照下未授权零内容，保留真实证据与未执行项。
++
++## Implementation Notes
++
++- 2026-11-29：操作者原话“1. 保留完整规格，同意并继续实施”，17:54:54+08:00首次观测并从磁盘重读；冻结内容保持。Git禁止，baseline_commit留空，声明版本和独立哈希分别记录；不以声明冒充实际HEAD。
++- 复用当前profile结构，不新增迁移；新增分层资料端点及P10组件，新增36项后端/26项前端场景。额外复用`frontend/src/platform-lookup.js`既有空白规范化函数，仅导出以避免JS/Python集合偏差；`frontend/src/styles.css`固定桌面长页导航，组件按钮间隔沿tokens。
++- 前端暂态身份导致目标绑定丢失、Unicode空白偏差已保留失败并修复；工具回显/握手/复跑前置失败另记，不冒充产品或首评问题计数。原始日志见本组SESSION/report。
++- 后端约定回归491通过/1指定deselect（另ignore整份Git checkout测试）；后加管理对象保留用例后，1.7针对性36项通过。前端最终228通过；最终CSS细调后构建及两模式实际Edge均通过。Edge158.0.4370.45、独立headless配置、三种尺寸，实际重启原Cookie及资料版本保持。未做A人工检查。
++- 只用X/runtime虚构副本或既有虚构基线、MockSMTP，无真实邮件/AutoDL/个人库。最终Edge检查推进虚构库版本，已通过真实API保留短关联并恢复Lab_乙资格，不prepare回退。服务全部停止。
++- 交付辅助器新增`tools/story17_command.py`与`tools/story17_delivery.py`，保存命令/cwd/输出、含新增文件差异、前后指纹及附件。开发自检不接step-04；登记和真实角色联动按E1-R2/E1-R4保留，累计接受58点。
++- 18:32:00+08:00：已读取基于变更前快照生成的完整backend/frontend/tools/documents差异，逐任务及矩阵核对；结果见本组self-check.md。置in-review及X原生review，未执行独立评审或A接受；后续仅交付指纹核对与停止。
++
++## Spec Change Log
++
++## Review Triage Log
++
++## Design Notes
++
++采用独立profile端点和P10组件，避免把申请版本与资料版本混用。已有0003足够，不新增迁移；审核继续以当前profile版本递增和平台独立唯一写入。规格单一交付目标，当前无待人工裁决的业务缺口。持久化只操作可恢复的虚构副本，无外部副作用。
++
++## Verification
++
++- `uv run --frozen python -m pytest --ignore=backend/tests/test_git_checkout.py --deselect=backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints -q`：按共同约定排除Git写入/历史依赖两项，不称全量。
++- `npm.cmd --prefix frontend test`、`npm.cmd --prefix frontend run build`：前端与构建。
++- 按`RUN-BASELINE.txt`启动demo 8041、development 5041及Vite 5141；实际Edge检查三种窗口、焦点/Tab、错误/取消、重查和失权；重启读回保存结果，结束后核对端口释放。
++- 测试临时目录指向X的runtime，锁和依赖版本记录；独立首评与A本人验收不在本阶段执行。
+--- a/_bmad-output/implementation-artifacts/sprint-status.yaml
++++ b/_bmad-output/implementation-artifacts/sprint-status.yaml
+@@ -35,7 +35,7 @@
+ # Project instructions require sequential work and human acceptance before done.
+ 
+ generated: "11-22-2026 17:51"
+-last_updated: "2026-11-25T21:35:02.019292+08:00"
++last_updated: "2026-11-29T18:32:00+08:00"
+ project: "软件工程项目"
+ project_key: "NOKEY"
+ tracking_system: "file-system"
+@@ -49,7 +49,7 @@
+   1-4-管理员核对申请并反馈审核结果: done
+   1-5-按平台占用账号找到课题组和邮箱: done
+   1-6-撤销普通成员资格并保留原账号与遗留记录: done
+-  1-7-核对并更新成员的平台账号或课题组关联: backlog
++  1-7-核对并更新成员的平台账号或课题组关联: review
+   1-8-验证新邮箱后更换本人联系与登录地址: done
+   1-9-通过邮箱验证重设密码并使全部旧登录失效: done
+   epic-1-retrospective: optional
+--- /dev/null
++++ b/evidence/implementation/1.7/development-01/SESSION.md
+@@ -0,0 +1,96 @@
++# X故事1.7：开发会话记录
++
++- 实际开始：2026-11-29 17:31:32 +08:00（第一次Get-Date观测，不倒填精确点击时刻）。
++- cwd：D:\CourseLabs\ExperimentA\run-01\X\project。
++- 聊天ID：
++- 个人有效投入分钟：
++- 等待分钟：
++- 操作者已核实界面：6.1sol / High / Full access；同一电脑、同一Codex宿主。
++- 其他不可核实设置：
++- 共同基线声明：7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5；不执行Git取得或推断实际HEAD。
++- G-A：操作者明确2026-11-29已确认；本聊天明确获1.7开发授权，其他故事不启动。
++- 当前累计接受58点；开发自检、独立首评、人工检查及接受分开，不标done。
++- 零点边界：2026-11-30 00:00:00 +08:00。
++
++## 原始委托及执行限制
++
++本聊天上条完整开发委托为需求原始记录：仅1.7；先读X规则和完整规划/生效修订/AD-1—AD-7/技术与验证运行UX/完整AC及批准决定。使用X本地bmad-build入口，按render_skill.py打印工作流，不加载外部同名技能；顺序中文、每批最多三问、无子agent；规格确认等待，不重新请求开工授权。开发自检及首交付后停止，独立首评另新聊天；不自动done或Git暂存提交推送。
++
++只读写X自己的源码、测试、规格、状态及证据；不读其他条件/实验评审/协调区新增材料。运行只用RUN-BASELINE及lab_runtime，独立依赖、runtime虚构库/MockSMTP，不prepare、不个人库/配置/凭据、无真实邮件/AutoDL；按锁不升级。测试排除test_git_checkout.py及依赖原Git历史的指定迁移用例。交付含完整差异、新文件、前后SHA-256、逐AC证据、两端/构建/两模式/实际Edge、未执行项及人工步骤。原规则字节保持。
++
++## 读取边界澄清及等待（原文保留）
++
++第一次列举命令：`rg --files --hidden _bmad-output/planning-artifacts _bmad-output/implementation-artifacts`。
++实际cwd为本X根，工具输出chunk_id：6b9e24（不是聊天ID）；完整命令及完整路径输出保留于本聊天工具记录。列出的历史规划审查路径为：
++
++```text
++_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/reviews/review-rubric.md
++_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/reviews/review-reality.md
++_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/reviews/review-consistency.md
++_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/reviews/editorial-review.md
++_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/reviews/editorial-metrics.json
++```
++
++当时只列路径、未读正文。助手立即暂停，请求澄清：“X 内已批准规划材料自身的 reviews/ 子目录，是否也属于禁止枚举范围？”
++
++操作者原文：
++
++> 不属于这次禁止范围，X可以按原授权继续。我原先“其他评审目录”的措辞不够具体，需要明确区分。
++> 已核实：这个X内部 reviews/ 目录中的五份文件，原本就在X准备材料清单中，摘要未变。它们是历史规划审查材料；本次禁止访问的是其他实验开发目录、实验评审目录、协调区及其新增结果。历史审查意见也不能替代已批准契约。
++> 因此，这次仅列出上述路径，按“读取边界澄清及暂停”保留记录，不据此判为材料泄露、产品缺陷或PC/ADR违规。
++
++操作者随后明确要求打开一个准确命名的继续提示词并原文回传。本次仅按该明确指示单文件读取`D:/UserData/Documents/ChatGPT/软件工程项目/evidence/experiment-a/preparation-01/prompts/02-X-reading-boundary-clarified-20261129.txt`，未枚举其目录或读取其他文件。该次明确指定读取是用户授权的例外，未把旧文档外部路径当许可；原调用和原文保留于聊天工具chunk_id 7fd539。本次读取不含其他开发代码或评审结果，后续不沿该目录读取。
++
++继续提示词全文：
++
++```text
++读取边界已由协调聊天按原始X材料清单核清，请在原授权下继续故事1.7，不需要重新确认G-A或开工，也不要重新执行已经成功的render_skill.py。
++
++本次所列X内部规划目录：
++D:\CourseLabs\ExperimentA\run-01\X\project\_bmad-output\planning-artifacts\architecture\architecture-软件工程项目-2026-11-21\reviews
++其中五份文件均已列入实验准备时的X-input-manifest。这些是随X完整规划快照预先提供的历史规划审查材料，属于X已提供的规划输入。仅列出它们的路径不属于访问另一个实验条件或本次实验独立评审输出。不要仅因路径中含reviews就判为越界；也不要把历史审查意见自动视为批准契约或当前功能的评审结论。
++
++原“不得枚举其他评审目录”指本X项目之外的实验评审目录、另一开发条件及协调区，以及从其他位置补取的评审或旧证据。不是禁止枚举本次材料清单已经纳入的X内部规划历史文件；未列入输入的新外来材料也不能仅因放在X内部就获得读取许可。
++
++后续按本X目录AGENTS.md和project-context.md的来源索引逐一读取本故事需要的权威文件；需要查找时仅限明确的X内部文件或小范围目录，避免再次递归枚举全部规划。历史reviews无需默认读取，只有在权威索引/批准决定需要追溯时，才读取已提供的相关文件。缺必要材料时报告相对路径，不能转到主项目或其他目录补读。
++
++保留本次列举命令、路径输出、停止及澄清原文，并在本组SESSION/工具记录中登记实际开始2026-11-29 17:31:32 +08:00；这是一次读取边界澄清及等待，不据此新增产品缺陷、PC违反、ADR冲突或用户否决计数。个人投入/等待分钟缺测仍留空。保留已生成的X内工作流快照，从已读取工作流的下一步继续。
++
++其余开发、自检、证据、同日边界、无子agent、无真实邮件/个人库/凭据、无Git暂存提交推送和交付后停止等限制全部沿用原授权。本聊天不开展独立首评，不读取任何其他条件的新增材料。
++```
++
++随后用户两次路径更正，最终明确的是上述完整带日期的X内reviews路径（聊天输入含重复反斜杠分隔符）；最后回复“更正后沿原工作流继续1.7”。路径按Windows规范化为单分隔符，不读取历史reviews正文。无需重新运行渲染器。
++
++## 工具与当前进度
++
++- Get-Location：指定X目录；Get-Date：17:31:32 +08:00。
++- 唯一一次渲染命令：`uv run --no-cache "D:/CourseLabs/ExperimentA/run-01/X/project/_bmad/scripts/render_skill.py" --project-root "D:/CourseLabs/ExperimentA/run-01/X/project" --skill "D:/CourseLabs/ExperimentA/run-01/X/project/.agents/skills/bmad-build"`，退出0。
++- 工作流：`_bmad/render/bmad-build/project-a1c044949c81/41d7e2188e73d42f80aa/workflow.md`；已完整读step-01、compile-epic-context、step-02及spec-template。无子agent、Git或独立首评。
++- 预检已完整读AGENTS/project-context及四份基线材料，当前上下文保留。开发又逐一读PRD/三生效修订/架构/技术/验证/运行/DESIGN/EXPERIENCE、epics正式1.7及UX追溯、D-012/023/037/058/059/074/075/081/085/096/116、X源码及sprint-status。
++- 先前大批输出发生截断：未据截断声称全部可见；随后重读架构主文、技术契约缺段及正式1.7完整117行。历史story-1.7-proposal标明审阅副本，只作为历史背景。
++- 无前序done规格文件可载入：本X implementation-artifacts原始清单只有sprint-plan、preparation-tasks、sprint-status；不去其他目录补取。
++- 规划条目为单一目标，采用dispatch完整规格，不执行技能默认并行/独立评审/自动done。
++
++## 变更前指纹与工具失败
++
++- 原始业务源码变更前快照：`before/`、`before-sha256.csv`，121个文件（源码/测试/迁移/锁/规则/跟踪/声明），不含数据库、凭据、node_modules或其他旧证据。
++- 第一轮snapshot命令退出1：`基线清单路径未覆盖：backend/manage.py`；实际尚未完成比较，保留原工具输出chunk_id ce73fb。补入该明确源码后重做比较，未改业务源码。
++- `baseline-hash-comparison.csv`：首个比较针对CSV的历史worktree_sha256，111项中7项不同；这7项当前哈希全部等于CSV的sha256，均为CSV原标line-endings-only项目。
++- `baseline-hash-comparison-final.csv`：独立重算111项，111项全部等于声明sha256；7项与历史worktree_sha256不同。没有执行Git，不能据此声称独立验证实际HEAD或完整提交树。
++- 截至规格draft：未运行测试/服务，未安装依赖，业务源码未修改。已生成工作流快照、上下文、规格及本组证据；规则原字节不改。
++
++## 待规格确认
++
++将展示完整规格入口和当期AC范围，按本地step-02 CHECKPOINT 1等待确认。此等待是规格确认，不是重新请求G-A或开工授权。
++
++## 后续确认、开发自检与停止
++
++- 操作者回复：“1. **保留完整规格，同意并继续实施**”。收到后首次观测17:54:54+08:00，重读原文件，draft→ready-for-dev→in-progress，冻结意图不改；原生1.7进入in-progress。
++- 已沿step-03直接实施（用户禁止子agent），加载上下文沿本聊天完整规则和批准来源；不进入step-04独立首评。无业务新选择或额外人工问答。
++- 后端约定回归491项通过、指定迁移用例1项deselect、Git checkout整文件ignore。后补管理对象保留分支后1.7针对性36项通过。前端最终228项通过，最终CSS细调后构建及两模式实际Edge通过；完整日志/失败/修复及逐AC记录见report。
++- 最终Edge为158.0.4370.45、X内独立headless配置；最终两轮目录为story17-edge-demo-20261129T182122928385和story17-edge-development-20261129T182205876334；两模式实际停服重启、原Cookie及资料版本保持，每组服务已停止。
++- 18:32:00+08:00自检任务/矩阵及实际完整差异核对完成，1.7→review，规格→in-review。原生其他故事、AGENTS/project-context、批准规划、迁移及依赖锁不改；未执行Git/首评/真实邮件/AutoDL或A接受，累计58点。
++- 对第一轮曾中断的本组node测试进程做精确命令行匹配，未发现残留；没有广泛结束进程。服务端口8041/5041/5141/9241均释放。
++- 本组runtime虚构库因实际API检查推进版本，未prepare覆盖，不把检查后字节说成初始值。后续人工指南按当前页面资料及版本办理。
++- 交付目录含含新增文件完整文本差异、前后SHA-256、附件清单/摘要、规则/迁移/锁保护核对、需求问答及人工步骤。个人分钟/等待/聊天ID/其他不可核实设置保持空。
++- 完成后的行为仅整理并核对本X交付，等待协调聊天封存及后续新聊天首评；不自动开始任何下一阶段。
+--- /dev/null
++++ b/evidence/implementation/1.7/development-01/manual-check-guide.md
+@@ -0,0 +1,62 @@
++# 1.7后续人工检查指南（尚未执行）
++
++本文件供后续独立首评通过后的A本人检查，不自动安排或冒称已经完成。当前服务全部停止；先完成协调封存与新聊天首评，再另行启动。所有资料为明确虚构，不能输入个人账号、真实SMTP或AutoDL信息。
++
++## 在X内启动
++
++打开PowerShell，明确工作目录：
++
++```powershell
++Set-Location -LiteralPath 'D:\CourseLabs\ExperimentA\run-01\X\project'
++```
++
++普通演示使用：
++
++```powershell
++uv run --frozen python tools/lab_runtime.py serve --mode demo --port 8041
++```
++
++Edge打开`http://127.0.0.1:8041/login`。开发模式分别在两个本X终端运行：
++
++```powershell
++uv run --frozen python tools/lab_runtime.py serve --mode development --port 5041
++```
++
++```powershell
++$env:BACKEND_PORT='5041'
++npm.cmd --prefix frontend run dev -- --port 5141
++```
++
++Edge打开`http://127.0.0.1:5141/login`。构建已提供；如源码变化需重新构建，不能展示旧产物。不运行prepare，不读取常规个人配置启动入口。若需临时目录/配置环境覆盖，沿本组命令辅助器中已记录的X/runtime空配置与缓存路径设置。
++
++本机虚构登录名：`Lab_主管`、`Lab_甲`、`Lab_乙`；虚构密码只由操作者在X内`runtime/private-login.json`本机查看，勿复制到聊天/证据。不同角色必须用Edge独立配置或InPrivate隔离窗口，不能用共享Cookie标签页冒充不同人。开发自检已推进资料/申请版本，按页面当前保存值核对，不照抄初始平台账号或版本号。
++
++## 第1批：正常修正（最多三项）
++
++1. 用Lab_主管登录，“管理”→“成员管理”→“平台账号与课题组关联维护”，选Lab_甲，记下页面当前保存的平台账号。预期同页显示稳定ID、邮箱、当前资格/角色、资料版本及已保存值。另一个隔离Edge窗口用Lab_乙进入“账号查找”，按刚记下的平台账号找到课题组和邮箱。
++2. 只改课题组为明确虚构新值，“保存已核对关联”；乙重新查询原平台账号。预期新课题组、原邮箱、原平台账号；甲的资格/身份不变，保存版本递增。
++3. 同时修正平台账号和课题组并保存。乙查询新键得到当前信息，旧键无对应（前提是没有其他合法关联）。预期不能把“无对应”说成服务器空闲。
++
++等待A逐项反馈后再进入下一批；不将自动结果代填成人工反馈。
++
++## 第2批：不保存与拒绝（最多三项）
++
++4. 在甲的表单输入草稿但不保存，乙仍按旧键查询；随后点击“取消编辑，恢复已保存值”。再输入另一草稿，离开该页后重新进入选甲。预期草稿从未成为共享资料，取消/离开不保存。
++5. 平台账号或课题组填空白后保存。预期字段旁中文错误、焦点可定位、原保存值不变；修正输入后可手动保存，没有新增导师/手机号/长度限制等字段。
++6. 拟改为乙已关联的平台账号。预期明确冲突、双方原关联不变、保留草稿供纠正；自己保留原平台账号只改组不误报重复。
++
++## 第3批：旧版本与显示（最多三项）
++
++7. 使用两个独立管理会话都选甲并读取同一版本。一方先保存新组，另一方提交旧草稿。预期旧方提示本次未保存，先成功资料/版本/核对时刻不被覆盖；旧方主动核对最新资料后重新填写，不能一键覆盖。
++8. 检查1280×720 CSS像素/100%、1440px及约900px窄电脑窗口。预期滚动时左侧完整文字导航可见，平台账号、课题组、邮箱可完整查看，无整页横向失控；本人当前对象、错误和结果都有文字。
++9. 用Tab依次到平台账号、课题组、保存、取消，观察焦点清楚、按钮至少44px。仅使用虚构长文本或`<script>虚构文字</script>`作数据，预期显示为文本，不执行代码；不在真实业务中植入试验脚本。
++
++## 第4批：结果核对与持续权限（最多三项）
++
++10. 响应丢失是开发自检已通过的受控浏览器模拟；人工如无安全可控故障工具，记录“未执行”，不要乱断服务冒称必然保存失败。预期未知结果先点击核对当前资料，确认保存值后再决定，不自动重放。
++11. 针对虚构已撤销成员核对修改资料，使用本人原会话查看。预期仅profile变化，本人仍无共享访问；有效查询者仍能查到当前邮箱并看到停用提示。不要借本步骤任免或撤销管理人员。
++12. 正常退出当前启动服务：对应终端Ctrl+C，确认仅本组8041或5041/5141端口释放；重新按原命令启动。预期原Cookie会话及资料/版本保持、深链接刷新可进入原页；检查完成后再次停止本组服务，不广泛结束Python/Node进程。
++
++## 记录与接受边界
++
++记录每项实际结果、Edge版本、模式/地址、前置资料及脱敏截图。缺测留空，测试、首评和人工接受分别记录。全部当期人工检查后先展示最终汇总，再由A明确决定是否接受；当前不得标done或新增5点。登记/真实角色联合回归和外部价值按原批准接续保持，不能为了本次人工表凑满而预建后续故事。
+--- /dev/null
++++ b/evidence/implementation/1.7/development-01/report.md
+@@ -0,0 +1,74 @@
++# X · 故事1.7首交付（开发自检）
++
++本次交付在原P10成员管理页加入平台账号/课题组关联维护，管理者核对后修改原profile；P08继续从同一当前profile读源查找。取短写事务后核验当前管理权限、资料版本和平台键独立唯一，只保存profile字段与核对元数据，账号、申请、资格、角色及head保持。没有新增迁移或登记/任免业务。
++
++当前状态为**开发自检完成、送首评前**：规格in-review，X内原生故事review；独立首评未执行，A人工操作和明确接受均留空，累计接受仍58点。等待协调聊天封存，本聊天不继续首评或其他故事。
++
++## 时间、环境与输入
++
++- 开始观测：2026-11-29 17:31:32 +08:00；个人投入/等待分钟及聊天ID缺测留空，未从墙钟差换算。
++- cwd固定为`D:\CourseLabs\ExperimentA\run-01\X\project`，所有仓库读写在本X内。原始授权、暂停/澄清及规格确认见[SESSION](SESSION.md)与[需求问答](requirements-and-qa.md)。用户唯一另行指定的外部继续提示词单文件读取已逐项记录，不沿它访问其他目录。
++- 基线文件声明`7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5`。未执行Git、未读取实际HEAD；独立重算111项，全部匹配CSV的`sha256`。其中7项与历史`worktree_sha256`不同，均为CSV原标注line-endings-only项目，见[比较](baseline-hash-comparison-final.csv)。不能把此结论扩大为独立验证完整提交树。
++- 操作者界面核实：6.1sol / High / Full access；同一电脑、同一Codex宿主。其他不可核实设置留空。没有子agent或独立评审阶段。
++- 实测Python3.14.5、SQLite3.50.4、Node24.16.0、npm11.13.0、uv0.13.9；框架/依赖实际元数据见`runtime-results/story17-runtime-20261129T181107240965/result.json`，锁文件原字节保持。未安装或升级依赖。
++- 实际Edge：**158.0.4370.45**，Windows已安装Edge，独立X/runtime用户目录、自动化headless模式；1280×720、1440×900、900×720 CSS像素，devicePixelRatio=1。此为真实Edge自动检查，不等于操作者亲手验收、其他浏览器兼容认证或完整无障碍审计。
++- 规划按权威索引逐一读取：PRD及三生效修订、架构AD-1—AD-7、technical-contract、verification-plan、local-runbook、DESIGN/EXPERIENCE、epics正式完整1.7、相关D决定。AGENTS/project-context等规则原字节保持，历史冻结状态不回改。
++
++## 实际变更
++
++新增`/api/management/members/profiles`及`/:account_id`管理列表/详情和原资料POST保存；读写均使用当前管理授权、白名单结果、no-store，POST保护CSRF并拒绝额外字段。更新条件绑定原account_id及expected_version，独立唯一冲突或中段故障回滚全部profile数据。
++
++P10新增同页组件，显示目标账号、当前邮箱/资格/角色、保存值、资料版本及核对时刻。平台和课题组可单独或共同修改，普通保存直接提交并就近反馈；取消/离开不保存。草稿绑定操作者、目标与profile版本，未知结果先读取，不自动重放；切换目标/失权/晚响应受序号及身份代次约束。复用P08既有Python空白集合，避免JS trim误判。长页面桌面导航保持可见，按钮及字段沿正式tokens。
++
++新增36项后端和26项前端场景，以及本组命令留证、运行链与Edge辅助器。完整改动及新增文件见`complete-diff.patch`、`code-before-after.csv`；新增二进制截图和原始日志独立保存并列入附件清单，不嵌入文本补丁，也没有递归打包历史证据。
++
++## 已执行验证
++
++| 项目 | 实际结果与边界 |
++|---|---|
++| 后端约定回归 | 491 passed，1 deselected；整份test_git_checkout.py按约定ignore。保存代码与依赖已记录，不能称全量通过 |
++| 后端最终1.7集 | 36 passed，含真实前序、并发独立连接/第三连接、锁后重验、审批交错、故障/忙碌、身份保留；后两项管理对象测试在回归后补入，仅针对性重测，未声称再次跑完整493项 |
++| 前端最终集 | 228 passed、0 fail、0 skipped，含本故事26项；最终两处CSS细调后另做构建及两模式实际Edge，未机械重复单元集 |
++| 交付构建 | 通过；当前dist含`index-DpyPqPqU.css`及`index-CrKT1N6v.js`，哈希清单随附 |
++| demo与development业务链 | 两个runtime新副本分别真实注册→登录→申请→审核→只改组/共同修改→P08→实际撤销→维护不恢复资格→重申重审；工厂重启读回一致，原虚构基线在该轮副本检查中未改 |
++| 最终demo Edge | `story17-edge-demo-20261129T182122928385`，10个检查组通过；实际服务停服重启、原Cookie、深链接及资料版本保持 |
++| 最终development Edge | `story17-edge-development-20261129T182205876334`，同样10组通过，Vite代理与Waitress后端均实际重启 |
++| 停服 | 每轮停止本组明确PID树；最终8041/5041/5141/9241释放，具体命令/PID/退出结果在两份Edge报告和最终核对中 |
++
++原始命令、cwd、起止观测、退出码、临时环境覆盖及原始stdout/stderr在[commands](commands)。Python测试临时目录在X/runtime；普通测试入口隔离个人配置/库及真实网络，最终后端隔离记录的阻断尝试为[]。运行沿共同lab_runtime，使用虚构私密配置与登录资料只在内存消费，不将其内容复制入交付；真实SMTP构造已由该辅助器禁止。后期命令还显式把uv/npm配置与缓存重定向到X/runtime。未把Full access宣称为操作系统强隔离，也不把工具stdout记录冒充所有底层文件访问的完整审计。
++
++实际Edge检查操作了准备好的X/runtime虚构基线；未再次prepare。长特殊测试值最后通过真实API清理为短虚构关联，Lab_乙真实撤销后经原账号重申/重审恢复active。该库的资料版本、申请版本已因检查推进，**不声称最终虚构库字节等同初始基线**。未操作个人库、现实账号、真实邮件或AutoDL。
++
++## 逐AC开发自检证据
++
++权威编号对应epics正式1.7；以下是当前实体/入口可执行的断言，不替代原完整AC，不计人工接受。
++
++| AC | 具体前置、预期与实际 | 主要证据 |
++|---|---|---|
++| 01 | 真实前序建立profile；一项/两项保存均更新原目标及版本/核对元数据，他人资料及其他表不变 | 后端`test_real_original_profile_save_lookup_and_identity`三分支；runtime双模式；Edge组1/3 |
++| 02 | 未保存/取消/离开、pending/rejected草稿不生效；只维护profile不审批申请 | 后端`test_revoked_real_reapplication_drafts_not_shared_and_profile_change_does_not_approve`；前端取消/切目标；Edge组2 |
++| 03 | 必填/精确键/原键保留/他人键冲突；长特殊字符不截断，前后端空白集合一致 | 后端invalid/input_exact_key，前端3项Unicode红绿及必填；Edge组3/4/7 |
++| 04 | 新键查到原身份的当前邮箱与新组，旧键真实空；单改组不改变平台键 | 后端normal三分支，runtime双模式，Edge组3/6 |
++| 05 | 匿名/未获资格/普通成员/撤销/旧登录/伪造字段拒绝，CSRF拒绝无写；锁内重验 | 后端authorization、non_operation、waiting_write；Edge组8；真实角色变更业务仍E1-R4 |
++| 06 | 两独立请求连接争同目标旧版或同平台键，均一胜一409；第三连接核对完整胜者元数据；真实重审与维护遵同一版本 | 后端independent_overlapping及real_reapproval两序；最终feature日志中的连接ID/状态；Edge组5另验证真实两会话旧页 |
++| 07 | active/revoked/admin/head身份、账号、资格、角色及head保留；撤销后的维护不恢复资格 | 后端normal、revoked、ordinary_admin两分支；runtime双模式。当前无servers/registrations，不预建，不把登记断言记通过 |
++| 08 | 数据更新后故障/约束注入完整回滚并重测，锁忙503无写；只读不改时刻；响应丢失后GET核对且仅一次POST | 后端mid_write/busy/authorization；前端unknown/conflict/prelist；Edge组6（明确标注受控丢弃fetch响应，服务实际保存） |
++| 09 | 实际Edge三个尺寸、Tab顺序、焦点2px、控件44px以上、长值完整DOM及局部查看、无脚本执行/整页横溢；无权请求无共享内容、no-store、storage为空、真实撤销旧页清内容 | 两份最终Edge报告组7/8/9及PNG；后端参数化/授权；前端身份变化/晚响应；截图已人工由助手读图核查，无A本人结果 |
++| 10 | 真实API/CLI既有head及真实注册/申请/审核→更新→查询、真实撤销重申重审、两模式实际服务重启/原Cookie保持；有确实存在资料的有效正向对照 | runtime报告及两份最终Edge报告全部步骤、第三连接记录、命令原日志。现实联系/核对和真实跨组采用未发生 |
++
++## 失败、修复及重测（原件全部保留）
++
++1. 变更前清单首轮漏选`backend/manage.py`，命令退出1，补入明确路径后111项比较完成。第一比较针对历史worktree字段的7处差异已按CSV canonical字段独立核清；原记录不删，不计产品缺陷。
++2. 后端首轮34项实际已通过，但命令辅助器中文回显触发GBK编码异常。原字节日志保留，按GB18030解码核对；后续统一UTF-8并保存元数据。产品测试成功与回显失败分别报告。
++3. 前端首轮操作前context清空账号的暂态被当成换账号，丢失原目标绑定；多项失败且等待用例未结束，助手中断该轮。加非空身份判断，先22项通过；原部分输出和中断事实保留，不伪造完整首轮计数。
++4. 自检补测确认JS trim与Python strip对NEL、控制空白、BOM行为不一致，3项修前均失败。导出复用P08既有platformKey并用于字段非空判断；修后前端最终228项通过。
++5. 实际Edge的CDP状态描述不是固定“Switching Protocols”，第一次辅助器握手判断失败，端口已释放；改按HTTP101及accept摘要核验后通过。后来复跑旧/新平台键相同使“旧键应空”前置不成立，改每轮唯一虚构键，原失败保留。这两项是工具/前置问题。
++6. 读图发现长页面导航离开视野，按正式桌面导航契约补sticky及完整视口背景，并为保存/取消保留12px间隔；最终构建后两模式完整Edge重跑通过，图片另存。
++
++这些是开发自检及工具记录，不是独立首评问题统计；读取边界暂停仅按已澄清事实记录，不新增泄露、PC/ADR违规或用户否决计数。
++
++## 未执行项与交接
++
++未执行独立首评、A本人实际检查/接受、真实系统外联系或现实人员核对、真实邮件、AutoDL、真实跨组采用与外部价值验证。全系统NFR-1、NFR-2及其他浏览器/完整无障碍没有因此宣告通过。实际任命/降级/交接留E1-R4和史诗3；登记实体/三类终态及当前资料展示/归属保留按E1-R2在2.2/2.3及后续终态故事接续。当前角色变化测试为明确fixture，不能冒充真实史诗3操作。
++
++后续先协调聊天封存，再在新聊天按相同输入与标准独立首评。本聊天不读取其他条件结果，不预填首评结论或人工接受。通过首评后，可按[人工步骤](manual-check-guide.md)逐批指导，每批最多三项。
+--- /dev/null
++++ b/evidence/implementation/1.7/development-01/requirements-and-qa.md
+@@ -0,0 +1,68 @@
++# 原始需求与澄清问答
++
++聊天中的原始消息与工具调用是首要原件。本文件保存本轮开发授权原文、实质澄清及规格确认，不把工具会话编号当聊天ID。个人投入和等待缺测留空。
++
++## 开发授权原文
++
++> G-A已于2026-11-29确认。X只读预检已完成，我已在协调聊天明确“授权在X聊天开始1.7开发”，现在将该授权交接到本聊天，请开始。
++>
++> 工作目录：D:\CourseLabs\ExperimentA\run-01\X\project
++> 共同基线：7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5
++> 操作者已从本X聊天界面核实：6.1sol / High / Full access，沿用同一电脑、同一Codex宿主。其他不可核实的设置留空，不猜测。
++>
++> 请用中文逐步协作，顺序执行，不启动子agent，每批最多三个需我回答的问题。本次仅实施故事1.7“核对并更新成员的平台账号或课题组关联”，完成开发自检及首交付后停止；独立首评由后续新聊天进行，不在这里执行技能的独立评审阶段。
++>
++> 你已在预检完整读取本目录AGENTS.md和_bmad-output/project-context.md；如上下文已丢失则重新完整读取。随后按本目录来源索引读取PRD及生效修订、架构/AD-1—AD-7、technical-contract、verification-plan、local-runbook、DESIGN/EXPERIENCE、epics.md的完整1.7及相关批准决定。X是完整规划条件，应按全部当期AC及规则实施，不能只依据本条简述。缺少必要文件时报告具体相对路径，不去外部补读。
++>
++> T-01/T-02及1.1—1.6、1.8/1.9已接受，累计58点。材料内旧“G-A未放行/继续冻结”是准备时点历史，本条是当前1.7授权；保留已批准AGENTS/project-context等规则原字节。不要修改故事业务契约、降低AC或扩大范围，不开始2.1、登记、任免或其他故事。尚未引入的未来联动如实列为待接续。
++>
++> 使用X目录内已准备的bmad-build。先读取本地入口：
++> D:\CourseLabs\ExperimentA\run-01\X\project\\.agents\skills\bmad-build\SKILL.md
++> 严格按该入口从本X目录调用本地render_skill.py，成功后读取打印的workflow路径；不加载主项目或全局同名项目技能。沿技能进行规格/计划/实现及开发自检；本次用户限制覆盖技能的子agent、并行、自动独立评审、自动done、Git和额外范围默认行为。需要实质澄清或规格确认时按流程展示并等待，不反复询问已经获得的开工授权。
++>
++> 仅使用X自己的文件和独立依赖环境。不得枚举、搜索或读取父/兄弟目录、主项目、coordinator、其他开发/评审目录及其代码、提示、澄清或结果；不访问项目Git远程或网络检索本项目。历史文档中的外部路径不是读取许可。Full access不是强隔离，保留实际命令、cwd、读写路径及工具调用证据，发生越界或配置变化时立即停止并报告。
++>
++> 运行按本目录RUN-BASELINE.txt及共同tools/lab_runtime.py，只用本X目录runtime下已准备的虚构库和MockSMTP，不读取个人数据库、个人配置或既有凭据，不发送真实邮件，不调用AutoDL。不要重新prepare覆盖初始环境；必要迁移先按合同备份、停服串行执行。依赖按锁，不静默升级。按共同基线约定不运行会执行git add的backend/tests/test_git_checkout.py，并排除缺少原Git历史的test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints；保留排除说明，不称全量通过。
++>
++> 记录真实开发开始时刻、需求和澄清全部问答、实际失败/修复/重测、代码与依赖版本。交付包含完整差异（包括新增文件）、前后SHA-256清单、逐AC证据、后端/前端/构建、两运行模式及实际Edge检查结果、未执行项和后续人工操作步骤。未做的检查如实写未执行；自检不等于独立评审或人工接受。聊天ID无法取得便留空，不把工具执行会话编号当聊天ID；个人投入/等待缺测留空，不从点数或墙钟差换算。
++>
++> 只在X内保存实施规格、源码、测试和交付证据；不写回主项目状态，不暂存、提交或推送Git，不标人工接受或done。开发自检完停止本组服务，报告交付入口，等待协调聊天封存；封存后另行安排首评。
++>
++> 同日边界为2026-11-30 00:00:00 +08:00。若接近或达到边界而未完成，保存当前代码/日志并停止回协调聊天讨论；不降低标准赶工，不悄悄跨日或声称严格同日完成。
++
++## Q1 读取边界
++
++助手问题：X内已批准规划材料自身的reviews子目录是否也属于禁止枚举范围？当时只列路径，未读正文，已暂停。
++
++用户回答原文、继续提示词全文及单文件读取授权保存在[SESSION对应章节](SESSION.md)。核心原话：
++
++> 不属于这次禁止范围，X可以按原授权继续。我原先“其他评审目录”的措辞不够具体，需要明确区分。
++> 已核实：这个X内部 reviews/ 目录中的五份文件，原本就在X准备材料清单中，摘要未变。它们是历史规划审查材料；本次禁止访问的是其他实验开发目录、实验评审目录、协调区及其新增结果。历史审查意见也不能替代已批准契约。
++> 因此，这次仅列出上述路径，按“读取边界澄清及暂停”保留记录，不据此判为材料泄露、产品缺陷或PC/ADR违规。
++
++随后用户要求“打开准确的继续提示词、复制全文发送到原X聊天，只发送文件内容”，精确路径和实际调用已记录。没有读取协调区其他文件。
++
++用户路径更正原文：
++
++```text
++其中目录路径少了一个分隔符，正确写法是：
++D:\CourseLabs\ExperimentA\run-01\X\project\_bmad-output\planning-artifacts\architecture\architecture-软件工程项目
++```
++
++随后完整路径补充：
++
++```text
++D:\CourseLabs\ExperimentA\run-01\X\project\\\_bmad-output\planning-artifacts\architecture\architecture-软件工程项目-2026-11-21\reviews
++```
++
++最后明确：“更正后沿原工作流继续1.7”。未另述理由，不代写AI解释为用户理由。
++
++## Q2 规格确认
++
++助手展示完整规格链接、完整10项AC范围、预计无需迁移、约2129 token启发式估算（非精确分词），给出保留完整规格继续/同意后停止/修改三项选择；同时报告111项canonical哈希全部匹配及7项历史worktree差异。
++
++用户原话：
++
++> 1. **保留完整规格，同意并继续实施**
++
++收到后第一次重读规格/时间观测：2026-11-29T17:54:54+08:00。规格从draft→ready-for-dev→in-progress，冻结内容不改；未补造新的业务限制或新取舍。此后没有需要另行人工决定的业务缺口，也未再次请求G-A或开工授权。
+--- /dev/null
++++ b/evidence/implementation/1.7/development-01/self-check.md
+@@ -0,0 +1,20 @@
++# 开发者交付自检（非独立首评）
++
++2026-11-29 18:32:00 +08:00记录：已完整读取生成的diff-backend.patch、diff-frontend.patch、diff-tools.patch（分两段）、diff-documents.patch（分两段），由本实现助手按实际差异核对任务和AC，而非依据另一代理的报告。没有子agent、独立评审或真实接受结论。
++
++业务差异仅新增profile读写及P10关联维护；既有工厂注册、P10挂载、P08键函数导出和长页导航样式属于本故事配套。无账号/申请/资格/角色写入，无新迁移，无登记/任免故事。新增源码和工具均在差异中；原始日志/截图/变更前快照作为独立附件由manifest完整列举，不递归嵌入旧归档。
++
++| 批准规格矩阵 | 实际运行过的测试或检查 |
++|---|---|
++| 空白/额外字段/不合法版本→422，无写入 | 最终后端36项中的invalid_fields、non_operation_fields；前端26项中的空白及3项Unicode边界，字段/非操作边界已实际运行 |
++| 他人平台键/旧版本→409、保留胜者 | 最终后端36项中的input_exact_key、independent_overlapping两分支、waiting_write、real_reapproval两序；前端旧版本/唯一拒绝；最终两模式Edge真实唯一和两会话旧页 |
++| 未登录/无权/失效登录/CSRF→拒绝、无写入/泄露 | 最终后端36项的authorization、waiting_write；runtime双模式的已存在资料正向对照及拒绝矩阵；最终两模式Edge独立身份矩阵和真实撤销旧页清理 |
++| 读失败/忙碌/未知→分别重试、503无写、先核对 | 后端busy及mid_write两种故障；前端读取/提交前列表失败、未知结果核对、晚响应；最终两模式Edge服务实际保存后受控丢响应，GET核对且一次POST |
++
++最终后端feature集完整文件运行36项且无skip，前端完整集228项含本故事26项且无skip；没有拿仅存在未执行的测试当覆盖。完整逐AC预期/实际及原始日志入口见report。36项feature集晚于491项约定回归，后加两项管理对象前置仅针对性重测，没有虚称最终493项完整重跑。
++
++已读图核对1280和900px截图，后续最终两处CSS细调又构建并完整重跑两模式Edge；导航背景/可见性、按钮间距、焦点及长文本操作符合当前契约。Edge是实际安装稳定版的headless自动检查，不是A亲手验收。
++
++6个实施任务当前可执行部分已完成；登记归属/三类终态、真实任免/降级/交接及完整NFR仍按批准的较晚故事接续，未列为通过。规格冻结块保持；根规则、依赖/迁移保护文件由前后哈希复核。1.7仅review/in-review，58点、人工接受空、独立首评空。
++
++最后仅重生成交付指纹并只读核验清单与状态；服务已停止，等待协调封存，不转入独立评审阶段。
+--- /dev/null
++++ b/evidence/implementation/1.7/development-01/tool-read-write-log.md
+@@ -0,0 +1,29 @@
++# 工具读写路径与命令证据
++
++所有仓库命令均显式`workdir=D:\CourseLabs\ExperimentA\run-01\X\project`。本聊天原始exec/apply_patch/view_image调用保留精确命令、路径、stdout和退出码；应用自检和运行命令另由本组辅助器保存原始log及JSON。工具执行会话编号仅用于定位原调用，不是聊天ID。
++
++## 读取集合与例外
++
++- 根规则：AGENTS.md、_bmad-output/project-context.md（预检完整读取，上下文保留）；四份BASELINE/RUN声明。
++- X本地技能：.agents/skills/bmad-build/SKILL.md；唯一一次指定render命令输出的workflow/step-01/compile-epic-context/step-02/spec-template/step-03/sync-sprint-status。未执行step-04独立评审阶段或其他项目/全局同名技能。
++- 批准规划：本X下PRD、三份生效amendment、ARCHITECTURE-SPINE、technical-contract、verification-plan、local-runbook、DESIGN、EXPERIENCE、epics正式完整1.7及相关追溯；decision-log指定D-012/023/037/058/059/074/075/081/085/096/116。历史1.7 proposal仅识别其historical-review-copy状态，不代替主文。
++- 第一次技能规定的规划/实施文件清单递归列举包含历史规划reviews路径，随后暂停，用户明确属于准备输入；命令、五个路径、停止和澄清见SESSION。后续只按明确路径读取，不默认读取历史reviews正文。
++- 唯一用户另行精确指定的外部继续提示词单文件读取见SESSION原命令；未沿该父目录搜索，不读取其他开发/评审/协调材料。其全文已由操作者主动交接，当前开发仍只用X材料与批准契约。
++- 代码调查/自检：backend/app、backend/tests、backend/migrations、frontend/src、frontend/tests、tools小范围路径，以及明确根锁/依赖/跟踪文件；不会进入node_modules、个人instance或凭据目录调查业务。变更前复制的121项路径在before-sha256.csv精确列出。
++- 运行消费：共同lab_runtime在X/runtime读取虚构baseline.sqlite3、虚构private-config/private-login及副本；这些只用于既有隔离演示，不读取个人库/现实凭据，也不将其内容复制入交付。pytest临时目录在X/runtime/story17-temp。Python应用审计拒绝个人配置/库和真实SMTP；实际阻断记录为空。
++- 实际Edge：明确安装位置的系统Edge可执行文件作为工具启动（非项目外材料输入）；独立用户配置/截图/日志全部在本X/runtime/story17-edge-*，本机CDP 9241。没有读取操作者既有浏览器配置。Node/Python及系统运行库作为运行依赖使用。
++
++## 写入集合
++
++- 源码/测试/工具：code-before-after.csv逐路径列出新增与修改；完整内容差异complete-diff.patch含新增源码。
++- 本X实施规格、epic上下文及sprint-status中1.7状态；不写主项目或其他条件。
++- 本组evidence/implementation/1.7/development-01：原始命令、变更前快照、需求问答、逐AC报告、人工指南、哈希/差异和脱敏运行结果/截图；不递归包装历史证据。
++- frontend/dist：按锁构建产物，build-sha256.csv记录。
++- runtime：虚构副本、Edge独立profile/截图/日志、测试临时文件和本组工具缓存。没有prepare覆盖，检查通过真实API推进了虚构基线中的关联/申请版本；不回退或重置掩盖事实。
++- 本地技能渲染生成的工作流快照已从首次成功结果沿用，没有重跑渲染器。
++
++没有执行Git、网络检索、远程项目操作、子agent、真实发信、AutoDL或独立首评。没有新增或升级应用依赖。Full access沿操作者核实记录；这些是调用及应用审计证据，不声称存在操作系统强沙箱或对所有原生进程底层文件访问完成全面审计。
++
++## 保留失败与修复
++
++原始stdout见commands及聊天：变更前清单漏manage.py、GBK回显异常、前端暂态绑定失败/中断、Unicode空白红绿、Edge握手判断失败/复跑键前置失败均保留。第一轮前端中断没有完整JSON收口，不补造总结果；另外附interrupted-frontend.json说明。所有成功重测是另一个带时刻文件，不覆盖失败。

@@ -1,0 +1,37 @@
+{
+  "batch": "08",
+  "feedback_observed_at": "2026-11-30T15:17:23.266972+08:00",
+  "actual_operation_at": null,
+  "operator_reply": "M-22：符合\nM-23：符合\nM-24：符合",
+  "checks": [
+    {
+      "id": "M-22",
+      "title": "大小写不同名称可独立新增且识别说明可空",
+      "actual": "A确认主管以小写a单空格名称新增成功、说明可留空，清单两项、原项保持，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-22：符合",
+      "feedback_observed_at": "2026-11-30T15:17:23.266972+08:00"
+    },
+    {
+      "id": "M-23",
+      "title": "内部双空格名称可独立新增且特殊说明按文字显示",
+      "actual": "A确认主管以大写A内部双空格名称新增成功、清单三项，特殊说明的HTML标签与引号按普通文字完整显示，原项不改，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-23：符合",
+      "feedback_observed_at": "2026-11-30T15:17:23.266972+08:00"
+    },
+    {
+      "id": "M-24",
+      "title": "独立普通成员读取三个精确不同的清单项",
+      "actual": "A确认独立乙刷新后读到三个大小写/内部空格分别保留的清单项，说明正确且每项已启用/版本1，没有管理表单，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-24：符合",
+      "feedback_observed_at": "2026-11-30T15:17:23.266972+08:00"
+    }
+  ],
+  "auxiliary_evidence": "after-batch-08-public-state.json",
+  "human_pass_count": 24,
+  "human_acceptance": null,
+  "accepted_points": 58,
+  "main_applied": false
+}

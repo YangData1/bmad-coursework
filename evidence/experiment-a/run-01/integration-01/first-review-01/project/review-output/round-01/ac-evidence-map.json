@@ -1,0 +1,389 @@
+[
+  {
+    "ac": "AC-1.7-01",
+    "title": "核对后更新原关联",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_member_profile::test_real_original_profile_save_lookup_and_identity"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json",
+      "artifacts/story17-runtime-20261130T120547755012/result.json"
+    ],
+    "assessment": "真实前序注册/申请/审核；P09→P10同页选择保存；原ID、版本/核对元数据和其他表保持。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-1.7-02",
+    "title": "未核对前及失败仍用旧关联",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_member_profile::test_revoked_real_reapplication_drafts_not_shared_and_profile_change_does_not_approve"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "未保存/取消/离开不生效；pending/rejected草稿不共享；资料维护不批准申请。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-1.7-03",
+    "title": "输入规则与独立唯一",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_member_profile::test_invalid_fields_no_write",
+      "test_member_profile::test_input_exact_key_self_preserve_unique_and_long_special_text"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "空白拒绝、自己保留原键可改组、精确键及独立唯一、特殊长文本。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-1.7-04",
+    "title": "变更后的正确查找",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_member_profile::test_real_original_profile_save_lookup_and_identity"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json",
+      "artifacts/story17-runtime-20261130T120547755012/result.json"
+    ],
+    "assessment": "新键和新组指向原账号当前邮箱；旧键真实无对应，非别名/草稿。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-1.7-05",
+    "title": "当前权限及对象边界",
+    "current_scope_result": "后端适用断言通过；前端缺口另见09",
+    "code_test_evidence": [
+      "test_member_profile::test_authorization_privacy_csrf_and_read_only",
+      "test_member_profile::test_non_operation_fields_rejected",
+      "test_member_profile::test_waiting_write_rechecks_current_identity_profile_and_unique"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "当前管理授权、CSRF、对象/请求字段、锁后版本/失权重验通过；F01不认定服务端越权。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-1.7-06",
+    "title": "并发资料修正与旧页",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_member_profile::test_independent_overlapping_updates_third_connection_complete_winner",
+      "test_member_profile::test_real_reapproval_and_profile_use_same_version_source"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json",
+      "concurrency-evidence.log"
+    ],
+    "assessment": "同目标旧版及不同目标争键均200/409；两独立连接与第三读验证胜者完整元数据；审核共享同一profile版本源。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-1.7-07",
+    "title": "身份、资格和原记录保留",
+    "current_scope_result": "当前适用断言通过；登记部分后续",
+    "code_test_evidence": [
+      "test_member_profile::test_ordinary_admin_can_update_management_profiles_without_role_changes",
+      "test_integration_profiles_servers::test_profile_email_reset_servers_original_identity_and_all_old_sessions"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json",
+      "artifacts/story17-runtime-20261130T120547755012/result.json"
+    ],
+    "assessment": "真实撤销后维护不恢复资格；资料→邮箱→密码→清单保持原ID/profile/head与资格/角色。未引入登记，不预建。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-1.7-08",
+    "title": "原子保存、故障与结果不明",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_member_profile::test_mid_write_fault_rolls_back_all_metadata_and_retest",
+      "test_member_profile::test_database_busy_definite_no_write",
+      "frontend/tests/member-profile.test.js"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "故障完整回滚、503忙碌、唯一与旧版不覆盖；实际Edge保存后丢响应，仅GET核对、不重放POST。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-1.7-09",
+    "title": "共享隐私与同页可操作性",
+    "current_scope_result": "需修改：INT-R1-F01",
+    "code_test_evidence": [
+      "test_member_profile::test_authorization_privacy_csrf_and_read_only",
+      "frontend/src/member-profile.js:72"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json",
+      "profile-preflight-probe.json",
+      "artifacts/counterexample-edge/result.json",
+      "visual-check.json"
+    ],
+    "assessment": "常规隐私、转义、Tab、长内容、1280/1440/900检查通过；显式资料选择缺少操作前context，真实重置后延迟401期间仍显示旧管理列表。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-1.7-10",
+    "title": "真实前序联动和证据",
+    "current_scope_result": "有保留：受F01影响，不能整体通过",
+    "code_test_evidence": [
+      "test_integration_profiles_servers::test_profile_email_reset_servers_original_identity_and_all_old_sessions"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json",
+      "artifacts/story17-runtime-20261130T120547755012/result.json"
+    ],
+    "assessment": "真实本地API/CLI链、两模式及实际进程重启有独立证据；F01未修复；现实跨组联系/人工核对未发生，人工接受空。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-2.1-01",
+    "title": "管理者完成新增闭环",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_servers::test_head_admin_create_second_member_read_and_restart",
+      "test_servers_fix01::test_y21_f01_saved_object_fields_and_another_member"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "P09→P11同页新增并返回同对象ID/enabled/version/Z时间；其他项保持。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-2.1-02",
+    "title": "名称输入与识别边界",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_servers::test_validation_no_partial_record",
+      "test_servers::test_exact_name_duplicates_and_no_truncation"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "Python strip与前端空白集合一致，内部字符/大小写保留；说明可省略，不加长度/硬件/凭据字段。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-2.1-03",
+    "title": "现有完整名称不重复也不被覆盖",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_servers::test_exact_name_duplicates_and_no_truncation",
+      "test_servers_fix01::test_y21_f01_read_duplicate_and_other_create_never_mutate_saved_fields"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "重复409、原对象字段/版本/时刻不变；独立唯一兜底，无REPLACE。真实停用重复名留后续。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-2.1-04",
+    "title": "有效成员找到同一目标",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_servers::test_head_admin_create_second_member_read_and_restart",
+      "frontend/tests/servers-view.test.js"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "成员和管理页读取同ID、说明、状态；不伪装实际开机/GPU/空闲，无假P07。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-2.1-05",
+    "title": "读写权限及CSRF",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_servers::test_invalid_members_cannot_read_or_write_no_leakage",
+      "test_servers::test_member_cannot_add_forged_role_csrf_and_unimplemented_operations"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "有效数据正向对照；未登录401、无资格403、成员伪造管理拒绝及CSRF拒绝；拒绝无新共享数据。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-2.1-06",
+    "title": "同名和不同名并发新增",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_integration_profiles_servers::test_servers_two_overlapping_independent_connections_third_read"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json",
+      "concurrency-evidence.log"
+    ],
+    "assessment": "屏障重叠、两个独立连接；同名201/409、不同名201/201；第三读检查数量/ID/内容/版本/毫秒。不是登记NFR-2。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-2.1-07",
+    "title": "排队、撤销或重置后的新入口保护",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_servers::test_waiting_writer_rechecks_latest_permission",
+      "test_servers::test_real_revocation_old_member_session_loses_list_and_create",
+      "test_integration_profiles_servers::test_profile_email_reset_servers_original_identity_and_all_old_sessions"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "锁后失权拒绝；真实撤销/重申重审和真实找回旧会话拒绝；Edge context先于清单读写、失败不发业务、丢弃晚响应；真实任免仍后续。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-2.1-08",
+    "title": "故障回滚和数据库忙碌",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "test_servers::test_failure_rolls_back_and_manual_retry",
+      "test_servers::test_write_busy_does_not_save_and_can_retry"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "插入后故障全回滚、锁超时503 DATABASE_BUSY，不误报重复；finally回滚并关闭。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-2.1-09",
+    "title": "提交中及结果不明",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "frontend/tests/servers-fix01.test.js",
+      "frontend/tests/servers.test.js"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "实际Edge响应阶段断开，普通草稿保留，仅一POST；刷新清单核对已保存对象，不重放。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-2.1-10",
+    "title": "加载、空结果和只读",
+    "current_scope_result": "当前适用断言通过",
+    "code_test_evidence": [
+      "frontend/tests/servers-view.test.js",
+      "test_servers_fix01::test_y21_f01_read_duplicate_and_other_create_never_mutate_saved_fields",
+      "test_boundaries"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json"
+    ],
+    "assessment": "加载/失败/空分开；读不改时刻版本，深链接及未知API/缺静态资源错误防护保留。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-2.1-11",
+    "title": "视觉、完整名称与键盘",
+    "current_scope_result": "当前适用断言通过（抽查边界见视觉记录）",
+    "code_test_evidence": [
+      "frontend/tests/servers-view.test.js",
+      "frontend/tests/servers-fix02.test.js"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json",
+      "artifacts/long-server-edge-02/result.json",
+      "visual-check.json"
+    ],
+    "assessment": "实际Edge158.0.4370.45；键盘/状态/焦点，1280×720/100%、1440和窄窗；新增长名称/说明含HTML的管理/成员两端完整DOM与可见截图补验。",
+    "human_result": null
+  },
+  {
+    "ac": "AC-2.1-12",
+    "title": "迁移、持久化与演示",
+    "current_scope_result": "当前适用断言通过；未来范围保留",
+    "code_test_evidence": [
+      "test_servers::test_upgrade_v5_backup_preserves_old_data_and_repeat",
+      "test_servers_fix01::test_y21_f01_v6_upgrade_backup_history_preservation_and_idempotence",
+      "test_servers_fix01::test_y21_f01_empty_initialization_and_repeat",
+      "test_servers_fix02"
+    ],
+    "run_evidence": [
+      "backend-junit.xml",
+      "frontend-tests.log",
+      "artifacts/story17-edge-demo-20261130T120649684898/result.json",
+      "artifacts/story17-edge-development-20261130T120721171274/result.json",
+      "artifacts/integration-migration-result.json"
+    ],
+    "assessment": "空库/v6测试及独立v5真实前序库备份升级、旧数据/历史、外键/幂等；两模式HTTP/实际Edge/进程重启字段保持；排除Git历史用例，不称全量。",
+    "human_result": null
+  }
+]

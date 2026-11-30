@@ -1,0 +1,714 @@
+{
+  "at": "2026-11-30T04:32:50.427Z",
+  "phase": "development",
+  "checks": [
+    {
+      "id": "Y21-F02-save-context-before-post",
+      "passed": true,
+      "actual": [
+        {
+          "actor": 0,
+          "method": "GET",
+          "path": "/api/auth/context",
+          "at": 416552.671288
+        },
+        {
+          "actor": 0,
+          "method": "POST",
+          "path": "/api/management/servers",
+          "at": 416552.695608
+        },
+        {
+          "actor": 0,
+          "method": "GET",
+          "path": "/api/auth/context",
+          "at": 416552.706524
+        },
+        {
+          "actor": 0,
+          "method": "GET",
+          "path": "/api/servers",
+          "at": 416552.71549
+        }
+      ]
+    },
+    {
+      "id": "Y21-F01-initial-fields-read",
+      "passed": true,
+      "actual": {
+        "description": "明确虚构识别说明\n<script>显示为文本</script>",
+        "enabled": true,
+        "id": 3,
+        "name": "修复 development 原平台 A  B 215a4f14",
+        "updated_at": "2026-11-30T04:32:51.612Z",
+        "version": 1
+      }
+    },
+    {
+      "id": "Y21-F03-api-iso-roundtrip",
+      "passed": true,
+      "actual": {
+        "iso": "2026-11-30T04:32:51.612Z",
+        "epoch_ms": 1796013171612
+      }
+    },
+    {
+      "id": "Y21-F03-management-beijing-milliseconds",
+      "passed": true,
+      "actual": {
+        "expected": "2026/11/30 12:32:51.612（北京时间）"
+      }
+    },
+    {
+      "id": "Y21-F01-management-state-display",
+      "passed": true,
+      "actual": {
+        "id": 3,
+        "enabled": true,
+        "version": 1,
+        "updated_at": "2026-11-30T04:32:51.612Z"
+      }
+    },
+    {
+      "id": "Y21-F03-member-beijing-milliseconds",
+      "passed": true,
+      "actual": {
+        "expected": "2026/11/30 12:32:51.612（北京时间）"
+      }
+    },
+    {
+      "id": "Y21-F01-member-same-item-state",
+      "passed": true,
+      "actual": {
+        "sameId": 3
+      }
+    },
+    {
+      "id": "Y21-F02-read-context-before-get",
+      "passed": true,
+      "actual": [
+        {
+          "actor": 1,
+          "method": "GET",
+          "path": "/api/auth/context",
+          "at": 416552.968932
+        },
+        {
+          "actor": 1,
+          "method": "GET",
+          "path": "/api/servers",
+          "at": 416552.977132
+        }
+      ]
+    },
+    {
+      "id": "Y21-F02-verifying-conceals-sensitive-dom",
+      "passed": true,
+      "actual": [
+        {
+          "actor": 0,
+          "method": "GET",
+          "path": "/api/auth/context",
+          "at": 416553.085326
+        }
+      ]
+    },
+    {
+      "id": "Y21-F02-verifying-no-business",
+      "passed": true,
+      "actual": [
+        {
+          "actor": 0,
+          "method": "GET",
+          "path": "/api/auth/context",
+          "at": 416553.085326
+        }
+      ]
+    },
+    {
+      "id": "Y21-F02-context-network-failure",
+      "passed": true,
+      "actual": [
+        {
+          "actor": 0,
+          "method": "GET",
+          "path": "/api/auth/context",
+          "at": 416553.258356
+        }
+      ]
+    },
+    {
+      "id": "Y21-F02-context-failure-no-business",
+      "passed": true,
+      "actual": [
+        {
+          "actor": 0,
+          "method": "GET",
+          "path": "/api/auth/context",
+          "at": 416553.258356
+        }
+      ]
+    },
+    {
+      "id": "Y21-F01-duplicate-no-overwrite",
+      "passed": true,
+      "actual": {
+        "id": 3,
+        "updated_at": "2026-11-30T04:32:51.612Z"
+      }
+    },
+    {
+      "id": "Y21-F02-unknown-retains-draft-one-post",
+      "passed": true,
+      "actual": [
+        {
+          "actor": 0,
+          "method": "GET",
+          "path": "/api/auth/context",
+          "at": 416553.599329
+        },
+        {
+          "actor": 0,
+          "method": "POST",
+          "path": "/api/management/servers",
+          "at": 416553.608018
+        }
+      ]
+    },
+    {
+      "id": "Y21-F02-unknown-reconcile-no-replay",
+      "passed": true,
+      "actual": [
+        {
+          "actor": 0,
+          "method": "GET",
+          "path": "/api/auth/context",
+          "at": 416553.599329
+        },
+        {
+          "actor": 0,
+          "method": "POST",
+          "path": "/api/management/servers",
+          "at": 416553.608018
+        },
+        {
+          "actor": 0,
+          "method": "GET",
+          "path": "/api/auth/context",
+          "at": 416553.666974
+        },
+        {
+          "actor": 0,
+          "method": "GET",
+          "path": "/api/servers",
+          "at": 416553.675735
+        }
+      ]
+    },
+    {
+      "id": "Y21-F02-synthetic-suspend-discards-late-list",
+      "passed": true,
+      "actual": {
+        "lifecycle": "synthetic pagehide",
+        "pausedStage": "GET Response"
+      }
+    },
+    {
+      "id": "real-revoke-fixture",
+      "passed": true,
+      "actual": {
+        "target": 2,
+        "business": "existing real revoke"
+      }
+    },
+    {
+      "id": "Y21-F02-preflight-revoked-no-business",
+      "passed": true,
+      "actual": [
+        {
+          "actor": 1,
+          "method": "GET",
+          "path": "/api/auth/context",
+          "at": 416554.081158
+        },
+        {
+          "actor": 1,
+          "method": "GET",
+          "path": "/api/auth/context",
+          "at": 416554.089941
+        }
+      ]
+    },
+    {
+      "id": "restore-fixture-real-reapply",
+      "passed": true,
+      "actual": {
+        "status": 200
+      }
+    },
+    {
+      "id": "restore-fixture-real-review",
+      "passed": true,
+      "actual": {
+        "target": 2
+      }
+    },
+    {
+      "id": "window-1440-no-page-overflow",
+      "passed": true,
+      "actual": {
+        "width": 1440,
+        "height": 720,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "id": "window-900-no-page-overflow",
+      "passed": true,
+      "actual": {
+        "width": 900,
+        "height": 720,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "id": "window-640-no-page-overflow",
+      "passed": true,
+      "actual": {
+        "width": 640,
+        "height": 720,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "id": "Y21-F01-reads-and-revocation-preserve-fields",
+      "passed": true,
+      "actual": {
+        "description": "明确虚构识别说明\n<script>显示为文本</script>",
+        "enabled": true,
+        "id": 3,
+        "name": "修复 development 原平台 A  B 215a4f14",
+        "updated_at": "2026-11-30T04:32:51.612Z",
+        "version": 1
+      }
+    }
+  ],
+  "requests": [
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416551.787343
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416551.797539
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 416551.830324
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "at": 416551.839368
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416551.952349
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416551.960879
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.233462
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.243178
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 416552.271059
+    },
+    {
+      "actor": 1,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "at": 416552.276476
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.387952
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.395455
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.499755
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.500523
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.54595
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.559167
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416552.569274
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.671288
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 416552.689582
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/management/servers",
+      "at": 416552.695608
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.706524
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416552.71549
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416552.759096
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.868086
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.86892
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.878887
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416552.886995
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416552.968932
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416552.977132
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416553.085326
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416553.152977
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416553.258356
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416553.378392
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416553.39031
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416553.398196
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416553.464058
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/management/servers",
+      "at": 416553.474002
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416553.551246
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416553.599329
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/management/servers",
+      "at": 416553.608018
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416553.666974
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416553.675735
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416553.785427
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416553.794992
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416553.971339
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416553.97908
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416553.987239
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 416554.064075
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/management/members/2/revoke",
+      "at": 416554.068893
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416554.081158
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416554.089941
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/me/membership-application",
+      "at": 416554.201272
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/management/members/profiles/2",
+      "at": 416554.209417
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 416554.217133
+    },
+    {
+      "actor": 1,
+      "method": "POST",
+      "path": "/api/me/membership-application",
+      "at": 416554.221833
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/me/membership-application",
+      "at": 416554.234938
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 416554.242926
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/management/members/applications/2/review",
+      "at": 416554.246758
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 416554.258731
+    },
+    {
+      "actor": 1,
+      "method": "POST",
+      "path": "/api/auth/notices/ack",
+      "at": 416554.262936
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416554.336274
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416554.337664
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 416554.345631
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416554.353032
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 416554.555551
+    }
+  ],
+  "screenshots": [
+    "development-2026-11-30T04-32-50-426Z-saved-state-1280.png",
+    "development-2026-11-30T04-32-50-426Z-member-state-1280.png",
+    "development-2026-11-30T04-32-50-426Z-verifying.png",
+    "development-2026-11-30T04-32-50-426Z-context-error.png",
+    "development-2026-11-30T04-32-50-426Z-unknown-submit.png",
+    "development-2026-11-30T04-32-50-426Z-real-revocation.png",
+    "development-2026-11-30T04-32-50-426Z-window-1440.png",
+    "development-2026-11-30T04-32-50-426Z-window-900.png",
+    "development-2026-11-30T04-32-50-426Z-window-640.png"
+  ],
+  "tool_errors": [],
+  "limitations": [
+    "Edge headless=new经CDP真实键盘/DOM/网络；不是A亲手验收",
+    "请求延迟/断开由CDP拦截注入，合成生命周期事件单列"
+  ],
+  "independent_close": false,
+  "human_acceptance": null,
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.45",
+    "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.4"
+  },
+  "result": "passed"
+}

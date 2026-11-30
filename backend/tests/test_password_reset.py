@@ -10,7 +10,7 @@ from werkzeug.security import check_password_hash
 
 from app import create_app
 from app.data.database import opened
-from app.data.migrations import MIGRATIONS, upgrade, validate
+from app.data.migrations import MIGRATIONS, scripts, upgrade, validate
 from app.infrastructure.mail import MailDependency
 from app.services import password_reset as service
 from test_auth import register, login
@@ -341,9 +341,9 @@ def test_restart_and_new_schema_upgrade_preserve_records(owner, app, tmp_path):
     with opened(old) as db:
         db.execute("INSERT INTO accounts(login_name,login_key,email,email_key,password_hash,created_at) VALUES('Old19','old19','old19@example.org','old19@example.org','fictional-hash',1)")
         original=[tuple(r) for r in db.execute('SELECT * FROM accounts')]
-    result=upgrade(old); assert result['version']==5 and result['applied']==1 and result['backup']
+    result=upgrade(old); assert result['version']==len(scripts()) and result['applied']==len(scripts())-4 and result['backup']
     with opened(old) as db:
-        assert validate(db)==5 and [tuple(r) for r in db.execute('SELECT * FROM accounts')]==original
+        assert validate(db)==len(scripts()) and [tuple(r) for r in db.execute('SELECT * FROM accounts')]==original
         assert db.execute('SELECT count(*) FROM reset_grants').fetchone()[0]==0
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("INSERT INTO reset_grants(token_hash,account_id,email_version,auth_version,challenge_id,expires_at) VALUES('fictional',999,1,1,999,1)")

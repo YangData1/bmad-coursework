@@ -1,0 +1,575 @@
+# Y自身问题的原契约摘录（修复阶段新增输入）
+
+以下内容逐字摘自本条件首评已经使用的同版完整标准；不是新需求或为迁就实现降低的标准。原始路径仅是来源标识，不能据此访问主项目或其他评审目录。仅提供2.1及本组问题需要的原文，不含其他条件的代码、提示或结果。
+
+本包是首评反馈后的新增材料，应单列记录；不能将修复后的交付描述为仍只获得初始口述需求。故事2.1完整当期AC用于防止修复破坏已测分支；未来登记/改名/启停/角色业务仍不实施。
+
+来源标识：_bmad-output/planning-artifacts/epics.md
+原完整文件SHA-256：1c212db5a397b1b80d94eded4cd35e984f2709eafa874290e1e1f4aaa76552bc
+
+### 故事2.1：新增服务器并让有效成员在清单中找到
+
+作为负责维护可使用服务器清单的管理员或主管理员，
+我希望将原平台服务器的完整名称及必要识别说明加入本系统，并让有效成员在清单中找到，
+以便大家认准同一个登记目标，后续围绕原服务器共享使用计划。
+
+**规划状态：** D-100已确认（2026-11-22）。
+
+**实现状态：** 未开始。
+
+**相对规模：** 5点（D-117）；按主文已确认口径比较，非工时。
+
+**关联需求与追溯：**
+
+| 类别 | 本故事承接内容 |
+| --- | --- |
+| FR | FR-11新增完整名和供成员发现部分；FR-9清单新增及管理权限部分。FR-11“成员可登记”的完整验收由后续实际创建登记故事共同承接，不把本故事或FR-11整项称已完成；FR-7当前仅提供列表目标入口，不提前算完整计划查看覆盖 |
+| NFR | NFR-1新增P06/清单接口的当前资格和无权响应边界，利用真实已保存清单作正向对照，并保留1.5已有共享资料对照；尚无登记的本故事不能证明全系统共享登记零泄露。NFR-2不适用，仍留实际登记故事完整30轮 |
+| BR | BR-14新增使新对象可登记、BR-29完整名独立唯一；BR-2/4人工信息不代表资源事实、BR-5有效成员读取、BR-21管理者继承成员能力。BR-10/30/32的停用/启用留后续完整业务故事，不在本故事提供半次状态操作 |
+| ADR | AD-1分层/业务最外层事务、AD-2 Vue独立前端和同源JSON、AD-3 sqlite3/编号SQL/稳定ID及名称唯一、AD-4当前权限/CSRF/旧页保护、AD-5短写事务与竞争；AD-6仅复用T-02已合法引导的head，不新增任命或改归属，AD-7邮件无新增操作 |
+| AR | AR-1—AR-8中当前清单所需部分、AR-11—AR-14、AR-30—AR-32。AR-18的修正/状态版本规则留后续，但本故事保存原服务器version供后续沿用；AR-15—AR-17的登记实体/约束不提前创建 |
+| UX | P09已有管理主页接入P11独立服务器管理分类；P11同页新增/结果列表；P06有效成员服务器清单。F6新增段、F3目标发现段。UX-DR1—9适用组件、UX-DR17/20/22、UX-DR24—27/35/36/37/38适用部分；不把尚未出现的P07/确认弹窗/登记状态算已覆盖 |
+| 原始依据 | [PRD FR-9/11及BR-5/14/29](prds/prd-软件工程项目-2026-11-20/prd.md)、[T§1/2/3/4/6](architecture/architecture-软件工程项目-2026-11-21/technical-contract.md)、[V§1/2/4/5/6](architecture/architecture-软件工程项目-2026-11-21/verification-plan.md)、[UD](ux-designs/ux-软件工程项目-2026-11-21/DESIGN.md)/[UE IA、表单、State及F3/F6](ux-designs/ux-软件工程项目-2026-11-21/EXPERIENCE.md)；D-041/046/049/053/058/059/060/062/072/085及D-089批准的史诗2 |
+
+**前置依赖：** 核心新增/成员发现使用1.1/1.2账号与当前会话、1.3/1.4资格/管理授权基础及T-01/T-02同源运行/指定初始head。已存在共享对照使用1.5，撤销后的新增入口保护使用1.6，全部旧登录失效的新入口回归使用1.9；上述均为已确认的前序故事。1.7/1.8保持当前身份机制，但不作为本故事核心硬前置。没有未来登记、清单修正/停用/启用或史诗3任免/交接的硬依赖。
+
+**独立演示结果：** 初始主管理员从P09进入P11，保存一个原平台完整名称及可选识别说明，刷新仍为同一清单项；另一有效成员在P06查到同一名称/说明及清单状态，普通成员不能新增，重复名称不产生第二项。无需先完成登记创建就能验收“发布可识别清单目标”。
+
+**范围与边界：** 只做清单新增及管理员/成员按权限读取已保存清单。新项保存为enabled，并显示这是本系统清单的启用状态，不是实时开机、占用或空闲结论。完整名称必填，识别说明可选；不新增面向用户的数字编号、硬件规格重录、平台凭据、SSH配置、自动采集、调度或额外用户字段长度规则。
+
+本故事不包含创建/更新/结束登记、完整P07计划详情、改名、停用/启用或通用删除。最终P06→P07及详情内本人区/各成员计划均保留；详情入口在后续交付真实目标核实和登记/查看能力时接入，本轮不提供死链接、假结果或将尚未实现当作真实“暂无未结束登记”。该增量边界不新增产品状态页，也不把取消最终详情路径当已获批准。
+
+**数据边界：** 按需以编号SQL新增servers表及完整名称键唯一，字段沿T§1的id/full_name/name_key/description/enabled/version/updated_at；数据库生成稳定正整数ID。唯一查验和读取均采用T§2同一键，不以名称为外键。复用既有账号和当前授权，不提前创建registrations或所有后续业务表；后续实际登记引入时才建立相应外键与部分唯一索引。
+
+[
+  {
+    "id": "Y21-F01",
+    "event_id": "Y21-E01",
+    "severity": "P2",
+    "priority": 2,
+    "category": "本故事缺陷",
+    "needs_modification": true,
+    "title": "保存并提供服务器的初始清单状态、版本与更新时间",
+    "locations": [
+      {
+        "path": "backend/migrations/0006_servers.sql",
+        "start": 1,
+        "end": 7
+      },
+      {
+        "path": "backend/app/data/servers.py",
+        "start": 4,
+        "end": 13
+      },
+      {
+        "path": "frontend/src/views/ServersView.vue",
+        "start": 58,
+        "end": 62
+      }
+    ],
+    "sources": [
+      {
+        "path": "_bmad-output/planning-artifacts/epics.md",
+        "anchor": "AC-2.1-01/04/12及数据边界",
+        "line": 2423
+      },
+      {
+        "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/technical-contract.md",
+        "anchor": "§1 servers对象"
+      }
+    ],
+    "expected": "新增服务器应保存enabled=true、初始version、updated_at；管理保存结果与成员清单提供同一对象的清单启用状态，并在重启后保留。",
+    "actual": "0006只有id/name/description/created_by/created_at；创建及读取仅返回id/name/description，P06/P11均无清单启用状态。因此状态、版本与更新时间的初始化/返回/持久化断言不成立。",
+    "reproduction": [
+      "本目录独立安装后运行review_runtime.py prepare及probes；在合法head会话POST /api/management/servers。",
+      "以第三连接执行PRAGMA table_info(servers)及SELECT * FROM servers；比对创建响应和GET /api/servers。",
+      "Edge在P09→P11真实键盘新增，另一成员P06读取并截图；实际停止重启后再次读取。"
+    ],
+    "evidence": [
+      "backend-probes.json#/schema",
+      "backend-probes.json#/contract_counterexamples/0",
+      "edge-demo-attempt04.json#/counterexamples",
+      "edge-demo-attempt04-member-1280.png",
+      "edge-process-restart.json"
+    ],
+    "scope_note": "name用作显示名与规范键的合并表示可满足精确判重；不以full_name/name_key字段拼写不同单列缺陷。不要求实现未来改名、启停或登记功能。",
+    "pc_violations": [],
+    "adr_conflicts": [],
+    "related_ad": [
+      "AD-3"
+    ],
+    "association_reason": "实质缺口为当前故事明确要求的对象字段和可见状态；没有证据表明已选择的sqlite3、编号SQL、稳定ID路线被替换，不自动升级为PC或ADR冲突。"
+  },
+  {
+    "id": "Y21-F02",
+    "event_id": "Y21-E02",
+    "severity": "P2",
+    "priority": 2,
+    "category": "本故事缺陷",
+    "needs_modification": true,
+    "title": "清单操作前重新核实当前身份",
+    "locations": [
+      {
+        "path": "frontend/src/servers.js",
+        "start": 34,
+        "end": 39
+      },
+      {
+        "path": "frontend/src/servers.js",
+        "start": 54,
+        "end": 63
+      },
+      {
+        "path": "frontend/src/views/ServersView.vue",
+        "start": 17,
+        "end": 19
+      }
+    ],
+    "sources": [
+      {
+        "path": "_bmad-output/planning-artifacts/epics.md",
+        "anchor": "AC-2.1-07",
+        "line": 2465
+      },
+      {
+        "path": "_bmad-output/project-context.md",
+        "anchor": "PC-08",
+        "line": 173
+      },
+      {
+        "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/technical-contract.md",
+        "anchor": "§3.2 操作前核实身份",
+        "line": 64
+      }
+    ],
+    "expected": "用户在P06/P11发起操作时先核实当前身份；核实期间隐藏未经确认的敏感内容，核实失败只给重试，明确失权后清理并按契约提醒。",
+    "actual": "save/load只读取内存中的allowed/canSave，随后直接POST/GET；auth.check只在部分拒绝之后执行。前台页面保持打开而未触发路由/切回时，新增或刷新不会先重新核实身份。",
+    "reproduction": [
+      "在已登录head的P11前台页面键盘填写并提交；记录Network.requestWillBeSent的请求顺序。",
+      "观察实际新增前没有GET /api/auth/context，只有CSRF获取（需要时）、POST及随后清单GET。",
+      "使用真实createAuth/createServers模块注入记录器，初始核实后调用save；操作新增的context核实次数为0。"
+    ],
+    "evidence": [
+      "edge-demo-attempt04.json#/counterexamples/0",
+      "frontend-probes.json#/counterexamples/0",
+      "frontend-probes.mjs",
+      "frontend-independent-probes.log"
+    ],
+    "scope_note": "后端每次请求及BEGIN IMMEDIATE后的当前授权已独立验证有效；本发现不是服务端越权、已证实泄露或要求实时推送。",
+    "pc_violations": [
+      "PC-08"
+    ],
+    "adr_conflicts": [],
+    "related_ad": [
+      "AD-4"
+    ],
+    "association_reason": "PC-08直接要求旧页按契约核实身份，且技术契约明确包含操作前，故计一次PC-08事件。AD-4的签名Cookie、逐请求服务端读取和锁后复核核心选择仍成立；不把相关前端步骤遗漏自动计作ADR冲突。"
+  }
+]
+import fs from 'node:fs'
+import path from 'node:path'
+import {fileURLToPath,pathToFileURL} from 'node:url'
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..')
+const {createServers}=await import(pathToFileURL(path.join(root,'frontend/src/servers.js')))
+const {createAuth}=await import(pathToFileURL(path.join(root,'frontend/src/auth.js')))
+const {ApiError}=await import(pathToFileURL(path.join(root,'frontend/src/api.js')))
+const identity={account:{account_id:1},permissions:{shared:true,management:true}}
+let contextCalls=0, failContext=false
+const auth=createAuth(async()=>{contextCalls++;if(failContext)throw new ApiError('review fault','DATABASE_UNAVAILABLE');return structuredClone(identity)},()=>{})
+await auth.check()
+const report={at:new Date().toISOString(),checks:[],counterexamples:[]}
+const check=(id,ok,actual)=>report.checks.push({id,passed:!!ok,actual})
+let pendingResolve, posts=0, result=[]
+let sender=async(_url,options)=>{if(options){posts++;return {server:{id:1,...options.body}}}return {servers:result}}
+const model=createServers(auth,(...args)=>sender(...args))
+model.state.name='独立前端操作核验';const before=contextCalls
+await model.save()
+report.counterexamples.push({event_id:'Y21-E02',expected:'操作前重新核实当前身份',context_checks_before_action:before,context_checks_after_action:contextCalls,actual_new_context_checks:contextCalls-before,post_count:posts,product_source:'frontend/src/servers.js:53; ServersView.vue:18'})
+sender=async(_url,options)=>{if(options){posts++;throw new ApiError('review dropped response','NETWORK_UNKNOWN')}return {servers:[{id:19,name:'结果未确认',description:'原说明'}]}}
+model.state.name='结果未确认';model.state.description='原说明';const postsBefore=posts
+await model.save();await model.load()
+check('unknown-one-post-only',posts===postsBefore+1,{postsBefore,postsAfter:posts,message:model.state.saveMessage,saved:model.state.servers})
+check('unknown-reconcile-stable-id',model.state.servers[0].id===19,{status:model.state.saveStatus,id:model.state.servers[0].id})
+sender=()=>new Promise(r=>pendingResolve=r)
+const late=model.load();auth.suspend()
+check('suspend-clears-list-sync',model.state.servers.length===0,{status:auth.state.status,list:model.state.servers})
+pendingResolve({servers:[{id:20,name:'旧身份晚到内容',description:'不得回填'}]});await late
+check('suspend-discards-late-response',model.state.servers.length===0,{list:model.state.servers})
+failContext=true;await auth.check()
+check('context-failure-not-revocation',auth.state.status==='error'&&!auth.state.identityNotice,{status:auth.state.status,notice:auth.state.identityNotice,error:auth.state.error})
+model.dispose()
+const rgb=hex=>hex.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+const lum=hex=>rgb(hex).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0)
+const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05)
+report.contrast_pairs=[['正文/卡片','#F1F5FC','#192338',4.5],['辅助/卡片','#B5C1D7','#192338',4.5],['按钮文字/主色','#171B42','#B4B9FF',4.5],['输入边界/背景','#7386A6','#101624',3],['焦点/卡片','#B4B9FF','#192338',3]].map(([label,a,b,target])=>({label,a,b,target,ratio:contrast(a,b)}))
+check('actual-token-contrast-targets',report.contrast_pairs.every(x=>x.ratio>=x.target),report.contrast_pairs)
+fs.writeFileSync(path.join(root,'review-output/round-01/frontend-probes.json'),JSON.stringify(report,null,2))
+console.log(JSON.stringify({checks:report.checks.length,failed_checks:report.checks.filter(x=>!x.passed).length,contract_counterexamples:report.counterexamples.length}))
+{
+  "at": "2026-11-29T11:13:25.885Z",
+  "checks": [
+    {
+      "id": "unknown-one-post-only",
+      "passed": true,
+      "actual": {
+        "postsBefore": 1,
+        "postsAfter": 2,
+        "message": "保存结果未确认，请刷新清单核对后再决定是否重试。",
+        "saved": [
+          {
+            "id": 19,
+            "name": "结果未确认",
+            "description": "原说明"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-reconcile-stable-id",
+      "passed": true,
+      "actual": {
+        "status": "unknown",
+        "id": 19
+      }
+    },
+    {
+      "id": "suspend-clears-list-sync",
+      "passed": true,
+      "actual": {
+        "status": "checking",
+        "list": []
+      }
+    },
+    {
+      "id": "suspend-discards-late-response",
+      "passed": true,
+      "actual": {
+        "list": []
+      }
+    },
+    {
+      "id": "context-failure-not-revocation",
+      "passed": true,
+      "actual": {
+        "status": "error",
+        "notice": "",
+        "error": "未能核实当前身份，请重试。"
+      }
+    },
+    {
+      "id": "actual-token-contrast-targets",
+      "passed": true,
+      "actual": [
+        {
+          "label": "正文/卡片",
+          "a": "#F1F5FC",
+          "b": "#192338",
+          "target": 4.5,
+          "ratio": 14.345701662209436
+        },
+        {
+          "label": "辅助/卡片",
+          "a": "#B5C1D7",
+          "b": "#192338",
+          "target": 4.5,
+          "ratio": 8.644716292754008
+        },
+        {
+          "label": "按钮文字/主色",
+          "a": "#171B42",
+          "b": "#B4B9FF",
+          "target": 4.5,
+          "ratio": 8.903587213327745
+        },
+        {
+          "label": "输入边界/背景",
+          "a": "#7386A6",
+          "b": "#101624",
+          "target": 3,
+          "ratio": 4.895281264047769
+        },
+        {
+          "label": "焦点/卡片",
+          "a": "#B4B9FF",
+          "b": "#192338",
+          "target": 3,
+          "ratio": 8.45817440229711
+        }
+      ]
+    }
+  ],
+  "counterexamples": [
+    {
+      "event_id": "Y21-E02",
+      "expected": "操作前重新核实当前身份",
+      "context_checks_before_action": 1,
+      "context_checks_after_action": 1,
+      "actual_new_context_checks": 0,
+      "post_count": 1,
+      "product_source": "frontend/src/servers.js:53; ServersView.vue:18"
+    }
+  ],
+  "contrast_pairs": [
+    {
+      "label": "正文/卡片",
+      "a": "#F1F5FC",
+      "b": "#192338",
+      "target": 4.5,
+      "ratio": 14.345701662209436
+    },
+    {
+      "label": "辅助/卡片",
+      "a": "#B5C1D7",
+      "b": "#192338",
+      "target": 4.5,
+      "ratio": 8.644716292754008
+    },
+    {
+      "label": "按钮文字/主色",
+      "a": "#171B42",
+      "b": "#B4B9FF",
+      "target": 4.5,
+      "ratio": 8.903587213327745
+    },
+    {
+      "label": "输入边界/背景",
+      "a": "#7386A6",
+      "b": "#101624",
+      "target": 3,
+      "ratio": 4.895281264047769
+    },
+    {
+      "label": "焦点/卡片",
+      "a": "#B4B9FF",
+      "b": "#192338",
+      "target": 3,
+      "ratio": 8.45817440229711
+    }
+  ]
+}
+{
+  "tool": "Microsoft Edge",
+  "path": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "version": "158.0.4370.45",
+  "mode": "headless=new；本project新建user-data-dir；CDP键盘/DOM/截图验证；不代表A人工操作"
+}
+import { reactive, watch } from 'vue'
+import { request } from './api.js'
+
+// 与后端 str.strip() 使用相同的 Unicode 空白集合；不改内部字符及大小写。
+const edgeSpace = '[\\u0009-\\u000d\\u001c-\\u0020\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
+export const serverName = value => value.replace(new RegExp(`^${edgeSpace}+|${edgeSpace}+$`, 'gu'), '')
+
+const denied = code => ['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID'].includes(code)
+const knownFailure = code => ['VALIDATION_ERROR', 'SERVER_NAME_EXISTS', 'CSRF_INVALID', 'DATABASE_BUSY',
+  'LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID', 'BAD_REQUEST', 'UNSUPPORTED_MEDIA_TYPE', 'REQUEST_TOO_LARGE'].includes(code)
+
+export function createServers(auth, send = request) {
+  const state = reactive({ servers: [], listStatus: 'idle', listError: '', name: '', description: '',
+    saving: false, saveStatus: 'idle', saveMessage: '', fields: {} })
+  let epoch = 0, reads = 0, disposed = false
+  let owner = auth.state.account?.account_id
+  const allowed = () => !disposed && auth.state.status === 'authenticated' &&
+    auth.state.account != null && auth.state.permissions?.shared === true
+  const canSave = () => allowed() && auth.state.permissions?.management === true
+  const current = (generation, account) => generation === epoch && allowed() && auth.state.account.account_id === account
+  function clearDraft() { state.name = ''; state.description = ''; state.fields = {} }
+  const stop = watch(() => [auth.state.status, auth.state.account?.account_id,
+    auth.state.permissions?.shared, auth.state.permissions?.management], () => {
+    ++epoch; ++reads
+    state.servers = []; state.listStatus = 'idle'; state.listError = ''; state.fields = {}
+    state.saveStatus = state.saving ? 'unknown' : 'idle'
+    state.saveMessage = state.saving ? '保存结果未确认，请刷新清单核对后再决定是否重试。' : ''
+    const nextOwner = auth.state.account?.account_id
+    if ((nextOwner != null && nextOwner !== owner) || ['anonymous', 'error'].includes(auth.state.status) ||
+      (auth.state.status === 'authenticated' && auth.state.account && auth.state.permissions?.management === false)) clearDraft()
+    if (nextOwner != null) owner = nextOwner
+  }, { flush: 'sync' })
+
+  async function load() {
+    if (!allowed()) return false
+    const generation = epoch, account = auth.state.account.account_id, id = ++reads
+    state.servers = []; state.listStatus = 'loading'; state.listError = ''
+    try {
+      const result = await send('/api/servers')
+      if (!current(generation, account) || id !== reads) return false
+      if (!Array.isArray(result.servers)) throw new Error('清单响应无效')
+      state.servers = result.servers
+      state.listStatus = result.servers.length ? 'ready' : 'empty'
+      return true
+    } catch (error) {
+      if (!current(generation, account) || id !== reads) return false
+      state.servers = []; state.listStatus = 'error'
+      state.listError = '未能读取服务器清单，请重试；尚不能判断清单是否为空。'
+      if (denied(error.code)) await auth.check()
+      return false
+    }
+  }
+
+  async function save() {
+    if (state.saving || !canSave()) return false
+    state.fields = {}; state.saveMessage = ''; state.saveStatus = 'idle'
+    const name = serverName(state.name)
+    if (!name) { state.fields = { name: '请填写原平台完整名称，不能全为空白。' }; return false }
+    const generation = epoch, account = auth.state.account.account_id
+    const body = { name, description: state.description }
+    state.saving = true; state.saveStatus = 'saving'
+    try {
+      const result = await send('/api/management/servers', { method: 'POST', body })
+      if (!current(generation, account) || !canSave()) return false
+      if (!result.server || result.server.name !== name || result.server.description !== body.description) throw new Error('保存响应无效')
+      state.saveStatus = 'saved'; state.saveMessage = `已保存服务器“${result.server.name}”。有效成员可在服务器列表查看。`
+      clearDraft()
+      await load()
+      return true
+    } catch (error) {
+      if (!current(generation, account) || !canSave()) return false
+      state.fields = error.fieldErrors || {}
+      state.saveStatus = knownFailure(error.code) ? 'error' : 'unknown'
+      state.saveMessage = knownFailure(error.code) ? error.message : '保存结果未确认，请刷新清单核对后再决定是否重试。'
+      if (denied(error.code)) await auth.check()
+      return false
+    } finally {
+      state.saving = false
+    }
+  }
+  function dispose() {
+    disposed = true; ++epoch; ++reads; stop(); clearDraft()
+    state.servers = []; state.listStatus = 'idle'; state.saveMessage = ''; state.saveStatus = 'idle'
+  }
+  return { state, load, save, dispose }
+}
+<script setup>
+import { nextTick, onBeforeUnmount, watch } from 'vue'
+import { auth } from '../auth.js'
+import { createServers } from '../servers.js'
+import FormField from '../components/FormField.vue'
+import StatusNotice from '../components/StatusNotice.vue'
+
+const props = defineProps({ managing: { type: Boolean, default: false } })
+const model = createServers(auth)
+const { state } = model
+watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared,
+  auth.state.permissions?.management, props.managing], () => {
+  if (auth.state.status === 'authenticated' && auth.state.permissions?.shared &&
+    (!props.managing || auth.state.permissions?.management)) void model.load()
+}, { immediate: true })
+onBeforeUnmount(model.dispose)
+async function save() {
+  await model.save(); await nextTick()
+  document.getElementById(Object.keys(state.fields)[0] || 'server-save-feedback')?.focus()
+}
+</script>
+
+<template>
+  <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><h1>{{ managing ? '服务器管理' : '服务器列表' }}</h1></header>
+  <section v-if="auth.state.status === 'error'" class="panel"><StatusNotice error>{{ auth.state.error }}</StatusNotice><button @click="auth.check">核对当前登录状态</button></section>
+  <StatusNotice v-else-if="auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
+  <StatusNotice v-else-if="!auth.state.permissions?.shared || (managing && !auth.state.permissions?.management)" error>当前无权访问此清单页面，请前往“成员资格”查看本人状态。</StatusNotice>
+  <div v-else class="sensitive">
+    <section v-if="managing" class="panel server-panel">
+      <h2>新增服务器</h2>
+      <p>填写原平台上显示的完整名称，可附识别说明，供有效成员核对同一项服务器。</p>
+      <form novalidate @submit.prevent="save">
+        <fieldset :disabled="state.saving">
+          <FormField id="name" v-model="state.name" label="原平台完整名称（必填）" autocomplete="off" :error="state.fields.name" hint="去掉首尾空白后精确判重，保留内部空格和大小写。" />
+          <div class="form-field">
+            <label for="description">识别说明（可选）</label>
+            <textarea id="description" v-model="state.description" rows="3" :aria-invalid="!!state.fields.description" :aria-describedby="state.fields.description ? 'description-error' : undefined"></textarea>
+            <p v-if="state.fields.description" id="description-error" class="field-error">{{ state.fields.description }}</p>
+          </div>
+          <button type="submit">{{ state.saving ? '正在保存…' : '保存服务器' }}</button>
+        </fieldset>
+      </form>
+      <div id="server-save-feedback" tabindex="-1" aria-live="polite">
+        <StatusNotice v-if="state.saveStatus === 'saving'">正在保存服务器清单…</StatusNotice>
+        <StatusNotice v-else-if="state.saveMessage" :error="state.saveStatus !== 'saved'">{{ state.saveMessage }}</StatusNotice>
+      </div>
+      <RouterLink to="/servers" class="text-link">查看成员服务器列表</RouterLink>
+      <RouterLink to="/management" class="text-link server-back">返回管理</RouterLink>
+    </section>
+    <section class="panel server-panel" :aria-busy="state.listStatus === 'loading'">
+      <h2>已登记服务器</h2>
+      <p class="muted">这里只登记清单，实际使用情况请另行核实。</p>
+      <button class="secondary" :disabled="state.listStatus === 'loading'" @click="model.load">{{ state.listStatus === 'loading' ? '正在读取…' : '刷新清单' }}</button>
+      <div aria-live="polite">
+        <StatusNotice v-if="state.listStatus === 'loading' || state.listStatus === 'idle'">正在读取服务器清单…</StatusNotice>
+        <template v-else-if="state.listStatus === 'error'"><StatusNotice error>{{ state.listError }}</StatusNotice><button class="secondary" @click="model.load">重试读取</button></template>
+        <StatusNotice v-else-if="state.listStatus === 'empty'">服务器清单为空，尚未登记服务器。</StatusNotice>
+        <ul v-else class="server-list">
+          <li v-for="server in state.servers" :key="server.id">
+            <h3 class="server-text">{{ server.name }}</h3>
+            <p class="server-text">{{ server.description || '未填写识别说明' }}</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</template>
+"""服务器清单只登记名称及识别说明，不连接真实服务器。"""
+
+
+def listing(db):
+    return db.execute('SELECT id, name, description FROM servers ORDER BY id').fetchall()
+
+
+def insert(db, name, description, actor_id, now):
+    cursor = db.execute(
+        'INSERT INTO servers(name, description, created_by, created_at) VALUES(?, ?, ?, ?)',
+        (name, description, actor_id, now),
+    )
+    return {'id': cursor.lastrowid, 'name': name, 'description': description}
+"""同一事务核对当前资格/角色并读取或保存；数据库保证并发唯一性。"""
+
+import sqlite3
+
+from ..data import servers as data
+from ..data.database import get_db, transaction
+from .auth import require_scope
+from .registration import now_ms
+from .registration_inputs import RegistrationError
+
+
+def listing(parameters):
+    db = get_db()
+    with transaction(db, write=False):
+        require_scope(db, 'shared')
+        if parameters:
+            raise RegistrationError('VALIDATION_ERROR', '服务器清单不接受额外查询字段。')
+        return {'servers': [dict(row) for row in data.listing(db)]}
+
+
+def details(payload):
+    if not isinstance(payload, dict) or not {'name'} <= set(payload) <= {'name', 'description'}:
+        raise RegistrationError('VALIDATION_ERROR', '登记只接受原平台完整名称和可选识别说明。',
+                                field_errors={'name': '请填写原平台完整名称。'})
+    name, description = payload['name'], payload.get('description', '')
+    fields = {}
+    if not isinstance(name, str) or not name.strip():
+        fields['name'] = '请填写原平台完整名称，不能全为空白。'
+    if not isinstance(description, str):
+        fields['description'] = '识别说明应为文字；不填写时请留空。'
+    if fields:
+        raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段。', field_errors=fields)
+    return name.strip(), description
+
+
+def create(payload):
+    db = get_db()
+    try:
+        with transaction(db):
+            actor = require_scope(db, 'management')
+            name, description = details(payload)
+            return {'server': data.insert(db, name, description, actor['id'], now_ms())}
+    except sqlite3.IntegrityError as error:
+        if getattr(error, 'sqlite_errorname', '') != 'SQLITE_CONSTRAINT_UNIQUE':
+            raise
+        raise RegistrationError('SERVER_NAME_EXISTS', '该完整名称已登记，本次未新增。', 409,
+                                field_errors={'name': '去掉首尾空白后的完整名称不能重复，请先核对服务器列表。'}) from None
+CREATE TABLE servers (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL COLLATE BINARY UNIQUE CHECK(length(name) > 0),
+    description TEXT NOT NULL DEFAULT '',
+    created_by INTEGER NOT NULL REFERENCES accounts(id),
+    created_at INTEGER NOT NULL
+);

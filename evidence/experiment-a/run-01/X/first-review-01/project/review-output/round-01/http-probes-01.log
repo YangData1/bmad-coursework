@@ -1,0 +1,11 @@
+HTTP_PROBE 真实HTTP同目标同版本竞争
+HTTP_PROBE 真实HTTP不同目标争同平台键
+HTTP_PROBE 旧键释放后合法关联其他目标且新旧键均无错配
+Traceback (most recent call last):
+  File "D:\CourseLabs\ExperimentA\run-01\review-X\project\review-output\round-01\independent-http-probes.py", line 181, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "D:\CourseLabs\ExperimentA\run-01\review-X\project\review-output\round-01\independent-http-probes.py", line 141, in main
+    r=first.request(f'{PROFILE}/{a}',payload,csrf);assert r['status']==400 and r['response']['code']=='CSRF_INVALID';denied.append(r)
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

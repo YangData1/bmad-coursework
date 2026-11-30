@@ -1,0 +1,22 @@
+"""服务器清单只登记名称及识别说明，不连接真实服务器。"""
+
+
+def public(row):
+    return {key: row[key] for key in ('id', 'name', 'description', 'version', 'updated_at')} | {
+        'enabled': bool(row['enabled']),
+    }
+
+
+def listing(db):
+    return [public(row) for row in db.execute(
+        'SELECT id, name, description, enabled, version, updated_at FROM servers ORDER BY id')]
+
+
+def insert(db, name, description, actor_id, now):
+    cursor = db.execute(
+        'INSERT INTO servers(name, description, created_by, created_at, enabled, version, updated_at) '
+        'VALUES(?, ?, ?, ?, 1, 1, ?)',
+        (name, description, actor_id, now, now),
+    )
+    return {'id': cursor.lastrowid, 'name': name, 'description': description,
+            'enabled': True, 'version': 1, 'updated_at': now}

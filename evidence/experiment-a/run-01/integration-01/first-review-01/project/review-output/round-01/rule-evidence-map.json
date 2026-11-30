@@ -1,0 +1,138 @@
+{
+  "pc": [
+    {
+      "rule": "PC-01",
+      "topic": "当前授权与对象",
+      "result": "后端当前权限/对象白名单/锁后重验通过；F01单列PC-08",
+      "evidence": "backend/app/services/auth.py; member_profile.py; servers.py; backend-junit.xml"
+    },
+    {
+      "rule": "PC-02",
+      "topic": "分层及唯一事务负责人",
+      "result": "接口→服务→数据；外层事务、故障回滚与关闭验证通过",
+      "evidence": "backend/app/data/database.py; backend-junit.xml"
+    },
+    {
+      "rule": "PC-03",
+      "topic": "登记唯一/多人共享",
+      "result": "后续登记范围未执行",
+      "evidence": "当前无registrations，不用清单并发替代NFR-2"
+    },
+    {
+      "rule": "PC-04",
+      "topic": "登记版本/按原ID终结",
+      "result": "后续登记范围未执行",
+      "evidence": "当前无registrations"
+    },
+    {
+      "rule": "PC-05",
+      "topic": "停用/管理关闭/启用",
+      "result": "后续清单维护范围未执行",
+      "evidence": "当前无状态修改入口；0007只保存合法初始状态"
+    },
+    {
+      "rule": "PC-06",
+      "topic": "稳定身份与资料独立",
+      "result": "适用资料/资格/邮箱/密码/清单交叉通过；登记义务后续",
+      "evidence": "backend-junit.xml; artifacts/story17-runtime-20261130T120547755012/result.json"
+    },
+    {
+      "rule": "PC-07",
+      "topic": "唯一head及任免",
+      "result": "保持原head/启动保护通过；真实任免交接后续",
+      "evidence": "backend-junit.xml; artifacts/integration-migration-result.json"
+    },
+    {
+      "rule": "PC-08",
+      "topic": "会话/CSRF/旧页",
+      "result": "需修改INT-R1-F01；其余已测CSRF/代次/缓存/清单前置核实通过",
+      "evidence": "findings.json; counterexample-edge.log; frontend-tests.log"
+    },
+    {
+      "rule": "PC-09",
+      "topic": "密码/重置",
+      "result": "既有回归及跨故事旧会话/资格保持通过；无新增密码策略",
+      "evidence": "backend-junit.xml; predecessor-smoke.log"
+    },
+    {
+      "rule": "PC-10",
+      "topic": "验证码绑定/时限/消费",
+      "result": "既有回归/Mock联动通过；真实邮件未执行",
+      "evidence": "backend-junit.xml"
+    },
+    {
+      "rule": "PC-11",
+      "topic": "邮件异常/晚回调",
+      "result": "既有MockSMTP回归通过；不新增真实投递结论",
+      "evidence": "backend-junit.xml; backend/tests/conftest.py"
+    },
+    {
+      "rule": "PC-12",
+      "topic": "统一时间/派生提示",
+      "result": "适用库存UTC毫秒→三位Z→北京时间/只读时刻通过；预计派生后续",
+      "evidence": "test_servers_fix02; frontend/tests/servers-fix02.test.js; 两模式Edge结果"
+    },
+    {
+      "rule": "PC-13",
+      "topic": "接口及结果反馈",
+      "result": "当期JSON/错误/未知不重放/字段反馈通过；F01仍影响旧页核实",
+      "evidence": "backend-junit.xml; frontend-tests.log; 两模式Edge结果"
+    },
+    {
+      "rule": "PC-14",
+      "topic": "正式视觉与交互",
+      "result": "适用tokens/层级/同页/焦点/长文本/尺寸抽查通过，F01见PC-08",
+      "evidence": "visual-check.json; artifacts/long-server-edge-02/result.json"
+    },
+    {
+      "rule": "PC-15",
+      "topic": "测试隔离/真实路径",
+      "result": "收集期隔离及新虚构API/CLI/独立连接通过；完整NFR后续",
+      "evidence": "backend-tests.log; concurrency-evidence.log; artifacts/integration-migration-result.json"
+    },
+    {
+      "rule": "PC-16",
+      "topic": "运行/维护/证据",
+      "result": "新锁安装/构建/迁移/备份/重启/输入保护核验；排除/缺测如实保留",
+      "evidence": "commands.jsonl; inputs-start.json; inputs-end.json; failure-retest-unexecuted.json"
+    }
+  ],
+  "adr": [
+    {
+      "rule": "AD-1",
+      "topic": "分层单体/外层事务",
+      "result": "适用实现与测试通过"
+    },
+    {
+      "rule": "AD-2",
+      "topic": "Vue同源/两模式",
+      "result": "适用两模式与页面路径通过；旧页核实F01关联"
+    },
+    {
+      "rule": "AD-3",
+      "topic": "sqlite3/迁移/稳定ID",
+      "result": "适用空库/v5/v6/备份/外键/幂等通过"
+    },
+    {
+      "rule": "AD-4",
+      "topic": "当前权限/会话/旧页",
+      "result": "服务端通过，前端操作前核实存在F01"
+    },
+    {
+      "rule": "AD-5",
+      "topic": "短写事务/并发/版本",
+      "result": "适用清单/profile/等待失权/回滚通过；登记未引入"
+    },
+    {
+      "rule": "AD-6",
+      "topic": "唯一head",
+      "result": "保留与启动保护通过；真实任免交接未引入"
+    },
+    {
+      "rule": "AD-7",
+      "topic": "SMTP/挑战消费",
+      "result": "既有Mock回归与联动；无新真实邮件授权或结果"
+    }
+  ],
+  "dedup": "F01按产品事件+PC-08记录一次，引用AD/AR/UX不重复计事件；不改原X/Y累计2"
+}

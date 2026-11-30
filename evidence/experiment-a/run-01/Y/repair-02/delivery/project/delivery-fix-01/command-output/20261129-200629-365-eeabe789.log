@@ -1,0 +1,281 @@
+保护文件146项，修前源码/规则/锁快照126项。
+import { reactive } from 'vue'
+import { advanceIdentity, request } from './api.js'
+import { emailError, loginNameError, passwordError } from './registration.js'
+
+export function validateLogin(identifier, password) {
+  // 与注册共用预校验，域分隔符IDNA修复也同步用于登录。
+  return Object.fromEntries(Object.entries({ identifier: identifier.includes('@') ? emailError(identifier) : loginNameError(identifier),
+    password: passwordError(password) }).filter(([, value]) => value))
+}
+
+const unauthenticated = code => ['LOGIN_REQUIRED', 'SESSION_RESET'].includes(code)
+const knownRejection = code => ['VALIDATION_ERROR', 'INVALID_CREDENTIALS', 'LOGIN_CHANGED', 'CSRF_INVALID'].includes(code)
+
+export function createAuth(send = request, invalidate = advanceIdentity) {
+  const state = reactive({ status: 'idle', account: null, permissions: null, error: '',
+    notice: '', fields: {}, busy: false, uncertain: false, identityNotice: '' })
+  let operation = 0
+  let pendingVerification = false
+  function clear() { state.account = null; state.permissions = null }
+  async function readContext() {
+    pendingVerification = false
+    const id = ++operation
+    const hadIdentity = state.account !== null
+    state.error = ''
+    clear()
+    state.status = 'checking'
+    try {
+      const result = await send('/api/auth/context')
+      if (id !== operation) return false
+      state.account = result.account
+      state.permissions = result.permissions
+      state.identityNotice = result.identity_notice || ''
+      state.status = 'authenticated'
+      state.uncertain = false
+      return true
+    } catch (error) {
+      if (id !== operation) return false
+      clear()
+      if (unauthenticated(error.code)) {
+        if (hadIdentity || error.code === 'SESSION_RESET') invalidate()
+        state.status = 'anonymous'
+        state.uncertain = false
+        if (error.code === 'SESSION_RESET') state.notice = error.message
+        state.identityNotice = error.code === 'SESSION_RESET' ? 'session_reset' : ''
+      } else {
+        state.status = 'error'
+        state.error = '未能核实当前身份，请重试。'
+      }
+      return false
+    }
+  }
+  async function check() {
+    // 生命周期核实不能与提交自己的context争夺operation；提交结束负责补读。
+    if (state.busy) { pendingVerification = true; return false }
+    return readContext()
+  }
+  async function submit(kind, body) {
+    if (state.busy) return false
+    state.busy = true
+    let rejected = false, resultUnknown = false
+    state.error = ''; state.fields = {}; state.notice = ''; state.uncertain = false
+    invalidate(); ++operation; clear(); state.identityNotice = ''; state.status = 'checking'
+    try {
+      await send(`/api/auth/${kind}`, { method: 'POST', body })
+      invalidate()
+      if (kind === 'logout') {
+        state.status = 'anonymous'
+import { reactive } from 'vue'
+import { request } from './api.js'
+
+export const reviewPath = '/api/management/members/applications'
+const known = new Set(['VALIDATION_ERROR', 'CSRF_INVALID', 'APPLICATION_NOT_FOUND', 'APPLICATION_VERSION_CONFLICT',
+  'APPLICATION_STATE_CONFLICT', 'PLATFORM_ACCOUNT_LINKED', 'REVIEW_CONFLICT', 'DATABASE_BUSY'])
+
+export function validateReview(draft) {
+  const fields = {}
+  if (!['approved', 'rejected'].includes(draft.decision)) fields.decision = '请选择通过或未通过。'
+  if (draft.decision === 'rejected' && !draft.reason.trim()) fields.reason = '未通过时请填写原因，不能全为空白。'
+  return fields
+}
+
+export function createReview(auth, send = request) {
+  const state = reactive({ owner: null, applications: [], listStatus: 'idle', target: null, selected: null,
+    status: 'idle', busy: false, error: '', listError: '', notice: '', uncertain: false, fields: {},
+    draft: { decision: '', reason: '' } })
+  let listSequence = 0, targetSequence = 0, active = true, rejectedRequest = null, draftBinding = null
+  const allowed = owner => Number.isInteger(owner) && owner > 0 && active && auth.state.status === 'authenticated' &&
+    auth.state.permissions?.management && auth.state.account?.account_id === owner
+  function clearDraft() { state.draft = { decision: '', reason: '' }; state.fields = {}; rejectedRequest = null; draftBinding = null }
+  const bindingFor = target => ({ accountId: target.account.account_id, version: target.application.version,
+    membershipStatus: target.account.membership_status })
+  const matchesDraft = (binding, target) => binding && binding.accountId === target.account.account_id &&
+    binding.version === target.application.version && target.application.status === 'pending' &&
+    binding.membershipStatus === target.account.membership_status && target.account.membership_status !== 'active'
+  function adoptTarget(target) {
+    // 每个快照入口共用草稿归属检查，不能把旧人工决定悄悄绑定到新申请。
+    if (draftBinding && !matchesDraft(draftBinding, target)) {
+      clearDraft()
+      state.notice = '申请版本或审核状态已变化；此前未保存的审核草稿已清除，请按最新内容重新核对。'
+    }
+    state.target = target; state.status = 'ready'
+    draftBinding = target.application.status === 'pending' && target.account.membership_status !== 'active' ? bindingFor(target) : null
+  }
+  function conceal() {
+    ++listSequence; ++targetSequence
+    state.applications = []; state.target = null; state.listStatus = 'idle'; state.status = 'idle'
+    state.error = ''; state.listError = ''; state.notice = ''
+    // 暂停核实也清除敏感原因/表单；不从旧管理页恢复无权内容。
+    clearDraft()
+    if (auth.state.status === 'anonymous' || (auth.state.status === 'authenticated' && auth.state.account &&
+      auth.state.permissions && (!auth.state.permissions.management || auth.state.account.account_id !== state.owner))) {
+      state.owner = null; state.selected = null; state.uncertain = false
+    }
+  }
+  async function list() {
+    const owner = state.owner, id = ++listSequence
+    if (!allowed(owner)) return false
+    state.applications = []; state.listStatus = 'loading'; state.listError = ''
+    try {
+      const result = await send(reviewPath)
+      if (id !== listSequence || !allowed(owner)) return false
+      state.applications = result.applications; state.listStatus = 'ready'
+      return true
+    } catch (error) {
+      if (id !== listSequence || !allowed(owner)) return false
+      state.listStatus = 'error'; state.listError = '未能读取待审核申请，请重试；尚不能判断是否有待处理申请。'
+      if (['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN'].includes(error.code)) await auth.check()
+      return false
+    }
+  }
+  async function select(accountId, { keepFeedback = false } = {}) {
+    if (!allowed(state.owner) || state.busy) return false
+    const changed = state.selected !== accountId
+    if (changed) { clearDraft(); state.uncertain = false }
+    state.selected = accountId
+    const owner = state.owner, id = ++targetSequence
+    state.target = null; state.status = 'loading'
+    if (!keepFeedback) { state.error = ''; state.notice = ''; state.fields = {} }
+    try {
+      const result = await send(`${reviewPath}/${accountId}`)
+      if (id !== targetSequence || !allowed(owner) || state.selected !== accountId) return false
+      if (result.account.account_id !== accountId) throw new Error('目标不一致')
+      adoptTarget(result)
+      if (state.uncertain) {
+        state.notice = '已读取目标当前申请、资格和已核对资料。暂未确认刚才请求的结果，请按当前内容核对后再决定。'
+        state.error = ''; state.uncertain = false
+      }
+      return true
+    } catch (error) {
+      if (id !== targetSequence || !allowed(owner)) return false
+      state.status = 'error'; state.target = null
+      state.error = '未能读取所选账号的当前申请，请重试；不能据此判断处理结果。'
+      if (['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN'].includes(error.code)) await auth.check()
+      return false
+    }
+  }
+  async function load() {
+    if (state.busy || !allowed(auth.state.account?.account_id)) return false
+    const owner = auth.state.account.account_id
+    if (state.owner !== owner) { conceal(); state.selected = null; state.uncertain = false; state.owner = owner }
+    const selected = state.selected
+    const listed = await list()
+    if (selected !== null && allowed(owner)) return select(selected)
+    return listed
+  }
+  async function retry() {
+    if (state.busy) return false
+    // 仅本次确定拒绝的草稿可在主动核对后恢复；身份暂停仍照常清理页面。
+    const recovery = rejectedRequest && { ...rejectedRequest, draft: { ...state.draft }, fields: { ...state.fields } }
+    const owner = state.owner
+    state.busy = true
+    let verified
+    try { verified = await auth.check() }
+    finally { state.busy = false }
+    if (!verified) return false
+    if (owner === null && !recovery) return load()
+    if (!allowed(owner)) return false
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+
+const backendPort = Number(process.env.BACKEND_PORT || 5000)
+if (!Number.isInteger(backendPort) || backendPort < 1 || backendPort > 65535) {
+  throw new Error('BACKEND_PORT 必须是有效的本机端口')
+}
+
+export default defineConfig({
+  plugins: [vue()],
+  server: {
+    host: '127.0.0.1', port: 5173, strictPort: true,
+    proxy: { '/api': { target: `http://127.0.0.1:${backendPort}` } },
+  },
+})
+"""本机配置入口；test在读取个人配置之前即转入强隔离路径。"""
+
+import os
+from pathlib import Path
+import secrets
+from tempfile import TemporaryDirectory
+import tomllib
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+class ConfigurationError(RuntimeError):
+    pass
+
+
+def load_config(overrides=None):
+    overrides = dict(overrides or {})
+    mode = overrides.get("APP_MODE", os.environ.get("APP_MODE", ""))
+    if mode == "test":
+        temporary = TemporaryDirectory(prefix="coordination-test-")
+        return {
+            **overrides,
+            "APP_MODE": "test", "TESTING": True,
+            "DATABASE_PATH": Path(temporary.name) / "test.sqlite3",
+            "SECRET_KEY": secrets.token_hex(32),
+            "OTP_HMAC_KEY": secrets.token_hex(32),
+            "SMTP_CONFIGURED": False, "MAIL_TRANSPORT": "mock",
+            "DB_BUSY_TIMEOUT_MS": 5000,
+            "SESSION_COOKIE_HTTPONLY": True, "SESSION_COOKIE_SAMESITE": "Lax",
+            "SESSION_COOKIE_SECURE": False, "WTF_CSRF_ENABLED": True,
+            "_TEST_DIRECTORY": temporary,
+        }
+
+    values = {}
+    config_file = PROJECT_ROOT / "instance" / "config.toml"
+    if config_file.exists():
+        try:
+            values = tomllib.loads(config_file.read_text(encoding="utf-8"))
+        except (OSError, tomllib.TOMLDecodeError):
+            raise ConfigurationError("本机 config.toml 无法读取或格式错误。") from None
+    for key in (
+        "APP_MODE", "DATABASE_PATH", "SECRET_KEY", "OTP_HMAC_KEY",
+        "SMTP_HOST", "SMTP_PORT", "SMTP_TLS_MODE", "SMTP_USERNAME", "SMTP_FROM",
+        "SMTP_APP_PASSWORD", "SMTP_TIMEOUT_SECONDS", "DB_BUSY_TIMEOUT_MS",
+        "COOKIE_SECURE",
+    ):
+        if key in os.environ:
+            values[key] = os.environ[key]
+    values.update(overrides)
+    mode = values.get("APP_MODE")
+    if mode not in {"bootstrap", "development", "demo"}:
+        raise ConfigurationError("APP_MODE 必须显式选择 bootstrap、development 或 demo。")
+    for key in ("SECRET_KEY", "OTP_HMAC_KEY"):
+        secret = values.get(key)
+        if not isinstance(secret, str) or len(secret) < 32 or secret.startswith("CHANGE_"):
+            raise ConfigurationError(f"缺少或无效的 {key}；请在本机配置随机秘密。")
+    if values["SECRET_KEY"] == values["OTP_HMAC_KEY"]:
+        raise ConfigurationError("SECRET_KEY 与 OTP_HMAC_KEY 必须分别生成。")
+    db_path = Path(values.get("DATABASE_PATH", "instance/app.sqlite3"))
+    db_path = (PROJECT_ROOT / db_path).resolve()
+    if str(db_path).startswith("\\\\") or db_path.is_relative_to(PROJECT_ROOT / "frontend"):
+        raise ConfigurationError("DATABASE_PATH 必须是前端目录之外的本机数据文件。")
+    try:
+        busy = int(values.get("DB_BUSY_TIMEOUT_MS", 5000))
+        timeout = float(values.get("SMTP_TIMEOUT_SECONDS", 15))
+        port = int(values.get("SMTP_PORT", 465))
+        if busy < 0 or timeout <= 0 or not 1 <= port <= 65535:
+            raise ValueError
+    except (ValueError, TypeError):
+        raise ConfigurationError("数据库等待或 SMTP 端口/超时配置无效。") from None
+    mail_keys = ("SMTP_HOST", "SMTP_PORT", "SMTP_TLS_MODE", "SMTP_USERNAME", "SMTP_FROM", "SMTP_APP_PASSWORD")
+    configured = all(values.get(key) for key in mail_keys)
+    if configured and values["SMTP_TLS_MODE"] not in {"ssl", "starttls"}:
+        raise ConfigurationError("SMTP_TLS_MODE 仅允许 ssl 或 starttls。")
+    secure = values.get("COOKIE_SECURE", False)
+    if isinstance(secure, str):
+        if secure.lower() not in {"true", "false"}:
+            raise ConfigurationError("COOKIE_SECURE 必须为 true 或 false。")
+        secure = secure.lower() == "true"
+    return {
+        **values, "APP_MODE": mode, "TESTING": False,
+        "DATABASE_PATH": db_path, "DB_BUSY_TIMEOUT_MS": busy,
+        "SMTP_PORT": port, "SMTP_TIMEOUT_SECONDS": timeout,
+        "SMTP_CONFIGURED": configured, "MAIL_TRANSPORT": "qq-smtp" if configured else "unconfigured",
+        "SESSION_COOKIE_HTTPONLY": True, "SESSION_COOKIE_SAMESITE": "Lax",
+        "SESSION_COOKIE_SECURE": secure, "SESSION_COOKIE_PATH": "/",
+        "WTF_CSRF_ENABLED": True, "MAX_CONTENT_LENGTH": 1024 * 1024,
+    }

@@ -1,0 +1,7 @@
+{
+  "kind": "review-tool-display-error",
+  "product_modified": false,
+  "initial_script": "audit-inputs.ps1",
+  "corrected_script": "audit-inputs-v2.ps1",
+  "reason": "OrderedDictionary piped directly to Select-Object produced null summary fields; saved input-start.json contains actual audit results. Readback verified; v2 casts dictionary to PSCustomObject for display."
+}

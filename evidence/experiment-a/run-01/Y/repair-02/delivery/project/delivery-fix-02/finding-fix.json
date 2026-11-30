@@ -1,0 +1,13 @@
+{
+  "finding_id": "Y21-F03", "event_id": "Y21-E03", "adopted": true,
+  "stage": "原Y开发聊天后续修复，非done后返工",
+  "source_contract": "round-02包内contract-excerpts：库存UTC毫秒整数，接口带Z ISO8601",
+  "pre_fix": {"actual_http": "checks/http-pre-d237c649.json", "api_type": "int", "storage_type": "integer", "contract_failed": true, "assertions": "pre-contract.xml，6 failed"},
+  "implementation": {"boundary": "backend/app/services/servers.py，共用serialize复用registration.iso", "database_and_migrations_changed": false, "frontend": "ISO瞬间直接按Asia/Shanghai显示三位毫秒，无手动加8小时"},
+  "post_fix": {"status": "developer_self_check_passed", "evidence": ["post-targeted.xml", "backend-regression.xml", "commands.log", "http-summary.json", "edge-summary.json", "protection-and-stop.json", "source-after.json"]},
+  "previous_independent_findings": {"Y21-F01": "round-02关闭，必要回归保持，不改结论", "Y21-F02": "round-02关闭，必要回归保持，不改结论"},
+  "independent_close": false, "remaining": "原Y评审聊天独立修复副本round-03决定关闭与否",
+  "first_review_and_round02_history_unchanged": true,
+  "human_acceptance": null, "done": null, "points": 58, "seven_day_observation_started": false,
+  "chat_id": "", "personal_effort": "", "waiting": ""
+}

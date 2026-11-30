@@ -1,0 +1,418 @@
+{
+  "observed_at": "2026-11-30T11:26:37.658332+08:00",
+  "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\integration\\project",
+  "modes": [
+    {
+      "mode": "demo",
+      "database": "runtime\\story17-runtime-20261130T112637656932\\demo.sqlite3",
+      "normal_predecessors": [
+        "registration",
+        "login",
+        "application",
+        "existing-bootstrap-head",
+        "review"
+      ],
+      "group_only": true,
+      "both_fields": true,
+      "old_key_empty": true,
+      "current_lookup_correct": true,
+      "identity_other_tables_unchanged": true,
+      "real_revocation_reapply_review": true,
+      "revoked_profile_edit_did_not_restore_qualification": true,
+      "restart_equal": true,
+      "foreign_keys": true,
+      "no_registration_table": true,
+      "servers_table_present": true,
+      "initial_version": 1,
+      "final_profile": {
+        "account_id": 9,
+        "email": "story17-demo@example.org",
+        "login_name": "Story17_demo",
+        "membership_status": "active",
+        "role": "member",
+        "verified_profile": {
+          "platform_account": "Updated17_demo",
+          "research_group": "明确虚构重审组17",
+          "verified_at": "2026-11-30T03:26:38.558Z",
+          "verified_by": 1,
+          "version": 5
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/management/members/profiles/9",
+          "status": 200,
+          "code": "PROFILE_UPDATED",
+          "request_id": "def9f848bad1f3da496264fd",
+          "cache_control": "no-store"
+        },
+        {
+          "method": "POST",
+          "path": "/api/management/members/profiles/9",
+          "status": 200,
+          "code": "PROFILE_UPDATED",
+          "request_id": "850c505e37ec89c0b50d9b2c",
+          "cache_control": "no-store"
+        },
+        {
+          "method": "POST",
+          "path": "/api/management/members/profiles/9",
+          "status": 200,
+          "code": "PROFILE_UPDATED",
+          "request_id": "93785a0e72d237f33d709b88",
+          "cache_control": "no-store"
+        }
+      ],
+      "unauthorized": [
+        {
+          "actor": "anonymous",
+          "path": "/api/management/members/profiles",
+          "status": 401,
+          "shared_fields_returned": 0,
+          "request_id": "f710ddb5335e119343241634"
+        },
+        {
+          "actor": "anonymous",
+          "path": "/api/management/members/profiles/9",
+          "status": 401,
+          "shared_fields_returned": 0,
+          "request_id": "91a95b98fc9891dd468a693a"
+        },
+        {
+          "actor": "anonymous",
+          "path": "/api/platform-accounts/lookup",
+          "status": 401,
+          "shared_fields_returned": 0
+        },
+        {
+          "actor": "Lab_未申请",
+          "path": "/api/management/members/profiles",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "4627254f4ca59bb844762945"
+        },
+        {
+          "actor": "Lab_未申请",
+          "path": "/api/management/members/profiles/9",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "65f983f7b047790634110fa5"
+        },
+        {
+          "actor": "Lab_未申请",
+          "path": "/api/platform-accounts/lookup",
+          "status": 403,
+          "shared_fields_returned": 0
+        },
+        {
+          "actor": "Lab_待审",
+          "path": "/api/management/members/profiles",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "cdb1102f82530d0ccd271bbc"
+        },
+        {
+          "actor": "Lab_待审",
+          "path": "/api/management/members/profiles/9",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "6dc8ff8163ac15f9b117b8eb"
+        },
+        {
+          "actor": "Lab_待审",
+          "path": "/api/platform-accounts/lookup",
+          "status": 403,
+          "shared_fields_returned": 0
+        },
+        {
+          "actor": "Lab_未通过",
+          "path": "/api/management/members/profiles",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "76b71b276ca63e8e2eb116f1"
+        },
+        {
+          "actor": "Lab_未通过",
+          "path": "/api/management/members/profiles/9",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "ddc9194373ff8fbf6985f794"
+        },
+        {
+          "actor": "Lab_未通过",
+          "path": "/api/platform-accounts/lookup",
+          "status": 403,
+          "shared_fields_returned": 0
+        },
+        {
+          "actor": "Lab_已撤销",
+          "path": "/api/management/members/profiles",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "72b0853d57f665d1dfe2f969"
+        },
+        {
+          "actor": "Lab_已撤销",
+          "path": "/api/management/members/profiles/9",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "882bd299fb3a150fbd4f455f"
+        },
+        {
+          "actor": "Lab_已撤销",
+          "path": "/api/platform-accounts/lookup",
+          "status": 403,
+          "shared_fields_returned": 0
+        },
+        {
+          "actor": "Lab_重申",
+          "path": "/api/management/members/profiles",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "df48e1cdaea13bd203d3efd5"
+        },
+        {
+          "actor": "Lab_重申",
+          "path": "/api/management/members/profiles/9",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "720e7a5dc9855628e3157a79"
+        },
+        {
+          "actor": "Lab_重申",
+          "path": "/api/platform-accounts/lookup",
+          "status": 403,
+          "shared_fields_returned": 0
+        },
+        {
+          "actor": "ordinary-active",
+          "path": "/api/management/members/profiles",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "e04d9dad3e3f0b846613fe23"
+        },
+        {
+          "actor": "ordinary-active",
+          "path": "/api/management/members/profiles/9",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "31c3e7a72e8f200034e3f324"
+        }
+      ]
+    },
+    {
+      "mode": "development",
+      "database": "runtime\\story17-runtime-20261130T112637656932\\development.sqlite3",
+      "normal_predecessors": [
+        "registration",
+        "login",
+        "application",
+        "existing-bootstrap-head",
+        "review"
+      ],
+      "group_only": true,
+      "both_fields": true,
+      "old_key_empty": true,
+      "current_lookup_correct": true,
+      "identity_other_tables_unchanged": true,
+      "real_revocation_reapply_review": true,
+      "revoked_profile_edit_did_not_restore_qualification": true,
+      "restart_equal": true,
+      "foreign_keys": true,
+      "no_registration_table": true,
+      "servers_table_present": true,
+      "initial_version": 1,
+      "final_profile": {
+        "account_id": 9,
+        "email": "story17-development@example.org",
+        "login_name": "Story17_development",
+        "membership_status": "active",
+        "role": "member",
+        "verified_profile": {
+          "platform_account": "Updated17_development",
+          "research_group": "明确虚构重审组17",
+          "verified_at": "2026-11-30T03:26:39.507Z",
+          "verified_by": 1,
+          "version": 5
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/management/members/profiles/9",
+          "status": 200,
+          "code": "PROFILE_UPDATED",
+          "request_id": "07e2da2d6f9b6635e167d8ed",
+          "cache_control": "no-store"
+        },
+        {
+          "method": "POST",
+          "path": "/api/management/members/profiles/9",
+          "status": 200,
+          "code": "PROFILE_UPDATED",
+          "request_id": "695ba86d9a67ceca8220a976",
+          "cache_control": "no-store"
+        },
+        {
+          "method": "POST",
+          "path": "/api/management/members/profiles/9",
+          "status": 200,
+          "code": "PROFILE_UPDATED",
+          "request_id": "69f93487f4e06887c6436b06",
+          "cache_control": "no-store"
+        }
+      ],
+      "unauthorized": [
+        {
+          "actor": "anonymous",
+          "path": "/api/management/members/profiles",
+          "status": 401,
+          "shared_fields_returned": 0,
+          "request_id": "4d0701b503e465c646ca91cc"
+        },
+        {
+          "actor": "anonymous",
+          "path": "/api/management/members/profiles/9",
+          "status": 401,
+          "shared_fields_returned": 0,
+          "request_id": "a8b8795c0245f13f95aa2eed"
+        },
+        {
+          "actor": "anonymous",
+          "path": "/api/platform-accounts/lookup",
+          "status": 401,
+          "shared_fields_returned": 0
+        },
+        {
+          "actor": "Lab_未申请",
+          "path": "/api/management/members/profiles",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "5a78d1baa250b1a73af7b6b1"
+        },
+        {
+          "actor": "Lab_未申请",
+          "path": "/api/management/members/profiles/9",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "9e31a649cb56637ac5c31291"
+        },
+        {
+          "actor": "Lab_未申请",
+          "path": "/api/platform-accounts/lookup",
+          "status": 403,
+          "shared_fields_returned": 0
+        },
+        {
+          "actor": "Lab_待审",
+          "path": "/api/management/members/profiles",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "e2196ac7c74969a4ea682041"
+        },
+        {
+          "actor": "Lab_待审",
+          "path": "/api/management/members/profiles/9",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "f64593dbbe21507515319b35"
+        },
+        {
+          "actor": "Lab_待审",
+          "path": "/api/platform-accounts/lookup",
+          "status": 403,
+          "shared_fields_returned": 0
+        },
+        {
+          "actor": "Lab_未通过",
+          "path": "/api/management/members/profiles",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "2cb03015a562d6a6a0a216e6"
+        },
+        {
+          "actor": "Lab_未通过",
+          "path": "/api/management/members/profiles/9",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "3ef1fb6a577ab75a98db9e7e"
+        },
+        {
+          "actor": "Lab_未通过",
+          "path": "/api/platform-accounts/lookup",
+          "status": 403,
+          "shared_fields_returned": 0
+        },
+        {
+          "actor": "Lab_已撤销",
+          "path": "/api/management/members/profiles",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "8d74388522487304ef9cfca3"
+        },
+        {
+          "actor": "Lab_已撤销",
+          "path": "/api/management/members/profiles/9",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "1791b0af610b91a4b64d658d"
+        },
+        {
+          "actor": "Lab_已撤销",
+          "path": "/api/platform-accounts/lookup",
+          "status": 403,
+          "shared_fields_returned": 0
+        },
+        {
+          "actor": "Lab_重申",
+          "path": "/api/management/members/profiles",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "f734b7da405e98944657ab0f"
+        },
+        {
+          "actor": "Lab_重申",
+          "path": "/api/management/members/profiles/9",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "5eb22c42a24dfebbd70a841a"
+        },
+        {
+          "actor": "Lab_重申",
+          "path": "/api/platform-accounts/lookup",
+          "status": 403,
+          "shared_fields_returned": 0
+        },
+        {
+          "actor": "ordinary-active",
+          "path": "/api/management/members/profiles",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "67a08192ec2c0a2b07545547"
+        },
+        {
+          "actor": "ordinary-active",
+          "path": "/api/management/members/profiles/9",
+          "status": 403,
+          "shared_fields_returned": 0,
+          "request_id": "2d564497452c868bda089b1c"
+        }
+      ]
+    }
+  ],
+  "real_mail_attempts": 0,
+  "independent_review": false,
+  "human_acceptance": null,
+  "versions": {
+    "Flask": "3.1.3",
+    "Werkzeug": "3.1.8",
+    "Flask-WTF": "1.3.0",
+    "waitress": "3.0.2",
+    "pytest": "9.2.0",
+    "email-validator": "2.3.0"
+  },
+  "sqlite_version": "3.50.4",
+  "baseline_database_unchanged": true,
+  "blocked_events": []
+}

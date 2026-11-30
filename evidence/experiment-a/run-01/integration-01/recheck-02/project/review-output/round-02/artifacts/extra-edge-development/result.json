@@ -1,0 +1,234 @@
+{
+  "mode": "development",
+  "fictional": true,
+  "stage": "round-02新增晚响应技术探针（独立性保留）",
+  "steps": [
+    {
+      "name": "switch-late-success",
+      "passed": true,
+      "actual": {
+        "target": "Lab_乙（ID 3）",
+        "error": "",
+        "group": "明确虚构课题组2",
+        "events": [
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members",
+          "/api/management/members/profiles",
+          "/api/management/members/profiles/2",
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members",
+          "/api/management/members/profiles",
+          "/api/management/members/profiles/3"
+        ]
+      },
+      "lifecycle": "actual target clicks"
+    },
+    {
+      "name": "switch-late-failure",
+      "passed": true,
+      "actual": {
+        "target": "Lab_乙（ID 3）",
+        "error": "",
+        "group": "明确虚构课题组2",
+        "events": [
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members",
+          "/api/management/members/profiles",
+          "/api/management/members/profiles/2",
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members",
+          "/api/management/members/profiles",
+          "/api/management/members/profiles/3"
+        ]
+      },
+      "lifecycle": "actual target clicks"
+    },
+    {
+      "name": "suspend-late-success",
+      "passed": true,
+      "actual": {
+        "target": "Lab_乙（ID 3）",
+        "error": "",
+        "group": "明确虚构课题组2",
+        "events": [
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members",
+          "/api/management/members/profiles",
+          "/api/management/members/profiles/2",
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members/profiles",
+          "/api/management/members",
+          "/api/management/members/profiles/2",
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members",
+          "/api/management/members/profiles",
+          "/api/management/members/profiles/3"
+        ]
+      },
+      "lifecycle": "synthetic pagehide/pageshow"
+    },
+    {
+      "name": "suspend-late-failure",
+      "passed": true,
+      "actual": {
+        "target": "Lab_乙（ID 3）",
+        "error": "",
+        "group": "明确虚构课题组2",
+        "events": [
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members",
+          "/api/management/members/profiles",
+          "/api/management/members/profiles/2",
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members/profiles",
+          "/api/management/members",
+          "/api/management/members/profiles/2",
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members",
+          "/api/management/members/profiles",
+          "/api/management/members/profiles/3"
+        ]
+      },
+      "lifecycle": "synthetic pagehide/pageshow"
+    },
+    {
+      "name": "dispose-late-success",
+      "passed": true,
+      "actual": {
+        "target": "Lab_乙（ID 3）",
+        "error": "",
+        "group": "明确虚构课题组2",
+        "events": [
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members",
+          "/api/management/members/profiles",
+          "/api/management/members/profiles/2",
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members/profiles",
+          "/api/management/members",
+          "/api/auth/context",
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members/profiles",
+          "/api/management/members",
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members",
+          "/api/management/members/profiles",
+          "/api/management/members/profiles/3"
+        ]
+      },
+      "lifecycle": "actual router navigation"
+    },
+    {
+      "name": "dispose-late-failure",
+      "passed": true,
+      "actual": {
+        "target": "Lab_乙（ID 3）",
+        "error": "",
+        "group": "明确虚构课题组2",
+        "events": [
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members",
+          "/api/management/members/profiles",
+          "/api/management/members/profiles/2",
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members/profiles",
+          "/api/management/members",
+          "/api/auth/context",
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members/profiles",
+          "/api/management/members",
+          "/api/auth/context",
+          "/api/management/members/applications",
+          "/api/management/members",
+          "/api/management/members/profiles",
+          "/api/management/members/profiles/3"
+        ]
+      },
+      "lifecycle": "actual router navigation"
+    }
+  ],
+  "cleanup": [
+    {
+      "pid": 140960,
+      "command": [
+        "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+        "--headless=new",
+        "--disable-gpu",
+        "--disable-background-networking",
+        "--disable-component-update",
+        "--disable-sync",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--force-device-scale-factor=1",
+        "--user-data-dir=D:\\CourseLabs\\ExperimentA\\run-01\\integration-review\\project\\recheck-02\\project\\runtime\\round-02-execution\\runtime\\extra-edge-development\\browser-profile",
+        "--remote-debugging-port=9241",
+        "about:blank"
+      ],
+      "exit_code": 0,
+      "stopped": true
+    },
+    {
+      "pid": 138508,
+      "command": [
+        "npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5141"
+      ],
+      "exit_code": 1,
+      "stopped": true
+    },
+    {
+      "pid": 139316,
+      "command": [
+        "D:\\CourseLabs\\ExperimentA\\run-01\\integration-review\\project\\recheck-02\\project\\runtime\\round-02-execution\\.venv\\Scripts\\python.exe",
+        "tools/f01_server.py",
+        "--mode",
+        "development",
+        "--database",
+        "extra-development.sqlite3",
+        "--port",
+        "5041"
+      ],
+      "exit_code": 1,
+      "stopped": true
+    }
+  ],
+  "human_acceptance": null,
+  "real_smtp_attempts": 0,
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.45",
+    "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.4"
+  },
+  "result": "passed",
+  "ports_released": {
+    "8041": true,
+    "5041": true,
+    "5141": true,
+    "9241": true
+  }
+}

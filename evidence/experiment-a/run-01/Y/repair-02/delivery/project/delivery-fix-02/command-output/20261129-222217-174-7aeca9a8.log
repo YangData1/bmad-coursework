@@ -1,0 +1,83 @@
+15-from .registration_inputs import RegistrationError
+16-
+17-
+18:def now_ms():
+19-    return time.time_ns() // 1_000_000
+20-
+21-
+22:def iso(ms):
+23-    return datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
+24-
+25-
+26-def token_hash(token):
+27-    return hashlib.sha256(token.encode('utf-8')).hexdigest()
+28-
+29-
+30-def code_mac(flow, generation, code):
+// Y本阶段专用Edge/CDP辅助器；路径重写为本Y目录，绝不跟随原评审绝对路径。
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { randomBytes } from 'node:crypto'
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const STAGE = path.join(ROOT, 'runtime/fix-01')
+const OUT = path.join(ROOT, 'delivery-fix-01/edge')
+fs.mkdirSync(OUT, { recursive: true })
+const phase = process.argv[2]
+if (!['demo', 'development', 'restart'].includes(phase)) throw Error('explicit local phase required')
+const base = phase === 'development' ? 'http://127.0.0.1:5141' : 'http://127.0.0.1:8041'
+const run = phase + '-' + new Date().toISOString().replace(/[:.]/g, '-')
+const privateData = JSON.parse(fs.readFileSync(path.join(STAGE, 'private-login-attempt02.json'), 'utf8'))
+if (privateData.fictional_fix01 !== true) throw Error('new stage fictional data required')
+const report = { at: new Date().toISOString(), phase, checks: [], requests: [], screenshots: [], tool_errors: [],
+  limitations: ['Edge headless=new经CDP真实键盘/DOM/网络；不是A亲手验收', '请求延迟/断开由CDP拦截注入，合成生命周期事件单列'], independent_close: false, human_acceptance: null }
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
+class CDP {
+  constructor(ws) {
+    this.ws = ws; this.id = 0; this.pending = new Map(); this.handlers = new Map()
+    ws.addEventListener('message', ({ data }) => {
+"""Y21-F01/Y21-E01：同一测试保留修前失败及修后重测。"""
+
+from pathlib import Path
+import shutil
+import sqlite3
+
+import pytest
+
+from app.data.database import opened, transaction
+from app.data.migrations import MIGRATIONS, upgrade, validate
+from test_servers import directory, post
+from test_membership_review import setup
+
+
+def test_y21_f01_saved_object_fields_and_another_member(directory, app):
+    head, _, member, _, _ = directory
+    response = post(head, {'name': '修复核验 原平台 A  B', 'description': '明确虚构说明'})
+    assert response.status_code == 201
+    server = response.json['data']['server']
+    assert {'enabled', 'version', 'updated_at'} <= set(server), 'Y21-F01/Y21-E01：保存结果缺少原契约初始对象字段'
+    assert server['enabled'] is True and server['version'] == 1
+    assert isinstance(server['updated_at'], int) and server['updated_at'] > 0
+    assert member.get('/api/servers').json['data']['servers'] == [server]
+    with opened(app.config['DATABASE_PATH']) as db:
+        saved = dict(db.execute('SELECT * FROM servers WHERE id=?', (server['id'],)).fetchone())
+        assert saved['enabled'] == 1 and saved['version'] == 1
+        assert saved['updated_at'] == saved['created_at'] == server['updated_at']
+
+
+def test_y21_f01_read_duplicate_and_other_create_never_mutate_saved_fields(directory, app):
+    head, admin, member, _, _ = directory
+    original = post(head, {'name': '保持 A  B', 'description': '原说明'}).json['data']['server']
+    assert post(admin, {'name': ' 保持 A  B ', 'description': '不得覆盖'}).status_code == 409
+    assert post(admin, {'name': '另一个服务器'}).status_code == 201
+    for _ in range(3):
+        assert member.get('/api/servers').json['data']['servers'][0] == original
+    with opened(app.config['DATABASE_PATH']) as db:
+        row = dict(db.execute('SELECT * FROM servers WHERE id=?', (original['id'],)).fetchone())
+        assert {key: row[key] for key in ('id', 'name', 'description', 'enabled', 'version', 'updated_at')} == original
+
+
+@pytest.mark.parametrize('extra', [{'enabled': False}, {'version': 99}, {'updated_at': 1}])
+def test_y21_f01_initial_values_not_client_controlled(directory, app, extra):
+    response = post(directory[0], {'name': '不能伪造初始字段', **extra})
+    assert response.status_code == 422

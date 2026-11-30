@@ -1,0 +1,708 @@
+{
+  "observed_at": "2026-11-29T18:33:24.689009+08:00",
+  "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+  "packaging_command": [
+    "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\.venv\\Scripts\\python.exe",
+    "tools/story17_delivery.py"
+  ],
+  "development_started": "2026-11-29T17:31:32+08:00",
+  "chat_id": null,
+  "personal_minutes": null,
+  "waiting_minutes": null,
+  "baseline_declared": "7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5",
+  "actual_head": null,
+  "git_executed": false,
+  "baseline_sha256_matches": 111,
+  "protected_unchanged": {
+    "AGENTS.md": true,
+    "_bmad-output/project-context.md": true,
+    "tools/lab_runtime.py": true,
+    "uv.lock": true,
+    "frontend/package-lock.json": true,
+    "pyproject.toml": true,
+    "frontend/package.json": true,
+    ".gitattributes": true,
+    ".python-version": true,
+    "decision-log.md": true,
+    "README.md": true,
+    "RUN-BASELINE.txt": true,
+    "BASELINE-ID.txt": true,
+    "BASELINE-FILES.csv": true,
+    "BASELINE-STATUS.txt": true,
+    "backend/migrations/0001_schema_metadata.sql": true,
+    "backend/migrations/0002_registration.sql": true,
+    "backend/migrations/0003_membership.sql": true,
+    "backend/migrations/0004_administration_head.sql": true,
+    "backend/migrations/0005_password_reset.sql": true
+  },
+  "approved_intent_sha256": "451de34d78a3c0cefaefdbee19a906d6a6570ff34a01bcbe0af47ef3bc8901e5",
+  "python_version": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "python_prefix": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\.venv",
+  "sqlite_version": "3.50.4",
+  "dependency_versions": {
+    "Flask": "3.1.3",
+    "Werkzeug": "3.1.8",
+    "Flask-WTF": "1.3.0",
+    "waitress": "3.0.2",
+    "pytest": "9.2.0",
+    "email-validator": "2.3.0"
+  },
+  "source_inventory_counts": {
+    "added": 19,
+    "modified": 5,
+    "unchanged": 116,
+    "deleted": 0
+  },
+  "source_inventory_scope": "变更前121项及本轮新增源码、工具、规格和说明；构建和原始证据另列附件",
+  "tests": {
+    "backend_regression": "491 passed, 1 deselected, test_git_checkout.py ignored",
+    "backend_feature_final": "36 passed",
+    "frontend_final": "228 passed",
+    "build": "passed",
+    "edge": "两模式各10组通过，包括实际重启及三种窗口"
+  },
+  "excluded_tests": [
+    "backend/tests/test_git_checkout.py",
+    "backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints"
+  ],
+  "ports_released": {
+    "8041": true,
+    "5041": true,
+    "5141": true,
+    "9241": true
+  },
+  "browser_versions": [
+    {
+      "protocolVersion": "1.3",
+      "product": "Edg/158.0.4370.45",
+      "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+      "jsVersion": "15.8.13.4"
+    },
+    {
+      "protocolVersion": "1.3",
+      "product": "Edg/158.0.4370.45",
+      "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+      "jsVersion": "15.8.13.4"
+    }
+  ],
+  "independent_review": false,
+  "human_acceptance": null,
+  "accepted_points": 58,
+  "story_status": "review",
+  "spec_status": "in-review",
+  "real_mail_attempts": 0,
+  "real_autodl_calls": 0,
+  "other_stories_started": false,
+  "commands": [
+    {
+      "label": "backend-profile",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "pytest",
+        "backend/tests/test_member_profile.py",
+        "-q",
+        "-s"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:01:09.027883+08:00",
+      "finished": "2026-11-29T18:01:42.885523+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T180109027883-backend-profile.log"
+    },
+    {
+      "label": "frontend-profile-retest",
+      "command": [
+        "node",
+        "--test",
+        "frontend/tests/member-profile.test.js"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:04:38.509959+08:00",
+      "finished": "2026-11-29T18:04:38.684278+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T180438509959-frontend-profile-retest.log"
+    },
+    {
+      "label": "backend-suite",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "pytest",
+        "--ignore=backend/tests/test_git_checkout.py",
+        "--deselect=backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints",
+        "-q"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:04:53.974612+08:00",
+      "finished": "2026-11-29T18:08:24.824305+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T180453974612-backend-suite.log"
+    },
+    {
+      "label": "frontend-suite",
+      "command": [
+        "npm.cmd",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:08:39.009434+08:00",
+      "finished": "2026-11-29T18:08:39.869061+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T180839009434-frontend-suite.log"
+    },
+    {
+      "label": "frontend-whitespace-red",
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=Python",
+        "frontend/tests/member-profile.test.js"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:09:17.081693+08:00",
+      "finished": "2026-11-29T18:09:17.256967+08:00",
+      "exit_code": 1,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T180917081693-frontend-whitespace-red.log"
+    },
+    {
+      "label": "frontend-suite-final",
+      "command": [
+        "npm.cmd",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:09:36.619879+08:00",
+      "finished": "2026-11-29T18:09:37.389631+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T180936619879-frontend-suite-final.log"
+    },
+    {
+      "label": "build",
+      "command": [
+        "npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:09:49.446868+08:00",
+      "finished": "2026-11-29T18:09:50.583198+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T180949446868-build.log"
+    },
+    {
+      "label": "runtime-check",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "tools/story17_runtime_check.py"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:11:06.605248+08:00",
+      "finished": "2026-11-29T18:11:09.020226+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T181106605248-runtime-check.log"
+    },
+    {
+      "label": "edge-demo",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "tools/story17_edge_check.py",
+        "--mode",
+        "demo"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:13:59.789007+08:00",
+      "finished": "2026-11-29T18:14:03.415459+08:00",
+      "exit_code": 1,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T181359789007-edge-demo.log"
+    },
+    {
+      "label": "edge-demo-retest",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "tools/story17_edge_check.py",
+        "--mode",
+        "demo"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:14:18.767409+08:00",
+      "finished": "2026-11-29T18:14:28.657992+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T181418767409-edge-demo-retest.log"
+    },
+    {
+      "label": "edge-demo-restart",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "tools/story17_edge_check.py",
+        "--mode",
+        "demo"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:15:08.697416+08:00",
+      "finished": "2026-11-29T18:15:14.752017+08:00",
+      "exit_code": 1,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T181508697416-edge-demo-restart.log"
+    },
+    {
+      "label": "edge-demo-restart-retest",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "tools/story17_edge_check.py",
+        "--mode",
+        "demo"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:15:31.318845+08:00",
+      "finished": "2026-11-29T18:15:42.951476+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T181531318845-edge-demo-restart-retest.log"
+    },
+    {
+      "label": "edge-development",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "tools/story17_edge_check.py",
+        "--mode",
+        "development"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:16:00.491280+08:00",
+      "finished": "2026-11-29T18:16:14.277817+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T181600491280-edge-development.log"
+    },
+    {
+      "label": "backend-profile-final",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "pytest",
+        "backend/tests/test_member_profile.py",
+        "-q",
+        "-s"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:17:44.652460+08:00",
+      "finished": "2026-11-29T18:18:18.992894+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T181744652460-backend-profile-final.log"
+    },
+    {
+      "label": "frontend-final-after-layout",
+      "command": [
+        "npm.cmd",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:18:50.270741+08:00",
+      "finished": "2026-11-29T18:18:51.006593+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T181850270741-frontend-final-after-layout.log"
+    },
+    {
+      "label": "build-final",
+      "command": [
+        "npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:19:03.945912+08:00",
+      "finished": "2026-11-29T18:19:04.600636+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T181903945912-build-final.log"
+    },
+    {
+      "label": "edge-demo-final",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "tools/story17_edge_check.py",
+        "--mode",
+        "demo"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:19:17.330706+08:00",
+      "finished": "2026-11-29T18:19:29.065768+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T181917330706-edge-demo-final.log"
+    },
+    {
+      "label": "edge-development-final",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "tools/story17_edge_check.py",
+        "--mode",
+        "development"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:19:48.921539+08:00",
+      "finished": "2026-11-29T18:20:02.945047+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T181948921539-edge-development-final.log"
+    },
+    {
+      "label": "build-delivery",
+      "command": [
+        "npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:21:04.697096+08:00",
+      "finished": "2026-11-29T18:21:05.439324+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T182104697096-build-delivery.log"
+    },
+    {
+      "label": "edge-demo-delivery",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "tools/story17_edge_check.py",
+        "--mode",
+        "demo"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:21:22.138095+08:00",
+      "finished": "2026-11-29T18:21:33.912923+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T182122138095-edge-demo-delivery.log"
+    },
+    {
+      "label": "edge-development-delivery",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "tools/story17_edge_check.py",
+        "--mode",
+        "development"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "started": "2026-11-29T18:22:04.765978+08:00",
+      "finished": "2026-11-29T18:22:18.738852+08:00",
+      "exit_code": 0,
+      "environment_overrides": {
+        "TEMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "TMP": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "UV_CACHE_DIR": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\uv-cache",
+        "UV_NO_PROGRESS": "1",
+        "UV_NO_CONFIG": "1",
+        "NPM_CONFIG_USERCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-user.npmrc",
+        "NPM_CONFIG_GLOBALCONFIG": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\story17-temp\\empty-global.npmrc",
+        "NPM_CONFIG_CACHE": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project\\runtime\\npm-cache",
+        "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+      },
+      "stdout_stderr": "evidence\\implementation\\1.7\\development-01\\commands\\20261129T182204765978-edge-development-delivery.log"
+    },
+    {
+      "label": "frontend-profile-interrupted",
+      "command": [
+        "node",
+        "--test",
+        "frontend/tests/member-profile.test.js"
+      ],
+      "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\X\\project",
+      "status": "助手中断首轮",
+      "reason": "已输出多项失败，身份暂态丢失绑定使等待POST用例未结束；保留部分原始输出，随后修复并完整重测",
+      "stdout_stderr": "evidence/implementation/1.7/development-01/commands/20261129T180321339989-frontend-profile.log",
+      "note": "日志文件名已核对；精确结束时刻/完整计数未记录，不补造",
+      "complete_result": null,
+      "chat_id": null
+    }
+  ],
+  "same_day_observed": true,
+  "read_boundary_clarification_is_not_product_finding": true
+}

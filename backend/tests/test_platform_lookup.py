@@ -39,7 +39,8 @@ def test_real_membership_chain_exact_contact_read_only(members, app):
         assert response.headers['Cache-Control'] == 'no-store'
     assert snapshot(app.config['DATABASE_PATH']) == before
     with opened(app.config['DATABASE_PATH']) as third:
-        assert not third.execute("SELECT name FROM sqlite_master WHERE name IN ('servers','registrations')").fetchall()
+        assert not third.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
+        assert third.execute('SELECT count(*) FROM servers').fetchone()[0] == 0
         assert third.execute('PRAGMA foreign_key_check').fetchall() == []
     print('AC01/02/07/08/10：原注册→申请→CLI→真实审核两成员，精确联系信息及第三连接只读核对。')
 

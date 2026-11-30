@@ -1,0 +1,706 @@
+--- /dev/null
++++ b/tools/story17_command.py
+@@ -0,0 +1,48 @@
++"""记录X内自检命令的原始输出和执行元数据；不调用Git或安装依赖。"""
++from datetime import datetime
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++
++ROOT = Path(__file__).resolve().parents[1]
++OUT = ROOT / 'evidence/implementation/1.7/development-01/commands'
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8')
++    label, *command = sys.argv[1:]
++    if not command or not label.replace('-', '').replace('_', '').isalnum():
++        raise SystemExit('须提供简单标签及命令参数。')
++    if Path.cwd().resolve() != ROOT or any(Path(arg).name.lower() in {'git', 'git.exe'} for arg in command):
++        raise SystemExit('仅从X根执行，不允许Git。')
++    OUT.mkdir(parents=True, exist_ok=True)
++    temporary = ROOT / 'runtime/story17-temp'
++    temporary.mkdir(exist_ok=True)
++    env = os.environ.copy()
++    overrides = {'TEMP': str(temporary), 'TMP': str(temporary), 'PYTHONDONTWRITEBYTECODE': '1',
++                 'PYTHONUTF8': '1', 'PYTHONIOENCODING': 'utf-8',
++                 'UV_CACHE_DIR': str(ROOT / 'runtime/uv-cache'), 'UV_NO_PROGRESS': '1', 'UV_NO_CONFIG': '1',
++                 'NPM_CONFIG_USERCONFIG': str(temporary / 'empty-user.npmrc'),
++                 'NPM_CONFIG_GLOBALCONFIG': str(temporary / 'empty-global.npmrc'),
++                 'NPM_CONFIG_CACHE': str(ROOT / 'runtime/npm-cache'), 'NPM_CONFIG_UPDATE_NOTIFIER': 'false'}
++    for name in ['empty-user.npmrc','empty-global.npmrc']:
++        (temporary / name).touch(exist_ok=True)
++    env.update(overrides)
++    started = datetime.now().astimezone()
++    stem = started.strftime('%Y%m%dT%H%M%S%f') + '-' + label
++    logfile = OUT / (stem + '.log')
++    with logfile.open('wb') as stream:
++        result = subprocess.run(command, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT)
++    record = {'label': label, 'command': command, 'cwd': str(ROOT), 'started': started.isoformat(),
++              'finished': datetime.now().astimezone().isoformat(), 'exit_code': result.returncode,
++              'environment_overrides': overrides, 'stdout_stderr': str(logfile.relative_to(ROOT))}
++    (OUT / (stem + '.json')).write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding='utf-8')
++    print(logfile.read_text(encoding='utf-8', errors='replace'))
++    print(json.dumps(record, ensure_ascii=False))
++    raise SystemExit(result.returncode)
++
++
++if __name__ == '__main__':
++    main()
+--- /dev/null
++++ b/tools/story17_delivery.py
+@@ -0,0 +1,141 @@
++"""从本轮变更前快照生成含新增源码的差异、前后指纹及附件清单，不调用Git。"""
++import ast
++import csv
++from datetime import datetime
++import difflib
++import hashlib
++import importlib.metadata
++import json
++from pathlib import Path
++import shutil
++import socket
++import sys
++
++ROOT=Path(__file__).resolve().parents[1]
++OUT=ROOT/'evidence/implementation/1.7/development-01'
++SOURCE_DIRS=['backend/app','backend/tests','backend/migrations','frontend/src','frontend/tests','tools']
++EXTRAS=['_bmad-output/implementation-artifacts/spec-1-7-profile-update.md','_bmad-output/implementation-artifacts/epic-1-context.md']
++RUNS=['story17-runtime-20261129T181107240965','story17-edge-demo-20261129T181400555300',
++      'story17-edge-demo-20261129T181419536895','story17-edge-demo-20261129T181509483408',
++      'story17-edge-demo-20261129T181532111794','story17-edge-development-20261129T181601580669',
++      'story17-edge-demo-20261129T181918100502','story17-edge-development-20261129T181950021317',
++      'story17-edge-demo-20261129T182122928385','story17-edge-development-20261129T182205876334']
++
++
++def sha(data):return hashlib.sha256(data).hexdigest()
++
++
++def checked(path):
++    if path.is_symlink() or not path.resolve().is_relative_to(ROOT):raise RuntimeError('拒绝X之外或链接路径')
++    return path
++
++
++def write_json(path,value):
++    checked(path).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++
++
++def csv_file(path,rows,fields):
++    with checked(path).open('w',encoding='utf-8',newline='') as stream:
++        writer=csv.DictWriter(stream,fieldnames=fields);writer.writeheader();writer.writerows(rows)
++
++
++def released(port):
++    with socket.socket() as sock:
++        sock.settimeout(.2);return sock.connect_ex(('127.0.0.1',port))!=0
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8')
++    if Path.cwd().resolve()!=ROOT:raise RuntimeError('须从X项目根执行')
++    if datetime.now().astimezone().isoformat()[:10]!='2026-11-29':raise RuntimeError('已非约定同日，停止交付生成')
++    with (OUT/'before-sha256.csv').open(encoding='utf-8-sig',newline='') as stream:
++        before={row['path']:row for row in csv.DictReader(stream)}
++    for relative,row in before.items():
++        if sha(checked(OUT/'before'/relative).read_bytes())!=row['sha256']:raise RuntimeError('变更前快照指纹不一致：'+relative)
++    for name in RUNS:
++        source=checked(ROOT/'runtime'/name);destination=OUT/'runtime-results'/name
++        destination.mkdir(parents=True,exist_ok=True)
++        for filename in ['result.json','backend.log','vite.log','restart-backend.log','restart-vite.log']:
++            original=source/filename
++            if original.is_file():shutil.copyfile(checked(original),checked(destination/filename))
++        record=json.loads((source/'result.json').read_text(encoding='utf-8'))
++        for image in record.get('screenshots',[]):
++            original=checked(ROOT/image)
++            if original.suffix!='.png' or original.parent!=source:raise RuntimeError('截图路径不属于本次运行')
++            shutil.copyfile(original,checked(destination/original.name))
++    spec=ROOT/EXTRAS[0];spec_text=spec.read_text(encoding='utf-8')
++    frozen=spec_text[spec_text.index('<frozen-after-approval'):spec_text.index('</frozen-after-approval>')+len('</frozen-after-approval>')]
++    approved=OUT/'approved-intent.md'
++    if approved.exists() and approved.read_text(encoding='utf-8')!=frozen+'\n':
++        raise RuntimeError('批准意图与首次交付快照不一致，停止生成')
++    (OUT/'approved-intent.md').write_text(frozen+'\n',encoding='utf-8')
++    paths=set(before)|set(EXTRAS)
++    for directory in SOURCE_DIRS:
++        for path in (ROOT/directory).rglob('*'):
++            if path.is_file() and path.suffix in {'.py','.js','.vue','.css','.sql','.ps1'}:
++                paths.add(checked(path).relative_to(ROOT).as_posix())
++    for name in ['SESSION.md','report.md','manual-check-guide.md','requirements-and-qa.md','tool-read-write-log.md','self-check.md']:
++        paths.add((OUT/name).relative_to(ROOT).as_posix())
++    changes=[];patch=[];groups={'backend':[],'frontend':[],'tools':[],'documents':[]}
++    for relative in sorted(paths):
++        path=checked(ROOT/relative)
++        old=checked(OUT/'before'/relative).read_bytes() if relative in before else b''
++        new=path.read_bytes() if path.is_file() else b''
++        status='unchanged' if relative in before and old==new else 'modified' if relative in before and path.exists() else 'deleted' if relative in before else 'added'
++        changes.append(dict(path=relative,status=status,before_bytes=len(old) if relative in before else '',before_sha256=sha(old) if relative in before else '',
++            after_bytes=len(new) if path.is_file() else '',after_sha256=sha(new) if path.is_file() else ''))
++        if path.suffix=='.py' and path.is_file():ast.parse(new.decode('utf-8-sig'),filename=relative)
++        if status=='unchanged':continue
++        section=''.join(difflib.unified_diff(old.decode('utf-8-sig').splitlines(keepends=True),new.decode('utf-8-sig').splitlines(keepends=True),
++            fromfile='a/'+relative if relative in before else '/dev/null',tofile='b/'+relative if path.exists() else '/dev/null'))
++        if section and not section.endswith('\n'):section+='\n'
++        patch.append(section)
++        group='backend' if relative.startswith('backend/') else 'frontend' if relative.startswith('frontend/') else 'tools' if relative.startswith('tools/') else 'documents'
++        groups[group].append(section)
++    (OUT/'complete-diff.patch').write_text(''.join(patch),encoding='utf-8',newline='')
++    for name,sections in groups.items():(OUT/('diff-'+name+'.patch')).write_text(''.join(sections),encoding='utf-8',newline='')
++    csv_file(OUT/'code-before-after.csv',changes,['path','status','before_bytes','before_sha256','after_bytes','after_sha256'])
++    protected=['AGENTS.md','_bmad-output/project-context.md','tools/lab_runtime.py','uv.lock','frontend/package-lock.json','pyproject.toml',
++               'frontend/package.json','.gitattributes','.python-version','decision-log.md','README.md','RUN-BASELINE.txt','BASELINE-ID.txt','BASELINE-FILES.csv','BASELINE-STATUS.txt']
++    protected += [relative for relative in before if relative.startswith('backend/migrations/')]
++    integrity={p:sha(checked(ROOT/p).read_bytes())==before[p]['sha256'] for p in protected}
++    if not all(integrity.values()):raise RuntimeError('保护文件意外变化')
++    ports={str(p):released(p) for p in [8041,5041,5141,9241]}
++    if not all(ports.values()):raise RuntimeError('本组端口尚未释放')
++    final_edge=[json.loads((OUT/'runtime-results'/name/'result.json').read_text(encoding='utf-8')) for name in RUNS[-2:]]
++    if any(r['result']!='passed' for r in final_edge):raise RuntimeError('最终Edge未通过')
++    commands=[json.loads(p.read_text(encoding='utf-8')) for p in sorted((OUT/'commands').glob('*.json'))]
++    final=dict(observed_at=datetime.now().astimezone().isoformat(),cwd=str(ROOT),packaging_command=[sys.executable,*sys.argv],
++        development_started='2026-11-29T17:31:32+08:00',chat_id=None,personal_minutes=None,waiting_minutes=None,
++        baseline_declared='7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5',actual_head=None,git_executed=False,
++        baseline_sha256_matches=111,protected_unchanged=integrity,approved_intent_sha256=sha(frozen.encode()),
++        python_version=sys.version,python_prefix=sys.prefix,sqlite_version=__import__('sqlite3').sqlite_version,
++        dependency_versions={n:importlib.metadata.version(n) for n in ['Flask','Werkzeug','Flask-WTF','waitress','pytest','email-validator']},
++        source_inventory_counts={k:sum(r['status']==k for r in changes) for k in ['added','modified','unchanged','deleted']},
++        source_inventory_scope='变更前121项及本轮新增源码、工具、规格和说明；构建和原始证据另列附件',
++        tests=dict(backend_regression='491 passed, 1 deselected, test_git_checkout.py ignored',backend_feature_final='36 passed',frontend_final='228 passed',
++            build='passed',edge='两模式各10组通过，包括实际重启及三种窗口'),
++        excluded_tests=['backend/tests/test_git_checkout.py','backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints'],
++        ports_released=ports,browser_versions=[r['browser_version'] for r in final_edge],
++        independent_review=False,human_acceptance=None,accepted_points=58,story_status='review',spec_status='in-review',
++        real_mail_attempts=0,real_autodl_calls=0,other_stories_started=False,commands=commands,
++        same_day_observed=True,read_boundary_clarification_is_not_product_finding=True)
++    write_json(OUT/'final-checks.json',final)
++    build=[]
++    for path in sorted((ROOT/'frontend/dist').rglob('*')):
++        if path.is_file():build.append(dict(path=path.relative_to(ROOT).as_posix(),bytes=path.stat().st_size,sha256=sha(checked(path).read_bytes())))
++    csv_file(OUT/'build-sha256.csv',build,['path','bytes','sha256'])
++    # 清单不把自身及其摘要算入自身，避免递归哈希；所有原始日志、图片、快照都列明。
++    excluded={'artifact-manifest.csv','artifact-manifest.sha256'}
++    artifacts=[]
++    for path in sorted(OUT.rglob('*')):
++        if path.is_file() and path.name not in excluded:
++            artifacts.append(dict(path=path.relative_to(ROOT).as_posix(),bytes=path.stat().st_size,sha256=sha(checked(path).read_bytes())))
++    csv_file(OUT/'artifact-manifest.csv',artifacts,['path','bytes','sha256'])
++    digest=sha((OUT/'artifact-manifest.csv').read_bytes())
++    (OUT/'artifact-manifest.sha256').write_text(digest+'  artifact-manifest.csv\n',encoding='ascii')
++    print(json.dumps(dict(observed_at=final['observed_at'],source_changes=final['source_inventory_counts'],attachments=len(artifacts),
++        ports_released=ports,protected_unchanged=True,artifact_manifest_sha256=digest,git_executed=False),ensure_ascii=False))
++
++
++if __name__=='__main__':main()
+--- /dev/null
++++ b/tools/story17_edge_check.py
+@@ -0,0 +1,384 @@
++"""本机已安装Edge的CDP自检；独立runtime浏览器配置，无个人浏览器会话。"""
++import argparse
++import base64
++from contextlib import closing
++from datetime import datetime
++import hashlib
++import json
++import os
++from pathlib import Path
++import socket
++import sqlite3
++import struct
++import subprocess
++import time
++import urllib.request
++from urllib.parse import urlsplit
++
++ROOT=Path(__file__).resolve().parents[1]
++RUNTIME=ROOT/'runtime'
++HTTP=urllib.request.build_opener(urllib.request.ProxyHandler({}))
++PROFILE_PATH='/api/management/members/profiles'
++
++
++def http_json(url):
++    with HTTP.open(url,timeout=3) as response:return json.load(response)
++
++
++def wait_until(action,label,seconds=20):
++    end=time.monotonic()+seconds
++    while time.monotonic()<end:
++        try:
++            value=action()
++            if value:return value
++        except (OSError,ValueError,RuntimeError):pass
++        time.sleep(.08)
++    raise RuntimeError('等待超时：'+label)
++
++
++class CDP:
++    def __init__(self,url):
++        parsed=urlsplit(url)
++        if parsed.hostname!='127.0.0.1':raise RuntimeError('仅允许本机CDP')
++        self.sock=socket.create_connection((parsed.hostname,parsed.port),timeout=25)
++        key=base64.b64encode(os.urandom(16)).decode()
++        request=f'GET {parsed.path} HTTP/1.1\r\nHost: 127.0.0.1:{parsed.port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n'
++        self.sock.sendall(request.encode());header=b''
++        while not header.endswith(b'\r\n\r\n'):header+=self.sock.recv(1)
++        if header.split(b'\r\n',1)[0].split()[1:2]!=[b'101']:raise RuntimeError('CDP握手失败')
++        expected=base64.b64encode(hashlib.sha1((key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode()).digest())
++        if expected not in header:raise RuntimeError('CDP握手校验失败')
++        self.serial=0;self.responses={}
++
++    def exact(self,length):
++        data=b''
++        while len(data)<length:
++            chunk=self.sock.recv(length-len(data))
++            if not chunk:raise RuntimeError('CDP连接结束')
++            data+=chunk
++        return data
++
++    def frame(self,payload,opcode=1):
++        payload=payload.encode() if isinstance(payload,str) else payload
++        mask=os.urandom(4);length=len(payload)
++        header=bytes([0x80|opcode,0x80|length]) if length<126 else bytes([0x80|opcode,0x80|126])+struct.pack('!H',length) if length<65536 else bytes([0x80|opcode,0x80|127])+struct.pack('!Q',length)
++        self.sock.sendall(header+mask+bytes(value^mask[i%4] for i,value in enumerate(payload)))
++
++    def receive(self):
++        data=b''
++        while True:
++            first,second=self.exact(2);opcode=first&15;length=second&127
++            if length==126:length=struct.unpack('!H',self.exact(2))[0]
++            elif length==127:length=struct.unpack('!Q',self.exact(8))[0]
++            mask=self.exact(4) if second&128 else None
++            chunk=self.exact(length)
++            if mask:chunk=bytes(value^mask[i%4] for i,value in enumerate(chunk))
++            if opcode==8:raise RuntimeError('CDP连接关闭')
++            if opcode==9:self.frame(chunk,10);continue
++            data+=chunk
++            if first&128:return json.loads(data)
++
++    def call(self,method,params=None):
++        self.serial+=1;identifier=self.serial
++        self.frame(json.dumps(dict(id=identifier,method=method,params=params or {})))
++        while identifier not in self.responses:
++            message=self.receive()
++            if 'id' in message:self.responses[message['id']]=message
++        response=self.responses.pop(identifier)
++        if 'error' in response:raise RuntimeError('CDP命令失败：'+method)
++        return response.get('result',{})
++
++    def evaluate(self,expression):
++        result=self.call('Runtime.evaluate',dict(expression=expression,awaitPromise=True,returnByValue=True))
++        if 'exceptionDetails' in result:raise RuntimeError('浏览器执行步骤失败')
++        return result.get('result',{}).get('value')
++
++    def wait(self,expression,label):return wait_until(lambda:self.evaluate(expression),label)
++    def close(self):self.sock.close()
++
++
++def literal(value):return json.dumps(value,ensure_ascii=False)
++
++
++def fill(page,selector,value):
++    page.evaluate("(()=>{const el=document.querySelector("+literal(selector)+");if(!el)throw Error('no field');const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,"+literal(value)+");el.dispatchEvent(new Event('input',{bubbles:true}));return true})()")
++
++
++def click(page,selector):
++    page.evaluate("(()=>{const el=document.querySelector("+literal(selector)+");if(!el||el.disabled)throw Error('no enabled control');el.click();return true})()")
++
++
++def button(page,text):
++    page.evaluate("(()=>{const el=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==="+literal(text)+");if(!el||el.disabled)throw Error('no enabled button');el.click();return true})()")
++
++
++def api(page,path,body=None):
++    expression="(async()=>{const path="+literal(path)+";"
++    if body is not None:
++        expression+="const token=(await(await fetch('/api/auth/csrf',{cache:'no-store'})).json()).data.csrf_token;const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':token},body:JSON.stringify("+literal(body)+")});"
++    else:expression+="const r=await fetch(path,{cache:'no-store'});"
++    expression+="const j=await r.json();return {status:r.status,cache:r.headers.get('Cache-Control'),request_id:j.request_id,code:j.code,data:j.data}})()"
++    return page.evaluate(expression)
++
++
++def login(page,url,name,password):
++    page.call('Page.navigate',{'url':url+'/login'})
++    page.wait("!!document.querySelector('#identifier') && !document.querySelector('fieldset')?.disabled",'登录表单')
++    fill(page,'#identifier',name);fill(page,'#password',password);click(page,'form button[type=submit]')
++    page.wait("location.pathname==='/account' && !!document.querySelector('a[href=\"/platform-accounts\"]')",'正常登录')
++
++
++def choose(page,account_name):
++    selector='button[aria-label="核对资料：'+account_name+'"]'
++    page.wait('!!document.querySelector('+literal(selector)+')','资料列表')
++    click(page,selector)
++    page.wait("!!document.querySelector('#profile-platform_account') && !document.querySelector('.profile-panel fieldset').disabled",'所选资料')
++
++
++def open_management(page):
++    click(page,'a[href="/management"]')
++    page.wait("!!document.querySelector('a[href=\"/management/members\"]')",'管理主页')
++    click(page,'a[href="/management/members"]')
++    page.wait("!!document.querySelector('.profile-panel')",'成员管理同页')
++
++
++def lookup(page,key):
++    if page.evaluate('location.pathname')!='/platform-accounts':
++        click(page,'a[href="/platform-accounts"]')
++    page.wait("!!document.querySelector('#platform_account')",'查找表单')
++    fill(page,'#platform_account',key);click(page,'form button[type=submit]')
++    page.wait("!!document.querySelector('[data-lookup-result]') || document.querySelector('#lookup-feedback')?.innerText.includes('无对应信息')",'查找结果')
++    return page.evaluate("document.querySelector('#lookup-feedback').innerText")
++
++
++def screenshot(page,path,selector='.profile-panel'):
++    page.evaluate('document.querySelector('+literal(selector)+')?.scrollIntoView({block:"start"})')
++    image=page.call('Page.captureScreenshot',dict(format='png',captureBeyondViewport=False))['data']
++    path.write_bytes(base64.b64decode(image))
++
++
++def available(port):
++    with socket.socket() as sock:
++        sock.settimeout(.3);return sock.connect_ex(('127.0.0.1',port))!=0
++
++
++def launch(command,log):
++    stream=log.open('wb')
++    process=subprocess.Popen(command,cwd=ROOT,stdout=stream,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
++    return process,stream,command
++
++
++def stop(owned):
++    process,stream,command=owned
++    if process.poll() is None:
++        subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=False)
++    try:process.wait(timeout=8)
++    except subprocess.TimeoutExpired:raise RuntimeError('本组进程未停止')
++    stream.close()
++    return dict(pid=process.pid,command=command,exit_code=process.returncode,stopped=True)
++
++
++def main():
++    parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=['demo','development'],required=True);args=parser.parse_args()
++    mode=args.mode;port=8041 if mode=='demo' else 5141
++    ports=[8041,9241] if mode=='demo' else [5041,5141,9241]
++    if not all(available(p) for p in ports):raise RuntimeError('本组所需端口已被占用；不结束未知进程')
++    directory=RUNTIME/('story17-edge-'+mode+'-'+datetime.now().strftime('%Y%m%dT%H%M%S%f'));directory.mkdir()
++    executable=next((p for p in [Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'),Path('C:/Program Files/Microsoft/Edge/Application/msedge.exe')] if p.is_file()),None)
++    if executable is None:raise RuntimeError('未找到约定安装位置的Edge；未安装或搜索其他目录')
++    private=json.loads((RUNTIME/'private-login.json').read_text(encoding='utf-8'))
++    report=dict(mode=mode,observed_at=datetime.now().astimezone().isoformat(),cwd=str(ROOT),automated=True,headless=True,
++        human_acceptance=None,independent_review=False,steps=[],screenshots=[],owned_processes=[],cleanup=[])
++    owned=[];pages=[];browser=None
++    def record(name,**data):report['steps'].append(dict(name=name,passed=True,**data));print('EDGE_STEP '+name,flush=True)
++    try:
++        command=['uv','run','--frozen','python','tools/lab_runtime.py','serve','--mode',mode,'--port',str(8041 if mode=='demo' else 5041)]
++        owned.append(launch(command,directory/'backend.log'))
++        if mode=='development':
++            os.environ['BACKEND_PORT']='5041'
++            owned.append(launch(['npm.cmd','--prefix','frontend','run','dev','--','--port','5141'],directory/'vite.log'))
++        url=f'http://127.0.0.1:{port}'
++        wait_until(lambda:http_json(url+'/api/system/status'),'服务就绪')
++        edge_command=[str(executable),'--headless=new','--disable-gpu','--disable-background-networking','--disable-component-update',
++            '--disable-sync','--no-first-run','--no-default-browser-check','--force-device-scale-factor=1','--window-size=1280,720',
++            '--user-data-dir='+str(directory/'browser-profile'),'--remote-debugging-port=9241','about:blank']
++        owned.append(launch(edge_command,directory/'edge.log'))
++        version=wait_until(lambda:http_json('http://127.0.0.1:9241/json/version'),'独立Edge配置')
++        browser=CDP(version['webSocketDebuggerUrl']);report['browser_version']=browser.call('Browser.getVersion')
++        def page():
++            context=browser.call('Target.createBrowserContext')['browserContextId']
++            target=browser.call('Target.createTarget',dict(url='about:blank',browserContextId=context))['targetId']
++            info=wait_until(lambda:next((t for t in http_json('http://127.0.0.1:9241/json/list') if t['id']==target),None),'浏览器隔离上下文')
++            p=CDP(info['webSocketDebuggerUrl']);p.call('Page.enable');p.call('Runtime.enable')
++            p.call('Emulation.setDeviceMetricsOverride',dict(width=1280,height=720,deviceScaleFactor=1,mobile=False))
++            pages.append(p);return p
++        head,viewer=page(),page()
++        login(head,url,'Lab_主管',private['password']);login(viewer,url,'Lab_乙',private['password'])
++        target=next(r['account_id'] for r in private['accounts'] if r['login_name']=='Lab_甲')
++        current=api(head,f'{PROFILE_PATH}/{target}')['data'];old=current['verified_profile']['platform_account']
++        expected_email=current['email'];original_group=current['verified_profile']['research_group']
++        assert expected_email in lookup(viewer,old)
++        open_management(head);choose(head,'Lab_甲')
++        record('真实独立会话登录及P09到P10、P08旧关联正向对照')
++        # 未保存、取消和离开均不生效。
++        fill(head,'#profile-platform_account','NotSaved17_'+mode)
++        assert expected_email in lookup(viewer,old)
++        button(head,'取消编辑，恢复已保存值')
++        assert head.evaluate("document.querySelector('#profile-platform_account').value")==old
++        fill(head,'#profile-research_group','离开草稿17')
++        click(head,'a[href="/account"]');head.wait("location.pathname==='/account'",'离开P10')
++        open_management(head);choose(head,'Lab_甲')
++        assert head.evaluate("document.querySelector('#profile-research_group').value")==original_group
++        record('未保存查询仍旧关联、取消及离开丢弃草稿')
++        fill(head,'#profile-platform_account',' \u3000 ');button(head,'保存已核对关联')
++        head.wait("!!document.querySelector('#profile-platform-error')",'字段就近错误')
++        assert head.evaluate('document.activeElement.id')=='profile-platform_account'
++        fill(head,'#profile-platform_account',old)
++        group='明确虚构Edge只改课题组17-'+mode;fill(head,'#profile-research_group',group);button(head,'保存已核对关联')
++        head.wait("document.querySelector('#profile-feedback')?.innerText.includes('已保存')",'只改课题组保存')
++        assert group in lookup(viewer,old)
++        record('空白纠错焦点及沿用原平台账号只改课题组')
++        other=next(r['account_id'] for r in private['accounts'] if r['login_name']=='Lab_乙')
++        other_key=api(head,f'{PROFILE_PATH}/{other}')['data']['verified_profile']['platform_account']
++        fill(head,'#profile-platform_account',other_key);button(head,'保存已核对关联')
++        head.wait("document.querySelector('#profile-feedback')?.innerText.includes('已有关联')",'唯一冲突')
++        assert api(head,f'{PROFILE_PATH}/{target}')['data']['verified_profile']['platform_account']==old
++        button(head,'取消编辑，恢复已保存值');record('真实唯一冲突无写入、草稿可纠正')
++        # 另一合法管理员会话先保存，旧页随后提交应409。
++        second=page();login(second,url,'Lab_主管',private['password'])
++        latest=api(second,f'{PROFILE_PATH}/{target}')['data']['verified_profile']
++        assert api(second,f'{PROFILE_PATH}/{target}',dict(platform_account=old,research_group='另一页先保存17',expected_version=latest['version']))['status']==200
++        fill(head,'#profile-research_group','不可覆盖的旧草稿17');button(head,'保存已核对关联')
++        head.wait("document.querySelector('#profile-feedback')?.innerText.includes('资料已变化')",'旧版冲突')
++        button(head,'核对目标当前已保存资料')
++        head.wait("document.querySelector('#profile-research_group')?.value==='另一页先保存17'",'冲突后重核')
++        record('两合法会话真实旧版本冲突、核对后重新填写')
++        # 服务已保存后，仅在当前测试页面丢弃一次fetch响应。
++        head.evaluate("window.story17NativeFetch=window.fetch;window.story17Posts=0;window.story17Drop=true;window.fetch=async(...args)=>{const r=await window.story17NativeFetch(...args);if(args[1]?.method==='POST'&&String(args[0]).endsWith("+literal(f'{PROFILE_PATH}/{target}')+")){window.story17Posts++;if(window.story17Drop){window.story17Drop=false;throw new TypeError('fictional response loss17')}}return r};true")
++        new_key='FictionalEdge17_'+mode+'_'+str(time.time_ns());new_group='明确虚构响应核对组17-'+mode
++        fill(head,'#profile-platform_account',new_key);fill(head,'#profile-research_group',new_group);button(head,'保存已核对关联')
++        head.wait("document.querySelector('#profile-feedback')?.innerText.includes('暂未确认提交结果')",'响应丢失未知')
++        assert head.evaluate('window.story17Posts')==1
++        button(head,'核对目标当前已保存资料')
++        head.wait("document.querySelector('#profile-platform_account')?.value==="+literal(new_key),'未知后GET核对')
++        assert head.evaluate('window.story17Posts')==1
++        head.evaluate('window.fetch=window.story17NativeFetch;true')
++        assert new_group in lookup(viewer,new_key) and '无对应信息' in lookup(viewer,old)
++        record('真实服务保存后受控丢响应、GET核对且仅一次POST、新旧键查找正确')
++        # 真实键盘、三种尺寸、完整长文本和转义。
++        long_key="Edge17_'<script>window.injected17=1</script>_"+('长平台账号'*24)+'_'+mode
++        long_group='<img src=x onerror=window.injected17=1> '+('明确虚构长课题组'*24)
++        fill(head,'#profile-platform_account',long_key);fill(head,'#profile-research_group',long_group)
++        head.evaluate("document.querySelector('#profile-platform_account').focus();true")
++        order=[]
++        for i in range(3):
++            head.call('Input.dispatchKeyEvent',dict(type='keyDown',key='Tab',code='Tab',windowsVirtualKeyCode=9))
++            head.call('Input.dispatchKeyEvent',dict(type='keyUp',key='Tab',code='Tab',windowsVirtualKeyCode=9))
++            order.append(head.evaluate("document.activeElement.id || document.activeElement.textContent.trim()"))
++        assert order[0]=='profile-research_group' and order[1]=='保存已核对关联' and order[2]=='取消编辑，恢复已保存值'
++        button(head,'保存已核对关联');head.wait("document.querySelector('#profile-feedback')?.innerText.includes('已保存')",'长文本保存')
++        assert long_group in lookup(viewer,long_key)
++        assert head.evaluate('window.injected17===undefined') and viewer.evaluate('window.injected17===undefined')
++        sizes=[]
++        for width,height in [(1280,720),(1440,900),(900,720)]:
++            head.call('Emulation.setDeviceMetricsOverride',dict(width=width,height=height,deviceScaleFactor=1,mobile=False))
++            metrics=head.evaluate("({width:innerWidth,height:innerHeight,dpr:devicePixelRatio,scrollWidth:document.documentElement.scrollWidth,nav:[...document.querySelectorAll('aside a')].map(x=>x.textContent.trim()),controlHeights:[...document.querySelectorAll('.profile-panel input,.profile-panel textarea,.profile-panel button')].map(x=>x.getBoundingClientRect().height),complete:document.querySelector('[data-profile=platform]')?.textContent})")
++            assert metrics['width']==width and metrics['height']==height and metrics['dpr']==1
++            assert metrics['scrollWidth']<=width and min(metrics['controlHeights'])>=44 and metrics['complete']==long_key
++            head.evaluate("document.querySelector('#profile-platform_account').focus();true")
++            metrics['focus_outline']=head.evaluate("getComputedStyle(document.querySelector('#profile-platform_account')).outlineWidth")
++            image=directory/f'profile-{width}.png';screenshot(head,image)
++            report['screenshots'].append(str(image.relative_to(ROOT)))
++            form_image=directory/f'profile-form-{width}.png';screenshot(head,form_image,'.profile-panel form')
++            report['screenshots'].append(str(form_image.relative_to(ROOT)))
++            nav_visible=head.evaluate("(()=>{const el=document.querySelector('aside a[href=\"/management\"]');const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()")
++            assert nav_visible
++            metrics['management_navigation_visible_while_scrolled']=nav_visible;sizes.append(metrics)
++        record('实际Edge三尺寸、100%比例、长文本转义、Tab及44px控件',tab_order=order,sizes=sizes)
++        assert head.evaluate('localStorage.length===0 && sessionStorage.length===0')
++        assert viewer.evaluate('localStorage.length===0 && sessionStorage.length===0')
++        # 匿名/未申请/待审/未通过/撤销/重申管理拒绝有共享正向对照。
++        privacy=[]
++        for name in [None,'Lab_未申请','Lab_待审','Lab_未通过','Lab_已撤销','Lab_重申']:
++            denied=page()
++            if name:
++                denied.call('Page.navigate',dict(url=url+'/login'))
++                denied.wait("!!document.querySelector('#identifier')",'无资格身份登录表单')
++                fill(denied,'#identifier',name);fill(denied,'#password',private['password']);click(denied,'form button[type=submit]')
++                denied.wait("location.pathname==='/account'",'无资格本人登录')
++            else:
++                denied.call('Page.navigate',dict(url=url+'/login'));denied.wait("!!document.querySelector('#identifier')",'匿名页面')
++            for path in [PROFILE_PATH,f'{PROFILE_PATH}/{target}','/api/platform-accounts/lookup?platform_account='+urllib.parse.quote(long_key)]:
++                r=api(denied,path)
++                assert r['status']==(401 if name is None else 403) and not r.get('data') and r['cache']=='no-store'
++                privacy.append(dict(actor=name or 'anonymous',path=path.split('?')[0],status=r['status'],returned_shared_fields=0))
++            denied.call('Page.navigate',dict(url=url+'/management/members'))
++            denied.wait("location.pathname!=='/management/members' || document.readyState==='complete'",'无权管理页面')
++            assert not denied.evaluate("!!document.querySelector('.profile-panel')")
++        record('真实独立身份页面及API隐私矩阵、本地持久存储为空',privacy=privacy)
++        # 原active查询者真实撤销：页面不再获取共享内容，随后原账号重申重审恢复前置。
++        assert expected_email in lookup(viewer,long_key)
++        assert api(head,f'/api/management/members/{other}/revoke',{})['status']==200
++        viewer.evaluate("window.dispatchEvent(new Event('pageshow'));true")
++        viewer.wait("location.pathname==='/login' && !!document.querySelector('dialog[open]')",'真实撤销旧页提醒')
++        assert not viewer.evaluate("!!document.querySelector('[data-lookup-result]')")
++        denied=api(viewer,'/api/platform-accounts/lookup?platform_account='+urllib.parse.quote(long_key))
++        assert denied['status']==403 and not denied.get('data')
++        own=api(viewer,'/api/me/membership-application')['data']['application']
++        other_profile=api(head,f'{PROFILE_PATH}/{other}')['data']['verified_profile']
++        assert api(viewer,'/api/me/membership-application',dict(platform_account=other_profile['platform_account'],research_group=other_profile['research_group'],expected_version=own['version']))['status']==200
++        pending=api(viewer,'/api/me/membership-application')['data']['application']
++        assert api(head,f'/api/management/members/applications/{other}/review',dict(decision='approved',reason='',expected_version=pending['version']))['status']==200
++        record('真实1.6撤销后旧页清共享、提醒及403；原账号重申重审恢复')
++        persisted=api(head,f'{PROFILE_PATH}/{target}')['data']
++        with closing(sqlite3.connect(RUNTIME/'baseline.sqlite3')) as third:
++            third.row_factory=sqlite3.Row
++            p=dict(third.execute('SELECT * FROM verified_profiles WHERE account_id=?',(target,)).fetchone())
++            assert p['platform_account']==long_key and p['research_group']==long_group and p['version']==persisted['verified_profile']['version']
++            assert not third.execute('PRAGMA foreign_key_check').fetchall()
++            headrow=third.execute('SELECT account_id FROM administration_head WHERE slot=1').fetchone()[0]
++        report['third_connection']=dict(target=target,profile_version=p['version'],head_id=headrow,foreign_keys=True)
++        # 清理长测试值，沿同一真实保存路径留一个可人工检查的短值。
++        short=api(head,f'{PROFILE_PATH}/{target}',dict(platform_account=new_key,research_group=new_group,expected_version=p['version']))
++        assert short['status']==200
++        report['persisted_profile']=short['data']
++        # 实际停止并重启本组服务，保留浏览器原Cookie，再读持久化结果。
++        services,edge_owned=owned[:-1],owned[-1]
++        for item in reversed(services):report['cleanup'].append(stop(item))
++        owned=[edge_owned]
++        for service_port in ports:
++            if service_port!=9241:wait_until(lambda service_port=service_port:available(service_port),'重启前端口释放',10)
++        owned.append(launch(command,directory/'restart-backend.log'))
++        if mode=='development':
++            owned.append(launch(['npm.cmd','--prefix','frontend','run','dev','--','--port','5141'],directory/'restart-vite.log'))
++        wait_until(lambda:http_json(url+'/api/system/status'),'重启服务就绪')
++        reread=api(head,f'{PROFILE_PATH}/{target}')
++        assert reread['status']==200 and reread['data']==short['data']
++        head.call('Page.reload',dict(ignoreCache=True))
++        head.wait("location.pathname==='/management/members' && !!document.querySelector('.profile-panel')",'重启后的同页深链接')
++        choose(head,'Lab_甲')
++        assert head.evaluate("document.querySelector('#profile-platform_account').value")==new_key
++        assert head.evaluate("document.querySelector('#profile-research_group').value")==new_group
++        record('实际服务停服重启、原Cookie与深链接及profile版本资料保持')
++        report['result']='passed'
++    except Exception as error:
++        report['result']='failed';report['failure']=dict(type=type(error).__name__,message=str(error))
++        if pages:
++            try:
++                failure=directory/'failure.png';screenshot(pages[0],failure,'body');report['screenshots'].append(str(failure.relative_to(ROOT)))
++            except Exception:pass
++        raise
++    finally:
++        for p in pages:p.close()
++        if browser:
++            try:browser.call('Browser.close')
++            except (OSError,RuntimeError):pass
++            browser.close()
++        for item in reversed(owned):report['cleanup'].append(stop(item))
++        report['ports_released']={str(p):wait_until(lambda p=p:available(p),'本组端口释放',10) for p in ports}
++        report['finished_at']=datetime.now().astimezone().isoformat()
++        (directory/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
++        print(json.dumps(dict(result=report.get('result'),report=str((directory/'result.json').relative_to(ROOT)),ports_released=report['ports_released']),ensure_ascii=False),flush=True)
++
++
++if __name__=='__main__':main()
+--- /dev/null
++++ b/tools/story17_runtime_check.py
+@@ -0,0 +1,121 @@
++"""通过共同运行辅助器，在runtime新副本验证1.7及真实前序业务链。"""
++from contextlib import closing
++from datetime import datetime
++import hashlib
++import importlib.metadata
++import json
++from pathlib import Path
++import secrets
++import sqlite3
++
++import lab_runtime as lab
++
++PATH = '/api/management/members/profiles'
++
++
++def saved(dbname):
++    with closing(sqlite3.connect(lab.checked_database(dbname))) as db:
++        db.row_factory = sqlite3.Row
++        names = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")]
++        return {name:[dict(r) for r in db.execute('SELECT * FROM '+name)] for name in names}
++
++
++def clone_database(name):
++    with closing(sqlite3.connect(lab.checked_database('baseline.sqlite3'))) as source:
++        with closing(sqlite3.connect(lab.checked_database(name))) as target:
++            source.backup(target)
++
++
++def main():
++    directory = lab.RUNTIME / ('story17-runtime-' + datetime.now().strftime('%Y%m%dT%H%M%S%f'))
++    directory.mkdir()
++    private = json.loads((lab.RUNTIME/'private-login.json').read_text(encoding='utf-8'))
++    baseline_before = hashlib.sha256(lab.checked_database('baseline.sqlite3').read_bytes()).hexdigest()
++    report = {'observed_at':lab.now(),'cwd':str(lab.ROOT),'modes':[], 'real_mail_attempts':0,
++              'independent_review':False,'human_acceptance':None,
++              'versions':{name:importlib.metadata.version(name) for name in ['Flask','Werkzeug','Flask-WTF','waitress','pytest','email-validator']},
++              'sqlite_version':sqlite3.sqlite_version}
++    for mode in ['demo','development']:
++        dbname=directory.name+'/'+mode+'.sqlite3';clone_database(dbname)
++        app=lab.application(mode,dbname,directory.name+'/'+mode+'-private-inbox.json')
++        head=lab.login(app,'Lab_主管',private['password'])
++        viewer=lab.login(app,'Lab_乙',private['password'])
++        # 原注册/申请/审核建立本轮新目标；不使用直接INSERT代替实际前序业务。
++        member=app.test_client();password=secrets.token_urlsafe(24)
++        flow=lab.post(member,'/api/auth/register/start',dict(login_name='Story17_'+mode,email='story17-'+mode+'@example.org',password=password))
++        lab.post(member,'/api/auth/register/complete',lab.binding(flow,lab.code(app)))
++        account=lab.post(member,'/api/auth/login',dict(identifier='Story17_'+mode,password=password))['account']
++        target=account['account_id'];platform='Source17_'+mode
++        lab.post(member,'/api/me/membership-application',dict(platform_account=platform,research_group='明确虚构初始组17',expected_version=None))
++        lab.post(head,f'/api/management/members/applications/{target}/review',dict(decision='approved',reason='',expected_version=1))
++        before=saved(dbname)
++        initial=head.get(f'{PATH}/{target}').json['data']
++        old_lookup=viewer.get('/api/platform-accounts/lookup',query_string={'platform_account':platform})
++        assert old_lookup.json['data']['contact']['email']==account['email']
++        requests=[]
++        def update(value,group,version):
++            token=head.get('/api/auth/csrf').json['data']['csrf_token']
++            r=head.post(f'{PATH}/{target}',json=dict(platform_account=value,research_group=group,expected_version=version),headers={'X-CSRFToken':token})
++            requests.append(dict(method='POST',path=f'{PATH}/{target}',status=r.status_code,code=r.json['code'],
++                request_id=r.json['request_id'],cache_control=r.headers.get('Cache-Control')))
++            assert r.status_code==200,r.json['code']
++            return r.json['data']
++        group_only=update(platform,'明确虚构只改课题组17',1)
++        assert group_only['verified_profile']['version']==2
++        updated=update('Updated17_'+mode,'明确虚构更新组17',2)
++        key=updated['verified_profile']['platform_account']
++        lookup=viewer.get('/api/platform-accounts/lookup',query_string={'platform_account':key})
++        assert lookup.json['data']['contact']==dict(platform_account=key,research_group='明确虚构更新组17',email=account['email'],member_disabled=False)
++        assert viewer.get('/api/platform-accounts/lookup',query_string={'platform_account':platform}).json['data']['contact'] is None
++        after=saved(dbname)
++        assert {k:v for k,v in before.items() if k!='verified_profiles'}=={k:v for k,v in after.items() if k!='verified_profiles'}
++        assert len(after['verified_profiles'])==len(before['verified_profiles'])
++        unauthorized=[]
++        actors=[('anonymous',app.test_client(),401)]
++        for name in ['Lab_未申请','Lab_待审','Lab_未通过','Lab_已撤销','Lab_重申']:
++            actors.append((name,lab.login(app,name,private['password']),403))
++        actors.append(('ordinary-active',viewer,403))
++        for label,client,status in actors:
++            for path in [PATH,f'{PATH}/{target}']:
++                r=client.get(path)
++                assert r.status_code==status and not r.json.get('data')
++                assert not any(marker in r.text for marker in [key,'明确虚构更新组17',account['email']])
++                assert r.headers['Cache-Control']=='no-store'
++                unauthorized.append(dict(actor=label,path=path,status=r.status_code,shared_fields_returned=0,request_id=r.json['request_id']))
++            if label!='ordinary-active':
++                r=client.get('/api/platform-accounts/lookup',query_string={'platform_account':key})
++                assert r.status_code==status and not r.json.get('data')
++                unauthorized.append(dict(actor=label,path='/api/platform-accounts/lookup',status=r.status_code,shared_fields_returned=0))
++        # 真实1.6撤销后只维护profile，不恢复资格，再走原申请/审核。
++        lab.post(head,f'/api/management/members/{target}/revoke',{})
++        revoked_before=saved(dbname)
++        update(key,'明确虚构撤销后核对组17',3)
++        assert member.get('/api/platform-accounts/lookup',query_string={'platform_account':key}).status_code==403
++        assert viewer.get('/api/platform-accounts/lookup',query_string={'platform_account':key}).json['data']['contact']['member_disabled'] is True
++        revoked_after=saved(dbname)
++        assert revoked_before['accounts']==revoked_after['accounts'] and revoked_before['membership_applications']==revoked_after['membership_applications']
++        lab.post(member,'/api/me/membership-application',dict(platform_account=key,research_group='明确虚构重审组17',expected_version=2))
++        lab.post(head,f'/api/management/members/applications/{target}/review',dict(decision='approved',reason='',expected_version=3))
++        persisted=head.get(f'{PATH}/{target}').json['data']
++        restart=lab.application(mode,dbname,directory.name+'/'+mode+'-restart-private-inbox.json')
++        restarted_head=lab.login(restart,'Lab_主管',private['password'])
++        assert restarted_head.get(f'{PATH}/{target}').json['data']==persisted
++        assert member.get('/api/auth/context').json['data']['account']['membership_status']=='active'
++        with closing(sqlite3.connect(lab.checked_database(dbname))) as third:
++            assert not third.execute('PRAGMA foreign_key_check').fetchall()
++            assert not third.execute("SELECT name FROM sqlite_master WHERE name IN ('servers','registrations')").fetchall()
++        report['modes'].append(dict(mode=mode,database=str(lab.checked_database(dbname).relative_to(lab.ROOT)),
++            normal_predecessors=['registration','login','application','existing-bootstrap-head','review'],
++            group_only=True,both_fields=True,old_key_empty=True,current_lookup_correct=True,identity_other_tables_unchanged=True,
++            real_revocation_reapply_review=True,revoked_profile_edit_did_not_restore_qualification=True,
++            restart_equal=True,foreign_keys=True,no_registration_tables=True,initial_version=initial['verified_profile']['version'],
++            final_profile=persisted,requests=requests,unauthorized=unauthorized))
++    report['baseline_database_unchanged']=baseline_before==hashlib.sha256(lab.checked_database('baseline.sqlite3').read_bytes()).hexdigest()
++    report['blocked_events']=lab.BLOCKED
++    assert report['baseline_database_unchanged'] and not lab.BLOCKED
++    (directory/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
++    print(json.dumps(dict(result='passed',report=str((directory/'result.json').relative_to(lab.ROOT)),modes=['demo','development'],
++        real_predecessor_chain=True,real_mail_attempts=0,baseline_unchanged=True),ensure_ascii=False))
++
++
++if __name__=='__main__':main()

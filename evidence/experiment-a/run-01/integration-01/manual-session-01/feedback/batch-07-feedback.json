@@ -1,0 +1,37 @@
+{
+  "batch": "07",
+  "feedback_observed_at": "2026-11-30T15:13:19.962837+08:00",
+  "actual_operation_at": null,
+  "operator_reply": "M-19：符合\nM-20：符合\nM-21：符合",
+  "checks": [
+    {
+      "id": "M-19",
+      "title": "独立普通成员读到主管新增的同一清单项",
+      "actual": "A确认独立乙刷新清单后读到主管新增的唯一同项，名称/说明/启用状态/版本1及时间与主管一致，没有新增表单，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-19：符合",
+      "feedback_observed_at": "2026-11-30T15:13:19.962837+08:00"
+    },
+    {
+      "id": "M-20",
+      "title": "普通成员直接进入服务器管理被拒绝",
+      "actual": "A确认乙直达服务器管理页面出现无权提示，未显示清单内容/新增表单/保存按钮，符合预期；此为人工UI结论。",
+      "result": "pass",
+      "operator_feedback": "M-20：符合",
+      "feedback_observed_at": "2026-11-30T15:13:19.962837+08:00"
+    },
+    {
+      "id": "M-21",
+      "title": "首尾空白重复名称拒绝且原说明版本时间保持",
+      "actual": "A确认主管以首尾空白同名及不同说明提交被名称重复拒绝，仍原一条/原说明/版本1/原更新时间，符合预期；辅助终态逐字段与上批完全一致。",
+      "result": "pass",
+      "operator_feedback": "M-21：符合",
+      "feedback_observed_at": "2026-11-30T15:13:19.962837+08:00"
+    }
+  ],
+  "auxiliary_evidence": "after-batch-07-public-state.json",
+  "human_pass_count": 21,
+  "human_acceptance": null,
+  "accepted_points": 58,
+  "main_applied": false
+}

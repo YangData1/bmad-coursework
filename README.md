@@ -1,3 +1,25 @@
+# 当前：故事1.7与2.1已接受并应用主线，累计68点
+
+A逐项明确接受两故事并授权主线采用。应用前备份、43产品路径（40内容增量+3仅换行）应用及134同字节核验完成；新虚构环境后端541通过/1指定排除/另ignore Git模块，前端292通过、构建与15项实际HTTP/进程重启通过。于2026-11-30T20:09:17.834249+08:00同步两故事done、各5点、累计68点；10条done/10条backlog。
+
+[主线应用与回归](evidence/experiment-a/run-01/integration-01/main-application-01/report.md)、[故事1.7接受](evidence/acceptance/1.7/closeout.md)、[故事2.1接受](evidence/acceptance/2.1/closeout.md)。各7日观察至2026-12-07T19:56:03+08:00（接受后首次工具时钟代理），目前未结算返工；精确消息时刻缺测、done时刻另记。
+
+原实验首评、所有修复/有保留/独立关闭及本人差异记录保持。个人数据库未操作，新增0006/0007尚未在个人库执行。无Git暂存/提交/推送；冲刺评审/回顾与未来登记/角色/全NFR继续，不自动宣布冲刺结束或开始下一故事。以下保留各历史时点。
+
+# 实验A候选功能主线接续：1.7与2.1
+
+主线已采用外部整合后经独立复核和A本人检查的134项产品版本：1.7维护原成员关联，2.1新增清单并供有效成员读取。与实验共同基线7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5相比新增23项、修改17项内容；另3份旧测试只统一CRLF为已评审LF，因此本机共写入43个产品路径。原规则及依赖锁不变。两故事正式接受、done和点数以实际接受记录及原生sprint-status.yaml为准，主线应用本身不自动作接受或加点。
+
+验收依据见[evidence/experiment-a/run-01/integration-01/final-acceptance-preparation-01/final-acceptance-summary.md](evidence/experiment-a/run-01/integration-01/final-acceptance-preparation-01/final-acceptance-summary.md)，逐AC、原首评/修复/独立关闭与本人记录均保留。新主线采用验证另写main-application-01，不把旧报告的数字当新执行。
+
+迁移0006/0007仅新增服务器清单及其初始状态；复制源码不升级个人库。个人数据库仍须另有明确目标、停服、备份和授权，不能直接运行init-db。本轮实际运行仅新虚构库/MockSMTP，无真实邮件或AutoDL操作。
+
+主线回归沿pytest公共隔离前置运行，并保留 --ignore=backend/tests/test_git_checkout.py 和 --deselect=backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints；实际结果按新日志报告，不称全量。前端沿锁文件运行npm test和npm run build，使用空npm配置/独立缓存，不静默升级依赖。
+
+未来登记归属/终态、清单后续维护、真实角色联动及完整FR/NFR仍由相应故事接续。各故事接受后7日观察尚须如实记录，不因本轮采用结束冲刺、开始下一故事或授权Git暂存提交推送。
+
+以下各段保留其历史时点。旧“冻结/尚未实现/58点”等表述应结合上述证据和最新原生状态理解。
+
 # 当前：故事1.9已明确接受，累计58点
 
 A在Mock本人15项、真实QQ单封完整找回闭环及最终验收汇总后明确“接受故事1.9”（D-169）。规格和原生已同步done，本故事8点，累计已验收业务58点；8条done、12条backlog，史诗1仍in-progress。接受后首次显式工具时钟观测2026-11-25T21:32:10+08:00，非用户消息/点击精确时刻。
@@ -338,3 +360,8 @@ uv run --frozen python scripts/verify_runtime.py --clean --output .analysis/clea
 
 
 2026-11-24T01:57:54.224786+08:00 故事1.4人工M-01—M-15已逐批收到A符合预期反馈，重点原因保留/新版清草稿及重填/身份核实/管理导航均有本人确认，原误操作定位和指导遗漏/补查及锁释放历史保留。产品源码与第三轮复验保持一致，四项产品问题已独立关闭。最终验收汇总evidence/acceptance/1.4/final-acceptance-summary.md，等待A单独明确是否接受；不是接受或done，review/in-review、accepted_at空、累计23点/2会话/PC7/ADR0保持。未重跑既有测试套件；人工正常demo隔离/MockSMTP，真实邮件0，个人库未读写，未开始1.5/冻结候选或Git写入。
+
+
+## 本次Git提交与上传
+
+本轮助手未暂存、提交或推送。A自行执行的[准确文件清单、校验及上传步骤](evidence/experiment-a/run-01/git-handoff-01/README.md)已准备。为保留历史证据原字节，暂存命令单次使用-c core.autocrlf=false，不修改全局配置或项目规则；随后校验暂存blob与本机清单一致。

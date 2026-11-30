@@ -1,0 +1,289 @@
+
+## 2026-11-29 20:05:59 +08:00
+$env:PYTHONUTF8='1'
+Get-Content -LiteralPath review-feedback/round-01/contract-excerpts.md | Select-Object -First 43
+$findings = Get-Content -LiteralPath review-feedback/round-01/findings.json -Raw | ConvertFrom-Json
+$findings.findings | ConvertTo-Json -Depth 15
+Get-Content -LiteralPath review-feedback/round-01/frontend-probes.mjs,review-feedback/round-01/frontend-probes.json,review-feedback/round-01/edge-environment.json
+Get-Content -LiteralPath frontend/src/servers.js,frontend/src/views/ServersView.vue,backend/app/data/servers.py,backend/app/services/servers.py,backend/migrations/0006_servers.sql
+Output: command-output/20261129-200559-657-7e466e86.log
+Exit code: 0
+
+## 2026-11-29 20:06:10 +08:00
+Get-Content -LiteralPath review-feedback/round-01/review_runtime.py | Select-Object -First 155
+Get-Content -LiteralPath review-feedback/round-01/edge-review.mjs | Select-Object -First 140
+Get-Content -LiteralPath backend/app/services/auth.py,frontend/src/auth.js,frontend/src/membership-review.js
+Get-Content -LiteralPath backend/tests/test_servers.py,frontend/tests/servers.test.js,frontend/tests/servers-view.test.js
+Output: command-output/20261129-200610-502-9fc628c8.log
+Exit code: 0
+
+## 2026-11-29 20:06:29 +08:00
+$root = (Get-Location).Path
+$protected = foreach ($scope in @('delivery','runtime/y-source-baseline','review-feedback/round-01')) {
+    Get-ChildItem -LiteralPath $scope -File -Recurse | ForEach-Object {
+        if ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw '保护目录包含链接' }
+        [pscustomobject]@{path=[IO.Path]::GetRelativePath($root,$_.FullName).Replace('\','/');bytes=$_.Length;sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}
+    }
+}
+$protected | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath delivery-fix-01/protected-before.json -Encoding utf8
+$targets = @('backend/app','backend/migrations','backend/tests','frontend/src','frontend/tests','tools')
+$files = foreach ($scope in $targets) { Get-ChildItem -LiteralPath $scope -Recurse -File | Where-Object { $_.FullName -notmatch '[\\/]__pycache__[\\/]' -and $_.Extension -notin @('.pyc','.pyo') } }
+$files += Get-Item -LiteralPath .gitattributes,.python-version,pyproject.toml,uv.lock,frontend/package.json,frontend/package-lock.json,frontend/vite.config.js,frontend/index.html,BASELINE-ID.txt,BASELINE-FILES.csv,RUN-BASELINE.txt
+$before = foreach ($file in $files) {
+    $relative = [IO.Path]::GetRelativePath($root,$file.FullName).Replace('\','/')
+    $copy = Join-Path 'delivery-fix-01/source-before' $relative
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $copy) | Out-Null
+    Copy-Item -LiteralPath $file.FullName -Destination $copy
+    [pscustomobject]@{path=$relative;bytes=$file.Length;sha256=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}
+}
+$before | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath delivery-fix-01/source-before.json -Encoding utf8
+Write-Output ('保护文件'+$protected.Count+'项，修前源码/规则/锁快照'+$before.Count+'项。')
+Get-Content -LiteralPath frontend/src/auth.js | Select-Object -First 67
+Get-Content -LiteralPath frontend/src/membership-review.js | Select-Object -First 110
+Get-Content -LiteralPath frontend/vite.config.js,backend/app/config.py | Select-Object -First 140
+Output: command-output/20261129-200629-365-eeabe789.log
+Exit code: 0
+
+## 2026-11-29 20:06:55 +08:00
+$env:PYTHONUTF8='1'
+$env:TEMP=Join-Path (Get-Location) 'runtime/fix-01/temp'
+$env:TMP=$env:TEMP
+New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
+$env:UV_CACHE_DIR=Join-Path (Get-Location) 'runtime/fix-01/uv-cache'
+uv run --frozen --no-sync python -m pytest backend/tests/test_servers_fix01.py -q --junitxml=delivery-fix-01/pre-fix-backend.xml
+Output: command-output/20261129-200655-558-98122fae.log
+Exit code: 1
+
+## 2026-11-29 20:07:04 +08:00
+node --test frontend/tests/servers-fix01.test.js
+Output: command-output/20261129-200704-392-308403ec.log
+Exit code: 1
+
+## 2026-11-29 20:09:19 +08:00
+node --test frontend/tests/servers-fix01.test.js frontend/tests/servers.test.js frontend/tests/servers-view.test.js
+Output: command-output/20261129-200919-425-e3763582.log
+Exit code: 1
+
+## 2026-11-29 20:10:04 +08:00
+node --test frontend/tests/servers-fix01.test.js frontend/tests/servers.test.js frontend/tests/servers-view.test.js
+Output: command-output/20261129-201004-382-59a1df2a.log
+Exit code: 0
+
+## 2026-11-29 20:10:45 +08:00
+node --test frontend/tests/servers-fix01.test.js
+Output: command-output/20261129-201045-229-d003cda8.log
+Exit code: 1
+
+## 2026-11-29 20:11:40 +08:00
+node --test frontend/tests/servers-fix01.test.js
+Output: command-output/20261129-201140-753-7fe42e54.log
+Exit code: 0
+
+## 2026-11-29 20:11:58 +08:00
+$env:PYTHONUTF8='1'
+$env:TEMP=Join-Path (Get-Location) 'runtime/fix-01/temp'
+$env:TMP=$env:TEMP
+$env:UV_CACHE_DIR=Join-Path (Get-Location) 'runtime/fix-01/uv-cache'
+uv run --frozen --no-sync python -m pytest backend/tests/test_servers_fix01.py backend/tests/test_servers.py -q --junitxml=delivery-fix-01/post-fix-targeted-backend.xml
+Output: command-output/20261129-201158-682-de5f6fce.log
+Exit code: 1
+
+## 2026-11-29 20:13:12 +08:00
+$env:PYTHONUTF8='1'
+$env:TEMP=Join-Path (Get-Location) 'runtime/fix-01/temp'
+$env:TMP=$env:TEMP
+$env:UV_CACHE_DIR=Join-Path (Get-Location) 'runtime/fix-01/uv-cache'
+uv run --frozen --no-sync python -m pytest backend/tests/test_servers_fix01.py -q --junitxml=delivery-fix-01/post-fix-targeted-backend-retest.xml
+Output: command-output/20261129-201312-512-0dee8240.log
+Exit code: 0
+
+## 2026-11-29 20:13:27 +08:00
+Get-Content -LiteralPath tools/lab_runtime.py | Select-Object -Skip 128 -First 22
+Get-Content -LiteralPath backend/app/infrastructure/mail.py | Select-Object -First 80
+Get-NetTCPConnection -LocalPort 8041,5041,5141,9241 -State Listen -ErrorAction SilentlyContinue | Select-Object LocalAddress,LocalPort,OwningProcess
+$edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+[pscustomobject]@{edge_exists=(Test-Path -LiteralPath $edge);version=(Get-Item -LiteralPath $edge).VersionInfo.ProductVersion} | ConvertTo-Json -Compress
+Output: command-output/20261129-201327-155-87bd0c88.log
+Exit code: 0
+
+## 2026-11-29 20:13:37 +08:00
+$env:PYTHONUTF8='1'
+$env:UV_CACHE_DIR=Join-Path (Get-Location) 'runtime/fix-01/uv-cache'
+uv run --frozen --no-sync python tools/y_fix01_runtime.py migrate
+Output: command-output/20261129-201337-443-67552c8c.log
+Exit code: 0
+
+## 2026-11-29 20:13:43 +08:00
+$env:PYTHONUTF8='1'
+$env:UV_CACHE_DIR=Join-Path (Get-Location) 'runtime/fix-01/uv-cache'
+uv run --frozen --no-sync python tools/y_fix01_runtime.py prepare
+Output: command-output/20261129-201343-679-22472f7c.log
+Exit code: 1
+
+## 2026-11-29 20:14:21 +08:00
+$env:PYTHONUTF8='1'
+$env:UV_CACHE_DIR=Join-Path (Get-Location) 'runtime/fix-01/uv-cache'
+uv run --frozen --no-sync python tools/y_fix01_runtime.py prepare
+Output: command-output/20261129-201421-615-2cfa0e24.log
+Exit code: 0
+
+## 2026-11-29 20:14:30 +08:00
+$env:PYTHONUTF8='1'
+$env:UV_CACHE_DIR=Join-Path (Get-Location) 'runtime/fix-01/uv-cache'
+$env:TEMP=Join-Path (Get-Location) 'runtime/fix-01/temp'
+$env:TMP=$env:TEMP
+uv run --frozen --no-sync python -m pytest --ignore=backend/tests/test_git_checkout.py --deselect=backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints -q --junitxml=delivery-fix-01/backend-regression.xml
+Output: command-output/20261129-201430-105-042a5200.log
+Exit code: 0
+
+## 2026-11-29 20:18:15 +08:00
+$env:npm_config_cache=Join-Path (Get-Location) 'runtime/fix-01/npm-cache'
+npm.cmd --prefix frontend test
+Output: command-output/20261129-201815-104-e0a396cd.log
+Exit code: 0
+
+## 2026-11-29 20:18:22 +08:00
+$env:npm_config_cache=Join-Path (Get-Location) 'runtime/fix-01/npm-cache'
+npm.cmd --prefix frontend run build -- --outDir ../runtime/fix-01/build
+Output: command-output/20261129-201822-555-16201881.log
+Exit code: 0
+
+## 2026-11-29 20:20:52 +08:00
+$env:PYTHONUTF8='1'
+$env:UV_CACHE_DIR=Join-Path (Get-Location) 'runtime/fix-01/uv-cache'
+uv run --frozen --no-sync python tools/y_fix01_runtime.py serve --mode demo --port 8041
+Output: command-output/20261129-202052-807-c7e2a09f.log
+
+## 2026-11-29 20:21:17 +08:00
+$stageRoot = Join-Path (Get-Location) 'runtime/fix-01'
+$edgeProfile = Join-Path $stageRoot 'edge-profile'
+$edgeCache = Join-Path $stageRoot 'edge-cache'
+if (Test-Path -LiteralPath $edgeProfile) { throw '本阶段Edge资料目录已存在，拒绝复用个人/旧资料。' }
+$edgeProcess = Start-Process -FilePath 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' -ArgumentList @('--headless=new','--remote-debugging-address=127.0.0.1','--remote-debugging-port=9241',('--user-data-dir='+$edgeProfile),('--disk-cache-dir='+$edgeCache),'--no-first-run','--no-default-browser-check','--disable-background-networking','about:blank') -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $stageRoot 'edge-stdout.log') -RedirectStandardError (Join-Path $stageRoot 'edge-stderr.log')
+[pscustomobject]@{pid=$edgeProcess.Id;profile='runtime/fix-01/edge-profile';cache='runtime/fix-01/edge-cache';mode='headless=new';manual_acceptance=$false} | ConvertTo-Json -Compress
+Output: command-output/20261129-202117-765-646e3af5.log
+Exit code: 0
+
+## 2026-11-29 20:21:51 +08:00
+node tools/y_fix01_edge.mjs demo
+Output: command-output/20261129-202151-106-d9ef861b.log
+Exit code: 1
+
+## 2026-11-29 20:22:02 +08:00
+Get-Content -LiteralPath delivery-fix-01/edge/demo-2026-11-29T12-21-51-212Z.json
+Output: command-output/20261129-202202-853-a6d0b8b1.log
+Exit code: 0
+
+## 2026-11-29 20:22:17 +08:00
+node tools/y_fix01_edge.mjs demo
+Output: command-output/20261129-202217-111-1de87da8.log
+Exit code: 0
+
+## 2026-11-29 20:23:10 +08:00
+Get-Content -LiteralPath tools/lab_runtime.py | Select-Object -Skip 100 -First 17
+Get-Content -LiteralPath frontend/src/password-reset.js | Select-Object -First 25
+Get-Content -LiteralPath backend/tests/test_password_reset.py | Select-Object -First 60
+Output: command-output/20261129-202310-561-1a5fe9c8.log
+Exit code: 0
+
+## 2026-11-29 20:24:03 +08:00
+$env:PYTHONUTF8='1'
+$env:UV_CACHE_DIR=Join-Path (Get-Location) 'runtime/fix-01/uv-cache'
+uv run --frozen --no-sync python tools/y_fix01_runtime.py serve --mode development --port 5041
+Output: command-output/20261129-202403-023-5ebbf45c.log
+
+## 2026-11-29 20:24:19 +08:00
+$env:BACKEND_PORT='5041'
+$env:npm_config_cache=Join-Path (Get-Location) 'runtime/fix-01/npm-cache'
+npm.cmd --prefix frontend run dev -- --port 5141
+Output: command-output/20261129-202419-300-d4361bb2.log
+
+## 2026-11-29 20:24:37 +08:00
+node tools/y_fix01_edge.mjs development
+Output: command-output/20261129-202437-688-b8911302.log
+Exit code: 0
+
+## 2026-11-29 20:25:34 +08:00
+$env:npm_config_cache=Join-Path (Get-Location) 'runtime/fix-01/npm-cache'
+npm.cmd --prefix frontend test
+Output: command-output/20261129-202534-890-01c34489.log
+Exit code: 0
+
+## 2026-11-29 20:25:43 +08:00
+$env:npm_config_cache=Join-Path (Get-Location) 'runtime/fix-01/npm-cache'
+npm.cmd --prefix frontend run build -- --outDir ../runtime/fix-01/build
+Output: command-output/20261129-202543-113-bd9e574c.log
+Exit code: 0
+
+## 2026-11-29 20:26:23 +08:00
+Get-NetTCPConnection -LocalPort 8041,5041,5141 -State Listen -ErrorAction SilentlyContinue | Select-Object LocalAddress,LocalPort,OwningProcess
+Write-Output '此前demo/development/Vite均已向本次终端发送Ctrl+C，退出码1；未广泛终止进程。'
+$env:PYTHONUTF8='1'
+$env:UV_CACHE_DIR=Join-Path (Get-Location) 'runtime/fix-01/uv-cache'
+uv run --frozen --no-sync python tools/y_fix01_runtime.py serve --mode demo --port 8041
+Output: command-output/20261129-202623-984-16449215.log
+
+## 2026-11-29 20:26:40 +08:00
+node tools/y_fix01_edge.mjs demo
+Output: command-output/20261129-202640-105-53bd204b.log
+Exit code: 0
+
+## 2026-11-29 20:27:01 +08:00
+Get-NetTCPConnection -LocalPort 8041 -State Listen -ErrorAction SilentlyContinue | Select-Object LocalAddress,LocalPort,OwningProcess
+Write-Output '最终构建demo已Ctrl+C停止，重启前8041监听核对无输出。'
+$env:PYTHONUTF8='1'
+$env:UV_CACHE_DIR=Join-Path (Get-Location) 'runtime/fix-01/uv-cache'
+uv run --frozen --no-sync python tools/y_fix01_runtime.py serve --mode demo --port 8041
+Output: command-output/20261129-202701-880-9db265e0.log
+
+## 2026-11-29 20:27:36 +08:00
+node tools/y_fix01_edge.mjs restart
+Output: command-output/20261129-202736-924-2aba9854.log
+Exit code: 0
+
+## 2026-11-29 20:27:57 +08:00
+node delivery-fix-01/stop-edge.mjs
+Output: command-output/20261129-202757-866-b140fe2d.log
+Exit code: 0
+
+## 2026-11-29 20:28:15 +08:00
+$root=(Get-Location).Path
+$protected=Get-Content -LiteralPath delivery-fix-01/protected-before.json -Raw | ConvertFrom-Json
+$mismatches=@($protected | Where-Object { (Get-FileHash -LiteralPath (Join-Path $root $_.path) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $_.sha256 })
+if ($mismatches.Count -ne 0) { throw '保护目录摘要变化，停止。' }
+$before=Get-Content -LiteralPath delivery-fix-01/source-before.json -Raw | ConvertFrom-Json
+$protectedPaths=@('backend/migrations/0001_schema_metadata.sql','backend/migrations/0002_registration.sql','backend/migrations/0003_membership.sql','backend/migrations/0004_administration_head.sql','backend/migrations/0005_password_reset.sql','backend/migrations/0006_servers.sql','.gitattributes','.python-version','pyproject.toml','uv.lock','frontend/package.json','frontend/package-lock.json','frontend/vite.config.js','BASELINE-ID.txt','BASELINE-FILES.csv','RUN-BASELINE.txt')
+$checks=foreach($relative in $protectedPaths){
+    $old=$before|Where-Object path -EQ $relative
+    $hash=(Get-FileHash -LiteralPath $relative -Algorithm SHA256).Hash.ToLowerInvariant()
+    if($hash -ne $old.sha256){throw ('迁移/规则/锁变化：'+$relative)}
+    [pscustomobject]@{path=$relative;sha256=$hash;unchanged=$true}
+}
+$checks | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath delivery-fix-01/migrations-rules-locks-verification.json -Encoding utf8
+$oldManifest=Import-Csv -LiteralPath delivery/SHA256SUMS.csv
+foreach($record in @($oldManifest|Where-Object path -Like 'frontend/dist/*')){
+    if((Get-FileHash -LiteralPath $record.path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $record.sha256){throw '原frontend/dist变化'}
+}
+$listeners=@(Get-NetTCPConnection -LocalPort 8041,5041,5141,9241 -State Listen -ErrorAction SilentlyContinue)
+if($listeners.Count -ne 0){throw '本阶段端口仍有监听'}
+[ordered]@{at=[DateTimeOffset]::UtcNow.ToOffset([TimeSpan]::FromHours(8)).ToString('o');protected_files=$protected.Count;protected_mismatches=$mismatches.Count;original_frontend_dist_unchanged=$true;migrations_0001_0006_unchanged=$true;rules_and_locks_unchanged=$true;ports=@(8041,5041,5141,9241);listeners=$listeners.Count;stop_method='本次服务终端Ctrl+C；本阶段专用Edge经CDP Browser.close'} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath delivery-fix-01/protection-and-stop.json -Encoding utf8
+Write-Output ('保护目录'+$protected.Count+'项摘要不变，0001—0006/规则/锁及原frontend/dist不变，四个端口0监听。')
+$env:PYTHONUTF8='1'
+$env:UV_CACHE_DIR=Join-Path $root 'runtime/fix-01/uv-cache'
+uv run --frozen --no-sync python -c "import sys,sqlite3;import importlib.metadata as m;print('Python',sys.version.split()[0]);print('SQLite',sqlite3.sqlite_version);print('Flask',m.version('Flask'));print('pytest',m.version('pytest'))"
+node --version
+npm.cmd --version
+uv --version
+Output: command-output/20261129-202815-224-4a182617.log
+Exit code: 0
+
+## 2026-11-29 20:31:58 +08:00
+$env:PYTHONUTF8='1'
+$env:UV_CACHE_DIR=Join-Path (Get-Location) 'runtime/fix-01/uv-cache'
+uv run --frozen --no-sync python tools/y_fix01_runtime.py migrate
+Output: command-output/20261129-203158-164-7f5373f6.log
+Exit code: 0
+
+## 2026-11-29T20:33:45.677386+08:00
+uv run --frozen --no-sync python tools/y_fix01_evidence.py
+生成本阶段差异、原件/修后源码快照及全部新增证据路径；原封存保护复核通过，最后清单逐文件复算。

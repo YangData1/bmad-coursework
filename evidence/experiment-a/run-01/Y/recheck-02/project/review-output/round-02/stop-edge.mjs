@@ -1,0 +1,6 @@
+const version=await(await fetch('http://127.0.0.1:9241/json/version')).json()
+const ws=new WebSocket(version.webSocketDebuggerUrl)
+await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true})})
+ws.send(JSON.stringify({id:1,method:'Browser.close'}))
+await new Promise(r=>ws.addEventListener('close',r,{once:true}))
+console.log('Review Edge closed via its dedicated CDP endpoint 9241')

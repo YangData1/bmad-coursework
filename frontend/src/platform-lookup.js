@@ -3,7 +3,7 @@ import { request } from './api.js'
 
 // 与既有Python平台键str.strip保持同一空白集合；JS trim会额外删BOM并漏掉NEL。
 const edgeSpace = '[\\u0009-\\u000d\\u001c-\\u0020\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
-const platformKey = value => value.replace(new RegExp(`^${edgeSpace}+|${edgeSpace}+$`, 'gu'), '')
+export const platformKey = value => value.replace(new RegExp(`^${edgeSpace}+|${edgeSpace}+$`, 'gu'), '')
 
 export function createLookup(auth, send = request) {
   const state = reactive({ input: '', query: '', contact: null, status: 'idle', error: '', fields: {}, busy: false })

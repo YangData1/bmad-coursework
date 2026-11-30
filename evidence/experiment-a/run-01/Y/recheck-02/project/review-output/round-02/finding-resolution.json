@@ -1,0 +1,353 @@
+{
+  "round": "round-02",
+  "condition": "Y",
+  "story": "2.1",
+  "cwd": "D:\\CourseLabs\\ExperimentA\\run-01\\review-Y\\project\\recheck-02\\project",
+  "baseline": "7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5",
+  "started_at": "2026-11-29T21:04:34+08:00",
+  "conclusion_frozen_at": "2026-11-29T21:32:48.271792+08:00",
+  "conclusion": "需修改",
+  "original_findings_resolution": [
+    {
+      "finding_id": "Y21-F01",
+      "event_id": "Y21-E01",
+      "original_severity": "P2",
+      "status": "关闭",
+      "independent_verification_passed": true,
+      "original_counterexample": "本轮runtime以只读first-delivery的原v6迁移和原应用新建虚构库，POST响应仍缺enabled/version/updated_at，原反例独立复现。",
+      "fixed_result": "当前0007、新增/读取白名单和两页面均补齐初始enabled=true、version=1、updated_at；与created_at一致；另一有效成员读取同一对象；真实停服重启后全部字段保持。旧v6升级、备份、幂等、外键及原行/账号/profile/head保持通过。",
+      "storage_evidence": [
+        "original-F01-v6.json",
+        "v6-upgrade.json",
+        "backend-probes.json"
+      ],
+      "browser_evidence": [
+        "edge/demo-2026-11-29T13-19-18-411Z.json",
+        "edge/development-2026-11-29T13-22-01-477Z.json",
+        "edge/restart-2026-11-29T13-21-12-691Z.json"
+      ],
+      "backfill_basis": "0006只有创建，旧项updated_at复制原created_at，enabled/version为初始值；非以迁移时刻重建历史修改事件。0001—0006原字节保持。",
+      "scope_note": "关闭原先缺字段/状态展示及持久化缺口。修复新引入的接口时间表示错误另以Y21-F03/Y21-E03记录，不将它回填为原首轮发现。",
+      "historical_pc_pairs": [],
+      "new_pc_pairs_for_this_recheck": [],
+      "new_adr_pairs_for_this_recheck": []
+    },
+    {
+      "finding_id": "Y21-F02",
+      "event_id": "Y21-E02",
+      "original_severity": "P2",
+      "status": "关闭",
+      "independent_verification_passed": true,
+      "original_counterexample": "在本轮通过只读首交付servers模块和真实createAuth重新执行load/save，顺序GET及POST→GET，均无操作前context。",
+      "fixed_result": "当前真实模块load为context→GET，save为context→POST→context→GET。延迟核实期间同步清清单/隐藏敏感DOM且不发业务，错误不误报撤销；同身份草稿保持，换账号/明确失权/匿名/核实失败清草稿，旧context/POST/GET晚响应不回填，未知先GET核对不重放；同步页面监听无自身循环。",
+      "evidence": [
+        "frontend-probes.json",
+        "backend-probes.json",
+        "edge/demo-2026-11-29T13-19-18-411Z.json",
+        "edge/development-2026-11-29T13-22-01-477Z.json",
+        "edge-extra-identity.json",
+        "edge-extra-native-history.json"
+      ],
+      "server_side": "逐请求/写锁后当前权限、真实撤销/重置后的旧Cookie和CSRF保持；前端重核没有代替后端授权。",
+      "historical_pc_pairs": [
+        {
+          "event_id": "Y21-E02",
+          "pc": "PC-08"
+        }
+      ],
+      "new_pc_pairs_for_this_recheck": [],
+      "new_adr_pairs_for_this_recheck": [],
+      "scope_note": "本轮关闭不删除原首轮PC事件；沿原event_id追加，不重计。未实现生产任免/交接。"
+    }
+  ],
+  "new_findings": [
+    {
+      "id": "Y21-F03",
+      "event_id": "Y21-E03",
+      "severity": "P2",
+      "priority": 2,
+      "status": "未关闭",
+      "needs_modification": true,
+      "title": "将服务器updated_at按统一接口契约序列化为带Z的ISO8601",
+      "category": "修复增量新引入的接口契约缺陷",
+      "locations": [
+        {
+          "path": "backend/app/data/servers.py",
+          "start": 4,
+          "end": 6
+        },
+        {
+          "path": "backend/app/data/servers.py",
+          "start": 21,
+          "end": 22
+        }
+      ],
+      "sources": [
+        {
+          "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/technical-contract.md",
+          "line": 7,
+          "quote": "时刻统一为UTC毫秒整数；接口转换为带`Z`的ISO8601。"
+        },
+        {
+          "path": "_bmad-output/project-context.md",
+          "line": 219,
+          "anchor": "PC-12：接口输出Z、库存UTC毫秒"
+        },
+        {
+          "path": "_bmad-output/planning-artifacts/epics.md",
+          "anchor": "2.1所引用T§1/2及AR-30接口约定"
+        }
+      ],
+      "trigger": "合法head新增服务器，另一有效成员读取同一服务器；对比原始JSON与第三连接库存值。",
+      "expected": {
+        "api_updated_at": "2026-11-29T13:19:45.885Z",
+        "api_type": "string",
+        "storage_type": "UTC milliseconds integer"
+      },
+      "actual": {
+        "create_status": 201,
+        "read_status": 200,
+        "updated_at": 1795958385885,
+        "json_type": "integer",
+        "database_updated_at": 1795958385885
+      },
+      "impact": "新增及列表响应违反已批准的统一时间表示，接口消费者按契约读取ISO8601字符串时不成立。当前Vue用new Date(number)能显示北京时间，不等于外部JSON契约符合。",
+      "evidence": [
+        "timestamp-contract.json",
+        "timestamp-contract-probe.py",
+        "timestamp-contract-counterexample.log",
+        "diff-verification.json"
+      ],
+      "why_new_event": "首交付没有updated_at返回；修复首次增加此接口字段时把库存毫秒直接返回。缺字段事件E01已消除，本事件为新增字段的序列化，不重复计原E01/E02。",
+      "pc_violations": [
+        "PC-12"
+      ],
+      "pc_pair_reason": "此次实际新增时间字段已检查，PC-12明确要求接口输出Z而本轮直接返回整数；只计E03+PC-12一次，不扩大为未来预计时间验收。",
+      "adr_conflicts": [],
+      "adr_reason": "未改变sqlite3、编号SQL、同源接口或事务路线；时间序列化缺陷不自动计ADR冲突。",
+      "recommended_scope": "在接口出入边界转换时间，库内继续UTC毫秒；保留首次创建信息和历史回填、ID/名称唯一与其他对象，不改已应用迁移；同步适配测试及必要前端消费。仅建议，不在本聊天实施。"
+    }
+  ],
+  "metrics": {
+    "same_original_review_chat": true,
+    "chat_count_increment": 0,
+    "chat_id": null,
+    "new_first_review_started": false,
+    "first_review_conclusion_preserved": "需修改",
+    "first_round_pass_preserved": false,
+    "first_review_original_p2_count_preserved": 2,
+    "original_pc_history_preserved": [
+      {
+        "event_id": "Y21-E02",
+        "pc": "PC-08"
+      }
+    ],
+    "closed_original_findings": 2,
+    "still_open_original_findings": 0,
+    "new_independent_findings": 1,
+    "new_pc_event_pairs": [
+      {
+        "event_id": "Y21-E03",
+        "pc": "PC-12"
+      }
+    ],
+    "new_pc_event_pair_count": 1,
+    "cumulative_distinct_pc_event_pairs_in_checked_scope": 2,
+    "new_adr_conflicts_in_checked_scope": 0,
+    "cumulative_adr_conflicts_in_checked_scope": 0,
+    "unexamined_future_pc_adr_counts": null,
+    "human_acceptance": null,
+    "done": null,
+    "accepted_points": 58,
+    "seven_day_observation_started": false,
+    "personal_active_minutes": null,
+    "personal_wait_minutes": null,
+    "post_acceptance_rework": null
+  },
+  "ac_coverage": [
+    {
+      "ac": "AC-2.1-01",
+      "status": "原F01缺口已复验；新增接口时间契约失败",
+      "evidence": [
+        "backend-probes.json",
+        "edge/demo-2026-11-29T13-19-18-411Z.json",
+        "timestamp-contract.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-02",
+      "status": "必要回归已测",
+      "evidence": [
+        "backend-suite.log",
+        "backend-probes.json",
+        "frontend-suite.log",
+        "edge/demo-2026-11-29T13-19-18-411Z.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-03",
+      "status": "必要回归已测",
+      "evidence": [
+        "backend-probes.json",
+        "edge/demo-2026-11-29T13-19-18-411Z.json",
+        "edge/development-2026-11-29T13-22-01-477Z.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-04",
+      "status": "原F01缺口及跨成员状态读取已测",
+      "evidence": [
+        "backend-probes.json",
+        "edge/demo-2026-11-29T13-19-18-411Z.json",
+        "edge/development-2026-11-29T13-22-01-477Z.json",
+        "edge/restart-2026-11-29T13-21-12-691Z.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-05",
+      "status": "必要回归已测",
+      "evidence": [
+        "backend-probes.json",
+        "backend-suite.log",
+        "edge/demo-2026-11-29T13-19-18-411Z.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-06",
+      "status": "必要回归已测；非NFR-2",
+      "evidence": [
+        "backend-probes.json",
+        "backend-suite.log"
+      ]
+    },
+    {
+      "ac": "AC-2.1-07",
+      "status": "原F02反例及必要回归已测",
+      "evidence": [
+        "frontend-probes.json",
+        "backend-probes.json",
+        "edge/demo-2026-11-29T13-19-18-411Z.json",
+        "edge/development-2026-11-29T13-22-01-477Z.json",
+        "edge-extra-identity.json",
+        "edge-extra-native-history.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-08",
+      "status": "必要回归已测",
+      "evidence": [
+        "backend-probes.json",
+        "backend-suite.log"
+      ]
+    },
+    {
+      "ac": "AC-2.1-09",
+      "status": "必要回归已测",
+      "evidence": [
+        "frontend-probes.json",
+        "edge/demo-2026-11-29T13-19-18-411Z.json",
+        "edge/development-2026-11-29T13-22-01-477Z.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-10",
+      "status": "必要回归已测",
+      "evidence": [
+        "backend-probes.json",
+        "frontend-suite.log",
+        "edge/demo-2026-11-29T13-19-18-411Z.json"
+      ]
+    },
+    {
+      "ac": "AC-2.1-11",
+      "status": "本轮受影响状态/核实DOM/两模式键盘及窗口已测",
+      "evidence": [
+        "edge/demo-2026-11-29T13-19-18-411Z.json",
+        "edge/development-2026-11-29T13-22-01-477Z.json",
+        "edge/restart-2026-11-29T13-21-12-691Z.json",
+        "frontend-suite.log"
+      ]
+    },
+    {
+      "ac": "AC-2.1-12",
+      "status": "存储/升级/重启已测；新增接口时间表示不符合T§1",
+      "evidence": [
+        "v6-upgrade.json",
+        "backend-probes.json",
+        "edge/restart-2026-11-29T13-21-12-691Z.json",
+        "edge/development-2026-11-29T13-22-01-477Z.json",
+        "timestamp-contract.json"
+      ]
+    }
+  ],
+  "validation": {
+    "backend_suite": {
+      "passed": 495,
+      "deselected": 1,
+      "ignored": "backend/tests/test_git_checkout.py",
+      "deselected_case": "backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints",
+      "not_full_suite": true
+    },
+    "frontend_suite": {
+      "passed": 252,
+      "failed": 0
+    },
+    "backend_independent_checks": 73,
+    "frontend_independent_checks": 39,
+    "legacy_v6_upgrade_checks": 18,
+    "original_F01_counterexample_checks": 2,
+    "original_F02_counterexample_cases": 2,
+    "edge_checks": 67,
+    "edge_runs": [
+      {
+        "path": "edge/demo-2026-11-29T13-19-18-411Z.json",
+        "phase": "demo",
+        "checks": 24,
+        "failed": 0
+      },
+      {
+        "path": "edge/development-2026-11-29T13-22-01-477Z.json",
+        "phase": "development",
+        "checks": 24,
+        "failed": 0
+      },
+      {
+        "path": "edge/restart-2026-11-29T13-21-12-691Z.json",
+        "phase": "restart",
+        "checks": 2,
+        "failed": 0
+      },
+      {
+        "path": "edge/restart-2026-11-29T13-26-18-542Z.json",
+        "phase": "restart",
+        "checks": 2,
+        "failed": 0
+      },
+      {
+        "path": "edge-extra-identity.json",
+        "phase": "identity",
+        "checks": 11,
+        "failed": 0
+      },
+      {
+        "path": "edge-extra-native-history.json",
+        "phase": "native-lifecycle",
+        "checks": 4,
+        "failed": 0
+      }
+    ],
+    "timestamp_contract_counterexample_confirmed": true,
+    "input_records_checked": 2361,
+    "root_fixed_files_mapped": 132,
+    "protected_input_mismatches": 0,
+    "service_stop": "service-stop-final.json"
+  },
+  "not_executed": [
+    "A本人验收/接受",
+    "OS原生切窗/手动鼠标体验及完整无障碍认证",
+    "真实SMTP/AutoDL",
+    "共同约定Git暂存模块及指定历史用例",
+    "未来登记/P07/改名/启停/真实任免联动及整项NFR"
+  ],
+  "product_modified_by_reviewer": false
+}

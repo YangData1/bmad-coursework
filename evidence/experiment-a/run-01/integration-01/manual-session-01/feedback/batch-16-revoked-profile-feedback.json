@@ -1,0 +1,37 @@
+{
+  "batch": "16-revoked-profile",
+  "feedback_observed_at": "2026-11-30T17:31:19.641906+08:00",
+  "actual_operation_at": null,
+  "operator_reply": "M-45：符合\nM-46：符合\nM-47：符合",
+  "checks": [
+    {
+      "id": "M-45",
+      "title": "主管修改已撤销乙课题组，原profile版本1到2",
+      "actual": "A确认主管在关联维护区选择已撤销乙ID3，只改课题组保存成功，profile1→2，原ID/平台/邮箱保持且当前资格仍撤销，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-45：符合",
+      "feedback_observed_at": "2026-11-30T17:31:19.641906+08:00"
+    },
+    {
+      "id": "M-46",
+      "title": "有效主管可查已撤销乙的当前新课题组和原邮箱",
+      "actual": "A确认有效主管按FictionalPlatform2查到已撤销乙的新课题组、原邮箱及成员停用提示，符合预期；不把目标撤销当作联系人删除或服务器实际状态。",
+      "result": "pass",
+      "operator_feedback": "M-46：符合",
+      "feedback_observed_at": "2026-11-30T17:31:19.641906+08:00"
+    },
+    {
+      "id": "M-47",
+      "title": "资料维护后乙仍无清单和账号共享查询权限",
+      "actual": "A确认资料维护后乙直达P06/P08仍分别无清单/共享查找权限，不显示四项数据或他人结果，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-47：符合",
+      "feedback_observed_at": "2026-11-30T17:31:19.641906+08:00"
+    }
+  ],
+  "auxiliary_evidence": "after-batch-16-public-state.json",
+  "human_pass_count": 47,
+  "human_acceptance": null,
+  "accepted_points": 58,
+  "main_applied": false
+}

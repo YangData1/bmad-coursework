@@ -226,5 +226,6 @@ def test_real_revocation_contact_login_and_head_preserved(setup, app):
     assert login(app.test_client(), flow['email']).json['data']['account']['account_id'] == target
     assert own.get('/api/me/account').headers['Cache-Control'] == 'no-store'
     with opened(app.config['DATABASE_PATH']) as db:
-        assert not db.execute("SELECT name FROM sqlite_master WHERE name IN ('servers','registrations')").fetchall()
+        assert not db.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
+        assert db.execute('SELECT count(*) FROM servers').fetchone()[0] == 0
     print('正式撤销→本人换邮箱→有效成员新联系/停用提示→撤销本人403，head换址保持唯一归属；原资格/角色/profile/申请/登录版本保持。')

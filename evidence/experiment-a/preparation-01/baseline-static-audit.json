@@ -1,0 +1,438 @@
+{
+  "recorded_at": "2026-11-25T22:09:12.486076+08:00",
+  "scope": "只读源材料/HEAD/工作区字节及规划文档交付检查；不运行候选或业务库",
+  "requested_baseline": "7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5",
+  "actual_head": "7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5",
+  "branch": "main",
+  "origin_main_local_tracking": "7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5",
+  "remote_server_rechecked": false,
+  "initial_workspace_clean_observed": true,
+  "initial_status_observation": "本轮首次git status --short --branch只有main...origin/main，无变更行",
+  "whitelist_file_count": 111,
+  "whitelist_manifest_sha256": "efa4f9b7ecdfd45e038505e7c1fb2e12a6e9f91fee3b11628ddc1bb2b2bdc1be",
+  "checks": {
+    "head_matches_requested": true,
+    "all_whitelisted_source_worktree_bytes_match_head": false,
+    "migration_numbers": [
+      "0001",
+      "0002",
+      "0003",
+      "0004",
+      "0005"
+    ],
+    "no_servers_table_in_head_migrations": true,
+    "no_registrations_table_in_head_migrations": true,
+    "no_server_routes_in_frontend_router": true,
+    "membership_review_write_is_accepted_prerequisite": true,
+    "no_independent_profile_update_decorator_found": true,
+    "no_candidate_server_modules_or_views_in_whitelist": true,
+    "candidate_absence_requires_combined_static_review_not_keyword_proof": true,
+    "fresh_export_install_runtime_tests_not_executed": true,
+    "no_candidate_code_generated_in_preparation": true,
+    "worktree_differences_only_line_endings": true,
+    "sql_worktree_matches_head_bytes": true
+  },
+  "migrations": [
+    {
+      "path": "backend/migrations/0001_schema_metadata.sql",
+      "sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115",
+      "crlf_count": 0
+    },
+    {
+      "path": "backend/migrations/0002_registration.sql",
+      "sha256": "4b6932d294801af5faf1491fb0939fba764d492b2d9b6e15d928f63b203f7b1f",
+      "crlf_count": 0
+    },
+    {
+      "path": "backend/migrations/0003_membership.sql",
+      "sha256": "94a69753b254fe0da2609ba57aa33a00b808125f6dd18535bcd9ac5d38777f77",
+      "crlf_count": 0
+    },
+    {
+      "path": "backend/migrations/0004_administration_head.sql",
+      "sha256": "efabe81bc385bc84c8f28b2d4a63d0137afc1f0223d70f092526153e54df1925",
+      "crlf_count": 0
+    },
+    {
+      "path": "backend/migrations/0005_password_reset.sql",
+      "sha256": "0532b04ca80666ce8a2afcd61bc6524f8d12b9118d03250fc844e7877728ce8a",
+      "crlf_count": 0
+    }
+  ],
+  "api_route_decorators": [
+    {
+      "path": "backend/app/api/__init__.py",
+      "decorator": "@api.get(\"/auth/csrf\")"
+    },
+    {
+      "path": "backend/app/api/__init__.py",
+      "decorator": "@api.get(\"/system/status\")"
+    },
+    {
+      "path": "backend/app/api/auth.py",
+      "decorator": "@auth_api.post('/auth/login')"
+    },
+    {
+      "path": "backend/app/api/auth.py",
+      "decorator": "@auth_api.get('/auth/context')"
+    },
+    {
+      "path": "backend/app/api/auth.py",
+      "decorator": "@auth_api.get('/me/account')"
+    },
+    {
+      "path": "backend/app/api/auth.py",
+      "decorator": "@auth_api.post('/auth/notices/ack')"
+    },
+    {
+      "path": "backend/app/api/auth.py",
+      "decorator": "@auth_api.post('/auth/logout')"
+    },
+    {
+      "path": "backend/app/api/email_change.py",
+      "decorator": "@email_change_api.post('/start')"
+    },
+    {
+      "path": "backend/app/api/email_change.py",
+      "decorator": "@email_change_api.post('/complete')"
+    },
+    {
+      "path": "backend/app/api/membership.py",
+      "decorator": "@membership_api.get('/membership-application')"
+    },
+    {
+      "path": "backend/app/api/membership.py",
+      "decorator": "@membership_api.post('/membership-application')"
+    },
+    {
+      "path": "backend/app/api/membership_review.py",
+      "decorator": "@membership_review_api.get('')"
+    },
+    {
+      "path": "backend/app/api/membership_review.py",
+      "decorator": "@membership_review_api.get('/<int:account_id>')"
+    },
+    {
+      "path": "backend/app/api/membership_review.py",
+      "decorator": "@membership_review_api.post('/<int:account_id>/review')"
+    },
+    {
+      "path": "backend/app/api/membership_revocation.py",
+      "decorator": "@membership_revocation_api.get('')"
+    },
+    {
+      "path": "backend/app/api/membership_revocation.py",
+      "decorator": "@membership_revocation_api.get('/<int:account_id>')"
+    },
+    {
+      "path": "backend/app/api/membership_revocation.py",
+      "decorator": "@membership_revocation_api.post('/<int:account_id>/revoke')"
+    },
+    {
+      "path": "backend/app/api/password_reset.py",
+      "decorator": "@password_reset_api.post('/start')"
+    },
+    {
+      "path": "backend/app/api/password_reset.py",
+      "decorator": "@password_reset_api.post('/verify')"
+    },
+    {
+      "path": "backend/app/api/password_reset.py",
+      "decorator": "@password_reset_api.post('/complete')"
+    },
+    {
+      "path": "backend/app/api/platform_lookup.py",
+      "decorator": "@platform_lookup_api.get('/lookup')"
+    },
+    {
+      "path": "backend/app/api/registration.py",
+      "decorator": "@registration_api.post('/start')"
+    },
+    {
+      "path": "backend/app/api/registration.py",
+      "decorator": "@registration_api.post('/complete')"
+    },
+    {
+      "path": "backend/app/api/registration.py",
+      "decorator": "@registration_api.post('/status')"
+    }
+  ],
+  "acceptance_evidence": [
+    {
+      "item": "T-01",
+      "path": "evidence/acceptance/T-01/acceptance-decision.json",
+      "sha256": "73f2945d6cfdaf77eabf4847073c35a1ec4ff05d4ab6ce42b8553cdc1880cc15",
+      "accepted_at_recorded": "2026-11-22T21:04:04+08:00",
+      "decision": null,
+      "nonuniform_legacy_schema": true,
+      "legacy_acceptance_corrobated_by_preparation_and_closeout": true
+    },
+    {
+      "item": "T-02",
+      "path": "evidence/acceptance/T-02/acceptance-decision.json",
+      "sha256": "3b164f64ab34f4bee27f53215e24c31370eccb8d70e126186c96275f84028345",
+      "accepted_at_recorded": "2026-11-23T17:56:34.4408937+08:00",
+      "decision": null,
+      "nonuniform_legacy_schema": true,
+      "legacy_acceptance_corrobated_by_preparation_and_closeout": true
+    },
+    {
+      "item": "1.1",
+      "path": "evidence/acceptance/1.1/acceptance-decision.json",
+      "sha256": "272cd7736a8d415c33c663c288442d5bcad33c77ce179d65c093c4ed4fc473dd",
+      "accepted_at_recorded": "2026-11-23T02:04:11.412479+08:00",
+      "decision": null,
+      "nonuniform_legacy_schema": true,
+      "legacy_acceptance_corrobated_by_preparation_and_closeout": true
+    },
+    {
+      "item": "1.2",
+      "path": "evidence/acceptance/1.2/acceptance-decision.json",
+      "sha256": "444fef2db8dc3474465400685b20208238e60e192c35e86b0ba7fe93aa83bb2c",
+      "accepted_at_recorded": "2026-11-23T13:24:09.410830+08:00",
+      "decision": "accepted",
+      "nonuniform_legacy_schema": false,
+      "legacy_acceptance_corrobated_by_preparation_and_closeout": true
+    },
+    {
+      "item": "1.3",
+      "path": "evidence/acceptance/1.3/acceptance-decision.json",
+      "sha256": "ee8685037bf88d5f7726857ead7977d3e31a6a83d2549ab283fb0ff09aefc486",
+      "accepted_at_recorded": "2026-11-23T16:13:19.729966+08:00",
+      "decision": "accepted",
+      "nonuniform_legacy_schema": false,
+      "legacy_acceptance_corrobated_by_preparation_and_closeout": true
+    },
+    {
+      "item": "1.4",
+      "path": "evidence/acceptance/1.4/acceptance-decision.json",
+      "sha256": "262c11bb49d5569ad2036dd40bfd6aef52ca15bf330a80a11c402b8d2e429fb9",
+      "accepted_at_recorded": "2026-11-24T02:03:02.094483+08:00",
+      "decision": "accepted",
+      "nonuniform_legacy_schema": false,
+      "legacy_acceptance_corrobated_by_preparation_and_closeout": true
+    },
+    {
+      "item": "1.5",
+      "path": "evidence/acceptance/1.5/acceptance-decision.json",
+      "sha256": "2c37ada2c025b088f4b9d8b7a8c09afe798f7e8d1d71412a5cf58eb322af91a5",
+      "accepted_at_recorded": "2026-11-24T14:51:15.974605+08:00",
+      "decision": "accepted",
+      "nonuniform_legacy_schema": false,
+      "legacy_acceptance_corrobated_by_preparation_and_closeout": true
+    },
+    {
+      "item": "1.6",
+      "path": "evidence/acceptance/1.6/acceptance-decision.json",
+      "sha256": "2fa384045956fc5984dc8a4a46d0b6f814ac51c108abca8412afb84ff44d926d",
+      "accepted_at_recorded": "2026-11-24T19:14:55+08:00",
+      "decision": "accepted",
+      "nonuniform_legacy_schema": false,
+      "legacy_acceptance_corrobated_by_preparation_and_closeout": true
+    },
+    {
+      "item": "1.8",
+      "path": "evidence/acceptance/1.8/acceptance-decision.json",
+      "sha256": "8c1cf6b4dfc6efe20c1048c33ac2b61279f29b1ef012a3141b81604b269ac0d9",
+      "accepted_at_recorded": "2026-11-24T22:38:37+08:00",
+      "decision": "accepted",
+      "nonuniform_legacy_schema": false,
+      "legacy_acceptance_corrobated_by_preparation_and_closeout": true
+    },
+    {
+      "item": "1.9",
+      "path": "evidence/acceptance/1.9/acceptance-decision.json",
+      "sha256": "754ad80c7b430cfd637a588c9696badcfbf4ec2183af3bf1777c1514b58c2898",
+      "accepted_at_recorded": "2026-11-25T21:32:10+08:00",
+      "decision": "accepted",
+      "nonuniform_legacy_schema": false,
+      "legacy_acceptance_corrobated_by_preparation_and_closeout": true
+    }
+  ],
+  "business_story_points": 58,
+  "preparation_tasks_counted_as_points": false,
+  "native_done_story_count": 8,
+  "native_candidate_lines": [
+    "1-7-核对并更新成员的平台账号或课题组关联: backlog",
+    "2-1-新增服务器并让有效成员在清单中找到: backlog"
+  ],
+  "teacher_source": {
+    "path": "BMAD讲义+作业.pptx",
+    "sha256": "434180b35bc83bf46ffe5c496a8d282de77348c4b63519d56a61b0051bc7ebd5",
+    "total_slides": 41,
+    "inspected_images": [
+      {
+        "slide_number": 27,
+        "sha256": "583532d989d6d18cfa668e2b63f0fed4b5b9c24ae2b3cdc23b8a429051ca5bc5",
+        "inspected_local_image": ".analysis/slides/slide-27.png",
+        "same_as_original_embedded_image": true
+      },
+      {
+        "slide_number": 29,
+        "sha256": "74e516a0fe581ec33ff9f2066c089638eb481f4b08577e124c8aa566560aebeb",
+        "inspected_local_image": ".analysis/slides/slide-29.png",
+        "same_as_original_embedded_image": true
+      },
+      {
+        "slide_number": 32,
+        "sha256": "3a62c81b6ef95e94ddafb9bd7723cb67e79c3c073cfd9d2646d3c188419d05fe",
+        "inspected_local_image": ".analysis/slides/slide-32.png",
+        "same_as_original_embedded_image": true
+      },
+      {
+        "slide_number": 33,
+        "sha256": "f16b7c8cc60d73595d7745f4ca5601be70da2f14b5e1ca86f97c83bde5d7abc8",
+        "inspected_local_image": ".analysis/slides/slide-33.png",
+        "same_as_original_embedded_image": true
+      },
+      {
+        "slide_number": 34,
+        "sha256": "e2bb1e736c6894f9e7820af5f76dca2745fcd54e70b93d3240fe868218e479ed",
+        "inspected_local_image": ".analysis/slides/slide-34.png",
+        "same_as_original_embedded_image": true
+      },
+      {
+        "slide_number": 35,
+        "sha256": "53854d051838642344944dab8f607e8a75a200fd7269de1254877e22b7472a60",
+        "inspected_local_image": ".analysis/slides/slide-35.png",
+        "same_as_original_embedded_image": true
+      },
+      {
+        "slide_number": 36,
+        "sha256": "a27d523741fe3d2a3a46d1cc868a37de5445ff0e36f423110c45111f71eb6f9c",
+        "inspected_local_image": ".analysis/slides/slide-36.png",
+        "same_as_original_embedded_image": true
+      },
+      {
+        "slide_number": 37,
+        "sha256": "8b5a022f4b10ebf27acd3ef2882ecea0532280684911cf8f85aa41f9938f0f2c",
+        "inspected_local_image": ".analysis/slides/slide-37.png",
+        "same_as_original_embedded_image": true
+      },
+      {
+        "slide_number": 38,
+        "sha256": "8d678358639dec167f0dd63940dfbea90fd19deb178741a60252a6d4b487622a",
+        "inspected_local_image": ".analysis/slides/slide-38.png",
+        "same_as_original_embedded_image": true
+      },
+      {
+        "slide_number": 39,
+        "sha256": "fe8dd5f33dd9d2125478011f70f3f5dbd10133c1e1b1a4eaa4c479b343a273a8",
+        "inspected_local_image": ".analysis/slides/slide-39.png",
+        "same_as_original_embedded_image": true
+      }
+    ]
+  },
+  "source_document_fingerprints": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "de09d102a19e5672822f246e0c39b4ab63a18a6b3a36bdcb7835d4dff55f2665"
+    },
+    {
+      "path": "_bmad-output/project-context.md",
+      "sha256": "83ccb3ed2a2f9955b2d27f16283e7826c8e1fe1ad2da8dbbadcaa54ad7bbb154"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/sprint-plan.md",
+      "sha256": "a3c0a8d16ef96946a30d91e35abed982068634ef85dba36a2222870afa7dece3"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/preparation-tasks.md",
+      "sha256": "056dabff028a7dd6b8a6fc0c9bc9232d3a58e10c52f47416da715e3c0357bc00"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/sprint-status.yaml",
+      "sha256": "63cf87d01c0dd7e530504986972ef85f3a885789e2cd4bcbae90715116c1962f"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/epics.md",
+      "sha256": "1c212db5a397b1b80d94eded4cd35e984f2709eafa874290e1e1f4aaa76552bc"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/epics-and-stories/epics-软件工程项目-2026-11-21/experiment-a-candidates.md",
+      "sha256": "ad2138a2e74d159eb9a634080fe6ac117ed5f5f85b0cae61f701843fcb96ed00"
+    },
+    {
+      "path": "evidence/metrics-protocol.md",
+      "sha256": "48590cc7f01721741eac2c189b04d8359b3db0c568ed9461abc95c9325f70759"
+    },
+    {
+      "path": "decision-log.md",
+      "sha256": "bd869c78d817e925dd3ec4bf9a1ad0530317793610c053ed77abec01f3f40787"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/prds/prd-软件工程项目-2026-11-20/prd.md",
+      "sha256": "a63b38cea8c293e08e01197932a77ddc9dc854c739eca0eb1412c2f0ea320ea3"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/ARCHITECTURE-SPINE.md",
+      "sha256": "3451d35d868350823f86c3a2bb50805398fb28c0990ef4ffb347705def2a956d"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/technical-contract.md",
+      "sha256": "3ad0ecc8866cb996df8fe72ab93238d7ce689263d0c59d8f15a8c7e0e9724eaa"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/verification-plan.md",
+      "sha256": "8d0f8c023a7454f6afa8c1a3e17c3b8b361103d75adec17fe1591eb79096a1dd"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/architecture/architecture-软件工程项目-2026-11-21/local-runbook.md",
+      "sha256": "04daa4463e600983fedcaa5f9315e973d118eb0b8fde1fd906156b7d18f31312"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-软件工程项目-2026-11-21/DESIGN.md",
+      "sha256": "ebb5cd7061a8edb7d7bb9f490d108ce2dc2408383a7509e4cf14169a1fd46ef4"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-软件工程项目-2026-11-21/EXPERIENCE.md",
+      "sha256": "0b0e0ef1823a142d78368771a0610eb9f79accf23e70a5b5850469b9b14ed123"
+    }
+  ],
+  "proposed_lab_root": "D:/CourseLabs/ExperimentA/run-01",
+  "lab_root_exists": false,
+  "isolation_claim": "当前只有受控材料/约定读取方案，非强隔离",
+  "filesystem_permissions": "unrestricted/danger-full-access",
+  "model_and_settings": null,
+  "experiment_day": null,
+  "gate_a_released": false,
+  "candidate_implementation_authorized_this_turn": false,
+  "fresh_environment_validation": null,
+  "candidate_results": null,
+  "user_availability_verbatim": [
+    "现在也可以，这个大概需要多久，可以四五个小时吧",
+    "时间还有很多的，还有三四周"
+  ],
+  "official_docs_fetch": "developers.openai.com/codex app/features, guides/agents-md, security均HTTP403，未作客户端全面验证",
+  "worktree_line_endings_differences": [
+    {
+      "path": "backend/tests/test_bootstrap_head.py",
+      "comparison": "line-endings-only"
+    },
+    {
+      "path": "backend/tests/test_boundaries.py",
+      "comparison": "line-endings-only"
+    },
+    {
+      "path": "backend/tests/test_email_change.py",
+      "comparison": "line-endings-only"
+    },
+    {
+      "path": "backend/tests/test_git_checkout.py",
+      "comparison": "line-endings-only"
+    },
+    {
+      "path": "backend/tests/test_membership_migration.py",
+      "comparison": "line-endings-only"
+    },
+    {
+      "path": "backend/tests/test_migrations.py",
+      "comparison": "line-endings-only"
+    },
+    {
+      "path": "backend/tests/test_registration_migration.py",
+      "comparison": "line-endings-only"
+    }
+  ],
+  "export_decision": "所有共同代码从HEAD blob原字节白名单导出，不从带CRLF检出转换的工作区复制；不修改主项目行尾或Git设置"
+}

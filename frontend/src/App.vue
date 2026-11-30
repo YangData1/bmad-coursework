@@ -53,6 +53,7 @@ onBeforeUnmount(() => {
       <p class="brand">服务器资源登记</p>
       <template v-if="state.status === 'authenticated' && state.account">
         <p class="nav-identity sensitive">当前登录：{{ state.account.login_name }}</p>
+        <RouterLink v-if="state.permissions?.shared" to="/servers" class="navigation" active-class="selected">服务器列表</RouterLink>
         <RouterLink v-if="state.permissions?.shared" to="/platform-accounts" class="navigation" active-class="selected">账号查找</RouterLink>
         <RouterLink to="/account" class="navigation" active-class="selected">我的账号</RouterLink>
         <RouterLink to="/membership" class="navigation" active-class="selected">成员资格</RouterLink>

@@ -1,0 +1,424 @@
+[
+  {
+    "ac": "AC-1.7-01",
+    "title": "核对后更新原关联",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-03",
+      "M-05",
+      "M-06",
+      "M-25",
+      "M-26",
+      "M-67"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新两模式P09→P10同页保存及原目标版本；历史后端原子性边界继续",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-1.7-02",
+    "title": "未保存/取消/失败仍用旧关联",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-04",
+      "M-10R-A",
+      "M-10R-B",
+      "M-11R",
+      "M-49"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新未保存P08仍旧值、取消/离开不生效",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-1.7-03",
+    "title": "输入与独立唯一",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-05",
+      "M-10R-A",
+      "M-10R-B",
+      "M-11R",
+      "M-25",
+      "M-26"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新空白字段/唯一冲突/原键只改组；后端完整输入矩阵为历史",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-1.7-04",
+    "title": "新旧键及当前联系方式",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-08",
+      "M-13",
+      "M-14",
+      "M-27",
+      "M-56",
+      "M-68"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新P08新键查新值、旧键无对应、同一邮箱",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-1.7-05",
+    "title": "当前权限/对象/CSRF",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-09",
+      "M-37",
+      "M-47"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新Edge管理拒绝/隐私正向对照；锁后授权及CSRF完整矩阵为历史",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-1.7-06",
+    "title": "独立连接竞争和旧版",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [],
+    "human_coverage_note": "未要求A人为制造并发/中段故障/未知提交；按独立机制证据验收，不编造人工通过",
+    "independent_boundary": "新两合法页面顺序旧版冲突；真实独立连接并发为原首评历史，不混称本轮并发",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-1.7-07",
+    "title": "身份资格及原记录保持",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-45",
+      "M-46",
+      "M-47",
+      "M-48",
+      "M-49",
+      "M-50",
+      "M-51",
+      "M-52",
+      "M-53",
+      "M-55",
+      "M-56",
+      "M-57",
+      "M-58",
+      "M-59",
+      "M-61",
+      "M-62",
+      "M-63",
+      "M-64",
+      "M-65",
+      "M-66R"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新第三连接/重启保留原ID、版本及资料；profile-only后端和revoked保持的完整断言为历史；未来登记待后续",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": [
+      "真实登记出现后补原归属/终态与当前显示",
+      "史诗3真实任免/交接联动",
+      "完整NFR及现实采用仍后续"
+    ]
+  },
+  {
+    "ac": "AC-1.7-08",
+    "title": "原子性/回滚/忙碌/未知",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-10R-A",
+      "M-10R-B",
+      "M-11R",
+      "M-37",
+      "M-39"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新响应丢失→GET核对且仅一次POST；原子回滚/锁忙为历史",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-1.7-09",
+    "title": "隐私/旧页/键盘/长文本",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-09",
+      "M-28",
+      "M-31",
+      "M-32",
+      "M-34",
+      "M-35",
+      "M-37",
+      "M-38"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新F01两模式反例复验、36交错探针、权限DOM/接口/Tab/焦点/尺寸/长文本；原PC08事件关闭",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-1.7-10",
+    "title": "前序真实应用路径与持久化",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-05",
+      "M-08",
+      "M-13",
+      "M-14",
+      "M-45",
+      "M-46",
+      "M-47",
+      "M-67"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新注册/申请/bootstrap/审核前置、P10→P08、真实撤销重申重审及进程重启；竞争/故障历史边界明确；现实核对未执行",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": [
+      "真实登记出现后补原归属/终态与当前显示",
+      "史诗3真实任免/交接联动",
+      "完整NFR及现实采用仍后续"
+    ]
+  },
+  {
+    "ac": "AC-2.1-01",
+    "title": "管理新增闭环",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-17",
+      "M-18",
+      "M-19"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新两模式P09→P11新增和读取同一ID/初始状态版本",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-2.1-02",
+    "title": "名称/说明边界",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-16",
+      "M-17",
+      "M-22",
+      "M-23",
+      "M-29"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新首尾空白/内部字符/说明及前端输入集合；完整后端规则为历史",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-2.1-03",
+    "title": "精确判重且不覆盖",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-21",
+      "M-22",
+      "M-23",
+      "M-24"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新重名409/原内容和时刻保持；数据库唯一完整矩阵为历史",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-2.1-04",
+    "title": "有效成员发现同一目标",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-19",
+      "M-24",
+      "M-30",
+      "M-41",
+      "M-68"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新另一有效成员P06读取同一ID/名称/说明/启用状态",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-2.1-05",
+    "title": "读写权限及CSRF",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-07",
+      "M-20",
+      "M-42",
+      "M-43",
+      "M-44",
+      "M-48",
+      "M-50"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新真实正向资料与前端清单权限；后端完整身份/CSRF矩阵为历史",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": [
+      "真实登记出现后补原归属/终态与当前显示",
+      "史诗3真实任免/交接联动",
+      "完整NFR及现实采用仍后续"
+    ]
+  },
+  {
+    "ac": "AC-2.1-06",
+    "title": "同名/不同名真实并发",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [],
+    "human_coverage_note": "未要求A人为制造并发/中段故障/未知提交；按独立机制证据验收，不编造人工通过",
+    "independent_boundary": "原首评真实并发历史，不把本轮键盘新增当并发",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-2.1-07",
+    "title": "排队/撤销/重置/旧页",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-41",
+      "M-42",
+      "M-43",
+      "M-44",
+      "M-61",
+      "M-62",
+      "M-63",
+      "M-64",
+      "M-65"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新操作前context、等待隐藏、核实失败仅重试、真实撤销及晚列表；后端锁后重验和重置清单的原矩阵为历史；真实角色操作后续",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": [
+      "真实登记出现后补原归属/终态与当前显示",
+      "史诗3真实任免/交接联动",
+      "完整NFR及现实采用仍后续"
+    ]
+  },
+  {
+    "ac": "AC-2.1-08",
+    "title": "回滚/忙碌/连接释放",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [],
+    "human_coverage_note": "未要求A人为制造并发/中段故障/未知提交；按独立机制证据验收，不编造人工通过",
+    "independent_boundary": "原首评中段故障/忙碌/回滚及连接释放历史；本轮未重跑",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-2.1-09",
+    "title": "提交中及未知不重放",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [],
+    "human_coverage_note": "未要求A人为制造并发/中段故障/未知提交；按独立机制证据验收，不编造人工通过",
+    "independent_boundary": "新提交响应丢失仅一次POST，刷新核对不重放",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-2.1-10",
+    "title": "加载/空/失败/只读/深链",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-15",
+      "M-18",
+      "M-21",
+      "M-24",
+      "M-68"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新刷新/核实失败/重启深链接；完整空库及错误接口矩阵为历史",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-2.1-11",
+    "title": "视觉/完整名/键盘/转义",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-23",
+      "M-28",
+      "M-29",
+      "M-30",
+      "M-31",
+      "M-32",
+      "M-33",
+      "M-34",
+      "M-35",
+      "M-36"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新Edge实际键盘、1440/900/640窄窗/特殊文本及三位毫秒北京时间；完整对比核验沿未改历史",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": []
+  },
+  {
+    "ac": "AC-2.1-12",
+    "title": "迁移/持久化/两模式",
+    "current_scope_assessment": "当期适用断言证据支持符合，等待操作者正式接受",
+    "human_checks": [
+      "M-17",
+      "M-19",
+      "M-20",
+      "M-21",
+      "M-68"
+    ],
+    "human_coverage_note": "仅对应其中界面/业务观察，非整项机制均人工执行",
+    "independent_boundary": "新两模式实际进程重启、原ID及清单字段持久化；空库/v5/v6迁移/并发/回滚为历史，未来业务仍待接续",
+    "independent_evidence": "recheck-03-independent/project/review-output/round-03/ac-evidence-map.json",
+    "backend_history_evidence": "first-review-01/project/review-output/round-01/report.md",
+    "frontend_current_evidence": "copy-review-round-01/report.md",
+    "future_obligations": [
+      "真实登记出现后补原归属/终态与当前显示",
+      "史诗3真实任免/交接联动",
+      "完整NFR及现实采用仍后续"
+    ]
+  }
+]

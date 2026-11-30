@@ -1,0 +1,100 @@
+{
+  "started_at": "2026-11-29T22:21:01+08:00",
+  "finished_at": "2026-11-29T22:37:48.467136+08:00",
+  "chat_id": "",
+  "personal_effort": "",
+  "waiting": "",
+  "baseline_reference": "7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5",
+  "stage": "原Y开发聊天后续修复，非done后返工，聊天计数不增加",
+  "finding": "Y21-F03/Y21-E03",
+  "developer_self_check": "passed",
+  "independent_close": false,
+  "previous_F01_F02": "round-02已独立关闭，原结论保持",
+  "points": 58,
+  "human_acceptance": null,
+  "seven_day_observation_started": false,
+  "protected_files_unchanged": 621,
+  "migrations_0001_0007_unchanged": true,
+  "fix01_to_fix02": {
+    "modified": 5,
+    "added": 6
+  },
+  "first_delivery_to_fixed_count": 19,
+  "baseline_to_fixed_count": 42,
+  "backend": {
+    "tests": 501,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "source": "backend-regression.xml",
+    "exclusion": "ignore Git暂存模块并deselect原Git历史用例，非全量通过"
+  },
+  "frontend": {
+    "tests": 258,
+    "pass": 258,
+    "fail": 0,
+    "source": "command-output/20261129-222838-280-1f5c7da0.log"
+  },
+  "http": [
+    {
+      "path": "runtime/fix-02/http-demo-a5dc4e31.json",
+      "phase": "demo",
+      "iso_contract_satisfied": true,
+      "api_type": "str",
+      "database_ms": 1795962582792,
+      "api_value": "2026-11-29T14:29:42.792Z",
+      "sha256": "ba2a2eb53eff95aeb8a58a846b38b39d8af1331065211e5943d7b8c6f6859559"
+    },
+    {
+      "path": "runtime/fix-02/http-development-6f067d62.json",
+      "phase": "development",
+      "iso_contract_satisfied": true,
+      "api_type": "str",
+      "database_ms": 1795962674643,
+      "api_value": "2026-11-29T14:31:14.643Z",
+      "sha256": "eeb64b7f40580233088e6c32eda7d478899c135ca20c0faa839f4e030b98d0e2"
+    },
+    {
+      "path": "runtime/fix-02/http-pre-d237c649.json",
+      "phase": "pre",
+      "iso_contract_satisfied": false,
+      "api_type": "int",
+      "database_ms": 1795962236833,
+      "api_value": 1795962236833,
+      "sha256": "1e737a1dade03e14077879383cd852235f1d47161e2ed3cffac58618c6470aa8"
+    },
+    {
+      "path": "runtime/fix-02/http-restart-3a91ecc4.json",
+      "phase": "restart",
+      "iso_contract_satisfied": true,
+      "api_type": "str",
+      "database_ms": 1795962755034,
+      "api_value": "2026-11-29T14:32:35.034Z",
+      "sha256": "a602e9c14f7737379951926b025148e02325c9ce40921b2d01c3c913c6d46f54"
+    }
+  ],
+  "edge": [
+    {
+      "path": "runtime/fix-02/edge/demo-2026-11-29T14-30-04-067Z.json",
+      "phase": "demo",
+      "result": "passed",
+      "checks": 24,
+      "sha256": "a16f431d4706c165916b7c856fc09c9a3dee7e63d34db56bca742d24d66fdb35"
+    },
+    {
+      "path": "runtime/fix-02/edge/development-2026-11-29T14-31-27-059Z.json",
+      "phase": "development",
+      "result": "passed",
+      "checks": 24,
+      "sha256": "a5a7b9155b293e15369e0fc00bfe95e727cda6cf595b7d906b9340e9b32db132"
+    },
+    {
+      "path": "runtime/fix-02/edge/restart-2026-11-29T14-32-45-189Z.json",
+      "phase": "restart",
+      "result": "passed",
+      "checks": 4,
+      "sha256": "a68a2f14145afa0bd583725d0dde25c6c710527b733f017da02b1737a060bd55"
+    }
+  ],
+  "remaining": "原Y评审聊天独立round-03尚未执行，不能称同日独立通过"
+}

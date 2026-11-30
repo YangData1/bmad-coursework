@@ -1,0 +1,466 @@
+--- /dev/null
++++ b/frontend/src/components/MemberProfilePanel.vue
+@@ -0,0 +1,70 @@
++<script setup>
++import { nextTick, onBeforeUnmount, watch } from 'vue'
++import { auth } from '../auth.js'
++import { createProfile } from '../member-profile.js'
++import StatusNotice from './StatusNotice.vue'
++const model = createProfile(auth)
++const { state } = model
++const memberships = { active: '有效成员', revoked: '成员资格已撤销', none: '尚未获得成员资格' }
++const roles = { member: '普通成员', admin: '管理员', head: '主管理员' }
++const time = value => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(value))
++watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.management], () => {
++  if (auth.state.status === 'authenticated' && auth.state.permissions?.management && !state.busy) void model.resume()
++}, { immediate: true, flush: 'sync' })
++async function choose(id) { if (await model.select(id)) { await nextTick(); document.getElementById('profile-target')?.focus() } }
++async function submit() {
++  await model.submit(); await nextTick()
++  const field = Object.keys(state.fields).find(key => ['platform_account', 'research_group'].includes(key))
++  document.getElementById(field ? `profile-${field}` : 'profile-feedback')?.focus()
++}
++onBeforeUnmount(model.dispose)
++</script>
++
++<template>
++  <section v-if="auth.state.status === 'authenticated' && auth.state.permissions?.management" class="panel profile-panel sensitive">
++    <h2>平台账号与课题组关联维护</h2>
++    <p>成员通过现实已有渠道联系提出变更后，请先核对平台账号归属和课题组，再修改原关联。保存前仍使用旧的已核对资料。</p>
++    <button class="secondary" :disabled="state.busy" @click="model.refresh">核对最新资料列表及所选成员</button>
++    <StatusNotice v-if="state.listStatus === 'loading'">正在读取已核对资料列表…</StatusNotice>
++    <StatusNotice v-else-if="state.listStatus === 'error'" error>{{ state.listError }}</StatusNotice>
++    <p v-else-if="state.listStatus === 'ready' && !state.members.length">暂无已核对资料。申请草稿不属于可修改的当前关联。</p>
++    <div v-else-if="state.listStatus === 'ready'" class="table-scroll" tabindex="0" aria-label="已核对关联列表">
++      <table><thead><tr><th>系统账号及当前平台账号</th><th>资格与角色</th><th>处理</th></tr></thead><tbody>
++        <tr v-for="row in state.members" :key="row.account_id" :aria-selected="state.selected === row.account_id">
++          <td><strong>{{ row.login_name }}</strong><span class="table-detail">{{ row.verified_profile.platform_account }}</span></td>
++          <td>{{ memberships[row.membership_status] }} · {{ roles[row.role] }}</td>
++          <td><button class="secondary" :disabled="state.busy" :aria-label="`核对资料：${row.login_name}`" @click="choose(row.account_id)">核对并修改关联</button></td>
++        </tr>
++      </tbody></table>
++    </div>
++    <h2 id="profile-target" tabindex="-1">{{ state.selected === null ? '选择成员后在此核对资料' : '当前所选成员的关联资料' }}</h2>
++    <div id="profile-feedback" tabindex="-1" aria-live="polite"><StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice><StatusNotice v-if="state.notice">{{ state.notice }}</StatusNotice></div>
++    <StatusNotice v-if="state.busy">正在核实或保存所选资料，请勿重复提交…</StatusNotice>
++    <StatusNotice v-else-if="state.status === 'loading'">正在读取目标已保存资料…</StatusNotice>
++    <button v-if="state.status === 'error' || state.uncertain || state.needsRefresh" :disabled="state.busy" @click="model.refresh">核对目标当前已保存资料</button>
++    <template v-if="state.target">
++      <dl class="identity">
++        <dt>目标系统账号</dt><dd data-profile="login">{{ state.target.login_name }}（ID {{ state.target.account_id }}）</dd>
++        <dt>当前已验证邮箱</dt><dd>{{ state.target.email }}</dd>
++        <dt>当前资格和角色</dt><dd>{{ memberships[state.target.membership_status] }} · {{ roles[state.target.role] }}</dd>
++        <dt>已读取的保存平台账号</dt><dd data-profile="platform">{{ state.target.verified_profile.platform_account }}</dd>
++        <dt>已读取的保存课题组</dt><dd data-profile="group">{{ state.target.verified_profile.research_group }}</dd>
++        <dt>资料版本及核对时刻（北京时间）</dt><dd>版本 {{ state.target.verified_profile.version }} · {{ time(state.target.verified_profile.verified_at) }}</dd>
++      </dl>
++      <StatusNotice>仅修改下方已核对关联；不会授予或恢复成员资格、修改邮箱或任免管理角色。平台账号必须与其他系统账号分别关联。</StatusNotice>
++      <form @submit.prevent="submit" novalidate>
++        <fieldset :disabled="state.busy || state.uncertain || state.needsRefresh">
++          <div class="form-field"><label for="profile-platform_account">核对后的平台账号（必填）</label><input id="profile-platform_account" v-model="state.draft.platform_account" :aria-invalid="!!state.fields.platform_account" :aria-describedby="state.fields.platform_account ? 'profile-platform-error' : undefined"><p v-if="state.fields.platform_account" id="profile-platform-error" class="field-error">{{ state.fields.platform_account }}</p></div>
++          <div class="form-field"><label for="profile-research_group">核对后的课题组（必填）</label><textarea id="profile-research_group" v-model="state.draft.research_group" rows="3" :aria-invalid="!!state.fields.research_group" :aria-describedby="state.fields.research_group ? 'profile-group-error' : undefined"></textarea><p v-if="state.fields.research_group" id="profile-group-error" class="field-error">{{ state.fields.research_group }}</p></div>
++          <button type="submit">{{ state.busy ? '处理中…' : '保存已核对关联' }}</button>
++          <button type="button" class="secondary" @click="model.cancel">取消编辑，恢复已保存值</button>
++        </fieldset>
++      </form>
++    </template>
++  </section>
++</template>
++
++<style scoped>
++.profile-panel { margin-top: 24px; }
++.profile-panel fieldset > button { margin-right: 12px; }
++</style>
+--- /dev/null
++++ b/frontend/src/member-profile.js
+@@ -0,0 +1,154 @@
++import { reactive, watch } from 'vue'
++import { request } from './api.js'
++import { platformKey } from './platform-lookup.js'
++
++export const profilesPath = '/api/management/members/profiles'
++const authErrors = new Set(['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID'])
++const definiteErrors = new Set(['VALIDATION_ERROR', 'CSRF_INVALID', 'PROFILE_NOT_FOUND', 'PROFILE_VERSION_CONFLICT',
++  'PLATFORM_ACCOUNT_LINKED', 'PROFILE_CONFLICT', 'DATABASE_BUSY', 'BAD_REQUEST', 'REQUEST_TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE'])
++const copy = value => JSON.parse(JSON.stringify(value))
++
++export function createProfile(auth, send = request) {
++  const state = reactive({ owner: null, selected: null, members: [], target: null, draft: { platform_account: '', research_group: '' },
++    binding: null, fields: {}, listStatus: 'idle', listError: '', status: 'idle', busy: false,
++    uncertain: false, needsRefresh: false, error: '', notice: '' })
++  let active = true, listSequence = 0, targetSequence = 0
++  const allowed = owner => active && Number.isInteger(owner) && auth.state.status === 'authenticated' &&
++    auth.state.account?.account_id === owner && auth.state.permissions?.management === true
++  function clearDraft() { state.draft = { platform_account: '', research_group: '' }; state.binding = null; state.fields = {} }
++  function conceal() {
++    ++listSequence; ++targetSequence
++    state.members = []; state.target = null; clearDraft()
++    state.listStatus = state.status = 'idle'; state.listError = state.error = state.notice = ''
++    if (auth.state.status === 'anonymous' || (auth.state.status === 'authenticated' && auth.state.account &&
++      (!auth.state.permissions?.management || auth.state.account?.account_id !== state.owner))) {
++      state.owner = null; state.selected = null; state.uncertain = state.needsRefresh = false
++    }
++  }
++  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.management], conceal, { flush: 'sync' })
++  function adopt(target) {
++    if (target?.account_id !== state.selected || !Number.isInteger(target.verified_profile?.version) || target.verified_profile.version < 1) {
++      throw new Error('资料响应与目标不一致')
++    }
++    state.target = target; state.status = 'ready'
++    state.draft = { platform_account: target.verified_profile.platform_account, research_group: target.verified_profile.research_group }
++    state.binding = { owner: state.owner, account: state.selected, version: target.verified_profile.version }
++    state.fields = {}; state.needsRefresh = false
++  }
++  async function authFailure(error) { if (authErrors.has(error.code)) await auth.check() }
++  async function load() {
++    const owner = auth.state.account?.account_id
++    if (state.busy || !allowed(owner)) return false
++    if (state.owner !== owner) { conceal(); state.owner = owner; state.selected = null; state.uncertain = false }
++    const id = ++listSequence
++    state.members = []; state.listStatus = 'loading'; state.listError = ''
++    try {
++      const result = await send(profilesPath)
++      if (id !== listSequence || !allowed(owner)) return false
++      state.members = result.members; state.listStatus = 'ready'
++      return true
++    } catch (error) {
++      if (id !== listSequence || !allowed(owner)) return false
++      state.listStatus = 'error'; state.listError = '未能读取已核对资料列表，请重试；不能据此判断是否有资料。'
++      await authFailure(error)
++      return false
++    }
++  }
++  async function readTarget(accountId, owner) {
++    const id = ++targetSequence
++    state.target = null; clearDraft(); state.status = 'loading'
++    try {
++      const result = await send(`${profilesPath}/${accountId}`)
++      if (id !== targetSequence || !allowed(owner) || state.selected !== accountId) return false
++      adopt(result)
++      return true
++    } catch (error) {
++      if (id !== targetSequence || !allowed(owner) || state.selected !== accountId) return false
++      state.status = 'error'; state.error = '未能读取目标已保存资料，请重试核对。'
++      await authFailure(error)
++      return false
++    }
++  }
++  async function select(accountId) {
++    if (state.busy || !allowed(state.owner)) return false
++    state.selected = accountId; state.uncertain = false; state.error = state.notice = ''; state.needsRefresh = false
++    return readTarget(accountId, state.owner)
++  }
++  async function resume() {
++    if (!(await load())) return false
++    return state.selected === null || await readTarget(state.selected, state.owner)
++  }
++  async function refresh() {
++    if (state.busy) return false
++    const owner = state.owner, selected = state.selected, uncertain = state.uncertain
++    state.busy = true
++    let verified
++    try { verified = await auth.check() } finally { state.busy = false }
++    if (!verified || (owner !== null && !allowed(owner))) return false
++    const loaded = await resume()
++    if (loaded && (selected === null || state.target)) {
++      state.uncertain = false; state.error = ''
++      state.notice = uncertain ? '已读取当前保存结果，请核对下方资料；不会自动重放修改。' : '已核对最新资料；如需修改，请基于当前版本重新填写。'
++    }
++    return loaded
++  }
++  function cancel() {
++    if (state.busy || state.uncertain || !allowed(state.owner) || !state.target) return false
++    adopt(copy(state.target)); state.error = ''; state.notice = '已取消本次编辑，恢复已读取的保存值；未提交修改。'
++    return true
++  }
++  async function submit() {
++    const owner = state.owner, selected = state.selected, binding = state.binding
++    if (state.busy || state.uncertain || state.needsRefresh || !allowed(owner) || !state.target ||
++      binding?.owner !== owner || binding.account !== selected || binding.version !== state.target.verified_profile.version) return false
++    state.fields = {}; state.error = state.notice = ''
++    for (const [key, label] of [['platform_account', '平台账号'], ['research_group', '课题组']]) {
++      if (!platformKey(state.draft[key])) state.fields[key] = `请填写${label}，不能全为空白。`
++    }
++    if (Object.keys(state.fields).length) { state.error = '请修改标出的字段。'; return false }
++    const original = copy(state.target), body = { ...copy(state.draft), expected_version: binding.version }
++    state.busy = true
++    let submitted = false, id
++    try {
++      if (!(await auth.check()) || !allowed(owner) || state.selected !== selected) return false
++      id = ++targetSequence
++      const listId = ++listSequence
++      state.listStatus = 'loading'
++      const listing = await send(profilesPath)
++      if (listId !== listSequence || id !== targetSequence || !allowed(owner) || state.selected !== selected) return false
++      state.members = listing.members; state.listStatus = 'ready'
++      submitted = true
++      const saved = await send(`${profilesPath}/${selected}`, { method: 'POST', body })
++      if (id !== targetSequence || !allowed(owner) || state.selected !== selected) {
++        if (allowed(owner) && state.selected === selected) {
++          state.uncertain = true; state.error = '暂未确认提交结果，请先核对已保存结果，再决定是否重试。'
++        }
++        return false
++      }
++      adopt(saved); state.uncertain = false
++      state.members = state.members.map(row => row.account_id === selected ? saved : row)
++      state.notice = '已核对关联已保存；平台账号查找将使用当前资料，系统身份及资格不变。'
++      return true
++    } catch (error) {
++      if (!allowed(owner) || state.selected !== selected) return false
++      if (id !== undefined && id !== targetSequence) {
++        if (submitted) { state.uncertain = true; state.error = '暂未确认提交结果，请先核对已保存结果，再决定是否重试。' }
++        return false
++      }
++      if (authErrors.has(error.code)) {
++        state.target = null; clearDraft(); await authFailure(error)
++      } else if (definiteErrors.has(error.code)) {
++        if (!submitted) { state.listStatus = 'error'; state.listError = '未能重新读取资料列表，请重试核对。' }
++        adopt(original); state.draft = { platform_account: body.platform_account, research_group: body.research_group }
++        state.fields = error.fieldErrors || {}; state.error = error.message
++        state.needsRefresh = ['PROFILE_VERSION_CONFLICT', 'PROFILE_NOT_FOUND'].includes(error.code)
++      } else {
++        state.target = null; clearDraft(); state.status = 'error'; state.uncertain = submitted
++        state.error = submitted ? '暂未确认提交结果，请先核对已保存结果，再决定是否重试。' : '未能核实身份，请重试核对。'
++      }
++      return false
++    } finally { state.busy = false }
++  }
++  return { state, load, select, resume, refresh, cancel, submit, conceal,
++    dispose() { active = false; stop(); conceal() } }
++}
+--- a/frontend/src/platform-lookup.js
++++ b/frontend/src/platform-lookup.js
+@@ -3,7 +3,7 @@
+ 
+ // 与既有Python平台键str.strip保持同一空白集合；JS trim会额外删BOM并漏掉NEL。
+ const edgeSpace = '[\\u0009-\\u000d\\u001c-\\u0020\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
+-const platformKey = value => value.replace(new RegExp(`^${edgeSpace}+|${edgeSpace}+$`, 'gu'), '')
++export const platformKey = value => value.replace(new RegExp(`^${edgeSpace}+|${edgeSpace}+$`, 'gu'), '')
+ 
+ export function createLookup(auth, send = request) {
+   const state = reactive({ input: '', query: '', contact: null, status: 'idle', error: '', fields: {}, busy: false })
+--- a/frontend/src/styles.css
++++ b/frontend/src/styles.css
+@@ -49,6 +49,9 @@
+ .lookup-result-title { margin-top: 24px; overflow-wrap: anywhere; }
+ .nav-identity { padding: 0 12px; font-size: 13px; }
+ .identity-unverified .sensitive { visibility: hidden; }
++@media (min-width: 701px) {
++  .layout > aside { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; }
++}
+ .text-link { display: inline-flex; align-items: center; min-height: 44px; }
+ .button-link { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; padding: 10px 20px; color: var(--primary-text); background: var(--primary); text-decoration: none; }
+ .status-tag { display: inline-block; border-radius: 6px; padding: 4px 12px; background: var(--raised); color: var(--text); }
+--- a/frontend/src/views/ManagementMembersView.vue
++++ b/frontend/src/views/ManagementMembersView.vue
+@@ -4,6 +4,7 @@
+ import { createReview } from '../membership-review.js'
+ import StatusNotice from '../components/StatusNotice.vue'
+ import MemberRevocationPanel from '../components/MemberRevocationPanel.vue'
++import MemberProfilePanel from '../components/MemberProfilePanel.vue'
+ const model = createReview(auth)
+ const { state } = model
+ const labels = { pending: '待审核', approved: '通过', rejected: '未通过' }
+@@ -77,5 +78,6 @@
+       </template>
+     </section>
+   </div>
++  <MemberProfilePanel />
+   <MemberRevocationPanel />
+ </template>
+--- /dev/null
++++ b/frontend/tests/member-profile.test.js
+@@ -0,0 +1,193 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { createAuth } from '../src/auth.js'
++import { createProfile, profilesPath } from '../src/member-profile.js'
++import { ApiError } from '../src/api.js'
++
++const clone = value => JSON.parse(JSON.stringify(value))
++const identity = id => ({ account: { account_id:id }, permissions: { management:true, shared:true } })
++const member = (id=2, version=1) => ({ account_id:id, login_name:`虚构成员${id}`, email:`fictional${id}@example.org`,
++  membership_status:'active', role:'member', verified_profile:{platform_account:`Platform${id}`,research_group:`课题组${id}`,
++    version, verified_by:1, verified_at:'2026-11-29T00:00:00.000Z'} })
++const gate = () => { let resolve, reject; const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject} }
++
++async function setup(handler) {
++  let current=member(), authIdentity=identity(1)
++  const calls=[]
++  const auth=createAuth(async()=>clone(authIdentity),()=>{})
++  await auth.check()
++  const send=async(path,options={})=>{
++    calls.push({path,...clone(options)})
++    if(handler)return handler(path,options)
++    if(options.method==='POST') {
++      current={...current,verified_profile:{...current.verified_profile,platform_account:options.body.platform_account.trim(),
++        research_group:options.body.research_group.trim(),version:options.body.expected_version+1}}
++      return clone(current)
++    }
++    return path===profilesPath?{members:[clone(current),member(3)]}:clone(current)
++  }
++  const model=createProfile(auth,send)
++  await model.load();await model.select(2)
++  return {model,auth,calls,setIdentity(value){authIdentity=value}}
++}
++
++test('真实身份核实后同页只改原资料，保存后绑定新版且列表仍可选',async()=>{
++  const {model,calls}=await setup()
++  model.state.draft.platform_account=' New17 ';model.state.draft.research_group=' 新课题组 '
++  assert.equal(await model.submit(),true)
++  assert.deepEqual(calls.find(c=>c.method==='POST'),{path:profilesPath+'/2',method:'POST',
++    body:{platform_account:' New17 ',research_group:' 新课题组 ',expected_version:1}})
++  assert.equal(model.state.target.verified_profile.platform_account,'New17')
++  assert.deepEqual({...model.state.binding},{owner:1,account:2,version:2})
++  assert.equal(model.state.listStatus,'ready');assert.equal(model.state.members[0].verified_profile.version,2)
++  assert.match(model.state.notice,/已保存/);model.dispose()
++})
++
++test('未保存输入不改已保存资料；取消恢复原值，不发送POST',async()=>{
++  const {model,calls}=await setup()
++  model.state.draft.platform_account='未保存';model.state.draft.research_group='草稿'
++  assert.equal(model.state.target.verified_profile.platform_account,'Platform2')
++  assert.equal(model.cancel(),true)
++  assert.equal(model.state.draft.platform_account,'Platform2')
++  assert.equal(calls.filter(c=>c.method==='POST').length,0);model.dispose()
++})
++
++for(const [value,valid] of [['\u0085',false],['\u001c\u001f',false],['\ufeff',true]])test(`空白集合与Python一致：${JSON.stringify(value)}`,async()=>{
++  const {model,calls}=await setup()
++  model.state.draft.platform_account=value
++  assert.equal(await model.submit(),valid)
++  assert.equal(calls.filter(c=>c.method==='POST').length,valid?1:0)
++  model.dispose()
++})
++
++for(const key of ['platform_account','research_group'])test(`空白${key}就近纠错且不提交`,async()=>{
++  const {model,calls}=await setup();model.state.draft[key]=' \t\u3000'
++  assert.equal(await model.submit(),false);assert.ok(model.state.fields[key])
++  assert.equal(calls.filter(c=>c.method==='POST').length,0);model.dispose()
++})
++
++for(const code of ['VALIDATION_ERROR','PLATFORM_ACCOUNT_LINKED','DATABASE_BUSY','CSRF_INVALID','PROFILE_CONFLICT'])test(`确定拒绝${code}保留原保存值和对应版本草稿`,async()=>{
++  const {model,calls}=await setup((path,options)=>{
++    if(options.method==='POST')throw new ApiError('本次未保存，请核对',code,null,{platform_account:'字段反馈'})
++    return path===profilesPath?{members:[member()]}:member()
++  })
++  model.state.draft.platform_account='待修正17'
++  assert.equal(await model.submit(),false)
++  assert.equal(model.state.target.verified_profile.platform_account,'Platform2')
++  assert.equal(model.state.draft.platform_account,'待修正17');assert.equal(model.state.binding.version,1)
++  assert.equal(model.state.fields.platform_account,'字段反馈');assert.equal(model.state.uncertain,false)
++  assert.equal(calls.filter(c=>c.method==='POST').length,1);model.dispose()
++})
++
++test('旧版本拒绝后须主动重核；新版本不自动沿用旧草稿或自动提交',async()=>{
++  let current=member()
++  const {model,calls}=await setup((path,options)=>{
++    if(options.method==='POST'){current=member(2,2);current.verified_profile.research_group='他人先保存';throw new ApiError('本次未保存；核对最新资料','PROFILE_VERSION_CONFLICT')}
++    return path===profilesPath?{members:[clone(current)]}:clone(current)
++  })
++  model.state.draft.research_group='旧草稿17';await model.submit()
++  assert.equal(model.state.needsRefresh,true);assert.equal(await model.submit(),false)
++  await model.refresh();assert.equal(model.state.binding.version,2)
++  assert.equal(model.state.draft.research_group,'他人先保存')
++  assert.equal(calls.filter(c=>c.method==='POST').length,1);model.dispose()
++})
++
++test('提交响应丢失先查当前结果，核对失败不解锁，也不重放',async()=>{
++  let saved=false, failRead=false
++  const {model,calls}=await setup((path,options)=>{
++    if(options.method==='POST'){saved=true;throw new ApiError('响应丢失','NETWORK_UNKNOWN')}
++    if(failRead)throw new ApiError('读取失败','DATABASE_UNAVAILABLE')
++    const current=member(2,saved?2:1)
++    return path===profilesPath?{members:[current]}:current
++  })
++  await model.submit();assert.equal(model.state.uncertain,true);assert.equal(model.state.target,null)
++  assert.equal(await model.submit(),false);assert.equal(model.cancel(),false)
++  failRead=true;assert.equal(await model.refresh(),false);assert.equal(model.state.uncertain,true)
++  failRead=false;assert.equal(await model.refresh(),true);assert.equal(model.state.uncertain,false)
++  assert.equal(model.state.target.verified_profile.version,2);assert.match(model.state.notice,/不会自动重放/)
++  assert.equal(calls.filter(c=>c.method==='POST').length,1);model.dispose()
++})
++
++test('切换目标放弃旧草稿，保存仍使用当前目标版本',async()=>{
++  const {model,calls}=await setup((path,options)=>{
++    if(options.method==='POST')return member(Number(path.split('/').at(-1)),options.body.expected_version+1)
++    return path===profilesPath?{members:[member(),member(3,8)]}:member(Number(path.split('/').at(-1)),path.endsWith('/3')?8:1)
++  })
++  model.state.draft.research_group='旧成员草稿';await model.select(3)
++  assert.equal(model.state.draft.research_group,'课题组3');assert.equal(model.state.binding.version,8)
++  assert.equal(await model.submit(),true)
++  const posted=calls.find(c=>c.method==='POST');assert.equal(posted.path,profilesPath+'/3');assert.equal(posted.body.expected_version,8)
++  model.dispose()
++})
++
++for(const lateError of [false,true])test(`旧目标晚${lateError?'失败':'成功'}不覆盖新目标`,async()=>{
++  let delayed=null
++  const {model}=await setup(path=>path===profilesPath?{members:[member(),member(3)]}:
++    path.endsWith('/2')&&delayed?delayed.promise:member(Number(path.split('/').at(-1))))
++  delayed=gate();const old=model.select(2);await model.select(3)
++  if(lateError)delayed.reject(new ApiError('旧错误','NETWORK_UNKNOWN'));else delayed.resolve(member(2))
++  await old;assert.equal(model.state.target.account_id,3);assert.equal(model.state.error,'');model.dispose()
++})
++
++for(const change of ['checking','anonymous','lost','account','dispose'])test(`身份${change}清理资料/草稿且晚响应不回填`,async()=>{
++  let delayed=null
++  const {model,auth}=await setup(path=>path===profilesPath?{members:[member()]}:delayed?delayed.promise:member())
++  model.state.draft.research_group='敏感草稿17'
++  delayed=gate();const reading=model.select(2)
++  if(change==='lost')auth.state.permissions.management=false
++  else if(change==='account')auth.state.account={account_id:9}
++  else if(change==='dispose')model.dispose()
++  else auth.state.status=change
++  assert.equal(model.state.target,null);assert.equal(model.state.members.length,0);assert.equal(model.state.draft.research_group,'')
++  delayed.resolve(member());await reading;assert.equal(model.state.target,null);model.dispose()
++})
++
++test('实际createAuth在操作前发现换账号，不提交原成员草稿',async()=>{
++  const {model,calls,setIdentity}=await setup();model.state.draft.research_group='原操作者草稿'
++  setIdentity(identity(9));assert.equal(await model.submit(),false)
++  assert.equal(model.state.target,null);assert.equal(model.state.binding,null)
++  assert.equal(calls.filter(c=>c.method==='POST').length,0);model.dispose()
++})
++
++test('双提交受阻；提交中再次核实后晚响应不展示为确定保存',{timeout:5000},async()=>{
++  const submitted=gate(), reached=gate()
++  const {model,auth,calls}=await setup((path,options)=>{
++    if(options.method==='POST'){reached.resolve();return submitted.promise}
++    return path===profilesPath?{members:[member()]}:member()
++  })
++  const saving=model.submit();await reached.promise
++  assert.equal(await model.submit(),false)
++  auth.suspend();await auth.check()
++  submitted.resolve(member(2,2));assert.equal(await saving,false)
++  assert.equal(model.state.target,null);assert.equal(model.state.uncertain,true)
++  assert.equal(calls.filter(c=>c.method==='POST').length,1);model.dispose()
++})
++
++test('空列表与读失败不同，长特殊文本完整传递且不新增字段',async()=>{
++  let empty=false, fail=false
++  const {model,calls}=await setup((path,options)=>{
++    if(fail)throw new ApiError('暂不可读','DATABASE_UNAVAILABLE')
++    if(options.method==='POST')return member(2,2)
++    return path===profilesPath?{members:empty?[]:[member()]}:member()
++  })
++  const text="<script>window.test17=1</script> ' OR 1=1 " + '长文本'.repeat(300)
++  model.state.draft.platform_account=text;model.state.draft.research_group=text
++  assert.equal(await model.submit(),true);assert.equal(calls.find(c=>c.method==='POST').body.platform_account,text)
++  assert.deepEqual(Object.keys(calls.find(c=>c.method==='POST').body).sort(),['expected_version','platform_account','research_group'])
++  empty=true;await model.load();assert.equal(model.state.listStatus,'ready');assert.deepEqual([...model.state.members],[])
++  fail=true;await model.load();assert.equal(model.state.listStatus,'error');assert.match(model.state.listError,/不能据此判断/)
++  model.dispose()
++})
++
++test('保存前重新读列表失败有终态反馈，不误称已提交且不发送POST',async()=>{
++  let fail=false
++  const {model,calls}=await setup(path=>{
++    if(fail&&path===profilesPath)throw new ApiError('数据库忙，本次未保存','DATABASE_BUSY')
++    return path===profilesPath?{members:[member()]}:member()
++  })
++  model.state.draft.research_group='保留纠正草稿17';fail=true
++  assert.equal(await model.submit(),false);assert.equal(model.state.uncertain,false)
++  assert.equal(model.state.listStatus,'error');assert.equal(model.state.binding.version,1)
++  assert.equal(model.state.draft.research_group,'保留纠正草稿17')
++  assert.equal(calls.filter(c=>c.method==='POST').length,0);model.dispose()
++})

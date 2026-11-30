@@ -1,0 +1,421 @@
+{
+  "completed_at": "2026-11-30T20:06:16.231067+08:00",
+  "result": "passed",
+  "check_count": 15,
+  "checks": [
+    {
+      "check": "初始有效成员清单空态",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:10.118216+08:00",
+      "server_count": 0
+    },
+    {
+      "check": "主管真实HTTP修改原甲关联",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:10.152373+08:00",
+      "account_id": 2,
+      "profile_version": 2
+    },
+    {
+      "check": "独立有效成员查询新关联及原邮箱",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:10.180655+08:00"
+    },
+    {
+      "check": "旧平台键无幽灵关联",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:10.195492+08:00"
+    },
+    {
+      "check": "普通成员直接读管理资料被拒绝",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:10.211271+08:00",
+      "http_status": 403
+    },
+    {
+      "check": "主管真实HTTP新增清单及三位毫秒Z时间",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:10.229420+08:00",
+      "server_id": 1,
+      "version": 1
+    },
+    {
+      "check": "同名拒绝不覆盖",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:10.257073+08:00",
+      "http_status": 409
+    },
+    {
+      "check": "独立成员读取同一ID和完整字段",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:10.271807+08:00",
+      "server_count": 1
+    },
+    {
+      "check": "普通成员新增被拒绝且清单保持",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:10.307638+08:00",
+      "http_status": 403
+    },
+    {
+      "check": "资料和清单操作不改变账号资格角色head及他人资料",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:10.309609+08:00"
+    },
+    {
+      "check": "实际进程重启后原主管Cookie及甲关联版本保持",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:14.093849+08:00"
+    },
+    {
+      "check": "实际进程重启后原成员Cookie及清单ID版本时间保持",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:14.097314+08:00"
+    },
+    {
+      "check": "实际进程重启后当前联系方式保持",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:14.100581+08:00"
+    },
+    {
+      "check": "第三连接重启前后公开落库逐字段相等",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:14.103994+08:00"
+    },
+    {
+      "check": "HTTP实际提供本轮新构建三文件",
+      "result": "pass",
+      "recorded_at": "2026-11-30T20:06:14.136020+08:00",
+      "build_files": 3
+    }
+  ],
+  "processes": [
+    {
+      "phase": "http-first",
+      "launcher_pid": 155172,
+      "command": [
+        "D:\\CourseLabs\\ExperimentA\\run-01\\main-application-01\\validation\\project\\.venv\\Scripts\\python.exe",
+        "tools/lab_runtime.py",
+        "serve",
+        "--mode",
+        "demo",
+        "--port",
+        "8042"
+      ],
+      "started_at": "2026-11-30T20:06:08.678496+08:00"
+    },
+    {
+      "stopped_at": "2026-11-30T20:06:12.647016+08:00",
+      "listener_verified": {
+        "ProcessId": 154272,
+        "ParentProcessId": 155172,
+        "CommandLine": "D:\\CourseLabs\\ExperimentA\\run-01\\main-application-01\\validation\\project\\.venv\\Scripts\\python.exe tools/lab_runtime.py serve --mode demo --port 8042"
+      },
+      "port_free": true
+    },
+    {
+      "phase": "http-restarted",
+      "launcher_pid": 152884,
+      "command": [
+        "D:\\CourseLabs\\ExperimentA\\run-01\\main-application-01\\validation\\project\\.venv\\Scripts\\python.exe",
+        "tools/lab_runtime.py",
+        "serve",
+        "--mode",
+        "demo",
+        "--port",
+        "8042"
+      ],
+      "started_at": "2026-11-30T20:06:12.877079+08:00"
+    },
+    {
+      "stopped_at": "2026-11-30T20:06:16.230886+08:00",
+      "listener_verified": {
+        "ProcessId": 158276,
+        "ParentProcessId": 152884,
+        "CommandLine": "D:\\CourseLabs\\ExperimentA\\run-01\\main-application-01\\validation\\project\\.venv\\Scripts\\python.exe tools/lab_runtime.py serve --mode demo --port 8042"
+      },
+      "port_free": true
+    }
+  ],
+  "new_fictional_accounts": 8,
+  "source": "已应用主线134项逐项导出",
+  "server_port": 8042,
+  "server_stopped": true,
+  "port_free_after": true,
+  "public_before_restart": {
+    "accounts": [
+      {
+        "id": 1,
+        "login_name": "Lab_主管",
+        "email": "fictional-lab-0@example.org",
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "admin"
+      },
+      {
+        "id": 2,
+        "login_name": "Lab_甲",
+        "email": "fictional-lab-1@example.org",
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "member"
+      },
+      {
+        "id": 3,
+        "login_name": "Lab_乙",
+        "email": "fictional-lab-2@example.org",
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "member"
+      },
+      {
+        "id": 4,
+        "login_name": "Lab_未申请",
+        "email": "fictional-lab-3@example.org",
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member"
+      },
+      {
+        "id": 5,
+        "login_name": "Lab_待审",
+        "email": "fictional-lab-4@example.org",
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member"
+      },
+      {
+        "id": 6,
+        "login_name": "Lab_未通过",
+        "email": "fictional-lab-5@example.org",
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member"
+      },
+      {
+        "id": 7,
+        "login_name": "Lab_已撤销",
+        "email": "fictional-lab-6@example.org",
+        "auth_version": 1,
+        "membership_status": "revoked",
+        "management_role": "member"
+      },
+      {
+        "id": 8,
+        "login_name": "Lab_重申",
+        "email": "fictional-lab-7@example.org",
+        "auth_version": 1,
+        "membership_status": "revoked",
+        "management_role": "member"
+      }
+    ],
+    "profiles": [
+      {
+        "account_id": 1,
+        "platform_account": "FictionalPlatform0",
+        "platform_key": "FictionalPlatform0",
+        "research_group": "明确虚构课题组0",
+        "version": 1,
+        "verified_by": 1,
+        "verified_at": 1796040286517
+      },
+      {
+        "account_id": 2,
+        "platform_account": "MainAdoption-甲-Check",
+        "platform_key": "MainAdoption-甲-Check",
+        "research_group": "明确虚构课题组-主线应用回归",
+        "version": 2,
+        "verified_by": 1,
+        "verified_at": 1796040370148
+      },
+      {
+        "account_id": 3,
+        "platform_account": "FictionalPlatform2",
+        "platform_key": "FictionalPlatform2",
+        "research_group": "明确虚构课题组2",
+        "version": 1,
+        "verified_by": 1,
+        "verified_at": 1796040286634
+      },
+      {
+        "account_id": 7,
+        "platform_account": "FictionalPlatform6",
+        "platform_key": "FictionalPlatform6",
+        "research_group": "明确虚构课题组6",
+        "version": 1,
+        "verified_by": 1,
+        "verified_at": 1796040286640
+      },
+      {
+        "account_id": 8,
+        "platform_account": "FictionalPlatform7",
+        "platform_key": "FictionalPlatform7",
+        "research_group": "明确虚构课题组7",
+        "version": 1,
+        "verified_by": 1,
+        "verified_at": 1796040286648
+      }
+    ],
+    "head": [
+      {
+        "slot": 1,
+        "account_id": 1,
+        "version": 1
+      }
+    ],
+    "servers": [
+      {
+        "id": 1,
+        "name": "明确虚构主线回归服务器-A 01",
+        "description": "纯虚构主线采用检查，不对应真实设备。",
+        "created_by": 1,
+        "created_at": 1796040370225,
+        "enabled": 1,
+        "version": 1,
+        "updated_at": 1796040370225
+      }
+    ]
+  },
+  "public_after_restart": {
+    "accounts": [
+      {
+        "id": 1,
+        "login_name": "Lab_主管",
+        "email": "fictional-lab-0@example.org",
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "admin"
+      },
+      {
+        "id": 2,
+        "login_name": "Lab_甲",
+        "email": "fictional-lab-1@example.org",
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "member"
+      },
+      {
+        "id": 3,
+        "login_name": "Lab_乙",
+        "email": "fictional-lab-2@example.org",
+        "auth_version": 1,
+        "membership_status": "active",
+        "management_role": "member"
+      },
+      {
+        "id": 4,
+        "login_name": "Lab_未申请",
+        "email": "fictional-lab-3@example.org",
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member"
+      },
+      {
+        "id": 5,
+        "login_name": "Lab_待审",
+        "email": "fictional-lab-4@example.org",
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member"
+      },
+      {
+        "id": 6,
+        "login_name": "Lab_未通过",
+        "email": "fictional-lab-5@example.org",
+        "auth_version": 1,
+        "membership_status": "none",
+        "management_role": "member"
+      },
+      {
+        "id": 7,
+        "login_name": "Lab_已撤销",
+        "email": "fictional-lab-6@example.org",
+        "auth_version": 1,
+        "membership_status": "revoked",
+        "management_role": "member"
+      },
+      {
+        "id": 8,
+        "login_name": "Lab_重申",
+        "email": "fictional-lab-7@example.org",
+        "auth_version": 1,
+        "membership_status": "revoked",
+        "management_role": "member"
+      }
+    ],
+    "profiles": [
+      {
+        "account_id": 1,
+        "platform_account": "FictionalPlatform0",
+        "platform_key": "FictionalPlatform0",
+        "research_group": "明确虚构课题组0",
+        "version": 1,
+        "verified_by": 1,
+        "verified_at": 1796040286517
+      },
+      {
+        "account_id": 2,
+        "platform_account": "MainAdoption-甲-Check",
+        "platform_key": "MainAdoption-甲-Check",
+        "research_group": "明确虚构课题组-主线应用回归",
+        "version": 2,
+        "verified_by": 1,
+        "verified_at": 1796040370148
+      },
+      {
+        "account_id": 3,
+        "platform_account": "FictionalPlatform2",
+        "platform_key": "FictionalPlatform2",
+        "research_group": "明确虚构课题组2",
+        "version": 1,
+        "verified_by": 1,
+        "verified_at": 1796040286634
+      },
+      {
+        "account_id": 7,
+        "platform_account": "FictionalPlatform6",
+        "platform_key": "FictionalPlatform6",
+        "research_group": "明确虚构课题组6",
+        "version": 1,
+        "verified_by": 1,
+        "verified_at": 1796040286640
+      },
+      {
+        "account_id": 8,
+        "platform_account": "FictionalPlatform7",
+        "platform_key": "FictionalPlatform7",
+        "research_group": "明确虚构课题组7",
+        "version": 1,
+        "verified_by": 1,
+        "verified_at": 1796040286648
+      }
+    ],
+    "head": [
+      {
+        "slot": 1,
+        "account_id": 1,
+        "version": 1
+      }
+    ],
+    "servers": [
+      {
+        "id": 1,
+        "name": "明确虚构主线回归服务器-A 01",
+        "description": "纯虚构主线采用检查，不对应真实设备。",
+        "created_by": 1,
+        "created_at": 1796040370225,
+        "enabled": 1,
+        "version": 1,
+        "updated_at": 1796040370225
+      }
+    ]
+  },
+  "cookie_values_archived": false,
+  "passwords_codes_config_or_database_archived": false,
+  "real_smtp_attempts": 0,
+  "personal_database_used": false,
+  "independent_review": false,
+  "human_acceptance_not_replaced": true,
+  "browser_matrix_repeated": false,
+  "git_write": false
+}

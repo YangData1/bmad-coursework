@@ -1,0 +1,130 @@
+{
+  "session": "manual-session-01",
+  "operator": "A",
+  "stories": [
+    "1.7",
+    "2.1"
+  ],
+  "status": "batch_04_pending_version_reconciliation",
+  "chat_id": null,
+  "personal_minutes": null,
+  "waiting_minutes": null,
+  "human_pass_count": 9,
+  "human_acceptance": {
+    "1.7": null,
+    "2.1": null
+  },
+  "observation_started_at": {
+    "1.7": null,
+    "2.1": null
+  },
+  "accepted_points": 58,
+  "main_applied": false,
+  "checks": [
+    {
+      "id": "M-01",
+      "title": "专用窗口与登录页",
+      "actual": "A确认已亲手检查专用窗口、本机登录页及首批页面预期，符合。",
+      "result": "pass",
+      "operator_feedback": "已亲手完成，三项都符合",
+      "feedback_observed_at": "2026-11-30T14:13:35.381315+08:00"
+    },
+    {
+      "id": "M-02",
+      "title": "虚构主管登录身份",
+      "actual": "A确认已亲手用本次虚构主管登录，我的账号身份三项符合首批预期。",
+      "result": "pass",
+      "operator_feedback": "已亲手完成，三项都符合",
+      "feedback_observed_at": "2026-11-30T14:13:35.381315+08:00"
+    },
+    {
+      "id": "M-03",
+      "title": "甲的初始已核对关联",
+      "actual": "A确认已亲手选择Lab_甲，初始账号ID/平台账号/课题组/邮箱/版本符合首批预期。",
+      "result": "pass",
+      "operator_feedback": "已亲手完成，三项都符合",
+      "feedback_observed_at": "2026-11-30T14:13:35.381315+08:00"
+    },
+    {
+      "id": "M-04",
+      "title": "未保存编辑取消恢复原值",
+      "actual": "A确认未保存编辑取消恢复原课题组，旧保存值、版本1和平台账号符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-04：符合",
+      "feedback_observed_at": "2026-11-30T14:18:24.926446+08:00"
+    },
+    {
+      "id": "M-05",
+      "title": "只改课题组并保存",
+      "actual": "A确认只改课题组并保存一次，明确成功，新课题组、版本2、原ID/邮箱/平台账号均符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-05：符合",
+      "feedback_observed_at": "2026-11-30T14:18:24.926446+08:00"
+    },
+    {
+      "id": "M-06",
+      "title": "浏览器刷新后原对象资料保持",
+      "actual": "A确认F5刷新并重新选目标后，保存的新课题组及版本2保持，原ID/平台账号/邮箱符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-06：符合",
+      "feedback_observed_at": "2026-11-30T14:18:24.926446+08:00"
+    },
+    {
+      "id": "M-07",
+      "title": "独立普通成员登录身份",
+      "actual": "A确认独立成员窗口亲手登录Lab_乙，身份为有效普通账号，左侧共享入口存在而管理入口不显示，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-07：符合",
+      "feedback_observed_at": "2026-11-30T14:24:24.045144+08:00"
+    },
+    {
+      "id": "M-08",
+      "title": "独立普通成员查到甲的新课题组",
+      "actual": "A确认以Lab_乙查询FictionalPlatform1，读到甲的新课题组明确虚构课题组1-人工核对及原邮箱，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-08：符合",
+      "feedback_observed_at": "2026-11-30T14:24:24.045144+08:00"
+    },
+    {
+      "id": "M-09",
+      "title": "普通成员直接进入成员管理被拒绝",
+      "actual": "A确认以Lab_乙直接访问成员管理出现无成员管理权限提示，未显示成员列表/申请详情/关联维护表单，符合预期；此结论限本次UI人工检查。",
+      "result": "pass",
+      "operator_feedback": "M-09：符合",
+      "feedback_observed_at": "2026-11-30T14:24:24.045144+08:00"
+    },
+    {
+      "id": "M-10",
+      "title": "关联维护必填空值拒绝",
+      "actual": "A报告符合；随后只读终态核对发现甲版本5而非指引预期3，待现场核对和操作过程澄清，暂不计本批通过。",
+      "result": "pending_reconciliation",
+      "operator_feedback": "M-10：符合",
+      "feedback_observed_at": "2026-11-30T14:28:19.163664+08:00"
+    },
+    {
+      "id": "M-11",
+      "title": "占用平台账号拒绝且原值保持",
+      "actual": "A报告符合；随后只读终态核对发现甲版本5而非指引预期3，待现场核对和操作过程澄清，暂不计本批通过。",
+      "result": "pending_reconciliation",
+      "operator_feedback": "M-11：符合",
+      "feedback_observed_at": "2026-11-30T14:28:19.163664+08:00"
+    },
+    {
+      "id": "M-12",
+      "title": "仅修改平台账号及首尾空白处理",
+      "actual": "A报告符合；随后只读终态核对发现甲版本5而非指引预期3，待现场核对和操作过程澄清，暂不计本批通过。",
+      "result": "pending_reconciliation",
+      "operator_feedback": "M-12：符合",
+      "feedback_observed_at": "2026-11-30T14:28:19.163664+08:00"
+    }
+  ],
+  "pending_reconciliation": {
+    "batch": "04",
+    "expected_version": 3,
+    "observed_version": 5,
+    "source": "本次新虚构库只读SELECT",
+    "product_defect_determined": false,
+    "questions": "甲当前界面版本；是否有额外保存或切回聊天后再保存。",
+    "next_batch_not_issued": true
+  }
+}

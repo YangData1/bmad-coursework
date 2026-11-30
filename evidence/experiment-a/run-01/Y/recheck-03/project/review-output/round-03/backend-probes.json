@@ -1,0 +1,2100 @@
+{
+  "at": "2026-11-29T22:53:02.039585+08:00",
+  "fictional": true,
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": " 独立评审 A  B　",
+        "description": "识别说明\n原样保留"
+      },
+      "csrf": "valid",
+      "status": 201,
+      "response": {
+        "code": "SERVER_CREATED",
+        "data": {
+          "server": {
+            "description": "识别说明\n原样保留",
+            "enabled": true,
+            "id": 1,
+            "name": "独立评审 A  B",
+            "updated_at": "2026-11-29T14:53:02.272Z",
+            "version": 1
+          }
+        },
+        "message": "服务器清单已保存。",
+        "ok": true,
+        "request_id": "d74a3e64ed2d91f5ee2b4df7"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": "独立评审 A  B",
+        "description": "不得覆盖"
+      },
+      "csrf": "valid",
+      "status": 409,
+      "response": {
+        "code": "SERVER_NAME_EXISTS",
+        "field_errors": {
+          "name": "去掉首尾空白后的完整名称不能重复，请先核对服务器列表。"
+        },
+        "message": "该完整名称已登记，本次未新增。",
+        "ok": false,
+        "request_id": "8ac574b860c53f8f30e85139"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": ""
+      },
+      "csrf": "valid",
+      "status": 422,
+      "response": {
+        "code": "VALIDATION_ERROR",
+        "field_errors": {
+          "name": "请填写原平台完整名称，不能全为空白。"
+        },
+        "message": "请修改标出的字段。",
+        "ok": false,
+        "request_id": "01955ed079e27932b63f72f3"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": " 　"
+      },
+      "csrf": "valid",
+      "status": 422,
+      "response": {
+        "code": "VALIDATION_ERROR",
+        "field_errors": {
+          "name": "请填写原平台完整名称，不能全为空白。"
+        },
+        "message": "请修改标出的字段。",
+        "ok": false,
+        "request_id": "32406052b78028e7bc833149"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": null
+      },
+      "csrf": "valid",
+      "status": 422,
+      "response": {
+        "code": "VALIDATION_ERROR",
+        "field_errors": {
+          "name": "请填写原平台完整名称，不能全为空白。"
+        },
+        "message": "请修改标出的字段。",
+        "ok": false,
+        "request_id": "d98851bc9dcb59295347ba72"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": 12
+      },
+      "csrf": "valid",
+      "status": 422,
+      "response": {
+        "code": "VALIDATION_ERROR",
+        "field_errors": {
+          "name": "请填写原平台完整名称，不能全为空白。"
+        },
+        "message": "请修改标出的字段。",
+        "ok": false,
+        "request_id": "3bfa39e9a98d178d198530c5"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": "独立评审 a  B",
+        "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明"
+      },
+      "csrf": "valid",
+      "status": 201,
+      "response": {
+        "code": "SERVER_CREATED",
+        "data": {
+          "server": {
+            "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+            "enabled": true,
+            "id": 2,
+            "name": "独立评审 a  B",
+            "updated_at": "2026-11-29T14:53:02.287Z",
+            "version": 1
+          }
+        },
+        "message": "服务器清单已保存。",
+        "ok": true,
+        "request_id": "96415f79718632287ce5c49b"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": "独立评审 A B",
+        "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明"
+      },
+      "csrf": "valid",
+      "status": 201,
+      "response": {
+        "code": "SERVER_CREATED",
+        "data": {
+          "server": {
+            "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+            "enabled": true,
+            "id": 3,
+            "name": "独立评审 A B",
+            "updated_at": "2026-11-29T14:53:02.291Z",
+            "version": 1
+          }
+        },
+        "message": "服务器清单已保存。",
+        "ok": true,
+        "request_id": "ef8aefcb5c0e95ed92028e6e"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+        "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明"
+      },
+      "csrf": "valid",
+      "status": 201,
+      "response": {
+        "code": "SERVER_CREATED",
+        "data": {
+          "server": {
+            "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+            "enabled": true,
+            "id": 4,
+            "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+            "updated_at": "2026-11-29T14:53:02.294Z",
+            "version": 1
+          }
+        },
+        "message": "服务器清单已保存。",
+        "ok": true,
+        "request_id": "0604474853c313b5cefcc857"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": "不得写入-missing"
+      },
+      "csrf": "missing",
+      "status": 422,
+      "response": {
+        "code": "CSRF_INVALID",
+        "field_errors": {},
+        "message": "请求验证已失效，请刷新后重试。",
+        "ok": false,
+        "request_id": "9bdb0df458c4bc54bf191ce9"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": "不得写入-wrong"
+      },
+      "csrf": "wrong",
+      "status": 422,
+      "response": {
+        "code": "CSRF_INVALID",
+        "field_errors": {},
+        "message": "请求验证已失效，请刷新后重试。",
+        "ok": false,
+        "request_id": "e31d1ef192bceee7f702d794"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": "不得伪造",
+        "role": "head",
+        "account_id": 1
+      },
+      "csrf": "valid",
+      "status": 403,
+      "response": {
+        "code": "FORBIDDEN",
+        "field_errors": {},
+        "message": "当前无权执行此操作。",
+        "ok": false,
+        "request_id": "13fbae38afbe2ad82c81d8a8"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": "已撤销不得新增"
+      },
+      "csrf": "valid",
+      "status": 403,
+      "response": {
+        "code": "FORBIDDEN",
+        "field_errors": {},
+        "message": "当前无权执行此操作。",
+        "ok": false,
+        "request_id": "c1b4a84cb416837e0999c90d"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": "回滚不得留下"
+      },
+      "csrf": "valid",
+      "status": 503,
+      "response": {
+        "code": "DATABASE_UNAVAILABLE",
+        "field_errors": {},
+        "message": "数据库暂不可用。",
+        "ok": false,
+        "request_id": "8113e828d2085777885b8e6c"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": "锁超时不得留下"
+      },
+      "csrf": "valid",
+      "status": 503,
+      "response": {
+        "code": "DATABASE_BUSY",
+        "field_errors": {},
+        "message": "数据库忙，本次未保存，请稍后重试。",
+        "ok": false,
+        "request_id": "eed9189a34d60cd7dcde90b9"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": "旧登录不得保存0"
+      },
+      "csrf": "valid",
+      "status": 401,
+      "response": {
+        "code": "SESSION_RESET",
+        "field_errors": {},
+        "message": "密码已重置，原登录已失效，请使用新密码重新登录。",
+        "ok": false,
+        "request_id": "310a874971b5f69767ca43a5"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/management/servers",
+      "payload": {
+        "name": "旧登录不得保存1"
+      },
+      "csrf": "valid",
+      "status": 401,
+      "response": {
+        "code": "SESSION_RESET",
+        "field_errors": {},
+        "message": "密码已重置，原登录已失效，请使用新密码重新登录。",
+        "ok": false,
+        "request_id": "87992fb59a3953d833f29ea7"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "empty-list",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "create-status",
+      "expected": 201,
+      "actual": 201,
+      "match": true
+    },
+    {
+      "id": "F01-required-columns",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "F01-initial-values",
+      "expected": [
+        true,
+        1
+      ],
+      "actual": [
+        true,
+        1
+      ],
+      "match": true
+    },
+    {
+      "id": "F01-created-at-equals-updated-at",
+      "expected": "2026-11-29T14:53:02.272Z",
+      "actual": "2026-11-29T14:53:02.272Z",
+      "match": true
+    },
+    {
+      "id": "name-strip-preserve",
+      "expected": "独立评审 A  B",
+      "actual": "独立评审 A  B",
+      "match": true
+    },
+    {
+      "id": "member-same-id",
+      "expected": {
+        "description": "识别说明\n原样保留",
+        "enabled": true,
+        "id": 1,
+        "name": "独立评审 A  B",
+        "updated_at": "2026-11-29T14:53:02.272Z",
+        "version": 1
+      },
+      "actual": {
+        "description": "识别说明\n原样保留",
+        "enabled": true,
+        "id": 1,
+        "name": "独立评审 A  B",
+        "updated_at": "2026-11-29T14:53:02.272Z",
+        "version": 1
+      },
+      "match": true
+    },
+    {
+      "id": "duplicate",
+      "expected": 409,
+      "actual": 409,
+      "match": true
+    },
+    {
+      "id": "duplicate-preserves-row",
+      "expected": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        }
+      ],
+      "actual": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "invalid-name-<class 'str'>",
+      "expected": 422,
+      "actual": 422,
+      "match": true
+    },
+    {
+      "id": "invalid-name-<class 'str'>",
+      "expected": 422,
+      "actual": 422,
+      "match": true
+    },
+    {
+      "id": "invalid-name-<class 'NoneType'>",
+      "expected": 422,
+      "actual": 422,
+      "match": true
+    },
+    {
+      "id": "invalid-name-<class 'int'>",
+      "expected": 422,
+      "actual": 422,
+      "match": true
+    },
+    {
+      "id": "exact-name-独立评审 a  B",
+      "expected": 201,
+      "actual": 201,
+      "match": true
+    },
+    {
+      "id": "exact-name-独立评审 A B",
+      "expected": 201,
+      "actual": 201,
+      "match": true
+    },
+    {
+      "id": "exact-name-<img src=x o",
+      "expected": 201,
+      "actual": 201,
+      "match": true
+    },
+    {
+      "id": "csrf-missing",
+      "expected": 422,
+      "actual": 422,
+      "match": true
+    },
+    {
+      "id": "csrf-wrong",
+      "expected": 422,
+      "actual": 422,
+      "match": true
+    },
+    {
+      "id": "member-forged-role",
+      "expected": 403,
+      "actual": 403,
+      "match": true
+    },
+    {
+      "id": "csrf-role-no-write",
+      "expected": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        }
+      ],
+      "actual": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "permission-None",
+      "expected": 401,
+      "actual": 401,
+      "match": true
+    },
+    {
+      "id": "permission-no-data-None",
+      "expected": false,
+      "actual": false,
+      "match": true
+    },
+    {
+      "id": "permission-3",
+      "expected": 403,
+      "actual": 403,
+      "match": true
+    },
+    {
+      "id": "permission-no-data-3",
+      "expected": false,
+      "actual": false,
+      "match": true
+    },
+    {
+      "id": "permission-4",
+      "expected": 403,
+      "actual": 403,
+      "match": true
+    },
+    {
+      "id": "permission-no-data-4",
+      "expected": false,
+      "actual": false,
+      "match": true
+    },
+    {
+      "id": "permission-5",
+      "expected": 403,
+      "actual": 403,
+      "match": true
+    },
+    {
+      "id": "permission-no-data-5",
+      "expected": false,
+      "actual": false,
+      "match": true
+    },
+    {
+      "id": "permission-6",
+      "expected": 403,
+      "actual": 403,
+      "match": true
+    },
+    {
+      "id": "permission-no-data-6",
+      "expected": false,
+      "actual": false,
+      "match": true
+    },
+    {
+      "id": "permission-7",
+      "expected": 403,
+      "actual": 403,
+      "match": true
+    },
+    {
+      "id": "permission-no-data-7",
+      "expected": false,
+      "actual": false,
+      "match": true
+    },
+    {
+      "id": "profile-positive-control",
+      "expected": 200,
+      "actual": 200,
+      "match": true
+    },
+    {
+      "id": "concurrent-True",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": [
+        201,
+        409
+      ],
+      "match": true,
+      "traces": [
+        {
+          "thread": 119468,
+          "connection": 2466439141776,
+          "sql": "BEGIN IMMEDIATE",
+          "at": "2026-11-29T22:53:02.730755+08:00"
+        },
+        {
+          "thread": 116728,
+          "connection": 2466439142976,
+          "sql": "BEGIN IMMEDIATE",
+          "at": "2026-11-29T22:53:02.731015+08:00"
+        },
+        {
+          "thread": 119468,
+          "connection": 2466439141776,
+          "sql": "COMMIT",
+          "at": "2026-11-29T22:53:02.731548+08:00"
+        },
+        {
+          "thread": 116728,
+          "connection": 2466439142976,
+          "sql": "ROLLBACK",
+          "at": "2026-11-29T22:53:02.746233+08:00"
+        }
+      ],
+      "requests": [
+        {
+          "request": {
+            "name": "独立并发-True-same",
+            "description": "胜者内容-0"
+          },
+          "status": 201,
+          "response": {
+            "code": "SERVER_CREATED",
+            "data": {
+              "server": {
+                "description": "胜者内容-0",
+                "enabled": true,
+                "id": 5,
+                "name": "独立并发-True-same",
+                "updated_at": "2026-11-29T14:53:02.731Z",
+                "version": 1
+              }
+            },
+            "message": "服务器清单已保存。",
+            "ok": true,
+            "request_id": "107168e70ad1e7bff4192e63"
+          }
+        },
+        {
+          "request": {
+            "name": "独立并发-True-same",
+            "description": "胜者内容-1"
+          },
+          "status": 409,
+          "response": {
+            "code": "SERVER_NAME_EXISTS",
+            "field_errors": {
+              "name": "去掉首尾空白后的完整名称不能重复，请先核对服务器列表。"
+            },
+            "message": "该完整名称已登记，本次未新增。",
+            "ok": false,
+            "request_id": "dc3cd6b8a521e4abdadd7983"
+          }
+        }
+      ]
+    },
+    {
+      "id": "concurrent-third-True",
+      "expected": [
+        {
+          "description": "胜者内容-0",
+          "enabled": true,
+          "id": 5,
+          "name": "独立并发-True-same",
+          "updated_at": "2026-11-29T14:53:02.731Z",
+          "version": 1
+        }
+      ],
+      "actual": [
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "enabled": true,
+          "version": 1,
+          "updated_at": "2026-11-29T14:53:02.731Z"
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "concurrent-False",
+      "expected": [
+        201,
+        201
+      ],
+      "actual": [
+        201,
+        201
+      ],
+      "match": true,
+      "traces": [
+        {
+          "thread": 105348,
+          "connection": 2466439139136,
+          "sql": "BEGIN IMMEDIATE",
+          "at": "2026-11-29T22:53:02.823405+08:00"
+        },
+        {
+          "thread": 119164,
+          "connection": 2466439143216,
+          "sql": "BEGIN IMMEDIATE",
+          "at": "2026-11-29T22:53:02.823444+08:00"
+        },
+        {
+          "thread": 105348,
+          "connection": 2466439139136,
+          "sql": "COMMIT",
+          "at": "2026-11-29T22:53:02.824207+08:00"
+        },
+        {
+          "thread": 119164,
+          "connection": 2466439143216,
+          "sql": "COMMIT",
+          "at": "2026-11-29T22:53:02.839719+08:00"
+        }
+      ],
+      "requests": [
+        {
+          "request": {
+            "name": "独立并发-False-0",
+            "description": "胜者内容-0"
+          },
+          "status": 201,
+          "response": {
+            "code": "SERVER_CREATED",
+            "data": {
+              "server": {
+                "description": "胜者内容-0",
+                "enabled": true,
+                "id": 7,
+                "name": "独立并发-False-0",
+                "updated_at": "2026-11-29T14:53:02.839Z",
+                "version": 1
+              }
+            },
+            "message": "服务器清单已保存。",
+            "ok": true,
+            "request_id": "9255b94466935d931d56a879"
+          }
+        },
+        {
+          "request": {
+            "name": "独立并发-False-1",
+            "description": "胜者内容-1"
+          },
+          "status": 201,
+          "response": {
+            "code": "SERVER_CREATED",
+            "data": {
+              "server": {
+                "description": "胜者内容-1",
+                "enabled": true,
+                "id": 6,
+                "name": "独立并发-False-1",
+                "updated_at": "2026-11-29T14:53:02.823Z",
+                "version": 1
+              }
+            },
+            "message": "服务器清单已保存。",
+            "ok": true,
+            "request_id": "54d852781d17344f20ebf1e5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "concurrent-third-False",
+      "expected": [
+        {
+          "description": "胜者内容-1",
+          "enabled": true,
+          "id": 6,
+          "name": "独立并发-False-1",
+          "updated_at": "2026-11-29T14:53:02.823Z",
+          "version": 1
+        },
+        {
+          "description": "胜者内容-0",
+          "enabled": true,
+          "id": 7,
+          "name": "独立并发-False-0",
+          "updated_at": "2026-11-29T14:53:02.839Z",
+          "version": 1
+        }
+      ],
+      "actual": [
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "enabled": true,
+          "version": 1,
+          "updated_at": "2026-11-29T14:53:02.823Z"
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "enabled": true,
+          "version": 1,
+          "updated_at": "2026-11-29T14:53:02.839Z"
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "real-revoke-list",
+      "expected": 403,
+      "actual": 403,
+      "match": true
+    },
+    {
+      "id": "real-revoke-create",
+      "expected": 403,
+      "actual": 403,
+      "match": true
+    },
+    {
+      "id": "reapplication-pending",
+      "expected": 403,
+      "actual": 403,
+      "match": true
+    },
+    {
+      "id": "reapplication-rejected",
+      "expected": 403,
+      "actual": 403,
+      "match": true
+    },
+    {
+      "id": "rollback-response",
+      "expected": 503,
+      "actual": 503,
+      "match": true
+    },
+    {
+      "id": "rollback-third",
+      "expected": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        },
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982731,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982731
+        },
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "created_by": 1,
+          "created_at": 1795963982823,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982823
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982839,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982839
+        }
+      ],
+      "actual": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        },
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982731,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982731
+        },
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "created_by": 1,
+          "created_at": 1795963982823,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982823
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982839,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982839
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "busy-5s",
+      "expected": 503,
+      "actual": 503,
+      "match": true
+    },
+    {
+      "id": "busy-third",
+      "expected": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        },
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982731,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982731
+        },
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "created_by": 1,
+          "created_at": 1795963982823,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982823
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982839,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982839
+        }
+      ],
+      "actual": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        },
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982731,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982731
+        },
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "created_by": 1,
+          "created_at": 1795963982823,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982823
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982839,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982839
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "lock-recheck-demote",
+      "expected": 403,
+      "actual": 403,
+      "match": true,
+      "response": {
+        "code": "FORBIDDEN",
+        "field_errors": {},
+        "message": "当前无权执行此操作。",
+        "ok": false,
+        "request_id": "8e85bdc0d1dc45fedaffb1eb"
+      }
+    },
+    {
+      "id": "lock-recheck-third-demote",
+      "expected": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        },
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982731,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982731
+        },
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "created_by": 1,
+          "created_at": 1795963982823,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982823
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982839,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982839
+        }
+      ],
+      "actual": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        },
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982731,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982731
+        },
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "created_by": 1,
+          "created_at": 1795963982823,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982823
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982839,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982839
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "lock-recheck-revoke",
+      "expected": 403,
+      "actual": 403,
+      "match": true,
+      "response": {
+        "code": "FORBIDDEN",
+        "field_errors": {},
+        "message": "当前无权执行此操作。",
+        "ok": false,
+        "request_id": "54e80b4efefa8ba0fb42832a"
+      }
+    },
+    {
+      "id": "lock-recheck-third-revoke",
+      "expected": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        },
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982731,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982731
+        },
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "created_by": 1,
+          "created_at": 1795963982823,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982823
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982839,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982839
+        }
+      ],
+      "actual": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        },
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982731,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982731
+        },
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "created_by": 1,
+          "created_at": 1795963982823,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982823
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982839,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982839
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "lock-recheck-reset",
+      "expected": 401,
+      "actual": 401,
+      "match": true,
+      "response": {
+        "code": "SESSION_RESET",
+        "field_errors": {},
+        "message": "密码已重置，原登录已失效，请使用新密码重新登录。",
+        "ok": false,
+        "request_id": "ce13a5ea679699124f9db65e"
+      }
+    },
+    {
+      "id": "lock-recheck-third-reset",
+      "expected": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        },
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982731,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982731
+        },
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "created_by": 1,
+          "created_at": 1795963982823,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982823
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982839,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982839
+        }
+      ],
+      "actual": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        },
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982731,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982731
+        },
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "created_by": 1,
+          "created_at": 1795963982823,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982823
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982839,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982839
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "real-reset-list-0",
+      "expected": 401,
+      "actual": 401,
+      "match": true
+    },
+    {
+      "id": "real-reset-post-0",
+      "expected": 401,
+      "actual": 401,
+      "match": true
+    },
+    {
+      "id": "real-reset-list-1",
+      "expected": 401,
+      "actual": 401,
+      "match": true
+    },
+    {
+      "id": "real-reset-post-1",
+      "expected": 401,
+      "actual": 401,
+      "match": true
+    },
+    {
+      "id": "new-login-still-head",
+      "expected": "head",
+      "actual": "head",
+      "match": true
+    },
+    {
+      "id": "repeat-read",
+      "expected": 200,
+      "actual": 200,
+      "match": true
+    },
+    {
+      "id": "repeat-read",
+      "expected": 200,
+      "actual": 200,
+      "match": true
+    },
+    {
+      "id": "repeat-read",
+      "expected": 200,
+      "actual": 200,
+      "match": true
+    },
+    {
+      "id": "read-no-business-write",
+      "expected": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        },
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982731,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982731
+        },
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "created_by": 1,
+          "created_at": 1795963982823,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982823
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982839,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982839
+        }
+      ],
+      "actual": [
+        {
+          "id": 1,
+          "name": "独立评审 A  B",
+          "description": "识别说明\n原样保留",
+          "created_by": 1,
+          "created_at": 1795963982272,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982272
+        },
+        {
+          "id": 2,
+          "name": "独立评审 a  B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982287,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982287
+        },
+        {
+          "id": 3,
+          "name": "独立评审 A B",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982291,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982291
+        },
+        {
+          "id": 4,
+          "name": "<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名<img src=x onerror=globalThis.__xss=1> 全名",
+          "description": "说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+          "created_by": 1,
+          "created_at": 1795963982294,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982294
+        },
+        {
+          "id": 5,
+          "name": "独立并发-True-same",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982731,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982731
+        },
+        {
+          "id": 6,
+          "name": "独立并发-False-1",
+          "description": "胜者内容-1",
+          "created_by": 1,
+          "created_at": 1795963982823,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982823
+        },
+        {
+          "id": 7,
+          "name": "独立并发-False-0",
+          "description": "胜者内容-0",
+          "created_by": 1,
+          "created_at": 1795963982839,
+          "enabled": 1,
+          "version": 1,
+          "updated_at": 1795963982839
+        }
+      ],
+      "match": true
+    },
+    {
+      "id": "read-failure",
+      "expected": 503,
+      "actual": 503,
+      "match": true
+    },
+    {
+      "id": "read-failure-no-data",
+      "expected": false,
+      "actual": false,
+      "match": true
+    },
+    {
+      "id": "deep-link-/servers",
+      "expected": 200,
+      "actual": 200,
+      "match": true
+    },
+    {
+      "id": "deep-link-/management/servers",
+      "expected": 200,
+      "actual": 200,
+      "match": true
+    },
+    {
+      "id": "error-route-/api/missing-review-route",
+      "expected": 404,
+      "actual": 404,
+      "match": true
+    },
+    {
+      "id": "error-route-/assets/missing-review.js",
+      "expected": 404,
+      "actual": 404,
+      "match": true
+    },
+    {
+      "id": "migration-original-records",
+      "expected": true,
+      "actual": true,
+      "match": true
+    },
+    {
+      "id": "migration-schema",
+      "expected": 7,
+      "actual": 7,
+      "match": true
+    },
+    {
+      "id": "migration-foreign-keys",
+      "expected": [],
+      "actual": [],
+      "match": true
+    },
+    {
+      "id": "migration-missing-registrations",
+      "expected": null,
+      "actual": null,
+      "match": true
+    },
+    {
+      "id": "migration-applied",
+      "expected": 2,
+      "actual": 2,
+      "match": true
+    },
+    {
+      "id": "migration-repeat",
+      "expected": 0,
+      "actual": 0,
+      "match": true
+    },
+    {
+      "id": "backup-valid-v5",
+      "expected": 5,
+      "actual": 5,
+      "match": true
+    }
+  ],
+  "contract_counterexamples": [],
+  "schema": [
+    {
+      "cid": 0,
+      "name": "id",
+      "type": "INTEGER",
+      "notnull": 0,
+      "dflt_value": null,
+      "pk": 1
+    },
+    {
+      "cid": 1,
+      "name": "name",
+      "type": "TEXT",
+      "notnull": 1,
+      "dflt_value": null,
+      "pk": 0
+    },
+    {
+      "cid": 2,
+      "name": "description",
+      "type": "TEXT",
+      "notnull": 1,
+      "dflt_value": "''",
+      "pk": 0
+    },
+    {
+      "cid": 3,
+      "name": "created_by",
+      "type": "INTEGER",
+      "notnull": 1,
+      "dflt_value": null,
+      "pk": 0
+    },
+    {
+      "cid": 4,
+      "name": "created_at",
+      "type": "INTEGER",
+      "notnull": 1,
+      "dflt_value": null,
+      "pk": 0
+    },
+    {
+      "cid": 5,
+      "name": "enabled",
+      "type": "INTEGER",
+      "notnull": 1,
+      "dflt_value": "1",
+      "pk": 0
+    },
+    {
+      "cid": 6,
+      "name": "version",
+      "type": "INTEGER",
+      "notnull": 1,
+      "dflt_value": "1",
+      "pk": 0
+    },
+    {
+      "cid": 7,
+      "name": "updated_at",
+      "type": "INTEGER",
+      "notnull": 1,
+      "dflt_value": "0",
+      "pk": 0
+    }
+  ],
+  "foreign_keys": 1,
+  "original_f01_recheck": {
+    "id": "Y21-E01",
+    "source": "AC-01/04/12, T§1",
+    "missing_schema_columns": [],
+    "create_response": {
+      "code": "SERVER_CREATED",
+      "data": {
+        "server": {
+          "description": "识别说明\n原样保留",
+          "enabled": true,
+          "id": 1,
+          "name": "独立评审 A  B",
+          "updated_at": "2026-11-29T14:53:02.272Z",
+          "version": 1
+        }
+      },
+      "message": "服务器清单已保存。",
+      "ok": true,
+      "request_id": "d74a3e64ed2d91f5ee2b4df7"
+    },
+    "third_connection": [
+      {
+        "id": 1,
+        "name": "独立评审 A  B",
+        "description": "识别说明\n原样保留",
+        "created_by": 1,
+        "created_at": 1795963982272,
+        "enabled": 1,
+        "version": 1,
+        "updated_at": 1795963982272
+      }
+    ]
+  },
+  "timestamp_serialization": {
+    "post_updated_at": "2026-11-29T14:53:02.272Z",
+    "actual_type": "str",
+    "contract_expected": "ISO8601 UTC string ending Z",
+    "matches_contract": true
+  },
+  "profile_positive_control": {
+    "status": 200,
+    "response": {
+      "code": "OK",
+      "data": {
+        "contact": {
+          "email": "fictional-lab-2@example.org",
+          "member_disabled": false,
+          "platform_account": "FictionalPlatform2",
+          "research_group": "明确虚构课题组2"
+        },
+        "query": "FictionalPlatform2"
+      },
+      "message": "请求成功",
+      "ok": true,
+      "request_id": "866ba7a49e40653f98a19209"
+    }
+  },
+  "blocked_events": [],
+  "failed_check_count": 0
+}

@@ -1,0 +1,222 @@
+{
+  "at": "2026-11-30T04:07:36.712Z",
+  "phase": "restart",
+  "checks": [
+    {
+      "id": "Y21-F01-process-restart-all-fields",
+      "passed": true,
+      "actual": {
+        "expected": {
+          "description": "明确虚构识别说明\n<script>显示为文本</script>",
+          "enabled": true,
+          "id": 3,
+          "name": "修复 development 原平台 A  B ce497a30",
+          "updated_at": "2026-11-30T04:07:31.088Z",
+          "version": 1
+        },
+        "actual": [
+          {
+            "description": "明确虚构识别说明\n<script>显示为文本</script>",
+            "enabled": true,
+            "id": 1,
+            "name": "修复 demo 原平台 A  B 63c5904e",
+            "updated_at": "2026-11-30T04:06:59.288Z",
+            "version": 1
+          },
+          {
+            "description": "明确虚构识别说明\n<script>显示为文本</script>",
+            "enabled": true,
+            "id": 2,
+            "name": "修复 demo 原平台 A  B 63c5904e 响应丢失",
+            "updated_at": "2026-11-30T04:07:00.171Z",
+            "version": 1
+          },
+          {
+            "description": "明确虚构识别说明\n<script>显示为文本</script>",
+            "enabled": true,
+            "id": 3,
+            "name": "修复 development 原平台 A  B ce497a30",
+            "updated_at": "2026-11-30T04:07:31.088Z",
+            "version": 1
+          },
+          {
+            "description": "明确虚构识别说明\n<script>显示为文本</script>",
+            "enabled": true,
+            "id": 4,
+            "name": "修复 development 原平台 A  B ce497a30 响应丢失",
+            "updated_at": "2026-11-30T04:07:32.001Z",
+            "version": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "Y21-F03-restart-api-iso",
+      "passed": true,
+      "actual": {
+        "iso": "2026-11-30T04:07:31.088Z"
+      }
+    },
+    {
+      "id": "Y21-F03-restart-beijing-milliseconds",
+      "passed": true,
+      "actual": {
+        "expected": "2026/11/30 12:07:31.088（北京时间）"
+      }
+    },
+    {
+      "id": "Y21-F01-restarted-management-state-display",
+      "passed": true,
+      "actual": {
+        "sameId": 3
+      }
+    }
+  ],
+  "requests": [
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.070144
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.07969
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 415038.107451
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "at": 415038.117431
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.196742
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.203106
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.501255
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.510952
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 415038.539168
+    },
+    {
+      "actor": 1,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "at": 415038.549908
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.652768
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.660561
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.768871
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.769506
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.77961
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 415038.788844
+    },
+    {
+      "actor": 1,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 415038.810567
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.950811
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.952259
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 415038.961215
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 415038.969955
+    }
+  ],
+  "screenshots": [
+    "restart-2026-11-30T04-07-36-712Z-persisted-state.png",
+    "restart-2026-11-30T04-07-36-712Z-management-persisted-state.png"
+  ],
+  "tool_errors": [],
+  "limitations": [
+    "Edge headless=new经CDP真实键盘/DOM/网络；不是A亲手验收",
+    "请求延迟/断开由CDP拦截注入，合成生命周期事件单列"
+  ],
+  "independent_close": false,
+  "human_acceptance": null,
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.45",
+    "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.4"
+  },
+  "result": "passed"
+}

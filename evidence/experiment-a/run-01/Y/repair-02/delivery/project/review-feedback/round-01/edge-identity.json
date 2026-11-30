@@ -1,0 +1,384 @@
+{
+  "phase": "identity",
+  "at": "2026-11-29T11:09:44.063Z",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.45",
+    "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.4"
+  },
+  "checks": [
+    {
+      "id": "late-read-response-held",
+      "passed": true,
+      "actual": {
+        "held": true
+      }
+    },
+    {
+      "id": "actual-revocation",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "code": "MEMBERSHIP_REVOKED"
+      }
+    },
+    {
+      "id": "new-request-after-revoke",
+      "passed": true,
+      "actual": {
+        "status": 403,
+        "code": "FORBIDDEN"
+      }
+    },
+    {
+      "id": "late-response-does-not-refill-revoked-page",
+      "passed": true,
+      "actual": "当前身份已变化\n\n成员资格已撤销，当前没有共享及登记权限。原账号和本人资料保留，可以查看本人成员资格。\n\n查看成员资格关闭提醒"
+    },
+    {
+      "id": "fixture-real-reapplication",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "code": "APPLICATION_SUBMITTED"
+      }
+    },
+    {
+      "id": "fixture-real-reapproval",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "code": "APPLICATION_REVIEWED"
+      }
+    },
+    {
+      "id": "actual-password-reset",
+      "passed": true,
+      "actual": {
+        "status": 200,
+        "code": "PASSWORD_RESET"
+      }
+    },
+    {
+      "id": "old-head-reset-rejected-0",
+      "passed": true,
+      "actual": {
+        "status": 401,
+        "code": "SESSION_RESET"
+      }
+    },
+    {
+      "id": "reset-clears-protected-page-0",
+      "passed": true,
+      "actual": "当前身份已变化\n\n密码已重置，原登录已失效，请使用新密码重新登录。\n\n使用当前密码登录关闭提醒"
+    },
+    {
+      "id": "old-head-reset-rejected-1",
+      "passed": true,
+      "actual": {
+        "status": 401,
+        "code": "SESSION_RESET"
+      }
+    },
+    {
+      "id": "reset-clears-protected-page-1",
+      "passed": true,
+      "actual": "当前身份已变化\n\n密码已重置，原登录已失效，请使用新密码重新登录。\n\n使用当前密码登录关闭提醒"
+    }
+  ],
+  "requests": [
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353964.494188
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353964.495097
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 353964.555908
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "at": 353964.558702
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353964.665597
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353964.672737
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353964.851786
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353964.852744
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 353964.918648
+    },
+    {
+      "actor": 2,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "at": 353964.925634
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353965.038642
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353965.044234
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353965.104363
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353965.104767
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 353965.112199
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 353965.169012
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 353965.216905
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/management/members/3/revoke",
+      "at": 353965.221001
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 353965.229268
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353965.235699
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353965.241187
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 353965.452329
+    },
+    {
+      "actor": 2,
+      "method": "POST",
+      "path": "/api/me/membership-application",
+      "at": 353965.45551
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 353965.465703
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/management/members/applications/3/review",
+      "at": 353965.467947
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353965.633378
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353965.634248
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 353965.704754
+    },
+    {
+      "actor": 0,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "at": 353965.708635
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353965.806483
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353965.810745
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 353965.837232
+    },
+    {
+      "actor": 2,
+      "method": "POST",
+      "path": "/api/auth/password-reset/start",
+      "at": 353965.83978
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 353965.853906
+    },
+    {
+      "actor": 2,
+      "method": "POST",
+      "path": "/api/auth/password-reset/verify",
+      "at": 353965.85595
+    },
+    {
+      "actor": 2,
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "at": 353965.864619
+    },
+    {
+      "actor": 2,
+      "method": "POST",
+      "path": "/api/auth/password-reset/complete",
+      "at": 353965.866621
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 353966.07999
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353966.085091
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353966.089958
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353966.090219
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353966.095911
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/servers",
+      "at": 353966.169598
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353966.174689
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353966.179621
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353966.179894
+    },
+    {
+      "actor": 0,
+      "method": "GET",
+      "path": "/api/auth/context",
+      "at": 353966.185841
+    }
+  ],
+  "counterexamples": [],
+  "screenshots": [
+    "edge-identity-revocation-late-response.png",
+    "edge-identity-password-reset-notice.png"
+  ],
+  "limitations": [
+    "Edge headless=new经CDP执行真实键盘/DOM/网络，不代表A人工接受；合成生命周期事件单独标识。"
+  ],
+  "failed_checks": 0
+}

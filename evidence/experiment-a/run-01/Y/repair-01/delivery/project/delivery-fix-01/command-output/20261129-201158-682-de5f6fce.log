@@ -1,0 +1,43 @@
+.....F................................                                   [100%]
+================================== FAILURES ===================================
+_____ test_y21_f01_v6_upgrade_backup_history_preservation_and_idempotence _____
+
+tmp_path = WindowsPath('D:/CourseLabs/ExperimentA/run-01/Y/project/runtime/fix-01/temp/pytest-of-A/pytest-1/test_y21_f01_v6_upgrade_backup0')
+
+    def test_y21_f01_v6_upgrade_backup_history_preservation_and_idempotence(tmp_path):
+        chain = tmp_path / 'v6-chain'; chain.mkdir()
+        original_scripts = sorted(MIGRATIONS.glob('*.sql'))[:6]
+        for file in original_scripts:
+            shutil.copyfile(file, chain / file.name)
+        path = tmp_path / 'legacy.sqlite3'
+        assert upgrade(path, directory=chain)['version'] == 6
+        with opened(path) as db, transaction(db):
+            db.execute("INSERT INTO accounts(id,login_name,login_key,email,email_key,password_hash,created_at,membership_status,management_role) VALUES(7,'Fix_head','fix_head','fix-head@example.org','fix-head@example.org','fictional-fixture',123456,'active','admin')")
+            db.execute("INSERT INTO verified_profiles VALUES(7,'Fix_platform','Fix_platform','明确虚构组',1,7,123456)")
+            db.execute('INSERT INTO administration_head VALUES(1,7,1)')
+            db.execute("INSERT INTO servers(id,name,description,created_by,created_at) VALUES(21,'历史 A  B','历史说明',7,123456)")
+            before = {table: [tuple(row) for row in db.execute('SELECT * FROM ' + table)] for table in
+                      ['accounts', 'verified_profiles', 'administration_head', 'schema_migrations', 'servers']}
+        result = upgrade(path)
+        assert result['version'] == 7 and result['applied'] == 1 and Path(result['backup']).is_file()
+        with opened(result['backup']) as backup:
+            assert validate(backup, chain) == 6
+            for table, rows in before.items():
+                assert [tuple(row) for row in backup.execute('SELECT * FROM ' + table)] == rows
+        with opened(path) as db:
+            assert validate(db) == 7
+            for table in ['accounts', 'verified_profiles', 'administration_head']:
+                assert [tuple(row) for row in db.execute('SELECT * FROM ' + table)] == before[table]
+            assert [tuple(row) for row in db.execute('SELECT * FROM schema_migrations WHERE version<=6')] == before['schema_migrations']
+            row = db.execute('SELECT * FROM servers WHERE id=21').fetchone()
+>           assert tuple(row)[:6] == before['servers'][0]
+E           AssertionError: assert (21, '历史 A  B... 7, 123456, 1) == (21, '历史 A  B...明', 7, 123456)
+E             
+E             Left contains one more item: 1
+E             Use -v to get more diff
+
+backend\tests\test_servers_fix01.py:76: AssertionError
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+=========================== short test summary info ===========================
+FAILED backend/tests/test_servers_fix01.py::test_y21_f01_v6_upgrade_backup_history_preservation_and_idempotence
+1 failed, 37 passed in 31.12s

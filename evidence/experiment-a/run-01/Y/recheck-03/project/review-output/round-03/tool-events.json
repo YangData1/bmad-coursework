@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-29T23:01:08.746771+08:00",
+  "unexpected_tool_failure": [
+    {
+      "correction": "日志辅助器先创建唯一空文件，再运行命令",
+      "detail": "命令无stdout，Tee-Object未创建空日志，随后Get-FileHash失败；pre-copy已完成，原commands保留，不重跑或补造原输出",
+      "command": "pre-copy",
+      "kind": "tool-failure",
+      "at": "2026-11-29T22:53:01.2809400+08:00"
+    }
+  ],
+  "administrative_nonzero": [
+    "首个pre HTTP完成并停服后，Wait-Process查询已退出PID使外层命令退出1；原HTTP报告为预期反例；随后端口0监听核对并重新采样来源明确的pre反例",
+    "Get-NetTCPConnection零监听的只读查询可能以1退出，无业务失败"
+  ],
+  "expected_negatives": [
+    "两次fix01真实HTTP updated_at整数反例",
+    "本轮重新加载原首交付前端的F02两个反例仅追溯，不新增事件",
+    "故障/锁忙注入503、越权401/403、重名409",
+    "Edge通过CDP注入网络失败/晚响应及合成pagehide，预期拒绝/隐藏"
+  ],
+  "retests": "empty-log修正仅评审日志辅助器；后端/前端独立探针随后另名执行。未修产品，同一fix02封存件全部验证；旧轮次失败及冻结稿不改写。",
+  "no_overwritten_existing_log": true
+}

@@ -1,0 +1,529 @@
+{
+  "session": "manual-session-01",
+  "operator": "A",
+  "stories": [
+    "1.7",
+    "2.1"
+  ],
+  "status": "awaiting_batch_18_reapproval_operator_feedback",
+  "chat_id": null,
+  "personal_minutes": null,
+  "waiting_minutes": null,
+  "human_pass_count": 50,
+  "human_acceptance": {
+    "1.7": null,
+    "2.1": null
+  },
+  "observation_started_at": {
+    "1.7": null,
+    "2.1": null
+  },
+  "accepted_points": 58,
+  "main_applied": false,
+  "checks": [
+    {
+      "id": "M-01",
+      "title": "专用窗口与登录页",
+      "actual": "A确认已亲手检查专用窗口、本机登录页及首批页面预期，符合。",
+      "result": "pass",
+      "operator_feedback": "已亲手完成，三项都符合",
+      "feedback_observed_at": "2026-11-30T14:13:35.381315+08:00"
+    },
+    {
+      "id": "M-02",
+      "title": "虚构主管登录身份",
+      "actual": "A确认已亲手用本次虚构主管登录，我的账号身份三项符合首批预期。",
+      "result": "pass",
+      "operator_feedback": "已亲手完成，三项都符合",
+      "feedback_observed_at": "2026-11-30T14:13:35.381315+08:00"
+    },
+    {
+      "id": "M-03",
+      "title": "甲的初始已核对关联",
+      "actual": "A确认已亲手选择Lab_甲，初始账号ID/平台账号/课题组/邮箱/版本符合首批预期。",
+      "result": "pass",
+      "operator_feedback": "已亲手完成，三项都符合",
+      "feedback_observed_at": "2026-11-30T14:13:35.381315+08:00"
+    },
+    {
+      "id": "M-04",
+      "title": "未保存编辑取消恢复原值",
+      "actual": "A确认未保存编辑取消恢复原课题组，旧保存值、版本1和平台账号符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-04：符合",
+      "feedback_observed_at": "2026-11-30T14:18:24.926446+08:00"
+    },
+    {
+      "id": "M-05",
+      "title": "只改课题组并保存",
+      "actual": "A确认只改课题组并保存一次，明确成功，新课题组、版本2、原ID/邮箱/平台账号均符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-05：符合",
+      "feedback_observed_at": "2026-11-30T14:18:24.926446+08:00"
+    },
+    {
+      "id": "M-06",
+      "title": "浏览器刷新后原对象资料保持",
+      "actual": "A确认F5刷新并重新选目标后，保存的新课题组及版本2保持，原ID/平台账号/邮箱符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-06：符合",
+      "feedback_observed_at": "2026-11-30T14:18:24.926446+08:00"
+    },
+    {
+      "id": "M-07",
+      "title": "独立普通成员登录身份",
+      "actual": "A确认独立成员窗口亲手登录Lab_乙，身份为有效普通账号，左侧共享入口存在而管理入口不显示，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-07：符合",
+      "feedback_observed_at": "2026-11-30T14:24:24.045144+08:00"
+    },
+    {
+      "id": "M-08",
+      "title": "独立普通成员查到甲的新课题组",
+      "actual": "A确认以Lab_乙查询FictionalPlatform1，读到甲的新课题组明确虚构课题组1-人工核对及原邮箱，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-08：符合",
+      "feedback_observed_at": "2026-11-30T14:24:24.045144+08:00"
+    },
+    {
+      "id": "M-09",
+      "title": "普通成员直接进入成员管理被拒绝",
+      "actual": "A确认以Lab_乙直接访问成员管理出现无成员管理权限提示，未显示成员列表/申请详情/关联维护表单，符合预期；此结论限本次UI人工检查。",
+      "result": "pass",
+      "operator_feedback": "M-09：符合",
+      "feedback_observed_at": "2026-11-30T14:24:24.045144+08:00"
+    },
+    {
+      "id": "M-10",
+      "title": "关联维护必填空值拒绝",
+      "actual": "A原回复符合保留；原次终态版本5与预期3不一致，A确认界面5且额外保存不确定；历史原因未确定，原次不计通过。本次复查另列，不回填原次。",
+      "result": "inconclusive_original_attempt",
+      "operator_feedback": "M-10：符合",
+      "feedback_observed_at": "2026-11-30T14:28:19.163664+08:00",
+      "followup_checks": [
+        "M-10R-A",
+        "M-10R-B"
+      ]
+    },
+    {
+      "id": "M-11",
+      "title": "占用平台账号拒绝且原值保持",
+      "actual": "A原回复符合保留；原次终态版本5与预期3不一致，A确认界面5且额外保存不确定；历史原因未确定，原次不计通过。本次复查另列，不回填原次。",
+      "result": "inconclusive_original_attempt",
+      "operator_feedback": "M-11：符合",
+      "feedback_observed_at": "2026-11-30T14:28:19.163664+08:00",
+      "followup_checks": [
+        "M-11R"
+      ]
+    },
+    {
+      "id": "M-12",
+      "title": "仅修改平台账号及首尾空白处理",
+      "actual": "A原回复符合保留；原次终态版本5与预期3不一致，A确认界面5且额外保存不确定；历史原因未确定，原次不计通过。本次复查另列，不回填原次。",
+      "result": "inconclusive_original_attempt",
+      "operator_feedback": "M-12：符合",
+      "feedback_observed_at": "2026-11-30T14:28:19.163664+08:00",
+      "followup_checks": [
+        "M-25"
+      ]
+    },
+    {
+      "id": "M-10R-A",
+      "title": "版本5起点：平台账号必填拒绝",
+      "actual": "A对本批整体确认符合预期：平台账号清空拒绝，保存值和版本5保持；提示逐字原文未提供。",
+      "result": "pass",
+      "operator_feedback": "都符合预期",
+      "feedback_observed_at": "2026-11-30T14:46:47.779654+08:00"
+    },
+    {
+      "id": "M-10R-B",
+      "title": "版本5起点：课题组必填拒绝",
+      "actual": "A对本批整体确认符合预期：课题组清空拒绝，保存值和版本5保持；提示逐字原文未提供。",
+      "result": "pass",
+      "operator_feedback": "都符合预期",
+      "feedback_observed_at": "2026-11-30T14:46:47.779654+08:00"
+    },
+    {
+      "id": "M-11R",
+      "title": "版本5起点：占用平台账号拒绝",
+      "actual": "A对本批整体确认符合预期：占用平台账号拒绝，保存值和版本5保持；提示逐字原文未提供。",
+      "result": "pass",
+      "operator_feedback": "都符合预期",
+      "feedback_observed_at": "2026-11-30T14:46:47.779654+08:00"
+    },
+    {
+      "id": "M-13",
+      "title": "独立普通成员按新平台键查询甲",
+      "actual": "A确认独立Lab_乙按新平台键FictionalPlatform1-New A查到甲的新课题组及原邮箱，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-13：符合",
+      "feedback_observed_at": "2026-11-30T14:51:41.858633+08:00"
+    },
+    {
+      "id": "M-14",
+      "title": "旧平台键无对应且清除旧结果",
+      "actual": "A确认按旧键FictionalPlatform1查询明确无对应，未把上次新键结果保留为本次匹配，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-14：符合",
+      "feedback_observed_at": "2026-11-30T14:51:41.858633+08:00"
+    },
+    {
+      "id": "M-15",
+      "title": "成员服务器清单初始空态及刷新",
+      "actual": "A确认普通成员服务器清单首次加载及刷新均为空，无新增表单/保存按钮，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-15：符合",
+      "feedback_observed_at": "2026-11-30T14:51:41.858633+08:00"
+    },
+    {
+      "id": "M-16",
+      "title": "服务器空名称和纯空白名称拒绝",
+      "actual": "A确认空名称及仅三个普通空格分别保存均被必填拒绝，清单仍为空，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-16：符合",
+      "feedback_observed_at": "2026-11-30T14:59:54.155113+08:00"
+    },
+    {
+      "id": "M-17",
+      "title": "主管新增一条完整虚构服务器清单",
+      "actual": "A确认主管新增一条明确虚构服务器成功，首尾空格去除、内部空格和大小写保留，说明/已启用/版本1/北京时间显示符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-17：符合",
+      "feedback_observed_at": "2026-11-30T14:59:54.155113+08:00"
+    },
+    {
+      "id": "M-18",
+      "title": "管理深链接刷新保持清单内容和版本时间",
+      "actual": "A确认F5刷新后同一条清单名称/说明/状态/版本1/更新时间均保持，符合预期；刷新前时间未由助手独立采样，依据A现场比对反馈。",
+      "result": "pass",
+      "operator_feedback": "M-18：符合",
+      "feedback_observed_at": "2026-11-30T14:59:54.155113+08:00"
+    },
+    {
+      "id": "M-19",
+      "title": "独立普通成员读到主管新增的同一清单项",
+      "actual": "A确认独立乙刷新清单后读到主管新增的唯一同项，名称/说明/启用状态/版本1及时间与主管一致，没有新增表单，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-19：符合",
+      "feedback_observed_at": "2026-11-30T15:13:19.962837+08:00"
+    },
+    {
+      "id": "M-20",
+      "title": "普通成员直接进入服务器管理被拒绝",
+      "actual": "A确认乙直达服务器管理页面出现无权提示，未显示清单内容/新增表单/保存按钮，符合预期；此为人工UI结论。",
+      "result": "pass",
+      "operator_feedback": "M-20：符合",
+      "feedback_observed_at": "2026-11-30T15:13:19.962837+08:00"
+    },
+    {
+      "id": "M-21",
+      "title": "首尾空白重复名称拒绝且原说明版本时间保持",
+      "actual": "A确认主管以首尾空白同名及不同说明提交被名称重复拒绝，仍原一条/原说明/版本1/原更新时间，符合预期；辅助终态逐字段与上批完全一致。",
+      "result": "pass",
+      "operator_feedback": "M-21：符合",
+      "feedback_observed_at": "2026-11-30T15:13:19.962837+08:00"
+    },
+    {
+      "id": "M-22",
+      "title": "大小写不同名称可独立新增且识别说明可空",
+      "actual": "A确认主管以小写a单空格名称新增成功、说明可留空，清单两项、原项保持，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-22：符合",
+      "feedback_observed_at": "2026-11-30T15:17:23.266972+08:00"
+    },
+    {
+      "id": "M-23",
+      "title": "内部双空格名称可独立新增且特殊说明按文字显示",
+      "actual": "A确认主管以大写A内部双空格名称新增成功、清单三项，特殊说明的HTML标签与引号按普通文字完整显示，原项不改，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-23：符合",
+      "feedback_observed_at": "2026-11-30T15:17:23.266972+08:00"
+    },
+    {
+      "id": "M-24",
+      "title": "独立普通成员读取三个精确不同的清单项",
+      "actual": "A确认独立乙刷新后读到三个大小写/内部空格分别保留的清单项，说明正确且每项已启用/版本1，没有管理表单，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-24：符合",
+      "feedback_observed_at": "2026-11-30T15:17:23.266972+08:00"
+    },
+    {
+      "id": "M-25",
+      "title": "版本5起点只改长平台账号，单次保存到6",
+      "actual": "A对本批整体确认符合预期，包含从版本5只改完整长平台账号、一次保存后版本6，原课题组/ID/邮箱保持；A未单独复述数字，助手未独立采集中间版本6。",
+      "result": "pass",
+      "operator_feedback": "都符合预期",
+      "feedback_observed_at": "2026-11-30T15:22:42.066965+08:00"
+    },
+    {
+      "id": "M-26",
+      "title": "版本6起点只改长课题组，单次保存到7",
+      "actual": "A对本批整体确认符合预期，包含从版本6只改长课题组、一次保存后版本7、完整文本含末尾结束标记与标签引号按文字显示、原身份保持；终态版本7和完整字段另经只读核对。",
+      "result": "pass",
+      "operator_feedback": "都符合预期",
+      "feedback_observed_at": "2026-11-30T15:22:42.066965+08:00"
+    },
+    {
+      "id": "M-27",
+      "title": "独立乙按完整长平台账号读取长资料与原邮箱",
+      "actual": "A对本批整体确认符合预期，包含独立乙按长平台账号查到同一当前完整长课题组和原邮箱；不补造A逐字结果。",
+      "result": "pass",
+      "operator_feedback": "都符合预期",
+      "feedback_observed_at": "2026-11-30T15:22:42.066965+08:00"
+    },
+    {
+      "id": "M-28",
+      "title": "1280×720主管资料区Tab焦点及Enter取消",
+      "actual": "A对本批整体确认都符合，包含1280×720主管关联区Tab合理顺序/焦点可见、Enter取消、长资料可读且版本7保持；未补造逐项原话。",
+      "result": "pass",
+      "operator_feedback": "都符合",
+      "feedback_observed_at": "2026-11-30T15:48:22.375505+08:00"
+    },
+    {
+      "id": "M-29",
+      "title": "1280×720键盘新增长服务器名",
+      "actual": "A对本批整体确认都符合，包含键盘输入并Enter新增长服务器名成功、总4条/完整末尾/已启用/版本1/空说明，前三项保持；终态另经只读核对。",
+      "result": "pass",
+      "operator_feedback": "都符合",
+      "feedback_observed_at": "2026-11-30T15:48:22.375505+08:00"
+    },
+    {
+      "id": "M-30",
+      "title": "1280×720独立乙键盘刷新读取完整长清单",
+      "actual": "A对本批整体确认都符合，包含独立乙Tab定位刷新按钮并Enter读取4项，长名完整/无整页横向溢出遮挡/无新增入口；视觉和键盘由A实际反馈，非助手代操作。",
+      "result": "pass",
+      "operator_feedback": "都符合",
+      "feedback_observed_at": "2026-11-30T15:48:22.375505+08:00"
+    },
+    {
+      "id": "M-31",
+      "title": "1440宽参考下主管关联资料与操作显示",
+      "actual": "A确认1440×720参考宽度下主管关联区长资料/邮箱/末尾文字可完整查看，标签输入框按钮无重叠，版本7保持，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-31：符合",
+      "feedback_observed_at": "2026-11-30T16:01:47.085846+08:00"
+    },
+    {
+      "id": "M-32",
+      "title": "1440宽参考下独立乙查询长关联资料",
+      "actual": "A确认1440×720参考宽度下独立乙查询长平台账号得到完整长资料/原邮箱，标签按普通文字显示，布局无重叠，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-32：符合",
+      "feedback_observed_at": "2026-11-30T16:01:47.085846+08:00"
+    },
+    {
+      "id": "M-33",
+      "title": "1440宽参考下主管及成员清单显示",
+      "actual": "A确认1440×720参考宽度下主管与乙清单都为4项，长名称完整、状态版本时间可读且无整页横向撑开遮挡，主管有新增表单/乙无新增按钮，符合预期；不补造操作顺序原话。",
+      "result": "pass",
+      "operator_feedback": "M-33：符合",
+      "feedback_observed_at": "2026-11-30T16:01:47.085846+08:00"
+    },
+    {
+      "id": "M-34",
+      "title": "960窄电脑窗下主管长关联资料与键盘取消",
+      "actual": "A确认960×720窄电脑窗下主管长关联资料/表格/按钮可用，Tab焦点可见并Enter取消，版本7保持，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-34：符合",
+      "feedback_observed_at": "2026-11-30T16:08:38.166913+08:00"
+    },
+    {
+      "id": "M-35",
+      "title": "960窄电脑窗下独立乙查询长资料",
+      "actual": "A确认960×720窄电脑窗下独立乙查询长平台账号得到完整长课题组/末尾/原邮箱，按文字显示标签与引号，无重叠，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-35：符合",
+      "feedback_observed_at": "2026-11-30T16:08:38.166913+08:00"
+    },
+    {
+      "id": "M-36",
+      "title": "960窄电脑窗下主管与成员长清单显示",
+      "actual": "A确认960×720窄电脑窗下主管新增表单可定位、两端清单4项完整可读，长服务器名末尾可见、无整页横向撑开、乙无新增按钮，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-36：符合",
+      "feedback_observed_at": "2026-11-30T16:08:38.166913+08:00"
+    },
+    {
+      "id": "M-37",
+      "title": "故意离线后主管身份核实失败，旧管理资料隐藏且不误报失权",
+      "actual": "A报告主管页面实际提示“未能核实当前身份，请重试。”，旧管理资料隐藏为“是”；提示归类为未能核实，不是资格撤销/密码重置结论。",
+      "result": "pass",
+      "operator_feedback": "提示：未能核实当前身份，请重试。；旧资料隐藏：是",
+      "feedback_observed_at": "2026-11-30T16:28:25.509756+08:00"
+    },
+    {
+      "id": "M-38",
+      "title": "故意离线后乙身份核实失败，旧共享查询隐藏且不误报失权",
+      "actual": "A报告乙页面实际提示“未能核实当前身份，请重试。”，旧查询结果隐藏为“是”；故障context请求有对应离线错误，不能把故意断网计为产品失败。",
+      "result": "pass",
+      "operator_feedback": "提示：未能核实当前身份，请重试。；旧资料隐藏：是",
+      "feedback_observed_at": "2026-11-30T16:28:25.509756+08:00"
+    },
+    {
+      "id": "M-39",
+      "title": "联网恢复后主管原身份与甲版本7保持",
+      "actual": "A确认联网恢复后主管原登录可继续使用，我的账号为Lab_主管/有效成员/主管理员，甲ID2完整长资料与原邮箱/版本7保持，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-39：符合",
+      "feedback_observed_at": "2026-11-30T16:39:04.361244+08:00"
+    },
+    {
+      "id": "M-40",
+      "title": "联网恢复后独立乙查询长关联资料",
+      "actual": "A确认联网恢复后独立乙可查询同一完整长平台账号，返回长课题组末尾与原邮箱，无需主动退出重登，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-40：符合",
+      "feedback_observed_at": "2026-11-30T16:39:04.361244+08:00"
+    },
+    {
+      "id": "M-41",
+      "title": "联网恢复后主管与乙读取四条原清单",
+      "actual": "A确认恢复后主管及乙刷新都读到原4条清单，名称/说明/启用状态/各版本1保持，主管有新增表单而乙无，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-41：符合",
+      "feedback_observed_at": "2026-11-30T16:39:04.361244+08:00"
+    },
+    {
+      "id": "M-42",
+      "title": "主管通过真实业务路径撤销虚构普通成员乙",
+      "actual": "A确认主管在成员资格维护中选择虚构Lab_乙ID3，经确认小窗口撤销成功，当前资格已撤销且原账号资料保留，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-42：符合",
+      "feedback_observed_at": "2026-11-30T16:45:31.114210+08:00"
+    },
+    {
+      "id": "M-43",
+      "title": "乙旧登录切回得到真实撤销提醒且旧清单隐藏",
+      "actual": "A确认乙原登录切回后出现真实资格撤销提醒，旧清单不再显示，提示原账号/本人资料保留，无需先主动退出重登，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-43：符合",
+      "feedback_observed_at": "2026-11-30T16:45:31.114210+08:00"
+    },
+    {
+      "id": "M-44",
+      "title": "乙确认提醒后仍可本人查看但直达共享清单被拒绝",
+      "actual": "A确认查看成员资格可用原登录读取本人撤销状态，再直达P06被拒且不显示四项清单，拒绝不当作空清单，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-44：符合",
+      "feedback_observed_at": "2026-11-30T16:45:31.114210+08:00"
+    },
+    {
+      "id": "M-45",
+      "title": "主管修改已撤销乙课题组，原profile版本1到2",
+      "actual": "A确认主管在关联维护区选择已撤销乙ID3，只改课题组保存成功，profile1→2，原ID/平台/邮箱保持且当前资格仍撤销，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-45：符合",
+      "feedback_observed_at": "2026-11-30T17:31:19.641906+08:00"
+    },
+    {
+      "id": "M-46",
+      "title": "有效主管可查已撤销乙的当前新课题组和原邮箱",
+      "actual": "A确认有效主管按FictionalPlatform2查到已撤销乙的新课题组、原邮箱及成员停用提示，符合预期；不把目标撤销当作联系人删除或服务器实际状态。",
+      "result": "pass",
+      "operator_feedback": "M-46：符合",
+      "feedback_observed_at": "2026-11-30T17:31:19.641906+08:00"
+    },
+    {
+      "id": "M-47",
+      "title": "资料维护后乙仍无清单和账号共享查询权限",
+      "actual": "A确认资料维护后乙直达P06/P08仍分别无清单/共享查找权限，不显示四项数据或他人结果，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-47：符合",
+      "feedback_observed_at": "2026-11-30T17:31:19.641906+08:00"
+    },
+    {
+      "id": "M-48",
+      "title": "已撤销乙原账号提交不同课题组的重新申请到待审核",
+      "actual": "A确认乙使用原账号FictionalPlatform2提交新课题组的重新申请，当前申请待审核而资格仍撤销，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-48：符合",
+      "feedback_observed_at": "2026-11-30T17:36:29.030717+08:00"
+    },
+    {
+      "id": "M-49",
+      "title": "待审核申请尚未替代当前已核对共享读源",
+      "actual": "A确认主管查询仍读已核对的撤销后核对组/原邮箱及成员停用提示，没有提前公开待审核新课题组，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-49：符合",
+      "feedback_observed_at": "2026-11-30T17:36:29.030717+08:00"
+    },
+    {
+      "id": "M-50",
+      "title": "待审核仍不恢复乙的服务器清单读取权限",
+      "actual": "A确认乙待审核直达P06仍无共享清单权限、不显示四项数据，拒绝不冒充空清单，符合预期。",
+      "result": "pass",
+      "operator_feedback": "M-50：符合",
+      "feedback_observed_at": "2026-11-30T17:36:29.030717+08:00"
+    },
+    {
+      "id": "M-51",
+      "title": "主管真实审核虚构乙原账号新申请通过",
+      "actual": null,
+      "result": null,
+      "operator_feedback": null,
+      "feedback_observed_at": null
+    },
+    {
+      "id": "M-52",
+      "title": "乙原登录恢复有效普通成员并读取原四项清单",
+      "actual": null,
+      "result": null,
+      "operator_feedback": null,
+      "feedback_observed_at": null
+    },
+    {
+      "id": "M-53",
+      "title": "获批后乙查询读到新已核对组和原邮箱且无停用提示",
+      "actual": null,
+      "result": null,
+      "operator_feedback": null,
+      "feedback_observed_at": null
+    }
+  ],
+  "pending_reconciliation": {
+    "batch": "04",
+    "expected_version": 3,
+    "observed_version": 5,
+    "source": "本次新虚构库只读SELECT",
+    "product_defect_determined": false,
+    "questions": "甲当前界面版本；是否有额外保存或切回聊天后再保存。",
+    "next_batch_not_issued": false,
+    "operator_interface_version": 5,
+    "extra_saves_recollection": "不确定",
+    "cause_determined": false,
+    "read_only_retest_baseline": 5,
+    "status": "historical_cause_undetermined_current_retest_passed",
+    "retest_checks": [
+      "M-10R-A",
+      "M-10R-B",
+      "M-11R"
+    ],
+    "retest_result": "pass",
+    "historical_cause_must_not_be_fabricated": true
+  },
+  "next_preparation": {
+    "manager": "本次主管专用页P10选择甲，显示版本7和长资料",
+    "member": "本次乙专用页P08查询当前完整长平台账号，显示当前长课题组和原邮箱",
+    "readiness_is_product_pass": false,
+    "fault_active": false,
+    "network_change_scope_planned": "仅本次两专用页面的CDP Network仿真，不切Windows网络、不影响个人浏览器或停止服务。",
+    "planned_test_trigger": "返回/切回页面引发当前身份核实失败，旧内容隐藏且不得误报撤销；联网恢复后重新核实。",
+    "original_INT_R1_F01_scope": "这不是对原点击选择前核实/晚响应反例的同一触发证明；原具体反例继续引用未参与修复round03独立证据，不冒称本人已复演。",
+    "operator_ready": true,
+    "operator_reply": "主管资料已显示，乙查询结果已显示。",
+    "helper_implemented": true,
+    "helper_state_file": "D:\\CourseLabs\\ExperimentA\\run-01\\integration\\manual-session-01\\evidence\\manual-session-01\\offline-identity-01.json"
+  },
+  "active_fault_control": {
+    "run_id": "identity-01",
+    "pid": 143388,
+    "state_file": "D:\\CourseLabs\\ExperimentA\\run-01\\integration\\manual-session-01\\evidence\\manual-session-01\\offline-identity-01.json",
+    "restore_control": "D:\\CourseLabs\\ExperimentA\\run-01\\integration\\manual-session-01\\runtime\\offline-identity-01-restore.json",
+    "auto_restore_deadline_utc": "2026-11-30T08:36:06.155Z",
+    "scope": "两个已核对的本次专用页面Network仿真，不改Windows网络。",
+    "status": "restored",
+    "stop_reason": "operator_finished_checks",
+    "restored_at_utc": "2026-11-30T08:26:48.665Z",
+    "fault_active": false
+  }
+}

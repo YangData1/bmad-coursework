@@ -1,0 +1,12 @@
+[2026-11-29 20:13:44,109] WARNING in mail: 邮件依赖未配置（未发信）。
+Traceback (most recent call last):
+  File "D:\CourseLabs\ExperimentA\run-01\Y\project\tools\y_fix01_runtime.py", line 132, in <module>
+    if args.action == 'prepare': prepare()
+                                 ~~~~~~~^^
+  File "D:\CourseLabs\ExperimentA\run-01\Y\project\tools\y_fix01_runtime.py", line 77, in prepare
+    post(clients[0], f'/api/management/members/applications/{account["account_id"]}/review', {'decision': 'approved', 'expected_version': 1, 'reason': ''})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\CourseLabs\ExperimentA\run-01\Y\project\tools\y_fix01_runtime.py", line 50, in post
+    assert response.status_code == status, (path, response.status_code, response.json.get('code'))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('/api/management/members/applications/2/review', 403, 'FORBIDDEN')

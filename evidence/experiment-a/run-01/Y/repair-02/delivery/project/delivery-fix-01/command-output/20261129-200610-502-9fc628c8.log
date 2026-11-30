@@ -1,0 +1,1135 @@
+"""独立评审辅助器；仅使用本project虚构库/MockSMTP，不修改产品。"""
+from pathlib import Path
+import sys
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+import lab_runtime as lab
+import app as app_package
+import app.config as app_config
+from app.data.database import opened, transaction
+from app.data.migrations import upgrade, validate
+from app.data import servers as server_data
+from app.services import servers as server_service
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from datetime import datetime, timezone, timedelta
+import difflib
+import hashlib
+import json
+import secrets
+import sqlite3
+import threading
+from unittest.mock import patch
+
+def application(mode='demo', database='baseline.sqlite3', inbox='private-inbox.json'):
+    empty = lab.RUNTIME / 'empty-config-root'
+    empty.mkdir(exist_ok=True)
+    app_config.PROJECT_ROOT = empty
+    app = app_package.create_app({'APP_MODE':mode,'DATABASE_PATH':str(lab.checked_database(database)),
+        **lab.config(),'FRONTEND_DIST':str(ROOT/'runtime/build'),'SMTP_CONFIGURED':False,'MAIL_TRANSPORT':'mock'})
+    app.extensions['mail'] = lab.Inbox(lab.RUNTIME / inbox)
+    return app
+
+lab.application = application
+
+def output(name, value):
+    (lab.RUNTIME / name).write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')
+
+def copy_database(source, target):
+    with opened(lab.checked_database(source)) as a, opened(lab.checked_database(target), create=True) as b:
+        a.backup(b)
+
+def run_probes():
+    private = json.loads((lab.RUNTIME/'private-login.json').read_text(encoding='utf-8'))
+    assert private['fictional'] is True
+    password = private['password']
+    copy_database('baseline.sqlite3', 'review-backend.sqlite3')
+    app = application(database='review-backend.sqlite3', inbox='review-private-inbox.json')
+    path = app.config['DATABASE_PATH']
+    report = {'at':lab.now(),'fictional':True,'requests':[],'checks':[],'contract_counterexamples':[]}
+    def record(label, expected, actual, **extra):
+        report['checks'].append({'id':label,'expected':expected,'actual':actual,'match':expected==actual,**extra})
+    def client(index):
+        return lab.login(app, private['accounts'][index]['login_name'], password)
+    def post(c, payload, csrf='valid'):
+        headers = {}
+        if csrf != 'missing': headers['X-CSRFToken'] = c.get('/api/auth/csrf').json['data']['csrf_token'] if csrf=='valid' else 'wrong'
+        response = c.post('/api/management/servers',json=payload,headers=headers)
+        report['requests'].append({'method':'POST','path':'/api/management/servers','payload':payload,
+            'csrf':csrf,'status':response.status_code,'response':response.json})
+        return response
+    def rows():
+        with opened(path) as third: return [dict(r) for r in third.execute('SELECT * FROM servers ORDER BY id')]
+    head, member, other = client(0), client(1), client(2)
+    with opened(path) as third:
+        report['schema'] = [dict(r) for r in third.execute('PRAGMA table_info(servers)')]
+        report['foreign_keys'] = third.execute('PRAGMA foreign_keys').fetchone()[0]
+    record('empty-list', [], member.get('/api/servers').json['data']['servers'])
+    first = post(head, {'name':' \u0085独立评审 A  B\u3000','description':'识别说明\n原样保留'})
+    record('create-status',201,first.status_code)
+    saved = first.json['data']['server']
+    required = ['full_name','name_key','description','enabled','version','updated_at']
+    missing = [key for key in required if key not in {r['name'] for r in report['schema']}]
+    report['contract_counterexamples'].append({'id':'Y21-E01','source':'AC-01/04/12, T§1',
+        'missing_schema_columns':missing,'create_response':first.json,'third_connection':rows()})
+    record('name-strip-preserve', '独立评审 A  B', saved['name'])
+    record('member-same-id',saved,member.get('/api/servers').json['data']['servers'][0])
+    before=rows()
+    record('duplicate',409,post(head,{'name':'独立评审 A  B','description':'不得覆盖'}).status_code)
+    record('duplicate-preserves-row',before,rows())
+    for value in ['', ' \u3000\u0085', None, 12]: record('invalid-name-'+str(type(value)),422,post(head,{'name':value}).status_code)
+    for name in ['独立评审 a  B','独立评审 A B','<img src=x onerror=globalThis.__xss=1> 全名'*35]:
+        record('exact-name-'+name[:12],201,post(head,{'name':name,'description':'说明'*300}).status_code)
+    before=rows()
+    for csrf in ['missing','wrong']: record('csrf-'+csrf,422,post(head,{'name':'不得写入-'+csrf},csrf).status_code)
+    record('member-forged-role',403,post(member,{'name':'不得伪造','role':'head','account_id':1}).status_code)
+    record('csrf-role-no-write',before,rows())
+    for index in [None,3,4,5,6,7]:
+        actor=app.test_client() if index is None else client(index)
+        response=actor.get('/api/servers')
+        record('permission-'+str(index),401 if index is None else 403,response.status_code)
+        record('permission-no-data-'+str(index),False,'data' in response.json)
+    # NFR-1只验证当前新增入口；已有真实profile查找作为正向对照。
+    positive=member.get('/api/platform-accounts/lookup?platform_account=FictionalPlatform2')
+    record('profile-positive-control',200,positive.status_code)
+    report['profile_positive_control']={'status':positive.status_code,'response':positive.json}
+    # 独立客户端、独立请求连接，SQL trace标识写锁开始；第三连接查胜者内容。
+    for same in [True,False]:
+        barrier=threading.Barrier(2); traces=[]; lock=threading.Lock()
+        original=server_service.get_db
+        def traced():
+            db=original()
+            def trace(sql):
+                if sql in ['BEGIN IMMEDIATE','COMMIT','ROLLBACK']:
+                    with lock: traces.append({'thread':threading.get_ident(),'connection':id(db),'sql':sql,'at':lab.now()})
+            db.set_trace_callback(trace)
+            return db
+        def worker(i):
+            actor=client(0)
+            token=actor.get('/api/auth/csrf').json['data']['csrf_token']
+            body={'name':f'独立并发-{same}-'+('same' if same else str(i)),'description':f'胜者内容-{i}'}
+            barrier.wait(5)
+            response=actor.post('/api/management/servers',json=body,headers={'X-CSRFToken':token})
+            return {'request':body,'status':response.status_code,'response':response.json}
+        with patch.object(server_service,'get_db',traced), ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(worker,[0,1]))
+        record('concurrent-'+str(same),[201,409] if same else [201,201],sorted(r['status'] for r in results),traces=traces,requests=results)
+        expected=[r['response']['data']['server'] for r in results if r['status']==201]
+        actual=[{k:r[k] for k in ['id','name','description']} for r in rows() if r['name'].startswith(f'独立并发-{same}-')]
+        record('concurrent-third-'+str(same),sorted(expected,key=lambda r:r['id']),actual)
+    # 真实1.6撤销后持原Cookie请求新入口，再重申并真实拒审。
+    lab.post(head, '/api/management/members/3/revoke', {})
+    record('real-revoke-list',403,other.get('/api/servers').status_code)
+    record('real-revoke-create',403,post(other,{'name':'已撤销不得新增'}).status_code)
+    lab.post(other,'/api/me/membership-application',{'platform_account':'FictionalPlatform2','research_group':'虚构组2','expected_version':2})
+    record('reapplication-pending',403,other.get('/api/servers').status_code)
+    lab.post(head,'/api/management/members/applications/3/review',{'decision':'rejected','expected_version':3,'reason':'虚构补正'})
+    record('reapplication-rejected',403,other.get('/api/servers').status_code)
+    # 插入后的回滚和真正5秒默认忙碌，不改变产品。
+    before=rows(); original_insert=server_data.insert
+    def broken(*args): original_insert(*args); raise sqlite3.OperationalError('review injected after insert')
+    with patch.object(server_data,'insert',broken): record('rollback-response',503,post(head,{'name':'回滚不得留下'}).status_code)
+    record('rollback-third',before,rows())
+    with opened(path) as blocker, transaction(blocker):
+        record('busy-5s',503,post(head,{'name':'锁超时不得留下'}).status_code)
+    record('busy-third',before,rows())
+    # admin受控前置，真实BEGIN IMMEDIATE等待后降级/资格撤销/密码版本变化。
+    for change,status in [('demote',403),('revoke',403),('reset',401)]:
+        with opened(path) as db:
+            db.execute("UPDATE accounts SET membership_status='active',management_role='admin',auth_version=1 WHERE id=2")
+        actor=client(1); token=actor.get('/api/auth/csrf').json['data']['csrf_token']; entered=threading.Event(); original=server_service.get_db
+        def traced_wait():
+            db=original(); db.set_trace_callback(lambda sql: entered.set() if sql=='BEGIN IMMEDIATE' else None); return db
+        with opened(path) as blocker:
+            blocker.execute('BEGIN IMMEDIATE')
+            with patch.object(server_service,'get_db',traced_wait), ThreadPoolExecutor(max_workers=1) as pool:
+                future=pool.submit(actor.post,'/api/management/servers',json={'name':'排队后不得保存-'+change},headers={'X-CSRFToken':token})
+                try:
+                    assert entered.wait(4)
+                    if change=='demote': blocker.execute("UPDATE accounts SET management_role='member' WHERE id=2")
+                    elif change=='revoke': blocker.execute("UPDATE accounts SET management_role='member',membership_status='revoked' WHERE id=2")
+                    else: blocker.execute('UPDATE accounts SET auth_version=auth_version+1 WHERE id=2')
+                finally: blocker.execute('COMMIT')
+                response=future.result(10)
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { randomBytes } from 'node:crypto'
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const OUT = path.join(ROOT, 'review-output/round-01')
+const privateData = JSON.parse(fs.readFileSync(path.join(ROOT,'runtime/private-login.json'),'utf8'))
+if (!privateData.fictional) throw Error('fictional data required')
+const phase=process.argv[2] || 'demo', base=phase==='development'?'http://127.0.0.1:5141':'http://127.0.0.1:8041'
+const runId=process.argv[3] || phase
+const report={phase,at:new Date().toISOString(),browser:null,checks:[],requests:[],counterexamples:[],screenshots:[],limitations:['Edge headless=new经CDP执行真实键盘/DOM/网络，不代表A人工接受；合成生命周期事件单独标识。']}
+const pause=ms=>new Promise(r=>setTimeout(r,ms))
+class CDP {
+  constructor(ws){this.ws=ws;this.id=0;this.waiting=new Map();this.handlers=new Map();ws.addEventListener('message',({data})=>{const m=JSON.parse(data);if(m.id){const p=this.waiting.get(m.id);if(p){this.waiting.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}}else for(const f of this.handlers.get(m.method)||[])Promise.resolve(f(m.params)).catch(e=>{report.tool_events??=[];report.tool_events.push({event:m.method,error:e.message})})})}
+  static async connect(url){const ws=new WebSocket(url);await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',()=>j(Error('CDP connection failed')),{once:true})});return new CDP(ws)}
+  send(method,params={}){const id=++this.id;return new Promise((resolve,reject)=>{this.waiting.set(id,{resolve,reject});this.ws.send(JSON.stringify({id,method,params}))})}
+  on(event,fn){const a=this.handlers.get(event)||[];a.push(fn);this.handlers.set(event,a)}
+  close(){this.ws.close()}
+}
+const check=(id,ok,actual)=>{report.checks.push({id,passed:!!ok,actual});if(!ok)console.log('CHECK_FAILED '+id)}
+async function evalJS(c,expression){const r=await c.send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error('Browser expression failed (expression omitted to protect private input)');return r.result?.value}
+async function until(c,expression,label,timeout=10000){const end=Date.now()+timeout;while(Date.now()<end){try {if(await evalJS(c,expression))return} catch {throw Error('Invalid readiness expression: '+label)}await pause(60)}throw Error('Timeout: '+label)}
+async function key(c,key,code,keyCode,modifiers=0){await c.send('Input.dispatchKeyEvent',{type:key==='Enter'?'keyDown':'rawKeyDown',key,code,windowsVirtualKeyCode:keyCode,nativeVirtualKeyCode:keyCode,modifiers,...(key==='Enter'?{text:'\r',unmodifiedText:'\r'}:{})});await c.send('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:keyCode,nativeVirtualKeyCode:keyCode,modifiers})}
+async function focus(c,selector){await evalJS(c,`document.querySelector(${JSON.stringify(selector)})?.focus()`)}
+async function text(c,selector,value){await focus(c,selector);await key(c,'a','KeyA',65,2);await c.send('Input.insertText',{text:value})}
+async function enter(c,selector){await focus(c,selector);await key(c,'Enter','Enter',13)}
+async function navigate(c,route){await c.send('Page.navigate',{url:base+route});await until(c,'!!document.querySelector("h1")','page mount')}
+async function screenshot(c,name){const r=await c.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});const filename=`edge-${runId}-${name}.png`;fs.writeFileSync(path.join(OUT,filename),Buffer.from(r.data,'base64'));report.screenshots.push(filename)}
+async function api(c,route,body){return evalJS(c,`(async()=>{const h={'Accept':'application/json'};${body===undefined?'':`h['Content-Type']='application/json';h['X-CSRFToken']=(await(await fetch('/api/auth/csrf',{cache:'no-store'})).json()).data.csrf_token;`}const r=await fetch(${JSON.stringify(route)},{cache:'no-store',headers:h${body===undefined?'':`,method:'POST',body:JSON.stringify(${JSON.stringify(body)})`}});return {status:r.status,body:await r.json()}})()`)}
+let browser, contexts=[], pages=[]
+try {
+  let version
+  for(let attempt=0;attempt<50;attempt++){try{version=await(await fetch('http://127.0.0.1:9241/json/version')).json();break}catch{await pause(100)}}
+  if(!version)throw Error('Dedicated Edge CDP endpoint not ready')
+  browser=await CDP.connect(version.webSocketDebuggerUrl);report.browser=await browser.send('Browser.getVersion')
+  async function page(index){
+    const {browserContextId}=await browser.send('Target.createBrowserContext',{disposeOnDetach:true});contexts.push(browserContextId)
+    const {targetId}=await browser.send('Target.createTarget',{url:'about:blank',browserContextId})
+    const list=await(await fetch('http://127.0.0.1:9241/json/list')).json()
+    const c=await CDP.connect(list.find(t=>t.id===targetId).webSocketDebuggerUrl);pages.push(c)
+    await c.send('Page.enable');await c.send('Network.enable');await c.send('Runtime.enable')
+    await c.send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
+    c.on('Network.requestWillBeSent',e=>{const url=new URL(e.request.url);if(url.origin===base&&url.pathname.startsWith('/api/'))report.requests.push({actor:index,method:e.request.method,path:url.pathname,at:e.timestamp,...(url.pathname==='/api/management/servers'&&e.request.postData?{body:JSON.parse(e.request.postData)}:{})})})
+    await navigate(c,'/login');await until(c,'!!document.querySelector("#identifier") && !document.querySelector("fieldset").disabled','login ready')
+    await text(c,'#identifier',privateData.accounts[index].login_name)
+    await key(c,'Tab','Tab',9)
+    await c.send('Input.insertText',{text:privateData.accounts[index].password || privateData.password})
+    await key(c,'Tab','Tab',9);await key(c,'Enter','Enter',13)
+    try { await until(c,'location.pathname === "/account"','login complete') }
+    catch(error) { report.login_diagnostic=await evalJS(c,'({path:location.pathname,text:document.querySelector("main").innerText,active:document.activeElement.id,identifierLength:document.querySelector("#identifier")?.value.length,passwordLength:document.querySelector("#password")?.value.length,disabled:document.querySelector("fieldset")?.disabled})');await screenshot(c,'login-tool-failure');throw error }
+    return c
+  }
+  const head=await page(0), member=await page(phase==='demo'?1:2)
+  if(phase==='restart'){
+    await navigate(member,'/servers');await until(member,'document.querySelector(".server-list")','restart list')
+    const expected=JSON.parse(fs.readFileSync(path.join(ROOT,'runtime/review-edge-expected.json'),'utf8'))
+    const result=await api(member,'/api/servers')
+    check('process-restart-same-id',result.body.data.servers.some(x=>x.id===expected.id&&x.name===expected.name&&x.description===expected.description),result)
+    await screenshot(member,'persisted-list')
+  }else if(phase==='native-lifecycle'){
+    await navigate(member,'/servers');await until(member,'!!document.querySelector(".server-list")','native initial list')
+    await navigate(member,'/account');await until(member,'location.pathname==="/account"','native navigate away')
+    const revoked=await api(head,'/api/management/members/3/revoke',{})
+    check('native-revoke',revoked.status===200,{status:revoked.status,code:revoked.body.code})
+    const history=await member.send('Page.getNavigationHistory')
+    const entry=history.entries.findLast(x=>x.url===base+'/servers')
+    if(!entry)throw Error('No actual server page history entry')
+    await member.send('Page.navigateToHistoryEntry',{entryId:entry.id})
+    await until(member,'location.pathname==="/login" && !!document.querySelector("dialog[open]")','actual browser back revocation notice')
+    check('native-history-pageshow-no-old-content',await evalJS(member,'!document.querySelector(".server-list") && document.querySelector("dialog").innerText.includes("成员资格已撤销")'),await evalJS(member,'({path:location.pathname,dialog:document.querySelector("dialog").innerText})'))
+    await screenshot(member,'actual-browser-back-revoked')
+    const own=await api(member,'/api/me/membership-application')
+    const applied=await api(member,'/api/me/membership-application',{platform_account:'FictionalPlatform2',research_group:'明确虚构课题组2',expected_version:own.body.data.application.version})
+    check('native-fixture-reapply',applied.status===200,{status:applied.status,code:applied.body.code})
+    const current=await api(member,'/api/me/membership-application')
+    const approved=await api(head,'/api/management/members/applications/3/review',{decision:'approved',expected_version:current.body.data.application.version,reason:''})
+    check('native-fixture-reapprove',approved.status===200,{status:approved.status,code:approved.body.code})
+  }else if(phase==='identity'){
+    await navigate(member,'/servers');await until(member,'!!document.querySelector(".server-list")','existing list')
+    let held=null, once=true
+    member.on('Fetch.requestPaused',async e=>{if(once){once=false;held=e}else await member.send('Fetch.continueRequest',{requestId:e.requestId})})
+    await member.send('Fetch.enable',{patterns:[{urlPattern:'*/api/servers',requestStage:'Response'}]})
+    await enter(member,'.server-panel:last-child button')
+    for(let i=0;i<100&&!held;i++)await pause(30)
+    check('late-read-response-held',!!held,{held:!!held})
+    const revoke=await api(head,'/api/management/members/3/revoke',{})
+    check('actual-revocation',revoke.status===200,{status:revoke.status,code:revoke.body.code})
+    const denied=await api(member,'/api/servers');check('new-request-after-revoke',denied.status===403,{status:denied.status,code:denied.body.code})
+    await evalJS(member,'window.dispatchEvent(new Event("pageshow"))')
+    await until(member,'location.pathname==="/login" && !!document.querySelector("dialog[open]")','revocation notice')
+    await member.send('Fetch.continueRequest',{requestId:held.requestId});await pause(100);await member.send('Fetch.disable')
+    check('late-response-does-not-refill-revoked-page',await evalJS(member,'!document.querySelector(".server-list")'),await evalJS(member,'document.querySelector("dialog").innerText'))
+    await screenshot(member,'revocation-late-response')
+    // 通过既有本人重申/真实审核恢复这份虚构前置，供后续开发代理验证；并非故事接受。
+    const reapplied=await api(member,'/api/me/membership-application',{platform_account:'FictionalPlatform2',research_group:'明确虚构课题组2',expected_version:2})
+    check('fixture-real-reapplication',reapplied.status===200,{status:reapplied.status,code:reapplied.body.code})
+    const approved=await api(head,'/api/management/members/applications/3/review',{decision:'approved',expected_version:3,reason:''})
+    check('fixture-real-reapproval',approved.status===200,{status:approved.status,code:approved.body.code})
+    const oldHeadTwo=await page(0)
+    const started=await api(member,'/api/auth/password-reset/start',{email:privateData.accounts[0].email})
+    const flow=started.body.data
+    const inbox=JSON.parse(fs.readFileSync(path.join(ROOT,'runtime/private-inbox.json'),'utf8'))
+    const code=inbox.findLast(x=>x.recipient===privateData.accounts[0].email).code
+    const bind=Object.fromEntries(['flow_id','flow_token','generation','submission_version','email'].map(k=>[k,flow[k]]));bind.code=code
+    const verified=await api(member,'/api/auth/password-reset/verify',bind)
+    const newPassword=randomBytes(24).toString('base64url')
+    const completed=await api(member,'/api/auth/password-reset/complete',{reset_grant:verified.body.data.reset_grant,password:newPassword})
+    check('actual-password-reset',completed.status===200,{status:completed.status,code:completed.body.code})
+    privateData.accounts[0].password=newPassword
+    fs.writeFileSync(path.join(ROOT,'runtime/private-login.json'),JSON.stringify(privateData,null,2))
+    for(const [i,old] of [head,oldHeadTwo].entries()){
+      const rejected=await api(old,'/api/servers');check('old-head-reset-rejected-'+i,rejected.status===401,{status:rejected.status,code:rejected.body.code})
+      await evalJS(old,'window.dispatchEvent(new Event("pageshow"))')
+      await until(old,'location.pathname==="/login" && !!document.querySelector("dialog[open]")','password reset notice')
+      check('reset-clears-protected-page-'+i,await evalJS(old,'!document.querySelector(".server-list") && document.querySelector("dialog").textContent.includes("密码已重置")'),await evalJS(old,'document.querySelector("dialog").innerText'))
+    }
+    await screenshot(head,'password-reset-notice')
+  }else if(phase==='development'){
+    await enter(head,'a[href="/management"]');await until(head,`location.pathname==="/management" && !!document.querySelector('a[href="/management/servers"]')`,'management navigation')
+    await enter(head,'a[href="/management/servers"]');await until(head,'!!document.querySelector("#name")','P11')
+    const name=('独立评审 开发代理 '+Date.now()+' <b>原平台完整长名称</b> A  B '.repeat(30)).trim()
+    await text(head,'#name',name);await text(head,'#description','开发模式真实键盘提交')
+    await enter(head,'button[type=submit]');await until(head,'document.querySelector("#server-save-feedback").textContent.includes("已保存服务器")','dev save')
+    await enter(member,'a[href="/servers"]');await until(member,'document.querySelector(".server-list")?.textContent.includes('+JSON.stringify(name)+')','dev member read')
+    check('development-vite-proxy-keyboard-create-read',true,{name,viewport:await evalJS(head,'({width:innerWidth,height:innerHeight,dpr:devicePixelRatio})')})
+    check('development-long-name-wrap-no-markup',await evalJS(member,'!document.querySelector(".server-list b") && document.documentElement.scrollWidth <= innerWidth'),await evalJS(member,'({heading:document.querySelector(".server-list li:last-child h3").innerText,rect:document.querySelector(".server-list li:last-child h3").getBoundingClientRect().toJSON(),scrollWidth:document.documentElement.scrollWidth})'))
+    await screenshot(head,'management');await screenshot(member,'member')
+  }else{
+    await enter(head,'a[href="/management"]');await until(head,`location.pathname==="/management" && !!document.querySelector('a[href="/management/servers"]')`,'P09')
+    await screenshot(head,'management-home')
+    await enter(head,'a[href="/management/servers"]');await until(head,'!!document.querySelector("#name")','P11')
+    await until(head,'document.querySelector(".notice")?.textContent.includes("清单为空")','initial empty')
+    check('empty-is-explicit',true,await evalJS(head,'document.querySelector(".server-panel:last-child").innerText'))
+    await screenshot(head,'empty')
+    await text(head,'#name',' \u3000 ');await enter(head,'button[type=submit]')
+    await until(head,'!!document.querySelector("#name-error")','name field error')
+    check('field-error-focus-and-association',await evalJS(head,'document.activeElement.id==="name" && document.querySelector("#name").getAttribute("aria-describedby").includes("name-error")'),await evalJS(head,'({active:document.activeElement.id,error:document.querySelector("#name-error").textContent})'))
+    const name='独立评审 原平台 A  B '+Date.now(), description='识别说明\n完整保留 <img src=x onerror=globalThis.__reviewXss=1> '+'说明'.repeat(100)
+    await text(head,'#name',name);await key(head,'Tab','Tab',9)
+    check('tab-to-description',await evalJS(head,'document.activeElement.id==="description"'),await evalJS(head,'document.activeElement.id'))
+"""登录、当前身份和授权的共用入口；没有资格/角色变更能力。"""
+
+from flask import current_app, session
+from werkzeug.security import check_password_hash
+
+from ..config import ConfigurationError
+from ..data import auth as data
+from ..data.database import get_db, transaction
+from .registration_inputs import RegistrationError, login_details
+from .runtime import require_head
+
+
+def current_account(db):
+    account_id, version = session.get('account_id'), session.get('auth_version')
+    if type(account_id) is not int or type(version) is not int:
+        raise RegistrationError('LOGIN_REQUIRED', '请先登录本人系统账号。', 401)
+    account = data.by_id(db, account_id)
+    if account is None:
+        raise RegistrationError('LOGIN_REQUIRED', '登录已失效，请重新登录。', 401)
+    if account['auth_version'] != version:
+        raise RegistrationError('SESSION_RESET', '密码已重置，原登录已失效，请使用新密码重新登录。', 401)
+    return account
+
+
+def identity(db, account):
+    if current_app.config['APP_MODE'] in {'development', 'demo'}:
+        try:
+            require_head(db)
+        except ConfigurationError:
+            raise RegistrationError('HEAD_INVALID', '主管理员归属无效，服务已拒绝本次操作；请停止服务并核对。', 503) from None
+    head = data.head_id(db)
+    role = 'head' if head == account['id'] else account['management_role']
+    shared = current_app.config['APP_MODE'] != 'bootstrap' and account['membership_status'] == 'active'
+    return {
+        'account': {key: account[key] for key in ('login_name', 'email', 'email_version', 'membership_status', 'management_role')}
+                   | {'account_id': account['id'], 'role': role},
+        'permissions': {'own_account': True, 'shared': shared,
+                        'management': shared and role in {'admin', 'head'}, 'head': shared and role == 'head'},
+    }
+
+
+def require_scope(db, scope):
+    """未来业务在自己的同一事务中复用；隐藏导航不能代替本检查。"""
+    account = current_account(db)
+    if not identity(db, account)['permissions'].get(scope, False):
+        raise RegistrationError('FORBIDDEN', '当前无权执行此操作。', 403)
+    return account
+
+
+def context():
+    db = get_db()
+    with transaction(db, write=False):
+        account = current_account(db)
+        result = identity(db, account)
+        if account['membership_status'] == 'revoked' and account['revocation_seq'] > session.get('seen_revocation_seq', 0):
+            result['identity_notice'] = 'membership_revoked'
+        elif account['membership_status'] == 'active' and account['management_role'] == 'member' and account['demotion_seq'] > session.get('seen_demotion_seq', 0):
+            result['identity_notice'] = 'management_demoted'
+        return result
+
+
+def acknowledge_notice(payload):
+    db = get_db()
+    with transaction(db, write=False):
+        account = current_account(db)
+        if payload != {}:
+            raise RegistrationError('VALIDATION_ERROR', '身份提醒确认不接受权限或账号字段。')
+        session.update(seen_revocation_seq=account['revocation_seq'], seen_demotion_seq=account['demotion_seq'])
+        return identity(db, account)
+
+
+def login(payload):
+    (column, key), password = login_details(payload)
+    db = get_db()
+    # 此查询不持事务；慢哈希验证期间不占SQLite写锁。
+    original = data.by_identifier(db, column, key)
+    if original is None or not check_password_hash(original['password_hash'], password):
+        raise RegistrationError('INVALID_CREDENTIALS', '邮箱或系统登录名与密码不匹配。', 401)
+    with transaction(db):
+        latest = data.by_id(db, original['id'])
+        if (latest is None or latest['password_hash'] != original['password_hash']
+                or latest['auth_version'] != original['auth_version']):
+            raise RegistrationError('LOGIN_CHANGED', '验证期间账号凭据已变化，请使用当前密码重新登录。', 409)
+        result = identity(db, latest)
+        session.clear()
+        session.update(account_id=latest['id'], auth_version=latest['auth_version'],
+                       seen_revocation_seq=latest['revocation_seq'], seen_demotion_seq=latest['demotion_seq'])
+    return result
+
+
+def logout():
+    # 幂等清理当前浏览器；不改变auth_version或其他设备会话。
+    session.clear()
+import { reactive } from 'vue'
+import { advanceIdentity, request } from './api.js'
+import { emailError, loginNameError, passwordError } from './registration.js'
+
+export function validateLogin(identifier, password) {
+  // 与注册共用预校验，域分隔符IDNA修复也同步用于登录。
+  return Object.fromEntries(Object.entries({ identifier: identifier.includes('@') ? emailError(identifier) : loginNameError(identifier),
+    password: passwordError(password) }).filter(([, value]) => value))
+}
+
+const unauthenticated = code => ['LOGIN_REQUIRED', 'SESSION_RESET'].includes(code)
+const knownRejection = code => ['VALIDATION_ERROR', 'INVALID_CREDENTIALS', 'LOGIN_CHANGED', 'CSRF_INVALID'].includes(code)
+
+export function createAuth(send = request, invalidate = advanceIdentity) {
+  const state = reactive({ status: 'idle', account: null, permissions: null, error: '',
+    notice: '', fields: {}, busy: false, uncertain: false, identityNotice: '' })
+  let operation = 0
+  let pendingVerification = false
+  function clear() { state.account = null; state.permissions = null }
+  async function readContext() {
+    pendingVerification = false
+    const id = ++operation
+    const hadIdentity = state.account !== null
+    state.error = ''
+    clear()
+    state.status = 'checking'
+    try {
+      const result = await send('/api/auth/context')
+      if (id !== operation) return false
+      state.account = result.account
+      state.permissions = result.permissions
+      state.identityNotice = result.identity_notice || ''
+      state.status = 'authenticated'
+      state.uncertain = false
+      return true
+    } catch (error) {
+      if (id !== operation) return false
+      clear()
+      if (unauthenticated(error.code)) {
+        if (hadIdentity || error.code === 'SESSION_RESET') invalidate()
+        state.status = 'anonymous'
+        state.uncertain = false
+        if (error.code === 'SESSION_RESET') state.notice = error.message
+        state.identityNotice = error.code === 'SESSION_RESET' ? 'session_reset' : ''
+      } else {
+        state.status = 'error'
+        state.error = '未能核实当前身份，请重试。'
+      }
+      return false
+    }
+  }
+  async function check() {
+    // 生命周期核实不能与提交自己的context争夺operation；提交结束负责补读。
+    if (state.busy) { pendingVerification = true; return false }
+    return readContext()
+  }
+  async function submit(kind, body) {
+    if (state.busy) return false
+    state.busy = true
+    let rejected = false, resultUnknown = false
+    state.error = ''; state.fields = {}; state.notice = ''; state.uncertain = false
+    invalidate(); ++operation; clear(); state.identityNotice = ''; state.status = 'checking'
+    try {
+      await send(`/api/auth/${kind}`, { method: 'POST', body })
+      invalidate()
+      if (kind === 'logout') {
+        state.status = 'anonymous'
+        state.notice = '当前浏览器已退出登录。'
+      } else await readContext()
+    } catch (error) {
+      if (kind === 'login' && knownRejection(error.code)) {
+        rejected = true
+        state.status = 'anonymous'; state.fields = error.fieldErrors || {}; state.error = error.message
+      } else {
+        resultUnknown = true
+        state.uncertain = true
+        await readContext()
+      }
+    } finally {
+      try {
+        // 挂起废弃旧context后，只补一次新的GET，不重放任何修改请求。
+        if (pendingVerification || state.status === 'checking') await readContext()
+        if (pendingVerification || state.status === 'checking') {
+          // 新核实再次被打断时给出可操作终态，避免无限重试或禁用表单。
+          ++operation; invalidate(); clear()
+          state.status = 'error'; state.uncertain = true
+          state.error = '身份核实被再次打断，请核对当前登录状态。'
+        }
+      } finally { pendingVerification = false; state.busy = false }
+    }
+    if (resultUnknown) {
+      if (state.status === 'error') {
+        state.uncertain = true
+        state.error = '暂未确认登录或退出结果，请先核对当前登录状态。'
+      } else if (state.status === 'authenticated') {
+        state.notice = kind === 'login' ? '已核对当前登录身份。' : '已核对：当前仍处于登录状态，可重试退出。'
+      } else {
+        state.notice = kind === 'logout' ? '已核对：当前未登录。' : '已核对：当前未登录，请重新输入密码登录。'
+      }
+    } else if (!rejected) {
+      if (kind === 'login' && state.status === 'anonymous' && !state.notice) {
+        state.notice = '已核对：当前未登录，请重新输入密码登录。'
+      } else if (kind === 'logout' && state.status === 'authenticated') {
+        state.notice = '已核对：当前仍处于登录状态，可重试退出。'
+      }
+    }
+    return !rejected && state.status === (kind === 'login' ? 'authenticated' : 'anonymous')
+  }
+  function suspend() {
+    if (state.busy) pendingVerification = true
+    ++operation; invalidate(); clear(); state.status = 'checking'
+  }
+  async function acknowledge() {
+    if (state.busy) return false
+    if (state.identityNotice === 'session_reset' && state.status !== 'authenticated') {
+      // 关闭此旧事件前清理当前浏览器的失效Cookie，公共找回切回不应再次受它打断。
+      // 复用退出的CSRF、在途响应隔离及结果核对；不改变账号版本或其他浏览器。
+      const cleared = await submit('logout', {})
+      if (!cleared || state.identityNotice === 'session_reset') {
+        if (state.status !== 'authenticated') state.identityNotice = 'session_reset'
+        state.error = '未能确认当前浏览器的旧登录已清理，请核对后重试。'
+        return false
+      }
+    }
+    if (state.status === 'authenticated') {
+      try { await send('/api/auth/notices/ack', { method: 'POST', body: {} }) }
+      catch (error) {
+        const notice = state.identityNotice
+        if (unauthenticated(error.code)) {
+          await readContext()
+          // 已明确观察到撤销，但本人Cookie又失效时保留原账号入口。
+          if (state.status === 'anonymous' && error.code === 'LOGIN_REQUIRED' && notice === 'membership_revoked') state.identityNotice = notice
+        }
+        state.error = '未能确认身份提醒，请核对当前登录状态后重试。'
+        return false
+      }
+    }
+    state.identityNotice = ''
+    return true
+  }
+  return { state, check, suspend, acknowledge, login: body => submit('login', body), logout: () => submit('logout', {}) }
+}
+
+export const auth = createAuth()
+import { reactive } from 'vue'
+import { request } from './api.js'
+
+export const reviewPath = '/api/management/members/applications'
+const known = new Set(['VALIDATION_ERROR', 'CSRF_INVALID', 'APPLICATION_NOT_FOUND', 'APPLICATION_VERSION_CONFLICT',
+  'APPLICATION_STATE_CONFLICT', 'PLATFORM_ACCOUNT_LINKED', 'REVIEW_CONFLICT', 'DATABASE_BUSY'])
+
+export function validateReview(draft) {
+  const fields = {}
+  if (!['approved', 'rejected'].includes(draft.decision)) fields.decision = '请选择通过或未通过。'
+  if (draft.decision === 'rejected' && !draft.reason.trim()) fields.reason = '未通过时请填写原因，不能全为空白。'
+  return fields
+}
+
+export function createReview(auth, send = request) {
+  const state = reactive({ owner: null, applications: [], listStatus: 'idle', target: null, selected: null,
+    status: 'idle', busy: false, error: '', listError: '', notice: '', uncertain: false, fields: {},
+    draft: { decision: '', reason: '' } })
+  let listSequence = 0, targetSequence = 0, active = true, rejectedRequest = null, draftBinding = null
+  const allowed = owner => Number.isInteger(owner) && owner > 0 && active && auth.state.status === 'authenticated' &&
+    auth.state.permissions?.management && auth.state.account?.account_id === owner
+  function clearDraft() { state.draft = { decision: '', reason: '' }; state.fields = {}; rejectedRequest = null; draftBinding = null }
+  const bindingFor = target => ({ accountId: target.account.account_id, version: target.application.version,
+    membershipStatus: target.account.membership_status })
+  const matchesDraft = (binding, target) => binding && binding.accountId === target.account.account_id &&
+    binding.version === target.application.version && target.application.status === 'pending' &&
+    binding.membershipStatus === target.account.membership_status && target.account.membership_status !== 'active'
+  function adoptTarget(target) {
+    // 每个快照入口共用草稿归属检查，不能把旧人工决定悄悄绑定到新申请。
+    if (draftBinding && !matchesDraft(draftBinding, target)) {
+      clearDraft()
+      state.notice = '申请版本或审核状态已变化；此前未保存的审核草稿已清除，请按最新内容重新核对。'
+    }
+    state.target = target; state.status = 'ready'
+    draftBinding = target.application.status === 'pending' && target.account.membership_status !== 'active' ? bindingFor(target) : null
+  }
+  function conceal() {
+    ++listSequence; ++targetSequence
+    state.applications = []; state.target = null; state.listStatus = 'idle'; state.status = 'idle'
+    state.error = ''; state.listError = ''; state.notice = ''
+    // 暂停核实也清除敏感原因/表单；不从旧管理页恢复无权内容。
+    clearDraft()
+    if (auth.state.status === 'anonymous' || (auth.state.status === 'authenticated' && auth.state.account &&
+      auth.state.permissions && (!auth.state.permissions.management || auth.state.account.account_id !== state.owner))) {
+      state.owner = null; state.selected = null; state.uncertain = false
+    }
+  }
+  async function list() {
+    const owner = state.owner, id = ++listSequence
+    if (!allowed(owner)) return false
+    state.applications = []; state.listStatus = 'loading'; state.listError = ''
+    try {
+      const result = await send(reviewPath)
+      if (id !== listSequence || !allowed(owner)) return false
+      state.applications = result.applications; state.listStatus = 'ready'
+      return true
+    } catch (error) {
+      if (id !== listSequence || !allowed(owner)) return false
+      state.listStatus = 'error'; state.listError = '未能读取待审核申请，请重试；尚不能判断是否有待处理申请。'
+      if (['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN'].includes(error.code)) await auth.check()
+      return false
+    }
+  }
+  async function select(accountId, { keepFeedback = false } = {}) {
+    if (!allowed(state.owner) || state.busy) return false
+    const changed = state.selected !== accountId
+    if (changed) { clearDraft(); state.uncertain = false }
+    state.selected = accountId
+    const owner = state.owner, id = ++targetSequence
+    state.target = null; state.status = 'loading'
+    if (!keepFeedback) { state.error = ''; state.notice = ''; state.fields = {} }
+    try {
+      const result = await send(`${reviewPath}/${accountId}`)
+      if (id !== targetSequence || !allowed(owner) || state.selected !== accountId) return false
+      if (result.account.account_id !== accountId) throw new Error('目标不一致')
+      adoptTarget(result)
+      if (state.uncertain) {
+        state.notice = '已读取目标当前申请、资格和已核对资料。暂未确认刚才请求的结果，请按当前内容核对后再决定。'
+        state.error = ''; state.uncertain = false
+      }
+      return true
+    } catch (error) {
+      if (id !== targetSequence || !allowed(owner)) return false
+      state.status = 'error'; state.target = null
+      state.error = '未能读取所选账号的当前申请，请重试；不能据此判断处理结果。'
+      if (['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN'].includes(error.code)) await auth.check()
+      return false
+    }
+  }
+  async function load() {
+    if (state.busy || !allowed(auth.state.account?.account_id)) return false
+    const owner = auth.state.account.account_id
+    if (state.owner !== owner) { conceal(); state.selected = null; state.uncertain = false; state.owner = owner }
+    const selected = state.selected
+    const listed = await list()
+    if (selected !== null && allowed(owner)) return select(selected)
+    return listed
+  }
+  async function retry() {
+    if (state.busy) return false
+    // 仅本次确定拒绝的草稿可在主动核对后恢复；身份暂停仍照常清理页面。
+    const recovery = rejectedRequest && { ...rejectedRequest, draft: { ...state.draft }, fields: { ...state.fields } }
+    const owner = state.owner
+    state.busy = true
+    let verified
+    try { verified = await auth.check() }
+    finally { state.busy = false }
+    if (!verified) return false
+    if (owner === null && !recovery) return load()
+    if (!allowed(owner)) return false
+    const sequence = targetSequence
+    const loaded = await load()
+    if (!recovery || !allowed(owner) || state.selected !== recovery.accountId || targetSequence !== sequence + 1) return loaded
+    if (!loaded) {
+      // 目标尚未读回时不展示草稿；当前同身份仍有权，保留到下一次主动核对。
+      state.draft = recovery.draft; state.fields = recovery.fields; rejectedRequest = recovery; draftBinding = recovery
+      return false
+    }
+    const current = state.target
+    if (matchesDraft(recovery, current)) {
+      state.draft = recovery.draft; state.fields = recovery.fields
+      draftBinding = bindingFor(current)
+      state.notice = '已核对当前权限及同一待审核版本。下方审核草稿尚未保存，请核对后手动提交。'
+    } else {
+      clearDraft()
+      adoptTarget(current)
+      state.notice = '申请版本或审核状态已变化；此前未保存的审核草稿已清除，请按最新内容重新核对。'
+    }
+    return loaded
+  }
+  async function submit() {
+    if (state.busy || state.uncertain || !state.target || !allowed(state.owner) || !matchesDraft(draftBinding, state.target)) return false
+    state.fields = validateReview(state.draft)
+    if (Object.keys(state.fields).length) return false
+    const owner = state.owner, accountId = state.selected
+    const binding = { ...draftBinding }
+    const body = { ...state.draft, expected_version: state.target.application.version }
+    state.busy = true; state.error = ''; state.notice = ''
+    let saved = false
+    try {
+      if (!(await auth.check()) || !allowed(owner) || state.selected !== accountId) return false
+      state.draft = { decision: body.decision, reason: body.reason }
+      draftBinding = binding
+      const id = ++targetSequence
+      const result = await send(`${reviewPath}/${accountId}/review`, { method: 'POST', body })
+      if (id !== targetSequence || !allowed(owner) || state.selected !== accountId) {
+        if (allowed(owner) && state.selected === accountId) {
+          state.uncertain = true
+          state.error = '暂未确认审核结果，请先核对目标当前申请、资格和已核对资料；不会自动重放审核。'
+        }
+        return false
+      }
+      clearDraft(); adoptTarget(result); state.uncertain = false
+      state.notice = result.application.status === 'approved' ? '审核已保存：通过，目标已取得普通成员资格。' : '审核已保存：未通过，原因仅供本人及有职责管理员查看。'
+      saved = true
+      await list()
+    } catch (error) {
+      if (allowed(owner) && state.selected === accountId) {
+        if (known.has(error.code)) {
+          state.error = error.message; state.fields = error.fieldErrors || {}
+          state.target = null; state.status = 'error'
+          rejectedRequest = binding
+        } else if (['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN'].includes(error.code)) {
+          conceal(); await auth.check()
+        } else {
+          state.uncertain = true; state.target = null; state.status = 'error'
+          state.error = '暂未确认审核结果，请先核对目标当前申请、资格和已核对资料；不会自动重放审核。'
+        }
+      }
+    } finally { state.busy = false }
+    return saved
+  }
+  return { state, conceal, load, list, select, retry, submit, dispose: () => { active = false; conceal() } }
+}
+"""真实注册→申请→引导/审核后使用清单；管理员提升为受控夹具。"""
+
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import shutil
+import sqlite3
+from threading import Barrier, Event
+
+import pytest
+
+from app import create_app
+from app.data import servers as data
+from app.data.database import opened, transaction
+from app.data.migrations import MIGRATIONS, upgrade, validate
+from app.services import servers as service
+from test_auth import register, login
+from test_membership_review import setup, post as review
+
+
+def post(client, payload=None, *, csrf=True):
+    headers = {'X-CSRFToken': client.get('/api/auth/csrf').json['data']['csrf_token']} if csrf else {}
+    return client.post('/api/management/servers', json=payload if payload is not None else {'name': '虚构 A  服务器'}, headers=headers)
+
+
+@pytest.fixture
+def directory(setup, app):
+    head, _, clients, accounts = setup
+    for account in accounts[:2]:
+        assert review(head, account['id']).status_code == 200
+    # 本次不实现角色任免；只为覆盖既有管理员权限解析使用受控夹具。
+    with opened(app.config['DATABASE_PATH']) as db, transaction(db):
+        db.execute("UPDATE accounts SET management_role='admin' WHERE id=?", (accounts[0]['id'],))
+    return head, clients[0], clients[1], clients[2], accounts
+
+
+def stored(app):
+    with opened(app.config['DATABASE_PATH']) as db:
+        return [dict(row) for row in db.execute('SELECT * FROM servers ORDER BY id')]
+
+
+def test_head_admin_create_second_member_read_and_restart(directory, app):
+    head, admin, member, _, _ = directory
+    assert member.get('/api/servers').json['data'] == {'servers': []}
+    first = post(head, {'name': ' \u3000原平台 A  B\u0085', 'description': '虚构识别说明\n机架 02'})
+    assert first.status_code == 201
+    server = first.json['data']['server']
+    assert server['name'] == '原平台 A  B'
+    assert post(admin, {'name': '原平台 a  B'}).status_code == 201
+    expected = [server, {'id': server['id'] + 1, 'name': '原平台 a  B', 'description': ''}]
+    for actor in (head, admin, member):
+        response = actor.get('/api/servers')
+        assert response.status_code == 200 and response.json['data']['servers'] == expected
+        assert response.headers['Cache-Control'] == 'no-store'
+    with opened(app.config['DATABASE_PATH']) as db:
+        assert validate(db) == 6 and db.execute('PRAGMA foreign_key_check').fetchall() == []
+    # 新工厂、新连接、新登录，既有记录及ID保留，不借用旧客户端内存。
+    restarted = create_app({key: app.config[key] for key in
+        ('APP_MODE', 'DATABASE_PATH', 'SECRET_KEY', 'OTP_HMAC_KEY')})
+    other = restarted.test_client()
+    assert login(other, 'Review_申请1').status_code == 200
+    assert other.get('/api/servers').json['data']['servers'] == expected
+
+
+@pytest.mark.parametrize('payload', [{}, {'name': ''}, {'name': ' \u3000\t\u0085'}, {'name': None},
+    {'name': 1}, {'name': []}, [], 'server', {'name': 'X', 'description': None},
+    {'name': 'X', 'description': {}}, {'name': 'X', 'role': 'admin'}, {'name': 'X', 'id': 99}])
+def test_validation_no_partial_record(directory, app, payload):
+    response = post(directory[0], payload)
+    assert response.status_code == 422 and response.json['code'] == 'VALIDATION_ERROR'
+    assert stored(app) == []
+
+
+def test_exact_name_duplicates_and_no_truncation(directory, app):
+    head = directory[0]
+    assert post(head, {'name': '  A  B\u3000'}).status_code == 201
+    duplicate = post(head, {'name': '\u0085A  B\u001c', 'description': '不覆盖原说明'})
+    assert duplicate.status_code == 409 and duplicate.json['code'] == 'SERVER_NAME_EXISTS'
+    for name in ['a  B', 'A B', '\ufeffA  B\ufeff', "' OR 1=1 --", '<script>虚构</script>' + '全名' * 200]:
+        description = '<img src=x onerror=alert(1)>\n' + '说明' * 300
+        response = post(head, {'name': name, 'description': description})
+        assert response.status_code == 201
+        assert response.json['data']['server']['name'] == name
+        assert response.json['data']['server']['description'] == description
+    assert len(stored(app)) == 6 and stored(app)[0]['description'] == ''
+
+
+@pytest.mark.parametrize('identity', ['anonymous', 'none', 'pending', 'rejected', 'revoked', 'revoked_admin', 'reset', 'bootstrap'])
+def test_invalid_members_cannot_read_or_write_no_leakage(directory, app, identity):
+    head, admin, member, pending, accounts = directory
+    assert post(head, {'name': '不可泄露服务器名称', 'description': '不可泄露识别说明'}).status_code == 201
+    actor, expected = member, 403
+    if identity == 'anonymous':
+        actor, expected = app.test_client(), 401
+    elif identity == 'none':
+        actor = app.test_client()
+        register(app, actor, login_name='Server_None', email='server-none@example.org')
+        assert login(actor, 'Server_None').status_code == 200
+    elif identity in {'pending', 'rejected'}:
+        actor = pending
+        if identity == 'rejected':
+            assert review(head, accounts[2]['id'], 'rejected', reason='虚构未通过').status_code == 200
+    elif identity == 'reset':
+        with actor.session_transaction() as session:
+            session['auth_version'] += 1
+        expected = 401
+    elif identity == 'bootstrap':
+        app.config['APP_MODE'] = 'bootstrap'
+        actor = head
+    else:
+        actor = admin if identity == 'revoked_admin' else member
+        account = accounts[0] if identity == 'revoked_admin' else accounts[1]
+        with opened(app.config['DATABASE_PATH']) as db, transaction(db):
+            db.execute("UPDATE accounts SET membership_status='revoked',management_role='member' WHERE id=?", (account['id'],))
+    before = stored(app)
+    for response in [actor.get('/api/servers'), post(actor, {'name': '不允许新增'})]:
+        assert response.status_code == expected
+        assert '不可泄露' not in response.get_data(as_text=True)
+    assert stored(app) == before
+
+
+def test_member_cannot_add_forged_role_csrf_and_unimplemented_operations(directory, app):
+    head, _, member, _, _ = directory
+    for payload in [{'name': 'X'}, {'name': 'X', 'management_role': 'head'}]:
+        with member.session_transaction() as session:
+            session['role'] = 'head'
+        assert post(member, payload).status_code == 403
+    assert post(head, csrf=False).status_code == 422
+    assert stored(app) == []
+    assert head.get('/api/servers?role=admin').status_code == 422
+    assert member.post('/api/servers', json={'name': 'X'}).status_code != 201
+    for method in ('patch', 'put', 'delete'):
+        token = head.get('/api/auth/csrf').json['data']['csrf_token']
+        assert getattr(head, method)('/api/management/servers/1', json={}, headers={'X-CSRFToken': token}).status_code == 404
+    assert stored(app) == []
+
+
+def test_concurrent_duplicate_one_winner(directory, app):
+    barrier = Barrier(2)
+    def create(actor):
+        barrier.wait(timeout=5)
+        return post(actor, {'name': '  并发同名  '}).status_code
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(create, directory[:2]))
+    assert sorted(results) == [201, 409]
+    assert len(stored(app)) == 1 and stored(app)[0]['name'] == '并发同名'
+
+
+def test_real_revocation_old_member_session_loses_list_and_create(directory, app):
+    head, _, member, _, accounts = directory
+    assert post(head).status_code == 201
+    assert member.get('/api/servers').status_code == 200
+    token = head.get('/api/auth/csrf').json['data']['csrf_token']
+    assert head.post(f"/api/management/members/{accounts[1]['id']}/revoke", json={}, headers={'X-CSRFToken': token}).status_code == 200
+    assert member.get('/api/servers').status_code == 403
+    assert post(member).status_code == 403
+    assert len(stored(app)) == 1
+
+
+def test_write_busy_does_not_save_and_can_retry(directory, app):
+    app.config['DB_BUSY_TIMEOUT_MS'] = 10
+    with opened(app.config['DATABASE_PATH']) as blocker, transaction(blocker):
+        response = post(directory[0])
+        assert response.status_code == 503 and response.json['code'] == 'DATABASE_BUSY'
+        assert stored(app) == []
+    assert post(directory[0]).status_code == 201
+    assert len(stored(app)) == 1
+
+
+def test_failure_rolls_back_and_manual_retry(directory, app, monkeypatch):
+    original = data.insert
+    def broken(*args):
+        original(*args)
+        raise sqlite3.OperationalError('simulated storage failure')
+    monkeypatch.setattr(data, 'insert', broken)
+    response = post(directory[0])
+    assert response.status_code == 503 and stored(app) == []
+    monkeypatch.setattr(data, 'insert', original)
+    assert post(directory[0]).status_code == 201 and len(stored(app)) == 1
+    monkeypatch.setattr(data, 'listing', lambda _db: (_ for _ in ()).throw(sqlite3.OperationalError('simulated read failure')))
+    failed = directory[2].get('/api/servers')
+    assert failed.status_code == 503 and failed.json['code'] == 'DATABASE_UNAVAILABLE'
+    assert 'data' not in failed.json
+
+
+@pytest.mark.parametrize('change,expected', [('demote', 403), ('revoke', 403), ('reset', 401)])
+def test_waiting_writer_rechecks_latest_permission(directory, app, monkeypatch, change, expected):
+    _, admin, _, _, accounts = directory
+    entered = Event()
+    original = service.get_db
+    def traced():
+        db = original()
+        db.set_trace_callback(lambda sql: entered.set() if sql == 'BEGIN IMMEDIATE' else None)
+        return db
+    monkeypatch.setattr(service, 'get_db', traced)
+    with opened(app.config['DATABASE_PATH']) as blocker:
+        blocker.execute('BEGIN IMMEDIATE')
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(post, admin)
+            try:
+                assert entered.wait(3)
+                if change == 'demote':
+                    blocker.execute("UPDATE accounts SET management_role='member' WHERE id=?", (accounts[0]['id'],))
+                elif change == 'revoke':
+                    blocker.execute("UPDATE accounts SET membership_status='revoked',management_role='member' WHERE id=?", (accounts[0]['id'],))
+                else:
+                    blocker.execute('UPDATE accounts SET auth_version=auth_version+1 WHERE id=?', (accounts[0]['id'],))
+            finally:
+                blocker.execute('COMMIT')
+            assert future.result(timeout=8).status_code == expected
+    assert stored(app) == []
+
+
+def test_upgrade_v5_backup_preserves_old_data_and_repeat(tmp_path):
+    old = tmp_path / 'old-chain'
+    old.mkdir()
+    for path in sorted(MIGRATIONS.glob('*.sql'))[:5]:
+        shutil.copyfile(path, old / path.name)
+    database = tmp_path / 'v5.sqlite3'
+    assert upgrade(database, directory=old)['version'] == 5
+    with opened(database) as db:
+        db.execute("INSERT INTO accounts(login_name,login_key,email,email_key,password_hash,created_at) VALUES('Migration_Y','migration_y','migration-y@example.org','migration-y@example.org','fixture-hash',1)")
+        original_account = tuple(db.execute('SELECT * FROM accounts').fetchone())
+        before = [tuple(row) for row in db.execute('SELECT * FROM schema_migrations')]
+    result = upgrade(database)
+    assert result['version'] == 6 and result['applied'] == 1 and Path(result['backup']).is_file()
+    with opened(result['backup']) as backup:
+        assert validate(backup, old) == 5
+        assert tuple(backup.execute('SELECT * FROM accounts').fetchone()) == original_account
+        assert backup.execute("SELECT name FROM sqlite_master WHERE name='servers'").fetchone() is None
+    with opened(database) as db:
+        assert validate(db) == 6
+        assert tuple(db.execute('SELECT * FROM accounts').fetchone()) == original_account
+        assert [tuple(row) for row in db.execute('SELECT * FROM schema_migrations WHERE version<=5')] == before
+        assert db.execute('SELECT count(*) FROM servers').fetchone()[0] == 0
+    assert upgrade(database)['applied'] == 0
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { reactive } from 'vue'
+import { createServers, serverName } from '../src/servers.js'
+import { ApiError } from '../src/api.js'
+import { createAuth } from '../src/auth.js'
+
+const identity = { status: 'authenticated', account: { account_id: 1 }, permissions: { shared: true, management: true } }
+const gate = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b }); return { promise, resolve, reject } }
+const entry = { id: 3, name: '原平台 A  B', description: '识别\n说明' }
+function setup(send) {
+  const auth = { state: reactive(structuredClone(identity)), async check() { return true } }
+  return { auth, model: createServers(auth, send) }
+}
+
+test('名称边界与后端strip一致，保留BOM、内部空白和大小写', () => {
+  assert.equal(serverName('\u0085\u001c A  B\u3000'), 'A  B')
+  assert.equal(serverName('\ufeffA\ufeff'), '\ufeffA\ufeff')
+  assert.notEqual(serverName('A'), serverName('a'))
+})
+
+test('加载、空清单、读取失败和重试区分；失败不保留旧内容', async () => {
+  const pending = gate(); let response = () => pending.promise
+  const { model } = setup(() => response())
+  const p = model.load()
+  assert.equal(model.state.listStatus, 'loading')
+  pending.resolve({ servers: [] }); assert.equal(await p, true)
+  assert.equal(model.state.listStatus, 'empty')
+  response = async () => ({ servers: [entry] }); await model.load()
+  assert.deepEqual([...model.state.servers], [entry])
+  response = async () => { throw new ApiError('读取失败', 'DATABASE_UNAVAILABLE') }; await model.load()
+  assert.equal(model.state.listStatus, 'error'); assert.equal(model.state.servers.length, 0)
+  assert.match(model.state.listError, /尚不能判断/)
+  response = async () => ({ servers: [] }); await model.load()
+  assert.equal(model.state.listStatus, 'empty'); model.dispose()
+})
+
+test('空白名称就近报错，保存去掉首尾空白，刷新后显示同一ID', async () => {
+  const calls = []
+  const { model } = setup(async (path, options) => {
+    calls.push([path, options])
+    return options ? { server: entry } : { servers: [entry] }
+  })
+  model.state.name = ' \u3000\u0085'; assert.equal(await model.save(), false)
+  assert.ok(model.state.fields.name); assert.equal(calls.length, 0)
+  model.state.name = ' \u0085原平台 A  B\u3000'; model.state.description = entry.description
+  assert.equal(await model.save(), true)
+  assert.deepEqual(calls[0], ['/api/management/servers', { method: 'POST', body: { name: entry.name, description: entry.description } }])
+  assert.equal(model.state.saveStatus, 'saved'); assert.match(model.state.saveMessage, /已保存/)
+  assert.equal(model.state.name, ''); assert.equal(model.state.servers[0].id, entry.id); model.dispose()
+})
+
+test('保存中防重复点击；确认保存但随后读取失败仍报告保存成功', async () => {
+  const pending = gate(); let posts = 0
+  const { model } = setup(async (_path, options) => {
+    if (options) { posts++; return pending.promise }
+    throw new ApiError('读取失败', 'DATABASE_UNAVAILABLE')
+  })
+  model.state.name = entry.name; model.state.description = entry.description
+  const p = model.save(); assert.equal(model.state.saving, true); assert.equal(model.state.saveStatus, 'saving')
+  assert.equal(await model.save(), false); assert.equal(posts, 1)
+  pending.resolve({ server: entry }); await p
+  assert.equal(model.state.saveStatus, 'saved'); assert.equal(model.state.listStatus, 'error')
+  assert.equal(model.state.saving, false); model.dispose()
+})
+
+for (const code of ['SERVER_NAME_EXISTS', 'VALIDATION_ERROR', 'CSRF_INVALID', 'DATABASE_BUSY', 'NETWORK_UNKNOWN', 'INVALID_RESPONSE']) {
+  test(`保存${code}保留输入、明确结果、不自动重放`, async () => {
+    let posts = 0
+    const { model } = setup(async () => { posts++; throw new ApiError('本次未新增', code, null, { name: '请核对完整名称' }) })
+    model.state.name = entry.name
+    assert.equal(await model.save(), false); assert.equal(posts, 1)
+    assert.equal(model.state.name, entry.name); assert.equal(model.state.saving, false)
+    assert.equal(model.state.saveStatus, ['NETWORK_UNKNOWN', 'INVALID_RESPONSE'].includes(code) ? 'unknown' : 'error')
+    if (model.state.saveStatus === 'unknown') assert.match(model.state.saveMessage, /刷新清单核对/)
+    else assert.ok(model.state.fields.name)
+    model.dispose()
+  })
+}
+
+for (const scope of ['member', 'revoked', 'anonymous', 'checking']) {
+  test(`${scope}不能从表单发出新增请求`, async () => {
+    let calls = 0; const { auth, model } = setup(async () => { calls++; return {} })
+    if (scope === 'member') auth.state.permissions.management = false
+    else if (scope === 'revoked') auth.state.permissions.shared = false
+    else auth.state.status = scope
+    model.state.name = 'X'; assert.equal(await model.save(), false); assert.equal(calls, 0)
+    if (scope !== 'member') { assert.equal(await model.load(), false); assert.equal(calls, 0) }
+    model.dispose()
+  })
+}
+
+for (const change of ['checking', 'error', 'anonymous', 'account', 'revoked', 'dispose']) {
+  test(`身份${change}同步清清单，并丢弃读取和保存的晚到响应`, async () => {
+    const pending = gate(); const { auth, model } = setup(() => pending.promise)
+    model.state.name = entry.name; model.state.description = entry.description
+    const read = model.load(), save = model.save()
+    if (change === 'account') auth.state.account = { account_id: 2 }
+    else if (change === 'revoked') auth.state.permissions.shared = false
+    else if (change === 'dispose') model.dispose()
+    else auth.state.status = change
+    assert.equal(model.state.servers.length, 0)
+    pending.resolve({ servers: [entry], server: entry }); await read; await save
+    assert.equal(model.state.servers.length, 0); assert.notEqual(model.state.saveStatus, 'saved'); model.dispose()
+  })
+}
+
+test('较早读取成功或失败均不能覆盖后发读取', async () => {
+  for (const failure of [false, true]) {
+    const pending = gate(); let count = 0
+    const { model } = setup(() => ++count === 1 ? pending.promise : Promise.resolve({ servers: [entry] }))
+    const first = model.load(); await model.load()
+    if (failure) pending.reject(new Error('旧失败')); else pending.resolve({ servers: [] })
+    await first; assert.equal(model.state.listStatus, 'ready'); assert.equal(model.state.servers[0].id, entry.id); model.dispose()
+  }
+})
+
+for (const code of ['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID']) {
+  test(`接口${code}重新核实身份`, async () => {
+    const { auth, model } = setup(async () => { throw new ApiError('拒绝', code) })
+    let checks = 0; auth.check = async () => { checks++; auth.state.status = 'anonymous'; return false }
+    await model.load(); assert.equal(checks, 1); assert.equal(model.state.servers.length, 0); model.dispose()
+  })
+}
+
+test('真实身份重核临时空账号不清同一管理者草稿，换账号及核实失败清草稿', async () => {
+  let account = 1, broken = false
+  const auth = createAuth(async () => {
+    if (broken) throw new ApiError('故障', 'DATABASE_UNAVAILABLE')
+    return { account: { account_id: account }, permissions: { shared: true, management: true } }
+  }, () => {})
+  await auth.check()
+  const model = createServers(auth, async () => ({ servers: [] }))
+  model.state.name = '未保存名称'; model.state.description = '未保存说明'
+  await auth.check()
+  assert.equal(model.state.name, '未保存名称'); assert.equal(model.state.description, '未保存说明')
+  account = 2; await auth.check(); assert.equal(model.state.name, '')
+  model.state.name = '另一名管理者草稿'; broken = true; await auth.check()
+  assert.equal(model.state.name, ''); assert.equal(model.state.servers.length, 0); model.dispose()
+})
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import * as Vue from 'vue'
+import { renderToString } from '@vue/server-renderer'
+import { parse } from '@vue/compiler-sfc'
+import { compile } from '@vue/compiler-dom'
+
+// 编译实际页面模板，验证用户可见状态和Vue转义，不复制页面实现。
+function renderFile(path) {
+  const { descriptor } = parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
+  return new Function('Vue', compile(descriptor.template.content, { mode: 'function', prefixIdentifiers: true }).code)(Vue)
+}
+const render = renderFile('../src/views/ServersView.vue')
+const notice = renderFile('../src/components/StatusNotice.vue')
+const field = renderFile('../src/components/FormField.vue')
+const member = { status: 'authenticated', account: { account_id: 2 }, permissions: { shared: true, management: false } }
+async function page({ identity = member, managing = false, values = {} } = {}) {
+  const state = { servers: [], listStatus: 'empty', listError: '', saving: false, saveStatus: 'idle',
+    saveMessage: '', name: '', description: '', fields: {}, ...values }
+  const app = Vue.createSSRApp({ render, setup: () => ({ auth: { state: identity, check() {} }, managing,
+    state, model: { load() {} }, save() {} }) })
+  app.component('StatusNotice', { props: ['error'], render: notice })
+  app.component('FormField', { props: ['id', 'label', 'error', 'hint', 'modelValue', 'type', 'autocomplete'], render: field })
+  app.component('RouterLink', { props: ['to'], setup: (props, { slots }) => () => Vue.h('a', { href: props.to }, slots.default?.()) })
+  return renderToString(app)
+}
+
+test('实际模板区分加载、空清单、读取错误，不将错误显示成空', async () => {
+  const loading = await page({ values: { listStatus: 'loading' } })
+  assert.match(loading, /正在读取服务器清单/); assert.doesNotMatch(loading, /服务器清单为空/)
+  assert.match(await page(), /服务器清单为空/)
+  const error = await page({ values: { listStatus: 'error', listError: '未能读取服务器清单' } })
+  assert.match(error, /未能读取服务器清单/); assert.match(error, /重试读取/); assert.doesNotMatch(error, /服务器清单为空/)
+})
+
+test('实际模板普通成员不显示新增表单，失权不显示清单，管理员可输入', async () => {
+  assert.doesNotMatch(await page(), /保存服务器|<form/)
+  const forbidden = await page({ identity: { ...member, permissions: { shared: false } },
+    values: { listStatus: 'ready', servers: [{ id: 1, name: '不应泄露', description: '私有说明' }] } })
+  assert.match(forbidden, /当前无权访问/); assert.doesNotMatch(forbidden, /不应泄露|私有说明|<form/)
+  const admin = await page({ identity: { ...member, permissions: { shared: true, management: true } }, managing: true })
+  assert.match(admin, /原平台完整名称（必填）/); assert.match(admin, /识别说明（可选）/); assert.match(admin, /保存服务器/)
+})
+
+test('实际模板完整显示名称内部空格，HTML仅作文本，保存结果与清单错误可同时显示', async () => {
+  const html = await page({ values: { listStatus: 'ready', servers: [{ id: 1,
+    name: '<script> A  B </script>', description: '<img src=x onerror=alert(1)>' }] } })
+  assert.match(html, /&lt;script&gt; A  B &lt;\/script&gt;/)
+  assert.match(html, /&lt;img/); assert.doesNotMatch(html, /<script>|<img src/)
+  const feedback = await page({ identity: { ...member, permissions: { shared: true, management: true } }, managing: true,
+    values: { saveStatus: 'saved', saveMessage: '已保存服务器', listStatus: 'error', listError: '未能读取服务器清单' } })
+  assert.match(feedback, /已保存服务器/); assert.match(feedback, /未能读取服务器清单/)
+})

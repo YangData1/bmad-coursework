@@ -1,0 +1,37 @@
+用途：本条件新评审聊天预检及界面设置确认后，操作者发送才开始首评；目前只准备，不表示已评审。
+
+两份首交付已封存。本次只评X/1.7，先由操作者补充本聊天实际核实的模型/推理/权限。预期6.1sol / High / Full access；缺少核实或不一致先停。
+
+准备完成的目录映射接续原模板：
+- 根backend/frontend/tools及锁为本组首交付可运行副本；submission/为完整原交付，只读保留。SUBMISSION-MANIFEST.json里的path相对submission/；REVIEW-INPUTS.json的files.path相对本评审project。
+- baseline/code为共同111份原源码，baseline/tools/lab_runtime.py为原共同运行器。根目录202份完整标准原字节保留，清单为REVIEW-STANDARDS-MANIFEST.json。
+- 根规则的旧冻结及BASELINE-STATUS是历史材料，当前状态见REVIEW-STATUS.md。不修改它们、不回主项目补读、不读另一条件新增内容。
+- 本次按完整标准顺序review，不调用主项目/全局同名项目技能或子agent默认流程。
+- 本目录尚未安装依赖。正式首评时可按锁在本目录独立安装、构建，按RUN-BASELINE和本组入口创建新虚构库/MockSMTP及独立浏览器配置；不借用原开发或主项目环境/数据库/配置/凭据。
+- 不运行backend/tests/test_git_checkout.py；deselect缺少Git历史的backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints，明确保留共同基线原失败/排除，不将它们冒充新回归或全量通过。
+- 新复现用例/辅助器/截图/日志写review-output/，运行资料写本目录runtime。源码/原测试/迁移/锁/规格/标准/submission/baseline只读，不改送审产品使反例通过；依赖、缓存及构建等生成物另列写入清单。
+- review-output/round-01/report.md及findings.json保存首轮结论、覆盖范围及问题证据；另存会话/实际工具读写/环境和输入输出摘要。未测计数留空，不预定通过或凑缺陷，不用exec编号当聊天ID。开发自检不替代独立验证，Edge自动化不等于A人工接受，58点保持。
+- 首次结论先保全，复验另轮次，不覆盖。两组首评都保全后才修复；评审结束停止本组服务，回协调聊天，不自行修产品或转下一故事。
+- 同日边界2026-11-30 00:00 +08:00；接近/到达仍未完成时保存未完成状态回协调聊天讨论，不降低标准或悄悄跨日。
+
+下面是已批准方案中的本条件完整评审要求，上方目录映射与当前状态接续其历史模板文字：
+
+用途：未来X首轮评审新聊天。须在X/Y两份首交付均已封存后使用，不继承任一开发聊天或附带另一条件材料。
+
+请在D:\CourseLabs\ExperimentA\run-01\review-X\project做一次新的顺序代码评审（review），只评故事1.7“核对并更新成员的平台账号或课题组关联”。中文，每批最多三问，不启动子agent，不修改产品，不暂存/提交/推送Git。
+
+开始先核对cwd、封存输入清单/摘要、BASELINE-ID.txt和原始基线代码。必须同时具有原始基线和完整首交付（包括新增文件），不能只审开发者挑出的片段。确认当前模型/推理及可见设置与本次实验冻结记录一致；输入缺失或代码指纹不同先停止并报告。
+
+完整读取本评审目录AGENTS.md、_bmad-output/project-context.md，随后按本目录来源索引读取同版PRD及修订、架构/全部AD、technical-contract、verification-plan、local-runbook、DESIGN/EXPERIENCE、epics.md全部适用约束及1.7全文、相关批准决定、evidence/metrics-protocol.md。当前接受状态见BASELINE-STATUS.txt。不要回到主项目补读，不读另一条件代码、提示、问题或结果。
+
+采用完整标准：逐项核对AC-1.7-01—10及适用FR/NFR/BR/AR/UX、PC-01—PC-16和DOD。不能因为开发时有完整规划就默认较好，也不能降低测试证据要求。以实际代码和可复现的触发/请求/落库证明问题，不为数量凑缺陷。
+
+特别核对修改原profile而非申请草稿/新身份、平台键独立唯一和新旧键查找、同目标旧版与不同目标争同键的真实独立连接竞争、核对元数据、当前授权/CSRF/取锁后重验、撤销目标仍无资格、账号/邮箱/密码/auth_version/角色/head保持、原子回滚/忙碌、未知提交先核对、旧页敏感内容及两运行模式/Edge窗口键盘。既有审核与资料修正必须共用正确写入约定。当前无登记时不预建，未来登记及角色回归如实接续。
+
+只用本目录新虚构库、模拟SMTP和共同运行入口；不读个人库/配置/凭据、不发送真实邮件、不操作AutoDL。遵守不暂存Git边界，不运行会在临时仓库执行git add的test_git_checkout.py，明确记录该既有检查本轮未执行；其他必要检查按真实影响执行。
+
+先保存不能回写的首轮结论：通过/需修改/证据不足、适用断言的已测/失败/未测/后续接续、每个问题的ID/位置/严重度/来源/触发/预期实际/证据及是否需改动。证据不足不能冒充通过，修后通过不能改写首轮。规则违反按event_id+PC去重，ADR按event_id+AD去重；没有实际检查则留空，不编0。
+
+报告只能交给本条件开发/协调者。不要修代码、人工接受、标done或评另一故事；评审结束停下。以后若在本聊天复验，沿原问题ID另加轮次，不把它计成另一新聊天。
+
+界面记录（材料准备确认）：A于2026-11-25报告模型显示为“6.1sol”、推理强度“High”；这是用户界面转述，不是助手独立核验或模型后端版本承诺。开工前仍核对相同显示项，不符先停止。

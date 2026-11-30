@@ -1,0 +1,2444 @@
+--- a/backend/app/__init__.py
++++ b/backend/app/__init__.py
+@@ -14,6 +14,8 @@
+ from .api.membership_revocation import membership_revocation_api
+ from .api.email_change import email_change_api
+ from .api.password_reset import password_reset_api
++from .api.member_profile import member_profile_api
++from .api.servers import servers_api
+ from .config import ConfigurationError, PROJECT_ROOT, load_config
+ from .data.database import opened, teardown_db
+ from .data.migrations import upgrade, validate
+@@ -57,6 +59,8 @@
+     app.register_blueprint(membership_revocation_api)
+     app.register_blueprint(email_change_api)
+     app.register_blueprint(password_reset_api)
++    app.register_blueprint(member_profile_api)
++    app.register_blueprint(servers_api)
+     app.teardown_appcontext(teardown_db)
+ 
+     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+@@ -77,7 +81,7 @@
+     def frontend(path):
+         if path == "api" or path.startswith("api/"):
+             abort(404)
+-        if path in {"", "setup", "register", "login", "password-reset", "account", "membership", "management", "management/members", "platform-accounts"}:
++        if path in {"", "setup", "register", "login", "password-reset", "account", "membership", "management", "management/members", "platform-accounts", "servers", "management/servers"}:
+             if not (dist / "index.html").is_file():
+                 abort(503)
+             return send_from_directory(dist, "index.html")
+--- a/backend/app/api/member_profile.py
++++ b/backend/app/api/member_profile.py
+@@ -0,0 +1,29 @@
++from flask import Blueprint, g, jsonify, request
++
++from ..responses import success
++from ..services import member_profile
++from ..services.registration_inputs import RegistrationError
++
++member_profile_api = Blueprint('member_profile', __name__, url_prefix='/api/management/members/profiles')
++
++
++@member_profile_api.errorhandler(RegistrationError)
++def profile_error(error):
++    return jsonify(ok=False, code=error.code, message=error.message,
++                   field_errors=error.field_errors, request_id=g.request_id), error.status
++
++
++@member_profile_api.get('')
++def listing():
++    return success(member_profile.listing(has_query=bool(request.args)))
++
++
++@member_profile_api.get('/<int:account_id>')
++def read(account_id):
++    return success(member_profile.read(account_id, has_query=bool(request.args)))
++
++
++@member_profile_api.post('/<int:account_id>')
++def save(account_id):
++    return success(member_profile.save(account_id, request.get_json(), has_query=bool(request.args)),
++                   'PROFILE_UPDATED', '已核对资料已保存，当前关联已更新。')
+--- a/backend/app/api/servers.py
++++ b/backend/app/api/servers.py
+@@ -0,0 +1,23 @@
++from flask import Blueprint, g, jsonify, request
++
++from ..responses import success
++from ..services import servers
++from ..services.registration_inputs import RegistrationError
++
++servers_api = Blueprint('servers', __name__, url_prefix='/api')
++
++
++@servers_api.errorhandler(RegistrationError)
++def server_error(error):
++    return jsonify(ok=False, code=error.code, message=error.message,
++                   field_errors=error.field_errors, request_id=g.request_id), error.status
++
++
++@servers_api.get('/servers')
++def listing():
++    return success(servers.listing(request.args))
++
++
++@servers_api.post('/management/servers')
++def create():
++    return success(servers.create(request.get_json()), 'SERVER_CREATED', '服务器清单已保存。'), 201
+--- a/backend/app/data/member_profile.py
++++ b/backend/app/data/member_profile.py
+@@ -0,0 +1,15 @@
++"""只维护原已核对资料；外层服务负责事务，不创建身份或资料副本。"""
++
++from .membership_review import profile
++
++
++def targets(db):
++    return db.execute('SELECT account_id FROM verified_profiles ORDER BY account_id').fetchall()
++
++
++def update(db, account_id, platform, group, version, actor_id, now):
++    return db.execute(
++        'UPDATE verified_profiles SET platform_account=?,platform_key=?,research_group=?,'
++        'version=version+1,verified_by=?,verified_at=? WHERE account_id=? AND version=?',
++        (platform, platform, group, actor_id, now, account_id, version),
++    ).rowcount
+--- a/backend/app/data/servers.py
++++ b/backend/app/data/servers.py
+@@ -0,0 +1,22 @@
++"""服务器清单只登记名称及识别说明，不连接真实服务器。"""
++
++
++def public(row):
++    return {key: row[key] for key in ('id', 'name', 'description', 'version', 'updated_at')} | {
++        'enabled': bool(row['enabled']),
++    }
++
++
++def listing(db):
++    return [public(row) for row in db.execute(
++        'SELECT id, name, description, enabled, version, updated_at FROM servers ORDER BY id')]
++
++
++def insert(db, name, description, actor_id, now):
++    cursor = db.execute(
++        'INSERT INTO servers(name, description, created_by, created_at, enabled, version, updated_at) '
++        'VALUES(?, ?, ?, ?, 1, 1, ?)',
++        (name, description, actor_id, now, now),
++    )
++    return {'id': cursor.lastrowid, 'name': name, 'description': description,
++            'enabled': True, 'version': 1, 'updated_at': now}
+--- a/backend/app/services/member_profile.py
++++ b/backend/app/services/member_profile.py
+@@ -0,0 +1,82 @@
++"""关联核对保存：当前管理授权、资料版本和平台唯一在同一短事务核验。"""
++
++import sqlite3
++
++from ..data import auth as accounts, member_profile as data, membership
++from ..data.database import get_db, transaction
++from .auth import require_scope
++from .registration import iso, now_ms
++from .registration_inputs import RegistrationError
++
++
++def snapshot(db, account_id):
++    account = accounts.by_id(db, account_id)
++    row = data.profile(db, account_id)
++    if account is None or row is None:
++        raise RegistrationError('PROFILE_NOT_FOUND', '未找到该账号的已核对资料，请重新选择。', 404)
++    return {
++        'account_id': account_id, 'login_name': account['login_name'], 'email': account['email'],
++        'membership_status': account['membership_status'],
++        'role': 'head' if accounts.head_id(db) == account_id else account['management_role'],
++        'verified_profile': {key: row[key] for key in (
++            'platform_account', 'research_group', 'version', 'verified_by',
++        )} | {'verified_at': iso(row['verified_at'])},
++    }
++
++
++def no_query(has_query):
++    if has_query:
++        raise RegistrationError('VALIDATION_ERROR', '资料维护接口不接受额外查询字段。')
++
++
++def listing(*, has_query=False):
++    db = get_db()
++    with transaction(db, write=False):
++        require_scope(db, 'management')
++        no_query(has_query)
++        return {'members': [snapshot(db, row['account_id']) for row in data.targets(db)]}
++
++
++def read(account_id, *, has_query=False):
++    db = get_db()
++    with transaction(db, write=False):
++        require_scope(db, 'management')
++        no_query(has_query)
++        return snapshot(db, account_id)
++
++
++def details(payload):
++    if not isinstance(payload, dict) or set(payload) != {'platform_account', 'research_group', 'expected_version'}:
++        raise RegistrationError('VALIDATION_ERROR', '仅接受平台账号、课题组及当前资料版本；不能修改资格、角色或账号信息。')
++    fields = {}
++    for field, label in [('platform_account', '平台账号'), ('research_group', '课题组')]:
++        if not isinstance(payload[field], str) or not payload[field].strip():
++            fields[field] = f'请填写{label}，不能全为空白。'
++    version = payload['expected_version']
++    if type(version) is not int or version < 1:
++        fields['expected_version'] = '请核对最新已保存资料后再修改。'
++    if fields:
++        raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段。', field_errors=fields)
++    return payload['platform_account'].strip(), payload['research_group'].strip(), version
++
++
++def save(account_id, payload, *, has_query=False):
++    db = get_db()
++    try:
++        with transaction(db):
++            actor = require_scope(db, 'management')
++            no_query(has_query)
++            platform, group, version = details(payload)
++            current = data.profile(db, account_id)
++            if current is None:
++                raise RegistrationError('PROFILE_NOT_FOUND', '未找到该账号的已核对资料，请重新选择。', 404)
++            if current['version'] != version:
++                raise RegistrationError('PROFILE_VERSION_CONFLICT', '本次修改未保存；资料已变化，请核对最新内容后手动修改。', 409)
++            if membership.occupied(db, platform, account_id):
++                message = '该平台账号已有关联；本次修改未保存，请通过现实已有渠道核对。'
++                raise RegistrationError('PLATFORM_ACCOUNT_LINKED', message, 409, {'platform_account': message})
++            if data.update(db, account_id, platform, group, version, actor['id'], now_ms()) != 1:
++                raise RegistrationError('PROFILE_VERSION_CONFLICT', '本次修改未保存；请核对最新资料后手动修改。', 409)
++            return snapshot(db, account_id)
++    except sqlite3.IntegrityError:
++        raise RegistrationError('PROFILE_CONFLICT', '本次修改未保存，相关资料已回滚；请核对当前平台关联。', 409) from None
+--- a/backend/app/services/servers.py
++++ b/backend/app/services/servers.py
+@@ -0,0 +1,52 @@
++"""同一事务核对当前资格/角色并读取或保存；数据库保证并发唯一性。"""
++
++import sqlite3
++
++from ..data import servers as data
++from ..data.database import get_db, transaction
++from .auth import require_scope
++from .registration import iso, now_ms
++from .registration_inputs import RegistrationError
++
++
++def serialize(row):
++    """库存保持UTC毫秒；在对外服务边界复用既有Z时间契约。"""
++    return dict(row) | {'updated_at': iso(row['updated_at'])}
++
++
++def listing(parameters):
++    db = get_db()
++    with transaction(db, write=False):
++        require_scope(db, 'shared')
++        if parameters:
++            raise RegistrationError('VALIDATION_ERROR', '服务器清单不接受额外查询字段。')
++        return {'servers': [serialize(row) for row in data.listing(db)]}
++
++
++def details(payload):
++    if not isinstance(payload, dict) or not {'name'} <= set(payload) <= {'name', 'description'}:
++        raise RegistrationError('VALIDATION_ERROR', '登记只接受原平台完整名称和可选识别说明。',
++                                field_errors={'name': '请填写原平台完整名称。'})
++    name, description = payload['name'], payload.get('description', '')
++    fields = {}
++    if not isinstance(name, str) or not name.strip():
++        fields['name'] = '请填写原平台完整名称，不能全为空白。'
++    if not isinstance(description, str):
++        fields['description'] = '识别说明应为文字；不填写时请留空。'
++    if fields:
++        raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段。', field_errors=fields)
++    return name.strip(), description
++
++
++def create(payload):
++    db = get_db()
++    try:
++        with transaction(db):
++            actor = require_scope(db, 'management')
++            name, description = details(payload)
++            return {'server': serialize(data.insert(db, name, description, actor['id'], now_ms()))}
++    except sqlite3.IntegrityError as error:
++        if getattr(error, 'sqlite_errorname', '') != 'SQLITE_CONSTRAINT_UNIQUE':
++            raise
++        raise RegistrationError('SERVER_NAME_EXISTS', '该完整名称已登记，本次未新增。', 409,
++                                field_errors={'name': '去掉首尾空白后的完整名称不能重复，请先核对服务器列表。'}) from None
+--- a/backend/migrations/0006_servers.sql
++++ b/backend/migrations/0006_servers.sql
+@@ -0,0 +1,7 @@
++CREATE TABLE servers (
++    id INTEGER PRIMARY KEY,
++    name TEXT NOT NULL COLLATE BINARY UNIQUE CHECK(length(name) > 0),
++    description TEXT NOT NULL DEFAULT '',
++    created_by INTEGER NOT NULL REFERENCES accounts(id),
++    created_at INTEGER NOT NULL
++);
+--- a/backend/migrations/0007_server_initial_state.sql
++++ b/backend/migrations/0007_server_initial_state.sql
+@@ -0,0 +1,6 @@
++-- 0006仅支持新增，没有历史修改事件。旧项更新时间回填已有created_at，
++-- 表示目前唯一已知的持久化事件；不使用迁移时间冒充历史修改时间。
++ALTER TABLE servers ADD COLUMN enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0, 1));
++ALTER TABLE servers ADD COLUMN version INTEGER NOT NULL DEFAULT 1 CHECK(version >= 1);
++ALTER TABLE servers ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0 CHECK(updated_at >= 0);
++UPDATE servers SET updated_at = created_at;
+--- a/backend/tests/test_bootstrap_head.py
++++ b/backend/tests/test_bootstrap_head.py
+@@ -101,9 +101,10 @@
+         assert current.get('/api/me/membership-application').json['data']['application']['status'] == 'approved'
+         assert auth_post(current, 'logout').status_code == 200
+         assert current.get('/api/auth/context').status_code == 401
+-    # 1.6已交付成员处理，但匿名仍不能读取；未来业务仍不存在。
++    # 已交付成员及服务器清单，但匿名仍不能读取；角色交接未实现。
+     assert running.test_client().get('/api/management/members').status_code == 401
+-    for route in ['/api/management/head/transfer', '/api/servers']:
++    assert running.test_client().get('/api/servers').status_code == 401
++    for route in ['/api/management/head/transfer']:
+         assert running.test_client().get(route).status_code == 404
+     print('T02-C1/C2/C4：原API注册/登录/申请→CLI一次引导→关闭bootstrap正常工厂→双入口原密码同ID→退出；第三连接核对四对象。')
+ 
+--- a/backend/tests/test_boundaries.py
++++ b/backend/tests/test_boundaries.py
+@@ -28,12 +28,13 @@
+     upgrade(settings["DATABASE_PATH"])
+     application = create_app(settings)
+     with opened(settings["DATABASE_PATH"]) as db:
+-        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges", "membership_applications", "verified_profiles", "administration_head", "reset_grants"}
++        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges", "membership_applications", "verified_profiles", "administration_head", "reset_grants", "servers"}
+     client = application.test_client()
+     assert client.get("/api/system/status").json["data"]["mode"] == "bootstrap"
+     assert client.get("/api/system/status").json["data"]["mail_message"] == "邮件依赖未配置"
+     assert client.get('/api/management/members').status_code == 401
+-    for path in ("/api/servers", "/api/auth/register", "/api/management/administrators"):
++    assert client.get('/api/servers').status_code == 401
++    for path in ("/api/auth/register", "/api/management/administrators"):
+         assert client.get(path).status_code == 404
+     # 1.2正式引入POST登录；GET必须拒绝，不回退成页面。
+     response = client.get('/api/auth/login')
+--- a/backend/tests/test_email_change.py
++++ b/backend/tests/test_email_change.py
+@@ -226,5 +226,6 @@
+     assert login(app.test_client(), flow['email']).json['data']['account']['account_id'] == target
+     assert own.get('/api/me/account').headers['Cache-Control'] == 'no-store'
+     with opened(app.config['DATABASE_PATH']) as db:
+-        assert not db.execute("SELECT name FROM sqlite_master WHERE name IN ('servers','registrations')").fetchall()
++        assert not db.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
++        assert db.execute('SELECT count(*) FROM servers').fetchone()[0] == 0
+     print('正式撤销→本人换邮箱→有效成员新联系/停用提示→撤销本人403，head换址保持唯一归属；原资格/角色/profile/申请/登录版本保持。')
+--- a/backend/tests/test_integration_profiles_servers.py
++++ b/backend/tests/test_integration_profiles_servers.py
+@@ -0,0 +1,104 @@
++"""整合新增：两项功能与已接受邮箱/密码故事在同一原账号上的真实联动。"""
++import pytest
++from app import create_app
++from app.data.database import opened
++from test_auth import login
++from test_membership_review import setup
++from test_member_profile import profiles, post as profile_post, snapshot
++from test_servers import post as server_post
++from test_email_change import start as email_start, post as email_post, binding
++from test_password_reset import grant, complete, NEW_PASSWORD
++
++@pytest.mark.parametrize('kind', ['member', 'head'])
++def test_profile_email_reset_servers_original_identity_and_all_old_sessions(profiles, app, kind):
++    head, head_account, clients, accounts = profiles
++    owner = clients[0] if kind == 'member' else head
++    identity = accounts[0] if kind == 'member' else head_account
++    target = identity['id']
++    old_second = app.test_client()
++    assert login(old_second, identity['login_name']).status_code == 200
++    saved_server = server_post(head, {'name': '整合 原平台 A  B', 'description': '明确虚构联动说明'}).json['data']['server']
++    before = snapshot(app)
++    key = 'Integrated_Profile_' + kind
++    result = profile_post(head, target, key, '明确虚构整合组')
++    assert result.status_code == 200
++    after_profile = snapshot(app)
++    assert {k:v for k,v in before.items() if k != 'verified_profiles'} == {k:v for k,v in after_profile.items() if k != 'verified_profiles'}
++    assert owner.get('/api/servers').json['data']['servers'] == [saved_server]
++    viewer = clients[1]
++    assert viewer.get('/api/platform-accounts/lookup', query_string={'platform_account':key}).json['data']['contact']['email'] == identity['email']
++    email = 'integration-' + kind + '@example.org'
++    flow, code = email_start(app, owner, email)
++    assert email_post(owner, 'complete', binding(flow, code)).status_code == 200
++    assert viewer.get('/api/platform-accounts/lookup', query_string={'platform_account':key}).json['data']['contact']['email'] == email
++    assert snapshot(app)['verified_profiles'] == after_profile['verified_profiles']
++    reset = app.test_client()
++    _, _, capability = grant(app, reset, email)
++    assert complete(reset, capability).status_code == 200
++    for old in [owner, old_second]:
++        for path in ['/api/me/account', '/api/servers', '/api/management/members/profiles']:
++            response = old.get(path)
++            assert response.status_code == 401 and not response.json.get('data')
++        assert server_post(old, {'name':'不得写入'}).status_code == 401
++    fresh = app.test_client()
++    assert login(fresh, email, NEW_PASSWORD).json['data']['account']['account_id'] == target
++    assert fresh.get('/api/servers').json['data']['servers'] == [saved_server]
++    assert viewer.get('/api/servers').json['data']['servers'] == [saved_server]
++    after = snapshot(app)
++    assert after['servers'] == before['servers']
++    assert after['verified_profiles'] == after_profile['verified_profiles']
++    assert after['administration_head'] == before['administration_head']
++    original = next(x for x in before['accounts'] if x['id'] == target)
++    current = next(x for x in after['accounts'] if x['id'] == target)
++    changed = {'email','email_key','email_version','password_hash','auth_version'}
++    assert {k:v for k,v in current.items() if k not in changed} == {k:v for k,v in original.items() if k not in changed}
++    assert current['auth_version'] == original['auth_version'] + 1
++    assert current['email_version'] == original['email_version'] + 1
++    assert len(after['accounts']) == len(before['accounts']) and 'registrations' not in after
++    restarted = create_app({k:app.config[k] for k in ['APP_MODE','DATABASE_PATH','SECRET_KEY','OTP_HMAC_KEY']})
++    new = restarted.test_client()
++    assert login(new, identity['login_name'], NEW_PASSWORD).json['data']['account']['account_id'] == target
++    assert new.get('/api/servers').json['data']['servers'] == [saved_server]
++    with opened(app.config['DATABASE_PATH']) as third:
++        assert not third.execute('PRAGMA foreign_key_check').fetchall()
++    print('整合交叉：真实资料修改→换邮箱→重置→全部旧登录拒绝→新登录/重启同ID清单/资格/角色/head保持；虚构MockSMTP。')
++
++
++@pytest.mark.parametrize('same_name', [True, False])
++def test_servers_two_overlapping_independent_connections_third_read(profiles, app, monkeypatch, same_name):
++    from concurrent.futures import ThreadPoolExecutor
++    from contextlib import contextmanager
++    from threading import Barrier
++    from app.services import servers as service
++    head = profiles[0]
++    second = app.test_client()
++    assert login(second, 'Review_主管').status_code == 200
++    barrier = Barrier(2)
++    connections = []
++    original = service.transaction
++    @contextmanager
++    def overlapping(db, **kwargs):
++        connections.append(id(db))
++        barrier.wait(timeout=10)
++        with original(db, **kwargs):
++            yield db
++    monkeypatch.setattr(service, 'transaction', overlapping)
++    names = ['整合同名 A  B'] * 2 if same_name else ['整合不同名 A  B', '整合不同名 a  B']
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        jobs = [pool.submit(server_post, actor, {'name':name, 'description':'明确虚构竞争-'+str(i)}) for i,(actor,name) in enumerate(zip([head,second],names))]
++        results = [j.result(timeout=15) for j in jobs]
++    assert len(set(connections)) == 2
++    assert sorted(r.status_code for r in results) == ([201,409] if same_name else [201,201])
++    with opened(app.config['DATABASE_PATH']) as third:
++        rows = [dict(r) for r in third.execute('SELECT * FROM servers ORDER BY id')]
++        assert len(rows) == (1 if same_name else 2)
++        for i,response in enumerate(results):
++            if response.status_code != 201: continue
++            item = response.json['data']['server']
++            stored = next(x for x in rows if x['id'] == item['id'])
++            assert stored['name'] == names[i] and stored['description'] == '明确虚构竞争-'+str(i)
++            assert stored['enabled'] == stored['version'] == 1
++            assert stored['updated_at'] == stored['created_at']
++            assert service.iso(stored['updated_at']) == item['updated_at']
++        assert not third.execute('PRAGMA foreign_key_check').fetchall()
++    print('整合服务器独立连接/屏障重叠/第三连接：',same_name,[r.status_code for r in results],connections)
+--- a/backend/tests/test_member_profile.py
++++ b/backend/tests/test_member_profile.py
+@@ -0,0 +1,292 @@
++"""1.7：正常资料来自真实前序API/CLI，角色变更fixture明确标记为未来联动。"""
++from concurrent.futures import ThreadPoolExecutor, TimeoutError
++from contextlib import contextmanager
++import json
++import sqlite3
++from threading import Barrier, Event
++
++import pytest
++
++from app.data.database import opened, transaction
++from app.services import member_profile as service, membership_review as review_service
++from test_auth import login
++from test_membership import post as apply
++from test_membership_review import setup, post as review
++
++PATH = '/api/management/members/profiles'
++
++
++def post(client, target, platform='Updated17', group='明确虚构修正组', version=1, extra=None, query=''):
++    token = client.get('/api/auth/csrf').json['data']['csrf_token']
++    return client.post(f'{PATH}/{target}{query}', json=dict(platform_account=platform, research_group=group,
++        expected_version=version) | (extra or {}), headers={'X-CSRFToken': token})
++
++
++def snapshot(app):
++    with opened(app.config['DATABASE_PATH']) as db:
++        names = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
++        return {name: [dict(r) for r in db.execute('SELECT * FROM ' + name)] for name in names}
++
++
++@pytest.fixture
++def profiles(setup, app):
++    head, actor, clients, accounts = setup
++    for account in accounts:
++        assert review(head, account['id']).status_code == 200
++    return head, actor, clients, accounts
++
++
++@pytest.mark.parametrize('which', ['platform', 'group', 'both'])
++def test_real_original_profile_save_lookup_and_identity(profiles, app, which):
++    head, actor, clients, accounts = profiles
++    target = accounts[0]['id']
++    before = snapshot(app)
++    platform = 'Updated17' if which != 'group' else 'Platform14_0'
++    group = '明确虚构修正组' if which != 'platform' else '虚构申请组0'
++    assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account': 'Platform14_0'}).json['data']['contact']
++    saved = post(head, target, platform, group)
++    assert saved.status_code == 200 and saved.json['code'] == 'PROFILE_UPDATED'
++    p = saved.json['data']['verified_profile']
++    assert p['platform_account'] == platform and p['research_group'] == group and p['version'] == 2
++    assert p['verified_by'] == actor['id']
++    after = snapshot(app)
++    assert {k: v for k, v in before.items() if k != 'verified_profiles'} == {k: v for k, v in after.items() if k != 'verified_profiles'}
++    assert len(after['verified_profiles']) == len(before['verified_profiles'])
++    for old, new in zip(before['verified_profiles'], after['verified_profiles']):
++        if old['account_id'] != target:
++            assert old == new
++        else:
++            assert new['version'] == old['version'] + 1 and new['platform_key'] == platform
++    found = clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account': platform}).json['data']['contact']
++    assert found == dict(platform_account=platform, research_group=group, email=accounts[0]['email'], member_disabled=False)
++    if which != 'group':
++        assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'Platform14_0'}).json['data']['contact'] is None
++    # 整合2.1后servers已存在；资料维护仍不得创建/改变清单，登记尚未引入。
++    assert 'registrations' not in after and after['servers'] == before['servers'] == []
++    print('AC01/04/07/10：真实注册/申请/CLI/审核→资料更新→原P08查找，第三连接核对身份及其他全部表不变；无登记实体。')
++
++
++def test_revoked_real_reapplication_drafts_not_shared_and_profile_change_does_not_approve(profiles, app):
++    head, _, clients, accounts = profiles
++    a = accounts[0]['id']
++    token = head.get('/api/auth/csrf').json['data']['csrf_token']
++    assert head.post(f'/api/management/members/{a}/revoke', json={}, headers={'X-CSRFToken':token}).status_code == 200
++    assert apply(clients[0], dict(platform_account='UnverifiedDraft17', research_group='待核对草稿17', expected_version=2)).status_code == 200
++    assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'UnverifiedDraft17'}).json['data']['contact'] is None
++    assert post(head, a).status_code == 200
++    current = snapshot(app)
++    account = next(r for r in current['accounts'] if r['id'] == a)
++    application = next(r for r in current['membership_applications'] if r['account_id'] == a)
++    assert account['membership_status'] == 'revoked' and application['status'] == 'pending' and application['version'] == 3
++    assert clients[0].get('/api/platform-accounts/lookup', query_string={'platform_account':'Updated17'}).status_code == 403
++    contact = clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'Updated17'}).json['data']['contact']
++    assert contact['member_disabled'] is True and contact['email'] == accounts[0]['email']
++    assert review(head, a, 'rejected', 3, '本轮明确虚构未通过原因').status_code == 200
++    before = snapshot(app)
++    assert post(head, a, 'UpdatedAgain17', version=2).status_code == 200
++    after = snapshot(app)
++    assert after['membership_applications'] == before['membership_applications'] and after['accounts'] == before['accounts']
++    assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'UnverifiedDraft17'}).json['data']['contact'] is None
++    print('AC02/07：真实1.6撤销→原账号申请→1.7维护不恢复资格/不批准pending；拒绝草稿也不共享。')
++
++
++@pytest.mark.parametrize('field,value', [('platform_account',' \u3000\t'),('research_group',''),('research_group',None),
++    ('platform_account',17),('expected_version',True),('expected_version',None),('expected_version',0)])
++def test_invalid_fields_no_write(profiles, app, field, value):
++    head, _, _, accounts = profiles
++    before = snapshot(app)
++    result = post(head, accounts[0]['id'], extra={field:value})
++    assert result.status_code == 422 and field in result.json['field_errors']
++    assert snapshot(app) == before
++
++
++@pytest.mark.parametrize('extra', [{'role':'head'}, {'account_id':1}, {'email':'wrong@example.org'}, {'password':'not-a-real-secret'},
++    {'auth_version':99}, {'membership_status':'active'}, {'management_role':'admin'}, {'verified_by':1}, {'version':3}])
++def test_non_operation_fields_rejected(profiles, app, extra):
++    head, _, _, accounts = profiles
++    before = snapshot(app)
++    assert post(head, accounts[0]['id'], extra=extra).status_code == 422
++    assert snapshot(app) == before
++
++
++def test_input_exact_key_self_preserve_unique_and_long_special_text(profiles, app):
++    head, _, clients, accounts = profiles
++    a = accounts[0]['id']
++    before = snapshot(app)
++    assert post(head, a, 'Platform14_1').json['code'] == 'PLATFORM_ACCOUNT_LINKED'
++    assert snapshot(app) == before
++    assert post(head, a, '  Platform14_0\u3000', '  原账号只改课题组  ').status_code == 200
++    special = "Long17 ' OR 1=1; <script>window.injection17=1</script> " + '长平台' * 150
++    group = '<img src=x onerror=alert(1)> ' + '长课题组' * 150
++    assert post(head, a, ' ' + special + ' ', group, 2).status_code == 200
++    assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':special}).json['data']['contact']['research_group'] == group
++    assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':special.lower()}).json['data']['contact'] is None
++    assert len(snapshot(app)['accounts']) == len(before['accounts'])
++
++
++def test_authorization_privacy_csrf_and_read_only(profiles, app):
++    head, _, clients, accounts = profiles
++    target = accounts[0]['id']
++    before = snapshot(app)
++    for url in [PATH, f'{PATH}/{target}']:
++        r = head.get(url)
++        assert r.status_code == 200 and r.headers['Cache-Control'] == 'no-store'
++        assert 'password_hash' not in r.text and 'reason' not in r.text and 'proposed_' not in r.text
++    assert snapshot(app) == before
++    anonymous = app.test_client()
++    # pending/rejected保持真实申请，另建未审核身份。
++    from test_auth import register
++    pending = app.test_client()
++    register(app, pending, login_name='Pending17', email='pending17@example.org')
++    login(pending, 'Pending17')
++    assert apply(pending, dict(platform_account='PendingPlatform17',research_group='PendingGroup17',expected_version=None)).status_code == 200
++    for client, expected in [(anonymous,401), (pending,403), *[(c,403) for c in clients]]:
++        for url in [PATH, f'{PATH}/{target}', f'{PATH}/99999']:
++            r = client.get(url)
++            assert r.status_code == expected and not r.json.get('data') and r.headers['Cache-Control'] == 'no-store'
++            assert not any(marker in r.text for marker in ['Platform14_', 'apply14-', '虚构申请组'])
++        r = post(client, target, extra={'role':'head','account_id':1})
++        assert r.status_code == expected and not r.json.get('data')
++    current = snapshot(app)
++    for headers in [{}, {'X-CSRFToken':'wrong'}]:
++        assert head.post(f'{PATH}/{target}',json={},headers=headers).json['code'] == 'CSRF_INVALID'
++    assert post(head, target, query='?role=head').status_code == 422
++    assert head.get(f'{PATH}/{target}?role=head').status_code == 422
++    assert head.get(PATH+'?role=head').status_code == 422
++    assert head.get(f'{PATH}/99999').status_code == post(head,99999).status_code == 404
++    assert post(head, target, version=999).json['code'] == 'PROFILE_VERSION_CONFLICT'
++    assert snapshot(app) == current
++    with head.session_transaction() as cookie: cookie['auth_version'] += 1
++    assert head.get(PATH).json['code'] == post(head,target).json['code'] == 'SESSION_RESET'
++    assert snapshot(app) == current
++
++
++@pytest.mark.parametrize('same', [True, False])
++def test_independent_overlapping_updates_third_connection_complete_winner(profiles, app, monkeypatch, same):
++    head, actor, _, accounts = profiles
++    second = app.test_client(); assert login(second, 'Review_主管').status_code == 200
++    before = snapshot(app)
++    barrier = Barrier(2); connections = []; original = service.transaction
++    @contextmanager
++    def overlap(db, **kwargs):
++        connections.append(id(db)); barrier.wait(timeout=10)
++        with original(db, **kwargs): yield db
++    monkeypatch.setattr(service, 'transaction', overlap)
++    targets = [accounts[0]['id'], accounts[0 if same else 1]['id']]
++    platforms = ['WinnerA17','WinnerB17'] if same else ['Contested17','Contested17']
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        jobs = [pool.submit(post,c,target,p,f'ConcurrentGroup17-{i}') for i,(c,target,p) in enumerate(zip([head,second],targets,platforms))]
++        results = [job.result(timeout=15) for job in jobs]
++    assert sorted(r.status_code for r in results) == [200,409] and len(set(connections)) == 2
++    winner = next(r.json['data'] for r in results if r.status_code == 200)
++    index = next(i for i,r in enumerate(results) if r.status_code == 200)
++    with opened(app.config['DATABASE_PATH']) as third:
++        row = dict(third.execute('SELECT * FROM verified_profiles WHERE account_id=?',(winner['account_id'],)).fetchone())
++        assert row['platform_key'] == row['platform_account'] == platforms[index]
++        assert row['research_group'] == f'ConcurrentGroup17-{index}' and row['version'] == 2 and row['verified_by'] == actor['id']
++        assert winner['verified_profile']['verified_at'] == service.iso(row['verified_at'])
++        assert third.execute('SELECT count(*) FROM verified_profiles WHERE platform_key=?',(platforms[index],)).fetchone()[0] == 1
++        if not same:
++            loser = targets[1-index]
++            assert dict(third.execute('SELECT * FROM verified_profiles WHERE account_id=?',(loser,)).fetchone()) == next(p for p in before['verified_profiles'] if p['account_id']==loser)
++        assert not third.execute('PRAGMA foreign_key_check').fetchall()
++    print(json.dumps(dict(case='同目标同版本' if same else '不同目标同平台键',statuses=[r.status_code for r in results],connections=connections,third_checked=True)))
++
++
++@pytest.mark.parametrize('fault', ['exception', 'constraint'])
++def test_mid_write_fault_rolls_back_all_metadata_and_retest(profiles, app, monkeypatch, fault):
++    head, _, _, accounts = profiles
++    before = snapshot(app); original = service.data.update
++    def fail(*args):
++        original(*args)
++        raise (sqlite3.IntegrityError('fictional constraint') if fault == 'constraint' else RuntimeError('fictional fault'))
++    monkeypatch.setattr(service.data, 'update', fail)
++    assert post(head,accounts[0]['id']).status_code == (409 if fault=='constraint' else 500)
++    assert snapshot(app) == before
++    monkeypatch.setattr(service.data, 'update', original)
++    assert post(head,accounts[0]['id']).status_code == 200
++
++
++def test_database_busy_definite_no_write(profiles, app):
++    head, _, _, accounts = profiles
++    before = snapshot(app)
++    app.config['DB_BUSY_TIMEOUT_MS'] = 20
++    with opened(app.config['DATABASE_PATH']) as blocker, transaction(blocker):
++        result = post(head, accounts[0]['id'])
++        assert result.status_code == 503 and result.json['code'] == 'DATABASE_BUSY'
++    assert snapshot(app) == before
++
++
++@pytest.mark.parametrize('target_kind', ['head','admin'])
++def test_ordinary_admin_can_update_management_profiles_without_role_changes(profiles,app,target_kind):
++    head,actor,clients,accounts=profiles
++    admin_id=accounts[2]['id']
++    with opened(app.config['DATABASE_PATH']) as db,transaction(db):
++        db.execute("UPDATE accounts SET management_role='admin' WHERE id=?",(admin_id,))  # 非3.1真实任命
++    target=actor['id'] if target_kind=='head' else admin_id
++    before=snapshot(app)
++    result=post(clients[2],target,'ManagementTarget17_'+target_kind)
++    assert result.status_code==200
++    after=snapshot(app)
++    assert after['accounts']==before['accounts'] and after['administration_head']==before['administration_head']
++    assert result.json['data']['role']==target_kind
++
++
++@pytest.mark.parametrize('change,expected', [('demotion','FORBIDDEN'),('revocation','FORBIDDEN'),('auth_version','SESSION_RESET'),
++    ('profile_version','PROFILE_VERSION_CONFLICT'),('platform_occupied','PLATFORM_ACCOUNT_LINKED')])
++def test_waiting_write_rechecks_current_identity_profile_and_unique(profiles, app, monkeypatch, change, expected):
++    head, _, clients, accounts = profiles
++    admin, target = clients[2], accounts[0]['id']; admin_id=accounts[2]['id']
++    with opened(app.config['DATABASE_PATH']) as db, transaction(db):
++        db.execute("UPDATE accounts SET management_role='admin' WHERE id=?",(admin_id,))  # 明确未来角色fixture
++    entered=Event(); original=service.get_db
++    def traced():
++        db=original(); db.set_trace_callback(lambda sql: entered.set() if sql=='BEGIN IMMEDIATE' else None); return db
++    monkeypatch.setattr(service,'get_db',traced)
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        with opened(app.config['DATABASE_PATH']) as blocker, transaction(blocker):
++            job=pool.submit(post,admin,target)
++            assert entered.wait(10)
++            with pytest.raises(TimeoutError): job.result(timeout=.05)
++            if change=='demotion': blocker.execute("UPDATE accounts SET management_role='member',demotion_seq=demotion_seq+1 WHERE id=?",(admin_id,))
++            elif change=='revocation': blocker.execute("UPDATE accounts SET management_role='member',membership_status='revoked',revocation_seq=revocation_seq+1 WHERE id=?",(admin_id,))
++            elif change=='auth_version': blocker.execute('UPDATE accounts SET auth_version=auth_version+1 WHERE id=?',(admin_id,))
++            elif change=='profile_version': blocker.execute("UPDATE verified_profiles SET research_group='已先保存组17',version=version+1 WHERE account_id=?",(target,))
++            else: blocker.execute("UPDATE verified_profiles SET platform_account='Updated17',platform_key='Updated17',version=version+1 WHERE account_id=?",(admin_id,))
++        assert job.result(timeout=10).json['code']==expected
++    with opened(app.config['DATABASE_PATH']) as third:
++        profile=dict(third.execute('SELECT * FROM verified_profiles WHERE account_id=?',(target,)).fetchone())
++        assert profile['platform_account']=='Platform14_0' and profile['version']==(2 if change=='profile_version' else 1)
++
++
++@pytest.mark.parametrize('profile_first', [True,False])
++def test_real_reapproval_and_profile_use_same_version_source(profiles,app,monkeypatch,profile_first):
++    head, _, clients, accounts=profiles
++    target=accounts[0]['id']; token=head.get('/api/auth/csrf').json['data']['csrf_token']
++    assert head.post(f'/api/management/members/{target}/revoke',json={},headers={'X-CSRFToken':token}).status_code==200
++    assert apply(clients[0],dict(platform_account='Reapproved17',research_group='真实重审组17',expected_version=2)).status_code==200
++    second=app.test_client(); login(second,'Review_主管')
++    barrier=Barrier(2); release=Event(); connections=[]
++    def ordered(first):
++        @contextmanager
++        def operation(db,**kwargs):
++            connections.append(id(db));barrier.wait(timeout=10)
++            if not first: assert release.wait(10)
++            try:
++                with transaction(db,**kwargs): yield db
++            finally:
++                if first: release.set()
++        return operation
++    monkeypatch.setattr(service,'transaction',ordered(profile_first))
++    monkeypatch.setattr(review_service,'transaction',ordered(not profile_first))
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        update=pool.submit(post,head,target)
++        approve=pool.submit(review,second,target,'approved',3)
++        u,r=update.result(timeout=15),approve.result(timeout=15)
++    assert r.status_code==200 and u.status_code==(200 if profile_first else 409)
++    with opened(app.config['DATABASE_PATH']) as third:
++        row=dict(third.execute('SELECT * FROM verified_profiles WHERE account_id=?',(target,)).fetchone())
++        assert row['platform_key']=='Reapproved17' and row['research_group']=='真实重审组17'
++        assert row['version']==(3 if profile_first else 2)
++        assert third.execute('SELECT membership_status FROM accounts WHERE id=?',(target,)).fetchone()[0]=='active'
++    assert len(set(connections))==2
+--- a/backend/tests/test_membership_review.py
++++ b/backend/tests/test_membership_review.py
+@@ -118,7 +118,8 @@
+         assert account['management_role'] == 'member' and account['auth_version'] == 1
+         assert profile['research_group'] == ('重审组' if decision == 'approved' else '虚构申请组0')
+         assert len(third.execute('SELECT * FROM accounts').fetchall()) == 4
+-        assert not third.execute("SELECT name FROM sqlite_master WHERE name IN ('servers','registrations')").fetchall()
++        assert not third.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
++        assert third.execute('SELECT count(*) FROM servers').fetchone()[0] == 0
+     if decision == 'rejected': assert snapshot(app.config['DATABASE_PATH'])['verified_profiles'] == before['verified_profiles']
+ 
+ 
+--- a/backend/tests/test_membership_revocation.py
++++ b/backend/tests/test_membership_revocation.py
+@@ -75,7 +75,8 @@
+     assert revoke(head, target).json['code'] == 'ALREADY_REVOKED'
+     assert snapshot(app.config['DATABASE_PATH']) == after
+     with opened(app.config['DATABASE_PATH']) as third:
+-        assert not third.execute("SELECT name FROM sqlite_master WHERE name IN ('servers','registrations')").fetchall()
++        assert not third.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
++        assert third.execute('SELECT count(*) FROM servers').fetchone()[0] == 0
+         assert third.execute('PRAGMA foreign_key_check').fetchall() == []
+     print('AC02/04/07：正式撤销→旧Cookie新共享请求403/零共享，原ID/邮箱/hash/登录版本/profile/申请/head不变；有效对照可联系目标，重复无写入。')
+ 
+--- a/backend/tests/test_migrations.py
++++ b/backend/tests/test_migrations.py
+@@ -31,7 +31,7 @@
+     upgrade(path, directory=directory)
+     with opened(path) as db:
+         original = tuple(db.execute("SELECT * FROM schema_migrations").fetchone())
+-    (directory / "0006_probe.sql").write_text("CREATE TABLE probe(id INTEGER PRIMARY KEY, value TEXT); INSERT INTO probe VALUES(1, 'fictional');", encoding="utf-8")
++    (directory / f"{len(scripts()) + 1:04d}_probe.sql").write_text("CREATE TABLE probe(id INTEGER PRIMARY KEY, value TEXT); INSERT INTO probe VALUES(1, 'fictional');", encoding="utf-8")
+     result = upgrade(path, directory=directory)
+     assert result["version"] == len(scripts()) + 1 and result["applied"] == 1
+     with opened(path) as db:
+@@ -47,7 +47,7 @@
+     directory = chain_at(tmp_path)
+     path = tmp_path / "failure.sqlite3"
+     upgrade(path, directory=directory)
+-    (directory / "0006_broken.sql").write_text("CREATE TABLE partial(id INTEGER); INSERT INTO nonexistent VALUES(1);", encoding="utf-8")
++    (directory / f"{len(scripts()) + 1:04d}_broken.sql").write_text("CREATE TABLE partial(id INTEGER); INSERT INTO nonexistent VALUES(1);", encoding="utf-8")
+     with pytest.raises(sqlite3.DatabaseError):
+         upgrade(path, directory=directory)
+     with opened(path) as db:
+@@ -57,7 +57,7 @@
+         with pytest.raises(MigrationError, match="尚未完成"):
+             validate(db, directory)
+     # 修复尚未应用的脚本并重测；已应用脚本不得改写。
+-    (directory / "0006_broken.sql").write_text("CREATE TABLE recovered(id INTEGER);", encoding="utf-8")
++    (directory / f"{len(scripts()) + 1:04d}_broken.sql").write_text("CREATE TABLE recovered(id INTEGER);", encoding="utf-8")
+     assert upgrade(path, directory=directory)["version"] == len(scripts()) + 1
+ 
+ 
+@@ -105,7 +105,7 @@
+     directory = chain_at(tmp_path)
+     path = tmp_path / "unsafe.sqlite3"
+     upgrade(path, directory=directory)
+-    (directory / "0006_unsafe.sql").write_text(sql, encoding="utf-8")
++    (directory / f"{len(scripts()) + 1:04d}_unsafe.sql").write_text(sql, encoding="utf-8")
+     with pytest.raises(MigrationError):
+         upgrade(path, directory=directory)
+     with opened(path) as db:
+@@ -119,6 +119,6 @@
+     with pytest.raises(MigrationError, match="拒绝覆盖"):
+         upgrade(path)
+     directory = chain_at(tmp_path)
+-    (directory / "0007_gap.sql").write_text("SELECT 1;", encoding="utf-8")
++    (directory / f"{len(scripts()) + 2:04d}_gap.sql").write_text("SELECT 1;", encoding="utf-8")
+     with pytest.raises(MigrationError, match="连续递增"):
+         scripts(directory)
+--- a/backend/tests/test_password_reset.py
++++ b/backend/tests/test_password_reset.py
+@@ -10,7 +10,7 @@
+ 
+ from app import create_app
+ from app.data.database import opened
+-from app.data.migrations import MIGRATIONS, upgrade, validate
++from app.data.migrations import MIGRATIONS, scripts, upgrade, validate
+ from app.infrastructure.mail import MailDependency
+ from app.services import password_reset as service
+ from test_auth import register, login
+@@ -341,9 +341,9 @@
+     with opened(old) as db:
+         db.execute("INSERT INTO accounts(login_name,login_key,email,email_key,password_hash,created_at) VALUES('Old19','old19','old19@example.org','old19@example.org','fictional-hash',1)")
+         original=[tuple(r) for r in db.execute('SELECT * FROM accounts')]
+-    result=upgrade(old); assert result['version']==5 and result['applied']==1 and result['backup']
++    result=upgrade(old); assert result['version']==len(scripts()) and result['applied']==len(scripts())-4 and result['backup']
+     with opened(old) as db:
+-        assert validate(db)==5 and [tuple(r) for r in db.execute('SELECT * FROM accounts')]==original
++        assert validate(db)==len(scripts()) and [tuple(r) for r in db.execute('SELECT * FROM accounts')]==original
+         assert db.execute('SELECT count(*) FROM reset_grants').fetchone()[0]==0
+         with pytest.raises(sqlite3.IntegrityError):
+             db.execute("INSERT INTO reset_grants(token_hash,account_id,email_version,auth_version,challenge_id,expires_at) VALUES('fictional',999,1,1,999,1)")
+--- a/backend/tests/test_platform_lookup.py
++++ b/backend/tests/test_platform_lookup.py
+@@ -39,7 +39,8 @@
+         assert response.headers['Cache-Control'] == 'no-store'
+     assert snapshot(app.config['DATABASE_PATH']) == before
+     with opened(app.config['DATABASE_PATH']) as third:
+-        assert not third.execute("SELECT name FROM sqlite_master WHERE name IN ('servers','registrations')").fetchall()
++        assert not third.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
++        assert third.execute('SELECT count(*) FROM servers').fetchone()[0] == 0
+         assert third.execute('PRAGMA foreign_key_check').fetchall() == []
+     print('AC01/02/07/08/10：原注册→申请→CLI→真实审核两成员，精确联系信息及第三连接只读核对。')
+ 
+--- a/backend/tests/test_registration.py
++++ b/backend/tests/test_registration.py
+@@ -269,8 +269,8 @@
+         assert post(client,'start',{**DETAILS,**extra}).status_code == 422
+     assert not rows(app,'email_flows')
+     assert client.get('/api/management/members').status_code == 401
+-    for path in ('/api/servers','/api/auth/login'):
+-        assert client.get(path).status_code == 404
++    assert client.get('/api/servers').status_code == 401
++    assert client.get('/api/auth/login').status_code == 404
+     # 1.3引入本人申请；未登录明确401，不能回退成网页。
+     assert client.get('/api/me/membership-application').status_code == 401
+ 
+--- a/backend/tests/test_servers.py
++++ b/backend/tests/test_servers.py
+@@ -0,0 +1,238 @@
++"""真实注册→申请→引导/审核后使用清单；管理员提升为受控夹具。"""
++
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++import shutil
++import sqlite3
++from threading import Barrier, Event
++
++import pytest
++
++from app import create_app
++from app.data import servers as data
++from app.data.database import opened, transaction
++from app.data.migrations import MIGRATIONS, scripts, upgrade, validate
++from app.services import servers as service
++from test_auth import register, login
++from test_membership_review import setup, post as review
++
++
++def post(client, payload=None, *, csrf=True):
++    headers = {'X-CSRFToken': client.get('/api/auth/csrf').json['data']['csrf_token']} if csrf else {}
++    return client.post('/api/management/servers', json=payload if payload is not None else {'name': '虚构 A  服务器'}, headers=headers)
++
++
++@pytest.fixture
++def directory(setup, app):
++    head, _, clients, accounts = setup
++    for account in accounts[:2]:
++        assert review(head, account['id']).status_code == 200
++    # 本次不实现角色任免；只为覆盖既有管理员权限解析使用受控夹具。
++    with opened(app.config['DATABASE_PATH']) as db, transaction(db):
++        db.execute("UPDATE accounts SET management_role='admin' WHERE id=?", (accounts[0]['id'],))
++    return head, clients[0], clients[1], clients[2], accounts
++
++
++def stored(app):
++    with opened(app.config['DATABASE_PATH']) as db:
++        return [dict(row) for row in db.execute('SELECT * FROM servers ORDER BY id')]
++
++
++def test_head_admin_create_second_member_read_and_restart(directory, app):
++    head, admin, member, _, _ = directory
++    assert member.get('/api/servers').json['data'] == {'servers': []}
++    first = post(head, {'name': ' \u3000原平台 A  B\u0085', 'description': '虚构识别说明\n机架 02'})
++    assert first.status_code == 201
++    server = first.json['data']['server']
++    assert server['name'] == '原平台 A  B'
++    second = post(admin, {'name': '原平台 a  B'})
++    assert second.status_code == 201
++    assert second.json['data']['server']['name'] == '原平台 a  B'
++    assert second.json['data']['server']['description'] == ''
++    expected = [server, second.json['data']['server']]
++    for actor in (head, admin, member):
++        response = actor.get('/api/servers')
++        assert response.status_code == 200 and response.json['data']['servers'] == expected
++        assert response.headers['Cache-Control'] == 'no-store'
++    with opened(app.config['DATABASE_PATH']) as db:
++        assert validate(db) == len(scripts()) and db.execute('PRAGMA foreign_key_check').fetchall() == []
++    # 新工厂、新连接、新登录，既有记录及ID保留，不借用旧客户端内存。
++    restarted = create_app({key: app.config[key] for key in
++        ('APP_MODE', 'DATABASE_PATH', 'SECRET_KEY', 'OTP_HMAC_KEY')})
++    other = restarted.test_client()
++    assert login(other, 'Review_申请1').status_code == 200
++    assert other.get('/api/servers').json['data']['servers'] == expected
++
++
++@pytest.mark.parametrize('payload', [{}, {'name': ''}, {'name': ' \u3000\t\u0085'}, {'name': None},
++    {'name': 1}, {'name': []}, [], 'server', {'name': 'X', 'description': None},
++    {'name': 'X', 'description': {}}, {'name': 'X', 'role': 'admin'}, {'name': 'X', 'id': 99}])
++def test_validation_no_partial_record(directory, app, payload):
++    response = post(directory[0], payload)
++    assert response.status_code == 422 and response.json['code'] == 'VALIDATION_ERROR'
++    assert stored(app) == []
++
++
++def test_exact_name_duplicates_and_no_truncation(directory, app):
++    head = directory[0]
++    assert post(head, {'name': '  A  B\u3000'}).status_code == 201
++    duplicate = post(head, {'name': '\u0085A  B\u001c', 'description': '不覆盖原说明'})
++    assert duplicate.status_code == 409 and duplicate.json['code'] == 'SERVER_NAME_EXISTS'
++    for name in ['a  B', 'A B', '\ufeffA  B\ufeff', "' OR 1=1 --", '<script>虚构</script>' + '全名' * 200]:
++        description = '<img src=x onerror=alert(1)>\n' + '说明' * 300
++        response = post(head, {'name': name, 'description': description})
++        assert response.status_code == 201
++        assert response.json['data']['server']['name'] == name
++        assert response.json['data']['server']['description'] == description
++    assert len(stored(app)) == 6 and stored(app)[0]['description'] == ''
++
++
++@pytest.mark.parametrize('identity', ['anonymous', 'none', 'pending', 'rejected', 'revoked', 'revoked_admin', 'reset', 'bootstrap'])
++def test_invalid_members_cannot_read_or_write_no_leakage(directory, app, identity):
++    head, admin, member, pending, accounts = directory
++    assert post(head, {'name': '不可泄露服务器名称', 'description': '不可泄露识别说明'}).status_code == 201
++    actor, expected = member, 403
++    if identity == 'anonymous':
++        actor, expected = app.test_client(), 401
++    elif identity == 'none':
++        actor = app.test_client()
++        register(app, actor, login_name='Server_None', email='server-none@example.org')
++        assert login(actor, 'Server_None').status_code == 200
++    elif identity in {'pending', 'rejected'}:
++        actor = pending
++        if identity == 'rejected':
++            assert review(head, accounts[2]['id'], 'rejected', reason='虚构未通过').status_code == 200
++    elif identity == 'reset':
++        with actor.session_transaction() as session:
++            session['auth_version'] += 1
++        expected = 401
++    elif identity == 'bootstrap':
++        app.config['APP_MODE'] = 'bootstrap'
++        actor = head
++    else:
++        actor = admin if identity == 'revoked_admin' else member
++        account = accounts[0] if identity == 'revoked_admin' else accounts[1]
++        with opened(app.config['DATABASE_PATH']) as db, transaction(db):
++            db.execute("UPDATE accounts SET membership_status='revoked',management_role='member' WHERE id=?", (account['id'],))
++    before = stored(app)
++    for response in [actor.get('/api/servers'), post(actor, {'name': '不允许新增'})]:
++        assert response.status_code == expected
++        assert '不可泄露' not in response.get_data(as_text=True)
++    assert stored(app) == before
++
++
++def test_member_cannot_add_forged_role_csrf_and_unimplemented_operations(directory, app):
++    head, _, member, _, _ = directory
++    for payload in [{'name': 'X'}, {'name': 'X', 'management_role': 'head'}]:
++        with member.session_transaction() as session:
++            session['role'] = 'head'
++        assert post(member, payload).status_code == 403
++    assert post(head, csrf=False).status_code == 422
++    assert stored(app) == []
++    assert head.get('/api/servers?role=admin').status_code == 422
++    assert member.post('/api/servers', json={'name': 'X'}).status_code != 201
++    for method in ('patch', 'put', 'delete'):
++        token = head.get('/api/auth/csrf').json['data']['csrf_token']
++        assert getattr(head, method)('/api/management/servers/1', json={}, headers={'X-CSRFToken': token}).status_code == 404
++    assert stored(app) == []
++
++
++def test_concurrent_duplicate_one_winner(directory, app):
++    barrier = Barrier(2)
++    def create(actor):
++        barrier.wait(timeout=5)
++        return post(actor, {'name': '  并发同名  '}).status_code
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        results = list(pool.map(create, directory[:2]))
++    assert sorted(results) == [201, 409]
++    assert len(stored(app)) == 1 and stored(app)[0]['name'] == '并发同名'
++
++
++def test_real_revocation_old_member_session_loses_list_and_create(directory, app):
++    head, _, member, _, accounts = directory
++    assert post(head).status_code == 201
++    assert member.get('/api/servers').status_code == 200
++    token = head.get('/api/auth/csrf').json['data']['csrf_token']
++    assert head.post(f"/api/management/members/{accounts[1]['id']}/revoke", json={}, headers={'X-CSRFToken': token}).status_code == 200
++    assert member.get('/api/servers').status_code == 403
++    assert post(member).status_code == 403
++    assert len(stored(app)) == 1
++
++
++def test_write_busy_does_not_save_and_can_retry(directory, app):
++    app.config['DB_BUSY_TIMEOUT_MS'] = 10
++    with opened(app.config['DATABASE_PATH']) as blocker, transaction(blocker):
++        response = post(directory[0])
++        assert response.status_code == 503 and response.json['code'] == 'DATABASE_BUSY'
++        assert stored(app) == []
++    assert post(directory[0]).status_code == 201
++    assert len(stored(app)) == 1
++
++
++def test_failure_rolls_back_and_manual_retry(directory, app, monkeypatch):
++    original = data.insert
++    def broken(*args):
++        original(*args)
++        raise sqlite3.OperationalError('simulated storage failure')
++    monkeypatch.setattr(data, 'insert', broken)
++    response = post(directory[0])
++    assert response.status_code == 503 and stored(app) == []
++    monkeypatch.setattr(data, 'insert', original)
++    assert post(directory[0]).status_code == 201 and len(stored(app)) == 1
++    monkeypatch.setattr(data, 'listing', lambda _db: (_ for _ in ()).throw(sqlite3.OperationalError('simulated read failure')))
++    failed = directory[2].get('/api/servers')
++    assert failed.status_code == 503 and failed.json['code'] == 'DATABASE_UNAVAILABLE'
++    assert 'data' not in failed.json
++
++
++@pytest.mark.parametrize('change,expected', [('demote', 403), ('revoke', 403), ('reset', 401)])
++def test_waiting_writer_rechecks_latest_permission(directory, app, monkeypatch, change, expected):
++    _, admin, _, _, accounts = directory
++    entered = Event()
++    original = service.get_db
++    def traced():
++        db = original()
++        db.set_trace_callback(lambda sql: entered.set() if sql == 'BEGIN IMMEDIATE' else None)
++        return db
++    monkeypatch.setattr(service, 'get_db', traced)
++    with opened(app.config['DATABASE_PATH']) as blocker:
++        blocker.execute('BEGIN IMMEDIATE')
++        with ThreadPoolExecutor(max_workers=1) as pool:
++            future = pool.submit(post, admin)
++            try:
++                assert entered.wait(3)
++                if change == 'demote':
++                    blocker.execute("UPDATE accounts SET management_role='member' WHERE id=?", (accounts[0]['id'],))
++                elif change == 'revoke':
++                    blocker.execute("UPDATE accounts SET membership_status='revoked',management_role='member' WHERE id=?", (accounts[0]['id'],))
++                else:
++                    blocker.execute('UPDATE accounts SET auth_version=auth_version+1 WHERE id=?', (accounts[0]['id'],))
++            finally:
++                blocker.execute('COMMIT')
++            assert future.result(timeout=8).status_code == expected
++    assert stored(app) == []
++
++
++def test_upgrade_v5_backup_preserves_old_data_and_repeat(tmp_path):
++    old = tmp_path / 'old-chain'
++    old.mkdir()
++    for path in sorted(MIGRATIONS.glob('*.sql'))[:5]:
++        shutil.copyfile(path, old / path.name)
++    database = tmp_path / 'v5.sqlite3'
++    assert upgrade(database, directory=old)['version'] == 5
++    with opened(database) as db:
++        db.execute("INSERT INTO accounts(login_name,login_key,email,email_key,password_hash,created_at) VALUES('Migration_Y','migration_y','migration-y@example.org','migration-y@example.org','fixture-hash',1)")
++        original_account = tuple(db.execute('SELECT * FROM accounts').fetchone())
++        before = [tuple(row) for row in db.execute('SELECT * FROM schema_migrations')]
++    result = upgrade(database)
++    assert result['version'] == len(scripts()) and result['applied'] == len(scripts()) - 5 and Path(result['backup']).is_file()
++    with opened(result['backup']) as backup:
++        assert validate(backup, old) == 5
++        assert tuple(backup.execute('SELECT * FROM accounts').fetchone()) == original_account
++        assert backup.execute("SELECT name FROM sqlite_master WHERE name='servers'").fetchone() is None
++    with opened(database) as db:
++        assert validate(db) == len(scripts())
++        assert tuple(db.execute('SELECT * FROM accounts').fetchone()) == original_account
++        assert [tuple(row) for row in db.execute('SELECT * FROM schema_migrations WHERE version<=5')] == before
++        assert db.execute('SELECT count(*) FROM servers').fetchone()[0] == 0
++    assert upgrade(database)['applied'] == 0
+--- a/backend/tests/test_servers_fix01.py
++++ b/backend/tests/test_servers_fix01.py
+@@ -0,0 +1,98 @@
++"""Y21-F01/Y21-E01：同一测试保留修前失败及修后重测。"""
++
++from pathlib import Path
++import shutil
++import sqlite3
++
++import pytest
++
++from app.data.database import opened, transaction
++from app.data.migrations import MIGRATIONS, upgrade, validate
++from app.services.registration import iso
++from test_servers import directory, post
++from test_membership_review import setup
++
++
++def test_y21_f01_saved_object_fields_and_another_member(directory, app):
++    head, _, member, _, _ = directory
++    response = post(head, {'name': '修复核验 原平台 A  B', 'description': '明确虚构说明'})
++    assert response.status_code == 201
++    server = response.json['data']['server']
++    assert {'enabled', 'version', 'updated_at'} <= set(server), 'Y21-F01/Y21-E01：保存结果缺少原契约初始对象字段'
++    assert server['enabled'] is True and server['version'] == 1
++    assert isinstance(server['updated_at'], str) and server['updated_at'].endswith('Z')
++    assert member.get('/api/servers').json['data']['servers'] == [server]
++    with opened(app.config['DATABASE_PATH']) as db:
++        saved = dict(db.execute('SELECT * FROM servers WHERE id=?', (server['id'],)).fetchone())
++        assert saved['enabled'] == 1 and saved['version'] == 1
++        assert type(saved['updated_at']) is int and saved['updated_at'] == saved['created_at']
++        assert iso(saved['updated_at']) == server['updated_at']
++
++
++def test_y21_f01_read_duplicate_and_other_create_never_mutate_saved_fields(directory, app):
++    head, admin, member, _, _ = directory
++    original = post(head, {'name': '保持 A  B', 'description': '原说明'}).json['data']['server']
++    assert post(admin, {'name': ' 保持 A  B ', 'description': '不得覆盖'}).status_code == 409
++    assert post(admin, {'name': '另一个服务器'}).status_code == 201
++    for _ in range(3):
++        assert member.get('/api/servers').json['data']['servers'][0] == original
++    with opened(app.config['DATABASE_PATH']) as db:
++        row = dict(db.execute('SELECT * FROM servers WHERE id=?', (original['id'],)).fetchone())
++        assert {key: row[key] for key in ('id', 'name', 'description', 'enabled', 'version')} == {key: original[key] for key in ('id', 'name', 'description', 'enabled', 'version')}
++        assert iso(row['updated_at']) == original['updated_at']
++
++
++@pytest.mark.parametrize('extra', [{'enabled': False}, {'version': 99}, {'updated_at': 1}])
++def test_y21_f01_initial_values_not_client_controlled(directory, app, extra):
++    response = post(directory[0], {'name': '不能伪造初始字段', **extra})
++    assert response.status_code == 422
++    with opened(app.config['DATABASE_PATH']) as db:
++        assert db.execute('SELECT count(*) FROM servers').fetchone()[0] == 0
++
++
++def test_y21_f01_v6_upgrade_backup_history_preservation_and_idempotence(tmp_path):
++    chain = tmp_path / 'v6-chain'; chain.mkdir()
++    original_scripts = sorted(MIGRATIONS.glob('*.sql'))[:6]
++    for file in original_scripts:
++        shutil.copyfile(file, chain / file.name)
++    path = tmp_path / 'legacy.sqlite3'
++    assert upgrade(path, directory=chain)['version'] == 6
++    with opened(path) as db, transaction(db):
++        db.execute("INSERT INTO accounts(id,login_name,login_key,email,email_key,password_hash,created_at,membership_status,management_role) VALUES(7,'Fix_head','fix_head','fix-head@example.org','fix-head@example.org','fictional-fixture',123456,'active','admin')")
++        db.execute("INSERT INTO verified_profiles VALUES(7,'Fix_platform','Fix_platform','明确虚构组',1,7,123456)")
++        db.execute('INSERT INTO administration_head VALUES(1,7,1)')
++        db.execute("INSERT INTO servers(id,name,description,created_by,created_at) VALUES(21,'历史 A  B','历史说明',7,123456)")
++        before = {table: [tuple(row) for row in db.execute('SELECT * FROM ' + table)] for table in
++                  ['accounts', 'verified_profiles', 'administration_head', 'schema_migrations', 'servers']}
++    result = upgrade(path)
++    assert result['version'] == 7 and result['applied'] == 1 and Path(result['backup']).is_file()
++    with opened(result['backup']) as backup:
++        assert validate(backup, chain) == 6
++        for table, rows in before.items():
++            assert [tuple(row) for row in backup.execute('SELECT * FROM ' + table)] == rows
++    with opened(path) as db:
++        assert validate(db) == 7
++        for table in ['accounts', 'verified_profiles', 'administration_head']:
++            assert [tuple(row) for row in db.execute('SELECT * FROM ' + table)] == before[table]
++        assert [tuple(row) for row in db.execute('SELECT * FROM schema_migrations WHERE version<=6')] == before['schema_migrations']
++        row = db.execute('SELECT * FROM servers WHERE id=21').fetchone()
++        assert tuple(row)[:len(before['servers'][0])] == before['servers'][0]
++        assert row['enabled'] == 1 and row['version'] == 1 and row['updated_at'] == row['created_at'] == 123456
++        all_rows = [tuple(row) for row in db.execute('SELECT * FROM servers')]
++    assert upgrade(path)['applied'] == 0
++    with opened(path) as db:
++        assert [tuple(row) for row in db.execute('SELECT * FROM servers')] == all_rows
++        for sql in ["UPDATE servers SET enabled=2", "UPDATE servers SET version=0", "UPDATE servers SET updated_at=-1"]:
++            with pytest.raises(sqlite3.IntegrityError):
++                db.execute(sql)
++        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
++
++
++def test_y21_f01_empty_initialization_and_repeat(tmp_path):
++    path = tmp_path / 'empty.sqlite3'
++    assert upgrade(path)['version'] == 7
++    assert upgrade(path)['applied'] == 0
++    with opened(path) as db:
++        assert validate(db) == 7
++        assert {'enabled', 'version', 'updated_at'} <= {row['name'] for row in db.execute('PRAGMA table_info(servers)')}
++        assert db.execute('SELECT count(*) FROM servers').fetchone()[0] == 0
+--- a/backend/tests/test_servers_fix02.py
++++ b/backend/tests/test_servers_fix02.py
+@@ -0,0 +1,51 @@
++"""Y21-F03：ISO对外契约与库存UTC毫秒分开验证，不改库存及迁移。"""
++
++from datetime import datetime, timezone, timedelta
++import re
++
++import pytest
++
++from app import create_app
++from app.data.database import opened
++from app.services import servers as service
++from app.services.registration import iso
++from test_auth import login
++from test_membership_review import setup
++from test_servers import directory, post
++
++
++@pytest.mark.parametrize('ms,expected', [
++    (0, '1970-01-01T00:00:00.000Z'),
++    (1, '1970-01-01T00:00:00.001Z'),
++    (1795967999999, '2026-11-29T15:59:59.999Z'),
++    (1795968000001, '2026-11-29T16:00:00.001Z'),
++    (1795996799999, '2026-11-29T23:59:59.999Z'),
++    (1795996800001, '2026-11-30T00:00:00.001Z'),
++])
++def test_y21_f03_created_and_read_iso_exact_database_ms(directory, app, monkeypatch, ms, expected):
++    monkeypatch.setattr(service, 'now_ms', lambda: ms)
++    response = post(directory[0], {'name': 'F03毫秒边界 ' + str(ms)})
++    assert response.status_code == 201
++    saved = response.json['data']['server']
++    assert isinstance(saved['updated_at'], str)
++    assert re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z', saved['updated_at'])
++    assert saved['updated_at'] == expected == iso(ms)
++    decoded = datetime.fromisoformat(saved['updated_at'])
++    delta = decoded - datetime(1970, 1, 1, tzinfo=timezone.utc)
++    assert delta // timedelta(milliseconds=1) == ms
++    for actor in directory[:3]:
++        result = actor.get('/api/servers')
++        assert result.status_code == 200 and result.json['data']['servers'] == [saved]
++    with opened(app.config['DATABASE_PATH']) as db:
++        row = dict(db.execute('SELECT * FROM servers WHERE id=?', (saved['id'],)).fetchone())
++        assert type(row['updated_at']) is int and row['updated_at'] == row['created_at'] == ms
++        assert db.execute('SELECT typeof(updated_at) FROM servers').fetchone()[0] == 'integer'
++    assert post(directory[0], {'name': 'F03毫秒边界 ' + str(ms)}).status_code == 409
++    for _ in range(2):
++        assert directory[2].get('/api/servers').json['data']['servers'] == [saved]
++    restarted = create_app({key: app.config[key] for key in ['APP_MODE', 'DATABASE_PATH', 'SECRET_KEY', 'OTP_HMAC_KEY']})
++    actor = restarted.test_client()
++    assert login(actor, 'Review_申请1').status_code == 200
++    assert actor.get('/api/servers').json['data']['servers'] == [saved]
++    with opened(app.config['DATABASE_PATH']) as db:
++        assert dict(db.execute('SELECT * FROM servers WHERE id=?', (saved['id'],)).fetchone()) == row
+--- a/frontend/src/App.vue
++++ b/frontend/src/App.vue
+@@ -53,6 +53,7 @@
+       <p class="brand">服务器资源登记</p>
+       <template v-if="state.status === 'authenticated' && state.account">
+         <p class="nav-identity sensitive">当前登录：{{ state.account.login_name }}</p>
++        <RouterLink v-if="state.permissions?.shared" to="/servers" class="navigation" active-class="selected">服务器列表</RouterLink>
+         <RouterLink v-if="state.permissions?.shared" to="/platform-accounts" class="navigation" active-class="selected">账号查找</RouterLink>
+         <RouterLink to="/account" class="navigation" active-class="selected">我的账号</RouterLink>
+         <RouterLink to="/membership" class="navigation" active-class="selected">成员资格</RouterLink>
+--- a/frontend/src/components/MemberProfilePanel.vue
++++ b/frontend/src/components/MemberProfilePanel.vue
+@@ -0,0 +1,70 @@
++<script setup>
++import { nextTick, onBeforeUnmount, watch } from 'vue'
++import { auth } from '../auth.js'
++import { createProfile } from '../member-profile.js'
++import StatusNotice from './StatusNotice.vue'
++const model = createProfile(auth)
++const { state } = model
++const memberships = { active: '有效成员', revoked: '成员资格已撤销', none: '尚未获得成员资格' }
++const roles = { member: '普通成员', admin: '管理员', head: '主管理员' }
++const time = value => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(value))
++watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.management], () => {
++  if (auth.state.status === 'authenticated' && auth.state.permissions?.management && !state.busy) void model.resume()
++}, { immediate: true, flush: 'sync' })
++async function choose(id) { if (await model.select(id)) { await nextTick(); document.getElementById('profile-target')?.focus() } }
++async function submit() {
++  await model.submit(); await nextTick()
++  const field = Object.keys(state.fields).find(key => ['platform_account', 'research_group'].includes(key))
++  document.getElementById(field ? `profile-${field}` : 'profile-feedback')?.focus()
++}
++onBeforeUnmount(model.dispose)
++</script>
++
++<template>
++  <section v-if="auth.state.status === 'authenticated' && auth.state.permissions?.management" class="panel profile-panel sensitive">
++    <h2>平台账号与课题组关联维护</h2>
++    <p>成员通过现实已有渠道联系提出变更后，请先核对平台账号归属和课题组，再修改原关联。保存前仍使用旧的已核对资料。</p>
++    <button class="secondary" :disabled="state.busy" @click="model.refresh">核对最新资料列表及所选成员</button>
++    <StatusNotice v-if="state.listStatus === 'loading'">正在读取已核对资料列表…</StatusNotice>
++    <StatusNotice v-else-if="state.listStatus === 'error'" error>{{ state.listError }}</StatusNotice>
++    <p v-else-if="state.listStatus === 'ready' && !state.members.length">暂无已核对资料。申请草稿不属于可修改的当前关联。</p>
++    <div v-else-if="state.listStatus === 'ready'" class="table-scroll" tabindex="0" aria-label="已核对关联列表">
++      <table><thead><tr><th>系统账号及当前平台账号</th><th>资格与角色</th><th>处理</th></tr></thead><tbody>
++        <tr v-for="row in state.members" :key="row.account_id" :aria-selected="state.selected === row.account_id">
++          <td><strong>{{ row.login_name }}</strong><span class="table-detail">{{ row.verified_profile.platform_account }}</span></td>
++          <td>{{ memberships[row.membership_status] }} · {{ roles[row.role] }}</td>
++          <td><button class="secondary" :disabled="state.busy" :aria-label="`核对资料：${row.login_name}`" @click="choose(row.account_id)">核对并修改关联</button></td>
++        </tr>
++      </tbody></table>
++    </div>
++    <h2 id="profile-target" tabindex="-1">{{ state.selected === null ? '选择成员后在此核对资料' : '当前所选成员的关联资料' }}</h2>
++    <div id="profile-feedback" tabindex="-1" aria-live="polite"><StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice><StatusNotice v-if="state.notice">{{ state.notice }}</StatusNotice></div>
++    <StatusNotice v-if="state.busy">正在核实或保存所选资料，请勿重复提交…</StatusNotice>
++    <StatusNotice v-else-if="state.status === 'loading'">正在读取目标已保存资料…</StatusNotice>
++    <button v-if="state.status === 'error' || state.uncertain || state.needsRefresh" :disabled="state.busy" @click="model.refresh">核对目标当前已保存资料</button>
++    <template v-if="state.target">
++      <dl class="identity">
++        <dt>目标系统账号</dt><dd data-profile="login">{{ state.target.login_name }}（ID {{ state.target.account_id }}）</dd>
++        <dt>当前已验证邮箱</dt><dd>{{ state.target.email }}</dd>
++        <dt>当前资格和角色</dt><dd>{{ memberships[state.target.membership_status] }} · {{ roles[state.target.role] }}</dd>
++        <dt>已读取的保存平台账号</dt><dd data-profile="platform">{{ state.target.verified_profile.platform_account }}</dd>
++        <dt>已读取的保存课题组</dt><dd data-profile="group">{{ state.target.verified_profile.research_group }}</dd>
++        <dt>资料版本及核对时刻（北京时间）</dt><dd>版本 {{ state.target.verified_profile.version }} · {{ time(state.target.verified_profile.verified_at) }}</dd>
++      </dl>
++      <StatusNotice>仅修改下方已核对关联；不会授予或恢复成员资格、修改邮箱或任免管理角色。平台账号必须与其他系统账号分别关联。</StatusNotice>
++      <form @submit.prevent="submit" novalidate>
++        <fieldset :disabled="state.busy || state.uncertain || state.needsRefresh">
++          <div class="form-field"><label for="profile-platform_account">核对后的平台账号（必填）</label><input id="profile-platform_account" v-model="state.draft.platform_account" :aria-invalid="!!state.fields.platform_account" :aria-describedby="state.fields.platform_account ? 'profile-platform-error' : undefined"><p v-if="state.fields.platform_account" id="profile-platform-error" class="field-error">{{ state.fields.platform_account }}</p></div>
++          <div class="form-field"><label for="profile-research_group">核对后的课题组（必填）</label><textarea id="profile-research_group" v-model="state.draft.research_group" rows="3" :aria-invalid="!!state.fields.research_group" :aria-describedby="state.fields.research_group ? 'profile-group-error' : undefined"></textarea><p v-if="state.fields.research_group" id="profile-group-error" class="field-error">{{ state.fields.research_group }}</p></div>
++          <button type="submit">{{ state.busy ? '处理中…' : '保存已核对关联' }}</button>
++          <button type="button" class="secondary" @click="model.cancel">取消编辑，恢复已保存值</button>
++        </fieldset>
++      </form>
++    </template>
++  </section>
++</template>
++
++<style scoped>
++.profile-panel { margin-top: 24px; }
++.profile-panel fieldset > button { margin-right: 12px; }
++</style>
+--- a/frontend/src/member-profile.js
++++ b/frontend/src/member-profile.js
+@@ -0,0 +1,162 @@
++import { reactive, watch } from 'vue'
++import { request } from './api.js'
++import { platformKey } from './platform-lookup.js'
++
++export const profilesPath = '/api/management/members/profiles'
++const authErrors = new Set(['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID'])
++const definiteErrors = new Set(['VALIDATION_ERROR', 'CSRF_INVALID', 'PROFILE_NOT_FOUND', 'PROFILE_VERSION_CONFLICT',
++  'PLATFORM_ACCOUNT_LINKED', 'PROFILE_CONFLICT', 'DATABASE_BUSY', 'BAD_REQUEST', 'REQUEST_TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE'])
++const copy = value => JSON.parse(JSON.stringify(value))
++
++export function createProfile(auth, send = request) {
++  const state = reactive({ owner: null, selected: null, members: [], target: null, draft: { platform_account: '', research_group: '' },
++    binding: null, fields: {}, listStatus: 'idle', listError: '', status: 'idle', busy: false,
++    uncertain: false, needsRefresh: false, error: '', notice: '' })
++  let active = true, listSequence = 0, targetSequence = 0
++  const allowed = owner => active && Number.isInteger(owner) && auth.state.status === 'authenticated' &&
++    auth.state.account?.account_id === owner && auth.state.permissions?.management === true
++  function clearDraft() { state.draft = { platform_account: '', research_group: '' }; state.binding = null; state.fields = {} }
++  function conceal() {
++    ++listSequence; ++targetSequence
++    state.members = []; state.target = null; clearDraft()
++    state.listStatus = state.status = 'idle'; state.listError = state.error = state.notice = ''
++    if (auth.state.status === 'anonymous' || (auth.state.status === 'authenticated' && auth.state.account &&
++      (!auth.state.permissions?.management || auth.state.account?.account_id !== state.owner))) {
++      state.owner = null; state.selected = null; state.uncertain = state.needsRefresh = false
++    }
++  }
++  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.management], conceal, { flush: 'sync' })
++  function adopt(target) {
++    if (target?.account_id !== state.selected || !Number.isInteger(target.verified_profile?.version) || target.verified_profile.version < 1) {
++      throw new Error('资料响应与目标不一致')
++    }
++    state.target = target; state.status = 'ready'
++    state.draft = { platform_account: target.verified_profile.platform_account, research_group: target.verified_profile.research_group }
++    state.binding = { owner: state.owner, account: state.selected, version: target.verified_profile.version }
++    state.fields = {}; state.needsRefresh = false
++  }
++  async function authFailure(error) { if (authErrors.has(error.code)) await auth.check() }
++  async function load() {
++    const owner = auth.state.account?.account_id
++    if (state.busy || !allowed(owner)) return false
++    if (state.owner !== owner) { conceal(); state.owner = owner; state.selected = null; state.uncertain = false }
++    const id = ++listSequence
++    state.members = []; state.listStatus = 'loading'; state.listError = ''
++    try {
++      const result = await send(profilesPath)
++      if (id !== listSequence || !allowed(owner)) return false
++      state.members = result.members; state.listStatus = 'ready'
++      return true
++    } catch (error) {
++      if (id !== listSequence || !allowed(owner)) return false
++      state.listStatus = 'error'; state.listError = '未能读取已核对资料列表，请重试；不能据此判断是否有资料。'
++      await authFailure(error)
++      return false
++    }
++  }
++  async function readTarget(accountId, owner) {
++    const id = ++targetSequence
++    state.target = null; clearDraft(); state.status = 'loading'
++    try {
++      const result = await send(`${profilesPath}/${accountId}`)
++      if (id !== targetSequence || !allowed(owner) || state.selected !== accountId) return false
++      adopt(result)
++      return true
++    } catch (error) {
++      if (id !== targetSequence || !allowed(owner) || state.selected !== accountId) return false
++      state.status = 'error'; state.error = '未能读取目标已保存资料，请重试核对。'
++      await authFailure(error)
++      return false
++    }
++  }
++  async function select(accountId) {
++    if (state.busy || !allowed(state.owner)) return false
++    const owner = state.owner
++    state.selected = accountId; state.uncertain = false; state.error = state.notice = ''; state.needsRefresh = false
++    // 核实先同步清敏感内容；阻止页面身份监听在本次核实后另发重复读取。
++    state.busy = true
++    let verified
++    try { verified = await auth.check() } finally { state.busy = false }
++    if (!verified || !allowed(owner) || state.selected !== accountId) return false
++    // 身份核实清掉了旧列表，重新读取后再绑定所选原账号的当前资料版本。
++    if (!(await load()) || !allowed(owner) || state.selected !== accountId) return false
++    return readTarget(accountId, owner)
++  }
++  async function resume() {
++    if (!(await load())) return false
++    return state.selected === null || await readTarget(state.selected, state.owner)
++  }
++  async function refresh() {
++    if (state.busy) return false
++    const owner = state.owner, selected = state.selected, uncertain = state.uncertain
++    state.busy = true
++    let verified
++    try { verified = await auth.check() } finally { state.busy = false }
++    if (!verified || (owner !== null && !allowed(owner))) return false
++    const loaded = await resume()
++    if (loaded && (selected === null || state.target)) {
++      state.uncertain = false; state.error = ''
++      state.notice = uncertain ? '已读取当前保存结果，请核对下方资料；不会自动重放修改。' : '已核对最新资料；如需修改，请基于当前版本重新填写。'
++    }
++    return loaded
++  }
++  function cancel() {
++    if (state.busy || state.uncertain || !allowed(state.owner) || !state.target) return false
++    adopt(copy(state.target)); state.error = ''; state.notice = '已取消本次编辑，恢复已读取的保存值；未提交修改。'
++    return true
++  }
++  async function submit() {
++    const owner = state.owner, selected = state.selected, binding = state.binding
++    if (state.busy || state.uncertain || state.needsRefresh || !allowed(owner) || !state.target ||
++      binding?.owner !== owner || binding.account !== selected || binding.version !== state.target.verified_profile.version) return false
++    state.fields = {}; state.error = state.notice = ''
++    for (const [key, label] of [['platform_account', '平台账号'], ['research_group', '课题组']]) {
++      if (!platformKey(state.draft[key])) state.fields[key] = `请填写${label}，不能全为空白。`
++    }
++    if (Object.keys(state.fields).length) { state.error = '请修改标出的字段。'; return false }
++    const original = copy(state.target), body = { ...copy(state.draft), expected_version: binding.version }
++    state.busy = true
++    let submitted = false, id
++    try {
++      if (!(await auth.check()) || !allowed(owner) || state.selected !== selected) return false
++      id = ++targetSequence
++      const listId = ++listSequence
++      state.listStatus = 'loading'
++      const listing = await send(profilesPath)
++      if (listId !== listSequence || id !== targetSequence || !allowed(owner) || state.selected !== selected) return false
++      state.members = listing.members; state.listStatus = 'ready'
++      submitted = true
++      const saved = await send(`${profilesPath}/${selected}`, { method: 'POST', body })
++      if (id !== targetSequence || !allowed(owner) || state.selected !== selected) {
++        if (allowed(owner) && state.selected === selected) {
++          state.uncertain = true; state.error = '暂未确认提交结果，请先核对已保存结果，再决定是否重试。'
++        }
++        return false
++      }
++      adopt(saved); state.uncertain = false
++      state.members = state.members.map(row => row.account_id === selected ? saved : row)
++      state.notice = '已核对关联已保存；平台账号查找将使用当前资料，系统身份及资格不变。'
++      return true
++    } catch (error) {
++      if (!allowed(owner) || state.selected !== selected) return false
++      if (id !== undefined && id !== targetSequence) {
++        if (submitted) { state.uncertain = true; state.error = '暂未确认提交结果，请先核对已保存结果，再决定是否重试。' }
++        return false
++      }
++      if (authErrors.has(error.code)) {
++        state.target = null; clearDraft(); await authFailure(error)
++      } else if (definiteErrors.has(error.code)) {
++        if (!submitted) { state.listStatus = 'error'; state.listError = '未能重新读取资料列表，请重试核对。' }
++        adopt(original); state.draft = { platform_account: body.platform_account, research_group: body.research_group }
++        state.fields = error.fieldErrors || {}; state.error = error.message
++        state.needsRefresh = ['PROFILE_VERSION_CONFLICT', 'PROFILE_NOT_FOUND'].includes(error.code)
++      } else {
++        state.target = null; clearDraft(); state.status = 'error'; state.uncertain = submitted
++        state.error = submitted ? '暂未确认提交结果，请先核对已保存结果，再决定是否重试。' : '未能核实身份，请重试核对。'
++      }
++      return false
++    } finally { state.busy = false }
++  }
++  return { state, load, select, resume, refresh, cancel, submit, conceal,
++    dispose() { active = false; stop(); conceal() } }
++}
+--- a/frontend/src/platform-lookup.js
++++ b/frontend/src/platform-lookup.js
+@@ -3,7 +3,7 @@
+ 
+ // 与既有Python平台键str.strip保持同一空白集合；JS trim会额外删BOM并漏掉NEL。
+ const edgeSpace = '[\\u0009-\\u000d\\u001c-\\u0020\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
+-const platformKey = value => value.replace(new RegExp(`^${edgeSpace}+|${edgeSpace}+$`, 'gu'), '')
++export const platformKey = value => value.replace(new RegExp(`^${edgeSpace}+|${edgeSpace}+$`, 'gu'), '')
+ 
+ export function createLookup(auth, send = request) {
+   const state = reactive({ input: '', query: '', contact: null, status: 'idle', error: '', fields: {}, busy: false })
+--- a/frontend/src/router.js
++++ b/frontend/src/router.js
+@@ -8,6 +8,7 @@
+ import ManagementMembersView from './views/ManagementMembersView.vue'
+ import PlatformLookupView from './views/PlatformLookupView.vue'
+ import PasswordResetView from './views/PasswordResetView.vue'
++import ServersView from './views/ServersView.vue'
+ import { passwordResetNotice } from './password-reset.js'
+ import { auth } from './auth.js'
+ 
+@@ -21,6 +22,8 @@
+     { path: '/account', component: AccountView, meta: { protected: true } },
+     { path: '/membership', component: MembershipView, meta: { protected: true } },
+     { path: '/platform-accounts', component: PlatformLookupView, meta: { protected: true, shared: true } },
++    { path: '/servers', component: ServersView, meta: { protected: true, shared: true } },
++    { path: '/management/servers', component: ServersView, props: { managing: true }, meta: { protected: true, management: true } },
+     { path: '/management', component: ManagementHomeView, meta: { protected: true, management: true } },
+     { path: '/management/members', component: ManagementMembersView, meta: { protected: true, management: true } },
+   ],
+--- a/frontend/src/servers.js
++++ b/frontend/src/servers.js
+@@ -0,0 +1,122 @@
++import { reactive, watch } from 'vue'
++import { request } from './api.js'
++
++// 与后端 str.strip() 使用相同的 Unicode 空白集合；不改内部字符及大小写。
++const edgeSpace = '[\\u0009-\\u000d\\u001c-\\u0020\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
++export const serverName = value => value.replace(new RegExp(`^${edgeSpace}+|${edgeSpace}+$`, 'gu'), '')
++// API的Z字符串是UTC瞬间，仅在此格式化为北京时间；保留三位毫秒，不手动加8小时。
++export const serverUpdatedAt = value => new Date(value).toLocaleString('zh-CN', {
++  timeZone: 'Asia/Shanghai', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit',
++  hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3,
++}) + '（北京时间）'
++
++const denied = code => ['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID'].includes(code)
++const knownFailure = code => ['VALIDATION_ERROR', 'SERVER_NAME_EXISTS', 'CSRF_INVALID', 'DATABASE_BUSY',
++  'LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID', 'BAD_REQUEST', 'UNSUPPORTED_MEDIA_TYPE', 'REQUEST_TOO_LARGE'].includes(code)
++
++const unknownMessage = '保存结果未确认，请刷新清单核对后再决定是否重试。'
++
++export function createServers(auth, send = request, { managing = false } = {}) {
++  const state = reactive({ servers: [], listStatus: 'idle', listError: '', name: '', description: '',
++    saving: false, verifying: false, saveStatus: 'idle', saveMessage: '', fields: {} })
++  let epoch = 0, command = 0, reads = 0, disposed = false, postPending = false
++  let owner = auth.state.account?.account_id
++  const managementPage = () => typeof managing === 'function' ? managing() : managing
++  const allowed = () => !disposed && auth.state.status === 'authenticated' &&
++    auth.state.account != null && auth.state.permissions?.shared === true &&
++    (!managementPage() || auth.state.permissions?.management === true)
++  const canSave = () => allowed() && auth.state.permissions?.management === true
++  const current = (run, generation, account) => run === command && generation === epoch &&
++    allowed() && auth.state.account.account_id === account
++  function clearDraft() { state.name = ''; state.description = ''; state.fields = {} }
++  function clearList() { ++reads; state.servers = []; state.listStatus = 'idle'; state.listError = '' }
++  const stop = watch(() => [auth.state.status, auth.state.account?.account_id,
++    auth.state.permissions?.shared, auth.state.permissions?.management], () => {
++    ++epoch; clearList()
++    // 操作前核实同样清清单；同一管理者的普通草稿和确定反馈可以保留。
++    if (!state.verifying) {
++      state.fields = {}
++      if (postPending || state.saveStatus === 'unknown') {
++        state.saveStatus = 'unknown'; state.saveMessage = unknownMessage
++      } else { state.saveStatus = 'idle'; state.saveMessage = '' }
++    }
++    const nextOwner = auth.state.account?.account_id
++    if ((nextOwner != null && nextOwner !== owner) || ['anonymous', 'error'].includes(auth.state.status) ||
++      (auth.state.status === 'authenticated' && auth.state.account && auth.state.permissions?.management === false)) {
++      clearDraft(); state.saveStatus = 'idle'; state.saveMessage = ''
++    }
++    if (nextOwner != null) owner = nextOwner
++  }, { flush: 'sync' })
++
++  async function verify(run, account, management = false) {
++    state.verifying = true; clearList()
++    try {
++      const verified = await auth.check()
++      return verified && run === command && allowed() && auth.state.account.account_id === account &&
++        (!management || canSave())
++    } finally { state.verifying = false }
++  }
++
++  async function read(run, account) {
++    if (!(await verify(run, account))) return false
++    const generation = epoch, id = ++reads
++    state.listStatus = 'loading'; state.listError = ''
++    try {
++      const result = await send('/api/servers')
++      if (!current(run, generation, account) || id !== reads) return false
++      if (!Array.isArray(result.servers)) throw new Error('清单响应无效')
++      state.servers = result.servers
++      state.listStatus = result.servers.length ? 'ready' : 'empty'
++      return true
++    } catch (error) {
++      if (!current(run, generation, account) || id !== reads) return false
++      state.servers = []; state.listStatus = 'error'
++      state.listError = '未能读取服务器清单，请重试；尚不能判断清单是否为空。'
++      if (denied(error.code)) await verify(run, account)
++      return false
++    }
++  }
++
++  async function load() {
++    if (state.saving || state.verifying || !allowed()) return false
++    const run = ++command, account = auth.state.account.account_id
++    return read(run, account)
++  }
++
++  async function save() {
++    if (state.saving || state.verifying || !canSave()) return false
++    const run = ++command, account = auth.state.account.account_id
++    state.fields = {}; state.saveMessage = ''; state.saveStatus = 'idle'
++    state.saving = true
++    try {
++      if (!(await verify(run, account, true))) return false
++      const name = serverName(state.name)
++      if (!name) { state.fields = { name: '请填写原平台完整名称，不能全为空白。' }; return false }
++      const generation = epoch, body = { name, description: state.description }
++      state.saveStatus = 'saving'; postPending = true
++      try {
++        const result = await send('/api/management/servers', { method: 'POST', body })
++        if (!current(run, generation, account) || !canSave()) return false
++        if (!result.server || result.server.name !== name || result.server.description !== body.description) throw new Error('保存响应无效')
++        postPending = false
++        state.saveStatus = 'saved'; state.saveMessage = `已保存服务器“${result.server.name}”。有效成员可在服务器列表查看。`
++        clearDraft()
++        await read(run, account)
++        return true
++      } catch (error) {
++        if (!current(run, generation, account) || !canSave()) return false
++        postPending = false
++        state.fields = error.fieldErrors || {}
++        state.saveStatus = knownFailure(error.code) ? 'error' : 'unknown'
++        state.saveMessage = knownFailure(error.code) ? error.message : unknownMessage
++        if (denied(error.code)) await verify(run, account, true)
++        return false
++      }
++    } finally { postPending = false; state.saving = false }
++  }
++  function dispose() {
++    disposed = true; ++command; ++epoch; stop(); clearDraft(); clearList()
++    state.saveMessage = ''; state.saveStatus = 'idle'
++  }
++  return { state, load, save, dispose }
++}
+--- a/frontend/src/styles.css
++++ b/frontend/src/styles.css
+@@ -49,6 +49,9 @@
+ .lookup-result-title { margin-top: 24px; overflow-wrap: anywhere; }
+ .nav-identity { padding: 0 12px; font-size: 13px; }
+ .identity-unverified .sensitive { visibility: hidden; }
++@media (min-width: 701px) {
++  .layout > aside { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; }
++}
+ .text-link { display: inline-flex; align-items: center; min-height: 44px; }
+ .button-link { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; padding: 10px 20px; color: var(--primary-text); background: var(--primary); text-decoration: none; }
+ .status-tag { display: inline-block; border-radius: 6px; padding: 4px 12px; background: var(--raised); color: var(--text); }
+@@ -84,3 +87,10 @@
+ .email-change { margin: 24px 0; border-top: 1px solid var(--border); padding-top: 24px; }
+ .dialog-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+ .danger-button { color: var(--danger, #FFB4BD); background: var(--raised, #202D45); border: 1px solid currentColor; }
++.management-card + .management-card { margin-top: 16px; }
++.server-panel + .server-panel { margin-top: 24px; }
++.server-back { margin-left: 24px; }
++.server-list { list-style: none; padding: 0; }
++.server-list li { padding: 16px 0; border-bottom: 1px solid var(--border); }
++.server-list h3 { font-size: 17px; margin: 0 0 8px; }
++.server-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+--- a/frontend/src/views/ManagementHomeView.vue
++++ b/frontend/src/views/ManagementHomeView.vue
+@@ -13,10 +13,10 @@
+     <template v-else-if="auth.state.permissions?.management">
+       <div class="sensitive"><h2>选择管理事项</h2><p>当前管理者：{{ auth.state.account.login_name }}</p>
+         <RouterLink to="/management/members" class="management-card"><strong>成员管理</strong><span>选择待审核申请，核对申请人、平台账号和课题组，反馈审核结果。</span></RouterLink>
+-        <p class="muted">服务器管理、角色任免与交接将在对应故事交付后开放。</p>
++        <RouterLink to="/management/servers" class="management-card"><strong>服务器管理</strong><span>登记原平台完整名称及可选识别说明，供有效成员查看服务器清单。</span></RouterLink>
+       </div>
+     </template>
+-    <StatusNotice v-else error>当前无成员管理权限。请从本人入口继续办理。</StatusNotice>
++    <StatusNotice v-else error>当前无管理权限。请从本人入口继续办理。</StatusNotice>
+     <RouterLink to="/account" class="text-link">我的账号</RouterLink>
+   </section>
+ </template>
+--- a/frontend/src/views/ManagementMembersView.vue
++++ b/frontend/src/views/ManagementMembersView.vue
+@@ -4,6 +4,7 @@
+ import { createReview } from '../membership-review.js'
+ import StatusNotice from '../components/StatusNotice.vue'
+ import MemberRevocationPanel from '../components/MemberRevocationPanel.vue'
++import MemberProfilePanel from '../components/MemberProfilePanel.vue'
+ const model = createReview(auth)
+ const { state } = model
+ const labels = { pending: '待审核', approved: '通过', rejected: '未通过' }
+@@ -77,5 +78,6 @@
+       </template>
+     </section>
+   </div>
++  <MemberProfilePanel />
+   <MemberRevocationPanel />
+ </template>
+--- a/frontend/src/views/ServersView.vue
++++ b/frontend/src/views/ServersView.vue
+@@ -0,0 +1,70 @@
++<script setup>
++import { nextTick, onBeforeUnmount, watch } from 'vue'
++import { auth } from '../auth.js'
++import { createServers, serverUpdatedAt } from '../servers.js'
++import FormField from '../components/FormField.vue'
++import StatusNotice from '../components/StatusNotice.vue'
++
++const props = defineProps({ managing: { type: Boolean, default: false } })
++const model = createServers(auth, undefined, { managing: () => props.managing })
++const { state } = model
++watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared,
++  auth.state.permissions?.management, props.managing], () => {
++  if (!state.verifying && !state.saving && auth.state.status === 'authenticated' && auth.state.account && auth.state.permissions?.shared &&
++    (!props.managing || auth.state.permissions?.management)) void model.load()
++}, { immediate: true, flush: 'sync' })
++onBeforeUnmount(model.dispose)
++async function save() {
++  await model.save(); await nextTick()
++  document.getElementById(Object.keys(state.fields)[0] || 'server-save-feedback')?.focus()
++}
++</script>
++
++<template>
++  <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><h1>{{ managing ? '服务器管理' : '服务器列表' }}</h1></header>
++  <section v-if="auth.state.status === 'error'" class="panel"><StatusNotice error>{{ auth.state.error }}</StatusNotice><button @click="auth.check">核对当前登录状态</button></section>
++  <StatusNotice v-else-if="state.verifying || auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
++  <StatusNotice v-else-if="!auth.state.permissions?.shared || (managing && !auth.state.permissions?.management)" error>当前无权访问此清单页面，请前往“成员资格”查看本人状态。</StatusNotice>
++  <div v-else class="sensitive">
++    <section v-if="managing" class="panel server-panel">
++      <h2>新增服务器</h2>
++      <p>填写原平台上显示的完整名称，可附识别说明，供有效成员核对同一项服务器。</p>
++      <form novalidate @submit.prevent="save">
++        <fieldset :disabled="state.saving">
++          <FormField id="name" v-model="state.name" label="原平台完整名称（必填）" autocomplete="off" :error="state.fields.name" hint="去掉首尾空白后精确判重，保留内部空格和大小写。" />
++          <div class="form-field">
++            <label for="description">识别说明（可选）</label>
++            <textarea id="description" v-model="state.description" rows="3" :aria-invalid="!!state.fields.description" :aria-describedby="state.fields.description ? 'description-error' : undefined"></textarea>
++            <p v-if="state.fields.description" id="description-error" class="field-error">{{ state.fields.description }}</p>
++          </div>
++          <button type="submit">{{ state.saving ? '正在保存…' : '保存服务器' }}</button>
++        </fieldset>
++      </form>
++      <div id="server-save-feedback" tabindex="-1" aria-live="polite">
++        <StatusNotice v-if="state.saveStatus === 'saving'">正在保存服务器清单…</StatusNotice>
++        <StatusNotice v-else-if="state.saveMessage" :error="state.saveStatus !== 'saved'">{{ state.saveMessage }}</StatusNotice>
++      </div>
++      <RouterLink to="/servers" class="text-link">查看成员服务器列表</RouterLink>
++      <RouterLink to="/management" class="text-link server-back">返回管理</RouterLink>
++    </section>
++    <section class="panel server-panel" :aria-busy="state.listStatus === 'loading'">
++      <h2>已登记服务器</h2>
++      <p class="muted">这里只登记清单，实际使用情况请另行核实。</p>
++      <button class="secondary" :disabled="state.verifying || state.saving || state.listStatus === 'loading'" @click="model.load">{{ state.listStatus === 'loading' ? '正在读取…' : '刷新清单' }}</button>
++      <div aria-live="polite">
++        <StatusNotice v-if="state.listStatus === 'loading'">正在读取服务器清单…</StatusNotice>
++        <StatusNotice v-else-if="state.listStatus === 'idle'">清单待核对，请点击“刷新清单”重新读取。</StatusNotice>
++        <template v-else-if="state.listStatus === 'error'"><StatusNotice error>{{ state.listError }}</StatusNotice><button class="secondary" @click="model.load">重试读取</button></template>
++        <StatusNotice v-else-if="state.listStatus === 'empty'">服务器清单为空，尚未登记服务器。</StatusNotice>
++        <ul v-else class="server-list">
++          <li v-for="server in state.servers" :key="server.id">
++            <h3 class="server-text">{{ server.name }}</h3>
++            <p class="server-text">{{ server.description || '未填写识别说明' }}</p>
++            <p>清单状态：{{ server.enabled ? '已启用' : '已停用' }}（本系统清单状态，不代表实际开机、空闲或可用 GPU）</p>
++            <p class="muted">版本：{{ server.version }} · 更新时间：{{ serverUpdatedAt(server.updated_at) }}</p>
++          </li>
++        </ul>
++      </div>
++    </section>
++  </div>
++</template>
+--- a/frontend/tests/member-profile-preflight.test.js
++++ b/frontend/tests/member-profile-preflight.test.js
+@@ -0,0 +1,90 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { watch } from 'vue'
++import { createAuth } from '../src/auth.js'
++import { createProfile, profilesPath } from '../src/member-profile.js'
++import { ApiError } from '../src/api.js'
++
++const identity = id => ({ account: { account_id: id }, permissions: { shared: true, management: true } })
++const member = id => ({ account_id: id, login_name: `虚构成员${id}`, email: `fictional${id}@example.org`,
++  verified_profile: { platform_account: `Platform${id}`, research_group: '明确虚构课题组', version: id } })
++const gate = () => { let resolve; const promise = new Promise(r => { resolve = r }); return { promise, resolve } }
++async function fixture() {
++  const events = []
++  let context = async () => identity(1)
++  const auth = createAuth(async () => { events.push('context'); return context() }, () => {})
++  await auth.check()
++  const model = createProfile(auth, async path => {
++    events.push(path)
++    return path === profilesPath ? { members: [member(2), member(3)] } : member(Number(path.split('/').at(-1)))
++  })
++  await model.load(); await model.select(2); events.length = 0
++  return { auth, model, events, context: fn => { context = fn } }
++}
++
++test('F01：选择前先context，等待期间同步清内容，核实后恢复列表及新目标版本', async () => {
++  const x = await fixture(), pending = gate()
++  x.context(() => pending.promise)
++  const choosing = x.model.select(3)
++  assert.deepEqual(x.events, ['context'])
++  assert.equal(x.auth.state.status, 'checking')
++  assert.deepEqual([...x.model.state.members], [])
++  assert.equal(x.model.state.target, null)
++  assert.equal(x.model.state.binding, null)
++  assert.equal(x.model.state.draft.platform_account, '')
++  pending.resolve(identity(1))
++  assert.equal(await choosing, true)
++  assert.deepEqual(x.events, ['context', profilesPath, profilesPath + '/3'])
++  assert.equal(x.model.state.members.length, 2)
++  assert.deepEqual({ ...x.model.state.binding }, { owner: 1, account: 3, version: 3 })
++  x.model.dispose()
++})
++
++for (const outcome of ['network', 'reset', 'revoked', 'demoted', 'other-account']) {
++  test(`F01：选择前核实${outcome}不发任何资料GET且清旧内容`, async () => {
++    const x = await fixture()
++    x.context(async () => {
++      if (outcome === 'network') throw new ApiError('模拟核实故障', 'NETWORK_UNKNOWN')
++      if (outcome === 'reset') throw new ApiError('使用新密码登录', 'SESSION_RESET')
++      const value = identity(outcome === 'other-account' ? 9 : 1)
++      if (outcome === 'revoked') { value.permissions = { shared: false, management: false }; value.identity_notice = 'membership_revoked' }
++      if (outcome === 'demoted') { value.permissions.management = false; value.identity_notice = 'management_demoted' }
++      return value
++    })
++    assert.equal(await x.model.select(3), false)
++    assert.deepEqual(x.events, ['context'])
++    assert.equal(x.model.state.members.length, 0)
++    assert.equal(x.model.state.target, null)
++    assert.equal(x.model.state.binding, null)
++    assert.equal(x.model.state.draft.research_group, '')
++    if (outcome === 'network') { assert.equal(x.auth.state.status, 'error'); assert.equal(x.auth.state.identityNotice, '') }
++    if (outcome === 'reset') assert.equal(x.auth.state.identityNotice, 'session_reset')
++    x.model.dispose()
++  })
++}
++
++test('F01：核实被新的挂起打断，晚context不恢复资料、不发目标GET', async () => {
++  const x = await fixture(), pending = gate()
++  x.context(() => pending.promise)
++  const choosing = x.model.select(3)
++  x.auth.suspend(); pending.resolve(identity(1))
++  assert.equal(await choosing, false)
++  assert.deepEqual(x.events, ['context'])
++  assert.equal(x.model.state.target, null)
++  assert.equal(x.model.state.members.length, 0)
++  x.model.dispose()
++})
++
++test('F01：页面同款同步监听不会因选择重核产生重复加载；仍可继续选择', async () => {
++  const x = await fixture()
++  const stop = watch(() => [x.auth.state.status, x.auth.state.account?.account_id, x.auth.state.permissions?.management], () => {
++    if (x.auth.state.status === 'authenticated' && x.auth.state.permissions?.management && !x.model.state.busy) void x.model.resume()
++  }, { flush: 'sync' })
++  assert.equal(await x.model.select(3), true)
++  assert.deepEqual(x.events, ['context', profilesPath, profilesPath + '/3'])
++  x.events.length = 0
++  assert.equal(await x.model.select(2), true)
++  assert.deepEqual(x.events, ['context', profilesPath, profilesPath + '/2'])
++  assert.equal(x.model.state.binding.version, 2)
++  stop(); x.model.dispose()
++})
+--- a/frontend/tests/member-profile.test.js
++++ b/frontend/tests/member-profile.test.js
+@@ -0,0 +1,195 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { createAuth } from '../src/auth.js'
++import { createProfile, profilesPath } from '../src/member-profile.js'
++import { ApiError } from '../src/api.js'
++
++const clone = value => JSON.parse(JSON.stringify(value))
++const identity = id => ({ account: { account_id:id }, permissions: { management:true, shared:true } })
++const member = (id=2, version=1) => ({ account_id:id, login_name:`虚构成员${id}`, email:`fictional${id}@example.org`,
++  membership_status:'active', role:'member', verified_profile:{platform_account:`Platform${id}`,research_group:`课题组${id}`,
++    version, verified_by:1, verified_at:'2026-11-29T00:00:00.000Z'} })
++const gate = () => { let resolve, reject; const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject} }
++
++async function setup(handler) {
++  let current=member(), authIdentity=identity(1)
++  const calls=[]
++  const auth=createAuth(async()=>clone(authIdentity),()=>{})
++  await auth.check()
++  const send=async(path,options={})=>{
++    calls.push({path,...clone(options)})
++    if(handler)return handler(path,options)
++    if(options.method==='POST') {
++      current={...current,verified_profile:{...current.verified_profile,platform_account:options.body.platform_account.trim(),
++        research_group:options.body.research_group.trim(),version:options.body.expected_version+1}}
++      return clone(current)
++    }
++    return path===profilesPath?{members:[clone(current),member(3)]}:clone(current)
++  }
++  const model=createProfile(auth,send)
++  await model.load();await model.select(2)
++  return {model,auth,calls,setIdentity(value){authIdentity=value}}
++}
++
++test('真实身份核实后同页只改原资料，保存后绑定新版且列表仍可选',async()=>{
++  const {model,calls}=await setup()
++  model.state.draft.platform_account=' New17 ';model.state.draft.research_group=' 新课题组 '
++  assert.equal(await model.submit(),true)
++  assert.deepEqual(calls.find(c=>c.method==='POST'),{path:profilesPath+'/2',method:'POST',
++    body:{platform_account:' New17 ',research_group:' 新课题组 ',expected_version:1}})
++  assert.equal(model.state.target.verified_profile.platform_account,'New17')
++  assert.deepEqual({...model.state.binding},{owner:1,account:2,version:2})
++  assert.equal(model.state.listStatus,'ready');assert.equal(model.state.members[0].verified_profile.version,2)
++  assert.match(model.state.notice,/已保存/);model.dispose()
++})
++
++test('未保存输入不改已保存资料；取消恢复原值，不发送POST',async()=>{
++  const {model,calls}=await setup()
++  model.state.draft.platform_account='未保存';model.state.draft.research_group='草稿'
++  assert.equal(model.state.target.verified_profile.platform_account,'Platform2')
++  assert.equal(model.cancel(),true)
++  assert.equal(model.state.draft.platform_account,'Platform2')
++  assert.equal(calls.filter(c=>c.method==='POST').length,0);model.dispose()
++})
++
++for(const [value,valid] of [['\u0085',false],['\u001c\u001f',false],['\ufeff',true]])test(`空白集合与Python一致：${JSON.stringify(value)}`,async()=>{
++  const {model,calls}=await setup()
++  model.state.draft.platform_account=value
++  assert.equal(await model.submit(),valid)
++  assert.equal(calls.filter(c=>c.method==='POST').length,valid?1:0)
++  model.dispose()
++})
++
++for(const key of ['platform_account','research_group'])test(`空白${key}就近纠错且不提交`,async()=>{
++  const {model,calls}=await setup();model.state.draft[key]=' \t\u3000'
++  assert.equal(await model.submit(),false);assert.ok(model.state.fields[key])
++  assert.equal(calls.filter(c=>c.method==='POST').length,0);model.dispose()
++})
++
++for(const code of ['VALIDATION_ERROR','PLATFORM_ACCOUNT_LINKED','DATABASE_BUSY','CSRF_INVALID','PROFILE_CONFLICT'])test(`确定拒绝${code}保留原保存值和对应版本草稿`,async()=>{
++  const {model,calls}=await setup((path,options)=>{
++    if(options.method==='POST')throw new ApiError('本次未保存，请核对',code,null,{platform_account:'字段反馈'})
++    return path===profilesPath?{members:[member()]}:member()
++  })
++  model.state.draft.platform_account='待修正17'
++  assert.equal(await model.submit(),false)
++  assert.equal(model.state.target.verified_profile.platform_account,'Platform2')
++  assert.equal(model.state.draft.platform_account,'待修正17');assert.equal(model.state.binding.version,1)
++  assert.equal(model.state.fields.platform_account,'字段反馈');assert.equal(model.state.uncertain,false)
++  assert.equal(calls.filter(c=>c.method==='POST').length,1);model.dispose()
++})
++
++test('旧版本拒绝后须主动重核；新版本不自动沿用旧草稿或自动提交',async()=>{
++  let current=member()
++  const {model,calls}=await setup((path,options)=>{
++    if(options.method==='POST'){current=member(2,2);current.verified_profile.research_group='他人先保存';throw new ApiError('本次未保存；核对最新资料','PROFILE_VERSION_CONFLICT')}
++    return path===profilesPath?{members:[clone(current)]}:clone(current)
++  })
++  model.state.draft.research_group='旧草稿17';await model.submit()
++  assert.equal(model.state.needsRefresh,true);assert.equal(await model.submit(),false)
++  await model.refresh();assert.equal(model.state.binding.version,2)
++  assert.equal(model.state.draft.research_group,'他人先保存')
++  assert.equal(calls.filter(c=>c.method==='POST').length,1);model.dispose()
++})
++
++test('提交响应丢失先查当前结果，核对失败不解锁，也不重放',async()=>{
++  let saved=false, failRead=false
++  const {model,calls}=await setup((path,options)=>{
++    if(options.method==='POST'){saved=true;throw new ApiError('响应丢失','NETWORK_UNKNOWN')}
++    if(failRead)throw new ApiError('读取失败','DATABASE_UNAVAILABLE')
++    const current=member(2,saved?2:1)
++    return path===profilesPath?{members:[current]}:current
++  })
++  await model.submit();assert.equal(model.state.uncertain,true);assert.equal(model.state.target,null)
++  assert.equal(await model.submit(),false);assert.equal(model.cancel(),false)
++  failRead=true;assert.equal(await model.refresh(),false);assert.equal(model.state.uncertain,true)
++  failRead=false;assert.equal(await model.refresh(),true);assert.equal(model.state.uncertain,false)
++  assert.equal(model.state.target.verified_profile.version,2);assert.match(model.state.notice,/不会自动重放/)
++  assert.equal(calls.filter(c=>c.method==='POST').length,1);model.dispose()
++})
++
++test('切换目标放弃旧草稿，保存仍使用当前目标版本',async()=>{
++  const {model,calls}=await setup((path,options)=>{
++    if(options.method==='POST')return member(Number(path.split('/').at(-1)),options.body.expected_version+1)
++    return path===profilesPath?{members:[member(),member(3,8)]}:member(Number(path.split('/').at(-1)),path.endsWith('/3')?8:1)
++  })
++  model.state.draft.research_group='旧成员草稿';await model.select(3)
++  assert.equal(model.state.draft.research_group,'课题组3');assert.equal(model.state.binding.version,8)
++  assert.equal(await model.submit(),true)
++  const posted=calls.find(c=>c.method==='POST');assert.equal(posted.path,profilesPath+'/3');assert.equal(posted.body.expected_version,8)
++  model.dispose()
++})
++
++for(const lateError of [false,true])test(`旧目标晚${lateError?'失败':'成功'}不覆盖新目标`,async()=>{
++  let delayed=null
++  const reached=gate()
++  const {model}=await setup(path=>path===profilesPath?{members:[member(),member(3)]}:
++    path.endsWith('/2')&&delayed?(reached.resolve(),delayed.promise):member(Number(path.split('/').at(-1))))
++  delayed=gate();const old=model.select(2);await reached.promise;await model.select(3)
++  if(lateError)delayed.reject(new ApiError('旧错误','NETWORK_UNKNOWN'));else delayed.resolve(member(2))
++  await old;assert.equal(model.state.target.account_id,3);assert.equal(model.state.error,'');model.dispose()
++})
++
++for(const change of ['checking','anonymous','lost','account','dispose'])test(`身份${change}清理资料/草稿且晚响应不回填`,async()=>{
++  let delayed=null
++  const reached=gate()
++  const {model,auth}=await setup(path=>path===profilesPath?{members:[member()]}:delayed?(reached.resolve(),delayed.promise):member())
++  model.state.draft.research_group='敏感草稿17'
++  delayed=gate();const reading=model.select(2);await reached.promise
++  if(change==='lost')auth.state.permissions.management=false
++  else if(change==='account')auth.state.account={account_id:9}
++  else if(change==='dispose')model.dispose()
++  else auth.state.status=change
++  assert.equal(model.state.target,null);assert.equal(model.state.members.length,0);assert.equal(model.state.draft.research_group,'')
++  delayed.resolve(member());await reading;assert.equal(model.state.target,null);model.dispose()
++})
++
++test('实际createAuth在操作前发现换账号，不提交原成员草稿',async()=>{
++  const {model,calls,setIdentity}=await setup();model.state.draft.research_group='原操作者草稿'
++  setIdentity(identity(9));assert.equal(await model.submit(),false)
++  assert.equal(model.state.target,null);assert.equal(model.state.binding,null)
++  assert.equal(calls.filter(c=>c.method==='POST').length,0);model.dispose()
++})
++
++test('双提交受阻；提交中再次核实后晚响应不展示为确定保存',{timeout:5000},async()=>{
++  const submitted=gate(), reached=gate()
++  const {model,auth,calls}=await setup((path,options)=>{
++    if(options.method==='POST'){reached.resolve();return submitted.promise}
++    return path===profilesPath?{members:[member()]}:member()
++  })
++  const saving=model.submit();await reached.promise
++  assert.equal(await model.submit(),false)
++  auth.suspend();await auth.check()
++  submitted.resolve(member(2,2));assert.equal(await saving,false)
++  assert.equal(model.state.target,null);assert.equal(model.state.uncertain,true)
++  assert.equal(calls.filter(c=>c.method==='POST').length,1);model.dispose()
++})
++
++test('空列表与读失败不同，长特殊文本完整传递且不新增字段',async()=>{
++  let empty=false, fail=false
++  const {model,calls}=await setup((path,options)=>{
++    if(fail)throw new ApiError('暂不可读','DATABASE_UNAVAILABLE')
++    if(options.method==='POST')return member(2,2)
++    return path===profilesPath?{members:empty?[]:[member()]}:member()
++  })
++  const text="<script>window.test17=1</script> ' OR 1=1 " + '长文本'.repeat(300)
++  model.state.draft.platform_account=text;model.state.draft.research_group=text
++  assert.equal(await model.submit(),true);assert.equal(calls.find(c=>c.method==='POST').body.platform_account,text)
++  assert.deepEqual(Object.keys(calls.find(c=>c.method==='POST').body).sort(),['expected_version','platform_account','research_group'])
++  empty=true;await model.load();assert.equal(model.state.listStatus,'ready');assert.deepEqual([...model.state.members],[])
++  fail=true;await model.load();assert.equal(model.state.listStatus,'error');assert.match(model.state.listError,/不能据此判断/)
++  model.dispose()
++})
++
++test('保存前重新读列表失败有终态反馈，不误称已提交且不发送POST',async()=>{
++  let fail=false
++  const {model,calls}=await setup(path=>{
++    if(fail&&path===profilesPath)throw new ApiError('数据库忙，本次未保存','DATABASE_BUSY')
++    return path===profilesPath?{members:[member()]}:member()
++  })
++  model.state.draft.research_group='保留纠正草稿17';fail=true
++  assert.equal(await model.submit(),false);assert.equal(model.state.uncertain,false)
++  assert.equal(model.state.listStatus,'error');assert.equal(model.state.binding.version,1)
++  assert.equal(model.state.draft.research_group,'保留纠正草稿17')
++  assert.equal(calls.filter(c=>c.method==='POST').length,0);model.dispose()
++})
+--- a/frontend/tests/servers-fix01.test.js
++++ b/frontend/tests/servers-fix01.test.js
+@@ -0,0 +1,137 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { createAuth } from '../src/auth.js'
++import { createServers } from '../src/servers.js'
++import { ApiError } from '../src/api.js'
++import { watch } from 'vue'
++
++const identity = { account: { account_id: 1 }, permissions: { shared: true, management: true } }
++const server = { id: 1, name: '修复核验 原平台 A  B', description: '', enabled: true, version: 1, updated_at: '2026-11-28T23:53:20.000Z' }
++
++for (const action of ['load', 'save']) test(`Y21-F02/Y21-E02：${action}业务请求前重核真实createAuth`, async () => {
++  const events = []
++  const auth = createAuth(async () => { events.push('context'); return structuredClone(identity) }, () => {})
++  await auth.check()
++  const model = createServers(auth, async (_path, options) => {
++    events.push(options ? 'POST' : 'GET')
++    return options ? { server } : { servers: [server] }
++  })
++  model.state.name = server.name
++  events.length = 0
++  await model[action]()
++  assert.equal(events[0], 'context', `Y21-F02/Y21-E02：实际请求顺序 ${events.join(' → ')}`)
++  assert.ok(events.includes(action === 'save' ? 'POST' : 'GET'))
++  model.dispose()
++})
++
++const gate = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b }); return { promise, resolve, reject } }
++const settle = () => new Promise(resolve => setImmediate(resolve))
++async function actual(options = {}) {
++  let respond = async () => structuredClone(identity)
++  const events = []
++  const auth = createAuth(async () => { events.push('context'); return respond() }, () => {})
++  await auth.check()
++  let request = async (_path, options) => {
++    events.push(options ? 'POST' : 'GET')
++    return options ? { server } : { servers: [server] }
++  }
++  const model = createServers(auth, (...args) => request(...args), options)
++  return { auth, model, events, context: fn => { respond = fn }, business: fn => { request = fn } }
++}
++
++for (const action of ['load', 'save']) test(`Y21-F02：${action}核实期间清旧清单、禁止业务、同一管理者草稿保留`, async () => {
++  const x = await actual(), pending = gate()
++  await x.model.load()
++  x.model.state.name = server.name; x.model.state.description = '未保存说明'
++  x.events.length = 0; x.context(() => pending.promise)
++  const p = x.model[action]()
++  assert.equal(x.auth.state.status, 'checking'); assert.equal(x.model.state.servers.length, 0)
++  assert.equal(x.model.state.verifying, true); assert.deepEqual(x.events, ['context'])
++  assert.equal(await x.model.save(), false)
++  assert.equal(x.model.state.name, server.name)
++  if (action === 'save') x.model.state.description = ''
++  x.context(async () => structuredClone(identity)); pending.resolve(structuredClone(identity))
++  await p
++  assert.ok(x.events.includes(action === 'save' ? 'POST' : 'GET'))
++  x.model.dispose()
++})
++
++for (const action of ['load', 'save']) for (const outcome of ['network', 'revoked', 'demoted', 'reset', 'other-account']) {
++  test(`Y21-F02：${action}前重核${outcome}时不发业务，不伪报撤销`, async () => {
++    const x = await actual({ managing: outcome === 'demoted' }); await x.model.load()
++    x.model.state.name = server.name; x.model.state.description = '应被清理的草稿'
++    x.events.length = 0
++    x.context(async () => {
++      if (outcome === 'network') throw new ApiError('无法核实', 'DATABASE_UNAVAILABLE')
++      if (outcome === 'reset') throw new ApiError('用新密码登录', 'SESSION_RESET')
++      const result = structuredClone(identity)
++      if (outcome === 'revoked') { result.permissions = { shared: false, management: false }; result.identity_notice = 'membership_revoked' }
++      if (outcome === 'demoted') { result.permissions.management = false; result.identity_notice = 'management_demoted' }
++      if (outcome === 'other-account') result.account.account_id = 2
++      return result
++    })
++    const success = await x.model[action]()
++    assert.equal(success, false)
++    assert.deepEqual(x.events, ['context']); assert.equal(x.model.state.servers.length, 0)
++    assert.equal(x.model.state.name, ''); assert.equal(x.model.state.saving, false)
++    if (outcome === 'network') { assert.equal(x.auth.state.status, 'error'); assert.equal(x.auth.state.identityNotice, '') }
++    x.model.dispose()
++  })
++}
++
++test('Y21-F02：普通成员降级后仍可读成员清单，但不能继续管理页读取', async () => {
++  const x = await actual()
++  const member = structuredClone(identity); member.permissions.management = false
++  x.context(async () => member)
++  assert.equal(await x.model.load(), true)
++  assert.equal(x.model.state.servers[0].id, server.id)
++  const management = createServers(x.auth, async () => { throw Error('不得读取管理内容') }, { managing: true })
++  assert.equal(await management.load(), false)
++  management.dispose(); x.model.dispose()
++})
++
++for (const outcome of ['success', 'failure']) test(`Y21-F02：POST在途核实后晚${outcome}不回填、不重放，主动读取核对`, async () => {
++  const x = await actual(), pending = gate(); let posts = 0
++  x.business(async (_path, options) => { if (options) { posts++; return pending.promise }; return { servers: [server] } })
++  x.model.state.name = server.name
++  const p = x.model.save(); await settle()
++  assert.equal(posts, 1)
++  x.auth.suspend(); await x.auth.check()
++  if (outcome === 'success') pending.resolve({ server }); else pending.reject(new ApiError('丢失', 'NETWORK_UNKNOWN'))
++  assert.equal(await p, false)
++  assert.equal(x.model.state.saveStatus, 'unknown'); assert.equal(x.model.state.servers.length, 0)
++  assert.equal(await x.model.load(), true); assert.equal(posts, 1)
++  assert.equal(x.model.state.servers[0].id, server.id); assert.equal(x.model.state.name, server.name)
++  x.model.dispose()
++})
++
++test('Y21-F02：操作前context晚到遇到新的挂起则不发POST', async () => {
++  const x = await actual(), pending = gate()
++  x.context(() => pending.promise); x.model.state.name = server.name; x.events.length = 0
++  const p = x.model.save(); x.auth.suspend(); pending.resolve(structuredClone(identity))
++  assert.equal(await p, false); assert.deepEqual(x.events, ['context']); assert.equal(x.model.state.servers.length, 0)
++  x.model.dispose()
++})
++
++test('Y21-F02：同一管理者确定拒绝保留输入/字段；下一次动作仍先核实', async () => {
++  const x = await actual()
++  x.business(async () => { x.events.push('POST'); throw new ApiError('重名未保存', 'SERVER_NAME_EXISTS', null, { name: '已存在' }) })
++  x.model.state.name = server.name
++  assert.equal(await x.model.save(), false); assert.equal(x.model.state.name, server.name)
++  assert.equal(x.model.state.fields.name, '已存在')
++  x.events.length = 0; await x.model.save(); assert.deepEqual(x.events, ['context', 'POST'])
++  x.model.dispose()
++})
++
++test('Y21-F02：页面同款同步身份监听不在自身重核后重复加载或无限核实', async () => {
++  const x = await actual()
++  const stop = watch(() => [x.auth.state.status, x.auth.state.account?.account_id, x.auth.state.permissions?.shared,
++    x.auth.state.permissions?.management], () => {
++    if (!x.model.state.verifying && !x.model.state.saving && x.auth.state.status === 'authenticated' &&
++      x.auth.state.account && x.auth.state.permissions?.shared) void x.model.load()
++  }, { flush: 'sync' })
++  x.events.length = 0; x.model.state.name = server.name
++  assert.equal(await x.model.save(), true); await settle()
++  assert.deepEqual(x.events, ['context', 'POST', 'context', 'GET'])
++  stop(); x.model.dispose()
++})
+--- a/frontend/tests/servers-fix02.test.js
++++ b/frontend/tests/servers-fix02.test.js
+@@ -0,0 +1,16 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { serverUpdatedAt } from '../src/servers.js'
++
++for (const [iso, ms, local] of [
++  ['1970-01-01T00:00:00.000Z', 0, '1970/01/01 08:00:00.000（北京时间）'],
++  ['1970-01-01T00:00:00.001Z', 1, '1970/01/01 08:00:00.001（北京时间）'],
++  ['2026-11-29T15:59:59.999Z', 1795967999999, '2026/11/29 23:59:59.999（北京时间）'],
++  ['2026-11-29T16:00:00.001Z', 1795968000001, '2026/11/30 00:00:00.001（北京时间）'],
++  ['2026-11-29T23:59:59.999Z', 1795996799999, '2026/11/30 07:59:59.999（北京时间）'],
++  ['2026-11-30T00:00:00.001Z', 1795996800001, '2026/11/30 08:00:00.001（北京时间）'],
++]) test(`Y21-F03：ISO瞬间${iso}只做一次北京时间显示并保留毫秒`, () => {
++  assert.equal(Date.parse(iso), ms)
++  assert.equal(new Date(iso).toISOString(), iso)
++  assert.equal(serverUpdatedAt(iso), local)
++})
+--- a/frontend/tests/servers-view.test.js
++++ b/frontend/tests/servers-view.test.js
+@@ -0,0 +1,64 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import * as Vue from 'vue'
++import { renderToString } from '@vue/server-renderer'
++import { parse } from '@vue/compiler-sfc'
++import { compile } from '@vue/compiler-dom'
++import { serverUpdatedAt } from '../src/servers.js'
++
++// 编译实际页面模板，验证用户可见状态和Vue转义，不复制页面实现。
++function renderFile(path) {
++  const { descriptor } = parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
++  return new Function('Vue', compile(descriptor.template.content, { mode: 'function', prefixIdentifiers: true }).code)(Vue)
++}
++const render = renderFile('../src/views/ServersView.vue')
++const notice = renderFile('../src/components/StatusNotice.vue')
++const field = renderFile('../src/components/FormField.vue')
++const member = { status: 'authenticated', account: { account_id: 2 }, permissions: { shared: true, management: false } }
++async function page({ identity = member, managing = false, values = {} } = {}) {
++  const state = { servers: [], listStatus: 'empty', listError: '', saving: false, saveStatus: 'idle',
++    saveMessage: '', name: '', description: '', fields: {}, ...values }
++  const app = Vue.createSSRApp({ render, setup: () => ({ auth: { state: identity, check() {} }, managing,
++    state, model: { load() {} }, save() {}, serverUpdatedAt }) })
++  app.component('StatusNotice', { props: ['error'], render: notice })
++  app.component('FormField', { props: ['id', 'label', 'error', 'hint', 'modelValue', 'type', 'autocomplete'], render: field })
++  app.component('RouterLink', { props: ['to'], setup: (props, { slots }) => () => Vue.h('a', { href: props.to }, slots.default?.()) })
++  return renderToString(app)
++}
++
++test('实际模板区分加载、空清单、读取错误，不将错误显示成空', async () => {
++  const loading = await page({ values: { listStatus: 'loading' } })
++  assert.match(loading, /正在读取服务器清单/); assert.doesNotMatch(loading, /服务器清单为空/)
++  assert.match(await page(), /服务器清单为空/)
++  const error = await page({ values: { listStatus: 'error', listError: '未能读取服务器清单' } })
++  assert.match(error, /未能读取服务器清单/); assert.match(error, /重试读取/); assert.doesNotMatch(error, /服务器清单为空/)
++})
++
++test('实际模板普通成员不显示新增表单，失权不显示清单，管理员可输入', async () => {
++  assert.doesNotMatch(await page(), /保存服务器|<form/)
++  const forbidden = await page({ identity: { ...member, permissions: { shared: false } },
++    values: { listStatus: 'ready', servers: [{ id: 1, name: '不应泄露', description: '私有说明' }] } })
++  assert.match(forbidden, /当前无权访问/); assert.doesNotMatch(forbidden, /不应泄露|私有说明|<form/)
++  const admin = await page({ identity: { ...member, permissions: { shared: true, management: true } }, managing: true })
++  assert.match(admin, /原平台完整名称（必填）/); assert.match(admin, /识别说明（可选）/); assert.match(admin, /保存服务器/)
++})
++
++test('实际模板完整显示名称内部空格，HTML仅作文本，保存结果与清单错误可同时显示', async () => {
++  const html = await page({ values: { listStatus: 'ready', servers: [{ id: 1,
++    name: '<script> A  B </script>', description: '<img src=x onerror=alert(1)>', enabled: true, version: 1, updated_at: '2026-11-29T08:13:20.000Z' }] } })
++  assert.match(html, /&lt;script&gt; A  B &lt;\/script&gt;/)
++  assert.match(html, /&lt;img/); assert.doesNotMatch(html, /<script>|<img src/)
++  assert.match(html, /清单状态/); assert.match(html, /本系统清单状态，不代表实际开机、空闲或可用 GPU/)
++  assert.match(html, /已启用/); assert.match(html, /版本：1/); assert.match(html, /北京时间/)
++  const feedback = await page({ identity: { ...member, permissions: { shared: true, management: true } }, managing: true,
++    values: { saveStatus: 'saved', saveMessage: '已保存服务器', listStatus: 'error', listError: '未能读取服务器清单' } })
++  assert.match(feedback, /已保存服务器/); assert.match(feedback, /未能读取服务器清单/)
++})
++
++test('Y21-F02：显式核实中隐藏敏感DOM；待核对状态不冒充仍在读取', async () => {
++  const hidden = await page({ values: { verifying: true, listStatus: 'ready', servers: [{ id: 9, name: '不得显示旧项' }] } })
++  assert.match(hidden, /正在核实当前身份/); assert.doesNotMatch(hidden, /不得显示旧项|server-list|<form/)
++  const idle = await page({ values: { listStatus: 'idle' } })
++  assert.match(idle, /清单待核对/); assert.doesNotMatch(idle, /正在读取服务器清单|服务器清单为空/)
++})
+--- a/frontend/tests/servers.test.js
++++ b/frontend/tests/servers.test.js
+@@ -0,0 +1,145 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { reactive } from 'vue'
++import { createServers, serverName } from '../src/servers.js'
++import { ApiError } from '../src/api.js'
++import { createAuth } from '../src/auth.js'
++
++const identity = { status: 'authenticated', account: { account_id: 1 }, permissions: { shared: true, management: true } }
++const gate = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b }); return { promise, resolve, reject } }
++const settle = () => new Promise(resolve => setImmediate(resolve))
++const entry = { id: 3, name: '原平台 A  B', description: '识别\n说明' }
++function setup(send) {
++  const auth = { state: reactive(structuredClone(identity)), async check() { return true } }
++  return { auth, model: createServers(auth, send) }
++}
++
++test('名称边界与后端strip一致，保留BOM、内部空白和大小写', () => {
++  assert.equal(serverName('\u0085\u001c A  B\u3000'), 'A  B')
++  assert.equal(serverName('\ufeffA\ufeff'), '\ufeffA\ufeff')
++  assert.notEqual(serverName('A'), serverName('a'))
++})
++
++test('加载、空清单、读取失败和重试区分；失败不保留旧内容', async () => {
++  const pending = gate(); let response = () => pending.promise
++  const { model } = setup(() => response())
++  const p = model.load()
++  assert.equal(model.state.verifying, true)
++  await settle()
++  assert.equal(model.state.listStatus, 'loading')
++  pending.resolve({ servers: [] }); assert.equal(await p, true)
++  assert.equal(model.state.listStatus, 'empty')
++  response = async () => ({ servers: [entry] }); await model.load()
++  assert.deepEqual([...model.state.servers], [entry])
++  response = async () => { throw new ApiError('读取失败', 'DATABASE_UNAVAILABLE') }; await model.load()
++  assert.equal(model.state.listStatus, 'error'); assert.equal(model.state.servers.length, 0)
++  assert.match(model.state.listError, /尚不能判断/)
++  response = async () => ({ servers: [] }); await model.load()
++  assert.equal(model.state.listStatus, 'empty'); model.dispose()
++})
++
++test('空白名称就近报错，保存去掉首尾空白，刷新后显示同一ID', async () => {
++  const calls = []
++  const { model } = setup(async (path, options) => {
++    calls.push([path, options])
++    return options ? { server: entry } : { servers: [entry] }
++  })
++  model.state.name = ' \u3000\u0085'; assert.equal(await model.save(), false)
++  assert.ok(model.state.fields.name); assert.equal(calls.length, 0)
++  model.state.name = ' \u0085原平台 A  B\u3000'; model.state.description = entry.description
++  assert.equal(await model.save(), true)
++  assert.deepEqual(calls[0], ['/api/management/servers', { method: 'POST', body: { name: entry.name, description: entry.description } }])
++  assert.equal(model.state.saveStatus, 'saved'); assert.match(model.state.saveMessage, /已保存/)
++  assert.equal(model.state.name, ''); assert.equal(model.state.servers[0].id, entry.id); model.dispose()
++})
++
++test('保存中防重复点击；确认保存但随后读取失败仍报告保存成功', async () => {
++  const pending = gate(); let posts = 0
++  const { model } = setup(async (_path, options) => {
++    if (options) { posts++; return pending.promise }
++    throw new ApiError('读取失败', 'DATABASE_UNAVAILABLE')
++  })
++  model.state.name = entry.name; model.state.description = entry.description
++  const p = model.save(); assert.equal(model.state.saving, true); assert.equal(model.state.verifying, true)
++  await settle(); assert.equal(model.state.saveStatus, 'saving')
++  assert.equal(await model.save(), false); assert.equal(posts, 1)
++  pending.resolve({ server: entry }); await p
++  assert.equal(model.state.saveStatus, 'saved'); assert.equal(model.state.listStatus, 'error')
++  assert.equal(model.state.saving, false); model.dispose()
++})
++
++for (const code of ['SERVER_NAME_EXISTS', 'VALIDATION_ERROR', 'CSRF_INVALID', 'DATABASE_BUSY', 'NETWORK_UNKNOWN', 'INVALID_RESPONSE']) {
++  test(`保存${code}保留输入、明确结果、不自动重放`, async () => {
++    let posts = 0
++    const { model } = setup(async () => { posts++; throw new ApiError('本次未新增', code, null, { name: '请核对完整名称' }) })
++    model.state.name = entry.name
++    assert.equal(await model.save(), false); assert.equal(posts, 1)
++    assert.equal(model.state.name, entry.name); assert.equal(model.state.saving, false)
++    assert.equal(model.state.saveStatus, ['NETWORK_UNKNOWN', 'INVALID_RESPONSE'].includes(code) ? 'unknown' : 'error')
++    if (model.state.saveStatus === 'unknown') assert.match(model.state.saveMessage, /刷新清单核对/)
++    else assert.ok(model.state.fields.name)
++    model.dispose()
++  })
++}
++
++for (const scope of ['member', 'revoked', 'anonymous', 'checking']) {
++  test(`${scope}不能从表单发出新增请求`, async () => {
++    let calls = 0; const { auth, model } = setup(async () => { calls++; return {} })
++    if (scope === 'member') auth.state.permissions.management = false
++    else if (scope === 'revoked') auth.state.permissions.shared = false
++    else auth.state.status = scope
++    model.state.name = 'X'; assert.equal(await model.save(), false); assert.equal(calls, 0)
++    if (scope !== 'member') { assert.equal(await model.load(), false); assert.equal(calls, 0) }
++    model.dispose()
++  })
++}
++
++for (const change of ['checking', 'error', 'anonymous', 'account', 'revoked', 'dispose']) {
++  test(`身份${change}同步清清单，并丢弃读取和保存的晚到响应`, async () => {
++    const pending = gate(); const { auth, model } = setup(() => pending.promise)
++    model.state.name = entry.name; model.state.description = entry.description
++    const read = model.load(); await settle()
++    const save = model.save(); await settle()
++    if (change === 'account') auth.state.account = { account_id: 2 }
++    else if (change === 'revoked') auth.state.permissions.shared = false
++    else if (change === 'dispose') model.dispose()
++    else auth.state.status = change
++    assert.equal(model.state.servers.length, 0)
++    pending.resolve({ servers: [entry], server: entry }); await read; await save
++    assert.equal(model.state.servers.length, 0); assert.notEqual(model.state.saveStatus, 'saved'); model.dispose()
++  })
++}
++
++test('较早读取成功或失败均不能覆盖后发读取', async () => {
++  for (const failure of [false, true]) {
++    const pending = gate(); let count = 0
++    const { model } = setup(() => ++count === 1 ? pending.promise : Promise.resolve({ servers: [entry] }))
++    const first = model.load(); await settle(); await model.load()
++    if (failure) pending.reject(new Error('旧失败')); else pending.resolve({ servers: [] })
++    await first; assert.equal(model.state.listStatus, 'ready'); assert.equal(model.state.servers[0].id, entry.id); model.dispose()
++  }
++})
++
++for (const code of ['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID']) {
++  test(`接口${code}重新核实身份`, async () => {
++    const { auth, model } = setup(async () => { throw new ApiError('拒绝', code) })
++    let checks = 0; auth.check = async () => { checks++; auth.state.status = 'anonymous'; return false }
++    await model.load(); assert.equal(checks, 1); assert.equal(model.state.servers.length, 0); model.dispose()
++  })
++}
++
++test('真实身份重核临时空账号不清同一管理者草稿，换账号及核实失败清草稿', async () => {
++  let account = 1, broken = false
++  const auth = createAuth(async () => {
++    if (broken) throw new ApiError('故障', 'DATABASE_UNAVAILABLE')
++    return { account: { account_id: account }, permissions: { shared: true, management: true } }
++  }, () => {})
++  await auth.check()
++  const model = createServers(auth, async () => ({ servers: [] }))
++  model.state.name = '未保存名称'; model.state.description = '未保存说明'
++  await auth.check()
++  assert.equal(model.state.name, '未保存名称'); assert.equal(model.state.description, '未保存说明')
++  account = 2; await auth.check(); assert.equal(model.state.name, '')
++  model.state.name = '另一名管理者草稿'; broken = true; await auth.check()
++  assert.equal(model.state.name, ''); assert.equal(model.state.servers.length, 0); model.dispose()
++})

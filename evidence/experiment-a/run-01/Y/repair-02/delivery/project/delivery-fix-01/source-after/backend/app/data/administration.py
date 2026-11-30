@@ -1,0 +1,41 @@
+"""一次本机引导的数据操作；不提交，不创建或复制账号。"""
+
+
+def has_head(db):
+    return db.execute('SELECT 1 FROM administration_head LIMIT 1').fetchone() is not None
+
+
+def verified_email(db, account):
+    # 1.1仅在正确消费注册验证码时创建账号并绑定关闭的flow。
+    # prepared/unknown也可用正确码完成；SMTP的accepted本身不是验证证明。
+    return db.execute(
+        "SELECT 1 FROM email_flows f JOIN email_challenges c "
+        "ON c.flow_id=f.id AND c.generation=f.current_generation "
+        "WHERE f.purpose='register' AND f.account_id=? AND f.target_email_key=? "
+        "AND f.closed_at IS NOT NULL AND c.consumed_at IS NOT NULL LIMIT 1",
+        (account['id'], account['email_key']),
+    ).fetchone() is not None
+
+
+def save_profile(db, account_id, platform, group, now):
+    db.execute(
+        'INSERT INTO verified_profiles(account_id,platform_account,platform_key,research_group,version,verified_by,verified_at) '
+        'VALUES(?,?,?,?,1,?,?) ON CONFLICT(account_id) DO UPDATE SET '
+        'platform_account=excluded.platform_account,platform_key=excluded.platform_key,'
+        'research_group=excluded.research_group,version=verified_profiles.version+1,'
+        'verified_by=excluded.verified_by,verified_at=excluded.verified_at',
+        (account_id, platform, platform, group, account_id, now),
+    )
+
+
+def activate(db, account_id):
+    db.execute("UPDATE accounts SET membership_status='active',management_role='admin' WHERE id=?", (account_id,))
+
+
+def approve(db, account_id, now):
+    db.execute("UPDATE membership_applications SET status='approved',reason=NULL,version=version+1,reviewer_id=?,reviewed_at=? WHERE account_id=?",
+               (account_id, now, account_id))
+
+
+def establish(db, account_id):
+    db.execute('INSERT INTO administration_head(slot,account_id,version) VALUES(1,?,1)', (account_id,))

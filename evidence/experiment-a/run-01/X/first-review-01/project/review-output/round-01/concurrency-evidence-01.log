@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\CourseLabs\ExperimentA\run-01\review-X\project\.venv\Scripts\python.exe
+cachedir: runtime\pytest-cache
+rootdir: D:\CourseLabs\ExperimentA\run-01\review-X\project
+configfile: pyproject.toml
+collecting ... collected 36 items / 27 deselected / 9 selected
+
+backend/tests/test_member_profile.py::test_independent_overlapping_updates_third_connection_complete_winner[True] {"case": "\u540c\u76ee\u6807\u540c\u7248\u672c", "statuses": [409, 200], "connections": [1992969635296, 1992969636256], "third_checked": true}
+PASSED
+backend/tests/test_member_profile.py::test_independent_overlapping_updates_third_connection_complete_winner[False] {"case": "\u4e0d\u540c\u76ee\u6807\u540c\u5e73\u53f0\u952e", "statuses": [200, 409], "connections": [1992969635536, 1992969637456], "third_checked": true}
+PASSED
+backend/tests/test_member_profile.py::test_waiting_write_rechecks_current_identity_profile_and_unique[demotion-FORBIDDEN] PASSED
+backend/tests/test_member_profile.py::test_waiting_write_rechecks_current_identity_profile_and_unique[revocation-FORBIDDEN] PASSED
+backend/tests/test_member_profile.py::test_waiting_write_rechecks_current_identity_profile_and_unique[auth_version-SESSION_RESET] PASSED
+backend/tests/test_member_profile.py::test_waiting_write_rechecks_current_identity_profile_and_unique[profile_version-PROFILE_VERSION_CONFLICT] PASSED
+backend/tests/test_member_profile.py::test_waiting_write_rechecks_current_identity_profile_and_unique[platform_occupied-PLATFORM_ACCOUNT_LINKED] PASSED
+backend/tests/test_member_profile.py::test_real_reapproval_and_profile_use_same_version_source[True] PASSED
+backend/tests/test_member_profile.py::test_real_reapproval_and_profile_use_same_version_source[False] PASSED
+
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+====================== 9 passed, 27 deselected in 9.06s =======================

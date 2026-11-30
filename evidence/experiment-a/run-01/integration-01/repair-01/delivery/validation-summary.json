@@ -1,0 +1,63 @@
+{
+  "stage": "修复开发自检",
+  "finding": "INT-R1-F01",
+  "selfcheck_result": "passed",
+  "independent_recheck_result": null,
+  "independent_finding_closure": false,
+  "human_acceptance": null,
+  "main_application": false,
+  "regression_before": {
+    "tests": 8,
+    "passed": 0,
+    "failed": 8,
+    "evidence": "regression-red.log"
+  },
+  "regression_after": {
+    "tests": 34,
+    "passed": 34,
+    "failed": 0,
+    "evidence": "regression-green.log"
+  },
+  "frontend_final": {
+    "tests": 292,
+    "passed": 292,
+    "failed": 0,
+    "skipped": 0,
+    "evidence": "frontend-tests-final.log"
+  },
+  "build": {
+    "passed": true,
+    "where": "runtime/int-r1-f01-selfcheck-01/frontend/dist",
+    "evidence": "frontend-build.log"
+  },
+  "backend_full_suite_this_fix": null,
+  "backend_rerun_reason": "本次只改前端选择与前端测试，后端/迁移/锁原字节保持；没有把首评541通过改称本轮新执行。实际Edge中仍运行真实后端/MockSMTP/CSRF链路。",
+  "edge": [
+    {
+      "mode": "demo",
+      "browser": "Edg/158.0.4370.45",
+      "focused_checks": 6,
+      "focused_result": "passed",
+      "focused_evidence": "runtime-public/f01-edge-demo/result.json",
+      "normal_steps": 12,
+      "normal_result": "passed",
+      "normal_evidence": "runtime-public/story17-edge-demo-20261130T123208846196/result.json",
+      "actual_process_restart": true,
+      "ports_released": true,
+      "human": false
+    },
+    {
+      "mode": "development",
+      "browser": "Edg/158.0.4370.45",
+      "focused_checks": 6,
+      "focused_result": "passed",
+      "focused_evidence": "runtime-public/f01-edge-development/result.json",
+      "normal_steps": 12,
+      "normal_result": "passed",
+      "normal_evidence": "runtime-public/story17-edge-development-20261130T123241765357/result.json",
+      "actual_process_restart": true,
+      "ports_released": true,
+      "human": false
+    }
+  ]
+}

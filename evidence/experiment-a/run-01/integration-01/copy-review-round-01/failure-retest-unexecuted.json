@@ -1,0 +1,64 @@
+{
+  "product_test_failures": [],
+  "product_repair_by_reviewer": false,
+  "tool_events": [
+    {
+      "id": "T01",
+      "kind": "display",
+      "detail": "OrderedDictionary直接Select-Object导致审计摘要null；保存的逐项JSON正常，立即回读确认。保留audit-inputs.ps1及v2。",
+      "evidence": [
+        "tool-error-01.json",
+        "input-start.json",
+        "audit-inputs-v2.ps1"
+      ],
+      "retest": "结束时v2完整核验481项通过"
+    },
+    {
+      "id": "T02",
+      "kind": "read-tool-parser",
+      "detail": "PowerShell ConvertFrom-Json未加-AsHashtable，遇package-lock空键失败。改用Python标准库完整解析原JSON；未改锁。",
+      "evidence": [
+        "commands.json",
+        "mechanical-check.json"
+      ],
+      "retest": "Python完整解析成功"
+    },
+    {
+      "id": "T03",
+      "kind": "review-tool-normalization",
+      "detail": "首版累计LF比较没有先规范化两个CRLF后端测试文件，断言失败；诊断确认仅行尾差异。保留原/v2/诊断，v3仅对审阅稿生成做CRLF→LF，原字节核验保持。",
+      "evidence": [
+        "mechanical-review.py",
+        "mechanical-review-v2.py",
+        "cumulative-diagnostic.json",
+        "mechanical-review-v3.py",
+        "mechanical-check.json"
+      ],
+      "retest": "全部40文件块一致；无patch重放"
+    },
+    {
+      "id": "T04",
+      "kind": "stdout-summary-parser",
+      "detail": "本轮测试退出0，实际Node输出ℹ摘要；首版汇总仅识别#，元数据summary为空。保留原日志和原元数据，closeout.py从原成功日志解析ℹ，另存结果及runner v2；没有重跑成功测试。",
+      "evidence": [
+        "frontend-test.json",
+        "frontend-test.stdout.log",
+        "frontend-test-summary.json",
+        "run-frontend.ps1",
+        "run-frontend-v2.ps1"
+      ],
+      "retest": "原日志tests/pass292，fail/cancelled/skipped/todo均0"
+    },
+    {
+      "id": "T05",
+      "kind": "tool-output",
+      "detail": "批量读取输出曾截断；累计差异及必要契约分段补读，历史报告全文可见。Python诊断控制台中文编码显示不正确，UTF-8原JSON保留；最终结果另用ASCII转义输出。",
+      "evidence": [
+        "commands.json",
+        "cumulative-diagnostic.json"
+      ],
+      "retest": "完整累计差异134738字符分段读至文件末尾；规范与报告按记录范围读取"
+    }
+  ],
+  "tests_rerun_to_inflate_count": false
+}

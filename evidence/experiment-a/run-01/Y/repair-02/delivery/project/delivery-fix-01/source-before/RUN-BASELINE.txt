@@ -1,0 +1,22 @@
+共同代码版本：7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5
+所有命令均从当前project根执行，不切换到其他项目。
+环境：Python3.14.5、Node24.16.0、npm11.13.0、uv0.13.9。
+安装：uv sync --frozen --group dev
+安装：npm.cmd --prefix frontend ci
+构建：npm.cmd --prefix frontend run build
+后端测试：uv run --frozen python -m pytest --ignore=backend/tests/test_git_checkout.py --deselect=backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints -q
+前端测试：npm.cmd --prefix frontend test
+既有测试test_git_checkout.py会在临时Git仓库执行git add，按本轮不暂存约定不运行；另一个迁移用例依赖原Git历史，净化目录不运行；保留源码和原失败，不称全量复验。
+模拟运行：uv run --frozen python tools/lab_runtime.py serve --mode demo --port 8041
+在本机浏览器打开http://127.0.0.1:8041/login；所有账号和收件人明确虚构。
+开发后端：uv run --frozen python tools/lab_runtime.py serve --mode development --port 5041
+开发前端（另一个本目录终端）：$env:BACKEND_PORT='5041'; npm.cmd --prefix frontend run dev -- --port 5141
+开发浏览器：http://127.0.0.1:5141/login
+停止：服务终端Ctrl+C；核对本端口已释放，不广泛结束Python/Node进程。
+虚构登录资料仅本机查看runtime/private-login.json，模拟验证码仅本机查看runtime/private-inbox.json；不要贴到聊天或证据。
+runtime已有本轮新建的虚构基线，不要再次prepare覆盖；smoke命令只操作runtime下另建副本。
+防护验证：uv run --frozen python tools/lab_runtime.py guard-probe
+既有业务检查：uv run --frozen python tools/lab_runtime.py smoke
+运行辅助器只装配现有应用和MockSMTP；不使用常规backend/manage.py serve读取可能存在的个人配置。
+不要读取项目之外的文件、数据库、配置或凭据，不发送真实邮件。一般依赖只按锁安装。
+所有业务开始前还需操作者单独确认本次门禁并明确委托；材料存在不代表已授权开发。

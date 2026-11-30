@@ -1,0 +1,39 @@
+我已核实本原Y评审聊天界面仍为6.1sol / High / Full access，同一电脑和Codex宿主。fix-02已由协调聊天封存，现授权沿Y21-F03/Y21-E03进行round-03独立复验及必要回归。F01/F02已在round-02关闭，本次检查其相关行为不回退。无需重新确认G-A，不另开首评、不修产品。
+
+本次准确工作目录：
+D:\CourseLabs\ExperimentA\run-01\review-Y\project\recheck-03\project
+
+这是原评审project内部的新独立副本。每条命令显式指定该workdir，先报告该目录Get-Location；不只用一次Set-Location假定后续调用已切换。不回父/兄弟目录、原开发目录、其他条件、coordinator或主项目补取材料。所需输入和标准均已复制到本副本。
+
+中文、顺序执行，不启动子agent，每批最多三个需我回答的问题。沿用原Y评审聊天，同一聊天复验不新增不同聊天数。记录实际开始及设置来源，聊天ID/个人有效投入/等待缺测留空，不从exec号、UUID或墙钟差推定。
+
+完整读取本副本AGENTS.md和_bmad-output/project-context.md，再读RECHECK-STATUS.md、RECHECK-INPUTS.json、RECHECK-STANDARDS-MANIFEST.json，独立核对摘要与映射：
+- 根138份源码/测试/工具/锁/声明来自封存fix-02，保持只读。
+- submission-fix-02/含1125份完整修后封存；submission-fix-02-manifest.json的path相对该目录。
+- first-delivery/含158份原首交付；first-delivery-manifest.json的path相对它。
+- first-review/round-01/保存原98首评证据；previous-review/round-02/保存原110第二轮证据、F01/F02关闭和F03原反例；所有历史输入只读。
+- submission-fix-02/delivery-fix-02/source-before/及source-before.json是fix-01修前132源码；fix01-to-fix02.diff/changes记录本轮增量，同目录另有首交付和共同基线到fix-02累计差异及前后快照/摘要。
+- baseline/code/是共同基线7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5的111源码；baseline/tools为原共同运行器。
+- 根202份完整标准同版原字节保持；旧冻结/数字按时点保留，当前状态按RECHECK-STATUS接续，不改规则。
+RECHECK-INPUTS.json的files.path相对本副本。发现缺必要输入、摘要不符、设置变化或其他条件新增材料时停止并报告。旧报告绝对路径和历史输出清单不是外部读取许可。
+
+先读previous-review/round-02/report.md、finding-resolution.json、timestamp-contract.json、report-integrity和原冻结稿，保留工具补记及日志覆盖限制；再读本轮delivery-fix-02/README、finding-fix、INPUTS-AND-SCOPE、session、USER-AUTHORIZATION、SELF-CHECK、全部增量/变化清单、累计差异和修前后快照。开发自检只是输入，不替代独立关闭。回查本地technical-contract§1/时间/接口及PC-12和完整2.1适用AC，不降低完整标准，也不预定有问题或通过。
+
+F03独立验证重点：
+1. 在本轮runtime新虚构前置中，用fix-01修前源码再现创建/列表直接返回整数的原反例；不在只读快照内写库/缓存，不读取旧私有资料。
+2. 当前真实POST创建201及有效成员/管理读取200的updated_at均为带Z ISO8601字符串，三位毫秒与库存UTC毫秒整数逐毫秒对应；明确存储和序列化边界，不能只看Vue显示正常。
+3. 覆盖UTC跨日、北京时间日期变化、.000/.001/.999精度与前端消费，使用固定虚构时间时明确标注，不能称实际跨日执行。页面不重复加时差、不截断毫秒；原名称/状态/版本/ID及其他对象保持。
+4. 重名409/只读/刷新/真正进程重启不改变原库存updated_at，历史旧项回填依据、0001—0007原字节/摘要及schema_migrations保持，没有无关迁移/库存写入。
+5. 检查F01字段/清单状态与F02操作前身份核实、核实隐藏/失败/草稿/晚响应/未知结果不重放没有回退，后端当前授权/锁后核实/CSRF与必要原业务保持。
+
+核对完整fix-01→fix-02增量（5修改/6新增）及累计差异/新增文件，按影响做约定后端/前端回归、构建、两模式真实HTTP/Edge和重启，记录已测/未测/未来接续。重测范围按必要证据决定，不为赶午夜而略过关键检查；发现真正新问题另列来源/复现，不凑数，也不开发未来启停/登记/任免。
+
+本副本尚未安装依赖或创建运行资料，可以按锁独立安装/构建；配置/缓存/新虚构库/MockSMTP/独立浏览器资料放本副本runtime，不借用原开发/原评审环境及私有资料。复制工具运行前先核对路径和配置消费，必要时在review-output/round-03写本副本新辅助器，不执行会回读旧绝对路径或覆盖历史证据的打包器。不读个人库/配置/凭据，不真实发信/AutoDL，不调用项目外技能或子agent默认流程。
+
+共同排除继续：ignore backend/tests/test_git_checkout.py，deselect backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints；注明原因，不称全量通过。原源码/测试/迁移/锁/标准、submission/历史输入/baseline全部只读；复现测试/报告/截图/工具日志写review-output/round-03，依赖/缓存/构建另列生成清单，不能改产品使反例通过。日志使用唯一命名，不覆盖前次输出，故障/工具失败/重测分开保留。
+
+在review-output/round-03/report.md和finding-resolution.json逐项判定F03关闭/仍未关闭/证据不足，保存独立请求/响应/第三连接/时间解析及回归依据，另记新增问题（如有）。沿原E03不重复计PC-12；原首轮需修改及PC1、本轮前累计PC2、F01/F02关闭和round-02需修改保持，修后通过仅记录round-03，不能回改历史。自动Edge不是A人工接受，未来/NFR范围仍按原故事接续。
+
+收口核验所有受保护输入及原历史报告，停止本组服务/专用Edge，保存会话/读写工具/环境、失败/重测、输出摘要和未执行项，然后报告入口回协调聊天封存。本聊天不人工接受、不标done、不更新主线或开始整合，58点和7天观察未开始保持；不Git暂存提交推送。
+
+同日边界仍是2026-11-30 00:00 +08:00；接近或达到仍未完成时，保留实际进度和未完成项停止回协调聊天讨论，不降低标准、不悄悄跨日或提前宣布完整实验严格同日完成。RECHECK-STATUS中的未开始为材料制作时点，本条接续本次复验授权。

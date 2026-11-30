@@ -39,8 +39,8 @@ async function retry() {
     <template v-if="state.status === 'authenticated' && state.account">
       <StatusNotice>登录只确认当前本人身份。共享及管理能力须以当前资格和权限为准。</StatusNotice>
       <p><RouterLink to="/membership" class="text-link">查看或办理本人成员资格</RouterLink></p>
-      <p v-if="state.account.role === 'head'" class="muted">主管理员同时具备有效成员和管理员能力。当前可从管理入口审核成员申请、撤销普通成员资格；服务器管理、管理员任免和主管理员交接尚未交付。</p>
-      <p v-else-if="state.account.role === 'admin'" class="muted">管理员同时具备有效成员能力。当前可从管理入口审核成员申请、撤销普通成员资格；服务器管理、管理员任免和主管理员交接尚未交付。</p>
+      <p v-if="state.account.role === 'head'" class="muted">主管理员同时具备有效成员和管理员能力。可从管理入口审核成员申请、核对成员关联、撤销普通成员资格和新增服务器清单项。</p>
+      <p v-else-if="state.account.role === 'admin'" class="muted">管理员同时具备有效成员能力。可从管理入口审核成员申请、核对成员关联、撤销普通成员资格和新增服务器清单项。</p>
       <button :disabled="state.busy" @click="logout">退出登录</button>
     </template>
   </section>

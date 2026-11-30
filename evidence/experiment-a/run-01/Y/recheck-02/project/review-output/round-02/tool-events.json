@@ -1,0 +1,26 @@
+{
+  "actual_product_fixes_by_reviewer": 0,
+  "unexpected_tool_failures_in_round02": [
+    {
+      "id": "R2-TOOL-01",
+      "type": "报告生成器计数断言失败",
+      "evidence": "freeze-round02-conclusion.log / 本聊天工具输出",
+      "cause": "预期65未纳入第二份本轮重启报告，实际有两次restart各2项，总67；逐报告和commands.jsonl核实后修正汇总",
+      "product_modified": false,
+      "product_retest_for_this_error": false
+    }
+  ],
+  "expected_negative_results": [
+    "original-F01-v6.json的原缺字段反例",
+    "frontend-probes.json两个原缺context反例",
+    "timestamp-contract.json新时间表示契约反例",
+    "故障/忙碌注入产生预期503日志"
+  ],
+  "execution_notes": [
+    "Ctrl+C服务退出1是主动停服，不算产品失败。",
+    "最初根映射129项未含BASELINE-ID/BASELINE-FILES/RUN-BASELINE；扩大后独立核验132项。1355输入摘要两次均核对全部文件。",
+    "21:06初次核验的工具输出保留在本聊天；input-verification.json在21:24扩大映射时被更新，未伪装为最初时间；收口input-verification-final.json另存。",
+    "轮次新增辅助器的重写和新增断言均发生在review-output，不修改产品；本轮无产品修后重测轮次，只有同一封存件上的独立验证。",
+    "本轮两次restart报告均保留，先前同名edge-process-restart.log被后次记录覆盖；首次的JSON/截图/commands.jsonl起止与旧日志摘要仍保留，不重造被覆盖日志。此前65是未纳入第二次重启的初步计数，最终按原始报告67接续。"
+  ]
+}

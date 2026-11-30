@@ -1,0 +1,96 @@
+{
+  "failures_and_deviations": [
+    {
+      "id": "R1-T01",
+      "kind": "工具路径错误",
+      "product_defect": false,
+      "actual": "只读命令猜测merge-decisions.md不存在，FileNotFound；实际为merge-decisions.json。",
+      "resolution": "用本地文件索引定位后整体解析JSON，未外部补读。",
+      "observed_at": null
+    },
+    {
+      "id": "R1-T02",
+      "kind": "终端输出编码/长度限制",
+      "product_defect": false,
+      "actual": "首次运行说明中文乱码；部分合并输出被终端截断。",
+      "resolution": "以python -X utf8及分段行号读取必要正式契约和完整独立差异；原输出不作为成功阅读的唯一依据。",
+      "observed_at": null
+    },
+    {
+      "id": "R1-T03",
+      "kind": "自编截图定位偏差",
+      "product_defect": false,
+      "actual": "long-server-edge首次DOM断言通过，但截图辅助器滚回列表首项，未稳定聚焦新增长名称。",
+      "resolution": "原运行及截图保留；另写long-server-edge-02.py、使用新runtime子目录和新虚构名称，仅把截图定位改为最后一项，补充可见长文本截图。",
+      "retest": "long-server-edge-screenshot-retry.log",
+      "observed_at": null
+    },
+    {
+      "id": "R1-M01",
+      "kind": "送审合并决策清单滞后",
+      "product_defect": false,
+      "actual": "merge-decisions.json中backend/tests/test_member_profile.py仍标X-only及原X摘要，但最终文件按report.md第14行已适配servers阶段前提。",
+      "resolution": "本轮独立三方核对识别并保存adapted-X-test.diff；最终133项product-manifest和880项保护摘要正确。未改清单，不认定产品测试断言被削弱。",
+      "evidence": [
+        "three-way-independent.json",
+        "adapted-X-test.diff"
+      ],
+      "observed_at": null
+    },
+    {
+      "id": "R1-F01-REPRO",
+      "kind": "产品反例失败",
+      "product_defect": true,
+      "actual": "profile-preflight-probe命令退出1（契约断言失败）；counterexample-edge退出0代表成功复现缺陷。",
+      "resolution": "记录INT-R1-F01，未修复、未关闭；无修后重测。",
+      "evidence": [
+        "profile-preflight-probe.log",
+        "counterexample-edge.log"
+      ],
+      "observed_at": null
+    }
+  ],
+  "not_executed": [
+    {
+      "item": "backend/tests/test_git_checkout.py整个模块",
+      "reason": "用户批准排除，含Git暂存，不执行",
+      "actual": null
+    },
+    {
+      "item": "test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints",
+      "reason": "用户批准deselect，副本无所需Git历史",
+      "actual": null
+    },
+    {
+      "item": "lab_runtime.py guard-probe命令",
+      "reason": "正文含project外路径及私有配置探针；遵守本轮更严格读取边界不调用。公共测试隔离探针仍已在runtime内虚构副本执行。",
+      "actual": null
+    },
+    {
+      "item": "真实SMTP/收信、AutoDL/现实核对/跨组采用",
+      "reason": "本轮禁止或未发生；仅MockSMTP/example.org和明确虚构数据",
+      "actual": null
+    },
+    {
+      "item": "A亲手验收与接受、7天观察",
+      "reason": "不属于本轮独立评审授权",
+      "actual": null
+    },
+    {
+      "item": "未来登记/P07/NFR-2三十轮/服务器修正停用启用/真实任免交接及完整NFR-1",
+      "reason": "当前实体/故事范围未引入，按原契约后续补验",
+      "actual": null
+    },
+    {
+      "item": "非Edge浏览器、完整无障碍认证和操作系统强隔离",
+      "reason": "未执行或不由当前权限配置提供，不宣称通过",
+      "actual": null
+    }
+  ],
+  "measurements_not_available": {
+    "exact_chat_id": null,
+    "personal_effort_minutes": null,
+    "waiting_minutes": null,
+    "human_acceptance_at": null
+  }
+}

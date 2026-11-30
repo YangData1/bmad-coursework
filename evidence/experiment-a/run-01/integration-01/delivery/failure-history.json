@@ -1,0 +1,48 @@
+[
+  {
+    "id": "I-A01",
+    "kind": "整合测试阶段前提失配",
+    "actual": "初轮534passed/3failed/1deselected，三个参数均断在旧assert无servers表；此前身份/保存/其他表不变断言通过。",
+    "resolution": "只改整合副本测试：servers已存在并保持前后相同/为空，registrations仍不存在；原冻结X测试保持。",
+    "retest": "backend-final.xml，539passed；新增专项4passed，去重后541。",
+    "product_defect": false,
+    "evidence": "commands/20261130T111420263077-backend-initial.log"
+  },
+  {
+    "id": "I-T01",
+    "kind": "虚构前置工具装配",
+    "actual": "v5-source原共同helper prepare在已构造账号/初始head后切demo，因没有frontend/dist被产品正常拒绝。未生成可用登录材料。",
+    "resolution": "保留原失败目录及日志，不删库；新v5-source-02保持原v5产品源码，只将虚构helper默认application模式设development，重新构造8账号/合法head。",
+    "retest": "v5-fictional-prepare-retry02及migration-v5-v7通过；新库升级、备份/原对象/幂等/两模式保持。",
+    "product_defect": false,
+    "evidence": "commands/20261130T112515715902-v5-fictional-prepare.log"
+  },
+  {
+    "id": "I-T02",
+    "kind": "浏览器重启检查端口参数",
+    "actual": "首次development浏览器功能及24服务器检查通过；restart子工具错误默认8041，真实development在5041/5141，导致登录等待超时。",
+    "resolution": "仅检查脚本显式传入restart模式，按development用5141；原失败输出/截图保留。",
+    "retest": "edge-development-retry02和edge-demo-final均含重启检查通过，四端口最终无监听。",
+    "product_defect": false,
+    "evidence": "commands/20261130T112713666095-edge-development.log"
+  },
+  {
+    "id": "I-T03",
+    "kind": "只读定位未命中",
+    "actual": "调查中一次parents[2]构成错误baseline路径FileNotFound；一次不存在的猜测日志尾读、一次不存在run-01/README.md、一次review-X/project/.agents/skills目录定位未命中。",
+    "resolution": "用明确lab根、实际文件列表及本地材料清单定位；没有依赖缺失输入继续评审/运行，没有修改原件或读个人配置。精确时刻缺测空。",
+    "observed_at": null,
+    "product_defect": false
+  },
+  {
+    "id": "I-T04",
+    "kind": "材料选择偏差和清理自动审批拒绝",
+    "actual": "按目录递归复制共同基线时带入非111清单依赖及旧虚构运行文件，打包断言在送入评审前拦截；删除清理动作被blocked by policy拒绝且未执行。",
+    "resolution": "保留错误副本并排除，不再尝试删除；另按111项白名单构造净源码，封存/评审只使用明确净来源映射。",
+    "private_contents_parsed_or_displayed": false,
+    "used_for_tests_or_sent_to_review": false,
+    "residual": "错误副本仍保留于原integration/project/baseline/code，可能需操作者以后自行清理",
+    "product_defect": false,
+    "evidence": "material-copy-correction.json"
+  }
+]

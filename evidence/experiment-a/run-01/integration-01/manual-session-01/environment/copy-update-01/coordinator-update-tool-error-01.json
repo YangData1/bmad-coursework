@@ -1,0 +1,10 @@
+{
+  "recorded_at": "2026-11-30T19:41:43.494208+08:00",
+  "phase": "更新前只读公开状态核对",
+  "error": "servers全字段查询与旧公开投影直接比较不等",
+  "cause": "当前查询多出created_by/created_at两个字段；旧记录未包含这两字段，已有字段逐项一致",
+  "service_stopped": false,
+  "manual_product_changed": false,
+  "product_failure_or_pc": false,
+  "correction": "保留当前完整公开字段，按旧记录字段投影比对历史；重启前后仍比较当前全部公开字段"
+}

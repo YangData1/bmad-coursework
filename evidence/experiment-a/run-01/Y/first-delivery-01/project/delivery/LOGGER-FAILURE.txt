@@ -1,0 +1,15 @@
+2026-11-29 北京时间，第一次真实HTTP服务启动后，执行：
+& .\delivery\Invoke-Logged.ps1 -Command @'
+$env:PYTHONUTF8 = '1'
+uv run --frozen python tools/y_smoke.py create
+'@
+
+返回退出码1，错误为：
+Add-Content / Tee-Object: The process cannot access the file
+D:\CourseLabs\ExperimentA\run-01\Y\project\delivery\commands.log
+because it is being used by another process.
+
+原因：长驻serve进程的Tee-Object持续打开commands.log，与下一条检查命令争用同一文件。
+该错误未能写入被占用的commands.log，因此在此单独保留。
+向本次服务终端发送Ctrl+C，终端退出码1；随后修正为每条命令独立输出日志，commands.log仅记录命令、输出路径及退出码。
+这次失败不计为命令通过。后续Test-Path确认首轮脚本已执行并生成结果；修复记录器后重新执行create及停止/重启/restart均退出0。虚构库保留两项明确虚构的自检登记，没有删除或覆盖。

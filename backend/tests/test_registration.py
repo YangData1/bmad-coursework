@@ -269,8 +269,8 @@ def test_csrf_forged_authority_and_undelivered_routes(app,client):
         assert post(client,'start',{**DETAILS,**extra}).status_code == 422
     assert not rows(app,'email_flows')
     assert client.get('/api/management/members').status_code == 401
-    for path in ('/api/servers','/api/auth/login'):
-        assert client.get(path).status_code == 404
+    assert client.get('/api/servers').status_code == 401
+    assert client.get('/api/auth/login').status_code == 404
     # 1.3引入本人申请；未登录明确401，不能回退成网页。
     assert client.get('/api/me/membership-application').status_code == 401
 
