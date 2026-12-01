@@ -1,0 +1,35 @@
+AC11/E1-R1真实创建→撤销→登录→重申/拒绝→找回不恢复→补正/重审；未结束原行逐字段保持。
+.AC12/E1-R2真实登记→核对关联→Mock验证换邮箱→找回→双入口/旧登录拒绝→同库重启； member
+.AC12/E1-R2真实登记→核对关联→Mock验证换邮箱→找回→双入口/旧登录拒绝→同库重启； head
+.AC01/07/11: 双入口稳定ID；独立注册账号隔离；退出不改库、不注销另一人；模拟SMTP。
+.......................AC06 hash: 哈希验证暂停时独立连接可写；推进后旧验证拒绝，新凭据可用。非真实找回。
+.AC06 version: 哈希验证暂停时独立连接可写；推进后旧验证拒绝，新凭据可用。非真实找回。
+.AC06 both: 哈希验证暂停时独立连接可写；推进后旧验证拒绝，新凭据可用。非真实找回。
+.AC05/06：受控撤销及版本推进仅测试状态；未实现撤销/找回业务。
+.AC05：仅test夹具模拟active/admin/head解析；bootstrap共享/管理仍拒绝。非真实审核或T-02。
+..AC02/04/07：正式撤销→旧Cookie新共享请求403/零共享，原ID/邮箱/hash/登录版本/profile/申请/head不变；有效对照可联系目标，重复无写入。
+.AC09/10/11，接续1.3-05/1.4-04/1.5-04—06：正式撤销→重登→pending→真实拒绝→补正→真实获批；获批前零共享、原ID仅恢复member；ack不授资格。
+..........AC08：原子UPDATE资格+seq之后注入异常，完整回滚；真实锁忙503无写入，GET只读及解除后重测通过。
+.{"case": "真实独立并发撤销", "connections": [2044122194912, 2044122195872], "codes": ["MEMBERSHIP_REVOKED", "ALREADY_REVOKED"], "third_connection_checked": true}
+.AC06：独立请求已真实等待BEGIN IMMEDIATE，受控target_admin提交后按当前数据拒绝MANAGEMENT_TARGET_PROTECTED；第三连接核对。角色变化非史诗3验收。
+.AC06：独立请求已真实等待BEGIN IMMEDIATE，受控actor_demoted提交后按当前数据拒绝FORBIDDEN；第三连接核对。角色变化非史诗3验收。
+.AC06：独立请求已真实等待BEGIN IMMEDIATE，受控actor_revoked提交后按当前数据拒绝FORBIDDEN；第三连接核对。角色变化非史诗3验收。
+.AC06：独立请求已真实等待BEGIN IMMEDIATE，受控actor_reset提交后按当前数据拒绝SESSION_RESET；第三连接核对。角色变化非史诗3验收。
+.AC01/04/07/10：真实注册/申请/CLI/审核→资料更新→原P08查找，第三连接核对身份及其他全部表不变；无登记实体。
+.AC01/04/07/10：真实注册/申请/CLI/审核→资料更新→原P08查找，第三连接核对身份及其他全部表不变；无登记实体。
+.AC01/04/07/10：真实注册/申请/CLI/审核→资料更新→原P08查找，第三连接核对身份及其他全部表不变；无登记实体。
+.AC02/07：真实1.6撤销→原账号申请→1.7维护不恢复资格/不批准pending；拒绝草稿也不共享。
+...................{"case": "\u540c\u76ee\u6807\u540c\u7248\u672c", "statuses": [409, 200], "connections": [2044120391472, 2044119390128], "third_checked": true}
+.{"case": "\u4e0d\u540c\u76ee\u6807\u540c\u5e73\u53f0\u952e", "statuses": [409, 200], "connections": [2044121614752, 2044120391472], "third_checked": true}
+........................................正式撤销→本人换邮箱→有效成员新联系/停用提示→撤销本人403，head换址保持唯一归属；原资格/角色/profile/申请/登录版本保持。
+.AC07：两个独立旧Cookie全部已交付受保护入口401；双入口旧密码拒绝/新密码同ID；其他账号保持；无自动登录。
+........................AC05：相同当前密码不消费；第二次重置允许回到已成为历史的原密码，无历史密码禁用库。
+............................AC11真实前置状态 pending：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。
+.AC11真实前置状态 rejected：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。
+.AC11真实前置状态 active：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。
+.AC11真实前置状态 revoked：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。
+.AC11真实前置状态 reapplied：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。
+.AC11真实前置状态 head：原ID/申请/profile/资格/角色/head保持，有效共享对照存在，未授权内容0。
+..
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+172 passed in 72.17s (0:01:12)

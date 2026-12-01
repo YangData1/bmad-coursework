@@ -1,0 +1,29 @@
+{
+  "review_round": "2.2/round-02",
+  "verdict": "repair-recheck-passed",
+  "findings": [
+    {
+      "id": "R22-01",
+      "status": "closed",
+      "evidence": ["frontend.log", "inflight.log", "runtime-01/results.json", "runtime-02/results.json"],
+      "reason": "Interrupted same-target verification reaches an explicit retry state; current identity and late-response guards remain effective; no POST replay."
+    },
+    {
+      "id": "R22-02",
+      "status": "closed",
+      "evidence": ["runtime-01/results.json", "runtime-02/results.json", "evidence-audit.json"],
+      "reason": "Unmodified current runtime entry passed both modes and restarts twice; observable notice completion and logout response gate precede keyboard login."
+    },
+    {
+      "id": "D22-01",
+      "status": "deferred",
+      "original_git_tests_executed_this_round": false,
+      "reason": "Existing fixed 0006 probe collision remains; actual index/checkout-index path still requires future adaptation and authorized execution."
+    }
+  ],
+  "new_actionable_findings": 0,
+  "human_acceptance": null,
+  "story_status_changed": false,
+  "product_modified_by_reviewer": false,
+  "experiment_observation_settled": false
+}

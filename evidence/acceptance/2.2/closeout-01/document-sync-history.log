@@ -1,0 +1,5 @@
+Attempt 1 stopped before writing tracked documents: helper expected exactly one identical pending-review fragment, but spec had two (R22-01 and R22-02). All eight preflight document hashes still match.
+Attempt 2 handles the two rows explicitly, preserves frozen intent, and validates after sync. This is document tooling history, not a product/test failure.
+Attempt 2 also stopped before eight-file writes: CSV header has UTF-8 BOM, so direct story_id lookup failed; all preflight hashes still matched.
+Attempt 3: explicit two-row handling and BOM-aware CSV parsing; eight document writes succeeded. Actual done observed after successful writes: 2026-12-01T23:28:53.002+08:00
+Final audit attempt 1: Windows path separator differed in a string assertion for the not-yet-generated verification link; source/status checks had passed. git diff --check also treated existing CRLF document line endings as trailing whitespace. Retest uses Path existence and per-command cr-at-eol whitespace recognition; no rule/Git config change or line-ending rewrite.

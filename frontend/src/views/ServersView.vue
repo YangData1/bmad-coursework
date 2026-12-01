@@ -58,7 +58,7 @@ async function save() {
         <StatusNotice v-else-if="state.listStatus === 'empty'">服务器清单为空，尚未登记服务器。</StatusNotice>
         <ul v-else class="server-list">
           <li v-for="server in state.servers" :key="server.id">
-            <h3 class="server-text">{{ server.name }}</h3>
+            <h3 class="server-text"><RouterLink :to="`/servers/${server.id}`">{{ server.name }}</RouterLink></h3>
             <p class="server-text">{{ server.description || '未填写识别说明' }}</p>
             <p>清单状态：{{ server.enabled ? '已启用' : '已停用' }}（本系统清单状态，不代表实际开机、空闲或可用 GPU）</p>
             <p class="muted">版本：{{ server.version }} · 更新时间：{{ serverUpdatedAt(server.updated_at) }}</p>

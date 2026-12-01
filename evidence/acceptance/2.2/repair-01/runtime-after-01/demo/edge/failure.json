@@ -1,0 +1,314 @@
+{
+  "checks": [
+    "R22-01真实focus/pageshow重叠：过时响应丢弃→明确重试→读回原ID；无登记POST",
+    "真实清单→完整目标/转义/导航；键盘字段错误焦点、unknown直接提交、重复原记录不覆盖",
+    "1280×720/100%、1440、900/640、长名完整；刷新同ID；独立成员同台成功；具体日期+08:00保存",
+    "真实短期具体预计到时提示，原ID/version/updated_at/结束字段完整不变",
+    "未知结果GET原目标且仅一次POST；保存晚响应不填新目标；读取/身份故障不报空、不报撤销、不放行创建；停用拒绝",
+    "真实浏览器历史后退至原详情，重申未获批仍核实并拒绝，无旧登记回填"
+  ],
+  "nfr1": [
+    {
+      "identity": "anonymous",
+      "page": "/servers",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "anonymous",
+      "page": "/servers/1",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "anonymous",
+      "page": "/platform-accounts",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "anonymous",
+      "api": "/api/servers",
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "anonymous",
+      "api": "/api/servers/1",
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "anonymous",
+      "api": "/api/servers/1/registrations/mine",
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "anonymous",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "none",
+      "page": "/servers",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "none",
+      "page": "/servers/1",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "none",
+      "page": "/platform-accounts",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "none",
+      "api": "/api/servers",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "none",
+      "api": "/api/servers/1",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "none",
+      "api": "/api/servers/1/registrations/mine",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "none",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "pending",
+      "page": "/servers",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "pending",
+      "page": "/servers/1",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "pending",
+      "page": "/platform-accounts",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "pending",
+      "api": "/api/servers",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "pending",
+      "api": "/api/servers/1",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "pending",
+      "api": "/api/servers/1/registrations/mine",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "pending",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "rejected",
+      "page": "/servers",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "rejected",
+      "page": "/servers/1",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "rejected",
+      "page": "/platform-accounts",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "rejected",
+      "api": "/api/servers",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "rejected",
+      "api": "/api/servers/1",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "rejected",
+      "api": "/api/servers/1/registrations/mine",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "rejected",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "revoked",
+      "page": "/servers",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "revoked",
+      "page": "/servers/1",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "revoked",
+      "page": "/platform-accounts",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "revoked",
+      "api": "/api/servers",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "revoked",
+      "api": "/api/servers/1",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "revoked",
+      "api": "/api/servers/1/registrations/mine",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "revoked",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "page": "/servers",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "page": "/servers/1",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "page": "/platform-accounts",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "api": "/api/servers",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "api": "/api/servers/1",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "api": "/api/servers/1/registrations/mine",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "page": "/servers",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "page": "/servers/1",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "page": "/platform-accounts",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "api": "/api/servers",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "api": "/api/servers/1",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "api": "/api/servers/1/registrations/mine",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "leaked_fields": 0
+    }
+  ],
+  "error": "提醒确认仍在途时不应开始新登录"
+}

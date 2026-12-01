@@ -20,7 +20,7 @@ def test_real_0001_database_upgrade_backup_and_registration_constraints(tmp_path
     with opened(path) as db:
         assert tuple(db.execute('SELECT * FROM schema_migrations WHERE version=1').fetchone())==metadata
         assert validate(db)==len(scripts())
-        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}=={'schema_migrations','accounts','email_flows','email_challenges','membership_applications','verified_profiles','administration_head','reset_grants'}
+        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}=={'schema_migrations','accounts','email_flows','email_challenges','membership_applications','verified_profiles','administration_head','reset_grants','servers','registrations'}
     with opened(result['backup']) as db:
         assert validate(db,old_chain)==1
     # 0001历史字节和SQL LF保护真实Git读取核对。

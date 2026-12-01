@@ -61,8 +61,8 @@ def test_real_original_profile_save_lookup_and_identity(profiles, app, which):
     assert found == dict(platform_account=platform, research_group=group, email=accounts[0]['email'], member_disabled=False)
     if which != 'group':
         assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'Platform14_0'}).json['data']['contact'] is None
-    # 整合2.1后servers已存在；资料维护仍不得创建/改变清单，登记尚未引入。
-    assert 'registrations' not in after and after['servers'] == before['servers'] == []
+    # 2.2已引入空登记表；本前序资料操作仍不得创建/改变服务器或登记。
+    assert after['registrations'] == before['registrations'] == [] and after['servers'] == before['servers'] == []
     print('AC01/04/07/10：真实注册/申请/CLI/审核→资料更新→原P08查找，第三连接核对身份及其他全部表不变；无登记实体。')
 
 

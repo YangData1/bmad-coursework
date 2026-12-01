@@ -9,6 +9,7 @@ import ManagementMembersView from './views/ManagementMembersView.vue'
 import PlatformLookupView from './views/PlatformLookupView.vue'
 import PasswordResetView from './views/PasswordResetView.vue'
 import ServersView from './views/ServersView.vue'
+import ServerDetailView from './views/ServerDetailView.vue'
 import { passwordResetNotice } from './password-reset.js'
 import { auth } from './auth.js'
 
@@ -23,6 +24,7 @@ const router = createRouter({
     { path: '/membership', component: MembershipView, meta: { protected: true } },
     { path: '/platform-accounts', component: PlatformLookupView, meta: { protected: true, shared: true } },
     { path: '/servers', component: ServersView, meta: { protected: true, shared: true } },
+    { path: '/servers/:id(\\d+)', component: ServerDetailView, meta: { protected: true, shared: true } },
     { path: '/management/servers', component: ServersView, props: { managing: true }, meta: { protected: true, management: true } },
     { path: '/management', component: ManagementHomeView, meta: { protected: true, management: true } },
     { path: '/management/members', component: ManagementMembersView, meta: { protected: true, management: true } },

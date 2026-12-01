@@ -7,7 +7,7 @@ import sqlite3
 import pytest
 
 from app.data.database import opened, transaction
-from app.data.migrations import MIGRATIONS, upgrade, validate
+from app.data.migrations import MIGRATIONS, upgrade, validate, scripts
 from app.services.registration import iso
 from test_servers import directory, post
 from test_membership_review import setup
@@ -65,13 +65,13 @@ def test_y21_f01_v6_upgrade_backup_history_preservation_and_idempotence(tmp_path
         before = {table: [tuple(row) for row in db.execute('SELECT * FROM ' + table)] for table in
                   ['accounts', 'verified_profiles', 'administration_head', 'schema_migrations', 'servers']}
     result = upgrade(path)
-    assert result['version'] == 7 and result['applied'] == 1 and Path(result['backup']).is_file()
+    assert result['version'] == len(scripts()) and result['applied'] == len(scripts()) - 6 and Path(result['backup']).is_file()
     with opened(result['backup']) as backup:
         assert validate(backup, chain) == 6
         for table, rows in before.items():
             assert [tuple(row) for row in backup.execute('SELECT * FROM ' + table)] == rows
     with opened(path) as db:
-        assert validate(db) == 7
+        assert validate(db) == len(scripts())
         for table in ['accounts', 'verified_profiles', 'administration_head']:
             assert [tuple(row) for row in db.execute('SELECT * FROM ' + table)] == before[table]
         assert [tuple(row) for row in db.execute('SELECT * FROM schema_migrations WHERE version<=6')] == before['schema_migrations']
@@ -90,9 +90,9 @@ def test_y21_f01_v6_upgrade_backup_history_preservation_and_idempotence(tmp_path
 
 def test_y21_f01_empty_initialization_and_repeat(tmp_path):
     path = tmp_path / 'empty.sqlite3'
-    assert upgrade(path)['version'] == 7
+    assert upgrade(path)['version'] == len(scripts())
     assert upgrade(path)['applied'] == 0
     with opened(path) as db:
-        assert validate(db) == 7
+        assert validate(db) == len(scripts())
         assert {'enabled', 'version', 'updated_at'} <= {row['name'] for row in db.execute('PRAGMA table_info(servers)')}
         assert db.execute('SELECT count(*) FROM servers').fetchone()[0] == 0

@@ -1,0 +1,275 @@
+--- /dev/null
++++ b/evidence/acceptance/2.2/manual-session-01/manual-gates.js
+@@ -0,0 +1,81 @@
++// 仅供隔离人工检查：不构造授权结果、不发送登记、不重放请求。
++(() => {
++  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(location.origin)) throw Error('仅限本机隔离应用')
++  if (window.usageManualGate) throw Error('已有辅助闸门；请先完成或刷新页面')
++  const original = window.fetch
++  const state = { mode: 'idle', phase: 'idle', contexts: 0, registrationPosts: 0, loginPosts: 0, trace: [] }
++  let release, active = false
++  const panel = document.createElement('section')
++  panel.id = 'usage-manual-gate'
++  panel.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:10000;max-width:360px;padding:12px;background:#fff9dd;border:2px solid #936000;color:#222;font:14px/1.5 sans-serif;box-shadow:0 2px 12px #777'
++  const title = document.createElement('strong'); title.textContent = '隔离检查辅助（非产品功能）'
++  const message = document.createElement('p')
++  const button = document.createElement('button'); button.textContent = '释放旧响应（辅助）'; button.disabled = true
++  panel.append(title, message, button); document.body.append(panel)
++  function report(phase, text) {
++    state.phase = phase; state.trace.push({ phase, observedAt: new Date().toISOString() })
++    message.textContent = text; button.disabled = !release
++  }
++  function readyWhen(predicate, callback) {
++    const observer = new MutationObserver(check)
++    const timer = setTimeout(() => { observer.disconnect(); report('condition-timeout', '等待指定页面状态超时；停止检查并反馈，勿重复提交。') }, 15000)
++    function check() { if (predicate()) { observer.disconnect(); clearTimeout(timer); callback() } }
++    observer.observe(document.getElementById('app'), { subtree: true, childList: true, attributes: true, characterData: true }); check()
++  }
++  function releaseHeld() {
++    if (!release || !['newer-context-ready', 'notice-held'].includes(state.phase)) return
++    const resolve = release; release = null; button.disabled = true
++    report('released', '已释放真实旧响应；请观察产品页面，不要重复提交。'); resolve()
++    if (state.mode === 'overlap') readyWhen(() => document.getElementById('app').innerText.includes('本次读取已被新的身份核实打断'), () => report('retry-visible', '已出现产品重试提示；请亲自点击“重试核对已保存结果”。'))
++    else readyWhen(() => !document.querySelector('dialog[open]') && !!document.getElementById('identifier') && !document.querySelector('fieldset')?.disabled,
++      () => report('notice-ready', '弹窗已关闭且登录表单可用；现在才可重新输入虚构账号登录。'))
++  }
++  button.addEventListener('click', releaseHeld)
++  document.addEventListener('keydown', event => {
++    if (event.ctrlKey && event.altKey && event.code === 'KeyR') { event.preventDefault(); event.stopImmediatePropagation(); releaseHeld() }
++  }, true)
++  document.addEventListener('click', event => {
++    if (state.mode === 'overlap' && state.phase === 'armed' && event.target.closest('button')?.textContent.trim() === '核对已保存结果') {
++      active = true; report('started', '正在等待本次核对的第一个真实身份响应。')
++    }
++  }, true)
++  window.fetch = async (...args) => {
++    const route = typeof args[0] === 'string' ? args[0] : args[0].url
++    const method = (args[1]?.method || 'GET').toUpperCase()
++    if (method === 'POST' && /\/api\/servers\/\d+\/registrations$/.test(route)) state.registrationPosts++
++    if (method === 'POST' && route === '/api/auth/login') state.loginPosts++
++    const counted = active && state.mode === 'overlap' && route === '/api/auth/context'
++    const contextNumber = counted ? ++state.contexts : 0
++    const response = await original(...args)
++    if (contextNumber === 1) {
++      if (!response.ok) throw Error('核实未成功，停止辅助检查')
++      const held = new Promise(resolve => { release = resolve })
++      report('old-context-held', '已暂存第一个真实响应，正在触发另一轮真实身份核实。')
++      window.dispatchEvent(new Event('focus'))
++      readyWhen(() => state.contexts >= 2 && document.querySelector('#app .nav-identity')?.textContent.includes('Review_甲'),
++        () => report('newer-context-ready', '较新身份核实已完成。点击下面辅助释放按钮，再观察产品提示。'))
++      await held
++    }
++    if (state.mode === 'notice' && route === '/api/auth/logout' && method === 'POST') {
++      if (!response.ok) throw Error('真实退出未成功，停止辅助检查')
++      await new Promise(resolve => { release = resolve; report('notice-held', '真实退出响应暂存中；登录应不可用。按 Ctrl+Alt+R 释放响应。') })
++    }
++    return response
++  }
++  window.usageManualGate = {
++    armOverlap() {
++      if (state.mode !== 'idle') throw Error('请勿重复准备')
++      if (!document.querySelector('#app .nav-identity')?.textContent.includes('Review_甲') || !document.querySelector('.saved-registration')) throw Error('先用虚构甲打开已保存登记详情')
++      state.mode = 'overlap'; report('armed', '准备就绪。请点击产品原有的“核对已保存结果”。')
++    },
++    armNotice() {
++      if (release) throw Error('先结束当前响应闸门')
++      active = false; state.mode = 'notice'; report('notice-armed', '已准备提醒确认闸门；出现真实身份提醒后按产品按钮确认。')
++    },
++    status() {
++      const saved = document.querySelector('.saved-registration')?.innerText || null
++      return { ...state, trace: [...state.trace], path: location.pathname, saved,
++        dialogOpen: !!document.querySelector('dialog[open]'), loginDisabled: document.querySelector('fieldset')?.disabled ?? null }
++    },
++  }
++})()
+--- /dev/null
++++ b/evidence/acceptance/2.2/manual-session-01/manual-supplement.mjs
+@@ -0,0 +1,83 @@
++// 可见的专用Edge及响应闸门。用户亲自登录/点击；不读取任何口令文件。
++import { spawn, execFileSync } from 'node:child_process'
++import { existsSync } from 'node:fs'
++import { readFile, writeFile, mkdir } from 'node:fs/promises'
++import path from 'node:path'
++import { fileURLToPath } from 'node:url'
++
++const here = path.dirname(fileURLToPath(import.meta.url))
++const root = path.resolve(here, '../../../..')
++const stateFile = path.join(root, '.analysis/usage-manual-supplement.json')
++const action = process.argv[2]
++const python = path.join(root, '.venv/Scripts/python.exe')
++function checked() {
++  const code = `import sys,json;sys.path.insert(0,${JSON.stringify(path.join(root, 'scripts'))});import usage_registration_manual as m;p=m.workspace();v=m.own_process(p);assert v and v['port']==8022;print(json.dumps({'workspace':str(p),'port':v['port']}))`
++  return JSON.parse(execFileSync(python, ['-c', code], { cwd: root, encoding: 'utf8', windowsHide: true }))
++}
++const current = checked()
++const base = `http://127.0.0.1:${current.port}`
++const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
++async function until(fn) {
++  const deadline = Date.now() + 15000
++  while (Date.now() < deadline) { try { const value = await fn(); if (value) return value } catch {} await pause(100) }
++  throw Error('等待指定隔离浏览器状态超时')
++}
++async function connect(saved) {
++  if (saved.workspace !== current.workspace || !saved.profile.startsWith(path.join(current.workspace, 'edge-supplement-'))) throw Error('不是当前虚构副本的辅助浏览器')
++  const [port] = (await readFile(path.join(saved.profile, 'DevToolsActivePort'), 'utf8')).split('\n')
++  if (!/^\d+$/.test(port)) throw Error('调试端口无效')
++  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
++  const target = targets.find(value => value.type === 'page' && value.url.startsWith(base + '/'))
++  if (!target) throw Error('专用浏览器中没有当前隔离页面')
++  if (!target.webSocketDebuggerUrl.startsWith(`ws://127.0.0.1:${port}/`)) throw Error('调试地址不符')
++  const socket = new WebSocket(target.webSocketDebuggerUrl)
++  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject })
++  let seq = 0; const pending = new Map()
++  socket.onmessage = event => { const value = JSON.parse(event.data); const entry = pending.get(value.id); if (!entry) return; pending.delete(value.id); clearTimeout(entry.timer); value.error ? entry.reject(Error(value.error.message)) : entry.resolve(value.result) }
++  const call = (method, params) => new Promise((resolve, reject) => { const id = ++seq; const timer = setTimeout(() => { pending.delete(id); reject(Error('CDP请求超时')) }, 15000); pending.set(id, { resolve, reject, timer }); socket.send(JSON.stringify({ id, method, params })) })
++  async function evaluate(expression) {
++    const result = await call('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
++    if (result.exceptionDetails) throw Error(result.exceptionDetails.exception?.description || '辅助表达式失败')
++    return result.result.value
++  }
++  return { socket, call, evaluate }
++}
++if (action === 'preflight') {
++  console.log('已核对本轮虚构副本、运行进程、8022端口及产品/构建指纹；未打开浏览器、未读取口令。')
++} else if (action === 'open') {
++  if (existsSync(stateFile)) {
++    let existing
++    try { existing = await connect(JSON.parse(await readFile(stateFile, 'utf8'))) } catch {}
++    if (existing) { existing.socket.close(); throw Error('辅助窗口已经运行，请使用原窗口；不要重复打开') }
++  }
++  const executable = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
++  if (!executable) throw Error('未找到Edge')
++  const profile = path.join(current.workspace, 'edge-supplement-' + Date.now()); await mkdir(profile)
++  const child = spawn(executable, ['--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, base + '/login'], { cwd: root, stdio: 'ignore', detached: true })
++  child.unref()
++  const saved = { workspace: current.workspace, profile, pid: child.pid }
++  await writeFile(stateFile, JSON.stringify(saved), 'utf8')
++  const browser = await until(() => connect(saved)); browser.socket.close()
++  console.log('已打开补查专用可见Edge。请亲自登录Review_甲，进入长名称服务器，确认编号1；不要创建新登记。')
++} else {
++  const saved = JSON.parse(await readFile(stateFile, 'utf8'))
++  const browser = await connect(saved)
++  try {
++    if (['arm-overlap', 'arm-notice'].includes(action)) {
++      if (!(await browser.evaluate('!!window.usageManualGate'))) await browser.evaluate(await readFile(path.join(here, 'manual-gates.js'), 'utf8'))
++      await browser.evaluate(action === 'arm-overlap' ? 'window.usageManualGate.armOverlap()' : 'window.usageManualGate.armNotice()')
++      console.log(action === 'arm-overlap' ? '已准备。切回补查窗口，点击产品“核对已保存结果”，按黄色辅助框提示释放，再观察重试。' : '已准备真实退出响应闸门。')
++    } else if (action === 'status') {
++      const value = await browser.evaluate('window.usageManualGate?.status() || {phase:"not-armed",path:location.pathname}')
++      const name = 'supplement-observation-' + Date.now()
++      await writeFile(path.join(here, name + '.json'), JSON.stringify({ observedAt: new Date().toISOString(), evidenceType: 'machine observation, not human acceptance', ...value }, null, 2))
++      console.log(JSON.stringify(value, null, 2))
++    } else if (action === 'reset-member') {
++      if (!(await browser.evaluate('window.usageManualGate?.status().phase === "notice-armed"'))) throw Error('先准备提醒闸门')
++      execFileSync(python, [path.join(root, 'scripts/verify_usage_registration_runtime.py'), '--reset-member', '--workspace', current.workspace], { cwd: root, windowsHide: true, stdio: 'pipe' })
++      console.log('已仅在本轮虚构库经Mock找回流程重置甲；真实邮件0。切回补查Edge观察身份提醒。甲的新虚构密码为：虚构重置Usage_22。乙与主管不变。')
++    } else if (action === 'close') {
++      await browser.call('Browser.close'); console.log('已关闭补查专用Edge；原甲/乙窗口及服务保持。')
++    } else throw Error('用法：open / arm-overlap / arm-notice / reset-member / status / close')
++  } finally { browser.socket.close() }
++}
+--- /dev/null
++++ b/evidence/acceptance/2.2/manual-session-01/helper-machine-check.py
+@@ -0,0 +1,30 @@
++"""仅自检人工辅助工具；不操作A正在检查的数据库。"""
++from datetime import datetime, timezone
++import json
++import os
++from pathlib import Path
++import shutil
++import sys
++from tempfile import TemporaryDirectory
++
++ROOT = Path(__file__).resolve().parents[4]
++sys.path.insert(0, str(ROOT / 'scripts'))
++from verify_usage_registration_runtime import prepare
++from verify_bootstrap_runtime import clean_env
++from verify_runtime import free_port, run, server, wait_url
++
++stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
++output = Path(__file__).parent / ('helper-machine-check-' + stamp)
++output.mkdir(exist_ok=False)
++with TemporaryDirectory(prefix='review-isolated-manual-gate-check-', dir=ROOT / '.analysis') as temporary:
++    workspace = Path(temporary) / 'review-isolated-app'
++    prepare(workspace, output)
++    env = clean_env()
++    # 只读本次新建虚构检查口令；不访问人工会话口令或个人凭据。
++    env['USAGE_TEST_PASSWORD'] = json.loads((workspace / 'private-login.json').read_text(encoding='utf-8'))['password']
++    port = free_port()
++    with server([sys.executable, str(ROOT / 'scripts/verify_usage_registration_runtime.py'), '--serve', '--workspace', str(workspace), '--port', str(port)], workspace, env, output / 'server.log'):
++        base = f'http://127.0.0.1:{port}'
++        wait_url(base + '/api/system/status')
++        run([shutil.which('node'), str(Path(__file__).with_suffix('.mjs')), base, str(workspace), str(output), sys.executable], ROOT, env, output, 'helper')
++print(str(output))
+--- /dev/null
++++ b/evidence/acceptance/2.2/manual-session-01/helper-machine-check.mjs
+@@ -0,0 +1,69 @@
++// 辅助闸门机器自检，独立虚构库；不记为A人工操作。
++import { readFile, writeFile } from 'node:fs/promises'
++import { execFileSync } from 'node:child_process'
++import path from 'node:path'
++import { open, until, expect } from '../../../../scripts/usage_registration_edge_helpers.mjs'
++
++const [base, workspace, output, python] = process.argv.slice(2)
++if (!path.resolve(workspace).startsWith(path.resolve('.analysis/review-isolated-manual-gate-check-'))) throw Error('不是独立辅助检查虚构库')
++const gates = await readFile(new URL('./manual-gates.js', import.meta.url), 'utf8')
++const targets = JSON.parse(await readFile(path.join(workspace, 'usage-targets.json'), 'utf8'))
++const browser = await open(base, output)
++const observations = []
++try {
++  await browser.login('Review_甲', process.env.USAGE_TEST_PASSWORD)
++  await browser.navigate(`/servers/${targets[0].id}`)
++  await until(() => browser.evaluate('!!document.querySelector("input[value=unknown]")'))
++  await browser.evaluate('document.querySelector("input[value=unknown]").click()')
++  await browser.clickText('保存本人使用登记')
++  await until(() => browser.evaluate('!!document.querySelector(".saved-registration")'))
++  const first = (await browser.api(`/api/servers/${targets[0].id}`)).body.data.registration
++  await browser.evaluate(gates)
++  await browser.evaluate('window.usageManualGate.armOverlap()')
++  await browser.clickText('核对已保存结果')
++  await until(() => browser.evaluate('window.usageManualGate.status().phase === "newer-context-ready"'))
++  observations.push(await browser.evaluate('window.usageManualGate.status()'))
++  expect(await browser.evaluate('!document.querySelector(".saved-registration")'), '核实期间未清除旧登记')
++  await browser.screenshot('overlap-held')
++  // 直接操作辅助释放按钮；真实人工路径也使用同一按钮。
++  await browser.evaluate('document.querySelector("#usage-manual-gate button").click()')
++  await until(() => browser.evaluate('window.usageManualGate.status().phase === "retry-visible"'))
++  await browser.screenshot('retry-visible')
++  await browser.clickText('重试核对已保存结果')
++  await until(() => browser.evaluate('!!document.querySelector(".saved-registration")'))
++  expect((await browser.api(`/api/servers/${targets[0].id}`)).body.data.registration.id === first.id, '原ID未保持')
++  expect(await browser.evaluate('window.usageManualGate.status().registrationPosts === 0'), '登记POST应为0')
++  observations.push(await browser.evaluate('window.usageManualGate.status()'))
++  await browser.evaluate('window.usageManualGate.armNotice()')
++  execFileSync(python, [path.resolve('scripts/verify_usage_registration_runtime.py'), '--reset-member', '--workspace', workspace], { windowsHide: true, stdio: 'pipe' })
++  await browser.evaluate('window.dispatchEvent(new Event("focus"))')
++  await until(() => browser.evaluate('!!document.querySelector("dialog[open]")'))
++  await browser.clickText('使用当前密码登录')
++  await until(() => browser.evaluate('window.usageManualGate.status().phase === "notice-held"'))
++  expect(await browser.evaluate('!!document.querySelector("fieldset")?.disabled && window.usageManualGate.status().loginPosts === 0'), '确认中不应新登录')
++  observations.push(await browser.evaluate('window.usageManualGate.status()'))
++  await browser.screenshot('notice-held')
++  // Ctrl+Alt+R在原生modal打开时也应可释放。
++  await browser.key('r', 'KeyR', 82, 3)
++  await until(() => browser.evaluate('window.usageManualGate.status().phase === "notice-ready"'))
++  observations.push(await browser.evaluate('window.usageManualGate.status()'))
++  await browser.screenshot('notice-ready')
++  await browser.fill('identifier', 'Review_甲'); await browser.key('Tab', 'Tab', 9)
++  expect(await browser.evaluate('document.activeElement.id === "password"'), 'Tab未到密码')
++  await browser.call('Input.insertText', { text: '虚构重置Usage_22' }); await browser.key('Tab', 'Tab', 9)
++  expect(await browser.evaluate('document.activeElement.type === "submit"'), 'Tab未到提交')
++  await browser.key('Enter', 'Enter', 13)
++  await until(() => browser.evaluate('location.pathname === "/account"'))
++  await browser.evaluate(`document.querySelector('a[href="/servers"]').click()`)
++  await until(() => browser.evaluate(`!!document.querySelector('a[href="/servers/${targets[0].id}"]')`))
++  await browser.evaluate(`document.querySelector('a[href="/servers/${targets[0].id}"]').click()`)
++  await until(() => browser.evaluate('!!document.querySelector(".saved-registration")'))
++  expect((await browser.api(`/api/servers/${targets[0].id}`)).body.data.registration.id === first.id, '新密码未读回原ID')
++  observations.push(await browser.evaluate('window.usageManualGate.status()'))
++  await writeFile(path.join(output, 'result.json'), JSON.stringify({ passed: true, evidenceType: 'helper machine check only; not user manual acceptance', observations }, null, 2))
++  console.log('独立辅助闸门机器检查通过：真实核实重叠、手动释放/重试原ID、无登记POST、真实Mock重置及modal快捷键释放、原键盘Tab和新密码回原ID。')
++} catch (error) {
++  await browser.screenshot('failure')
++  await writeFile(path.join(output, 'failure.json'), JSON.stringify({ error: error.message, observations }, null, 2))
++  throw error
++} finally { await browser.close() }

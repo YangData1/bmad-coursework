@@ -1,0 +1,141 @@
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,12 @@
+-# 当前：故事2.2首评需修改，两项已开发修复，待原评审复验
++# 当前：故事2.2已接受并同步done，累计11条81点
++
++A在最终验收汇总后明确“接受故事2.2，保留Git六项未执行及D22-01”（D-200）。原评审二轮复验通过并关闭R22-01/R22-02；本人M01—M15、加载恢复/重试/身份提醒及两处差异补核完成。原首评需修改/失败/后补保存记录保留。原生和规格done，本故事13点，累计11条81点；第二轮接受13点、剩9条81点。原批准范围与计划不改，不据点数或墙钟推算工时、速度或容量。
++
++[正式接受及剩余义务](evidence/acceptance/2.2/closeout.md)、[逐AC/NFR最终汇总](evidence/acceptance/2.2/manual-session-01/final-acceptance-summary.md)、[已接受源码/构建指纹](evidence/acceptance/2.2/accepted-manifest.json)、[第二轮实际进度](evidence/sprints/sprint-2/progress.md)。Git原六项仍未执行，D22-01继续medium/defer，固定0006探针重号未修。无索引clean/smudge补验不等于真实checkout-index通过；以后在明确允许临时仓库暂存的任务适配并实测。未来共享/终态/停用/角色及全系统NFR继续各故事接续。
++
++HEAD仍cd620e756c4252d56ad210e646dbf7bedfcd3fec/main，工作区未提交。本次仅文档状态收口，产品/构建不变、隔离服务已停止；不个人库/凭据/真实邮件，不Git暂存提交推送、不开始2.3。实验A仍观察至2026-12-07T19:56:03+08:00未结算，不改X/Y历史。史诗/回顾字段和R1—R3 in-progress保持。以下各阶段文字保留其历史时点，当前以本节及closeout为准。
++
++# 故事2.2修复交付时点：两项已开发修复，待原评审复验
+ 
+ 首轮独立评审确认R22-01详情核实重叠无重试、R22-02验证脚本提前登录；原[需修改报告](evidence/reviews/2.2/round-01/report.md)及原证据不改。本次先复现再修复，前端321项、相关前序后端172项、demo/development原Edge入口及重启通过，Git无索引过滤补验六场景通过但原Git检出六项仍未执行。当前review/in-review，两个发现未自行关闭，A人工验收仍空。
+ 
+--- a/_bmad-output/implementation-artifacts/sprint-status.yaml
++++ b/_bmad-output/implementation-artifacts/sprint-status.yaml
+@@ -36,7 +36,7 @@
+ # Project instructions require sequential work and human acceptance before done.
+ 
+ generated: "11-22-2026 17:51"
+-last_updated: "12-01-2026 14:33"
++last_updated: "12-01-2026 23:28"
+ # 跟踪字段按原生工具使用北京时间；精确结束代理2026-11-30T23:25:25+08:00见首轮closeout。
+ project: "软件工程项目"
+ project_key: "NOKEY"
+@@ -58,7 +58,7 @@
+ 
+   epic-2: in-progress
+   2-1-新增服务器并让有效成员在清单中找到: done
+-  2-2-在目标服务器创建本人使用登记并核对保存结果: review
++  2-2-在目标服务器创建本人使用登记并核对保存结果: done
+   2-3-查看服务器各成员计划与当前联系信息: backlog
+   2-4-确认结束本人登记并保留原记录: backlog
+   2-5-更新本人计划并按规则说明延期: backlog
+@@ -107,3 +107,8 @@
+ # 原首评/修复/人工差异历史保持。观察截至2026-12-07T19:56:03+08:00（接受后首次工具时钟代理），结果尚空。
+ # 10条done、10条backlog；史诗/回顾字段保持，不据此宣布冲刺结束，不启动2.2或其他故事，无Git暂存提交推送。
+ # 证据：evidence/acceptance/1.7/closeout.md；evidence/acceptance/2.1/closeout.md；evidence/experiment-a/run-01/integration-01/main-application-01/report.md
++
++# 2026-12-01 D-200：A明确接受2.2，保留Git原六项未执行与D22-01defer。
++# 13点、累计11条81点，第二轮剩9条81点，2.3仍backlog；史诗/回顾字段、R1—R3及实验观察保持。
++# 接受后首次工具观测23:22:29+08:00，成功同步记录时刻见acceptance-decision.json，不推算工时。
++# 无Git写入或新故事开工。证据：evidence/acceptance/2.2/closeout.md
+--- a/_bmad-output/implementation-artifacts/spec-2-2-create-own-registration.md
++++ b/_bmad-output/implementation-artifacts/spec-2-2-create-own-registration.md
+@@ -2,7 +2,7 @@
+ title: '故事2.2：在目标服务器创建本人使用登记并核对保存结果'
+ type: feature
+ created: '2026-11-30'
+-status: in-review
++status: done
+ route: dispatch
+ review_loop_iteration: 0
+ story_key: '2-2-在目标服务器创建本人使用登记并核对保存结果'
+@@ -58,6 +58,8 @@
+ 
+ ## Implementation Notes
+ 
++以下开发/首修记录保持原时点，当前以末尾D-200接受接续及closeout为准。冻结意图块保留原文。
++
+ - A回复“批准并继续”。批准后首次工具观测为2026-12-01T13:30:38+08:00；重读磁盘规格未发现外部改动，先确认ready-for-dev后按step-03进入in-progress。冻结块保持原文。首次开工仍为2026-11-30T23:45:35+08:00，不因续聊或跨日改写。
+ - 顺序完成实现及自检，未派生agent。新增登记三层及迁移、目标详情/本人区、身份/目标代次和未知结果核对、正式时间及回归。只在临时虚构库/MockSMTP执行，无个人库/真实邮件/Git写入。
+ - 595项适用后端全量回归通过；末次受影响后端57项通过（含完整30轮），前端314项及构建通过，runtime-07两种模式Edge/真实浏览器后退/重启通过；数量重叠不相加。I/O矩阵五行均有实际通过测试，详见[逐AC自检](../../evidence/acceptance/2.2/report.md)。
+@@ -68,14 +70,16 @@
+ - [repair-01报告](../../evidence/acceptance/2.2/repair-01/report.md)保留本轮修前实际失败、修复与新增补测失败；R22-01提供明确重试并保留过时响应/当前权限保护，R22-02等待提醒确认/新文档就绪后继续原键盘验证。前端321项、选定前序后端172项、两模式原浏览器入口及重启、无索引Git过滤六场景补验均有实际记录，原Git检出六项仍未执行；后台及30轮不受本次改动影响，按同字节复用，不重复计数。
+ - 当前两项为开发已修复并自检，待[原评审聊天复验](../../evidence/acceptance/2.2/repair-01/recheck-request.md)，不由本聊天关闭。原首交付和首轮评审原件不改，新累计完整差异及精确修复增量/指纹见repair-01/delivery。实验A观察继续，不改历史、不提前结算。
+ 
++- D-200：A在最终验收汇总后明确“接受故事2.2，保留Git六项未执行及D22-01”（D-200）。原评审二轮复验通过并关闭R22-01/R22-02；本人M01—M15、加载恢复/重试/身份提醒及两处差异补核完成。原首评需修改/失败/后补保存记录保留。原生和规格done，本故事13点，累计11条81点；第二轮接受13点、剩9条81点。原批准范围与计划不改，不据点数或墙钟推算工时、速度或容量。接受后首次工具观测2026-12-01T23:22:29+08:00，非精确消息或工时。成功done记录时刻另见[接受决定](../../evidence/acceptance/2.2/acceptance-decision.json)，[原评审复验](../../evidence/reviews/2.2/round-02/report.md)及[收口](../../evidence/acceptance/2.2/closeout.md)接续原历史。Git原六项仍未执行，D22-01继续medium/defer，固定0006探针重号未修。无索引clean/smudge补验不等于真实checkout-index通过；以后在明确允许临时仓库暂存的任务适配并实测。未来共享/终态/停用/角色及全系统NFR继续各故事接续。本次仅文档状态收口，产品/构建不变、隔离服务已停止；不个人库/凭据/真实邮件，不Git暂存提交推送、不开始2.3。实验A仍观察至2026-12-07T19:56:03+08:00未结算，不改X/Y历史。史诗/回顾字段和R1—R3 in-progress保持。
++
+ ## Spec Change Log
+ 
+ ## Review Triage Log
+ 
+ | 实际编号 | 判断/分流 | 证据与状态 |
+ | --- | --- | --- |
+-| R22-01 | medium / patch | 修前真实createAuth+组件watch测试失败、Edge同人同目标核实重叠后idle无重试；本轮增加读取被打断的明确重试终态，7项交错回归及两模式focus/pageshow通过。开发已修，待原评审复验，未关闭。 |
+-| R22-02 | medium / patch | 原脚本本轮再次Tab应到密码失败；按弹窗/表单实际状态等提醒确认，真实旧Cookie清理响应闸门和两模式原入口/重启通过。补导航文档就绪，保留补测失败。开发已修，待原评审复验，未关闭。 |
++| R22-01 | medium / patch | 修前真实createAuth+组件watch测试失败、Edge同人同目标核实重叠后idle无重试；本轮增加读取被打断的明确重试终态，7项交错回归及两模式focus/pageshow通过。开发修复后由原评审第二轮独立复验关闭；原首评与失败原件保留，见round-02/report.md。 |
++| R22-02 | medium / patch | 原脚本本轮再次Tab应到密码失败；按弹窗/表单实际状态等提醒确认，真实旧Cookie清理响应闸门和两模式原入口/重启通过。补导航文档就绪，保留补测失败。开发修复后由原评审第二轮独立复验关闭；原首评与失败原件保留，见round-02/report.md。 |
+ | D22-01 | medium / defer（沿用首评） | 原Git模块固定0006_probe与0006_servers重号，且六项需临时索引暂存；模块未修改/未执行。六场景无索引过滤补验另列，仍不等同原检出六项通过；剩余未来适配及真实索引检出义务见repair-01报告。 |
+ 
+ ## Verification
+--- a/_bmad-output/implementation-artifacts/epic-2-context.md
++++ b/_bmad-output/implementation-artifacts/epic-2-context.md
+@@ -5,6 +5,10 @@
+ ## Goal
+ 
+ 管理员维护服务器清单，成员围绕稳定目标创建、查看、更新和结束本人计划，取得当前联系资料以便系统外协调。登记始终是人工计划，不能证明资源空闲、任务运行或已释放。当前从已接受的2.1接续2.2，后续能力随各故事交付。
++
++## 当前状态接续（2026-12-01，D-200）
++
++2.1与2.2均已接受并done；2.2的13点、原Git六项未执行/D22-01defer及证据见[收口](../../evidence/acceptance/2.2/closeout.md)。2.3及后续仍未开始，下方业务/依赖不变。
+ 
+ ## Stories
+ 
+--- a/_bmad-output/implementation-artifacts/sprint-plan.md
++++ b/_bmad-output/implementation-artifacts/sprint-plan.md
+@@ -19,7 +19,9 @@
+ d1: '2026-11-22'
+ ---
+ 
+-# 两冲刺计划 v1.0（已批准）
++# 两冲刺计划 v1.0（已批准）
++
++**最新实际进度（D-200，2026-12-01）**：A在最终验收汇总后明确“接受故事2.2，保留Git六项未执行及D22-01”（D-200）。原评审二轮复验通过并关闭R22-01/R22-02；本人M01—M15、加载恢复/重试/身份提醒及两处差异补核完成。原首评需修改/失败/后补保存记录保留。原生和规格done，本故事13点，累计11条81点；第二轮接受13点、剩9条81点。原批准范围与计划不改，不据点数或墙钟推算工时、速度或容量。第二轮实际开工工具观测2026-11-30T23:45:35+08:00，接受后首次观测2026-12-01T23:22:29+08:00，非精确消息/投入。见[收口](../../evidence/acceptance/2.2/closeout.md)、[第二轮实际进度](../../evidence/sprints/sprint-2/progress.md)。Git原六项仍未执行，D22-01继续medium/defer，固定0006探针重号未修。无索引clean/smudge补验不等于真实checkout-index通过；以后在明确允许临时仓库暂存的任务适配并实测。未来共享/终态/停用/角色及全系统NFR继续各故事接续。本次仅文档状态收口，产品/构建不变、隔离服务已停止；不个人库/凭据/真实邮件，不Git暂存提交推送、不开始2.3。实验A仍观察至2026-12-07T19:56:03+08:00未结算，不改X/Y历史。史诗/回顾字段和R1—R3 in-progress保持。下方旧记录按原时点保留。
+ 
+ **第二轮复核已确认（D-197，2026-11-30）**：A对完整展示的第二轮安排回复“确认”，确认后首次工具观测2026-11-30T23:36:15+08:00。当前第二轮执行入口为[第二轮计划v1.1](sprint-2-plan-v1.1.md)：原十条94点、顺序及全部验收要求保持；从后续实际开工起算相对复核窗口，按S2-D5、2.4闭环及实际收尾检查，允许提前完成，不承诺固定工时或94点必在窗口内完成；R1—R3已批准、均open。原v1基线及v0.1提案保留原字节。首轮已正式结束，实验观察继续；[史诗1条件核对](../../evidence/sprints/sprint-1/epic-1-readiness.md)单列，本次没有关闭史诗或标史诗回顾done，不启动2.2。下方v1安排及旧阶段记录保持其历史时点。
+ 
+--- a/_bmad-output/implementation-artifacts/preparation-tasks.md
++++ b/_bmad-output/implementation-artifacts/preparation-tasks.md
+@@ -176,3 +176,6 @@
+ 
+ 
+ 2026-11-30T20:09:17.834249+08:00 D-189—D-191接续：A完成68项本人通过记录并在最终22AC/DOD汇总后逐项明确接受1.7/2.1，另授权按43路径（40内容增量+3仅换行）及README应用主线。应用前备份、应用后134同字节及11规则/锁/旧迁移保护保持；从主线导出全新虚构环境回归541后端/1指定排除/另ignore Git模块、292前端/构建及15实际HTTP重启通过，回归服务停。两故事done各5点，累计68点、10done/10backlog；原68/94点批准基线不改、不换工时，不自动结束冲刺或开始2.2。各7日观察代理从2026-11-30T19:56:03+08:00至2026-12-07T19:56:03+08:00，真实消息精确时刻缺测、done时刻另记，done前阶段不算done后返工，观察结果尚空。原实验/首评/修复/整合/本人差异及工具错误全部保留；未来登记/角色/完整NFR继续。主项目个人库未操作、真实邮件0、无Git暂存提交推送，准备提交清单由A自行执行。入口evidence/acceptance/1.7/closeout.md、evidence/acceptance/2.1/closeout.md及evidence/experiment-a/run-01/integration-01/main-application-01/report.md。
++
++
++2026-12-01 D-200收口：A在最终验收汇总后明确“接受故事2.2，保留Git六项未执行及D22-01”（D-200）。原评审二轮复验通过并关闭R22-01/R22-02；本人M01—M15、加载恢复/重试/身份提醒及两处差异补核完成。原首评需修改/失败/后补保存记录保留。原生和规格done，本故事13点，累计11条81点；第二轮接受13点、剩9条81点。原批准范围与计划不改，不据点数或墙钟推算工时、速度或容量。接受后首次工具观测23:22:29+08:00，非精确消息/工时；成功done记录见acceptance-decision.json。Git原六项仍未执行，D22-01继续medium/defer，固定0006探针重号未修。无索引clean/smudge补验不等于真实checkout-index通过；以后在明确允许临时仓库暂存的任务适配并实测。未来共享/终态/停用/角色及全系统NFR继续各故事接续。本次仅文档状态收口，产品/构建不变、隔离服务已停止；不个人库/凭据/真实邮件，不Git暂存提交推送、不开始2.3。实验A仍观察至2026-12-07T19:56:03+08:00未结算，不改X/Y历史。史诗/回顾字段和R1—R3 in-progress保持。入口evidence/acceptance/2.2/closeout.md及evidence/sprints/sprint-2/progress.md。
+--- a/decision-log.md
++++ b/decision-log.md
+@@ -1810,3 +1810,12 @@
+ - **实际接续**：原报告编号为R22-01和R22-02，均medium/patch；D22-01为既有Git测试债务。修前模型与真实Edge复现R22-01，原运行入口再次复现R22-02；记录在[evidence/acceptance/2.2/repair-01/report.md](evidence/acceptance/2.2/repair-01/report.md)。修复后开发自检及两模式/重启完成，两项只记待原评审复验，不关闭；原报告/证据和原交付字节保持。
+ - **测试和未完成**：前端321、选定前序后端172；原Git检出六项仍未执行，无索引过滤六场景补验另记、未来索引路径缺口保留。后台/迁移/创建约束未改，NFR-2按原同字节证据复用，不重复相加。补测新失败另存，不改为从未失败。A人工/外部价值仍空，R1—R3效果待真实反馈。
+ - **实验**：2.2尚在review，本次不是实验故事done后产品返工；没有新事实支持改写X/Y首评或结算观察。继续观察至2026-12-07T19:56:03+08:00，无后续故事开工授权。
++
++
++## D-200 2026-12-01 A明确接受故事2.2并保留Git测试债务
++
++- **用户原话**：“接受故事2.2，保留Git六项未执行及D22-01”。在最终验收汇总后正式接受，未另述理由，不将AI建议写成A理由。
++- **时刻**：接受后首次工具观测2026-12-01T23:22:29+08:00；成功done记录另见acceptance-decision.json。首次开工仍2026-11-30T23:45:35+08:00，非精确消息或工时。
++- **证据/状态**：A在最终验收汇总后明确“接受故事2.2，保留Git六项未执行及D22-01”（D-200）。原评审二轮复验通过并关闭R22-01/R22-02；本人M01—M15、加载恢复/重试/身份提醒及两处差异补核完成。原首评需修改/失败/后补保存记录保留。原生和规格done，本故事13点，累计11条81点；第二轮接受13点、剩9条81点。原批准范围与计划不改，不据点数或墙钟推算工时、速度或容量。编号1时间差异与M08后补ID5保留；199项源码/构建保持复验字节、原评审及人工封存保持，未虚构差异原因。
++- **保留义务**：Git原六项仍未执行，D22-01继续medium/defer，固定0006探针重号未修。无索引clean/smudge补验不等于真实checkout-index通过；以后在明确允许临时仓库暂存的任务适配并实测。未来共享/终态/停用/角色及全系统NFR继续各故事接续。
++- **边界/交付**：本次仅文档状态收口，产品/构建不变、隔离服务已停止；不个人库/凭据/真实邮件，不Git暂存提交推送、不开始2.3。实验A仍观察至2026-12-07T19:56:03+08:00未结算，不改X/Y历史。史诗/回顾字段和R1—R3 in-progress保持。[接受决定](evidence/acceptance/2.2/acceptance-decision.json)、[收口](evidence/acceptance/2.2/closeout.md)、[第二轮进度](evidence/sprints/sprint-2/progress.md)。
+--- a/evidence/metrics.csv
++++ b/evidence/metrics.csv
+@@ -9,3 +9,4 @@
+ 1.9,非实验,2026-11-24T23:21:26.684239+08:00,2026-11-25T21:32:10+08:00,,,首轮需修改：S19-R1-001 P2；第二轮原评审独立复验通过并关闭，0待修改产品问题,1,0,,,,,evidence/acceptance/1.9/report.md;evidence/acceptance/1.9/failure-history.json;evidence/reviews/1.9/self-check.md;evidence/reviews/1.9/round-01/report.md;evidence/reviews/1.9/fix-001/report.md;evidence/reviews/1.9/round-02/report.md;evidence/acceptance/1.9/manual-session-03/environment-check.json;evidence/acceptance/1.9/manual-acceptance.md;evidence/acceptance/1.9/real-mail-session-01/final-batch-feedback.json;evidence/acceptance/1.9/final-acceptance-summary.md;evidence/acceptance/1.9/final-readiness-checks.json;evidence/acceptance/1.9/acceptance-preflight.json;evidence/acceptance/1.9/acceptance-decision.json;evidence/acceptance/1.9/closeout.md;evidence/acceptance/1.9/closeout-checks.json,起始为实施前工具观测，结束为交付观测；非用户消息精确时刻或A个人投入。规格批准D-166，独立评审/人工验收未发生，review/50点；首轮4项旧基线测试失配已修正，非新增产品缺陷。准确会话/消息/个人分钟/等待缺测空。 PC/ADR的0仅为本轮开发自检观测，不替独立评审。 首轮实际产品问题归PC-08，开发仅修复待独立关闭；本次执行偏差与工具失败另留fix-history不重复计产品问题。人工/接受及个人分钟/等待/准确会话计数保持空。 原round-02已独立关闭，A明确开始本人检查D-167；仅机器准备、第一批待反馈，人工0/15/接受空/50点，真实QQ待单独授权/0封。 2026-11-25T21:26:31.156417+08:00 Mock本人15/15及本轮QQ1次完整收信/用码/改密/双入口/两旧登录失效/重启闭环确认，停服澄清后无监听；最终汇总待明确接受，review/accepted_at空/50点保持。首轮需修改及二轮关闭保持，缺测个人统计/M11观察时刻空。 2026-11-25T21:35:02.019292+08:00 A在最终汇总后明确接受故事1.9（D-169），accepted_at为首次显式时钟观测而非消息精确时刻；done/8点/累计58点，8done/12backlog。首轮需修改/二轮关闭及本人差异历史保留；只文档状态收口，无产品改动/套件重跑/库或凭据访问/新邮件/下一故事/Git写入，1.7/2.1冻结，个人统计/返工观察缺测不补。
+ 2.1,Y,2026-11-29T16:51:48+08:00,2026-11-30T19:56:03+08:00,,,需修改,2,0,,,,,evidence/experiment-a/run-01/Y/first-delivery-01/README.md;evidence/experiment-a/run-01/Y/first-delivery-01/freeze-report.json;evidence/experiment-a/run-01/Y/first-review-01/README.md;evidence/experiment-a/run-01/Y/first-review-01/project/review-output/round-01/findings.json;evidence/experiment-a/run-01/Y/repair-01/delivery/README.md;evidence/experiment-a/run-01/Y/repair-01/delivery/project/delivery-fix-01/findings-fix.json;evidence/experiment-a/run-01/Y/recheck-02/project/review-output/round-02/finding-resolution.json;evidence/experiment-a/run-01/Y/recheck-02/README.md;evidence/experiment-a/run-01/Y/repair-02/delivery/README.md;evidence/experiment-a/run-01/Y/repair-02/delivery/project/delivery-fix-02/finding-fix.json;evidence/experiment-a/run-01/Y/recheck-03/project/review-output/round-03/finding-resolution.json;evidence/experiment-a/run-01/Y/recheck-03/README.md;evidence/experiment-a/run-01/integration-01/delivery/report.md;evidence/experiment-a/run-01/integration-01/first-review-01/stage-metrics.json;evidence/experiment-a/run-01/integration-01/repair-01/README.md;evidence/experiment-a/run-01/integration-01/recheck-02/stage-metrics.json;evidence/experiment-a/run-01/integration-01/recheck-03-independent/README.md;evidence/acceptance/2.1/closeout.md;evidence/experiment-a/run-01/integration-01/main-application-01/report.md,首次交付已封存，原生review；开发自检非独立评审，未主线整合或人工接受。488后端通过/1项排除且忽略Git暂存测试模块，231前端通过/构建成功。图形浏览器及development双进程未执行。聊天ID/投入/等待/首评/PC/ADR/返工缺测留空；58点不变，未启动7天接受后观察。 2026-11-29新聊天首评需修改，Y21-F01/F02两项P2未修复；PC1为Y21-E02+PC-08，ADR0仅在已实际检查范围，未来未测空。95份原清单及首结论摘要匹配、完整98份协调封存，原608输入未变。488/231为独立回归；无A接受或done后返工，58点不变。 2026-11-29原Y聊天20:05:26开始首评后修复，开发20:33:45收口，495后端/252前端及两模式Edge为修后自检。反馈/契约为新增输入，6修改/6新增、0007/前六迁移保持、646项修后封存，独立round-02尚未开始/关闭。原首轮需修改、PC1/ADR0/58点保持；不是done后返工，不按墙钟算投入。 round-02独立关闭E01/E02，新增E03/F03 P2接口updated_at序列化未关闭。首轮仍需修改/当时PC1，当前累计PC2=E02+PC08及E03+PC12；ADR0限已查范围、未查未来空。495/252/67Edge为独立复验；工具汇总失败/原稿补记/一日志覆盖限制保留。58点/接受空，非done后返工。 fix-02原Y开发22:21:01开始/22:37:48收口，501后端/258前端及两模式HTTP/Edge/重启为开发自检；5修改/6新增、0001—0007保持。1125项修后封存，F03独立仍open待round-03；首轮需修改/累计PC2/ADR0/58点不变，非done后返工，不以墙钟算工时。 round-03于23:02:59冻结通过，F03独立关闭，原F01/F02无回退、无新待修改。501/258/65Edge独立复验，149原清单/151完整封存。首轮仍需修改/累计PC2/ADR0保持，当前0待改不是首轮0；review/58点，未整合/人工接受或7天观察。 2026-11-30按D-184完成外部整合自检：约定回归539通过/1指定排除/另ignore Git模块，专项4去重共541，前端284/构建/两模式Edge及进程重启通过。新的整合独立首评仅准备、人工未接受、主线未应用/58点，7天观察未开始。原首评与PC/ADR计数不变，个人投入/等待/准确聊天ID仍缺测。材料误复制/清理被自动审批拒绝及净白名单生成干净送审的偏差与残余单列，不回填原首轮。 2026-11-30新整合独立首评需修改1项P2 INT-R1-F01（PC08）单列整合阶段，不改本行原实验first_review_result/pc/adr。1.7显式资料选择旧页核实缺口，后端正确拒绝；2.1当期未发现新待修改。541后端/1指定排除/另ignore Git模块、284前端、两模式Edge/重启为独立执行。140项整合首评封存，F01仍open，未修复/人工接受/主线应用，58点/观察未开始。 INT-R1-F01修复仅整合开发阶段3路径/8新增用例，专项34/前端292及两模式Edge/正常重启自检通过，未重跑完整后端/迁移；242项封存，原评审round02新2147输入已准备未执行。F01独立仍open，不重复计原PC或改本行实验首评/计数，不done/人工接受/主线应用，58点/观察未开始。 round02技术34/292/两模式Edge重启通过但有保留，源报告自述聊天参与F01修复，独立仍未关闭；136份输出封存，2147输入保持。协调参与关系核实遗漏及CRCRLF补丁材料问题另记，不新增产品PC/ADR/否决/接受后返工，原本行实验首评与计数不改。新未参与聊天材料2289项已备，资格/界面尚未核实、未创建/开评，不虚构会话数或工时；58点/未人工接受/未主线应用。 round03未参与修复新聊天独立通过，INT-R1-F01沿原事件关闭、无新产品问题；142原清单/145完整封存、2289输入及旧12阶段保持。原X/Y首评和PC计数不回填，未人工接受/done/加点/应用，仍58点/观察未开始。34包含在292内，后端/迁移仅沿历史证据不冒称重跑；精确ID/个人分钟等待空。 2026-11-30 D-189/D-190/D-191：68项本人通过，M10—12原次差异和复查分列；两段文案经新独立复核292/构建通过并本人补查。A逐项正式接受，accepted_at为接受后首次工具观测代理而非消息精确时刻。主线43路径（40内容+3仅换行）应用且134项同字节，新的虚构回归541后端/指定1排除/另ignore Git模块、292前端/构建及15实际HTTP重启通过。2026-11-30T20:09:17.834249+08:00登记done，各5点，累计68。原实验首评/PC/ADR保持，不将整合事件回填本行；7日观察至2026-12-07T19:56:03+08:00仍进行中，done前阶段不算done后返工，返工/观测截止及准确聊天ID/个人分钟等待缺测空。无Git暂存提交推送或下一故事/冲刺结束。
+ 1.7,X,2026-11-29T17:31:32+08:00,2026-11-30T19:56:03+08:00,,,通过,0,0,,,,,evidence/experiment-a/preparation-01/X-authorization-20261129.json;evidence/experiment-a/preparation-01/X-reading-boundary-20261129.json;evidence/experiment-a/run-01/X/first-delivery-01/README.md;evidence/experiment-a/run-01/X/first-delivery-01/freeze-report.json;evidence/experiment-a/run-01/X/first-review-01/README.md;evidence/experiment-a/run-01/X/first-review-01/project/review-output/round-01/findings.json;evidence/experiment-a/run-01/integration-01/delivery/report.md;evidence/experiment-a/run-01/integration-01/first-review-01/stage-metrics.json;evidence/experiment-a/run-01/integration-01/repair-01/README.md;evidence/experiment-a/run-01/integration-01/recheck-02/stage-metrics.json;evidence/experiment-a/run-01/integration-01/recheck-03-independent/README.md;evidence/acceptance/1.7/closeout.md;evidence/experiment-a/run-01/integration-01/main-application-01/report.md,A转贴实际开工并成功加载本地工作流；内部历史规划reviews路径列举后主动暂停澄清，原清单核对属于已提供输入，按原授权继续提示。无业务源码改动或首评/接受报告，原生in-progress；聊天ID/投入/等待/首评/PC/ADR/返工缺测空，58点不变。 2026-11-29首交付已封存，原生review；491回归与后补36专项分列，前端228/构建及Edge两模式/三窗口/重启为开发自检，非独立首评或人工接受。两首交付保全，同标准评审副本已准备，未开始首评，58点保持。 2026-11-29新聊天首评通过、0需修改产品问题；PC/ADR各0仅限已实际检查范围，未来/未测空。81份原清单及首结论摘要一致、完整83份协调封存。493/228为独立回归，原836输入未改；两首评都保全，无A接受/主线整合/7天观察，58点不变。 2026-11-30按D-184完成外部整合自检：约定回归539通过/1指定排除/另ignore Git模块，专项4去重共541，前端284/构建/两模式Edge及进程重启通过。新的整合独立首评仅准备、人工未接受、主线未应用/58点，7天观察未开始。原首评与PC/ADR计数不变，个人投入/等待/准确聊天ID仍缺测。材料误复制/清理被自动审批拒绝及净白名单生成干净送审的偏差与残余单列，不回填原首轮。 2026-11-30新整合独立首评需修改1项P2 INT-R1-F01（PC08）单列整合阶段，不改本行原实验first_review_result/pc/adr。1.7显式资料选择旧页核实缺口，后端正确拒绝；2.1当期未发现新待修改。541后端/1指定排除/另ignore Git模块、284前端、两模式Edge/重启为独立执行。140项整合首评封存，F01仍open，未修复/人工接受/主线应用，58点/观察未开始。 INT-R1-F01修复仅整合开发阶段3路径/8新增用例，专项34/前端292及两模式Edge/正常重启自检通过，未重跑完整后端/迁移；242项封存，原评审round02新2147输入已准备未执行。F01独立仍open，不重复计原PC或改本行实验首评/计数，不done/人工接受/主线应用，58点/观察未开始。 round02技术34/292/两模式Edge重启通过但有保留，源报告自述聊天参与F01修复，独立仍未关闭；136份输出封存，2147输入保持。协调参与关系核实遗漏及CRCRLF补丁材料问题另记，不新增产品PC/ADR/否决/接受后返工，原本行实验首评与计数不改。新未参与聊天材料2289项已备，资格/界面尚未核实、未创建/开评，不虚构会话数或工时；58点/未人工接受/未主线应用。 round03未参与修复新聊天独立通过，INT-R1-F01沿原事件关闭、无新产品问题；142原清单/145完整封存、2289输入及旧12阶段保持。原X/Y首评和PC计数不回填，未人工接受/done/加点/应用，仍58点/观察未开始。34包含在292内，后端/迁移仅沿历史证据不冒称重跑；精确ID/个人分钟等待空。 2026-11-30 D-189/D-190/D-191：68项本人通过，M10—12原次差异和复查分列；两段文案经新独立复核292/构建通过并本人补查。A逐项正式接受，accepted_at为接受后首次工具观测代理而非消息精确时刻。主线43路径（40内容+3仅换行）应用且134项同字节，新的虚构回归541后端/指定1排除/另ignore Git模块、292前端/构建及15实际HTTP重启通过。2026-11-30T20:09:17.834249+08:00登记done，各5点，累计68。原实验首评/PC/ADR保持，不将整合事件回填本行；7日观察至2026-12-07T19:56:03+08:00仍进行中，done前阶段不算done后返工，返工/观测截止及准确聊天ID/个人分钟等待缺测空。无Git暂存提交推送或下一故事/冲刺结束。
++2.2,非实验,2026-11-30T23:45:35+08:00,2026-12-01T23:22:29+08:00,,,需修改,,,,,,,evidence/acceptance/2.2/closeout.md;evidence/acceptance/2.2/acceptance-decision.json;evidence/acceptance/2.2/manual-session-01/feedback.json;evidence/acceptance/2.2/manual-session-01/final-acceptance-summary.md;evidence/reviews/2.2/round-01/report.md;evidence/reviews/2.2/round-02/report.md;evidence/acceptance/2.2/repair-01/report.md,D-200明确接受并保留Git六项未执行/D22-01defer，done计13点、累计81点。首轮需修改/独立关闭/本人检查及编号1时间差异与M08补做保持。真实NFR-2三类30轮同字节复用，不计本人点击。时间为工具观测代理；精确消息/聊天ID/个人分钟等待/正式PC与ADR汇总缺证留空，不按墙钟推算。done前修复不算done后返工；2.2非实验，实验A原观察未结算，无Git写入或新故事。

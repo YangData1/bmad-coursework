@@ -1,0 +1,105 @@
+"""本人使用登记：锁内复核，最外层唯一事务，不执行未来更新或结束操作。"""
+
+from datetime import datetime, timezone
+import re
+import sqlite3
+
+from ..data import usage_registrations as data, servers as server_data
+from ..data.database import get_db, transaction
+from .auth import require_scope
+from .registration import iso, now_ms
+from .registration_inputs import RegistrationError
+from .servers import serialize as serialize_server
+
+
+def serialize(row):
+    if row is None:
+        return None
+    result = {key: row[key] for key in ('id', 'account_id', 'server_id', 'estimate_kind', 'change_note',
+                                       'version', 'end_kind', 'end_reason', 'ended_by')}
+    return result | {key: iso(row[key]) if row[key] is not None else None
+                     for key in ('expected_end_at', 'created_at', 'updated_at', 'ended_at')}
+
+
+def target(db, server_id):
+    row = server_data.by_id(db, server_id)
+    if row is None:
+        raise RegistrationError('SERVER_NOT_FOUND', '未找到该服务器，请返回列表核对目标。', 404)
+    return row
+
+
+def read(server_id, parameters, *, own_only=False):
+    db = get_db()
+    with transaction(db, write=False):
+        account = require_scope(db, 'shared')
+        if parameters:
+            raise RegistrationError('VALIDATION_ERROR', '详情读取不接受其他账号或查询字段。')
+        server = target(db, server_id)
+        result = {'registration': serialize(data.own_open(db, account['id'], server_id)), 'server_now': iso(now_ms())}
+        if not own_only:
+            result['server'] = serialize_server(server)
+        return result
+
+
+def estimate(payload, now):
+    if isinstance(payload, dict) and set(payload) & {'account_id', 'server_id', 'role', 'active', 'membership_status'}:
+        raise RegistrationError('FORBIDDEN', '只能为当前本人及路径中的服务器登记。', 403)
+    if not isinstance(payload, dict) or not {'estimate_kind'} <= set(payload) <= {'estimate_kind', 'expected_end_at'}:
+        raise RegistrationError('VALIDATION_ERROR', '创建只接受预计类型和具体预计时刻。')
+    kind, value = payload['estimate_kind'], payload.get('expected_end_at')
+    fields = {}
+    expected = None
+    if kind == 'unknown':
+        if value is not None:
+            fields['expected_end_at'] = '无法预计时请清空具体预计时刻。'
+    elif kind == 'at':
+        try:
+            # 要求完整日期、时分及明确时区；不接受日期简写、周日期或无时区字符串。
+            if not isinstance(value, str) or not re.fullmatch(
+                    r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)', value):
+                raise ValueError()
+            parsed = datetime.fromisoformat(value).astimezone(timezone.utc)
+            delta = parsed - datetime(1970, 1, 1, tzinfo=timezone.utc)
+            expected = (delta.days * 86400 + delta.seconds) * 1000 + delta.microseconds // 1000
+            if expected <= now:
+                fields['expected_end_at'] = '具体预计结束时间必须严格晚于当前北京时间。'
+        except (ValueError, OverflowError):
+            fields['expected_end_at'] = '请填写完整有效日期和北京时间，并包含时区。'
+    else:
+        fields['estimate_kind'] = '请选择具体预计结束时间或无法预计。'
+    if fields:
+        raise RegistrationError('VALIDATION_ERROR', '请修改标出的字段，本次未保存。', field_errors=fields)
+    return kind, expected
+
+
+def exists(row, now):
+    raise RegistrationError('REGISTRATION_EXISTS', '已有本人未结束登记，请核对下方已保存结果；本次未新增或覆盖。', 409,
+                            data={'registration': serialize(row), 'server_now': iso(now)})
+
+
+def create(server_id, payload):
+    db = get_db()
+    with transaction(db):
+        account = require_scope(db, 'shared')
+        server = target(db, server_id)
+        if not server['enabled']:
+            raise RegistrationError('SERVER_DISABLED', '该服务器清单项已停用，不能新建登记，请返回列表核对。', 409)
+        # 身份字段即便已有登记也不接受；其余输入在已有检查后核对。
+        if isinstance(payload, dict) and set(payload) & {'account_id', 'server_id', 'role', 'active', 'membership_status'}:
+            raise RegistrationError('FORBIDDEN', '只能为当前本人及路径中的服务器登记。', 403)
+        now = now_ms()
+        existing = data.own_open(db, account['id'], server_id)
+        if existing is not None:
+            exists(existing, now)
+        kind, expected = estimate(payload, now)
+        try:
+            row = data.insert(db, account['id'], server_id, kind, expected, now)
+        except sqlite3.IntegrityError as error:
+            # 只映射本部分唯一；其他外键/CHECK/约束错误不得伪装成已有本人登记。
+            if (getattr(error, 'sqlite_errorname', '') == 'SQLITE_CONSTRAINT_UNIQUE'
+                    and str(error) == 'UNIQUE constraint failed: registrations.account_id, registrations.server_id'):
+                existing = data.own_open(db, account['id'], server_id)
+                if existing is not None:
+                    exists(existing, now)
+            raise
+        return {'registration': serialize(row), 'server_now': iso(now)}

@@ -118,7 +118,7 @@ def test_revoked_fixture_real_reapply_review_stable_profile_and_only_member(setu
         assert account['management_role'] == 'member' and account['auth_version'] == 1
         assert profile['research_group'] == ('重审组' if decision == 'approved' else '虚构申请组0')
         assert len(third.execute('SELECT * FROM accounts').fetchall()) == 4
-        assert not third.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
+        assert third.execute('SELECT count(*) FROM registrations').fetchone()[0] == 0
         assert third.execute('SELECT count(*) FROM servers').fetchone()[0] == 0
     if decision == 'rejected': assert snapshot(app.config['DATABASE_PATH'])['verified_profiles'] == before['verified_profiles']
 

@@ -1,0 +1,497 @@
+........................................................................ [ 12%]
+..F.................................................F.............FF.... [ 24%]
+..............FFF....................................................... [ 36%]
+.................................FF....................F................ [ 48%]
+........................................................................ [ 60%]
+...........F............................................................ [ 72%]
+..............................................................F......... [ 84%]
+...........................FF........................................... [ 96%]
+...................                                                      [100%]
+================================== FAILURES ===================================
+______ test_bootstrap_only_current_identity_tables_and_no_future_routes _______
+
+tmp_path = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-120/test_bootstrap_only_current_id0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018D474A82F0>
+
+    def test_bootstrap_only_current_identity_tables_and_no_future_routes(tmp_path, monkeypatch):
+        import app.config as config
+        monkeypatch.setattr(config, "PROJECT_ROOT", tmp_path)
+        settings = normal_config(tmp_path)
+        upgrade(settings["DATABASE_PATH"])
+        application = create_app(settings)
+        with opened(settings["DATABASE_PATH"]) as db:
+>           assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")} == {"schema_migrations", "accounts", "email_flows", "email_challenges", "membership_applications", "verified_profiles", "administration_head", "reset_grants", "servers"}
+E           AssertionError: assert {'accounts', ...rations', ...} == {'accounts', ..._grants', ...}
+E             
+E             Extra items in the left set:
+E             'registrations'
+E             Use -v to get more diff
+
+backend\tests\test_boundaries.py:31: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  app:mail.py:93 邮件依赖未配置（未发信）。
+____________ test_real_revocation_contact_login_and_head_preserved ____________
+
+setup = (<FlaskClient <Flask 'app'>>, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example....e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>
+
+    def test_real_revocation_contact_login_and_head_preserved(setup, app):
+        head, original_head, clients, accounts = setup
+        for account in accounts[:2]:
+            assert review(head, account['id']).status_code == 200
+        own, target = clients[0], accounts[0]['id']
+        assert revoke(head, target).status_code == 200
+        before = {table: rows(app, table) for table in ['accounts', 'verified_profiles', 'membership_applications', 'administration_head']}
+        flow, code = start(app, own)
+        lookup = '/api/platform-accounts/lookup?platform_account=Platform14_0'
+        assert clients[1].get(lookup).json['data']['contact']['email'] == accounts[0]['email']
+        assert post(own, 'complete', binding(flow, code)).status_code == 200
+        assert own.get('/api/auth/context').json['data']['account']['membership_status'] == 'revoked'
+        contact = clients[1].get(lookup).json['data']['contact']
+        assert contact['email'] == flow['email'] and contact['member_disabled']
+        denied = own.get(lookup)
+        assert denied.status_code == 403 and not denied.json.get('data') and contact['email'] not in denied.text
+        for table in before.keys() - {'accounts'}:
+            assert rows(app, table) == before[table]
+        head_flow, head_code = start(app, head, 'head-changed18@example.org')
+        assert post(head, 'complete', binding(head_flow, head_code)).json['data']['account']['role'] == 'head'
+        assert rows(app, 'administration_head') == before['administration_head']
+        assert all(a['auth_version'] == 1 for a in rows(app, 'accounts'))
+        assert login(app.test_client(), flow['email']).json['data']['account']['account_id'] == target
+        assert own.get('/api/me/account').headers['Cache-Control'] == 'no-store'
+        with opened(app.config['DATABASE_PATH']) as db:
+>           assert not db.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
+E           assert not [<sqlite3.Row object at 0x0000018D473C1960>]
+E            +  where [<sqlite3.Row object at 0x0000018D473C1960>] = <built-in method fetchall of sqlite3.Cursor object at 0x0000018D47602040>()
+E            +    where <built-in method fetchall of sqlite3.Cursor object at 0x0000018D47602040> = <sqlite3.Cursor object at 0x0000018D47602040>.fetchall
+E            +      where <sqlite3.Cursor object at 0x0000018D47602040> = <built-in method execute of sqlite3.Connection object at 0x0000018D461C9120>("SELECT name FROM sqlite_master WHERE name='registrations'")
+E            +        where <built-in method execute of sqlite3.Connection object at 0x0000018D461C9120> = <sqlite3.Connection object at 0x0000018D461C9120>.execute
+
+backend\tests\test_email_change.py:229: AssertionError
+_ test_profile_email_reset_servers_original_identity_and_all_old_sessions[member] _
+
+profiles = (<FlaskClient <Flask 'app'>>, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example....e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>, kind = 'member'
+
+    @pytest.mark.parametrize('kind', ['member', 'head'])
+    def test_profile_email_reset_servers_original_identity_and_all_old_sessions(profiles, app, kind):
+        head, head_account, clients, accounts = profiles
+        owner = clients[0] if kind == 'member' else head
+        identity = accounts[0] if kind == 'member' else head_account
+        target = identity['id']
+        old_second = app.test_client()
+        assert login(old_second, identity['login_name']).status_code == 200
+        saved_server = server_post(head, {'name': '整合 原平台 A  B', 'description': '明确虚构联动说明'}).json['data']['server']
+        before = snapshot(app)
+        key = 'Integrated_Profile_' + kind
+        result = profile_post(head, target, key, '明确虚构整合组')
+        assert result.status_code == 200
+        after_profile = snapshot(app)
+        assert {k:v for k,v in before.items() if k != 'verified_profiles'} == {k:v for k,v in after_profile.items() if k != 'verified_profiles'}
+        assert owner.get('/api/servers').json['data']['servers'] == [saved_server]
+        viewer = clients[1]
+        assert viewer.get('/api/platform-accounts/lookup', query_string={'platform_account':key}).json['data']['contact']['email'] == identity['email']
+        email = 'integration-' + kind + '@example.org'
+        flow, code = email_start(app, owner, email)
+        assert email_post(owner, 'complete', binding(flow, code)).status_code == 200
+        assert viewer.get('/api/platform-accounts/lookup', query_string={'platform_account':key}).json['data']['contact']['email'] == email
+        assert snapshot(app)['verified_profiles'] == after_profile['verified_profiles']
+        reset = app.test_client()
+        _, _, capability = grant(app, reset, email)
+        assert complete(reset, capability).status_code == 200
+        for old in [owner, old_second]:
+            for path in ['/api/me/account', '/api/servers', '/api/management/members/profiles']:
+                response = old.get(path)
+                assert response.status_code == 401 and not response.json.get('data')
+            assert server_post(old, {'name':'不得写入'}).status_code == 401
+        fresh = app.test_client()
+        assert login(fresh, email, NEW_PASSWORD).json['data']['account']['account_id'] == target
+        assert fresh.get('/api/servers').json['data']['servers'] == [saved_server]
+        assert viewer.get('/api/servers').json['data']['servers'] == [saved_server]
+        after = snapshot(app)
+        assert after['servers'] == before['servers']
+        assert after['verified_profiles'] == after_profile['verified_profiles']
+        assert after['administration_head'] == before['administration_head']
+        original = next(x for x in before['accounts'] if x['id'] == target)
+        current = next(x for x in after['accounts'] if x['id'] == target)
+        changed = {'email','email_key','email_version','password_hash','auth_version'}
+        assert {k:v for k,v in current.items() if k not in changed} == {k:v for k,v in original.items() if k not in changed}
+        assert current['auth_version'] == original['auth_version'] + 1
+        assert current['email_version'] == original['email_version'] + 1
+>       assert len(after['accounts']) == len(before['accounts']) and 'registrations' not in after
+E       AssertionError: assert (4 == 4 and 'registrations' not in {'accounts': [{'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...}, {'id...y': '2', 'account_id': 2, ...}, {'id': 6, 'purpose': 'reset_password', 'subject_key': '2', 'account_id': 2, ...}], ...})
+E        +  where 4 = len([{'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...}, {'id': 2, 'login_...le.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+E        +  and   4 = len([{'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...}, {'id': 2, 'login_...le.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+
+backend\tests\test_integration_profiles_servers.py:57: AssertionError
+_ test_profile_email_reset_servers_original_identity_and_all_old_sessions[head] _
+
+profiles = (<FlaskClient <Flask 'app'>>, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example....e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>, kind = 'head'
+
+    @pytest.mark.parametrize('kind', ['member', 'head'])
+    def test_profile_email_reset_servers_original_identity_and_all_old_sessions(profiles, app, kind):
+        head, head_account, clients, accounts = profiles
+        owner = clients[0] if kind == 'member' else head
+        identity = accounts[0] if kind == 'member' else head_account
+        target = identity['id']
+        old_second = app.test_client()
+        assert login(old_second, identity['login_name']).status_code == 200
+        saved_server = server_post(head, {'name': '整合 原平台 A  B', 'description': '明确虚构联动说明'}).json['data']['server']
+        before = snapshot(app)
+        key = 'Integrated_Profile_' + kind
+        result = profile_post(head, target, key, '明确虚构整合组')
+        assert result.status_code == 200
+        after_profile = snapshot(app)
+        assert {k:v for k,v in before.items() if k != 'verified_profiles'} == {k:v for k,v in after_profile.items() if k != 'verified_profiles'}
+        assert owner.get('/api/servers').json['data']['servers'] == [saved_server]
+        viewer = clients[1]
+        assert viewer.get('/api/platform-accounts/lookup', query_string={'platform_account':key}).json['data']['contact']['email'] == identity['email']
+        email = 'integration-' + kind + '@example.org'
+        flow, code = email_start(app, owner, email)
+        assert email_post(owner, 'complete', binding(flow, code)).status_code == 200
+        assert viewer.get('/api/platform-accounts/lookup', query_string={'platform_account':key}).json['data']['contact']['email'] == email
+        assert snapshot(app)['verified_profiles'] == after_profile['verified_profiles']
+        reset = app.test_client()
+        _, _, capability = grant(app, reset, email)
+        assert complete(reset, capability).status_code == 200
+        for old in [owner, old_second]:
+            for path in ['/api/me/account', '/api/servers', '/api/management/members/profiles']:
+                response = old.get(path)
+                assert response.status_code == 401 and not response.json.get('data')
+            assert server_post(old, {'name':'不得写入'}).status_code == 401
+        fresh = app.test_client()
+        assert login(fresh, email, NEW_PASSWORD).json['data']['account']['account_id'] == target
+        assert fresh.get('/api/servers').json['data']['servers'] == [saved_server]
+        assert viewer.get('/api/servers').json['data']['servers'] == [saved_server]
+        after = snapshot(app)
+        assert after['servers'] == before['servers']
+        assert after['verified_profiles'] == after_profile['verified_profiles']
+        assert after['administration_head'] == before['administration_head']
+        original = next(x for x in before['accounts'] if x['id'] == target)
+        current = next(x for x in after['accounts'] if x['id'] == target)
+        changed = {'email','email_key','email_version','password_hash','auth_version'}
+        assert {k:v for k,v in current.items() if k not in changed} == {k:v for k,v in original.items() if k not in changed}
+        assert current['auth_version'] == original['auth_version'] + 1
+        assert current['email_version'] == original['email_version'] + 1
+>       assert len(after['accounts']) == len(before['accounts']) and 'registrations' not in after
+E       AssertionError: assert (4 == 4 and 'registrations' not in {'accounts': [{'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'integration-head@example.org', ...y': '1', 'account_id': 1, ...}, {'id': 6, 'purpose': 'reset_password', 'subject_key': '1', 'account_id': 1, ...}], ...})
+E        +  where 4 = len([{'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'integration-head@example.org', ...}, {'id': ...le.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+E        +  and   4 = len([{'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...}, {'id': 2, 'login_...le.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+
+backend\tests\test_integration_profiles_servers.py:57: AssertionError
+________ test_real_original_profile_save_lookup_and_identity[platform] ________
+
+profiles = (<FlaskClient <Flask 'app'>>, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example....e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>, which = 'platform'
+
+    @pytest.mark.parametrize('which', ['platform', 'group', 'both'])
+    def test_real_original_profile_save_lookup_and_identity(profiles, app, which):
+        head, actor, clients, accounts = profiles
+        target = accounts[0]['id']
+        before = snapshot(app)
+        platform = 'Updated17' if which != 'group' else 'Platform14_0'
+        group = '明确虚构修正组' if which != 'platform' else '虚构申请组0'
+        assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account': 'Platform14_0'}).json['data']['contact']
+        saved = post(head, target, platform, group)
+        assert saved.status_code == 200 and saved.json['code'] == 'PROFILE_UPDATED'
+        p = saved.json['data']['verified_profile']
+        assert p['platform_account'] == platform and p['research_group'] == group and p['version'] == 2
+        assert p['verified_by'] == actor['id']
+        after = snapshot(app)
+        assert {k: v for k, v in before.items() if k != 'verified_profiles'} == {k: v for k, v in after.items() if k != 'verified_profiles'}
+        assert len(after['verified_profiles']) == len(before['verified_profiles'])
+        for old, new in zip(before['verified_profiles'], after['verified_profiles']):
+            if old['account_id'] != target:
+                assert old == new
+            else:
+                assert new['version'] == old['version'] + 1 and new['platform_key'] == platform
+        found = clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account': platform}).json['data']['contact']
+        assert found == dict(platform_account=platform, research_group=group, email=accounts[0]['email'], member_disabled=False)
+        if which != 'group':
+            assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'Platform14_0'}).json['data']['contact'] is None
+        # 整合2.1后servers已存在；资料维护仍不得创建/改变清单，登记尚未引入。
+>       assert 'registrations' not in after and after['servers'] == before['servers'] == []
+E       AssertionError: assert ('registrations' not in {'accounts': [{'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...}, {'id...unt_id': 3, ...}, {'id': 4, 'purpose': 'register', 'subject_key': 'apply14-2@example.org', 'account_id': 4, ...}], ...})
+
+backend\tests\test_member_profile.py:65: AssertionError
+_________ test_real_original_profile_save_lookup_and_identity[group] __________
+
+profiles = (<FlaskClient <Flask 'app'>>, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example....e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>, which = 'group'
+
+    @pytest.mark.parametrize('which', ['platform', 'group', 'both'])
+    def test_real_original_profile_save_lookup_and_identity(profiles, app, which):
+        head, actor, clients, accounts = profiles
+        target = accounts[0]['id']
+        before = snapshot(app)
+        platform = 'Updated17' if which != 'group' else 'Platform14_0'
+        group = '明确虚构修正组' if which != 'platform' else '虚构申请组0'
+        assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account': 'Platform14_0'}).json['data']['contact']
+        saved = post(head, target, platform, group)
+        assert saved.status_code == 200 and saved.json['code'] == 'PROFILE_UPDATED'
+        p = saved.json['data']['verified_profile']
+        assert p['platform_account'] == platform and p['research_group'] == group and p['version'] == 2
+        assert p['verified_by'] == actor['id']
+        after = snapshot(app)
+        assert {k: v for k, v in before.items() if k != 'verified_profiles'} == {k: v for k, v in after.items() if k != 'verified_profiles'}
+        assert len(after['verified_profiles']) == len(before['verified_profiles'])
+        for old, new in zip(before['verified_profiles'], after['verified_profiles']):
+            if old['account_id'] != target:
+                assert old == new
+            else:
+                assert new['version'] == old['version'] + 1 and new['platform_key'] == platform
+        found = clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account': platform}).json['data']['contact']
+        assert found == dict(platform_account=platform, research_group=group, email=accounts[0]['email'], member_disabled=False)
+        if which != 'group':
+            assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'Platform14_0'}).json['data']['contact'] is None
+        # 整合2.1后servers已存在；资料维护仍不得创建/改变清单，登记尚未引入。
+>       assert 'registrations' not in after and after['servers'] == before['servers'] == []
+E       AssertionError: assert ('registrations' not in {'accounts': [{'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...}, {'id...unt_id': 3, ...}, {'id': 4, 'purpose': 'register', 'subject_key': 'apply14-2@example.org', 'account_id': 4, ...}], ...})
+
+backend\tests\test_member_profile.py:65: AssertionError
+__________ test_real_original_profile_save_lookup_and_identity[both] __________
+
+profiles = (<FlaskClient <Flask 'app'>>, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example....e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>, which = 'both'
+
+    @pytest.mark.parametrize('which', ['platform', 'group', 'both'])
+    def test_real_original_profile_save_lookup_and_identity(profiles, app, which):
+        head, actor, clients, accounts = profiles
+        target = accounts[0]['id']
+        before = snapshot(app)
+        platform = 'Updated17' if which != 'group' else 'Platform14_0'
+        group = '明确虚构修正组' if which != 'platform' else '虚构申请组0'
+        assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account': 'Platform14_0'}).json['data']['contact']
+        saved = post(head, target, platform, group)
+        assert saved.status_code == 200 and saved.json['code'] == 'PROFILE_UPDATED'
+        p = saved.json['data']['verified_profile']
+        assert p['platform_account'] == platform and p['research_group'] == group and p['version'] == 2
+        assert p['verified_by'] == actor['id']
+        after = snapshot(app)
+        assert {k: v for k, v in before.items() if k != 'verified_profiles'} == {k: v for k, v in after.items() if k != 'verified_profiles'}
+        assert len(after['verified_profiles']) == len(before['verified_profiles'])
+        for old, new in zip(before['verified_profiles'], after['verified_profiles']):
+            if old['account_id'] != target:
+                assert old == new
+            else:
+                assert new['version'] == old['version'] + 1 and new['platform_key'] == platform
+        found = clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account': platform}).json['data']['contact']
+        assert found == dict(platform_account=platform, research_group=group, email=accounts[0]['email'], member_disabled=False)
+        if which != 'group':
+            assert clients[1].get('/api/platform-accounts/lookup', query_string={'platform_account':'Platform14_0'}).json['data']['contact'] is None
+        # 整合2.1后servers已存在；资料维护仍不得创建/改变清单，登记尚未引入。
+>       assert 'registrations' not in after and after['servers'] == before['servers'] == []
+E       AssertionError: assert ('registrations' not in {'accounts': [{'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...}, {'id...unt_id': 3, ...}, {'id': 4, 'purpose': 'register', 'subject_key': 'apply14-2@example.org', 'account_id': 4, ...}], ...})
+
+backend\tests\test_member_profile.py:65: AssertionError
+_ test_revoked_fixture_real_reapply_review_stable_profile_and_only_member[approved] _
+
+setup = (<FlaskClient <Flask 'app'>>, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example....e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>, decision = 'approved'
+
+    @pytest.mark.parametrize('decision', ['approved', 'rejected'])
+    def test_revoked_fixture_real_reapply_review_stable_profile_and_only_member(setup, app, decision):
+        head, _, clients, accounts = setup
+        a = accounts[0]['id']
+        assert post(head, a).status_code == 200
+        with opened(app.config['DATABASE_PATH']) as db, transaction(db):
+            # 尚未交付1.6；明确受控撤销状态，原资料真实审核产生。
+            db.execute("UPDATE accounts SET membership_status='revoked',revocation_seq=revocation_seq+1 WHERE id=?", (a,))
+        before = snapshot(app.config['DATABASE_PATH'])
+        assert apply(clients[0], dict(platform_account='Platform14_0', research_group='重审组', expected_version=2)).status_code == 200
+        assert post(head, a, decision, 3, '本轮未通过').status_code == 200
+        with opened(app.config['DATABASE_PATH']) as third:
+            account = third.execute('SELECT * FROM accounts WHERE id=?', (a,)).fetchone()
+            profile = third.execute('SELECT * FROM verified_profiles WHERE account_id=?', (a,)).fetchone()
+            assert account['membership_status'] == ('active' if decision == 'approved' else 'revoked')
+            assert account['management_role'] == 'member' and account['auth_version'] == 1
+            assert profile['research_group'] == ('重审组' if decision == 'approved' else '虚构申请组0')
+            assert len(third.execute('SELECT * FROM accounts').fetchall()) == 4
+>           assert not third.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
+E           assert not [<sqlite3.Row object at 0x0000018D474A6EF0>]
+E            +  where [<sqlite3.Row object at 0x0000018D474A6EF0>] = <built-in method fetchall of sqlite3.Cursor object at 0x0000018D47610940>()
+E            +    where <built-in method fetchall of sqlite3.Cursor object at 0x0000018D47610940> = <sqlite3.Cursor object at 0x0000018D47610940>.fetchall
+E            +      where <sqlite3.Cursor object at 0x0000018D47610940> = <built-in method execute of sqlite3.Connection object at 0x0000018D461C8040>("SELECT name FROM sqlite_master WHERE name='registrations'")
+E            +        where <built-in method execute of sqlite3.Connection object at 0x0000018D461C8040> = <sqlite3.Connection object at 0x0000018D461C8040>.execute
+
+backend\tests\test_membership_review.py:121: AssertionError
+_ test_revoked_fixture_real_reapply_review_stable_profile_and_only_member[rejected] _
+
+setup = (<FlaskClient <Flask 'app'>>, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example....e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>, decision = 'rejected'
+
+    @pytest.mark.parametrize('decision', ['approved', 'rejected'])
+    def test_revoked_fixture_real_reapply_review_stable_profile_and_only_member(setup, app, decision):
+        head, _, clients, accounts = setup
+        a = accounts[0]['id']
+        assert post(head, a).status_code == 200
+        with opened(app.config['DATABASE_PATH']) as db, transaction(db):
+            # 尚未交付1.6；明确受控撤销状态，原资料真实审核产生。
+            db.execute("UPDATE accounts SET membership_status='revoked',revocation_seq=revocation_seq+1 WHERE id=?", (a,))
+        before = snapshot(app.config['DATABASE_PATH'])
+        assert apply(clients[0], dict(platform_account='Platform14_0', research_group='重审组', expected_version=2)).status_code == 200
+        assert post(head, a, decision, 3, '本轮未通过').status_code == 200
+        with opened(app.config['DATABASE_PATH']) as third:
+            account = third.execute('SELECT * FROM accounts WHERE id=?', (a,)).fetchone()
+            profile = third.execute('SELECT * FROM verified_profiles WHERE account_id=?', (a,)).fetchone()
+            assert account['membership_status'] == ('active' if decision == 'approved' else 'revoked')
+            assert account['management_role'] == 'member' and account['auth_version'] == 1
+            assert profile['research_group'] == ('重审组' if decision == 'approved' else '虚构申请组0')
+            assert len(third.execute('SELECT * FROM accounts').fetchall()) == 4
+>           assert not third.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
+E           assert not [<sqlite3.Row object at 0x0000018D47534F10>]
+E            +  where [<sqlite3.Row object at 0x0000018D47534F10>] = <built-in method fetchall of sqlite3.Cursor object at 0x0000018D4749D740>()
+E            +    where <built-in method fetchall of sqlite3.Cursor object at 0x0000018D4749D740> = <sqlite3.Cursor object at 0x0000018D4749D740>.fetchall
+E            +      where <sqlite3.Cursor object at 0x0000018D4749D740> = <built-in method execute of sqlite3.Connection object at 0x0000018D47800E50>("SELECT name FROM sqlite_master WHERE name='registrations'")
+E            +        where <built-in method execute of sqlite3.Connection object at 0x0000018D47800E50> = <sqlite3.Connection object at 0x0000018D47800E50>.execute
+
+backend\tests\test_membership_review.py:121: AssertionError
+_ test_real_revocation_retains_original_identity_profile_application_and_contact _
+
+members = (<FlaskClient <Flask 'app'>>, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example....e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>
+
+    def test_real_revocation_retains_original_identity_profile_application_and_contact(members, app):
+        head, actor, clients, accounts = members
+        target = accounts[0]['id']
+        before = snapshot(app.config['DATABASE_PATH'])
+        assert clients[0].get(LOOKUP).status_code == 200
+        listed = head.get(PATH)
+        assert listed.status_code == 200 and len(listed.json['data']['members']) == 3
+        assert head.get(f'{PATH}/{target}').json['data']['role'] == 'member'
+        response = revoke(head, target)
+        assert response.json['code'] == 'MEMBERSHIP_REVOKED'
+        assert response.json['data']['membership_status'] == 'revoked'
+        after = snapshot(app.config['DATABASE_PATH'])
+        for table in before.keys() - {'accounts'}: assert after[table] == before[table]
+        for old, new in zip(before['accounts'], after['accounts']):
+            assert {k:v for k,v in old.items() if k not in {'membership_status','revocation_seq'}} == {k:v for k,v in new.items() if k not in {'membership_status','revocation_seq'}}
+            if old['id'] == target:
+                assert new['membership_status'] == 'revoked' and new['revocation_seq'] == old['revocation_seq']+1
+            else: assert old == new
+        for params in ['', '&role=head&active=true&account_id=1']:
+            assert_no_shared(clients[0].get(LOOKUP+params), accounts)
+        assert_no_shared(clients[0].get(LOOKUP, json={'role':'head','membership_status':'active'}), accounts)
+        for url in ['/api/me/account', '/api/me/membership-application', '/api/auth/context']:
+            own = clients[0].get(url)
+            assert own.status_code == 200 and own.json['data']['account']['account_id'] == target
+            assert own.json['data']['account']['membership_status'] == 'revoked'
+        contact = clients[1].get('/api/platform-accounts/lookup?platform_account=Platform14_0').json['data']['contact']
+        assert contact == dict(platform_account='Platform14_0', research_group='虚构申请组0', email=accounts[0]['email'], member_disabled=True)
+        assert revoke(head, target).json['code'] == 'ALREADY_REVOKED'
+        assert snapshot(app.config['DATABASE_PATH']) == after
+        with opened(app.config['DATABASE_PATH']) as third:
+>           assert not third.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
+E           assert not [<sqlite3.Row object at 0x0000018D47411600>]
+E            +  where [<sqlite3.Row object at 0x0000018D47411600>] = <built-in method fetchall of sqlite3.Cursor object at 0x0000018D47515E40>()
+E            +    where <built-in method fetchall of sqlite3.Cursor object at 0x0000018D47515E40> = <sqlite3.Cursor object at 0x0000018D47515E40>.fetchall
+E            +      where <sqlite3.Cursor object at 0x0000018D47515E40> = <built-in method execute of sqlite3.Connection object at 0x0000018D461C87C0>("SELECT name FROM sqlite_master WHERE name='registrations'")
+E            +        where <built-in method execute of sqlite3.Connection object at 0x0000018D461C87C0> = <sqlite3.Connection object at 0x0000018D461C87C0>.execute
+
+backend\tests\test_membership_revocation.py:78: AssertionError
+_____________ test_real_membership_chain_exact_contact_read_only ______________
+
+members = (<FlaskClient <Flask 'app'>>, [<FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>],...e.org', ...}, {'id': 4, 'login_name': 'Review_申请2', 'login_key': 'review_申请2', 'email': 'apply14-2@example.org', ...}])
+app = <Flask 'app'>
+
+    def test_real_membership_chain_exact_contact_read_only(members, app):
+        head, clients, accounts = members
+        before = snapshot(app.config['DATABASE_PATH'])
+        for actor in [head, clients[0]]:
+            response = lookup(actor)
+            assert response.status_code == 200
+            assert response.json['data'] == {'query': 'Platform14_1', 'contact': {
+                'platform_account': 'Platform14_1', 'research_group': '虚构申请组1',
+                'email': accounts[1]['email'], 'member_disabled': False}}
+            assert response.headers['Cache-Control'] == 'no-store'
+        assert snapshot(app.config['DATABASE_PATH']) == before
+        with opened(app.config['DATABASE_PATH']) as third:
+>           assert not third.execute("SELECT name FROM sqlite_master WHERE name='registrations'").fetchall()
+E           assert not [<sqlite3.Row object at 0x0000018D474A66B0>]
+E            +  where [<sqlite3.Row object at 0x0000018D474A66B0>] = <built-in method fetchall of sqlite3.Cursor object at 0x0000018D47CAB040>()
+E            +    where <built-in method fetchall of sqlite3.Cursor object at 0x0000018D47CAB040> = <sqlite3.Cursor object at 0x0000018D47CAB040>.fetchall
+E            +      where <sqlite3.Cursor object at 0x0000018D47CAB040> = <built-in method execute of sqlite3.Connection object at 0x0000018D478005E0>("SELECT name FROM sqlite_master WHERE name='registrations'")
+E            +        where <built-in method execute of sqlite3.Connection object at 0x0000018D478005E0> = <sqlite3.Connection object at 0x0000018D478005E0>.execute
+
+backend\tests\test_platform_lookup.py:42: AssertionError
+_____ test_real_0001_database_upgrade_backup_and_registration_constraints _____
+
+tmp_path = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-120/test_real_0001_database_upgrad0')
+
+    def test_real_0001_database_upgrade_backup_and_registration_constraints(tmp_path):
+        old_chain=tmp_path/'old-migrations';old_chain.mkdir()
+        original=MIGRATIONS/'0001_schema_metadata.sql'
+        shutil.copy2(original,old_chain/original.name)
+        path=tmp_path/'old.sqlite3'
+        upgrade(path,directory=old_chain)
+        with opened(path) as db:
+            metadata=tuple(db.execute('SELECT * FROM schema_migrations').fetchone())
+        result=upgrade(path)
+        assert result['applied']==len(scripts())-1 and result['version']==len(scripts())
+        assert hashlib.sha256(original.read_bytes()).hexdigest()==metadata[1]
+        with opened(path) as db:
+            assert tuple(db.execute('SELECT * FROM schema_migrations WHERE version=1').fetchone())==metadata
+            assert validate(db)==len(scripts())
+>           assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}=={'schema_migrations','accounts','email_flows','email_challenges','membership_applications','verified_profiles','administration_head','reset_grants','servers','registrations'}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert {'accounts', ...rations', ...} == {'accounts', ..._grants', ...}
+E             
+E             Extra items in the left set:
+E             'registrations'
+E             'servers'
+E             Use -v to get more diff
+
+backend\tests\test_registration_migration.py:23: AssertionError
+_____ test_y21_f01_v6_upgrade_backup_history_preservation_and_idempotence _____
+
+tmp_path = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-120/test_y21_f01_v6_upgrade_backup0')
+
+    def test_y21_f01_v6_upgrade_backup_history_preservation_and_idempotence(tmp_path):
+        chain = tmp_path / 'v6-chain'; chain.mkdir()
+        original_scripts = sorted(MIGRATIONS.glob('*.sql'))[:6]
+        for file in original_scripts:
+            shutil.copyfile(file, chain / file.name)
+        path = tmp_path / 'legacy.sqlite3'
+        assert upgrade(path, directory=chain)['version'] == 6
+        with opened(path) as db, transaction(db):
+            db.execute("INSERT INTO accounts(id,login_name,login_key,email,email_key,password_hash,created_at,membership_status,management_role) VALUES(7,'Fix_head','fix_head','fix-head@example.org','fix-head@example.org','fictional-fixture',123456,'active','admin')")
+            db.execute("INSERT INTO verified_profiles VALUES(7,'Fix_platform','Fix_platform','明确虚构组',1,7,123456)")
+            db.execute('INSERT INTO administration_head VALUES(1,7,1)')
+            db.execute("INSERT INTO servers(id,name,description,created_by,created_at) VALUES(21,'历史 A  B','历史说明',7,123456)")
+            before = {table: [tuple(row) for row in db.execute('SELECT * FROM ' + table)] for table in
+                      ['accounts', 'verified_profiles', 'administration_head', 'schema_migrations', 'servers']}
+        result = upgrade(path)
+>       assert result['version'] == len(scripts()) and result['applied'] == len(scripts()) - 6 and Path(result['backup']).is_file()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (8 == 7)
+
+backend\tests\test_servers_fix01.py:68: AssertionError
+________________ test_y21_f01_empty_initialization_and_repeat _________________
+
+tmp_path = WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-120/test_y21_f01_empty_initializat0')
+
+    def test_y21_f01_empty_initialization_and_repeat(tmp_path):
+        path = tmp_path / 'empty.sqlite3'
+>       assert upgrade(path)['version'] == len(scripts())
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 8 == 7
+
+backend\tests\test_servers_fix01.py:93: AssertionError
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+=========================== short test summary info ===========================
+FAILED backend/tests/test_boundaries.py::test_bootstrap_only_current_identity_tables_and_no_future_routes
+FAILED backend/tests/test_email_change.py::test_real_revocation_contact_login_and_head_preserved
+FAILED backend/tests/test_integration_profiles_servers.py::test_profile_email_reset_servers_original_identity_and_all_old_sessions[member]
+FAILED backend/tests/test_integration_profiles_servers.py::test_profile_email_reset_servers_original_identity_and_all_old_sessions[head]
+FAILED backend/tests/test_member_profile.py::test_real_original_profile_save_lookup_and_identity[platform]
+FAILED backend/tests/test_member_profile.py::test_real_original_profile_save_lookup_and_identity[group]
+FAILED backend/tests/test_member_profile.py::test_real_original_profile_save_lookup_and_identity[both]
+FAILED backend/tests/test_membership_review.py::test_revoked_fixture_real_reapply_review_stable_profile_and_only_member[approved]
+FAILED backend/tests/test_membership_review.py::test_revoked_fixture_real_reapply_review_stable_profile_and_only_member[rejected]
+FAILED backend/tests/test_membership_revocation.py::test_real_revocation_retains_original_identity_profile_application_and_contact
+FAILED backend/tests/test_platform_lookup.py::test_real_membership_chain_exact_contact_read_only
+FAILED backend/tests/test_registration_migration.py::test_real_0001_database_upgrade_backup_and_registration_constraints
+FAILED backend/tests/test_servers_fix01.py::test_y21_f01_v6_upgrade_backup_history_preservation_and_idempotence
+FAILED backend/tests/test_servers_fix01.py::test_y21_f01_empty_initialization_and_repeat
+14 failed, 581 passed in 213.83s (0:03:33)

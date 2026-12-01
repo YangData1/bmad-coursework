@@ -1,0 +1,230 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,23 @@
++# 当前：故事2.2首评需修改，两项已开发修复，待原评审复验
++
++首轮独立评审确认R22-01详情核实重叠无重试、R22-02验证脚本提前登录；原[需修改报告](evidence/reviews/2.2/round-01/report.md)及原证据不改。本次先复现再修复，前端321项、相关前序后端172项、demo/development原Edge入口及重启通过，Git无索引过滤补验六场景通过但原Git检出六项仍未执行。当前review/in-review，两个发现未自行关闭，A人工验收仍空。
++
++[修复报告与全部失败/复测](evidence/acceptance/2.2/repair-01/report.md)、[累计差异及修复增量/指纹](evidence/acceptance/2.2/repair-01/delivery/manifest.json)、[发回原评审聊天的复验请求](evidence/acceptance/2.2/repair-01/recheck-request.md)。后台、迁移及NFR-2未受本次前端修复影响，复用原同字节验证，不相加统计。最终新人工虚构环境已预检并停止；复验通过后沿原每批三项指南开始A本人检查，不使用旧指纹副本。
++
++以下保留首交付时点记录；其“独立评审未执行”等只适用于历史时点，当前以上节及首轮报告/本次修复材料为准。
++
++# 故事2.2首交付时点：开发自检完成，停在review
++
++从服务器列表按完整名称进入共用详情，可创建并核对本人具体未来预计/无法预计登记；同人同台未结束唯一，不同有效成员可同台登记。新增0008迁移只在隔离测试库执行，个人库未升级。累计已接受仍十条68点，未代填2.2人工验收或开始2.3。
++
++[逐AC/NFR报告与失败历史](evidence/acceptance/2.2/report.md)、[完整差异/新增文件/指纹](evidence/acceptance/2.2/delivery/manifest.json)、[新空白聊天评审请求](evidence/acceptance/2.2/independent-review-request.md)、[每批三项本人指南](evidence/acceptance/2.2/manual-check-guide.md)。当前595项适用后端回归、末次受影响57项（含30轮NFR-2）、前端314项、构建及两模式Edge/重启通过，重叠测试不相加；Git检出模块六项未执行，原因及影响见报告，历史迁移用例已恢复执行。
++
++人工检查仅使用新虚构副本：根目录依次运行`uv run --frozen python scripts/usage_registration_manual.py prepare`、`uv run --frozen python scripts/usage_registration_manual.py start`；本机口令查看用`open-login`，独立Edge用`open-browser --profile member|other|head`（将竖线表达式替换为一个角色名）；安全停止用同工具`stop`。最终交付时该预检副本已停止。请先按指南逐批操作，不使用个人库、凭据或真实SMTP。
++
++自动定向验证命令：`uv run --frozen python -m pytest --ignore=backend/tests/test_git_checkout.py -q -s`、`npm.cmd --prefix frontend test`、`npm.cmd --prefix frontend run build`。两模式实际Edge使用`uv run --frozen python scripts/verify_usage_registration_runtime.py --output 新证据目录`，输出目录须未存在。旧迁移/规则/锁不改，源码变更后必须按影响重建和复测。完整他人查看、更新/结束、停用/启用、任免/交接和全系统NFR继续对应后续故事验证。
++
++以下为前序交付历史，包含旧时点冻结/未交付说明；当前状态以本节、sprint-status及各接受记录为准。
++
+ # 当前：故事1.7与2.1已接受并应用主线，累计68点
+ 
+ A逐项明确接受两故事并授权主线采用。应用前备份、43产品路径（40内容增量+3仅换行）应用及134同字节核验完成；新虚构环境后端541通过/1指定排除/另ignore Git模块，前端292通过、构建与15项实际HTTP/进程重启通过。于2026-11-30T20:09:17.834249+08:00同步两故事done、各5点、累计68点；10条done/10条backlog。
+diff --git a/_bmad-output/implementation-artifacts/epic-2-context.md b/_bmad-output/implementation-artifacts/epic-2-context.md
+--- /dev/null
++++ b/_bmad-output/implementation-artifacts/epic-2-context.md
+@@ -0,0 +1,44 @@
++# Epic 2 Context: 按服务器维护并共享完整使用计划
++
++<!-- Compiled from planning artifacts. Edit freely. Regenerate with compile-epic-context if planning docs change. -->
++
++## Goal
++
++管理员维护服务器清单，成员围绕稳定目标创建、查看、更新和结束本人计划，取得当前联系资料以便系统外协调。登记始终是人工计划，不能证明资源空闲、任务运行或已释放。当前从已接受的2.1接续2.2，后续能力随各故事交付。
++
++## Stories
++
++- Story 2.1: 新增服务器并让有效成员在清单中找到
++- Story 2.2: 在目标服务器创建本人使用登记并核对保存结果
++- Story 2.3: 查看服务器各成员计划与当前联系信息
++- Story 2.4: 确认结束本人登记并保留原记录
++- Story 2.5: 更新本人计划并按规则说明延期
++- Story 2.6: 修正原服务器名称或识别说明并保留登记关联
++- Story 2.7: 停用服务器清单项并统一管理关闭未结束登记
++- Story 2.8: 核实后重新启用原服务器并保持旧登记结束
++
++## Requirements & Constraints
++
++同账号同服务器最多一条未结束登记；不同有效成员可以同台登记，两级管理员同样按本人规则办理。具体预计必须严格晚于取得事务后的当前时刻，或选择无法预计。到预计仅派生提示，不改变登记状态、版本和最后更新时间。更新按版本防覆盖；结束针对指定原ID，重复结束不改原结果，旧请求不影响后来新建记录。
++
++服务器停用和关闭该台全部未结束登记共同提交，包含资格撤销者遗留；其他服务器及已有本人结束记录保持。启用原服务器不恢复旧登记或真实实验。撤销资格不删除账号、profile或登记，不自动结束。重申获批只恢复普通成员；换邮箱、核对关联、找回及服务器资料变化保持稳定ID和归属。
++
++共享和登记要求当前active；本人事务与共享授权分开。未经授权取得共享登记、课题组和邮箱必须逐项为零，使用真实存在的数据和有效成员正向对照。创建并发必须三类各十轮，两个独立请求/连接共用临时文件库，同步重叠并以第三连接核对反馈、数量、内容及归属，BUSY或未知不能算通过。
++
++## Technical Decisions
++
++Vue、Flask分层单体和sqlite3延续批准路线；接口负责请求/响应，业务最外层独占事务，数据层参数化SQL。写操作先BEGIN IMMEDIATE再核对当前会话版本、权限、目标状态和业务条件；读取同一只读快照授权和查询。耗时哈希/网络在写锁外。连接显式回滚未结事务并关闭，不靠全局Python锁掩盖竞争。
++
++编号SQL支持空库和旧库升级，已有脚本摘要不可改变。登记使用稳定账号/服务器外键，部分唯一只覆盖ended_at为空的组合。UTC毫秒入库，接口带Z，前端按北京时间完整日期输入并显式附+08:00。统一JSON、稳定错误码、request_id和no-store；创建不使用替换插入，结果不明先读回核对、不自动重放。
++
++测试使用公共配置隔离、虚构临时库、真实迁移/外键/CSRF及MockSMTP；不读个人配置/凭据或发送真实邮件。失败、修复、复测分别留证；开发自检不冒称独立评审或人工接受。
++
++## UX & Interaction Patterns
++
++复用深蓝和蓝紫tokens、完整文字导航、可见标签与焦点。清单进入共用详情，按返回列表、完整目标/清单状态/说明、人工计划提示、本人登记、各成员计划顺序逐步交付。未引入功能不显示假按钮、假表或开发阶段说明。创建/更新直接提交并页内反馈；其余批准关键动作采用统一确认小窗口。
++
++加载、读取失败、真实无记录、已停用及结果不明分开表达。身份启动/路由/pageshow/切回/操作前核实，期间隐藏旧敏感内容；失权先清内容并按原因提醒，不将网络失败或所有403解释为撤销。身份代次与目标防止晚响应回填。敏感数据不进入浏览器持久存储、URL和日志。Edge按实际版本、1280×720/100%、1440px及窄窗操作，截图不能替代键盘和流程验收。
++
++## Cross-Story Dependencies
++
++2.1已接受；2.2复用身份、资格审核、唯一head和实际清单，并以已交付的撤销/重申、关联核对、邮箱和密码业务验证真实登记保持。完整共享、终态、停用/启用及真实任免/交接按对应后续故事接续，不倒置为创建前提。E1-R1—R3随新增实体/入口补验，E1-R4等待史诗3真实操作。第二轮按已批准顺序推进；本次仅授权2.2，不修改批准规则。
+diff --git a/_bmad-output/implementation-artifacts/spec-2-2-create-own-registration.md b/_bmad-output/implementation-artifacts/spec-2-2-create-own-registration.md
+--- /dev/null
++++ b/_bmad-output/implementation-artifacts/spec-2-2-create-own-registration.md
+@@ -0,0 +1,83 @@
++---
++title: '故事2.2：在目标服务器创建本人使用登记并核对保存结果'
++type: feature
++created: '2026-11-30'
++status: in-review
++route: dispatch
++review_loop_iteration: 0
++story_key: '2-2-在目标服务器创建本人使用登记并核对保存结果'
++baseline_commit: cd620e756c4252d56ad210e646dbf7bedfcd3fec
++context: ['AGENTS.md', '_bmad-output/project-context.md', '_bmad-output/implementation-artifacts/epic-2-context.md']
++---
++
++<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
++
++## Intent
++
++从已交付清单进入真实目标，创建并核对本人具体未来预计或无法预计登记。正式范围及全部15项AC以[故事2.2](../planning-artifacts/epics.md#故事22在目标服务器创建本人使用登记并核对保存结果)为准，本规格只组织实现，不缩减契约。
++
++## Boundaries & Constraints
++
++复用当前账号/资格、服务器和公共隔离机制。锁内复核身份、enabled、已有登记和严格未来；稳定外键、未结束部分唯一、最外层单次提交。UTC毫秒、接口Z、北京时间输入/显示；管理员仍只能创建本人登记。无个人库/凭据/真实邮件、规则修改、Git暂存提交推送或子agent。不开发2.3及后续操作；自检后停review，人工结果留空。
++
++## I/O & Edge-Case Matrix
++
++| 场景 | 输入/状态 | 结果及异常 |
++| --- | --- | --- |
++| 创建 | at+带时区严格未来 / unknown+空时间 | 保存本人原目标，初始version=1、两时间相等、结束字段空；错误422且不写 |
++| 已有 | 同人同台未结束 | 409 REGISTRATION_EXISTS指向本人原记录，不覆盖；他人同台可成功 |
++| 失权/目标 | 旧登录、无资格、伪造、停用、不存在 | 按契约401/403/409/404；无越权内容或写入 |
++| 故障 | 锁超时/提交前异常/响应丢失 | 503或回滚；结果不明先读回原目标，不自动重放 |
++| 读回 | 预计已到/unknown/切换目标或身份 | 派生提示且不改库，丢弃旧响应，不错填他处 |
++
++</frozen-after-approval>
++
++## Code Map
++
++- `backend/app/data/database.py`：复用transaction/get_db/teardown，保持显式SQL及连接关闭。
++- `backend/app/services/auth.py`：复用require_scope；`services/registration.py`是账号注册，复用时钟/ISO，不混入使用登记。
++- `backend/app/{api,services,data}/servers.py`：现有清单及白名单；扩展目标读取。
++- `frontend/src/{api,auth,servers}.js`：复用CSRF、身份代次、时间格式和核实方式。
++- `backend/tests/conftest.py`：公共隔离；现有身份测试助手完成真实业务前置。
++
++## Tasks & Acceptance
++
++**Execution:**
++- [x] `backend/migrations/0008_usage_registrations.sql`：登记全字段、外键、状态一致性及部分唯一；旧迁移保持。
++- [x] `backend/app/{data,services,api}/usage_registrations.py`：创建及本人未结束读取；扩展servers目标读取；`backend/app/__init__.py`注册接口和真实详情深链接。
++- [x] `frontend/src/usage-registrations.js`、`views/ServerDetailView.vue`：目标/身份核实、表单/读回、单调计时、未知核对、失权清理；`router.js`、`views/ServersView.vue`、`App.vue`、`styles.css`接通详情、导航及样式。
++- [x] `backend/tests/test_usage_registrations{,_concurrency,_continuity,_migration}.py`及`frontend/tests/usage-registrations.test.js`：覆盖矩阵和全部适用AC。
++- [x] `scripts/verify_usage_registration_runtime.py`、`verify_usage_registration_edge.mjs`、`usage_registration_manual.py`：新虚构环境、两模式及重启、Edge操作、限定目标启停。
++- [x] `evidence/acceptance/2.2/`、`README.md`及本规格/冲刺状态：逐项证据、失败历史、三项一批指南、独立评审请求、完整差异/新增文件/SHA-256清单。
++
++**Acceptance Criteria:**
++- Given有效成员及真实清单，When创建两种预计并刷新/重启，Then满足正式AC-01—04/09/14/15。
++- Given真实登记及各身份，When直请求、等待失权、发生故障或旧响应，Then满足AC-05/07/08/10/13，NFR-1逐入口零泄露且有正向对照。
++- Given同一临时文件库及独立会话/连接，When同步执行A/B/C各10轮，Then AC-06全部反馈、内容、数量和归属通过，第三连接核对且留请求/事务时序。
++- Given本故事真实登记，When经既有API撤销、重申/拒绝/重审、核对关联、换邮箱和找回，Then AC-11/12稳定归属及旧登录拒绝通过；未来联合回归保持待验证。
++
++## Implementation Notes
++
++- A回复“批准并继续”。批准后首次工具观测为2026-12-01T13:30:38+08:00；重读磁盘规格未发现外部改动，先确认ready-for-dev后按step-03进入in-progress。冻结块保持原文。首次开工仍为2026-11-30T23:45:35+08:00，不因续聊或跨日改写。
++- 顺序完成实现及自检，未派生agent。新增登记三层及迁移、目标详情/本人区、身份/目标代次和未知结果核对、正式时间及回归。只在临时虚构库/MockSMTP执行，无个人库/真实邮件/Git写入。
++- 595项适用后端全量回归通过；末次受影响后端57项通过（含完整30轮），前端314项及构建通过，runtime-07两种模式Edge/真实浏览器后退/重启通过；数量重叠不相加。I/O矩阵五行均有实际通过测试，详见[逐AC自检](../../evidence/acceptance/2.2/report.md)。
++- 首轮失败、修复和复测分别留存；当前Git专用6项因内部暂存操作未执行，原历史迁移用例恢复执行，影响已披露。未交付的后续共享/终态/角色业务明确待验证。
++- [完整源码差异和指纹](../../evidence/acceptance/2.2/delivery/manifest.json)、[每批三项人工指南](../../evidence/acceptance/2.2/manual-check-guide.md)、[新聊天独立评审请求](../../evidence/acceptance/2.2/independent-review-request.md)已准备。R1—R3行动落实中，人工反馈和效果未填。
++- 按用户边界停在in-review/原生review；独立评审交由新空白聊天执行，本聊天只做开发自检，Review Triage Log仍空。未执行技能默认子agent评审、标done或提交Git。
++- 后续首轮独立评审结论“需修改”，见[原报告](../../evidence/reviews/2.2/round-01/report.md)。A明确确认两项P2并授权按R22-01/02复现、修复、补测和交回原评审。修复首次工具观测2026-12-01T17:36:14+08:00；不是工时。冻结块保持原文、故事仍review，无新规格审批或人工接受推定。
++- [repair-01报告](../../evidence/acceptance/2.2/repair-01/report.md)保留本轮修前实际失败、修复与新增补测失败；R22-01提供明确重试并保留过时响应/当前权限保护，R22-02等待提醒确认/新文档就绪后继续原键盘验证。前端321项、选定前序后端172项、两模式原浏览器入口及重启、无索引Git过滤六场景补验均有实际记录，原Git检出六项仍未执行；后台及30轮不受本次改动影响，按同字节复用，不重复计数。
++- 当前两项为开发已修复并自检，待[原评审聊天复验](../../evidence/acceptance/2.2/repair-01/recheck-request.md)，不由本聊天关闭。原首交付和首轮评审原件不改，新累计完整差异及精确修复增量/指纹见repair-01/delivery。实验A观察继续，不改历史、不提前结算。
++
++## Spec Change Log
++
++## Review Triage Log
++
++| 实际编号 | 判断/分流 | 证据与状态 |
++| --- | --- | --- |
++| R22-01 | medium / patch | 修前真实createAuth+组件watch测试失败、Edge同人同目标核实重叠后idle无重试；本轮增加读取被打断的明确重试终态，7项交错回归及两模式focus/pageshow通过。开发已修，待原评审复验，未关闭。 |
++| R22-02 | medium / patch | 原脚本本轮再次Tab应到密码失败；按弹窗/表单实际状态等提醒确认，真实旧Cookie清理响应闸门和两模式原入口/重启通过。补导航文档就绪，保留补测失败。开发已修，待原评审复验，未关闭。 |
++| D22-01 | medium / defer（沿用首评） | 原Git模块固定0006_probe与0006_servers重号，且六项需临时索引暂存；模块未修改/未执行。六场景无索引过滤补验另列，仍不等同原检出六项通过；剩余未来适配及真实索引检出义务见repair-01报告。 |
++
++## Verification
++
++根目录运行`uv run --frozen python -m pytest`、`npm.cmd --prefix frontend test`、`npm.cmd --prefix frontend run build`，按影响确定适用范围并明确排除原因/影响。新增迁移须验证空库、v7保留升级/备份和重复校验；不继承旧测试排除为永久豁免。Edge两模式真实操作覆盖键盘、错误、未知、身份/目标切换、1280×720/1440/窄窗及持久化。命令/结果在执行前均为计划。
+diff --git a/_bmad-output/implementation-artifacts/sprint-status.yaml b/_bmad-output/implementation-artifacts/sprint-status.yaml
+--- a/_bmad-output/implementation-artifacts/sprint-status.yaml
++++ b/_bmad-output/implementation-artifacts/sprint-status.yaml
+@@ -36,7 +36,7 @@
+ # Project instructions require sequential work and human acceptance before done.
+ 
+ generated: "11-22-2026 17:51"
+-last_updated: "11-30-2026 23:36"
++last_updated: "12-01-2026 14:33"
+ # 跟踪字段按原生工具使用北京时间；精确结束代理2026-11-30T23:25:25+08:00见首轮closeout。
+ project: "软件工程项目"
+ project_key: "NOKEY"
+@@ -58,7 +58,7 @@
+ 
+   epic-2: in-progress
+   2-1-新增服务器并让有效成员在清单中找到: done
+-  2-2-在目标服务器创建本人使用登记并核对保存结果: backlog
++  2-2-在目标服务器创建本人使用登记并核对保存结果: review
+   2-3-查看服务器各成员计划与当前联系信息: backlog
+   2-4-确认结束本人登记并保留原记录: backlog
+   2-5-更新本人计划并按规则说明延期: backlog
+@@ -78,19 +78,19 @@
+     epic: 1
+     action: "每批最多三项，明确目录窗口、账号角色、动作命令、预期及不符时反馈；2.4闭环和第二轮回顾检查指引清晰度。"
+     owner: "AI落实，A实际反馈"
+-    status: open
++    status: in-progress
+     ref: "evidence/sprints/sprint-1/retrospective.md#第二轮改进及检查"
+   - id: "sprint-1-R2"
+     epic: 1
+     action: "本人验收前核对虚构环境、版本及前置，补查说明原因和影响范围并复用适用证据；每次开始前核对，2.4及第二轮回顾检查重复原因。"
+     owner: "AI落实，A实际反馈"
+-    status: open
++    status: in-progress
+     ref: "evidence/sprints/sprint-1/retrospective.md#第二轮改进及检查"
+   - id: "sprint-1-R3"
+     epic: 1
+     action: "每次目录聊天切换明确绝对路径、已有或新聊天、用途参与关系、准确提示和返回位置；保留必要独立评审，2.4及第二轮回顾检查切换负担。"
+     owner: "AI落实，A实际反馈"
+-    status: open
++    status: in-progress
+     ref: "evidence/sprints/sprint-1/retrospective.md#第二轮改进及检查"
+ 
+ # 2026-11-29 实验A Y/2.1首次开发交付已封存，review表示等待独立首评，尚未进行评审或人工接受。
+diff --git a/decision-log.md b/decision-log.md
+--- a/decision-log.md
++++ b/decision-log.md
+@@ -1793,3 +1793,20 @@
+ - **保存与影响**：[第二轮计划v1.1](./_bmad-output/implementation-artifacts/sprint-2-plan-v1.1.md)独立保存；原v1基线及v0.1提案保持原字节。十条94点/顺序/AC与DOD不变；仅调整实际开始和检查时点、加入三条已确认操作改进，原因承接首轮提前结束与本人回顾。实际第二轮开工留空，2.2及其余九条继续backlog，不把计划批准当开发授权。
+ - **史诗条件核对（事实接续，非用户关闭决定）**：[史诗1核对](evidence/sprints/sprint-1/epic-1-readiness.md)确认九条故事63点接受、无未完成故事，具备当前范围关闭及开展回顾条件；E1-R1—R4继续由第二轮指定故事/AC承接。本次只核对，不执行epic-1或epic-1-retrospective状态转换；首轮冲刺回顾不冒称一次完整全史诗技术回顾。条件具备不新增第二轮门禁。
+ - **交付与停止**：更新计划/准备入口、首轮材料、原生三个open行动及最终Git清单/指纹；个人分钟等待等缺测空。实验观察仍至12月7日19:56:03北京时间、结果未结算，不阻挡正常后续工作。本轮不开发2.2/其他故事，不改项目规则，不个人库/真实邮件，不暂存/提交/推送Git。
++
++## D-198 2026-12-01 明确实施故事2.2并批准实施规格继续
++
++- **真实指令**：A明确要求使用已安装bmad-build实施2.2，先核规则/基线/第二轮计划和首轮三条改进；中文每批最多三问、顺序、不启动子agent、隔离虚构测试、完整30轮并发/适用联合回归、自检后停review，不改规则、不Git暂存提交推送、不开始其他故事。展示具体实施规格后，A回复“批准并继续”，未提出修改、未另述理由。
++- **时刻口径**：原始委托后首次工具时钟为2026-11-30T23:45:35+08:00，作为第二轮及2.2实际开工调查观测；规格批准后首次工具时钟为2026-12-01T13:30:38+08:00。均非消息精确时刻，不倒填为D-197计划批准时刻，不据此估工时/等待。
++- **基线与范围**：核对HEAD完整值cd620e756c4252d56ad210e646dbf7bedfcd3fec、main、初始工作区干净；正式范围/15项AC/13点不变。首轮十条68点结束、1.7/2.1已接受整合，旧冻结按历史接续。原计划、项目规则和既有迁移未修改。
++- **实际落实**：[实施规格](_bmad-output/implementation-artifacts/spec-2-2-create-own-registration.md)、[开工和R1—R3安排](evidence/acceptance/2.2/start-and-plan.md)、[开发自检报告](evidence/acceptance/2.2/report.md)。三条行动进入in-progress，指南/环境预检/新聊天交接已准备；本人体验与效果检查仍待实际反馈，不声称已减少负担。
++- **验证与状态**：开发自检及真实临时文件库并发三类30轮、前序真实身份业务联动、两模式Edge/重启证据已形成，失败/修复/重测原件保留。原生2.2只置review，不标done，不追加完成点数；独立评审与A人工验收未发生。后续完整共享/终态/停用/角色依原故事待执行。
++- **实验与边界**：实验A继续观察至2026-12-07T19:56:03+08:00，尚未结算；本次无已证实实验故事done后产品返工。前序测试实体/版本断言适配另记，不改原首评与接受历史。无个人库/凭据读取、真实邮件、AutoDL操作、Git暂存提交推送或新故事授权。
++
++## D-199 2026-12-01 确认2.2首评两项P2并授权按原编号修复复验
++
++- **用户真实指令**：A说明2.2独立评审“需修改”，确认两项P2，要求完整读取原round-01报告，按实际编号修复身份核实重叠的详情加载恢复，以及Edge脚本提醒确认的状态同步；先复现留失败，再修复/补有效回归/浏览器与前序回归，核对Git六项替代补验和缺口。A明确保留首评、不自行关闭问题，完成后给修复报告/完整差异指纹及原评审聊天复验请求。
++- **边界**：顺序、不派生agent、保持review，不代填人工验收或done、不个人库/凭据/真实邮件、不Git暂存提交推送、不开始2.3；实验观察沿原安排。本轮首次工具时钟2026-12-01T17:36:14+08:00，只是观测代理，不补造工时或消息精确时间。未另述理由，不把AI修复分析写成A理由。
++- **实际接续**：原报告编号为R22-01和R22-02，均medium/patch；D22-01为既有Git测试债务。修前模型与真实Edge复现R22-01，原运行入口再次复现R22-02；记录在[evidence/acceptance/2.2/repair-01/report.md](evidence/acceptance/2.2/repair-01/report.md)。修复后开发自检及两模式/重启完成，两项只记待原评审复验，不关闭；原报告/证据和原交付字节保持。
++- **测试和未完成**：前端321、选定前序后端172；原Git检出六项仍未执行，无索引过滤六场景补验另记、未来索引路径缺口保留。后台/迁移/创建约束未改，NFR-2按原同字节证据复用，不重复相加。补测新失败另存，不改为从未失败。A人工/外部价值仍空，R1—R3效果待真实反馈。
++- **实验**：2.2尚在review，本次不是实验故事done后产品返工；没有新事实支持改写X/Y首评或结算观察。继续观察至2026-12-07T19:56:03+08:00，无后续故事开工授权。

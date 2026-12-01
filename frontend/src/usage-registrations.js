@@ -1,0 +1,165 @@
+import { computed, reactive, watch } from 'vue'
+import { request } from './api.js'
+
+export const unknownResult = '暂未确认提交结果，请先核对已保存结果，再决定是否重试'
+const denied = code => ['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID'].includes(code)
+const rejected = code => ['VALIDATION_ERROR', 'CSRF_INVALID', 'SERVER_DISABLED', 'SERVER_NOT_FOUND',
+  'DATABASE_BUSY', 'FORBIDDEN', 'LOGIN_REQUIRED', 'SESSION_RESET', 'HEAD_INVALID', 'BAD_REQUEST',
+  'UNSUPPORTED_MEDIA_TYPE', 'REQUEST_TOO_LARGE'].includes(code)
+
+export function beijingInput(value) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?$/.test(value)) return null
+  const result = value + '+08:00'
+  const instant = Date.parse(result)
+  if (!Number.isFinite(instant)) return null
+  // Date.parse会将2月30日正规化；显式往返校验，避免悄悄换日。
+  const roundtrip = new Date(instant + 8 * 3600000).toISOString().slice(0, 19)
+  if (roundtrip !== (value.length === 16 ? value + ':00' : value.slice(0, 19))) return null
+  return result
+}
+
+export function createUsageRegistration(auth, send = request, monotonic = () => performance.now()) {
+  const state = reactive({ target: null, server: null, registration: null, status: 'idle', error: '',
+    kind: 'at', date: '', fields: {}, saving: false, verifying: false, feedback: '', outcome: 'idle',
+    serverNow: null })
+  let epoch = 0, operation = 0, disposed = false, owner = auth.state.account?.account_id
+  let anchor = 0, tick = 0
+  const elapsed = reactive({ value: 0 })
+  const allowed = () => !disposed && auth.state.status === 'authenticated' &&
+    auth.state.permissions?.shared === true && auth.state.account != null
+  const canCreate = computed(() => allowed() && state.status === 'ready' && state.server?.enabled &&
+    !state.registration && !state.saving && !state.verifying && state.outcome !== 'unknown')
+  const overdue = computed(() => state.registration?.estimate_kind === 'at' && state.serverNow != null &&
+    Date.parse(state.registration.expected_end_at) <= state.serverNow + elapsed.value)
+  function clearContent() { state.server = null; state.registration = null; state.serverNow = null; state.status = 'idle'; state.error = '' }
+  function clearDraft() { state.kind = 'at'; state.date = ''; state.fields = {}; state.feedback = ''; state.outcome = 'idle' }
+  function clock(value) {
+    state.serverNow = Date.parse(value); anchor = monotonic(); elapsed.value = 0
+  }
+  function pulse() { if (state.serverNow != null) elapsed.value = Math.max(0, monotonic() - anchor) }
+  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared], () => {
+    ++epoch; clearContent()
+    const next = auth.state.account?.account_id
+    if (['anonymous', 'error'].includes(auth.state.status) || (next != null && next !== owner) ||
+        (auth.state.status === 'authenticated' && auth.state.permissions?.shared === false)) clearDraft()
+    if (next != null) owner = next
+  }, { flush: 'sync' })
+  const current = (run, generation, target, account) => !disposed && run === operation && epoch === generation &&
+    state.target === target && allowed() && auth.state.account.account_id === account
+  async function verify(run, target, account) {
+    state.verifying = true
+    try {
+      const valid = await auth.check()
+      return valid && run === operation && target === state.target && allowed() && auth.state.account.account_id === account
+    } finally { state.verifying = false }
+  }
+  async function read(run, target, account) {
+    try { return await readVerified(run, target, account) }
+    finally {
+      // 同目标的核实/读取也可能被App的focus/pageshow取代。
+      // 不采信过时结果，不无限自动补请求；仅当前操作结束后提供明确重试。
+      if (!disposed && run === operation && target === state.target &&
+          ['idle', 'loading'].includes(state.status)) {
+        clearContent(); state.status = 'error'
+        state.error = '本次读取已被新的身份核实打断，请重试核对已保存结果。'
+      }
+    }
+  }
+  async function readVerified(run, target, account) {
+    if (!(await verify(run, target, account))) return false
+    const generation = epoch
+    state.status = 'loading'
+    try {
+      const result = await send(`/api/servers/${target}`)
+      if (!current(run, generation, target, account)) return false
+      if (result.server?.id !== target || !Number.isFinite(Date.parse(result.server_now)) ||
+          !Object.hasOwn(result, 'registration') ||
+          (result.registration && (result.registration.server_id !== target || result.registration.account_id !== account))) {
+        throw new Error('详情响应无效')
+      }
+      state.server = result.server; state.registration = result.registration; clock(result.server_now)
+      state.status = 'ready'
+      if (state.outcome === 'unknown') {
+        state.outcome = result.registration ? 'saved' : 'checked'
+        state.feedback = result.registration ? '已核对到本人已保存登记，请以下方保存内容为准。' :
+          '已核对：当前没有本人未结束登记。请核实输入后决定是否重新提交。'
+      }
+      return true
+    } catch (error) {
+      if (!current(run, generation, target, account)) return false
+      clearContent(); state.status = error.code === 'SERVER_NOT_FOUND' ? 'missing' : 'error'
+      state.error = error.code === 'SERVER_NOT_FOUND' ? error.message : '未能读取目标和本人登记，请重试；尚不能判断是否已有登记。'
+      if (denied(error.code)) await verify(run, target, account)
+      return false
+    }
+  }
+  async function load(target = state.target) {
+    target = Number(target)
+    if (!Number.isSafeInteger(target) || target < 1) {
+      ++operation; clearContent(); clearDraft(); state.target = null; state.status = 'missing'; state.error = '请返回列表核对服务器目标。'; return false
+    }
+    if (target !== state.target) {
+      ++operation; ++epoch; clearContent(); clearDraft(); state.target = target
+    }
+    if (state.saving || state.verifying || !allowed()) return false
+    try { return await read(++operation, target, auth.state.account.account_id) }
+    finally {
+      if (!disposed && target !== state.target && state.target != null && allowed() && !state.saving) await load(state.target)
+    }
+  }
+  async function save() {
+    if (!canCreate.value) return false
+    const run = ++operation, target = state.target, account = auth.state.account.account_id
+    const body = { estimate_kind: state.kind, expected_end_at: state.kind === 'unknown' ? null : beijingInput(state.date) }
+    state.saving = true; state.fields = {}; state.feedback = ''; state.outcome = 'idle'
+    try {
+      // 重新读取目标和本人记录，失败时不提交；服务端仍是最终授权与校验依据。
+      if (!(await read(run, target, account))) return false
+      if (!state.server.enabled) { state.feedback = '该服务器清单项已停用，不能新建登记。'; return false }
+      if (state.registration) { state.feedback = '已有本人未结束登记，请核对已保存结果。'; return false }
+      if (body.estimate_kind === 'at' && !body.expected_end_at) {
+        state.fields = { expected_end_at: '请填写完整有效日期和北京时间。' }; return false
+      }
+      const generation = epoch
+      state.outcome = 'saving'
+      try {
+        const result = await send(`/api/servers/${target}/registrations`, { method: 'POST', body })
+        if (!current(run, generation, target, account)) return false
+        if (!result.registration || result.registration.account_id !== account || result.registration.server_id !== target ||
+            !Number.isFinite(Date.parse(result.server_now))) throw new Error('保存响应无效')
+        state.registration = result.registration; clock(result.server_now)
+        state.outcome = 'saved'; state.feedback = '本人使用登记已保存，请核对下方已保存结果。'
+        state.date = ''; return true
+      } catch (error) {
+        if (!current(run, generation, target, account)) return false
+        state.fields = error.fieldErrors || {}
+        if (error.code === 'REGISTRATION_EXISTS') {
+          state.outcome = 'unknown'; state.feedback = '已有本人未结束登记，正在核对已保存结果。'
+          await read(run, target, account)
+        } else if (rejected(error.code)) {
+          state.outcome = 'error'; state.feedback = error.message
+          if (['SERVER_DISABLED', 'SERVER_NOT_FOUND'].includes(error.code)) await read(run, target, account)
+          else if (denied(error.code)) await verify(run, target, account)
+        } else {
+          state.outcome = 'unknown'; state.feedback = unknownResult
+          await read(run, target, account)
+        }
+        return false
+      }
+    } finally {
+      state.saving = false
+      if (!disposed && allowed() && auth.state.account.account_id !== account) {
+        await load(state.target)
+        return false
+      }
+      // 生命周期核实打断提交时，不采信旧响应；重新读取当前目标但绝不重放POST。
+      if (!disposed && run === operation && allowed() && state.status === 'idle') {
+        state.outcome = 'unknown'; state.feedback = unknownResult
+        await read(run, target, account)
+      } else if (!disposed && target !== state.target && allowed()) await load(state.target)
+    }
+  }
+  function dispose() { disposed = true; ++operation; ++epoch; stop(); clearContent(); clearDraft(); if (tick) clearInterval(tick) }
+  function startClock() { if (!tick) tick = setInterval(pulse, 1000) }
+  return { state, canCreate, overdue, load, save, pulse, startClock, dispose }
+}

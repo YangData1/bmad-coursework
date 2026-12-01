@@ -1,3 +1,31 @@
+# 当前：故事2.2已接受并同步done，累计11条81点
+
+A在最终验收汇总后明确“接受故事2.2，保留Git六项未执行及D22-01”（D-200）。原评审二轮复验通过并关闭R22-01/R22-02；本人M01—M15、加载恢复/重试/身份提醒及两处差异补核完成。原首评需修改/失败/后补保存记录保留。原生和规格done，本故事13点，累计11条81点；第二轮接受13点、剩9条81点。原批准范围与计划不改，不据点数或墙钟推算工时、速度或容量。
+
+[正式接受及剩余义务](evidence/acceptance/2.2/closeout.md)、[逐AC/NFR最终汇总](evidence/acceptance/2.2/manual-session-01/final-acceptance-summary.md)、[已接受源码/构建指纹](evidence/acceptance/2.2/accepted-manifest.json)、[第二轮实际进度](evidence/sprints/sprint-2/progress.md)。Git原六项仍未执行，D22-01继续medium/defer，固定0006探针重号未修。无索引clean/smudge补验不等于真实checkout-index通过；以后在明确允许临时仓库暂存的任务适配并实测。未来共享/终态/停用/角色及全系统NFR继续各故事接续。
+
+HEAD仍cd620e756c4252d56ad210e646dbf7bedfcd3fec/main，工作区未提交。本次仅文档状态收口，产品/构建不变、隔离服务已停止；不个人库/凭据/真实邮件，不Git暂存提交推送、不开始2.3。实验A仍观察至2026-12-07T19:56:03+08:00未结算，不改X/Y历史。史诗/回顾字段和R1—R3 in-progress保持。以下各阶段文字保留其历史时点，当前以本节及closeout为准。
+
+# 故事2.2修复交付时点：两项已开发修复，待原评审复验
+
+首轮独立评审确认R22-01详情核实重叠无重试、R22-02验证脚本提前登录；原[需修改报告](evidence/reviews/2.2/round-01/report.md)及原证据不改。本次先复现再修复，前端321项、相关前序后端172项、demo/development原Edge入口及重启通过，Git无索引过滤补验六场景通过但原Git检出六项仍未执行。当前review/in-review，两个发现未自行关闭，A人工验收仍空。
+
+[修复报告与全部失败/复测](evidence/acceptance/2.2/repair-01/report.md)、[累计差异及修复增量/指纹](evidence/acceptance/2.2/repair-01/delivery/manifest.json)、[发回原评审聊天的复验请求](evidence/acceptance/2.2/repair-01/recheck-request.md)。后台、迁移及NFR-2未受本次前端修复影响，复用原同字节验证，不相加统计。最终新人工虚构环境已预检并停止；复验通过后沿原每批三项指南开始A本人检查，不使用旧指纹副本。
+
+以下保留首交付时点记录；其“独立评审未执行”等只适用于历史时点，当前以上节及首轮报告/本次修复材料为准。
+
+# 故事2.2首交付时点：开发自检完成，停在review
+
+从服务器列表按完整名称进入共用详情，可创建并核对本人具体未来预计/无法预计登记；同人同台未结束唯一，不同有效成员可同台登记。新增0008迁移只在隔离测试库执行，个人库未升级。累计已接受仍十条68点，未代填2.2人工验收或开始2.3。
+
+[逐AC/NFR报告与失败历史](evidence/acceptance/2.2/report.md)、[完整差异/新增文件/指纹](evidence/acceptance/2.2/delivery/manifest.json)、[新空白聊天评审请求](evidence/acceptance/2.2/independent-review-request.md)、[每批三项本人指南](evidence/acceptance/2.2/manual-check-guide.md)。当前595项适用后端回归、末次受影响57项（含30轮NFR-2）、前端314项、构建及两模式Edge/重启通过，重叠测试不相加；Git检出模块六项未执行，原因及影响见报告，历史迁移用例已恢复执行。
+
+人工检查仅使用新虚构副本：根目录依次运行`uv run --frozen python scripts/usage_registration_manual.py prepare`、`uv run --frozen python scripts/usage_registration_manual.py start`；本机口令查看用`open-login`，独立Edge用`open-browser --profile member|other|head`（将竖线表达式替换为一个角色名）；安全停止用同工具`stop`。最终交付时该预检副本已停止。请先按指南逐批操作，不使用个人库、凭据或真实SMTP。
+
+自动定向验证命令：`uv run --frozen python -m pytest --ignore=backend/tests/test_git_checkout.py -q -s`、`npm.cmd --prefix frontend test`、`npm.cmd --prefix frontend run build`。两模式实际Edge使用`uv run --frozen python scripts/verify_usage_registration_runtime.py --output 新证据目录`，输出目录须未存在。旧迁移/规则/锁不改，源码变更后必须按影响重建和复测。完整他人查看、更新/结束、停用/启用、任免/交接和全系统NFR继续对应后续故事验证。
+
+以下为前序交付历史，包含旧时点冻结/未交付说明；当前状态以本节、sprint-status及各接受记录为准。
+
 # 当前：故事1.7与2.1已接受并应用主线，累计68点
 
 A逐项明确接受两故事并授权主线采用。应用前备份、43产品路径（40内容增量+3仅换行）应用及134同字节核验完成；新虚构环境后端541通过/1指定排除/另ignore Git模块，前端292通过、构建与15项实际HTTP/进程重启通过。于2026-11-30T20:09:17.834249+08:00同步两故事done、各5点、累计68点；10条done/10条backlog。

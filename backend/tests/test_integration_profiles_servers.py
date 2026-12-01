@@ -54,7 +54,7 @@ def test_profile_email_reset_servers_original_identity_and_all_old_sessions(prof
     assert {k:v for k,v in current.items() if k not in changed} == {k:v for k,v in original.items() if k not in changed}
     assert current['auth_version'] == original['auth_version'] + 1
     assert current['email_version'] == original['email_version'] + 1
-    assert len(after['accounts']) == len(before['accounts']) and 'registrations' not in after
+    assert len(after['accounts']) == len(before['accounts']) and after['registrations'] == before['registrations'] == []
     restarted = create_app({k:app.config[k] for k in ['APP_MODE','DATABASE_PATH','SECRET_KEY','OTP_HMAC_KEY']})
     new = restarted.test_client()
     assert login(new, identity['login_name'], NEW_PASSWORD).json['data']['account']['account_id'] == target

@@ -1,0 +1,254 @@
+diff --git a/frontend/src/usage-registrations.js b/frontend/src/usage-registrations.js
+--- a/frontend/src/usage-registrations.js
++++ b/frontend/src/usage-registrations.js
+@@ -54,6 +54,18 @@
+     } finally { state.verifying = false }
+   }
+   async function read(run, target, account) {
++    try { return await readVerified(run, target, account) }
++    finally {
++      // 同目标的核实/读取也可能被App的focus/pageshow取代。
++      // 不采信过时结果，不无限自动补请求；仅当前操作结束后提供明确重试。
++      if (!disposed && run === operation && target === state.target &&
++          ['idle', 'loading'].includes(state.status)) {
++        clearContent(); state.status = 'error'
++        state.error = '本次读取已被新的身份核实打断，请重试核对已保存结果。'
++      }
++    }
++  }
++  async function readVerified(run, target, account) {
+     if (!(await verify(run, target, account))) return false
+     const generation = epoch
+     state.status = 'loading'
+diff --git a/frontend/tests/usage-identity-overlap.test.js b/frontend/tests/usage-identity-overlap.test.js
+--- /dev/null
++++ b/frontend/tests/usage-identity-overlap.test.js
+@@ -0,0 +1,104 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { watch } from 'vue'
++import { createAuth } from '../src/auth.js'
++import { createUsageRegistration } from '../src/usage-registrations.js'
++import { ApiError } from '../src/api.js'
++
++const gate = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b }); return { promise, resolve, reject } }
++const settle = () => new Promise(resolve => setImmediate(resolve))
++const context = { account: { account_id: 1 }, permissions: { shared: true } }
++const detail = { server: { id: 3, enabled: true, name: '虚构重叠核实' }, registration: null, server_now: '2026-12-01T00:00:00Z' }
++
++async function fixture() {
++  let pending = false, reads = 0, posts = 0
++  const contexts = []
++  const auth = createAuth(async () => {
++    if (!pending) return context
++    const request = gate(); contexts.push(request); return request.promise
++  }, () => {})
++  await auth.check()
++  const model = createUsageRegistration(auth, async (_path, options) => {
++    if (options) posts++
++    else reads++
++    return structuredClone(detail)
++  })
++  await model.load(3)
++  // 实际组件相同的watch与同步调度；生命周期另发auth.check，不能用永远true的假auth。
++  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared], () => {
++    if (!model.state.verifying && !model.state.saving && auth.state.status === 'authenticated' && auth.state.permissions?.shared) void model.load(3)
++  }, { flush: 'sync' })
++  return { auth, model, contexts, setPending(value) { pending = value }, reads: () => reads, posts: () => posts,
++    dispose() { stop(); model.dispose() } }
++}
++
++test('R22-01 同目标核实被focus/pageshow新核实取代后，提供明确重试且不放行创建', async () => {
++  const f = await fixture()
++  try {
++    f.model.state.date = '2090-01-02T03:04'; f.setPending(true)
++    const load = f.model.load(3); await settle()
++    const latest = f.auth.check(); await settle()
++    assert.equal(f.contexts.length, 2)
++    f.contexts[1].resolve(context); await latest
++    f.contexts[0].resolve(context); await load; await settle()
++    assert.equal(f.auth.state.status, 'authenticated'); assert.equal(f.model.state.verifying, false)
++    assert.equal(f.model.state.status, 'error'); assert.match(f.model.state.error, /重试/)
++    assert.equal(f.model.canCreate.value, false); assert.equal(f.model.state.server, null)
++    assert.equal(f.reads(), 1); assert.equal(f.posts(), 0)
++    assert.equal(f.model.state.date, '2090-01-02T03:04')
++    f.setPending(false); assert.equal(await f.model.load(), true)
++    assert.equal(f.model.state.status, 'ready'); assert.equal(f.model.state.server.id, 3)
++    assert.equal(f.posts(), 0)
++  } finally { f.dispose() }
++})
++
++test('R22-01 旧核实先返回而最新核实仍在途时，继续隐藏内容；最新完成可恢复', async () => {
++  const f = await fixture()
++  try {
++    f.setPending(true)
++    const first = f.model.load(3); await settle()
++    const latest = f.auth.check(); await settle()
++    f.contexts[0].resolve(context); await first
++    assert.equal(f.auth.state.status, 'checking'); assert.equal(f.model.state.server, null)
++    assert.equal(f.model.canCreate.value, false)
++    f.setPending(false); f.contexts[1].resolve(context); await latest; await settle()
++    assert.equal(f.model.state.status, 'ready'); assert.equal(f.model.state.server.id, 3)
++    assert.equal(f.posts(), 0)
++  } finally { f.dispose() }
++})
++
++for (const latestState of ['network', 'revoked', 'reset', 'different_account']) {
++  test(`R22-01 最新核实${latestState}时旧active响应不得恢复旧内容`, async () => {
++    const f = await fixture()
++    try {
++      f.setPending(true)
++      const first = f.model.load(3); await settle()
++      const latest = f.auth.check(); await settle()
++      if (latestState === 'network') f.contexts[1].reject(new ApiError('虚构断网', 'NETWORK_UNKNOWN'))
++      else if (latestState === 'reset') f.contexts[1].reject(new ApiError('密码已重置', 'SESSION_RESET'))
++      else f.contexts[1].resolve(latestState === 'revoked' ? { ...context, permissions: { shared: false }, identity_notice: 'membership_revoked' } : { ...context, account: { account_id: 2 } })
++      await latest
++      f.contexts[0].resolve(context); await first; await settle()
++      assert.equal(f.model.state.server, null); assert.equal(f.model.state.registration, null)
++      assert.equal(f.model.canCreate.value, false); assert.equal(f.reads(), 1); assert.equal(f.posts(), 0)
++      if (latestState === 'network') { assert.equal(f.auth.state.status, 'error'); assert.equal(f.auth.state.identityNotice, '') }
++      if (latestState === 'reset') { assert.equal(f.auth.state.status, 'anonymous'); assert.equal(f.auth.state.identityNotice, 'session_reset') }
++      if (latestState === 'different_account') assert.equal(f.auth.state.account.account_id, 2)
++    } finally { f.dispose() }
++  })
++}
++
++test('R22-01 保存前身份核实被取代时，不发送也不自动重放登记POST', async () => {
++  const f = await fixture()
++  try {
++    f.model.state.kind = 'unknown'; f.setPending(true)
++    const saving = f.model.save(); await settle()
++    const latest = f.auth.check(); await settle()
++    f.contexts[1].resolve(context); await latest
++    f.contexts[0].resolve(context); await saving
++    assert.equal(f.posts(), 0); assert.equal(f.model.state.status, 'error')
++    assert.equal(f.model.canCreate.value, false)
++    f.setPending(false); await f.model.load()
++    assert.equal(f.posts(), 0); assert.equal(f.model.state.status, 'ready')
++  } finally { f.dispose() }
++})
+diff --git a/scripts/usage_registration_edge_helpers.mjs b/scripts/usage_registration_edge_helpers.mjs
+--- a/scripts/usage_registration_edge_helpers.mjs
++++ b/scripts/usage_registration_edge_helpers.mjs
+@@ -55,7 +55,12 @@
+     await key('Enter', 'Enter', 13)
+   }
+   async function navigate(route) {
+-    await call('Page.navigate', { url: base + route })
++    // Page.navigate返回不保证新文档/SPA已就绪，不能让上一页的拒绝文字满足下一页断言。
++    const marker = 'usage-navigation-' + (++sequence)
++    await evaluate(`window.usageNavigationMarker=${JSON.stringify(marker)}`)
++    const result = await call('Page.navigate', { url: base + route })
++    if (result.errorText) throw new Error('页面导航失败：' + result.errorText)
++    await until(() => evaluate(`window.usageNavigationMarker!==${JSON.stringify(marker)} && document.readyState==='complete' && !!document.querySelector('#app h1')`), '新页面文档尚未就绪：' + route)
+   }
+   async function login(identifier, password) {
+     await navigate('/login')
+diff --git a/scripts/verify_usage_registration_edge.mjs b/scripts/verify_usage_registration_edge.mjs
+--- a/scripts/verify_usage_registration_edge.mjs
++++ b/scripts/verify_usage_registration_edge.mjs
+@@ -63,6 +63,25 @@
+     // 先以键盘选择无法预计并提交；具体日期段随后独立验证。
+     await unknown(member)
+     const first = (await member.api(`/api/servers/${targets[0].id}`)).body.data.registration
++    // R22-01：与App真实focus/pageshow处理器交错，最新context先完成。
++    for (const event of ['focus', 'pageshow']) {
++      await member.evaluate(`window.overlapFetch=window.fetch;window.overlapContexts=0;window.overlapPosts=0;window.overlapHeld=false;
++        window.fetch=async(...args)=>{const response=await window.overlapFetch(...args);
++          if(args[1]?.method==='POST'&&args[0].endsWith('/registrations'))window.overlapPosts++;
++          if(args[0]==='/api/auth/context'&&++window.overlapContexts===1){window.overlapHeld=true;await new Promise(resolve=>window.releaseOverlap=resolve)}
++          return response};[...document.querySelectorAll('button')].find(b=>b.textContent==='核对已保存结果').click()`)
++      await until(() => member.evaluate('window.overlapHeld'))
++      await member.evaluate(`window.dispatchEvent(new Event(${JSON.stringify(event)}))`)
++      await until(() => member.evaluate("window.overlapContexts>=2 && document.body.innerText.includes('当前登录：')"))
++      await member.evaluate('window.releaseOverlap()')
++      await until(() => member.evaluate("document.body.innerText.includes('本次读取已被新的身份核实打断') && [...document.querySelectorAll('button')].some(b=>b.textContent==='重试核对已保存结果')"), 'R22-01核实重叠后没有明确重试')
++      expect(await member.evaluate("!document.body.innerText.includes('本人已保存的未结束登记') && !document.querySelector('button[type=submit]') && window.overlapPosts===0"), '过时内容泄露或重放POST')
++      await member.screenshot('overlap-retry-' + event)
++      await member.evaluate('window.fetch=window.overlapFetch')
++      await member.clickText('重试核对已保存结果'); await saved(member)
++      expect((await member.api(`/api/servers/${targets[0].id}`)).body.data.registration.id === first.id, '重试改变原登记')
++    }
++    checks.push('R22-01真实focus/pageshow重叠：过时响应丢弃→明确重试→读回原ID；无登记POST')
+     const duplicate = await member.api(`/api/servers/${targets[0].id}/registrations`, { estimate_kind: 'at', expected_end_at: '2090-01-01T01:00+08:00' })
+     expect(duplicate.status === 409 && duplicate.body.data.registration.id === first.id, '重复创建未指向原记录')
+     checks.push('真实清单→完整目标/转义/导航；键盘字段错误焦点、unknown直接提交、重复原记录不覆盖')
+@@ -162,7 +181,21 @@
+     await until(() => member.evaluate("location.pathname==='/login' && !!document.querySelector('dialog[open]')"))
+     expect(await member.evaluate("document.body.innerText.includes('新密码') && !document.body.innerText.includes('本人已保存的未结束登记')"), '重置提醒或清理错误')
+     await member.screenshot('reset-old-page')
++    // R22-02：在真实退出响应上设置同步闸门，验证等待的是可观察状态而非固定时长。
++    await member.evaluate(`window.noticeFetch=window.fetch;window.noticeHeld=false;
++      window.fetch=async(...args)=>{const response=await window.noticeFetch(...args);
++        if(args[0]==='/api/auth/logout'){window.noticeHeld=true;await new Promise(resolve=>window.releaseNotice=resolve)}return response}`)
+     await member.clickText('使用当前密码登录')
++    // closeNotice包含异步旧Cookie清理；键盘事件返回不等于提醒已经确认。
++    let noticeReady = false
++    const noticeConfirmation = until(() => member.evaluate("!document.querySelector('dialog[open]') && !!document.getElementById('identifier') && !document.querySelector('fieldset')?.disabled"), '身份提醒确认尚未完成').then(() => { noticeReady = true })
++    await until(() => member.evaluate('window.noticeHeld'))
++    expect(!noticeReady && await member.evaluate("location.pathname==='/login' && !!document.querySelector('fieldset')?.disabled"), '提醒确认仍在途时不应开始新登录')
++    await member.screenshot('notice-confirmation-pending')
++    await member.evaluate('window.releaseNotice()')
++    await noticeConfirmation
++    await member.evaluate('window.fetch=window.noticeFetch')
++    checks.push('R22-02真实旧Cookie清理响应闸门：提醒未确认时不导航，弹窗关闭且表单可用后才重新登录')
+     await member.login('Review_甲', '虚构重置Usage_22'); await detail(member, 0); await saved(member)
+     expect((await member.api(`/api/servers/${targets[0].id}`)).body.data.registration.id === first.id, '重置后登记丢失')
+     expect(await member.evaluate('localStorage.length===0 && sessionStorage.length===0 && !location.search'), '敏感数据写入持久存储或URL')
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,12 @@
+-# 当前：故事2.2开发自检完成，停在review
++# 当前：故事2.2首评需修改，两项已开发修复，待原评审复验
++
++首轮独立评审确认R22-01详情核实重叠无重试、R22-02验证脚本提前登录；原[需修改报告](evidence/reviews/2.2/round-01/report.md)及原证据不改。本次先复现再修复，前端321项、相关前序后端172项、demo/development原Edge入口及重启通过，Git无索引过滤补验六场景通过但原Git检出六项仍未执行。当前review/in-review，两个发现未自行关闭，A人工验收仍空。
++
++[修复报告与全部失败/复测](evidence/acceptance/2.2/repair-01/report.md)、[累计差异及修复增量/指纹](evidence/acceptance/2.2/repair-01/delivery/manifest.json)、[发回原评审聊天的复验请求](evidence/acceptance/2.2/repair-01/recheck-request.md)。后台、迁移及NFR-2未受本次前端修复影响，复用原同字节验证，不相加统计。最终新人工虚构环境已预检并停止；复验通过后沿原每批三项指南开始A本人检查，不使用旧指纹副本。
++
++以下保留首交付时点记录；其“独立评审未执行”等只适用于历史时点，当前以上节及首轮报告/本次修复材料为准。
++
++# 故事2.2首交付时点：开发自检完成，停在review
+ 
+ 从服务器列表按完整名称进入共用详情，可创建并核对本人具体未来预计/无法预计登记；同人同台未结束唯一，不同有效成员可同台登记。新增0008迁移只在隔离测试库执行，个人库未升级。累计已接受仍十条68点，未代填2.2人工验收或开始2.3。
+ 
+diff --git a/decision-log.md b/decision-log.md
+--- a/decision-log.md
++++ b/decision-log.md
+@@ -1802,3 +1802,11 @@
+ - **实际落实**：[实施规格](_bmad-output/implementation-artifacts/spec-2-2-create-own-registration.md)、[开工和R1—R3安排](evidence/acceptance/2.2/start-and-plan.md)、[开发自检报告](evidence/acceptance/2.2/report.md)。三条行动进入in-progress，指南/环境预检/新聊天交接已准备；本人体验与效果检查仍待实际反馈，不声称已减少负担。
+ - **验证与状态**：开发自检及真实临时文件库并发三类30轮、前序真实身份业务联动、两模式Edge/重启证据已形成，失败/修复/重测原件保留。原生2.2只置review，不标done，不追加完成点数；独立评审与A人工验收未发生。后续完整共享/终态/停用/角色依原故事待执行。
+ - **实验与边界**：实验A继续观察至2026-12-07T19:56:03+08:00，尚未结算；本次无已证实实验故事done后产品返工。前序测试实体/版本断言适配另记，不改原首评与接受历史。无个人库/凭据读取、真实邮件、AutoDL操作、Git暂存提交推送或新故事授权。
++
++## D-199 2026-12-01 确认2.2首评两项P2并授权按原编号修复复验
++
++- **用户真实指令**：A说明2.2独立评审“需修改”，确认两项P2，要求完整读取原round-01报告，按实际编号修复身份核实重叠的详情加载恢复，以及Edge脚本提醒确认的状态同步；先复现留失败，再修复/补有效回归/浏览器与前序回归，核对Git六项替代补验和缺口。A明确保留首评、不自行关闭问题，完成后给修复报告/完整差异指纹及原评审聊天复验请求。
++- **边界**：顺序、不派生agent、保持review，不代填人工验收或done、不个人库/凭据/真实邮件、不Git暂存提交推送、不开始2.3；实验观察沿原安排。本轮首次工具时钟2026-12-01T17:36:14+08:00，只是观测代理，不补造工时或消息精确时间。未另述理由，不把AI修复分析写成A理由。
++- **实际接续**：原报告编号为R22-01和R22-02，均medium/patch；D22-01为既有Git测试债务。修前模型与真实Edge复现R22-01，原运行入口再次复现R22-02；记录在[evidence/acceptance/2.2/repair-01/report.md](evidence/acceptance/2.2/repair-01/report.md)。修复后开发自检及两模式/重启完成，两项只记待原评审复验，不关闭；原报告/证据和原交付字节保持。
++- **测试和未完成**：前端321、选定前序后端172；原Git检出六项仍未执行，无索引过滤六场景补验另记、未来索引路径缺口保留。后台/迁移/创建约束未改，NFR-2按原同字节证据复用，不重复相加。补测新失败另存，不改为从未失败。A人工/外部价值仍空，R1—R3效果待真实反馈。
++- **实验**：2.2尚在review，本次不是实验故事done后产品返工；没有新事实支持改写X/Y首评或结算观察。继续观察至2026-12-07T19:56:03+08:00，无后续故事开工授权。
+diff --git a/_bmad-output/implementation-artifacts/spec-2-2-create-own-registration.md b/_bmad-output/implementation-artifacts/spec-2-2-create-own-registration.md
+--- a/_bmad-output/implementation-artifacts/spec-2-2-create-own-registration.md
++++ b/_bmad-output/implementation-artifacts/spec-2-2-create-own-registration.md
+@@ -64,11 +64,20 @@
+ - 首轮失败、修复和复测分别留存；当前Git专用6项因内部暂存操作未执行，原历史迁移用例恢复执行，影响已披露。未交付的后续共享/终态/角色业务明确待验证。
+ - [完整源码差异和指纹](../../evidence/acceptance/2.2/delivery/manifest.json)、[每批三项人工指南](../../evidence/acceptance/2.2/manual-check-guide.md)、[新聊天独立评审请求](../../evidence/acceptance/2.2/independent-review-request.md)已准备。R1—R3行动落实中，人工反馈和效果未填。
+ - 按用户边界停在in-review/原生review；独立评审交由新空白聊天执行，本聊天只做开发自检，Review Triage Log仍空。未执行技能默认子agent评审、标done或提交Git。
++- 后续首轮独立评审结论“需修改”，见[原报告](../../evidence/reviews/2.2/round-01/report.md)。A明确确认两项P2并授权按R22-01/02复现、修复、补测和交回原评审。修复首次工具观测2026-12-01T17:36:14+08:00；不是工时。冻结块保持原文、故事仍review，无新规格审批或人工接受推定。
++- [repair-01报告](../../evidence/acceptance/2.2/repair-01/report.md)保留本轮修前实际失败、修复与新增补测失败；R22-01提供明确重试并保留过时响应/当前权限保护，R22-02等待提醒确认/新文档就绪后继续原键盘验证。前端321项、选定前序后端172项、两模式原浏览器入口及重启、无索引Git过滤六场景补验均有实际记录，原Git检出六项仍未执行；后台及30轮不受本次改动影响，按同字节复用，不重复计数。
++- 当前两项为开发已修复并自检，待[原评审聊天复验](../../evidence/acceptance/2.2/repair-01/recheck-request.md)，不由本聊天关闭。原首交付和首轮评审原件不改，新累计完整差异及精确修复增量/指纹见repair-01/delivery。实验A观察继续，不改历史、不提前结算。
+ 
+ ## Spec Change Log
+ 
+ ## Review Triage Log
+ 
++| 实际编号 | 判断/分流 | 证据与状态 |
++| --- | --- | --- |
++| R22-01 | medium / patch | 修前真实createAuth+组件watch测试失败、Edge同人同目标核实重叠后idle无重试；本轮增加读取被打断的明确重试终态，7项交错回归及两模式focus/pageshow通过。开发已修，待原评审复验，未关闭。 |
++| R22-02 | medium / patch | 原脚本本轮再次Tab应到密码失败；按弹窗/表单实际状态等提醒确认，真实旧Cookie清理响应闸门和两模式原入口/重启通过。补导航文档就绪，保留补测失败。开发已修，待原评审复验，未关闭。 |
++| D22-01 | medium / defer（沿用首评） | 原Git模块固定0006_probe与0006_servers重号，且六项需临时索引暂存；模块未修改/未执行。六场景无索引过滤补验另列，仍不等同原检出六项通过；剩余未来适配及真实索引检出义务见repair-01报告。 |
++
+ ## Verification
+ 
+ 根目录运行`uv run --frozen python -m pytest`、`npm.cmd --prefix frontend test`、`npm.cmd --prefix frontend run build`，按影响确定适用范围并明确排除原因/影响。新增迁移须验证空库、v7保留升级/备份和重复校验；不继承旧测试排除为永久豁免。Edge两模式真实操作覆盖键盘、错误、未知、身份/目标切换、1280×720/1440/窄窗及持久化。命令/结果在执行前均为计划。

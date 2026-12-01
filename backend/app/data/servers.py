@@ -12,6 +12,12 @@ def listing(db):
         'SELECT id, name, description, enabled, version, updated_at FROM servers ORDER BY id')]
 
 
+def by_id(db, server_id):
+    row = db.execute('SELECT id, name, description, enabled, version, updated_at FROM servers WHERE id=?',
+                     (server_id,)).fetchone()
+    return public(row) if row is not None else None
+
+
 def insert(db, name, description, actor_id, now):
     cursor = db.execute(
         'INSERT INTO servers(name, description, created_by, created_at, enabled, version, updated_at) '
