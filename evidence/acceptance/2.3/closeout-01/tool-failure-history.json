@@ -1,0 +1,11 @@
+[
+  {
+    "id": "CLOSE-TOOL-01",
+    "command": "uv run --frozen python evidence/acceptance/2.3/closeout-01/record_acceptance.py",
+    "exit_code": 1,
+    "actual": "KeyError: 'story_id'；原CSV使用UTF-8 BOM，列名被读为\\ufeffstory_id",
+    "partial_state": "状态/规格/README/决定/进度等文档已写，metrics尚未追加，接受决定JSON尚未生成，源码/构建/数据库未动",
+    "correction": "显式utf-8-sig读取CSV列名；原工具改为先校验CSV再改状态；finish_acceptance.py只接续未完成收口，不重复追加或覆写原人工证据",
+    "result": "接续完成并核对，保留首次失败，不计产品/实验返工"
+  }
+]

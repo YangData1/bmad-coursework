@@ -7,6 +7,18 @@ def own_open(db, account_id, server_id):
     return dict(row) if row is not None else None
 
 
+def shared_open(db, server_id):
+    """按稳定ID取当前联系，不过滤目标资格，也不读取申请草稿。"""
+    return db.execute(
+        '''SELECT r.id, r.account_id, r.server_id, r.estimate_kind, r.expected_end_at,
+                  r.change_note, r.updated_at, p.platform_account, p.research_group,
+                  a.email, a.membership_status
+           FROM registrations AS r JOIN accounts AS a ON a.id = r.account_id
+           LEFT JOIN verified_profiles AS p ON p.account_id = r.account_id
+           WHERE r.server_id = ? AND r.ended_at IS NULL ORDER BY r.id''', (server_id,),
+    ).fetchall()
+
+
 def insert(db, account_id, server_id, kind, expected, now):
     db.execute('INSERT INTO registrations(account_id,server_id,estimate_kind,expected_end_at,created_at,updated_at) '
                'VALUES(?,?,?,?,?,?)', (account_id, server_id, kind, expected, now, now))

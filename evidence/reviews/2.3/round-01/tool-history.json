@@ -1,0 +1,13 @@
+[
+  {
+    "id": "REVIEW-TOOL-01",
+    "actual": "辅助读取误用单数文件名test_usage_registration_concurrency.py及不存在的auth_policy.py，Get-Content报找不到；之后rg定位实际test_usage_registrations_concurrency.py，授权实现在auth.py。另一次rg把Windows通配符当路径报os error 123，已改为-g过滤定位。",
+    "impact": "只读导航失误，未执行该不存在文件、不影响产品及测试结果。"
+  },
+  {
+    "id": "REVIEW-TOOL-02",
+    "actual": "backend-01.log由PowerShell重定向捕获，Python默认GBK输出与工具解码不一致，中文含损坏字符；原执行退出0，623 passed in 253.07s。随后辅助打印该日志尾部遇UnicodeEncodeError，退出1。",
+    "correction": "保留原日志；run_check.py显式设PYTHONIOENCODING=utf-8并直接写子进程字节。仅重跑2.3三模块及NFR-2模块（共25测试）以保存可读结构化证据，其余599项不重复；重叠数字不相加。",
+    "impact": "评审证据捕获问题，不是产品失败；辅助打印失败未写产品或数据库。"
+  }
+]

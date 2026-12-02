@@ -1,0 +1,877 @@
+{
+  "observed_at": "2026-12-02T11:56:27.812784+08:00",
+  "timestamp_scope": "本次核对工具观测，非准确消息时刻或工时",
+  "root": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+  "head": "dbc6d5b4e0498a600113b1c04c5bdac232155707",
+  "branch": "main",
+  "title": "feat: create and verify own server usage registrations",
+  "initial_status": "",
+  "initial_staged_diff": "",
+  "local_origin_main": "dbc6d5b4e0498a600113b1c04c5bdac232155707",
+  "remote_verification": "仅核对本地origin/main引用，未联网fetch或推送",
+  "git_index_sha256": "0647cf2b8b8e33963f4383c767558f692da4b79dd8710a4ebfb7ee144f0d466f",
+  "protected": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "de09d102a19e5672822f246e0c39b4ab63a18a6b3a36bdcb7835d4dff55f2665",
+      "baseline_sha256": "de09d102a19e5672822f246e0c39b4ab63a18a6b3a36bdcb7835d4dff55f2665"
+    },
+    {
+      "path": "_bmad-output/project-context.md",
+      "sha256": "83ccb3ed2a2f9955b2d27f16283e7826c8e1fe1ad2da8dbbadcaa54ad7bbb154",
+      "baseline_sha256": "83ccb3ed2a2f9955b2d27f16283e7826c8e1fe1ad2da8dbbadcaa54ad7bbb154"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "b30e42ca95b55f962108b175149385aa1549dacd5ebc70bb27db908da97d81eb",
+      "baseline_sha256": "b30e42ca95b55f962108b175149385aa1549dacd5ebc70bb27db908da97d81eb"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "sha256": "8c407b7fbd108d7cf584ad5ceef69b3cfef85a218146cff4aa682537e4c17b88",
+      "baseline_sha256": "8c407b7fbd108d7cf584ad5ceef69b3cfef85a218146cff4aa682537e4c17b88"
+    },
+    {
+      "path": ".gitattributes",
+      "sha256": "10f25c611b43707ce3eb0408472afab9e8f2e36be387b92813b756406271030d",
+      "baseline_sha256": "10f25c611b43707ce3eb0408472afab9e8f2e36be387b92813b756406271030d"
+    },
+    {
+      "path": "backend/tests/test_git_checkout.py",
+      "sha256": "987a201ac05133b1f27e39bbb5690b0e19ef9e6522abd8497a5177b5deb6d3ea",
+      "baseline_sha256": "987a201ac05133b1f27e39bbb5690b0e19ef9e6522abd8497a5177b5deb6d3ea"
+    },
+    {
+      "path": "backend/migrations/0001_schema_metadata.sql",
+      "sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115",
+      "baseline_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115"
+    },
+    {
+      "path": "backend/migrations/0002_registration.sql",
+      "sha256": "4b6932d294801af5faf1491fb0939fba764d492b2d9b6e15d928f63b203f7b1f",
+      "baseline_sha256": "4b6932d294801af5faf1491fb0939fba764d492b2d9b6e15d928f63b203f7b1f"
+    },
+    {
+      "path": "backend/migrations/0003_membership.sql",
+      "sha256": "94a69753b254fe0da2609ba57aa33a00b808125f6dd18535bcd9ac5d38777f77",
+      "baseline_sha256": "94a69753b254fe0da2609ba57aa33a00b808125f6dd18535bcd9ac5d38777f77"
+    },
+    {
+      "path": "backend/migrations/0004_administration_head.sql",
+      "sha256": "efabe81bc385bc84c8f28b2d4a63d0137afc1f0223d70f092526153e54df1925",
+      "baseline_sha256": "efabe81bc385bc84c8f28b2d4a63d0137afc1f0223d70f092526153e54df1925"
+    },
+    {
+      "path": "backend/migrations/0005_password_reset.sql",
+      "sha256": "0532b04ca80666ce8a2afcd61bc6524f8d12b9118d03250fc844e7877728ce8a",
+      "baseline_sha256": "0532b04ca80666ce8a2afcd61bc6524f8d12b9118d03250fc844e7877728ce8a"
+    },
+    {
+      "path": "backend/migrations/0006_servers.sql",
+      "sha256": "49ccec681113b63de89be4e8951a3d330e3aa0d91c4c8e27930cdd47d9e8fc07",
+      "baseline_sha256": "49ccec681113b63de89be4e8951a3d330e3aa0d91c4c8e27930cdd47d9e8fc07"
+    },
+    {
+      "path": "backend/migrations/0007_server_initial_state.sql",
+      "sha256": "2fac7e11d0ab97650bb9578acc5a9beb1759c74710ce8259099869fc43d070a2",
+      "baseline_sha256": "2fac7e11d0ab97650bb9578acc5a9beb1759c74710ce8259099869fc43d070a2"
+    },
+    {
+      "path": "backend/migrations/0008_usage_registrations.sql",
+      "sha256": "71f9a03acfb5babab381cb63f29d6e02e2a17f8620431663d6210b5ea4862d95",
+      "baseline_sha256": "71f9a03acfb5babab381cb63f29d6e02e2a17f8620431663d6210b5ea4862d95"
+    }
+  ],
+  "accepted_2_2_source_checks": [
+    {
+      "path": ".gitattributes",
+      "matches": true
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/api/__init__.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/api/auth.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/api/email_change.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/api/member_profile.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/api/membership.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/api/membership_review.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/api/membership_revocation.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/api/password_reset.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/api/platform_lookup.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/api/registration.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/api/servers.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/api/usage_registrations.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/cli.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/config.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/__init__.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/administration.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/auth.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/database.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/email_change.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/member_profile.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/membership.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/membership_review.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/membership_revocation.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/migrations.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/password_reset.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/platform_lookup.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/registration.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/servers.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/data/usage_registrations.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/infrastructure/__init__.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/infrastructure/mail.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/responses.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/__init__.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/administration.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/auth.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/email_change.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/email_verification.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/member_profile.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/membership.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/membership_review.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/membership_revocation.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/password_reset.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/platform_lookup.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/registration.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/registration_inputs.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/runtime.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/servers.py",
+      "matches": true
+    },
+    {
+      "path": "backend/app/services/usage_registrations.py",
+      "matches": true
+    },
+    {
+      "path": "backend/migrations/0001_schema_metadata.sql",
+      "matches": true
+    },
+    {
+      "path": "backend/migrations/0002_registration.sql",
+      "matches": true
+    },
+    {
+      "path": "backend/migrations/0003_membership.sql",
+      "matches": true
+    },
+    {
+      "path": "backend/migrations/0004_administration_head.sql",
+      "matches": true
+    },
+    {
+      "path": "backend/migrations/0005_password_reset.sql",
+      "matches": true
+    },
+    {
+      "path": "backend/migrations/0006_servers.sql",
+      "matches": true
+    },
+    {
+      "path": "backend/migrations/0007_server_initial_state.sql",
+      "matches": true
+    },
+    {
+      "path": "backend/migrations/0008_usage_registrations.sql",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_auth.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_bootstrap_head.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_boundaries.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_email_change.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_email_change_concurrency.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_git_checkout.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_integration_profiles_servers.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_mail.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_member_profile.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_membership.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_membership_migration.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_membership_review.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_membership_revocation.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_migrations.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_password_reset.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_password_reset_concurrency.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_platform_lookup.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_registration.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_registration_concurrency.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_registration_idna.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_registration_migration.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_servers.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_servers_fix01.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_servers_fix02.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_test_isolation.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_usage_registrations.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_usage_registrations_concurrency.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_usage_registrations_continuity.py",
+      "matches": true
+    },
+    {
+      "path": "backend/tests/test_usage_registrations_migration.py",
+      "matches": true
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "matches": true
+    },
+    {
+      "path": "frontend/package.json",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/App.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/api.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/auth.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/components/EmailChangePanel.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/components/FormField.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/components/MemberProfilePanel.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/components/MemberRevocationPanel.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/components/StatusNotice.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/email-change.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/main.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/member-profile.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/membership-review.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/membership-revocation.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/membership.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/password-reset.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/platform-lookup.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/registration.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/router.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/servers.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/styles.css",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/usage-registrations.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/views/AccountView.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/views/LoginView.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/views/ManagementHomeView.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/views/ManagementMembersView.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/views/MembershipView.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/views/PasswordResetView.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/views/PlatformLookupView.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/views/RegisterView.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/views/ServerDetailView.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/views/ServersView.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/src/views/SetupView.vue",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/api.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/auth.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/email-change.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/member-profile-preflight.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/member-profile.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/membership-review-recovery.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/membership-review.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/membership-revocation.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/membership.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/password-reset.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/platform-lookup.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/registration.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/servers-fix01.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/servers-fix02.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/servers-view.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/servers.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/usage-identity-overlap.test.js",
+      "matches": true
+    },
+    {
+      "path": "frontend/tests/usage-registrations.test.js",
+      "matches": true
+    },
+    {
+      "path": "pyproject.toml",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_accepted_auth_delivery.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_accepted_bootstrap_delivery.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_auth_review.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_bootstrap_review.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_email_change_delivery.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_lookup_delivery.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_membership_review.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_password_reset_delivery.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_registration_review.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_review.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_review_delivery.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_review_fix_delivery.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_revocation_delivery.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/capture_usage_registration_delivery.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/email-change-edge-probe.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/email_change_manual.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/lookup-edge-probe.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/lookup_manual.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/password-reset-edge-probe.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/password_reset_manual.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/restore_evidence_artifacts.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/review-edge-probe.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/review-fix-edge-probe.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/revocation-edge-probe.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/revocation_manual.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/usage_registration_edge_helpers.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/usage_registration_manual.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_auth_context_return.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_auth_edge.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_auth_runtime.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_bootstrap_edge.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_bootstrap_runtime.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_edge.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_email_change_edge.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_email_change_runtime.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_idna_regression.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_lookup_edge.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_lookup_runtime.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_membership_edge.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_membership_feedback.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_membership_feedback.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_membership_runtime.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_password_reset_edge.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_password_reset_runtime.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_registration_edge.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_registration_runtime.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_review_edge.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_review_fix.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_review_runtime.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_revocation_edge.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_revocation_runtime.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_runtime.py",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_usage_registration_edge.mjs",
+      "matches": true
+    },
+    {
+      "path": "scripts/verify_usage_registration_runtime.py",
+      "matches": true
+    },
+    {
+      "path": "uv.lock",
+      "matches": true
+    }
+  ],
+  "story": "2.3",
+  "accepted_story_count": 11,
+  "accepted_points": 81,
+  "product_tests_executed": false,
+  "human_acceptance": null,
+  "independent_review": null
+}

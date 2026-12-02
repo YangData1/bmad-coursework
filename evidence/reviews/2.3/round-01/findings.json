@@ -1,0 +1,25 @@
+{
+  "story": "2.3",
+  "review_mode": "full",
+  "independent_of_development_and_repairs": true,
+  "execution": "当前独立聊天顺序执行，无子agent；并非默认并行且上下文隔离的多评审者工作流",
+  "decision_needed": [],
+  "patch": [],
+  "new_product_findings": [],
+  "defer": [
+    {
+      "id": "D22-01",
+      "severity": "medium",
+      "origin": "故事2.2已记录的基线既有测试债务，本次不新增编号、不重复计返工",
+      "location": "backend/tests/test_git_checkout.py:49",
+      "detail": "未来迁移探针固定为0006_probe.sql，与现有0006重号；helper还会执行临时仓库git add及checkout-index。",
+      "verification": "只读源码和指纹核对；未运行原六项、未运行此失败、未修复；测试模块/迁移/过滤规则与基线字节相同。",
+      "impact_on_2_3": "2.3没有新增SQL、改变迁移或Git过滤；本次隔离应用迁移与共享读取通过。保留真实索引检出及未来探针验证缺口，不据此推断本故事运行失败，不视为豁免。",
+      "follow_up": "在获得临时仓库暂存授权的任务中适配探针编号并实际执行原六项。"
+    }
+  ],
+  "verdict": "当前故事范围独立代码评审通过，0待修；既有债务继续保留，人工验收及接受未执行",
+  "human_acceptance": null,
+  "story_status": "review (unchanged)",
+  "experiment_a_settled": false
+}

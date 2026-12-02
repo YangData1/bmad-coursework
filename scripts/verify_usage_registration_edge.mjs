@@ -134,7 +134,7 @@ try {
     expect(await member.evaluate("!document.body.innerText.includes('本人已保存的未结束登记')"), '旧保存结果回填新目标')
     // 同一新目标读取故障与身份核实故障分开，均不显示旧结果或放行提交。
     await member.evaluate(`window.originalFetch=window.fetch;window.fetch=async(...args)=>{if(args[0]==='/api/servers/${targets[4].id}')throw new TypeError('虚构读取失败');return window.originalFetch(...args)};[...document.querySelectorAll('button')].find(b=>b.textContent==='核对已保存结果').click()`)
-    await until(() => member.evaluate("document.body.innerText.includes('未能读取目标和本人登记') && !document.querySelector('button[type=submit]')"))
+    await until(() => member.evaluate("document.body.innerText.includes('未能完整读取服务器和各成员计划') && !document.querySelector('button[type=submit]')"))
     await member.screenshot('read-error')
     await member.evaluate("window.fetch=window.originalFetch;[...document.querySelectorAll('button')].find(b=>b.textContent==='重试核对已保存结果').click()")
     await until(() => member.evaluate("!!document.getElementById('expected_end_at')"))

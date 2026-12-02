@@ -19,7 +19,7 @@ export function beijingInput(value) {
 }
 
 export function createUsageRegistration(auth, send = request, monotonic = () => performance.now()) {
-  const state = reactive({ target: null, server: null, registration: null, status: 'idle', error: '',
+  const state = reactive({ target: null, server: null, registration: null, plans: null, status: 'idle', error: '',
     kind: 'at', date: '', fields: {}, saving: false, verifying: false, feedback: '', outcome: 'idle',
     serverNow: null })
   let epoch = 0, operation = 0, disposed = false, owner = auth.state.account?.account_id
@@ -29,9 +29,10 @@ export function createUsageRegistration(auth, send = request, monotonic = () => 
     auth.state.permissions?.shared === true && auth.state.account != null
   const canCreate = computed(() => allowed() && state.status === 'ready' && state.server?.enabled &&
     !state.registration && !state.saving && !state.verifying && state.outcome !== 'unknown')
-  const overdue = computed(() => state.registration?.estimate_kind === 'at' && state.serverNow != null &&
-    Date.parse(state.registration.expected_end_at) <= state.serverNow + elapsed.value)
-  function clearContent() { state.server = null; state.registration = null; state.serverNow = null; state.status = 'idle'; state.error = '' }
+  const isOverdue = item => item?.estimate_kind === 'at' && state.serverNow != null &&
+    Date.parse(item.expected_end_at) <= state.serverNow + elapsed.value
+  const overdue = computed(() => isOverdue(state.registration))
+  function clearContent() { state.server = null; state.registration = null; state.plans = null; state.serverNow = null; state.status = 'idle'; state.error = '' }
   function clearDraft() { state.kind = 'at'; state.date = ''; state.fields = {}; state.feedback = ''; state.outcome = 'idle' }
   function clock(value) {
     state.serverNow = Date.parse(value); anchor = monotonic(); elapsed.value = 0
@@ -74,10 +75,19 @@ export function createUsageRegistration(auth, send = request, monotonic = () => 
       if (!current(run, generation, target, account)) return false
       if (result.server?.id !== target || !Number.isFinite(Date.parse(result.server_now)) ||
           !Object.hasOwn(result, 'registration') ||
-          (result.registration && (result.registration.server_id !== target || result.registration.account_id !== account))) {
+          (result.registration && (result.registration.server_id !== target || result.registration.account_id !== account)) ||
+          !Array.isArray(result.plans) || result.plans.some(item =>
+            !Number.isSafeInteger(item.id) || !Number.isSafeInteger(item.account_id) || item.server_id !== target ||
+            !['at', 'unknown'].includes(item.estimate_kind) || !Number.isFinite(Date.parse(item.updated_at)) ||
+            (item.estimate_kind === 'at' ? !Number.isFinite(Date.parse(item.expected_end_at)) : item.expected_end_at !== null) ||
+            !['platform_account', 'research_group', 'email'].every(key => typeof item[key] === 'string' && item[key].length > 0) ||
+            typeof item.member_disabled !== 'boolean') ||
+          new Set(result.plans.map(item => item.account_id)).size !== result.plans.length ||
+          result.plans.filter(item => item.account_id === account).length !== (result.registration ? 1 : 0) ||
+          (result.registration && !result.plans.some(item => item.account_id === account && item.id === result.registration.id))) {
         throw new Error('详情响应无效')
       }
-      state.server = result.server; state.registration = result.registration; clock(result.server_now)
+      state.server = result.server; state.registration = result.registration; state.plans = result.plans; clock(result.server_now)
       state.status = 'ready'
       if (state.outcome === 'unknown') {
         state.outcome = result.registration ? 'saved' : 'checked'
@@ -88,7 +98,7 @@ export function createUsageRegistration(auth, send = request, monotonic = () => 
     } catch (error) {
       if (!current(run, generation, target, account)) return false
       clearContent(); state.status = error.code === 'SERVER_NOT_FOUND' ? 'missing' : 'error'
-      state.error = error.code === 'SERVER_NOT_FOUND' ? error.message : '未能读取目标和本人登记，请重试；尚不能判断是否已有登记。'
+      state.error = error.code === 'SERVER_NOT_FOUND' ? error.message : '未能完整读取服务器和各成员计划，请重试；尚不能判断是否已有登记或联系资料。'
       if (denied(error.code)) await verify(run, target, account)
       return false
     }
@@ -129,6 +139,8 @@ export function createUsageRegistration(auth, send = request, monotonic = () => 
             !Number.isFinite(Date.parse(result.server_now))) throw new Error('保存响应无效')
         state.registration = result.registration; clock(result.server_now)
         state.outcome = 'saved'; state.feedback = '本人使用登记已保存，请核对下方已保存结果。'
+        // 创建响应确认本人保存；共享表必须重新取得一致快照，不用旧联系资料拼行。
+        await read(run, target, account)
         state.date = ''; return true
       } catch (error) {
         if (!current(run, generation, target, account)) return false
@@ -161,5 +173,5 @@ export function createUsageRegistration(auth, send = request, monotonic = () => 
   }
   function dispose() { disposed = true; ++operation; ++epoch; stop(); clearContent(); clearDraft(); if (tick) clearInterval(tick) }
   function startClock() { if (!tick) tick = setInterval(pulse, 1000) }
-  return { state, canCreate, overdue, load, save, pulse, startClock, dispose }
+  return { state, canCreate, overdue, isOverdue, load, save, pulse, startClock, dispose }
 }

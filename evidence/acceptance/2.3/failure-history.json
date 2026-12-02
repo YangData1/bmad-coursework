@@ -1,0 +1,39 @@
+[
+  {
+    "id": "TOOL-01",
+    "stage": "开工预检证据生成",
+    "observed_at": null,
+    "expected": "生成北京时间基线记录",
+    "actual": "ZoneInfo('Asia/Shanghai')因当前Windows环境无tzdata抛ZoneInfoNotFoundError，退出1；尚未创建证据目录或改产品/数据库",
+    "correction": "改用timezone(timedelta(hours=8))；未新增依赖",
+    "retest": "preflight-baseline.json成功生成",
+    "category": "工具失败，不是产品缺陷或实验故事返工"
+  },
+  {
+    "id": "TEST-01",
+    "stage": "前端新增回归首轮",
+    "evidence": "frontend-01.log",
+    "expected": "区分换账号后的新合法GET与旧响应",
+    "actual": "335通过/1失败；测试错误地要求换账号后始终无共享内容，且新旧请求共用同一响应Promise",
+    "correction": "给新账号合法GET独立标记，断言只有新标记回填；未改产品代码迎合测试",
+    "retest": "frontend-02.log：336通过/0失败",
+    "category": "测试前置/期望修正，首轮失败保留"
+  },
+  {
+    "id": "TOOL-02",
+    "stage": "运行证据汇总辅助命令",
+    "expected": "读取runtime-01重启JSON",
+    "actual": "辅助命令一处read_text未显式encoding，Windows默认GBK读取UTF-8中文时UnicodeDecodeError，退出1",
+    "correction": "read_text显式encoding='utf-8'，重执行成功；两模式实际运行结果未改变",
+    "retest": "两模式均Edg/158.0.4370.45，各96项/8身份且restart=true；最终verification-summary.json另由显式UTF-8工具核对",
+    "category": "工具汇总失败，不是应用/浏览器测试失败"
+  },
+  {
+    "id": "TOOL-03",
+    "stage": "交付文档补丁",
+    "expected": "更新README与规格状态",
+    "actual": "一次apply_patch因任务行上下文不完整被拒绝，核对两文件均未改变",
+    "correction": "README单独应用完整补丁；规格按实际内容定点更新",
+    "category": "编辑工具失败，不是产品测试失败或实验返工"
+  }
+]

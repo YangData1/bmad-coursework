@@ -9,7 +9,7 @@ import StatusNotice from '../components/StatusNotice.vue'
 
 const route = useRoute()
 const model = createUsageRegistration(auth)
-const { state, canCreate, overdue } = model
+const { state, canCreate, overdue, isOverdue } = model
 watch(() => route.params.id, () => { void model.load(route.params.id) }, { flush: 'sync' })
 watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared], () => {
   if (!state.verifying && !state.saving && auth.state.status === 'authenticated' && auth.state.permissions?.shared) void model.load(route.params.id)
@@ -74,6 +74,26 @@ async function save() {
           </form>
         </template>
         <button class="secondary" :disabled="state.saving || state.verifying" @click="model.load(route.params.id)">核对已保存结果</button>
+      </section>
+      <section class="panel shared-plans" aria-labelledby="shared-plans-title">
+        <h2 id="shared-plans-title">各成员未结束计划</h2>
+        <p class="muted">联系资料来自当前已核对关联及已验证邮箱，供您自行在系统外联系；是否可用仍须回 AutoDL 核实。</p>
+        <p v-if="state.plans.length === 0" role="status">暂无未结束登记</p>
+        <div v-else class="table-scroll" tabindex="0" role="region" aria-label="各成员计划表，可横向滚动查看完整信息">
+          <table>
+            <caption class="muted">当前服务器上的人工计划，时间均为北京时间</caption>
+            <thead><tr><th scope="col">AutoDL平台账号</th><th scope="col">预计与计划说明</th><th scope="col">最后更新时间</th><th scope="col">已核对课题组</th><th scope="col">当前邮箱与资格提示</th></tr></thead>
+            <tbody>
+              <tr v-for="plan in state.plans" :key="plan.id" :data-registration-id="plan.id">
+                <td><span class="server-text">{{ plan.platform_account }}</span><span v-if="plan.account_id === auth.state.account.account_id" class="status-tag">我</span></td>
+                <td><span>{{ plan.estimate_kind === 'unknown' ? '无法预计' : serverUpdatedAt(plan.expected_end_at) }}</span><p v-if="isOverdue(plan)" class="registration-warning" role="status">已过预计时间，待本人更新</p><p v-if="plan.change_note" class="server-text">{{ plan.change_note }}</p></td>
+                <td>{{ serverUpdatedAt(plan.updated_at) }}</td>
+                <td class="server-text">{{ plan.research_group }}</td>
+                <td><span class="server-text">{{ plan.email }}</span><p v-if="plan.member_disabled" class="registration-warning">成员已停用，实际使用情况未确认</p></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </template>
   </div>

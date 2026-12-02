@@ -8,7 +8,7 @@ import { ApiError } from '../src/api.js'
 const gate = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b }); return { promise, resolve, reject } }
 const settle = () => new Promise(resolve => setImmediate(resolve))
 const context = { account: { account_id: 1 }, permissions: { shared: true } }
-const detail = { server: { id: 3, enabled: true, name: '虚构重叠核实' }, registration: null, server_now: '2026-12-01T00:00:00Z' }
+const detail = { server: { id: 3, enabled: true, name: '虚构重叠核实' }, registration: null, plans: [], server_now: '2026-12-01T00:00:00Z' }
 
 async function fixture() {
   let pending = false, reads = 0, posts = 0

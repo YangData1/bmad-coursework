@@ -28,6 +28,17 @@ def target(db, server_id):
     return row
 
 
+def serialize_shared(row):
+    # 缺资料是读取异常，不能悄悄漏掉这条登记或伪装成无人登记。
+    if row['platform_account'] is None or row['research_group'] is None:
+        raise RegistrationError('SHARED_PROFILE_UNAVAILABLE', '未能完整读取计划的已核对联系资料，请稍后重试。', 503)
+    return {key: row[key] for key in ('id', 'account_id', 'server_id', 'estimate_kind', 'change_note',
+                                      'platform_account', 'research_group', 'email')} | {
+        'expected_end_at': iso(row['expected_end_at']) if row['expected_end_at'] is not None else None,
+        'updated_at': iso(row['updated_at']), 'member_disabled': row['membership_status'] != 'active',
+    }
+
+
 def read(server_id, parameters, *, own_only=False):
     db = get_db()
     with transaction(db, write=False):
@@ -38,6 +49,7 @@ def read(server_id, parameters, *, own_only=False):
         result = {'registration': serialize(data.own_open(db, account['id'], server_id)), 'server_now': iso(now_ms())}
         if not own_only:
             result['server'] = serialize_server(server)
+            result['plans'] = [serialize_shared(row) for row in data.shared_open(db, server_id)]
         return result
 
 

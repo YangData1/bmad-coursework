@@ -1,4 +1,28 @@
-# 当前：故事2.2已接受并同步done，累计11条81点
+# 当前：故事2.3已接受并同步done，累计12条86点
+
+A在最终验收汇总后明确“接受故事2.3，保留Git六项未执行及D22-01”（D-202）。独立首评通过、0待修，M01—M15本人反馈及M05/M09差异补核齐备，原差异/中间状态和失败历史保留。2.3原生/规格done，本故事5点，累计12条86点；第二轮接受2条18点、剩8条76点。Git原六项仍未执行，D22-01继续medium/defer，固定0006探针重号未修。实验A仍观察至2026-12-07T19:56:03+08:00，未结算。本次仅文档状态收口，源码/构建/规则/迁移/锁保持，隔离服务已停止。不个人库/凭据/真实邮件，不Git暂存提交推送，不开始2.4；史诗/回顾与R1—R3保持。
+
+[正式接受与剩余义务](evidence/acceptance/2.3/closeout.md)、[本人逐AC/NFR最终汇总](evidence/acceptance/2.3/manual-session-01/final-acceptance-summary.md)、[已接受源码及构建指纹](evidence/acceptance/2.3/accepted-manifest.json)、[第二轮实际进度](evidence/sprints/sprint-2/progress.md)。以下原review/待接受记录按其当时状态保留，当前以本节及接受决定为准。
+
+# 当前：故事2.3开发自检完成，停在review，累计接受仍11条81点
+
+服务器详情的本人区之后已可查看各成员未结束计划、北京时间预计/到时提示、最后更新时间、已核对课题组和当前邮箱。另一有效成员无需先登记；撤销成员的遗留仍有联系信息和未确认提示。读取与授权同一只读快照，不自动结束登记、不声称服务器空闲。未开发2.4及以后操作。
+
+当前真实基线为`dbc6d5b4e0498a600113b1c04c5bdac232155707`，main；2.3为未提交工作区。开发自检后端623通过（Git原六项明确排除）、前端336通过/构建成功，2.3两模式Edge/重启及受影响2.2原浏览器回归通过；原NFR-2三类30轮在本次后端回归实际执行。NFR-1有真实多人数据、合法第三人正向对照及8身份逐入口矩阵。独立评审与A人工结果仍空，不标done。
+
+[逐AC/NFR报告与剩余义务](evidence/acceptance/2.3/report.md)、[完整差异/新增全文与指纹](evidence/acceptance/2.3/delivery/manifest.json)、[失败与复测](evidence/acceptance/2.3/failure-history.json)、[每批三项本人指南](evidence/acceptance/2.3/manual-check-guide.md)、[新聊天独立评审请求](evidence/acceptance/2.3/independent-review-request.md)。Git六项/D22-01继续未执行及medium/defer；实验A仍观察至北京时间2026-12-07T19:56:03，未结算，不改原首评或虚构返工。
+
+新虚构本人副本已做机器预检并停止，尚无登记/本人结果。从项目根启动：
+
+```powershell
+uv run --frozen python scripts/shared_server_plans_manual.py start
+```
+
+只用本故事隔离地址`http://127.0.0.1:8023/login`及工具虚构账号，准备/独立Edge配置/本机查看工具口令和逐批操作见指南；可靠停止为`uv run --frozen python scripts/shared_server_plans_manual.py stop`。启动会核源码/构建指纹，旧副本不符时先保留并按指南prepare新副本。自动入口：`uv run --frozen python scripts/verify_shared_server_plans_runtime.py --output 新目录`（指定不重复的证据目录）。仅隔离库/MockSMTP，不读个人库/凭据或真实发信，不暂存/提交/推送Git。
+
+下方保留较早阶段的原时点记录；当前以本节、2.3报告及原生状态为准。
+
+# 历史：故事2.2已接受并同步done，累计11条81点
 
 A在最终验收汇总后明确“接受故事2.2，保留Git六项未执行及D22-01”（D-200）。原评审二轮复验通过并关闭R22-01/R22-02；本人M01—M15、加载恢复/重试/身份提醒及两处差异补核完成。原首评需修改/失败/后补保存记录保留。原生和规格done，本故事13点，累计11条81点；第二轮接受13点、剩9条81点。原批准范围与计划不改，不据点数或墙钟推算工时、速度或容量。
 

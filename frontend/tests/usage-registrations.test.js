@@ -8,7 +8,8 @@ import { createUsageRegistration, beijingInput, unknownResult } from '../src/usa
 const now = '2026-12-01T01:00:00.000Z'
 const item = { id: 5, account_id: 1, server_id: 3, estimate_kind: 'at', expected_end_at: '2026-12-01T01:00:01.000Z',
   created_at: now, updated_at: now, version: 1, ended_at: null }
-const detail = (id = 3, registration = null) => ({ server: { id, enabled: true, name: '虚构完整名', description: '' }, registration, server_now: now })
+const detail = (id = 3, registration = null) => ({ server: { id, enabled: true, name: '虚构完整名', description: '' }, registration,
+  plans: registration ? [{ ...registration, platform_account: '虚构平台账号', research_group: '虚构组', email: 'usage@example.org', member_disabled: false }] : [], server_now: now })
 const gate = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b }); return { promise, resolve, reject } }
 const settle = () => new Promise(resolve => setImmediate(resolve))
 function setup(send, clock = () => 0) {
@@ -38,12 +39,12 @@ test('加载不假报空、读取失败禁止创建、重试和不存在目标',
 })
 
 for (const kind of ['at', 'unknown']) test(`创建${kind}直接保存、本人目标和回显，防重复`, async () => {
-  let posts = 0, body
+  let posts = 0, body, stored = null
   const pending = gate()
   const saved = { ...item, estimate_kind: kind, expected_end_at: kind === 'at' ? item.expected_end_at : null }
   const { model } = setup(async (_path, options) => {
-    if (options) { ++posts; body = options.body; return pending.promise }
-    return detail()
+    if (options) { ++posts; body = options.body; return pending.promise.then(result => { stored = result.registration; return result }) }
+    return detail(3, stored)
   })
   await model.load(3); model.state.kind = kind; model.state.date = '2090-01-02T03:04'
   const saving = model.save(); await settle()
