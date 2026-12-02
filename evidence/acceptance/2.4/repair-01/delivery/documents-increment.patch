@@ -1,0 +1,66 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,12 @@
+-# 当前：故事2.4开发自检交付，停在review，累计接受仍12条86点
++# 当前：故事2.4首评需修改，R24-01修复待原评审复验
++
++首轮独立评审发现R24-01（medium/P2）：结束POST或原ID核对GET晚失败，在目标切走再返回后可留下无原ID核对入口的未知状态、阻塞后来新登记。原开发聊天按报告复现并修复：成功/异常都核对请求代次及现存原ID/账号/目标上下文，废弃响应不回填，当前未知仍能按原ID核对且不自动重放。
++
++[原首轮“需修改”报告](evidence/reviews/2.4/round-01/report.md)、[修复报告](evidence/acceptance/2.4/repair-01/report.md)、[完整源码差异/修复增量/指纹](evidence/acceptance/2.4/repair-01/delivery/manifest.json)、[修前失败及复测历史](evidence/acceptance/2.4/repair-01/failure-history.json)、[发给原评审聊天的复验请求](evidence/acceptance/2.4/repair-01/recheck-request.md)。本轮前端380/相关后端114通过、构建及新增晚失败两模式各18场景通过；原2.4/2.3/2.2两模式及重启、本人新虚构环境机器预检均实际通过并停止。后端/迁移未变，不冒称本轮重跑658全套或原NFR-2。
++
++R24-01由原评审复验决定关闭，本聊天不代关。保持review/in-review，A人工验收与接受空、累计12条86点；先回原评审聊天复验，再回原开发聊天接续，人工指南仍每批最多三项。原交付和全部首轮失败证据未覆盖，真实HEAD仍`4c299d5c5f1a3f4710e2971e3ed19a4945df6ece`/main、未提交工作区。Git六项/D22-01、未来联动及实验A观察/R1—R3效果义务保持，不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送、不开始2.5。
++
++# 故事2.4开发自检原交付，停在review，累计接受仍12条86点（历史）
+ 
+ P07已可确认结束本人原登记，保留self终态/原计划；取消不提交，重复不重改，结束后按规则新建不同ID，旧请求或晚响应不能结束新条。结果不明时按本次原登记ID只读核对，不自动重放。确认提示本人正常先在AutoDL关闭本次相关本人实例/容器、释放占用，再结束人工登记；系统不自动控制、检测或证明释放，其他人可能仍在使用。
+ 
+diff --git a/_bmad-output/implementation-artifacts/spec-2-4-end-own-registration.md b/_bmad-output/implementation-artifacts/spec-2-4-end-own-registration.md
+--- a/_bmad-output/implementation-artifacts/spec-2-4-end-own-registration.md
++++ b/_bmad-output/implementation-artifacts/spec-2-4-end-own-registration.md
+@@ -75,6 +75,13 @@
+ 
+ ## Verification
+ 
++### R24-01原开发聊天修复接续（2026-12-02，待原评审复验）
++
++- A明确要求按首轮报告复现和修复。修前原Edge脚本在新虚构库复现；修正后的26项新增断言作用于隔离修前模型时12失败，修后全部通过。`createEndRegistration`成功/异常统一核对generation及现存同原ID/账号/服务器上下文；不回填已废弃异常，不改原ID写入或自动重放规则。
++- 当前前端380通过、相关后端114通过、构建成功；新增晚失败矩阵两模式各18场景、原2.4/2.3/2.2两模式Edge及各自重启、本人环境机器预检均实际通过。完整658项和原NFR-2不宣称本轮重跑，后端/迁移同字节部分按影响复用。
++- [修复报告](../../evidence/acceptance/2.4/repair-01/report.md)、[完整及增量差异/指纹](../../evidence/acceptance/2.4/repair-01/delivery/manifest.json)、[失败与重测](../../evidence/acceptance/2.4/repair-01/failure-history.json)、[发给原评审聊天的复验请求](../../evidence/acceptance/2.4/repair-01/recheck-request.md)。首轮“需修改”/原Review Findings未勾选项及旧证据保持，不在此关闭R24-01；原生review/规格in-review、A人工验收/接受空，累计仍12条86点。
++- Git六项/D22-01、未来联动、实验观察及R1—R3义务保持；未操作个人库/凭据/真实邮件/AutoDL/规则，无Git暂存提交推送，不开始2.5。原冻结块未修改。
++
+ 根目录运行适用pytest（排除`backend/tests/test_git_checkout.py`六项）、前端test/build及新增两模式runtime；按影响复验现有创建/共享/身份路径，保留所有失败。D22-01和未来联动继续追踪；自检不冒称独立评审或人工接受。
+ 
+ 实际验证见上述报告；共35项后端新增、18项前端新增均已实际运行，数字已包含在658/354内不重复相加。I/O五行分别由原ID/并发/权限故障/未知模型测试及Edge覆盖。独立评审、A人工验收和正式接受继续待执行。
+diff --git a/_bmad-output/implementation-artifacts/sprint-status.yaml b/_bmad-output/implementation-artifacts/sprint-status.yaml
+--- a/_bmad-output/implementation-artifacts/sprint-status.yaml
++++ b/_bmad-output/implementation-artifacts/sprint-status.yaml
+@@ -36,7 +36,7 @@
+ # Project instructions require sequential work and human acceptance before done.
+ 
+ generated: "11-22-2026 17:51"
+-last_updated: "12-02-2026 22:10"
++last_updated: "12-02-2026 23:36"
+ # 跟踪字段按原生工具使用北京时间；精确结束代理2026-11-30T23:25:25+08:00见首轮closeout。
+ project: "软件工程项目"
+ project_key: "NOKEY"
+@@ -122,3 +122,6 @@
+ 
+ # 故事2.4开发自检交付：review仅表示待新聊天独立评审，人工验收/接受为空；累计仍12条86点。
+ # Git六项/D22-01及未来联动/实验观察保留；不开始2.5，不标done。
++
++# R24-01首轮需修改；原开发聊天修复自检完成，待原评审复验，不自行关闭。
++# review/in-review、A验收空、12条86点保持；Git六项/D22-01及未来义务保持，不开始2.5。
+diff --git a/evidence/sprints/sprint-2/progress.md b/evidence/sprints/sprint-2/progress.md
+--- a/evidence/sprints/sprint-2/progress.md
++++ b/evidence/sprints/sprint-2/progress.md
+@@ -25,3 +25,9 @@
+ - 适用后端658通过（含原NFR-2三类30轮，Git六项排除）、最终前端354/构建、2.4两模式Edge/重启及受影响原2.3/2.2两模式/重启通过，本人环境机器启停预检通过并停止；原失败和修复复验不覆盖。状态review/in-review，独立评审与本人接受空，累计仍12条86点、第二轮接受2条18点，不加2.4的8点。
+ - R1—R3以三项一批明确步骤、指纹/虚构前置/限定启停及补测影响说明、新空白评审聊天回本开发聊天落实；行动仍in-progress。2.4正式接受后接续完整使用闭环，再请A评价三条改进效果，当前不预填完成或体验。
+ - Git原六项仍未执行，D22-01 medium/defer保留；本故事无迁移/过滤变更，15项保护及索引核对不替代真实索引检出。未来真实更新两种先后、停用/启用/角色/E1-R4继续对应故事。实验A仍至2026-12-07T19:56:03+08:00，未结算；未接受前2.4修正不冒充实验已接受原故事done后返工。未操作个人库/凭据/真实邮件/AutoDL/规则，不暂存提交推送，不开始2.5。
++
++## 故事2.4首评及R24-01修复接续（2026-12-02）
++
++- 首轮新聊天独立评审结论“需修改”，1项medium/P2 R24-01，D22-01原medium/defer保持。A明确委托原开发聊天复现及修复；原Edge脚本新虚构库重现，修前原字节模型对新增26项回归有12项失败。补丁只改前端结束模型的代次/原上下文检查，不改后端/迁移/路由或规则。原报告、Review Findings未勾选项和首轮证据完整保留。
++- 修后前端380、相关后端114通过及构建；新增POST/GET晚失败两模式各18场景，参数路由/历史后退/卸载/停留/当前未知及新N/空表恢复、原ID不自动重放均实际检查。原2.4/2.3/2.2两模式Edge/重启及本人新虚构环境机器启停预检通过并停止；未重跑658全套和原NFR-2的事实披露。见[修复报告](../../acceptance/2.4/repair-01/report.md)及其中完整/增量交付与原评审复验请求。
++- 状态仍review/in-review，R24-01待原评审独立复验，本开发聊天不自行关闭；A本人验收/接受为空，仍12条86点。R1—R3继续in-progress，2.4正式接受后完整使用闭环/改进效果待A反馈；实验A观察至2026-12-07T19:56:03+08:00，未结算最终返工数，未证实已接受1.7/2.1原缺陷。Git六项/D22-01及未来更新/停用启用/角色义务保持，不开始2.5。

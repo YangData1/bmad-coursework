@@ -1,0 +1,53 @@
+AC02/03/05/14��ʵ�������������������ظ����½�����ID���� future
+.AC02/03/05/14��ʵ�������������������ظ����½�����ID���� past
+.AC02/03/05/14��ʵ�������������������ظ����½�����ID���� unknown
+.END_NFR1 {"identity": "anonymous", "positive_id": 1, "requests": [{"status": 401, "code": "LOGIN_REQUIRED", "registration": 0, "group": 0, "email": 0}, {"status": 401, "code": "LOGIN_REQUIRED", "registration": 0, "group": 0, "email": 0}, {"status": 401, "code": "LOGIN_REQUIRED", "registration": 0, "group": 0, "email": 0}, {"status": 401, "code": "LOGIN_REQUIRED", "registration": 0, "group": 0, "email": 0}]}
+.END_NFR1 {"identity": "none", "positive_id": 1, "requests": [{"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}]}
+.END_NFR1 {"identity": "pending", "positive_id": 1, "requests": [{"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}]}
+.END_NFR1 {"identity": "rejected", "positive_id": 1, "requests": [{"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}]}
+.END_NFR1 {"identity": "revoked", "positive_id": 1, "requests": [{"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}]}
+.END_NFR1 {"identity": "reapply_pending", "positive_id": 1, "requests": [{"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}]}
+.END_NFR1 {"identity": "reapply_rejected", "positive_id": 1, "requests": [{"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}, {"status": 403, "code": "FORBIDDEN", "registration": 0, "group": 0, "email": 0}]}
+.END_NFR1 {"identity": "reset", "positive_id": 1, "requests": [{"status": 401, "code": "SESSION_RESET", "registration": 0, "group": 0, "email": 0}, {"status": 401, "code": "SESSION_RESET", "registration": 0, "group": 0, "email": 0}, {"status": 401, "code": "SESSION_RESET", "registration": 0, "group": 0, "email": 0}, {"status": 401, "code": "SESSION_RESET", "registration": 0, "group": 0, "email": 0}]}
+................END_CONCURRENCY {"trace": [{"connection": 3096929520752, "thread": 226036, "phase": "connected", "ns": 622604541384400}, {"connection": 3096929522672, "thread": 230048, "phase": "connected", "ns": 622604541434400}, {"connection": 3096929520752, "phase": "BEGIN IMMEDIATE", "ns": 622604541495000}, {"connection": 3096929522672, "phase": "BEGIN IMMEDIATE", "ns": 622604541503100}, {"connection": 3096929522672, "phase": "COMMIT", "ns": 622604543231600}, {"connection": 3096929520752, "phase": "COMMIT", "ns": 622604548313200}], "codes": ["REGISTRATION_ENDED", "ALREADY_ENDED"], "stored": [{"id": 1, "account_id": 2, "server_id": 1, "estimate_kind": "unknown", "expected_end_at": null, "change_note": "", "version": 2, "created_at": 1796219219033, "updated_at": 1796219219133, "ended_at": 1796219219133, "end_kind": "self", "end_reason": "���˽���", "ended_by": 2}]}
+.END_CREATE_ORDER {"first": "create", "trace": [{"connection": 3096930319904, "sql": "BEGIN IMMEDIATE", "ns": 622605567044700}, {"connection": 3096930304064, "sql": "BEGIN IMMEDIATE", "ns": 622605571283800}, {"connection": 3096930319904, "sql": "ROLLBACK", "ns": 622605571422300}, {"connection": 3096930304064, "sql": "COMMIT", "ns": 622605586552300}], "codes": ["REGISTRATION_EXISTS", "REGISTRATION_ENDED"], "third_connection_rows": [{"id": 1, "account_id": 2, "server_id": 1, "estimate_kind": "unknown", "expected_end_at": null, "change_note": "", "version": 2, "created_at": 1796219220055, "updated_at": 1796219220177, "ended_at": 1796219220177, "end_kind": "self", "end_reason": "���˽���", "ended_by": 2}]}
+.END_CREATE_ORDER {"first": "end", "trace": [{"connection": 3096930714624, "sql": "BEGIN IMMEDIATE", "ns": 622606543191200}, {"connection": 3096930729504, "sql": "BEGIN IMMEDIATE", "ns": 622606547339200}, {"connection": 3096930714624, "sql": "COMMIT", "ns": 622606547420400}, {"connection": 3096930729504, "sql": "COMMIT", "ns": 622606577512000}], "codes": ["REGISTRATION_ENDED", "REGISTRATION_CREATED"], "third_connection_rows": [{"id": 1, "account_id": 2, "server_id": 1, "estimate_kind": "unknown", "expected_end_at": null, "change_note": "", "version": 2, "created_at": 1796219221040, "updated_at": 1796219221135, "ended_at": 1796219221135, "end_kind": "self", "end_reason": "���˽���", "ended_by": 2}, {"id": 2, "account_id": 2, "server_id": 1, "estimate_kind": "unknown", "expected_end_at": null, "change_note": "", "version": 1, "created_at": 1796219221168, "updated_at": 1796219221168, "ended_at": null, "end_kind": null, "end_reason": null, "ended_by": null}]}
+.END_IDENTITY_ORDER identity revoke ��ʵAPI�Ⱥ󼰵������Ӻ˶�ͨ��
+.END_IDENTITY_ORDER identity reset ��ʵAPI�Ⱥ󼰵������Ӻ˶�ͨ��
+.END_IDENTITY_ORDER end revoke ��ʵAPI�Ⱥ󼰵������Ӻ˶�ͨ��
+.END_IDENTITY_ORDER end reset ��ʵAPI�Ⱥ󼰵������Ӻ˶�ͨ��
+.F
+================================== FAILURES ===================================
+___ test_actual_terminal_reapplication_profile_email_reset_new_and_restart ____
+
+usage = (<FlaskClient <Flask 'app'>>, [<FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>],...ple.org', ...}], 1, {'id': 1, 'login_name': 'Review_����', 'login_key': 'review_����', 'email': 'head14@example.org', ...})
+app = <Flask 'app'>
+
+    def test_actual_terminal_reapplication_profile_email_reset_new_and_restart(usage, app):
+        head, clients, accounts, sid, _ = usage
+        owner, account = clients[0], accounts[0]
+        rid = post(owner, sid, FUTURE).json['data']['registration']['id']
+        assert end(owner, rid).status_code == 200
+        other_sid = server_post(head, {'name': '�鹹δ��������Ŀ��24'}).json['data']['server']['id']
+        assert post(owner, other_sid).status_code == 201
+        original = rows(app)
+        assert revoke(head, account['id']).status_code == 200
+        assert end(owner, rid).status_code == 403
+        assert apply(owner, {'platform_account': 'Platform14_0', 'research_group': '�鹹����24', 'expected_version': 2}).status_code == 200
+        assert owner.get(f'/api/registrations/{rid}').status_code == 403
+        assert review(head, account['id'], 'rejected', version=3, reason='�鹹����').status_code == 200
+        assert apply(owner, {'platform_account': 'Platform14_0', 'research_group': '�鹹����24', 'expected_version': 4}).status_code == 200
+        assert review(head, account['id'], version=5).status_code == 200
+        assert rows(app) == original
+        assert owner.get(f'/api/servers/{sid}').json['data']['registration'] is None
+        assert owner.get(f'/api/servers/{other_sid}').json['data']['registration']['id'] == original[1]['id']
+>       assert profile_post(head, account['id'], 'EndCurrent24', '�鹹�˶�24').status_code == 200
+E       AssertionError: assert 409 == 200
+E        +  where 409 = <WrapperTestResponse streamed [409 CONFLICT]>.status_code
+E        +    where <WrapperTestResponse streamed [409 CONFLICT]> = profile_post(<FlaskClient <Flask 'app'>>, 2, 'EndCurrent24', '�鹹�˶�24')
+
+backend\tests\test_end_registrations_continuity.py:34: AssertionError
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "�����ռ�����ʱ����ÿ��������ʱ��", "caller_wrapper_required": false}
+=========================== short test summary info ===========================
+FAILED backend/tests/test_end_registrations_continuity.py::test_actual_terminal_reapplication_profile_email_reset_new_and_restart
+1 failed, 33 passed in 33.87s

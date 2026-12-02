@@ -1,0 +1,2711 @@
+{
+  "observed_at": "2026-12-02T23:24:28.147363+08:00",
+  "head": "4c299d5c5f1a3f4710e2971e3ed19a4945df6ece",
+  "branch": "main",
+  "status": "## main...origin/main\n M README.md\n M _bmad-output/implementation-artifacts/sprint-status.yaml\n M backend/app/api/usage_registrations.py\n M backend/app/data/usage_registrations.py\n M backend/app/services/usage_registrations.py\n M backend/tests/test_usage_registrations.py\n M evidence/sprints/sprint-2/progress.md\n M frontend/src/usage-registrations.js\n M frontend/src/views/ServerDetailView.vue\n?? _bmad-output/implementation-artifacts/deferred-work.md\n?? _bmad-output/implementation-artifacts/spec-2-4-end-own-registration.md\n?? backend/tests/test_end_registrations.py\n?? backend/tests/test_end_registrations_concurrency.py\n?? backend/tests/test_end_registrations_continuity.py\n?? evidence/acceptance/2.4/\n?? evidence/reviews/2.4/\n?? frontend/tests/end-registrations.test.js\n?? scripts/capture_end_registration_delivery.py\n?? scripts/end_registration_manual.py\n?? scripts/verify_end_registration_edge.mjs\n?? scripts/verify_end_registration_runtime.py",
+  "index_sha256": "2442bc5ef7c3a982409d37590c73a82e92ddbfe24d63b6133ea3fd0ecdfc092c",
+  "sources_before": [
+    {
+      "path": ".env.example",
+      "size": 541,
+      "sha256": "13f4b7964309bee25acfeddba5a896fc3d86dac8733bc9ea8fb358b633a65367"
+    },
+    {
+      "path": ".gitattributes",
+      "size": 139,
+      "sha256": "10f25c611b43707ce3eb0408472afab9e8f2e36be387b92813b756406271030d"
+    },
+    {
+      "path": ".python-version",
+      "size": 7,
+      "sha256": "11418a5b37ee3358335edfaf2c728355c3a955d040aee91fa881842b8891cb9c"
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "size": 4186,
+      "sha256": "d95fb7f47d2d65f512b3ca632acf24f29fe6092c4e169802ac2a7eb2fb3e176e"
+    },
+    {
+      "path": "backend/app/api/__init__.py",
+      "size": 440,
+      "sha256": "75d25cb1be4c865f092f0f62f2cb75ad6278a286f6d5adec26cbabfdf92d74f0"
+    },
+    {
+      "path": "backend/app/api/auth.py",
+      "size": 1009,
+      "sha256": "4c26f5bd389c736d22b71a0b98e1e61bd647a28f6845b8bb36c53070f222a715"
+    },
+    {
+      "path": "backend/app/api/email_change.py",
+      "size": 1454,
+      "sha256": "92d4d962fd093f475e27475efc2fb2d368d2709fc46187f067f5b614a376ebe5"
+    },
+    {
+      "path": "backend/app/api/member_profile.py",
+      "size": 1062,
+      "sha256": "a5f8396872183c31676284ef6399e05c26f4510dc57611a17d004a02331611f0"
+    },
+    {
+      "path": "backend/app/api/membership.py",
+      "size": 1053,
+      "sha256": "b42b7f0aab42279f255a9298fbaf1d57713ddd044d58ba8c397d41393d97c2c7"
+    },
+    {
+      "path": "backend/app/api/membership_review.py",
+      "size": 1201,
+      "sha256": "468af64f496ae8e85649a16ac5b2db0d00358d67c95fca0b4060a5a63b2f36c2"
+    },
+    {
+      "path": "backend/app/api/membership_revocation.py",
+      "size": 1431,
+      "sha256": "0029884d0159a570213d45bcdda5988e16b2bb39037b84c0887f66eba3dec7f2"
+    },
+    {
+      "path": "backend/app/api/password_reset.py",
+      "size": 1741,
+      "sha256": "4c966a710c53dd7cecbde927aa324adc2804eaa9fa61ddb22e06f1fdcd46ff38"
+    },
+    {
+      "path": "backend/app/api/platform_lookup.py",
+      "size": 628,
+      "sha256": "a277711b2e658d65010451d530f9d882428aceb6e0e30b7ebb798348bc17d41c"
+    },
+    {
+      "path": "backend/app/api/registration.py",
+      "size": 1561,
+      "sha256": "72eeebd60b4d56fad99561103ce1a582c3c374414a13e652b06fc6c2ea7a3807"
+    },
+    {
+      "path": "backend/app/api/servers.py",
+      "size": 733,
+      "sha256": "fc6fe99b8eadff84ed64875cc85e6b53c280d1401e71aef7037f13d7a176c575"
+    },
+    {
+      "path": "backend/app/api/usage_registrations.py",
+      "size": 1735,
+      "sha256": "df3575841a9f029de73c10dfbf1cdc201a4f36372eb11ebb145f64edbadaa4df"
+    },
+    {
+      "path": "backend/app/cli.py",
+      "size": 3239,
+      "sha256": "75d7062c999f49ac33175fbcee46333a3f714aec3800f682ba880194cf6a1ab1"
+    },
+    {
+      "path": "backend/app/config.py",
+      "size": 4231,
+      "sha256": "101bb8a853a35b467c46001344fafa12144576523ab42b1183de05fa36a3a7e5"
+    },
+    {
+      "path": "backend/app/data/__init__.py",
+      "size": 74,
+      "sha256": "a466e1499d3b25a188cf77ba6129c3dd7ac1de8e4748c970eb62098446cacad9"
+    },
+    {
+      "path": "backend/app/data/administration.py",
+      "size": 1903,
+      "sha256": "5f2a52967729259bf88e1e52f88de49def1111840b1e8371e7f8296dafd73117"
+    },
+    {
+      "path": "backend/app/data/auth.py",
+      "size": 949,
+      "sha256": "e55845711907f5f12548533ba995934a5e5e92e795c99ccd870827d4e005707e"
+    },
+    {
+      "path": "backend/app/data/database.py",
+      "size": 1822,
+      "sha256": "8f36d53d9b4364064578975d316a24a6a0e90e5f725356fa81ba14665250853b"
+    },
+    {
+      "path": "backend/app/data/email_change.py",
+      "size": 3069,
+      "sha256": "fc6c0ed92cdfc8f06bcddcb7027b6a683bb057698ce1ce28ffa72b3a27543590"
+    },
+    {
+      "path": "backend/app/data/member_profile.py",
+      "size": 616,
+      "sha256": "67454459eb55a4650ccf480ead6e6d4efd221e917517d88310bc46884d49dadc"
+    },
+    {
+      "path": "backend/app/data/membership.py",
+      "size": 1038,
+      "sha256": "666a9c84574ce6fc3fe48b941527fcd61cc1f20ad8f961588dad0a747ceb1e6c"
+    },
+    {
+      "path": "backend/app/data/membership_review.py",
+      "size": 1603,
+      "sha256": "3e834e4a3d0217b23a2b86b241b6969e8501ce27bd361a3b6b669e9f8bd36bf8"
+    },
+    {
+      "path": "backend/app/data/membership_revocation.py",
+      "size": 655,
+      "sha256": "46305c1c49793e1ca5e5f70aa7deba277c044cbab100d9055207132f1be6e49a"
+    },
+    {
+      "path": "backend/app/data/migrations.py",
+      "size": 4870,
+      "sha256": "e2d5d54c0c44cf6f238a498f0f58774277b6247f8edf4943f623c1b5e4be1cb8"
+    },
+    {
+      "path": "backend/app/data/password_reset.py",
+      "size": 4186,
+      "sha256": "1a7b176c11516d3e3a16bbd29ea54ad2fee08309228208196b194e045409f13b"
+    },
+    {
+      "path": "backend/app/data/platform_lookup.py",
+      "size": 386,
+      "sha256": "763d97f573771d6453816a8bbdd55e9680b16c0bbe0ded127630bc1b2e4e67ee"
+    },
+    {
+      "path": "backend/app/data/registration.py",
+      "size": 1178,
+      "sha256": "0a9515f82d4d8fca3fa1176c3fe4e55263e354c8f787120da54c857f6420827d"
+    },
+    {
+      "path": "backend/app/data/servers.py",
+      "size": 1055,
+      "sha256": "b394858d6ad29228e70d579237ba32c625db96a6d40cdb84e3eb13a40c43a794"
+    },
+    {
+      "path": "backend/app/data/usage_registrations.py",
+      "size": 1785,
+      "sha256": "cf08c728177485e544fd8461a29699d2d1213b2e1f852479e582eee955dae389"
+    },
+    {
+      "path": "backend/app/infrastructure/__init__.py",
+      "size": 34,
+      "sha256": "06f0ac49c9eca37b009ca1fe4fd84f1d716ec87699fc1d2df6dd65f6c72563b6"
+    },
+    {
+      "path": "backend/app/infrastructure/mail.py",
+      "size": 3526,
+      "sha256": "178c734a3f0751aef637a892249526183a2f68b647037c3bca877f04f9e683f6"
+    },
+    {
+      "path": "backend/app/responses.py",
+      "size": 2358,
+      "sha256": "4d8208b7f676c6b35076bea44967b0f76b00227570558a0e5108fe1ae7d81277"
+    },
+    {
+      "path": "backend/app/services/__init__.py",
+      "size": 71,
+      "sha256": "1c2d30ef202e4c1e989ecfa08a889b2344a3a3eb49713483914d00e47b70600d"
+    },
+    {
+      "path": "backend/app/services/administration.py",
+      "size": 4241,
+      "sha256": "b709f7221bc3ed3cb86fb2a84d73df66b0f3f49e49741a5a032585ed0692f229"
+    },
+    {
+      "path": "backend/app/services/auth.py",
+      "size": 4444,
+      "sha256": "f0a529599b3b82f511f94e15c487407ebd905b422bbbc63b67109f41a93353f4"
+    },
+    {
+      "path": "backend/app/services/email_change.py",
+      "size": 4664,
+      "sha256": "ca08cb9750558130abb86a48a95f523908eb17aa0cda6d2b56dcbf08d65d59ff"
+    },
+    {
+      "path": "backend/app/services/email_verification.py",
+      "size": 4015,
+      "sha256": "2723fa242de7c68b5544b43237a09b748e70e74d910639f9520d3207cf352a24"
+    },
+    {
+      "path": "backend/app/services/member_profile.py",
+      "size": 4069,
+      "sha256": "e4996f416fdec175198271efbd96430ddfdff0fa2d20b03deafe77e39b7aada5"
+    },
+    {
+      "path": "backend/app/services/membership.py",
+      "size": 3416,
+      "sha256": "6b18e9105ebb94677d810b03f7b03cc99e228913df49e0bef8e278d4701738c8"
+    },
+    {
+      "path": "backend/app/services/membership_review.py",
+      "size": 4725,
+      "sha256": "ad876670e0278d872ca7bc9bfcf9cdc2481d80c11b28b2da74953a6d3b9f2b76"
+    },
+    {
+      "path": "backend/app/services/membership_revocation.py",
+      "size": 2691,
+      "sha256": "f8610e889f7e4cd8276ee8fcddd98ecbdb51ba1d444916849fb7d0a6b3d0d8f4"
+    },
+    {
+      "path": "backend/app/services/password_reset.py",
+      "size": 7114,
+      "sha256": "518ba6292e3dcf5cd634aa4a1db7e9720e06f48216f2a1fa4158bbf90b02daa2"
+    },
+    {
+      "path": "backend/app/services/platform_lookup.py",
+      "size": 1307,
+      "sha256": "e0ce77b70d9933826f22c1af5aec327df385bdac110b86952536b50e79f59c3c"
+    },
+    {
+      "path": "backend/app/services/registration.py",
+      "size": 5133,
+      "sha256": "c4a2a0da6c28743c4bae9ecd256681bc08c04c23ef8992576cfbdaca248bc7b1"
+    },
+    {
+      "path": "backend/app/services/registration_inputs.py",
+      "size": 4409,
+      "sha256": "3f577327e6a9653f03b4173364fc45752b89a6a7c19c895f08c60355a572f189"
+    },
+    {
+      "path": "backend/app/services/runtime.py",
+      "size": 1125,
+      "sha256": "c00fc0e6265a2cfe39b88259e91d9583e01039f578cc1803f01857a7521ad9b5"
+    },
+    {
+      "path": "backend/app/services/servers.py",
+      "size": 2326,
+      "sha256": "e7db4abee6a3cd0d1bb88492599e7566e3a754e033a9dbf29b4c0ca5094fc013"
+    },
+    {
+      "path": "backend/app/services/usage_registrations.py",
+      "size": 8232,
+      "sha256": "ffbafd73344e0ce6e26539efb419e2b3ca8f7d14d3369936c541129f4a1cf7d1"
+    },
+    {
+      "path": "backend/manage.py",
+      "size": 3574,
+      "sha256": "4e041b60a4ef86995a2e65cc78b588d3904e29e1b8fdde613a41f4a85eb16349"
+    },
+    {
+      "path": "backend/migrations/0001_schema_metadata.sql",
+      "size": 259,
+      "sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115"
+    },
+    {
+      "path": "backend/migrations/0002_registration.sql",
+      "size": 2323,
+      "sha256": "4b6932d294801af5faf1491fb0939fba764d492b2d9b6e15d928f63b203f7b1f"
+    },
+    {
+      "path": "backend/migrations/0003_membership.sql",
+      "size": 1390,
+      "sha256": "94a69753b254fe0da2609ba57aa33a00b808125f6dd18535bcd9ac5d38777f77"
+    },
+    {
+      "path": "backend/migrations/0004_administration_head.sql",
+      "size": 1854,
+      "sha256": "efabe81bc385bc84c8f28b2d4a63d0137afc1f0223d70f092526153e54df1925"
+    },
+    {
+      "path": "backend/migrations/0005_password_reset.sql",
+      "size": 503,
+      "sha256": "0532b04ca80666ce8a2afcd61bc6524f8d12b9118d03250fc844e7877728ce8a"
+    },
+    {
+      "path": "backend/migrations/0006_servers.sql",
+      "size": 255,
+      "sha256": "49ccec681113b63de89be4e8951a3d330e3aa0d91c4c8e27930cdd47d9e8fc07"
+    },
+    {
+      "path": "backend/migrations/0007_server_initial_state.sql",
+      "size": 509,
+      "sha256": "2fac7e11d0ab97650bb9578acc5a9beb1759c74710ce8259099869fc43d070a2"
+    },
+    {
+      "path": "backend/migrations/0008_usage_registrations.sql",
+      "size": 1031,
+      "sha256": "71f9a03acfb5babab381cb63f29d6e02e2a17f8620431663d6210b5ea4862d95"
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "size": 3453,
+      "sha256": "9b5837824201610987efc6f4e5b21c84bcda9d4ff776a6668deec2a8b39e8720"
+    },
+    {
+      "path": "backend/tests/test_auth.py",
+      "size": 11798,
+      "sha256": "17de49bdf83723cc5ee3c37c396ce3d97cddd192a00ddb060421a591a3e33145"
+    },
+    {
+      "path": "backend/tests/test_bootstrap_head.py",
+      "size": 18885,
+      "sha256": "281f389b05c299d1e780ec0f0eec2a48a9bf57b5f2aaeca431229dc83b592373"
+    },
+    {
+      "path": "backend/tests/test_boundaries.py",
+      "size": 11263,
+      "sha256": "b25288ff71b9d687dc143189376f3bfa751b5650f956199fa599cedc53a71e95"
+    },
+    {
+      "path": "backend/tests/test_email_change.py",
+      "size": 12709,
+      "sha256": "aed54952c1489f4132cafd1f61810096ff6cffe7efce8e0b95480d89dae28a21"
+    },
+    {
+      "path": "backend/tests/test_email_change_concurrency.py",
+      "size": 11281,
+      "sha256": "2d9ca0b0b1a78a99916db75f51d50d812d0cea6d79c0714fdb4a13bbc2b76d02"
+    },
+    {
+      "path": "backend/tests/test_end_registrations.py",
+      "size": 9850,
+      "sha256": "0bb0ae228873870c51a38a906411b7262835b521b7d2ff41e1e8820dec42163b"
+    },
+    {
+      "path": "backend/tests/test_end_registrations_concurrency.py",
+      "size": 6515,
+      "sha256": "4d9cfa91fac748e1a93d5f4186810d793e9c8a7a7527c1260a875e5b840233a4"
+    },
+    {
+      "path": "backend/tests/test_end_registrations_continuity.py",
+      "size": 3765,
+      "sha256": "f1b2a60139def977c7fc2a857b9fd822d4741bfc1d510aed4c23d56b683df2c3"
+    },
+    {
+      "path": "backend/tests/test_git_checkout.py",
+      "size": 7656,
+      "sha256": "987a201ac05133b1f27e39bbb5690b0e19ef9e6522abd8497a5177b5deb6d3ea"
+    },
+    {
+      "path": "backend/tests/test_integration_profiles_servers.py",
+      "size": 6604,
+      "sha256": "b4f82f872fe3fca424131bb07c8b14cf2334bc65805ed4e5ba020469112faafe"
+    },
+    {
+      "path": "backend/tests/test_mail.py",
+      "size": 2483,
+      "sha256": "eab6c17b1fcbaa236690781d81254f0867c7c934340981daf356112d2acd5e21"
+    },
+    {
+      "path": "backend/tests/test_member_profile.py",
+      "size": 18705,
+      "sha256": "d5dae7b5c17e342ddd731ba4d543c8b447f70a2996409128f19acf6f70110368"
+    },
+    {
+      "path": "backend/tests/test_membership.py",
+      "size": 15607,
+      "sha256": "089aa37488310c21403f6d7fa35234a1423c16713a2512a3e67e5d9df04c4cc3"
+    },
+    {
+      "path": "backend/tests/test_membership_migration.py",
+      "size": 3119,
+      "sha256": "593e35bd0b5e7beba3692ad4777460f3cf3f2c479acc39bc5d943323b114d5c9"
+    },
+    {
+      "path": "backend/tests/test_membership_review.py",
+      "size": 21110,
+      "sha256": "c1c590f46e16da7007aaad917d85d2858cd19f4050f894073fab8c58d90219ca"
+    },
+    {
+      "path": "backend/tests/test_membership_revocation.py",
+      "size": 13342,
+      "sha256": "2c2a29d5ab0bbcd845bfe82f89fba058ac19f80bca293eed0e3e834561e62aa4"
+    },
+    {
+      "path": "backend/tests/test_migrations.py",
+      "size": 5707,
+      "sha256": "85bb00fa4fe36f08216d06949cd9ce4ad277509a4736bd3fe81dc3ad9033eba6"
+    },
+    {
+      "path": "backend/tests/test_password_reset.py",
+      "size": 19944,
+      "sha256": "19df90f2a35aadc46723dabcaa9c773bc3caf69357dd6e5a13b8b24cfff55e4a"
+    },
+    {
+      "path": "backend/tests/test_password_reset_concurrency.py",
+      "size": 12181,
+      "sha256": "90724fbe2ed9f666059afd17fbd705f7c2ff94214e4973bb2bb912f3c6927472"
+    },
+    {
+      "path": "backend/tests/test_platform_lookup.py",
+      "size": 10454,
+      "sha256": "d807efda725998c8ffc9f07ee83e787de2589bfac434429356e999f1130fd9ee"
+    },
+    {
+      "path": "backend/tests/test_registration.py",
+      "size": 14874,
+      "sha256": "4db318f4a67c7188b6731e2ac0f65b7fb264701a148f7148fe5f0f6620692b24"
+    },
+    {
+      "path": "backend/tests/test_registration_concurrency.py",
+      "size": 7065,
+      "sha256": "44cb40cdee3578907c3dfda9d6f8db5a58494f9cf38b531cc611f1c567cc69ed"
+    },
+    {
+      "path": "backend/tests/test_registration_idna.py",
+      "size": 3058,
+      "sha256": "288bfa6a6c94175c8ec52ecfb029c5f4ee670ce8b0090fdda56009efc2368070"
+    },
+    {
+      "path": "backend/tests/test_registration_migration.py",
+      "size": 1615,
+      "sha256": "4c40e82b0389ddbbe0668eef83dbfc5397598782325bdc946d099b9af22523b5"
+    },
+    {
+      "path": "backend/tests/test_servers.py",
+      "size": 12239,
+      "sha256": "f7da86a1ebc872a76863c9154a9a493e94e1b5d8fa134fc6f9dc62ba72e03fbf"
+    },
+    {
+      "path": "backend/tests/test_servers_fix01.py",
+      "size": 5973,
+      "sha256": "da426b4011906463224821d14d3c88a47ae8937cf0e3d304e7b97a7f7ded5012"
+    },
+    {
+      "path": "backend/tests/test_servers_fix02.py",
+      "size": 2558,
+      "sha256": "a6b1af6a9460cddfea71d3b4247a4081ff002a26d0e638ed0b051a08a83f6bd8"
+    },
+    {
+      "path": "backend/tests/test_shared_server_plans.py",
+      "size": 11195,
+      "sha256": "5b7746654c4f8fc92e838304dea208d1f44b4795d656f16647e55aa7e69000b5"
+    },
+    {
+      "path": "backend/tests/test_shared_server_plans_continuity.py",
+      "size": 4971,
+      "sha256": "e290ee2a45cbbe7e21a2efa50032c1925b3e754ba9c67f3605118ceb5713d300"
+    },
+    {
+      "path": "backend/tests/test_shared_server_plans_snapshots.py",
+      "size": 6633,
+      "sha256": "9e4c5e40e7949c723ae21903553c4333f59083fd60bfa571a451ba439d7df379"
+    },
+    {
+      "path": "backend/tests/test_test_isolation.py",
+      "size": 7041,
+      "sha256": "d0844395793e15b164a55a178bbd2aa30291760860978451fbbfd238a0b2adb5"
+    },
+    {
+      "path": "backend/tests/test_usage_registrations.py",
+      "size": 15476,
+      "sha256": "4f00fdfefbc084f85de79e7d6d6090118cd6138fc1f994db56c4c91d8fe04e17"
+    },
+    {
+      "path": "backend/tests/test_usage_registrations_concurrency.py",
+      "size": 5730,
+      "sha256": "4af0e5560984e950c8e6a800b5304a875dbdded5d72194afc900e1f40dc71718"
+    },
+    {
+      "path": "backend/tests/test_usage_registrations_continuity.py",
+      "size": 5219,
+      "sha256": "92587da2083ca9796674a52d29f4692b433473dadc02b8641ea705d26f4c7f53"
+    },
+    {
+      "path": "backend/tests/test_usage_registrations_migration.py",
+      "size": 3151,
+      "sha256": "49a0e2818fdcd8dfc67ed7c96bcb5f30a2b3f2895f93452d9e04e94cd06faab0"
+    },
+    {
+      "path": "config.example.toml",
+      "size": 600,
+      "sha256": "6284d97d816c97649720c17292d42e8fc76e4df59f3458529179acb21a919983"
+    },
+    {
+      "path": "frontend/index.html",
+      "size": 321,
+      "sha256": "f979afe853b42b5c921e22da5420e86a565dd62456fd1e819b94326fedfa1c8d"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "size": 38539,
+      "sha256": "8c407b7fbd108d7cf584ad5ceef69b3cfef85a218146cff4aa682537e4c17b88"
+    },
+    {
+      "path": "frontend/package.json",
+      "size": 384,
+      "sha256": "1e72dae5d40e56c30fa7e6e9bf75b3a1251b6be48dbe77ffa231d4b4e96a8953"
+    },
+    {
+      "path": "frontend/src/App.vue",
+      "size": 3452,
+      "sha256": "d2d7d00f44a81899e049d015f82ae8afa8db27f0d63d83a131ca6e289e652d81"
+    },
+    {
+      "path": "frontend/src/api.js",
+      "size": 2036,
+      "sha256": "4d7c96002a47fb1b7bca216c22c03ae5923ea960f704fa5ed551badbc55b458a"
+    },
+    {
+      "path": "frontend/src/auth.js",
+      "size": 6635,
+      "sha256": "e6a419ead1011688c9affac607869e50598f5f25cebdb8353f8799ff7db71683"
+    },
+    {
+      "path": "frontend/src/components/EmailChangePanel.vue",
+      "size": 4014,
+      "sha256": "26c4588a6dbb056ceeb08b1214e13fab5634f21748280b64dac6312f5fe29f96"
+    },
+    {
+      "path": "frontend/src/components/FormField.vue",
+      "size": 754,
+      "sha256": "f0e113816007535dc50f7e33d3e18dd3fb4a784c29bd5a9c8b0d0b9caf00f449"
+    },
+    {
+      "path": "frontend/src/components/MemberProfilePanel.vue",
+      "size": 6237,
+      "sha256": "3f1b83562261b0b25b07eaa40592c67606be87c338bea536340d38c92f5b070c"
+    },
+    {
+      "path": "frontend/src/components/MemberRevocationPanel.vue",
+      "size": 6240,
+      "sha256": "56ecc9549ac9420eac050ed2f6fa9fdb26118f689db348382c9453b926c4786a"
+    },
+    {
+      "path": "frontend/src/components/StatusNotice.vue",
+      "size": 180,
+      "sha256": "04e2a6d007d8d5e0401ff36df9634520ed0ee1948ac21a8afcf5476d8fd11c2b"
+    },
+    {
+      "path": "frontend/src/email-change.js",
+      "size": 8488,
+      "sha256": "999bb7c20c7e8a6489cb075f14d879022980fc707c53468ef3b3b9f8cd94d33e"
+    },
+    {
+      "path": "frontend/src/main.js",
+      "size": 157,
+      "sha256": "ceb86b4001256fa1e3539d6a2653ecb6a758ea76fbfce6c6ff18c677f5e4a5ee"
+    },
+    {
+      "path": "frontend/src/member-profile.js",
+      "size": 9437,
+      "sha256": "f0d63e3b9e8877aa0d18e3199c6d594e6e36c32782ba40cf5ca95095350e4614"
+    },
+    {
+      "path": "frontend/src/membership-review.js",
+      "size": 9589,
+      "sha256": "0848f755d3246ba4597cfd471cbc6faaf3d49831a17e9d073b0fdcb7d1b4e270"
+    },
+    {
+      "path": "frontend/src/membership-revocation.js",
+      "size": 7843,
+      "sha256": "5cdec6f87cbeca3b7ee53e9c26a219bfb508544ab27792fe1d0f086a0a209950"
+    },
+    {
+      "path": "frontend/src/membership.js",
+      "size": 5595,
+      "sha256": "b7f5f39a3b6624a7dd57eebbfc7a2f54a22e4519b21f94920abe567ad4e4d6f2"
+    },
+    {
+      "path": "frontend/src/password-reset.js",
+      "size": 6089,
+      "sha256": "fc9c4df1ce5fb527965fa4c295fc726224eafd9eec6f8967c156e0d816e6281a"
+    },
+    {
+      "path": "frontend/src/platform-lookup.js",
+      "size": 3325,
+      "sha256": "f93ccbea19bc3328a5ae5d26404dece1db6126e97aeabe5714d64e5e1e1f8caa"
+    },
+    {
+      "path": "frontend/src/registration.js",
+      "size": 1646,
+      "sha256": "6772d218407bfeec9b94e8bf969490c1a4093acc3a17d09b6529ea6ccbe2cc9e"
+    },
+    {
+      "path": "frontend/src/router.js",
+      "size": 2209,
+      "sha256": "d5476059fb58710a1a49c896754a156813d96c0763d517eb030cfd94ae6f1621"
+    },
+    {
+      "path": "frontend/src/servers.js",
+      "size": 6631,
+      "sha256": "fa04786fb75fceaab56f9614b44f3eba5547818d117bf464cf7be58818b144e0"
+    },
+    {
+      "path": "frontend/src/styles.css",
+      "size": 7612,
+      "sha256": "4f921b0b890bd69c1797926d969a07da713b64c24ad7c8cfe62cfb961dcf4fc6"
+    },
+    {
+      "path": "frontend/src/usage-registrations.js",
+      "size": 17128,
+      "sha256": "5b134c922ffb8748bfd7a706067273637dbcf0aec6a4a2e90cc39644e178c3a1"
+    },
+    {
+      "path": "frontend/src/views/AccountView.vue",
+      "size": 2890,
+      "sha256": "664c115759de392487be062ed404a0339dffaced76b8076be2f97a213e63d528"
+    },
+    {
+      "path": "frontend/src/views/LoginView.vue",
+      "size": 5169,
+      "sha256": "0d3d3d9b0065b60e032988352ae87f029de77dd1924e4890092d7a458cbd0aa1"
+    },
+    {
+      "path": "frontend/src/views/ManagementHomeView.vue",
+      "size": 1415,
+      "sha256": "0e148aa6ecc55d9acb53cc463c21e4597c6c2e82ee05f08990915b8a72ddba19"
+    },
+    {
+      "path": "frontend/src/views/ManagementMembersView.vue",
+      "size": 7898,
+      "sha256": "dcdeaf98ab2f5f7949ee7f8b4a535ea52c0f6828000e75af5e7de03131b2186a"
+    },
+    {
+      "path": "frontend/src/views/MembershipView.vue",
+      "size": 6844,
+      "sha256": "bebb7ce78ebaffe11ddfc9546e7ca6ffb4edc06f55e9e3334f62fd9b89c1497e"
+    },
+    {
+      "path": "frontend/src/views/PasswordResetView.vue",
+      "size": 4930,
+      "sha256": "0976269d91fe6148b1cde4ca7966719cada6cdfd2f2dc492089693583a44c863"
+    },
+    {
+      "path": "frontend/src/views/PlatformLookupView.vue",
+      "size": 3233,
+      "sha256": "7a0388511654c8aa5568d60b60c4c63dc42f93f3217429d7a366d478f291ad5e"
+    },
+    {
+      "path": "frontend/src/views/RegisterView.vue",
+      "size": 8538,
+      "sha256": "e51b03a27371b8ee9f301f29e4248749471301e1b0f8efa49cf6458c182cc59d"
+    },
+    {
+      "path": "frontend/src/views/ServerDetailView.vue",
+      "size": 11476,
+      "sha256": "def7a8d0acd23bbfb3d2bcb8cf92ac1a4914e05d2a8c07561e7f890c7e9c2c64"
+    },
+    {
+      "path": "frontend/src/views/ServersView.vue",
+      "size": 5121,
+      "sha256": "90da4d9ad66c62c2e32bddb4e02b471cbf18bc929b5b34918de32f9ff3ca41d7"
+    },
+    {
+      "path": "frontend/src/views/SetupView.vue",
+      "size": 1731,
+      "sha256": "f2c5957cbdc4458a02180ced99e7b6dcd1b23fdd9dc14435cd954aaa62ac484a"
+    },
+    {
+      "path": "frontend/tests/api.test.js",
+      "size": 2023,
+      "sha256": "f9446b9422b1a641f399c51a94516d2e9521cae30696859bf417b9e4127e8791"
+    },
+    {
+      "path": "frontend/tests/auth.test.js",
+      "size": 14339,
+      "sha256": "2a8006e81ab61809d1cbdb04c7759aa460d786d73e91c9e4fd1d0fd7d3db34e8"
+    },
+    {
+      "path": "frontend/tests/email-change.test.js",
+      "size": 10176,
+      "sha256": "8f7d5e85e01230382d7a8545143ae59aa4f1ddc61d78378304e689662c38f377"
+    },
+    {
+      "path": "frontend/tests/end-registrations.test.js",
+      "size": 9232,
+      "sha256": "e9c8cc6e1a8cba1702e3c9f636073dadf20bc2218a8becd6a55de6798746832c"
+    },
+    {
+      "path": "frontend/tests/member-profile-preflight.test.js",
+      "size": 4603,
+      "sha256": "3c58c198953d0e051c2d72b896d3e36afd016d45c24fb578780bc577d986e9ef"
+    },
+    {
+      "path": "frontend/tests/member-profile.test.js",
+      "size": 11626,
+      "sha256": "3634053fc020ed7134041910aa517ec2232d5e977cc002a293ae57a890dfe7b7"
+    },
+    {
+      "path": "frontend/tests/membership-review-recovery.test.js",
+      "size": 12279,
+      "sha256": "67e1e4196b42c681260aeab2f327d87866df09a9ca1133baf3ce6571eba6b498"
+    },
+    {
+      "path": "frontend/tests/membership-review.test.js",
+      "size": 8052,
+      "sha256": "aa2adfce77fe7d92a7678e980deb8017773256e968fb04effa694fc38704865c"
+    },
+    {
+      "path": "frontend/tests/membership-revocation.test.js",
+      "size": 8219,
+      "sha256": "28dfdfc4cfa21a7034a67e9e4fdc5268c0afbf9316dd76b325ffdbbd79f83053"
+    },
+    {
+      "path": "frontend/tests/membership.test.js",
+      "size": 11880,
+      "sha256": "e350cd6c843d100b43196cbbe52b858626acaaf10a2111b03c1a2c147587db3a"
+    },
+    {
+      "path": "frontend/tests/password-reset.test.js",
+      "size": 8443,
+      "sha256": "aab50d722ea6e0cb4aa0456d93f05b434bcfb3e11479021afa2bd79346d87358"
+    },
+    {
+      "path": "frontend/tests/platform-lookup.test.js",
+      "size": 5740,
+      "sha256": "ec24947ba7a5f665cd49aaa42fd386670469e0448722db437a525167e227cf02"
+    },
+    {
+      "path": "frontend/tests/registration.test.js",
+      "size": 2626,
+      "sha256": "5e5ade96d492cb53966c57c2aece2c10455102cbc4015be4bccc07b2aa041b91"
+    },
+    {
+      "path": "frontend/tests/servers-fix01.test.js",
+      "size": 7557,
+      "sha256": "0211ee27537de1df6621329105e9f2c5014acf69c1abae62b899204f55547ee6"
+    },
+    {
+      "path": "frontend/tests/servers-fix02.test.js",
+      "size": 909,
+      "sha256": "e67c9094944f60975b217a361144b61e85a6c47e199b1e0da4e9b81c8eb3baa8"
+    },
+    {
+      "path": "frontend/tests/servers-view.test.js",
+      "size": 4749,
+      "sha256": "6ab3c067d5f022d3f148602a4d89edffb11152898e3031b9562eef43fbc0abc8"
+    },
+    {
+      "path": "frontend/tests/servers.test.js",
+      "size": 8163,
+      "sha256": "3343adf13d1db8ff9d375503cf03da6a1d7a63dd28b68719c78c56b82858c563"
+    },
+    {
+      "path": "frontend/tests/shared-server-plans.test.js",
+      "size": 8207,
+      "sha256": "b63cb3c71069c4c0b2c3722d702c1f0983af6a7db2b198b3e8c3264fc6438392"
+    },
+    {
+      "path": "frontend/tests/usage-identity-overlap.test.js",
+      "size": 5644,
+      "sha256": "ed302f22fcb01f8eb0ec6db6f92a6d93b4044cd129416feb2b9a46c535026138"
+    },
+    {
+      "path": "frontend/tests/usage-registrations.test.js",
+      "size": 10443,
+      "sha256": "d6985414eba48ce46b6b42fe42380f1b63cffd6782b255884f4e5ab0ee0c92e0"
+    },
+    {
+      "path": "frontend/vite.config.js",
+      "size": 476,
+      "sha256": "5e487db08686e54466d10617bf7a87a9246dd711e483258059c575fc3beb8cea"
+    },
+    {
+      "path": "pyproject.toml",
+      "size": 475,
+      "sha256": "0b421fa41cce9d4f2bb31ac04208471db60b8e4e29a3d70c1a013d4c076e3547"
+    },
+    {
+      "path": "scripts/capture_accepted_auth_delivery.py",
+      "size": 9652,
+      "sha256": "888266e459b9165ac90aa086836c074b761a672bad4097e308b5687e0db46cd0"
+    },
+    {
+      "path": "scripts/capture_accepted_bootstrap_delivery.py",
+      "size": 11849,
+      "sha256": "23c8a5f26134cf0df73481fd988721ba88b1b061e97fda4041da41e809e77dd2"
+    },
+    {
+      "path": "scripts/capture_auth_review.py",
+      "size": 4959,
+      "sha256": "1661a4b5ca675e005f8b9444c3edde777528779df8ce61ca096c1e65ef24a3c1"
+    },
+    {
+      "path": "scripts/capture_bootstrap_review.py",
+      "size": 7334,
+      "sha256": "a1e150d55173bbafb37a2686da1d3ade1d5924b6e4e9d2307c781c0949138868"
+    },
+    {
+      "path": "scripts/capture_email_change_delivery.py",
+      "size": 5042,
+      "sha256": "190e39f1d933a094b5bbfd75c6a6df4beccabad73fa3209ecf6a635bd3f44d8b"
+    },
+    {
+      "path": "scripts/capture_end_registration_delivery.py",
+      "size": 4885,
+      "sha256": "ac1d603325c24587f2f102ef88c601700779cd3f92a2f255a71981397b2d057e"
+    },
+    {
+      "path": "scripts/capture_lookup_delivery.py",
+      "size": 4966,
+      "sha256": "b0672706ef2431a7d631427155578dddff974757a0b135b9490021f2711ed723"
+    },
+    {
+      "path": "scripts/capture_membership_review.py",
+      "size": 7258,
+      "sha256": "5f4e28db355155d82845f672a2d8e9aa79a12b97bec0de303428f7ab8158a4b2"
+    },
+    {
+      "path": "scripts/capture_password_reset_delivery.py",
+      "size": 4683,
+      "sha256": "615a8bc8d1a7ea60319f9704582ea8d257b68c948e0020efe41a56163c8ad2d5"
+    },
+    {
+      "path": "scripts/capture_registration_review.py",
+      "size": 4835,
+      "sha256": "661860a966da5a1d4b22dde5d82d752f17332d542787c466301d165ac3c4b54d"
+    },
+    {
+      "path": "scripts/capture_review.py",
+      "size": 2815,
+      "sha256": "78fb14e2cf17b285de096a48f2f1c42519121aec666e91d8011468bd5394e9c7"
+    },
+    {
+      "path": "scripts/capture_review_delivery.py",
+      "size": 7651,
+      "sha256": "bc8c1526c81202de2623d39dc5e916b71503faa3c323cc70349336374e33ad7b"
+    },
+    {
+      "path": "scripts/capture_review_fix_delivery.py",
+      "size": 2787,
+      "sha256": "016a3ce3cf163684bc3446d20105fbc9896f0d6b6d25f2f4bffe0be17b5bc4d7"
+    },
+    {
+      "path": "scripts/capture_revocation_delivery.py",
+      "size": 4672,
+      "sha256": "8f22128bb1d6ee8559994d3aa70996c86bf57ac068867e5a1613ca44731aa118"
+    },
+    {
+      "path": "scripts/capture_shared_server_plans_delivery.py",
+      "size": 5322,
+      "sha256": "0a1c8849ac1d76bd12679685cb0bc4c2b05876a3110c93ea4bb3d9f1f940fb89"
+    },
+    {
+      "path": "scripts/capture_usage_registration_delivery.py",
+      "size": 5773,
+      "sha256": "75c12372139865948967ad2ed4e7a5ce22a5f416abbb8b97b12bbea9e10e40bf"
+    },
+    {
+      "path": "scripts/email-change-edge-probe.mjs",
+      "size": 16188,
+      "sha256": "1924396a7714111505bc831cdb057b839e90e71c7bca73a56048419fbb1c4a35"
+    },
+    {
+      "path": "scripts/email_change_manual.py",
+      "size": 5177,
+      "sha256": "4d6d593a1e1d7bb156aca739dfdc1f0a8679b1383df24932830f524c0c1cfd65"
+    },
+    {
+      "path": "scripts/end_registration_manual.py",
+      "size": 6115,
+      "sha256": "e9ce76bd68d9bc19d14e2a79644e6c69c78e23d889b64f0cd8785bb4c4cf623a"
+    },
+    {
+      "path": "scripts/lookup-edge-probe.mjs",
+      "size": 15370,
+      "sha256": "56e65fa070dc583999210d1f5586c94c50ec80effa49e064a5f29d416c58af74"
+    },
+    {
+      "path": "scripts/lookup_manual.py",
+      "size": 3361,
+      "sha256": "1856f021bface399ed455ec45c02753fcb1096c4a34f3fca81c75bf5d5007a5c"
+    },
+    {
+      "path": "scripts/password-reset-edge-probe.mjs",
+      "size": 19320,
+      "sha256": "b7932c2cec5eccab1ae7a17bc31a5433e7d86d4b960f42cd58686aef42f4159f"
+    },
+    {
+      "path": "scripts/password_reset_manual.py",
+      "size": 5245,
+      "sha256": "a20bdcf7926e63feca1bdd8e0b2b5985c5c90d04f8f5900061c6f5efc2dbd56a"
+    },
+    {
+      "path": "scripts/restore_evidence_artifacts.py",
+      "size": 4280,
+      "sha256": "58636409898cf0f13c4195202a0c1ff8401ed0c3cf58bd6b56768418df63fb23"
+    },
+    {
+      "path": "scripts/review-edge-probe.mjs",
+      "size": 15175,
+      "sha256": "8797740711209f6eb41b3e95c9aa80f4aa6e9c5189a21c068a4842b64eb04f4e"
+    },
+    {
+      "path": "scripts/review-fix-edge-probe.mjs",
+      "size": 10993,
+      "sha256": "0769aea469e94fc694fdcc5ff6a8b255ac0d686d39c234466ae9645f5c5890f9"
+    },
+    {
+      "path": "scripts/revocation-edge-probe.mjs",
+      "size": 15258,
+      "sha256": "7c01d5566ac89bb74545de1cfb940b02943ce3b63f86259d180deef1e4398410"
+    },
+    {
+      "path": "scripts/revocation_manual.py",
+      "size": 5461,
+      "sha256": "dd156e7b1ec1b2bdbe1f98b8f6155430f69d65a10c0c5f6d4d22c2377f9b451d"
+    },
+    {
+      "path": "scripts/shared_server_plans_manual.py",
+      "size": 6597,
+      "sha256": "efb74d0dcbf8c880c1f4a6e296f49bd7738bc96131a8f8a97a4bc561a61e228d"
+    },
+    {
+      "path": "scripts/usage_registration_edge_helpers.mjs",
+      "size": 6120,
+      "sha256": "f43b31e48218360307ff2346bd588702bd8d6728030728e4da306707f737f083"
+    },
+    {
+      "path": "scripts/usage_registration_manual.py",
+      "size": 6753,
+      "sha256": "d9ded0aac029c84dd30507c7556cca054b36f220fdd6f89683387de066536a6f"
+    },
+    {
+      "path": "scripts/verify_auth_context_return.py",
+      "size": 9719,
+      "sha256": "4d62223d41e62b3f23cb9a1c2c2798a417921edf0e3e5e918e3a917368e19206"
+    },
+    {
+      "path": "scripts/verify_auth_edge.mjs",
+      "size": 14280,
+      "sha256": "16054fef3d6bebe375c8a1cbb23bdb7b16477fde069b787c71d216a776ff2254"
+    },
+    {
+      "path": "scripts/verify_auth_runtime.py",
+      "size": 4603,
+      "sha256": "f6f938929b7575b5e813b7c37a4046997bcb99805112ea1b2fe13b2a9709ba57"
+    },
+    {
+      "path": "scripts/verify_bootstrap_edge.mjs",
+      "size": 6398,
+      "sha256": "366bc02b711115f71ef4b27867b4475823231f889580aae96eab86fb48695c9e"
+    },
+    {
+      "path": "scripts/verify_bootstrap_runtime.py",
+      "size": 10973,
+      "sha256": "dd6d562d7cbba249f49bc8094647e4ebc25130cc3ca97e44896f23cd5abe36de"
+    },
+    {
+      "path": "scripts/verify_edge.mjs",
+      "size": 5835,
+      "sha256": "bd086fb32e9952d553c3aaec4d5ed924281f2d96855fa93dff7539b651be33e8"
+    },
+    {
+      "path": "scripts/verify_email_change_edge.mjs",
+      "size": 1062,
+      "sha256": "32f860f05a3d9cf32e3be930ae440fb4c416c6cdab8f85318bb7b40e96b4766b"
+    },
+    {
+      "path": "scripts/verify_email_change_runtime.py",
+      "size": 7586,
+      "sha256": "dce2ad719786abbb2ac5966a834000a12ed2fdda2fedc3aa4e318b7f0f8b4109"
+    },
+    {
+      "path": "scripts/verify_end_registration_edge.mjs",
+      "size": 13188,
+      "sha256": "b65c1794d679ef8ae593ca82e192cb12471cc8228db0c2b7cc58ab21e5ca5f07"
+    },
+    {
+      "path": "scripts/verify_end_registration_runtime.py",
+      "size": 6209,
+      "sha256": "ddbf9a3769ba99cbab7006632233994281c31f036605193afe60548940433460"
+    },
+    {
+      "path": "scripts/verify_idna_regression.py",
+      "size": 1264,
+      "sha256": "a97a8c59c83507eb299353c2772b1f01687646c94e0c18e7c212775dec83a55e"
+    },
+    {
+      "path": "scripts/verify_lookup_edge.mjs",
+      "size": 1028,
+      "sha256": "4ad4188fa33d407d491e00be019f75c81dd03a6f839b9afe11c1cae126a9bc5e"
+    },
+    {
+      "path": "scripts/verify_lookup_runtime.py",
+      "size": 9237,
+      "sha256": "2a604fea08c3771c4a2ccb873ed219c08f85d889aff8fd87e270cd12aded14b1"
+    },
+    {
+      "path": "scripts/verify_membership_edge.mjs",
+      "size": 14275,
+      "sha256": "e61490c4da21ebe31487f26c4bac5a52bafed0244448c24cc1fbb34895e171d0"
+    },
+    {
+      "path": "scripts/verify_membership_feedback.mjs",
+      "size": 8131,
+      "sha256": "8eb837d7b80c6977122d02ff99c8625f28223195a683141287a186b068e5103c"
+    },
+    {
+      "path": "scripts/verify_membership_feedback.py",
+      "size": 9000,
+      "sha256": "c1a7cf256400f2c1359891e0c0cf04f200434affcc3f95a5e44ab13bb0b0d19f"
+    },
+    {
+      "path": "scripts/verify_membership_runtime.py",
+      "size": 7662,
+      "sha256": "a455de0996fc34a9a0f77eab8470a94d9dfc7a6fd12624106f6d802586963bc1"
+    },
+    {
+      "path": "scripts/verify_password_reset_edge.mjs",
+      "size": 1163,
+      "sha256": "4fde8bf0ee0dbad7f47874b0af067b38509d4df708a7ae67ed517ba132e8bd0c"
+    },
+    {
+      "path": "scripts/verify_password_reset_runtime.py",
+      "size": 8074,
+      "sha256": "3951271a4e6576cac433c96766f18fce48414bd4d3a89978ca3760e9ffcaaa97"
+    },
+    {
+      "path": "scripts/verify_registration_edge.mjs",
+      "size": 10213,
+      "sha256": "ae42dcf6fc6e3740a1633d5e7d563f9282c8cbb0e99760aa30607c3b6247587c"
+    },
+    {
+      "path": "scripts/verify_registration_runtime.py",
+      "size": 5390,
+      "sha256": "d6a5291638d2877d24c238bbce62f83c157872d13fc978d0c1908eee8a0983e5"
+    },
+    {
+      "path": "scripts/verify_review_edge.mjs",
+      "size": 1193,
+      "sha256": "e0d5c958c3b2fd7863d294700bcffe20d9422f648af4b329d99b93315099381d"
+    },
+    {
+      "path": "scripts/verify_review_fix.py",
+      "size": 4793,
+      "sha256": "c2787083ae19c356022d41300ae3dab01ea077dea69e3de777ba5aeea2609c96"
+    },
+    {
+      "path": "scripts/verify_review_runtime.py",
+      "size": 10760,
+      "sha256": "563b7062ffb7be54ad641a773776f2d36d0b5d1c8fc868eea6f4bc4a73e3e1e5"
+    },
+    {
+      "path": "scripts/verify_revocation_edge.mjs",
+      "size": 1043,
+      "sha256": "b008f1629b4fd9086c5a42b2c0bd6c0510fcc0f0213e91fd4ca43467b0a5d927"
+    },
+    {
+      "path": "scripts/verify_revocation_runtime.py",
+      "size": 5836,
+      "sha256": "13bd416836aaee4896884767821bee3e46b765d7fd76ceee4c9bcea42601f32d"
+    },
+    {
+      "path": "scripts/verify_runtime.py",
+      "size": 9772,
+      "sha256": "60028661477b0d6164ab9a4cc72f813e87389557c47fbf17f42634992f6f5c4f"
+    },
+    {
+      "path": "scripts/verify_shared_server_plans_edge.mjs",
+      "size": 25048,
+      "sha256": "29fb4fcdb24cae912f1733ecc9f214d899423aa90d3be609ab80f49cd3156d1a"
+    },
+    {
+      "path": "scripts/verify_shared_server_plans_runtime.py",
+      "size": 11717,
+      "sha256": "89a3c8248ea94b3197c3bbc4e8dd23ed0c800ab7e94bac485c1a53b0850cd2e1"
+    },
+    {
+      "path": "scripts/verify_usage_registration_edge.mjs",
+      "size": 20164,
+      "sha256": "f90aaa102b6893643c5e4ffba86e4d6480239e675d81fe93777a72fe77b31ead"
+    },
+    {
+      "path": "scripts/verify_usage_registration_runtime.py",
+      "size": 9722,
+      "sha256": "5f3e9d0245ab7c1974ebb2545b6562a27ca8f4a47711610513a14dcdb648d669"
+    },
+    {
+      "path": "uv.lock",
+      "size": 25752,
+      "sha256": "b30e42ca95b55f962108b175149385aa1549dacd5ebc70bb27db908da97d81eb"
+    }
+  ],
+  "build_before": [
+    {
+      "path": "frontend/dist/assets/index-BiVbxO4w.css",
+      "size": 6748,
+      "sha256": "8745bef4971cb76796d97a40e8324b881b754814f070594ab7194ec702ec7cc0"
+    },
+    {
+      "path": "frontend/dist/assets/index-DrwrK3LZ.js",
+      "size": 219584,
+      "sha256": "de2ae98670f380efeeacf2966613d33dd34a27b0218a36a7e6d4b32d47ec468c"
+    },
+    {
+      "path": "frontend/dist/index.html",
+      "size": 420,
+      "sha256": "a46c5ce15796499956738e1b2166321bb20b4276cd8c8e30fb603610238503ce"
+    }
+  ],
+  "protected": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "de09d102a19e5672822f246e0c39b4ab63a18a6b3a36bdcb7835d4dff55f2665"
+    },
+    {
+      "path": "_bmad-output/project-context.md",
+      "sha256": "83ccb3ed2a2f9955b2d27f16283e7826c8e1fe1ad2da8dbbadcaa54ad7bbb154"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "b30e42ca95b55f962108b175149385aa1549dacd5ebc70bb27db908da97d81eb"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "sha256": "8c407b7fbd108d7cf584ad5ceef69b3cfef85a218146cff4aa682537e4c17b88"
+    },
+    {
+      "path": ".gitattributes",
+      "sha256": "10f25c611b43707ce3eb0408472afab9e8f2e36be387b92813b756406271030d"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "0b421fa41cce9d4f2bb31ac04208471db60b8e4e29a3d70c1a013d4c076e3547"
+    },
+    {
+      "path": "frontend/package.json",
+      "sha256": "1e72dae5d40e56c30fa7e6e9bf75b3a1251b6be48dbe77ffa231d4b4e96a8953"
+    },
+    {
+      "path": "backend/migrations/0001_schema_metadata.sql",
+      "sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115"
+    },
+    {
+      "path": "backend/migrations/0002_registration.sql",
+      "sha256": "4b6932d294801af5faf1491fb0939fba764d492b2d9b6e15d928f63b203f7b1f"
+    },
+    {
+      "path": "backend/migrations/0003_membership.sql",
+      "sha256": "94a69753b254fe0da2609ba57aa33a00b808125f6dd18535bcd9ac5d38777f77"
+    },
+    {
+      "path": "backend/migrations/0004_administration_head.sql",
+      "sha256": "efabe81bc385bc84c8f28b2d4a63d0137afc1f0223d70f092526153e54df1925"
+    },
+    {
+      "path": "backend/migrations/0005_password_reset.sql",
+      "sha256": "0532b04ca80666ce8a2afcd61bc6524f8d12b9118d03250fc844e7877728ce8a"
+    },
+    {
+      "path": "backend/migrations/0006_servers.sql",
+      "sha256": "49ccec681113b63de89be4e8951a3d330e3aa0d91c4c8e27930cdd47d9e8fc07"
+    },
+    {
+      "path": "backend/migrations/0007_server_initial_state.sql",
+      "sha256": "2fac7e11d0ab97650bb9578acc5a9beb1759c74710ce8259099869fc43d070a2"
+    },
+    {
+      "path": "backend/migrations/0008_usage_registrations.sql",
+      "sha256": "71f9a03acfb5babab381cb63f29d6e02e2a17f8620431663d6210b5ea4862d95"
+    }
+  ],
+  "original_evidence": [
+    {
+      "path": "evidence/acceptance/2.4/backend-regression-01.log",
+      "sha256": "ff50739f18f43642f57864920ae20584d21451636f2ce9ad81b1017c273f9c2c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/backend-targeted-01.log",
+      "sha256": "c5d0bc09b4661e37e23f174a86e2badc40c0caea9960089486d334dd602e304d"
+    },
+    {
+      "path": "evidence/acceptance/2.4/backend-targeted-02.log",
+      "sha256": "f74629f8ce03c9cc18bc7dea4bcd523e5daaa21404afe52e9ace93d5b82bc061"
+    },
+    {
+      "path": "evidence/acceptance/2.4/build-01.log",
+      "sha256": "e96c07781cf85a3a7b9f7aad34cdaa84e06fa01fe7bda7fb7975f27f3e2d1d08"
+    },
+    {
+      "path": "evidence/acceptance/2.4/build-02.log",
+      "sha256": "5fa2da8a354bcc0446858677f4614c16d14a5af1f914c75b4972009eaefc9988"
+    },
+    {
+      "path": "evidence/acceptance/2.4/build-03.log",
+      "sha256": "e7f5e345fca3204626ee19cd4e23476af68cb080936c8362cf6eec1b918bb1f1"
+    },
+    {
+      "path": "evidence/acceptance/2.4/build-04.log",
+      "sha256": "436dd368f06d92224d7ffd38dcb842e039e7661a9cd314df04d9d271f5afacd4"
+    },
+    {
+      "path": "evidence/acceptance/2.4/delivery-check.json",
+      "sha256": "6a61d1b1c9b520e8d482032504b78bc1ea8a85b497f5b89f5b584839e26a2a81"
+    },
+    {
+      "path": "evidence/acceptance/2.4/environment.json",
+      "sha256": "1a5112211cb8f20395981aa033dfd91b9762f5a7a91e9a561a1a74f1e20fb9c4"
+    },
+    {
+      "path": "evidence/acceptance/2.4/failure-history.json",
+      "sha256": "e7e41c3f95fead744d767bc191df4f214f0abcd5f7d003841b795ea52c7e8c54"
+    },
+    {
+      "path": "evidence/acceptance/2.4/frontend-01.log",
+      "sha256": "98289c508d19f6b69be81125df73d284915dba7541d7eaa9133d10abd37490c4"
+    },
+    {
+      "path": "evidence/acceptance/2.4/frontend-02.log",
+      "sha256": "be4736a722ef40d4a8321f5093a87a393f6d952eaf21c649cb737c43bae783c5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/frontend-03.log",
+      "sha256": "49484cfd129904aecec1c6535c5f33ae2c020e3e4a09847e1f8aef92086eb6c3"
+    },
+    {
+      "path": "evidence/acceptance/2.4/frontend-04.log",
+      "sha256": "2b7c30df8ecd2a6cfa4f7deba949bbeb072e815615485f740ad12605496594c0"
+    },
+    {
+      "path": "evidence/acceptance/2.4/frontend-05.log",
+      "sha256": "c28762534c50d0a372425645a12c40e6f5508912b898cd19c37be7754162a21d"
+    },
+    {
+      "path": "evidence/acceptance/2.4/independent-review-request.md",
+      "sha256": "2b105add615b15dd75df955c7ec50d8f07ff93a4653381012f09390ce5eb6176"
+    },
+    {
+      "path": "evidence/acceptance/2.4/manual-check-guide.md",
+      "sha256": "18c5c5e9a70a8d0c26a28e3f6c6c1b04f28416bef5530e6abebdfc9277c56112"
+    },
+    {
+      "path": "evidence/acceptance/2.4/preflight-baseline.json",
+      "sha256": "7f6109d18cc31661b6020d115acc028d2462b8640fcd03b1997244b40198d5f0"
+    },
+    {
+      "path": "evidence/acceptance/2.4/report.md",
+      "sha256": "c336579b1bd88fd37a69ee3dd35619092338c8d39f44ce6f06cad51a51cf34df"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01.log",
+      "sha256": "0dcd08b6ceeb4973cd3a47b1bee48f88a7b432a503c5ef435d8372fc87663d92"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02.log",
+      "sha256": "85b3240107b0999e9763ba6d1ff4ec1b229db9c2a30a373f8028ef1d5eaa4a0e"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03.log",
+      "sha256": "85b3240107b0999e9763ba6d1ff4ec1b229db9c2a30a373f8028ef1d5eaa4a0e"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04.log",
+      "sha256": "d3d22ad0440d86e1c4c1a8e51e5278439cdd20b4cc38ddfd2095baca12b0bec2"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05.log",
+      "sha256": "4a2b66293c83dc1a5bcd89e444549bc5935c380792711445bd439ad543c84097"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06.log",
+      "sha256": "93e500c5bb4cf8f3a84e6040bddfa627fb53c70ea618b06664d135907962f80b"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01.log",
+      "sha256": "2ddb6c8f7066e3c4529f4f90c8f72cca23e78fd19e27271311cc6daf0ffea2ba"
+    },
+    {
+      "path": "evidence/acceptance/2.4/start-and-plan.md",
+      "sha256": "1b36c6f2da0e40496e3e6e2e8873501727559ec5581dd2a3b27fd318ca1d9631"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01.log",
+      "sha256": "ae502b680d19e5d97128690db70b4e55a84ad8bb77308d06b7358abf8b485e47"
+    },
+    {
+      "path": "evidence/acceptance/2.4/delivery/documents.patch",
+      "sha256": "b3cc72a529f30b57da8ce978230aed1a2836d82cb14da67ce39a3f125ee5b845"
+    },
+    {
+      "path": "evidence/acceptance/2.4/delivery/evidence-manifest.json",
+      "sha256": "3b9617c8d1c335176f5b2a99bd0659473a15d550e256afe1ec1511111bd31dc6"
+    },
+    {
+      "path": "evidence/acceptance/2.4/delivery/manifest.json",
+      "sha256": "0c2cf908ed1d8f9e3a764097a70ba1de12ef51af8aac1855c4acc671dff64b51"
+    },
+    {
+      "path": "evidence/acceptance/2.4/delivery/source.patch",
+      "sha256": "3f9106d3054720d2de51676de9019243a7c0b9d650116ab851aafb4538886afe"
+    },
+    {
+      "path": "evidence/acceptance/2.4/delivery/status.txt",
+      "sha256": "b0d1aa1c24ea8b1134c6da844957480296fe0489ebe09402636aeac25e13e032"
+    },
+    {
+      "path": "evidence/acceptance/2.4/manual-preflight-01/01-prepare.log",
+      "sha256": "1933b8b971162773778c4c8ab468bcd476878fb1113813b086ccbcca4bd4213f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/manual-preflight-01/02-start.log",
+      "sha256": "7f6f31831b937a5eef001b8c431a10720befcb032b656a58813fa40678135fc0"
+    },
+    {
+      "path": "evidence/acceptance/2.4/manual-preflight-01/03-status.log",
+      "sha256": "39fcc266105d5e6f5d7fa538da3985cbd3f91d4f8717c7c6ef3a15e7106b8795"
+    },
+    {
+      "path": "evidence/acceptance/2.4/manual-preflight-01/04-stop.log",
+      "sha256": "4fec7933e901326576c29e074c19868983e99b24b51b932c64bac52f52ce670f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/manual-preflight-01/05-start.log",
+      "sha256": "7f6f31831b937a5eef001b8c431a10720befcb032b656a58813fa40678135fc0"
+    },
+    {
+      "path": "evidence/acceptance/2.4/manual-preflight-01/06-status.log",
+      "sha256": "d64444c8714c9a4bc73987c59c54ac48abd0c26f47944ec51709b50e8f397a8d"
+    },
+    {
+      "path": "evidence/acceptance/2.4/manual-preflight-01/07-stop.log",
+      "sha256": "4fec7933e901326576c29e074c19868983e99b24b51b932c64bac52f52ce670f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/manual-preflight-01/08-status.log",
+      "sha256": "4e235f9a964de8c1733ae0027b54973fa95027797cbd16aff194e256997e5c42"
+    },
+    {
+      "path": "evidence/acceptance/2.4/manual-preflight-01/result.json",
+      "sha256": "25350679d43af73b82efc8b7dddc7fe5575ab4a68b3704e615e5b0a4c4fe8993"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/results.json",
+      "sha256": "ba6b7f7eac66557c9f9797a3ef48cb2dbcf493ffdc078f489be303aadd6bc609"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/results.json",
+      "sha256": "b760f49ef1965ac3d435b1df56ae698d14e65fe3a93a7f3823365d7c404a53a4"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/results.json",
+      "sha256": "08942e072090f29946b031e83b14eafbe2c33376b4d8ef3b213c5eb533a4be5e"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/results.json",
+      "sha256": "5cf3bbf587dda217929ca0ff662ad390bb09bc7af933d2ec0c01b339d3c144dd"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/results.json",
+      "sha256": "ff8b3f57a57effc72aae21aa6169502057c3dd8f9b506364b4221cfd1d465188"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/bootstrap-head.log",
+      "sha256": "b9970c499715238ae6eb892094bd613b789e9917a6a0256806a910251ecc3a02"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge-restart.log",
+      "sha256": "ea02b8bc2c2dd6649fc4ec7d6992ba539240a073ceae0e061264a02423f2ae44"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge.log",
+      "sha256": "dd7a8e4c480a7b83e1b2b89d318458526ab7a4c2bb13e3cca762350fa1af89bc"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/normal.log",
+      "sha256": "58ed36204ea5845cd3fabaefbc74029b1cba55b51c0876e3345b5da090d44838"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/restart.log",
+      "sha256": "1d75ed68fdb6ba4c083b770241d3b91b1efa659f5636b127b9a5f06a6f7d18f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/seed-original-apis.log",
+      "sha256": "08acdcad8f6a947bfe834ba8181f0b30bdfc315c7ab4c0da11412367002395fa"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/usage-extra-apis.log",
+      "sha256": "3da132b23f52fb7902979a881215603532301997d33ed35d5a1a85b295020014"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/bootstrap-head.log",
+      "sha256": "2d25feb275c74c910d0cd84e1c537914ec0300fc5baa0ae39cd61c8c432ccd00"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge-restart.log",
+      "sha256": "17d32839f09a9eaceb3986f4a2d7cd739692e3d48e0975730df36559427c4020"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge.log",
+      "sha256": "7222222d43d28c4a45d7ef11e5672369d2b5ebe5fd6e2308f203cdb9c0ec72af"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/normal.log",
+      "sha256": "ba92f6f7faa7665f4a8303ee6d8137c8929042921f7c9718522a240575c7b8b5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/restart.log",
+      "sha256": "04aaf1d4cb04adf224d412eef788e1474775b3d6d4617905d10641790daf3f94"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/seed-original-apis.log",
+      "sha256": "0367617fdad0aed21fdc68e796749fdca5dd148e2abed970ceb62d71253ad645"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/usage-extra-apis.log",
+      "sha256": "e1118dfa2fa70b546aa3ac678d2df245431ca0b38db57189f0a7b8def8df32e0"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/vite.log",
+      "sha256": "e7fa7fcd41403b147f01025d439c0a9fd32edd686cebfc691d03ea113aba466c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/field-error-1280.png",
+      "sha256": "bd984e5993c5ba7139917b00a5e167018ca1e25cc3fa5cad63bfaf49fbb08813"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/notice-confirmation-pending.png",
+      "sha256": "dd923878851cb90eba265c9b44cab5819fc1eb75a6fbfee0da2977a702052c79"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/overdue.png",
+      "sha256": "a9aea3e8f3e504fbe9bebc92f14d1e24002851b58ae3bcd4581cddcec35199ba"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/overlap-retry-focus.png",
+      "sha256": "1e15932c499d20f745d2dc57059ae9171df3c39199d23794f8619be92464bb6e"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/overlap-retry-pageshow.png",
+      "sha256": "1e15932c499d20f745d2dc57059ae9171df3c39199d23794f8619be92464bb6e"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/read-error.png",
+      "sha256": "9e54cf0b747e000e79e5f80487ac4a5004ee92378764ae4470eae39b1d7a6741"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/reset-old-page.png",
+      "sha256": "14dfa763e2ce7df00038801b80b2561ca7a9ebda8f773540e1f8a7becb681ac3"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/restart-persisted.png",
+      "sha256": "911f398f984d4de6b53e01eb473d9d72952520421cbc25c38eecb13417bbdb54"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/restart.json",
+      "sha256": "dd78146e732440da7501c7bb9a1b1a2ca113a9d1b7cc3aa8166debdec63ad967"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/result.json",
+      "sha256": "0b43bc6f2c2cc71130c365a796bee594734f3eaeee0b8ce156e1574d54d13e0c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/saved-1280.png",
+      "sha256": "1b068185a3f101664ed05bcd1a752b67cefb1be5516bd001d23e7266fffe3b6c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/saved-1440.png",
+      "sha256": "c0c610a6146f634c061c36a2ed2e664a9688b58b95d681459c77e8d9278ef8ee"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/saved-640.png",
+      "sha256": "16341cd74c8003c89962c01c1ddb11af88893d08340c587f0c87df66c33990ae"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/saved-900.png",
+      "sha256": "8c0aef1705599737b28f81f97a72d83b81613cd3adebeebd152e9804bcd341b5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/unknown-checked.png",
+      "sha256": "b226520a0598a0eeb133cbfedd00cb0ca815d07ae802ea9e6dcdd86754ecdb02"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/other/back-after-reapplication-rejected.png",
+      "sha256": "8efcf2e709809102037a76c44aa8cb57d24efb59bef7531b13c3c0f0f7fc4837"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/development/edge/other/revoked-old-page.png",
+      "sha256": "d3a6c6a1d85de01dff2e96368c1623d1614ff221104a038cd015d4830f3217a6"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/field-error-1280.png",
+      "sha256": "bd984e5993c5ba7139917b00a5e167018ca1e25cc3fa5cad63bfaf49fbb08813"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/notice-confirmation-pending.png",
+      "sha256": "dd923878851cb90eba265c9b44cab5819fc1eb75a6fbfee0da2977a702052c79"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/overdue.png",
+      "sha256": "3698e72f2970bc47175b6468565ddc66fd03ea519c081e40479e75a437e74d1f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/overlap-retry-focus.png",
+      "sha256": "1e15932c499d20f745d2dc57059ae9171df3c39199d23794f8619be92464bb6e"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/overlap-retry-pageshow.png",
+      "sha256": "1e15932c499d20f745d2dc57059ae9171df3c39199d23794f8619be92464bb6e"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/read-error.png",
+      "sha256": "9e54cf0b747e000e79e5f80487ac4a5004ee92378764ae4470eae39b1d7a6741"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/reset-old-page.png",
+      "sha256": "14dfa763e2ce7df00038801b80b2561ca7a9ebda8f773540e1f8a7becb681ac3"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/restart-persisted.png",
+      "sha256": "0d720bb7a1343806429783565cc1d5c4c0b011263da25b9b10610244834e9c58"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/restart.json",
+      "sha256": "d903f553d09a978728f8ebb7a5d29711d187d8343831652f7c5d6dac17ae3719"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/result.json",
+      "sha256": "879c6cffd23892d012b1b38da5eebae6f904b076224ca2dce1386f5c96c822f3"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/saved-1280.png",
+      "sha256": "602b29575af640557f65eb9233e72521a2731151ceb90e0b74369071d59c18b7"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/saved-1440.png",
+      "sha256": "1e770143548f4188b3e8b0270294b15afb14b03e0729d9daf1fc1dab3d581df3"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/saved-640.png",
+      "sha256": "3d1aeba46926ddd00291902a3342278d8e8f1a19c375d57b764d627cfc7a5686"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/saved-900.png",
+      "sha256": "de2e9e55080eac4bc1118dbd479e90cee3ceb9f3abb1bb5530332fdbba1835d4"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/unknown-checked.png",
+      "sha256": "e315982fe8c12c1a9730b8b97c108797da6c4162ff35f2896eb7b4b1c1108403"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/other/back-after-reapplication-rejected.png",
+      "sha256": "8efcf2e709809102037a76c44aa8cb57d24efb59bef7531b13c3c0f0f7fc4837"
+    },
+    {
+      "path": "evidence/acceptance/2.4/usage-regression-01/demo/edge/other/revoked-old-page.png",
+      "sha256": "d3a6c6a1d85de01dff2e96368c1623d1614ff221104a038cd015d4830f3217a6"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/bootstrap-head.log",
+      "sha256": "f81ce4fe390538344e70cc8a46783049ecc82496e99f8c17b6bf91d728a50063"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge-restart.log",
+      "sha256": "155f2cead1d0c706ea5e9b24c31c4e5a416be314c8a3bbe2a2a0394e7c957f76"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge.log",
+      "sha256": "40403a71131a712e4859991f265cd3b072c65be854c9fe228c05aed3a0a10c06"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/normal.log",
+      "sha256": "37c46f82c2d635d14e74f286cfa4e6cf361de90b760c77ac0dbcc03f861d2ee9"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/restart.log",
+      "sha256": "11a96f3e61f95bfabe86469341abaddbffd057a2ebaac0ef743ee300e46f1285"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/seed-original-apis.log",
+      "sha256": "a7ba68944fe6c559b2b1dd649af3d013849b02768d91f3a52961454e65b396aa"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/shared-extra-apis.log",
+      "sha256": "0f0a549dbe32fb05c4e26698723d7d23fce771d0f0057c6c2eaa71092968ea67"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/bootstrap-head.log",
+      "sha256": "ec45e09a82d1232d02f9056b65668953921cc044059e529b227e75207fe0867f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge-restart.log",
+      "sha256": "eb239b619ff35e7781786052de5842e05b1150c60467d6dded9f3729d2fe8e66"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge.log",
+      "sha256": "4ac3ddb008fd890cd9bb17a48f20eddb2c7f2a8a93759a16b95d424a9236dada"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/normal.log",
+      "sha256": "0ca90bc6684098985d588159e4d29298a15eb9c0eac96bdc69322c833d3c97c6"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/restart.log",
+      "sha256": "d76020055301c62189901411c9681307544c177620b65e5034d493a71db26beb"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/seed-original-apis.log",
+      "sha256": "1155dc6b28d462e35afc690175e98527d06b7a91fbf0d10108574c90f84a1c06"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/shared-extra-apis.log",
+      "sha256": "8db635cc7083efb665822d423055e75b4ccc678d8ec923707c105f4f9f1572b8"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/vite.log",
+      "sha256": "cd11e695dcfdcd3be80fcb8601f85e2a073cc02c8ce99ccdcb2550071811d2b3"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/restart.json",
+      "sha256": "d3b0d9a52735a3889a502098454323d8054a102ed760a9b4516d50687e6d8ad7"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/result.json",
+      "sha256": "4e4436c6550946d664ff71a43a3de74a113122eeac1764246400610693e5629d"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/other/back-rejected.png",
+      "sha256": "8efcf2e709809102037a76c44aa8cb57d24efb59bef7531b13c3c0f0f7fc4837"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/other/revoked-old-response.png",
+      "sha256": "d3a6c6a1d85de01dff2e96368c1623d1614ff221104a038cd015d4830f3217a6"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/viewer/current-long-contact.png",
+      "sha256": "cab7ba157a7647db345cd1c25a130644917a5be36e9612dd94ac73d758c5a242"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/viewer/read-failure.png",
+      "sha256": "f9642e9563a57b88f8885bb799a06e498655aec9f906db20e697e997c3c75045"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/viewer/restart-current-plans.png",
+      "sha256": "cab7ba157a7647db345cd1c25a130644917a5be36e9612dd94ac73d758c5a242"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/viewer/shared-overdue.png",
+      "sha256": "09f81bd79811d6e0ea7c4c1ff403ac430e8938caa3253593465dc8a476239935"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/viewer/table-1280.png",
+      "sha256": "fce12d42ecdd906cc0167d807641386c2d944a6d29e94b61a5039b8c1cd171db"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/viewer/table-1440.png",
+      "sha256": "0ce44771cfe722973dc252f8719b8f27768b70d2d09b04ee3d21e26b6757c19b"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/viewer/table-640.png",
+      "sha256": "cc93dc2aa71127868a25d933421ae29e2f6e64ec0307266560f69304c61d1d69"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/viewer/table-900.png",
+      "sha256": "19b1fc28ccb49e325fc27c336c8de099aa7422b7c63afa970e9371d7d2f28958"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/development/edge/viewer/third-member-1280.png",
+      "sha256": "5b74cfa3ddbaf78a73b98ca7c90c6ab88438452344ea79c7cb159789b3cafb24"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/restart.json",
+      "sha256": "a81572d3556572bd3fe01bf449ff67ee311996030dbdc4271445eaa7f56fe286"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/result.json",
+      "sha256": "c5a8dbd6cbd25b2b806e30d08915010ce3b8d239fc1e46a246851f4ea2581cbf"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/other/back-rejected.png",
+      "sha256": "8efcf2e709809102037a76c44aa8cb57d24efb59bef7531b13c3c0f0f7fc4837"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/other/revoked-old-response.png",
+      "sha256": "d3a6c6a1d85de01dff2e96368c1623d1614ff221104a038cd015d4830f3217a6"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/viewer/current-long-contact.png",
+      "sha256": "930b7e52af0d3a3701c79ed7a79134925e2f0aa9efaac83065356e0a34a91d94"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/viewer/read-failure.png",
+      "sha256": "f9642e9563a57b88f8885bb799a06e498655aec9f906db20e697e997c3c75045"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/viewer/restart-current-plans.png",
+      "sha256": "930b7e52af0d3a3701c79ed7a79134925e2f0aa9efaac83065356e0a34a91d94"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/viewer/shared-overdue.png",
+      "sha256": "265d12bad185659722e00555b1fcf54dc96a0473fac1cef1e6632bc395abb5c0"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/viewer/table-1280.png",
+      "sha256": "aae92d7523d867ec9e3bfe3c0f16ef6ebb3b36a0dfc5714fc83fd2b1cc393968"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/viewer/table-1440.png",
+      "sha256": "94231f911b96f76bf4da6b477dc7b71c1fd1be39f1e28b5edbc98e3b8c843bc9"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/viewer/table-640.png",
+      "sha256": "ed17936fd5e91d815f78714c9ab2f4e8031409502e13d16ef684b805b3558280"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/viewer/table-900.png",
+      "sha256": "0c4697c6f77a5d3e66e0ab768cfbc1242541a28ffd567b7c72c275c4bc238e74"
+    },
+    {
+      "path": "evidence/acceptance/2.4/shared-regression-01/demo/edge/viewer/third-member-1280.png",
+      "sha256": "f930308674829ff6f8ae20e2a2937e6d9005531ae7f23e78dc34aa0b7eacfea1"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/bootstrap-head.log",
+      "sha256": "39ee9fc449f556da1864cccfa0459577275e57383a83423d37765aaf6552c411"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/edge-restart.log",
+      "sha256": "9920a764235e282594de43a7d705693c6be85eef9d9d8b46846b4563ac412424"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/edge.log",
+      "sha256": "dd7dae22bf39bec31facf39fb7eac0b2b5bb18cc5f61bd266342acc6b3650aaa"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/end-extra-apis.log",
+      "sha256": "b7be479deed46ca1157eb00da0a62da947ad83b8f3137a1666a78f9b4e3ad977"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/normal.log",
+      "sha256": "61b63a4edfb88e55ad4dc1fcbf4c922ac24dc6c346e768e56a98d5ee0b27b8ff"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/restart.log",
+      "sha256": "d72422742e0db1890d8e160238e45bf42100c9f0a164ae4bbf74af1d63f35bab"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/seed-original-apis.log",
+      "sha256": "3c005bba089648ded8ac373ac9737e2f57f821dbd79a775e1daac117257d3096"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/bootstrap-head.log",
+      "sha256": "60875c832be6cc72ae8a86fd699d88a31d85ad762015680e0d6a4c83f3bfc6a0"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/edge-restart.log",
+      "sha256": "ff40c7d263e31ca5ec14493020e3c5e72557a94fd66d827f55d746e4284236c1"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/edge.log",
+      "sha256": "3d9cc115075e5ccb8665cbfe3f1a25054fe3ca51dabac06b375d60c6eadd0bd6"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/end-extra-apis.log",
+      "sha256": "8e533ed6616eb985fd6ba5016a467b26a490cfe08a96bc6f87babe594ece8dcf"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/normal.log",
+      "sha256": "78a530885f468ff557b695eef7d508ca8c85004f3bae49862df86eec52d43f30"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/restart.log",
+      "sha256": "bd5203961c3d47762ffbb8f4e6893e3f8a32885804c2ccc132c85ab7d5e77fdb"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/seed-original-apis.log",
+      "sha256": "d0cc9275a380b3a45c2d97482be01ee2a00beefbf221b39cb4633bcca1bddd2b"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/vite.log",
+      "sha256": "d5f5289e263563d3bbec8353a42a367dacb1453b40558cc11c400e53a064fb18"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/edge/keyboard-trace.json",
+      "sha256": "d1c7594b29191900976798d87ff6eb7f95aaa1b76460ab9a4a4092d963b1dbfc"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/edge/restart.json",
+      "sha256": "c024d2af2f80f6de98cad7af94b81d47dc66ae00d9c97044d38226abd1440a9f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/edge/result.json",
+      "sha256": "9d048cbb4238834bb38771d87807127c938cea255e07b08af2d126713f5c3bfd"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/edge/owner/confirm-1280.png",
+      "sha256": "b2b9e81930d75c2b35b39c3969c6839f7e5c9e9946ccbc5e0f28067ac2e07764"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/edge/owner/confirm-1440.png",
+      "sha256": "d1c506715f1b8514d033bf3cc3a88d6742e36552d4c677b904687a6a087ea57e"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/edge/owner/confirm-900.png",
+      "sha256": "c92e78c05a10d47616ce9d99a8fa601244d0c419c25204d4003c910775bf9a45"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/edge/owner/restart-original-and-new.png",
+      "sha256": "25ab75a88d3ca3ca8f73b5c7851f202479ce52243ae1a76306bb418eb3c4375b"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/edge/owner/unknown-ended-empty.png",
+      "sha256": "0b94878291c5f81cbcd246169e278a60d0db7285d8a55f15778115d5016b4b4f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/edge/owner/unknown-original-id.png",
+      "sha256": "a879d027a1663face72ca90a07e0fbd0e667b41b3ba0f9b8a2d70d2f222636ae"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/development/edge/viewer/shared-after-end.png",
+      "sha256": "d39e85a4d9394a38d95821c7a31e3844afe25ccec9fd7f0e1cd22288638a96cb"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/edge/keyboard-trace.json",
+      "sha256": "d1c7594b29191900976798d87ff6eb7f95aaa1b76460ab9a4a4092d963b1dbfc"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/edge/restart.json",
+      "sha256": "c024d2af2f80f6de98cad7af94b81d47dc66ae00d9c97044d38226abd1440a9f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/edge/result.json",
+      "sha256": "b7b6672ef8ee769b979714116b3625dffdf566ce1f1c04a5f9809b730a5fbcaa"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/edge/owner/confirm-1280.png",
+      "sha256": "477dfc02b06133eca76389e2d87366736024fd9c2814faf5d81f60d696c04eef"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/edge/owner/confirm-1440.png",
+      "sha256": "39af571a6387cdad57aff8ba695ec9eadef7632a784f5a1ab096f9c042c6bf3c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/edge/owner/confirm-900.png",
+      "sha256": "0a7d959d751a5ee6465cc607f1d8252756473de3e439b959eb2337f8e288710c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/edge/owner/restart-original-and-new.png",
+      "sha256": "bb92f8b868552cbaa6293dbdcfbc703022079b7b57c2b3fbcc78593cf5af098a"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/edge/owner/unknown-ended-empty.png",
+      "sha256": "79389f5547b275de291067e2ec9f752f0d029dc51769ec0b6a977011cfc1de27"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/edge/owner/unknown-original-id.png",
+      "sha256": "a879d027a1663face72ca90a07e0fbd0e667b41b3ba0f9b8a2d70d2f222636ae"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-06/demo/edge/viewer/shared-after-end.png",
+      "sha256": "844710e461e53cab10d2661228f1f906751f0a12ebb238bc9d78fc48be86250a"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/bootstrap-head.log",
+      "sha256": "f4f87aacebfeb195bf1531d98a646e5dcd7852a3540f654015da86f56d8302ff"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/edge-restart.log",
+      "sha256": "c26b7e3bc0e8728d508b2ccabc8894e3285850fb75eb577a781679412a338478"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/edge.log",
+      "sha256": "4ad8d56e5dd8f5a96a34669b44a462f326a4f59237da31fa9b46a63c1f83a8fc"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/end-extra-apis.log",
+      "sha256": "041eb623c5d00e696607bd4744517ac793a356cbb865918b1016d5226467241f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/normal.log",
+      "sha256": "5446a6bd29a530fda4f43438098987e02631f2d8efe669bbb25f879c4f4b9fdf"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/restart.log",
+      "sha256": "8f7ce7b7550f7bac8369ee0dc4488e347af119044b6603d592ff6379cad494f8"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/seed-original-apis.log",
+      "sha256": "0fa1fdf5536e9b03c4c1677e27a7c008f351cfeabf9ffe25fb25513dee74c2fd"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/bootstrap-head.log",
+      "sha256": "dd39f2a9d6a2b6a0bfa122c13e4b8932c7b7acdf0cc57ed7b5e97c0b2289d31c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/edge-restart.log",
+      "sha256": "08199b0f2d4215d5b865e85308e416a7bf3ba4d1dfc67c52a0669628cf4552db"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/edge.log",
+      "sha256": "0a8cf33f16b0a9cf948aa1a77fac3b3c6cbfa4eae64902a70ca407f4a17f4944"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/end-extra-apis.log",
+      "sha256": "4f2b96023ef640b656b5bb803ab6f953cc2ef3bf92ae1d3cb07374f07e1ab6c5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/normal.log",
+      "sha256": "9793c642f50f3a8155321de0eea22d43998649206811363eb3d05f85b25a4498"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/restart.log",
+      "sha256": "6d751db6f48587a3d39446d8df05e99a1d32880db2b3c848b4f2216dfd2ae36c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/seed-original-apis.log",
+      "sha256": "b0e5dbc54ee6a5982d274a7262fcf5a8a7f00c3429e8f638163fdc2eadc76120"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/vite.log",
+      "sha256": "06cff8b68f1688c11e723b48a2fc980bf1260f508a782891a531770dc6101b82"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/edge/keyboard-trace.json",
+      "sha256": "d1c7594b29191900976798d87ff6eb7f95aaa1b76460ab9a4a4092d963b1dbfc"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/edge/restart.json",
+      "sha256": "c024d2af2f80f6de98cad7af94b81d47dc66ae00d9c97044d38226abd1440a9f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/edge/result.json",
+      "sha256": "e150e1e4ea0948163c99baaae322ebef36f854573a2ca5e69f27306bd813dc49"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/edge/owner/confirm-1280.png",
+      "sha256": "05323ea6e823c813149575f0c647078c391293bc8b12a8a10798646e50736542"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/edge/owner/confirm-1440.png",
+      "sha256": "6ea2723d170f16ebdea81b23cbb41868ecafb7aec3277c136c6051cec7513d23"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/edge/owner/confirm-900.png",
+      "sha256": "85050a2f068e928f26fbbb022996f70ef15419cec437d1d539c27b9837e3d9fc"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/edge/owner/restart-original-and-new.png",
+      "sha256": "210f6eff972c4546223d39d5a90440db263153009940088f99804b306561a77b"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/edge/owner/unknown-ended-empty.png",
+      "sha256": "d5b1b0a9dd03b9238b7a5f862c0646516bac0775cccc217ef549d8e2010f3f2c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/edge/owner/unknown-original-id.png",
+      "sha256": "a879d027a1663face72ca90a07e0fbd0e667b41b3ba0f9b8a2d70d2f222636ae"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/development/edge/viewer/shared-after-end.png",
+      "sha256": "77b25fd5de267aa8220b68c686873145ea99e79c2534b71253dbb82fb1b5938c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/edge/keyboard-trace.json",
+      "sha256": "d1c7594b29191900976798d87ff6eb7f95aaa1b76460ab9a4a4092d963b1dbfc"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/edge/restart.json",
+      "sha256": "c024d2af2f80f6de98cad7af94b81d47dc66ae00d9c97044d38226abd1440a9f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/edge/result.json",
+      "sha256": "3ed277c84a9d27f1c563b111ac1dd868567439ffe625bcfb5e029b251ed1cd9b"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/edge/owner/confirm-1280.png",
+      "sha256": "760d8a3d0c7752aa208979fcb6cedd5f5d1f225f284079556f437618310adf44"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/edge/owner/confirm-1440.png",
+      "sha256": "c60daacd352719b9926a440dd9e5cde56e9acd27bd54763a6ff9527594b7e0a1"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/edge/owner/confirm-900.png",
+      "sha256": "e5a3fceec6458a7e298c9641fd770291057f3ebd418c823bb2ad3c5de7c8c594"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/edge/owner/restart-original-and-new.png",
+      "sha256": "222628894afae5944add40f122c7a8ed9e20a3eb3926fdcdb82c1feaac0dc661"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/edge/owner/unknown-ended-empty.png",
+      "sha256": "0141d956bf7fa68415b798755f6b0f60337a6c360e1a3f83239a685691793af3"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/edge/owner/unknown-original-id.png",
+      "sha256": "a879d027a1663face72ca90a07e0fbd0e667b41b3ba0f9b8a2d70d2f222636ae"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-05/demo/edge/viewer/shared-after-end.png",
+      "sha256": "08de8b364e5842a369d8e1246f95777ef80031de135b6abf54b67fc67abdd4c8"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/bootstrap-head.log",
+      "sha256": "c25f79968669c755710c0803bb26c56bddf66cec04958e05790957d84d5e92bd"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/edge-restart.log",
+      "sha256": "503383c984f029c4cc21e525e8e6293287905d4b8fa89a9ef541c8c56ab23b64"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/edge.log",
+      "sha256": "fbdd661b300a48efe7f03a8d98207e294f93f9cc94f803932862f64a2f024b41"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/end-extra-apis.log",
+      "sha256": "5d7b2f82bb224cf3af7b5764509182a686b454a11a5cce97b3740c57ed23f6c1"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/normal.log",
+      "sha256": "b77e3b6323dd58612b3d5d1d479822272e35aa58980cdbc3f91c68a0323a1273"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/restart.log",
+      "sha256": "a91e6b19e1a7c0d5e20c9f62438bac66a318554eeefec88ffa0a61637999e5bc"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/seed-original-apis.log",
+      "sha256": "181565412d71426a0c5fbc1cf635315d06a27a612c87a3841e9d67cc93026e6e"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/bootstrap-head.log",
+      "sha256": "fbe25d0f01592726fe7ae8edca218753e141097f0d77df18297e816fdcb4599f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/edge-restart.log",
+      "sha256": "b143766648e468cbbcf51ef1c724ff207c323add3a5a1391ee40fa142eab0e4b"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/edge.log",
+      "sha256": "c9b3586bedb2baac9a38a8d282f13a9f0d89161a638cc9af3e06a23dddfd6373"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/end-extra-apis.log",
+      "sha256": "8deb7f0dfb235b8d72136901cd6b7cfc6330679603d75a77f528e795d9d7d61b"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/normal.log",
+      "sha256": "327859b8b6a8fdf613379685ebce343d3ab25408eef997a2306b714a3a5cc43b"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/restart.log",
+      "sha256": "4ccda6322fd287534b5f6c384e4fbfb9faf7606d36c4dd264e24d34039067b5d"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/seed-original-apis.log",
+      "sha256": "fc16b097cef752b3f9cd6122c7adff8ab7855ce2fb854f8892b6adf0905fa28c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/vite.log",
+      "sha256": "b731a586bb3fc8b25d9c93f14299a6294d69aca2f44388087531ca41e0dd4c4c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/edge/keyboard-trace.json",
+      "sha256": "d1c7594b29191900976798d87ff6eb7f95aaa1b76460ab9a4a4092d963b1dbfc"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/edge/restart.json",
+      "sha256": "c024d2af2f80f6de98cad7af94b81d47dc66ae00d9c97044d38226abd1440a9f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/edge/result.json",
+      "sha256": "c02578c10b226fb83d9cbc03847d6c1ba54601c7150f6958d4b6a90e2a0fbcc1"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/edge/owner/confirm-1280.png",
+      "sha256": "b18db2daf68a0dab6977c22b6cda15f61d423d1e586e2d117853bddb7590ad93"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/edge/owner/confirm-1440.png",
+      "sha256": "ec69d52d7f155dae0a0e8c92c4a88a06e98309118aaa5b9798c9a4adff91918a"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/edge/owner/confirm-900.png",
+      "sha256": "c0644d06a178a0e21f51b2e0fd2117472c559f568838849de7bb7cae8034e797"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/edge/owner/restart-original-and-new.png",
+      "sha256": "4d8840acea2f784c4518c76e7c61f2b8d27833b2a26f5e8f8c0c6f8d14df3b9d"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/edge/owner/unknown-ended-empty.png",
+      "sha256": "847116c7cfde1c6e7fd1dd193511f604172a505fd940868cadce82cf5515ac35"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/edge/owner/unknown-original-id.png",
+      "sha256": "a879d027a1663face72ca90a07e0fbd0e667b41b3ba0f9b8a2d70d2f222636ae"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/development/edge/viewer/shared-after-end.png",
+      "sha256": "c9c9715689b2dbc9ecc49ac131f25a7300c7ff6a5120dedf2691edf922bf00e5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/edge/keyboard-trace.json",
+      "sha256": "d1c7594b29191900976798d87ff6eb7f95aaa1b76460ab9a4a4092d963b1dbfc"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/edge/restart.json",
+      "sha256": "c024d2af2f80f6de98cad7af94b81d47dc66ae00d9c97044d38226abd1440a9f"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/edge/result.json",
+      "sha256": "1774bebb34c40c4e144bb881fe4267a5d749fd1081a7438922fab28ebc4d00a9"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/edge/owner/confirm-1280.png",
+      "sha256": "243a7f73b5fb60880497e3f1a1e2c51be07b4a29b3200857842f2a668c328ee9"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/edge/owner/confirm-1440.png",
+      "sha256": "eaec43852eab033d0d950169d6c7ef678da8c6c59a40ad7848358ff177d68a32"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/edge/owner/confirm-900.png",
+      "sha256": "f149fe8e70d79da5bef21f65c5fcf7d0340ba880e6b729c49e527069c76248f8"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/edge/owner/restart-original-and-new.png",
+      "sha256": "b50ad6629a9c2c99350e856740d75b448658b670bdce9b7b96489bcbb8cb843e"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/edge/owner/unknown-ended-empty.png",
+      "sha256": "1b7758e69842ab483bb9527fd20b8fc0ccb7eca2c5d154bc69637fb7431f3811"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/edge/owner/unknown-original-id.png",
+      "sha256": "a879d027a1663face72ca90a07e0fbd0e667b41b3ba0f9b8a2d70d2f222636ae"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-04/demo/edge/viewer/shared-after-end.png",
+      "sha256": "ae9e54a881d6f2eab8c46d743d2472688e2a695ab26890fe70481fb4226b4450"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/bootstrap-head.log",
+      "sha256": "9a34cc1a7192073bd081fae226f7f7c0b162cebd4c2edacb008e5a20022a7500"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/edge.log",
+      "sha256": "0d174e93b6e02fc20278704c2894dc957a6df26dcf08eaca8a50a86beb792dda"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/end-extra-apis.log",
+      "sha256": "ec438fddc80945ecc9f83d09b6bd7dfd92bbc67659cc886576c193053348d6c3"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/normal.log",
+      "sha256": "7db944d58e7321b79832ab336500fec9b4ee374db7f19f04ae3ecc168e1563ce"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/seed-original-apis.log",
+      "sha256": "ace7e9dbc7f2914a96e0572b8ee604c8a4fd6025569909b6193e72b3e6b44f15"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/edge/failure.json",
+      "sha256": "aa71afc314552c117ff38a8053e789ca603bffde5b1bb895b6d9d227f1ddd4d5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/edge/keyboard-trace.json",
+      "sha256": "d1c7594b29191900976798d87ff6eb7f95aaa1b76460ab9a4a4092d963b1dbfc"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/edge/head/failure-4.png",
+      "sha256": "acdc7f37a14b5c12bd028b95f10372e955c5f2dccdaa2268f2a1f12b1d45a947"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/edge/other/failure-1.png",
+      "sha256": "b20f253a30a0d0407ef5f360a0fc90e34cd09677544ce144614285a01b176070"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/edge/owner/confirm-1280.png",
+      "sha256": "20119a376bf9b9daeac31fd7b74343c2555c9cfa1b6463db71673b9263277c1d"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/edge/owner/confirm-1440.png",
+      "sha256": "92ee0dbe9cd139766b7a04622d2203c2b9f0c3a4c0c3a14f15e2117a5c4a9b47"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/edge/owner/confirm-900.png",
+      "sha256": "10a098b360340d7ddddbda33f5da0bf5daf5b8199da5e3b6f422981b88875182"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/edge/owner/failure-0.png",
+      "sha256": "c962caa3bd85620ccf8ad44ee60399779dbcb75e6f7bffbd603d25f9e80c42f8"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/edge/owner-second/failure-3.png",
+      "sha256": "cf25420a4c80b207a5a6cf116ca62b3b303a73d5b1d91ab5dd75a7445fe2c360"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-03/demo/edge/viewer/failure-2.png",
+      "sha256": "fcc3a9372f5f17fb103bb5dd8d4f60f280099f6a7f7e23a4b96a877032bcabf1"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/bootstrap-head.log",
+      "sha256": "8c73a773184b267f15fcb7b7b98ccbddd2b05bbc73c8cc7966dc962510820cd8"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/edge.log",
+      "sha256": "b37ad5e359f09c82c307514f31c752c8809905d338543837aa4fa407cf5173a9"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/end-extra-apis.log",
+      "sha256": "f3f98710385f8fb288416f6ca282b928f54335b28c641b0f80c497e8ca92c495"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/normal.log",
+      "sha256": "547f4330a098e3474c62c0940f33751d4eea7653157a2fe80bfd231873d42702"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/seed-original-apis.log",
+      "sha256": "aa93c2452e29f04da4a0b3ef126ae2211dbd46f1f284860b38230d751e3929b9"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/edge/failure.json",
+      "sha256": "6d3fc61808410e01e3b7333c61c22a29fa736f8e7e590a431c494d801dc9d390"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/edge/keyboard-trace.json",
+      "sha256": "1257285adf475f7874e8f229cd4695ab14301f561fb6404d62aa3b0def7bf1a2"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/edge/head/failure-4.png",
+      "sha256": "acdc7f37a14b5c12bd028b95f10372e955c5f2dccdaa2268f2a1f12b1d45a947"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/edge/other/failure-1.png",
+      "sha256": "682f6fc5132ab2f46e34e0a8ceba3033a263ac288401de230c6f1f2db7afffbf"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/edge/owner/failure-0.png",
+      "sha256": "5fdaa7887237e7358ecbce305d919b51d5b74e1394c2137738251bc97b9bb352"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/edge/owner-second/failure-3.png",
+      "sha256": "cf25420a4c80b207a5a6cf116ca62b3b303a73d5b1d91ab5dd75a7445fe2c360"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-02/demo/edge/viewer/failure-2.png",
+      "sha256": "7366bbf112cb1a422b356bd8bc3dd4aaa0f50a56121a5d5dd0ca12646c74b470"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/bootstrap-head.log",
+      "sha256": "088ab1e95c9b5def12c966125fc246cab011a04f2961888dc43db603fb8453ec"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/edge.log",
+      "sha256": "a867451c145da13ef1581e4b62da02dda10dca975c6b7699c09bf6b0b1130c03"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/end-extra-apis.log",
+      "sha256": "80f3757dece4b41bac8e66aa3c705f105d6d7a10db80d3a3c9242c95190b204b"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/normal.log",
+      "sha256": "a25dfda288163c77b5d3423335de59cbcb0a1cc0bd199256609b45502898f22c"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/seed-original-apis.log",
+      "sha256": "ca6a165429cc7161df0a2b18b43280a5110f11135dc3f13aa3f296871e6c8b92"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/edge/failure.json",
+      "sha256": "6d3fc61808410e01e3b7333c61c22a29fa736f8e7e590a431c494d801dc9d390"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/edge/head/failure-4.png",
+      "sha256": "acdc7f37a14b5c12bd028b95f10372e955c5f2dccdaa2268f2a1f12b1d45a947"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/edge/other/failure-1.png",
+      "sha256": "aa6aff348ec43f4630c8677e663850d34b24434902dcae9b0f45e255b2eeca88"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/edge/owner/failure-0.png",
+      "sha256": "6fae535e00136e5635e276f7eba1e9eceb4b8cb76079e8fb954d2de550bf5207"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/edge/owner-second/failure-3.png",
+      "sha256": "cf25420a4c80b207a5a6cf116ca62b3b303a73d5b1d91ab5dd75a7445fe2c360"
+    },
+    {
+      "path": "evidence/acceptance/2.4/runtime-01/demo/edge/viewer/failure-2.png",
+      "sha256": "c3683af30f5e03a59d19b27a36008308613f274152a0384a7e1ea141df80ddb8"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/audit_scope.py",
+      "sha256": "18ef83e71181e205bf13c1d7a41f57feb4528164f7ed92e6dddde1523adf1321"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/backend-command.json",
+      "sha256": "bea16b94e3bf2f6bcf547f201f9ee164132e966de5d984c8ced93e84a70a289e"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/backend.log",
+      "sha256": "734f71a23773bf9585a7e116d2cd63a1aa8cff319a848ac87c4b81774531e2ae"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/build-command.json",
+      "sha256": "8f0f9e62a27d2fd5ab81816fa9d6dcdb8b1bfec2342895068ede6ea3f08a872d"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/build.log",
+      "sha256": "78552a40812f8de285c00573c79582e5ca8c3726a41435b2ade8410d5dd637b5"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/final-state.json",
+      "sha256": "3ab8a0a457444ef3edbdc54975dcc4c43ccba767d7fee0ea7f96096b5fbde1df"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/final-status.txt",
+      "sha256": "4ec17093b3065012ef70a1dc28f506a5f4a3f012d200e301c24e596bebace6f1"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/finalize.py",
+      "sha256": "db5150ad1055f3005b0428566e8d899f6656a5663a75627f02f48f7930368243"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/frontend-command.json",
+      "sha256": "f9317921a2e7fa21cfd6ccb4a60a33c360f6e521733cdf252962ab9135fb9572"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/frontend.log",
+      "sha256": "c780636055155edafc506b452dc63f910e7f5f51e5cbeea242f876c3a6530e74"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-edge.mjs",
+      "sha256": "f6227942603e9d52db5f30b6b0ba3d81e565afdb7e2dcfc8b00a8ff5ebf59409"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-probe.json",
+      "sha256": "eec9472818d8f363899283b6b1aa57756651716043bf92785da06c54d33c7b3c"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-probe.mjs",
+      "sha256": "8178d425c61854784809d4a80b1e97e778fe9ab7dfba2671e451e3d54e98007c"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late_error_edge.py",
+      "sha256": "f12b944da56b2e7e771967d93fdbaed133a5554a7e7b62770d0109e854856457"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/report.md",
+      "sha256": "f43867b626df08f84bb39981f19e69a18a437fc1670743a50cb332e56af80902"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-command.json",
+      "sha256": "2e7fe1985d5050bb6f87a0cea091768acd32311f7f8fe76ca9a8ae83e4075371"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime.log",
+      "sha256": "d3d22ad0440d86e1c4c1a8e51e5278439cdd20b4cc38ddfd2095baca12b0bec2"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/run_check.py",
+      "sha256": "a711e5f7f00dca70a1d869e8556cb993d76a33190095bccabd2e7c61532a942b"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/scope-verification.json",
+      "sha256": "d4dabf84fdbb3c438a3bc7c0b4c52bf87b951431ea90583b22a686661becb948"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/empty-npm-config/global.npmrc",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/empty-npm-config/user.npmrc",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-edge-01/bootstrap-head.log",
+      "sha256": "a7a3c487841a2a3a8574af59844ea12feab652797c49b42cd6fda6a554b16c20"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-edge-01/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-edge-01/edge.log",
+      "sha256": "27e741a427fc380cca178bd7e6187ead06f6e3f439f4292bdaa690dd831b3602"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-edge-01/end-extra-apis.log",
+      "sha256": "17baf7afb33c15fd4790c2377c045d1eef5b776c41a0def71538bfd5d0ff43b7"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-edge-01/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-edge-01/normal.log",
+      "sha256": "654da3ffc0c9db0ac0a8990c055c0dc78a0f962eef30d0aa791825de833d3044"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-edge-01/seed-original-apis.log",
+      "sha256": "b0373c5c0758126e2a6d27fd970c35c110a4f793aa9003b09154c3aa2da12d14"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-edge-01/third-connection.json",
+      "sha256": "8f6e0c3558a9b04ff6a38ab58943909a1a8043ea567dc02577fe7f9fc2c6b517"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/results.json",
+      "sha256": "8e0a79a013dbfc493a2a28bbc59478fa48a09d6d47d1e5cbdb6354d37bdb412a"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/bootstrap-head.log",
+      "sha256": "d8b55c5f5c1e9ad36415e2d1b1abebc3fa3bbf21040943f2282ba26d268c7e62"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/edge-restart.log",
+      "sha256": "ebc689a2f03ef83260f67940fc8afcd8605196f3003cbd34730c016dbef256f9"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/edge.log",
+      "sha256": "ccc7d767c539dfe701fd5847620925c1b98ef19c041b940d14a3baa0dc2cd83a"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/end-extra-apis.log",
+      "sha256": "640b9c6caa34c0eaea33cdf86e1f1f7843ec9666b3cb6d06097d87584b763cd2"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/normal.log",
+      "sha256": "12f9c495135329b51df7c3bd0e78ae0f4c568243865ca987a25976ac7cb17b1a"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/restart.log",
+      "sha256": "4fcfea312bf3b641c6d12ba9dbaa7a05317581d1ae89ea6f20dcf169ae07e921"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/seed-original-apis.log",
+      "sha256": "56896657defa7463c7404a69f27e87d0204a626b6c876467e8fda9892138d8d7"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/bootstrap-head.log",
+      "sha256": "9c979628e70e6700c2ea29304ac9760b22c42febf49f1b48d6f89daae4350466"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/configure-local.log",
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/edge-restart.log",
+      "sha256": "07e57ee36d96c888e5ff490122e1fd25ba19e7c2f7bc97b775fb7bd8b0092fbe"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/edge.log",
+      "sha256": "368eb964b2f68bc156e580e254681bba6c31b22732f828b867f3d97cef0befc1"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/end-extra-apis.log",
+      "sha256": "e930b5278b5e6f292a18a98c6c4108b06c509062e3458ca710a2e4f26eea189c"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/init-db.log",
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/normal.log",
+      "sha256": "b91ab2f6a5a323d17f40c223375a6d52edb01d554480038902b03a5a56ccca33"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/restart.log",
+      "sha256": "8a3a7b9c448ed3bff13b2210c1ac2e4e95d861e20a7e389855256a05ac8267a2"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/seed-original-apis.log",
+      "sha256": "1a13b2295af1b8c0f579bebde35184262d31486ed927dfd79728823d20e5f5d1"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/vite.log",
+      "sha256": "ae1c381f7cbbe6cbf68c6a3729c6c7cc56a0245655f290a9838459e62779a074"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/edge/keyboard-trace.json",
+      "sha256": "d1c7594b29191900976798d87ff6eb7f95aaa1b76460ab9a4a4092d963b1dbfc"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/edge/restart.json",
+      "sha256": "c024d2af2f80f6de98cad7af94b81d47dc66ae00d9c97044d38226abd1440a9f"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/edge/result.json",
+      "sha256": "21870d430ba60fc97bad18cf79bbe1a97a89a5bb7469778b83d31a40506a24cb"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/edge/owner/confirm-1280.png",
+      "sha256": "0e73dead00e27bbc578f2ca64a8f8709eaf43cda035273c04c81dcf6c6f24446"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/edge/owner/confirm-1440.png",
+      "sha256": "8c6452f073020160e4e50b4e28c03110823b1b3e6efa07f0fdc20939c145b6fd"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/edge/owner/confirm-900.png",
+      "sha256": "967094deb94f3e1a12625207d74aafff48ee931ddbb090138d8ddbda4762a680"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/edge/owner/restart-original-and-new.png",
+      "sha256": "cb3fad9780c5db1bf6aca36da1ba02ef8363f0f1a8fe5271c4430dea7375ae0b"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/edge/owner/unknown-ended-empty.png",
+      "sha256": "cb800b9e3c1bf56d15ec6d6b8f304bc1ff5d7f6cc64a4d4677ad50abbeb5d56a"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/edge/owner/unknown-original-id.png",
+      "sha256": "a879d027a1663face72ca90a07e0fbd0e667b41b3ba0f9b8a2d70d2f222636ae"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/development/edge/viewer/shared-after-end.png",
+      "sha256": "78e9625a4d2fdddd86faf3c3f6728903082d4906c65b358b2b47955ca1cb8cf2"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/edge/keyboard-trace.json",
+      "sha256": "d1c7594b29191900976798d87ff6eb7f95aaa1b76460ab9a4a4092d963b1dbfc"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/edge/restart.json",
+      "sha256": "c024d2af2f80f6de98cad7af94b81d47dc66ae00d9c97044d38226abd1440a9f"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/edge/result.json",
+      "sha256": "aa58ea4080a9fa253dfdce7a28b0999753fe52589db5d142a53aee7b0c8a6603"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/edge/owner/confirm-1280.png",
+      "sha256": "bef708032db8744da6b55cf1408e4e0f0644844c68081b6bf50c7a6cbf5e8b2c"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/edge/owner/confirm-1440.png",
+      "sha256": "b28d75273e3041bc999ca945a4d9d7cd335a2b7dd1e7db8badff7d7523ab2a34"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/edge/owner/confirm-900.png",
+      "sha256": "2e16f2e8b12f98145ef74e71ba8f970d5de397d173ccee357c9b46452f87bc85"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/edge/owner/restart-original-and-new.png",
+      "sha256": "ff78ea5cf65c9cfe0e06266be224e280c354a55134357f3476ad5e57d7348ab7"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/edge/owner/unknown-ended-empty.png",
+      "sha256": "4b4cdb703c93c74c51d1dcef638d28636cd68bc5753243a1457d875d25b2b571"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/edge/owner/unknown-original-id.png",
+      "sha256": "a879d027a1663face72ca90a07e0fbd0e667b41b3ba0f9b8a2d70d2f222636ae"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/runtime-01/demo/edge/viewer/shared-after-end.png",
+      "sha256": "821785b3ba0047b395cf71d33a1a19c16c289ff568ae1efa20f8092d1a071492"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-edge-01/edge/result.json",
+      "sha256": "994cc1089760d28e7bf6d24504ca525191665cbe4e3e3e807e59e1fba4323da6"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/late-error-edge-01/edge/owner/late-error-blocks-new-registration.png",
+      "sha256": "1ff95bc2187dc2e4fbb95b5c28afa1f1d32bf25edda563d8973a5ecc8b250ebf"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/empty-npm-config/cache/_update-notifier-last-checked",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/empty-npm-config/cache/_logs/2026-12-02T15_03_11_341Z-debug-0.log",
+      "sha256": "eef91ab4f990179bea056123bd3a506dddcc03d862fc6bb40882fabc2b5273ec"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/empty-npm-config/cache/_logs/2026-12-02T15_03_21_350Z-debug-0.log",
+      "sha256": "ccee394d33cc65e4c4bf5a79d5bfe2089b0e8c539a78620b511c7a9e0e051d7f"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/empty-npm-config/cache/_logs/2026-12-02T15_03_55_333Z-debug-0.log",
+      "sha256": "13bd025d828436dde9c0e7470bb97cd67d3c61a2b80694425ea09144183ed6c9"
+    }
+  ],
+  "before_files": [
+    "frontend/src/usage-registrations.js",
+    "frontend/tests/end-registrations.test.js"
+  ],
+  "finding": "R24-01",
+  "review_status": "首轮需修改；未关闭",
+  "human_acceptance": null
+}

@@ -1,0 +1,21 @@
+{
+  "observed_at": "2026-12-03T00:27:24.792593+08:00",
+  "scope": "验收证据收尾自检；无产品测试重跑、产品或状态修改",
+  "history": [
+    {
+      "attempt": 1,
+      "exit_code": 1,
+      "failed_assertion": "status: 'in-review' in spec",
+      "actual": "规格frontmatter为status: in-review，不带引号",
+      "classification": "核对脚本错误地要求序列化引号；不是故事状态不符或产品失败",
+      "fix": "仅调整只读核对表达式为解析frontmatter的status值，允许有无引号；未改规格"
+    },
+    {
+      "attempt": 2,
+      "exit_code": 0,
+      "actual": "9项人工证据摘要均匹配，反馈齐备且接受为空；原生review、规格in-review、索引原字节保持"
+    }
+  ],
+  "human_acceptance": null,
+  "story_status": "review"
+}

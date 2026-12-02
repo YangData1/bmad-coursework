@@ -1,0 +1,67 @@
+{
+  "story": "2.4",
+  "scope": "本故事开发自检历史；不冒称独立评审，不混入实验A最终返工统计",
+  "entries": [
+    {
+      "id": "DEV24-01",
+      "evidence": "frontend-01.log",
+      "actual": "352项中346通过、6失败；真实createAuth核实过程中短暂清空权限时过早丢掉结束上下文",
+      "fix": "仅当前已明确shared=false才清上下文；正常同人核实保留原ID，身份代次仍丢弃旧响应",
+      "retest": "frontend-02.log：352通过",
+      "classification": "2.4未接受前产品修复，非已接受实验故事done后返工"
+    },
+    {
+      "id": "TEST24-01",
+      "evidence": "backend-targeted-01.log",
+      "actual": "34项中33通过、1失败；测试在真实重审后仍提交旧profile版本1，应用正确拒绝409",
+      "fix": "测试改用重审后的profile版本2，不改应用版本规则",
+      "retest": "backend-targeted-02.log：含受影响原登记检查共86通过",
+      "classification": "新测试前置错误，不是产品缺陷或实验返工"
+    },
+    {
+      "id": "TOOL24-01",
+      "evidence": [
+        "runtime-01/demo/edge.log",
+        "runtime-02/demo/edge/keyboard-trace.json",
+        "runtime-02/demo/edge.log"
+      ],
+      "actual": "两轮Edge在ShiftTab断言失败；追加原生keydown记录显示shift=false",
+      "fix": "新脚本CDP修饰位由1（Alt）改为8（Shift），保留键盘事件记录",
+      "retest": "runtime-03/demo/edge/keyboard-trace.json确认shift=true且Tab已阻止默认，随后暴露单独取消回焦问题",
+      "classification": "新验证脚本错误，未将失败算通过"
+    },
+    {
+      "id": "DEV24-02",
+      "evidence": [
+        "runtime-03/demo/edge.log",
+        "runtime-03/demo/edge/owner/failure-0.png"
+      ],
+      "actual": "Escape能取消，但dialog异步close抢走返回本人结束按钮的焦点",
+      "fix": "取消时先关闭原生dialog，再清确认状态并在nextTick回焦，沿用已有撤销组件顺序",
+      "retest": "runtime-04、runtime-05及最终runtime-06：两模式Edge和各自重启通过；取消回焦原断言实际执行。",
+      "classification": "2.4未接受前产品修复，非已接受实验故事done后返工"
+    },
+    {
+      "id": "DEV24-03",
+      "evidence": "runtime-05/development/edge/owner/unknown-ended-empty.png",
+      "actual": "截图自检发现结束成功后还保留先前创建已保存提示，存在结果表达混淆；不是测试断言曾失败",
+      "fix": "原ID确认终态后清此前创建反馈；新增前端/Edge断言",
+      "retest": "frontend-05.log：354通过；build-04.log及runtime-06两模式/重启通过。原创建/共享代码不改，复用刚执行的影响回归。",
+      "classification": "本故事未接受前显示修正，不计已接受实验故事done后返工"
+    }
+  ],
+  "initial_read_only_locator_errors": "见start-and-plan.md末节；不是产品测试或实验返工",
+  "experiment_a_observation_until": "2026-12-07T19:56:03+08:00",
+  "experiment_final_rework_count": null,
+  "human_acceptance": null,
+  "independent_review": null,
+  "final_verification": {
+    "backend": 658,
+    "frontend": 354,
+    "build": "build-04",
+    "edge": "runtime-06",
+    "shared": "shared-regression-01",
+    "create": "usage-regression-01",
+    "manual_machine_preflight": "manual-preflight-01"
+  }
+}

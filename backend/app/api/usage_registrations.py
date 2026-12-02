@@ -29,3 +29,15 @@ def own(server_id):
 @usage_registrations_api.post('/servers/<int:server_id>/registrations')
 def create(server_id):
     return success(service.create(server_id, request.get_json()), 'REGISTRATION_CREATED', '本人使用登记已保存。'), 201
+
+
+@usage_registrations_api.get('/registrations/<registration_id>')
+def result(registration_id):
+    return success(service.read_result(registration_id, request.args))
+
+
+@usage_registrations_api.post('/registrations/<registration_id>/end')
+def end(registration_id):
+    saved, already = service.end(registration_id, request.get_json(), has_query=bool(request.args))
+    return success(saved, 'ALREADY_ENDED' if already else 'REGISTRATION_ENDED',
+                   '该原登记已结束，请核对原方式和时刻。' if already else '本人原登记已结束并保存。')

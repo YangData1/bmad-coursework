@@ -175,3 +175,103 @@ export function createUsageRegistration(auth, send = request, monotonic = () => 
   function startClock() { if (!tick) tick = setInterval(pulse, 1000) }
   return { state, canCreate, overdue, isOverdue, load, save, pulse, startClock, dispose }
 }
+
+// 结束结果与“服务器当前本人条目”分开：仅按本次原ID核对，不能用新条推断旧请求。
+export function createEndRegistration(auth, usage, send = request) {
+  const state = reactive({ confirmation: null, context: null, result: null, busy: false, uncertain: false, feedback: '' })
+  let generation = 0, disposed = false
+  const allowed = () => !disposed && auth.state.status === 'authenticated' && auth.state.permissions?.shared === true
+  const matches = context => allowed() && context?.account_id === auth.state.account?.account_id && context?.server_id === usage.state.target
+  const current = (context, stamp) => stamp === generation && matches(context) && state.context?.id === context.id &&
+    state.context.account_id === context.account_id && state.context.server_id === context.server_id
+  const canEnd = computed(() => allowed() && usage.state.status === 'ready' && usage.state.registration &&
+    !usage.state.saving && !usage.state.verifying && !state.busy && !state.uncertain)
+  function clear() { state.confirmation = null; state.context = null; state.result = null; state.uncertain = false; state.feedback = '' }
+  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared, usage.state.target], () => {
+    ++generation; state.confirmation = null
+    if (disposed || (state.context && usage.state.target !== state.context.server_id) ||
+        ['anonymous'].includes(auth.state.status) ||
+        (auth.state.account && state.context && auth.state.account.account_id !== state.context.account_id) ||
+        (auth.state.status === 'authenticated' && auth.state.permissions?.shared === false)) clear()
+    else if (auth.state.status === 'error') { state.result = null; if (state.context) { state.uncertain = true; state.feedback = unknownResult } }
+  }, { flush: 'sync' })
+  async function ask() {
+    if (!canEnd.value) return false
+    state.busy = true
+    try {
+      if (!(await usage.load()) || !allowed() || !usage.state.registration) return false
+      const registration = usage.state.registration
+      state.context = { id: registration.id, server_id: registration.server_id, account_id: registration.account_id }
+      state.result = null; state.feedback = ''
+      state.confirmation = { ...state.context, name: usage.state.server.name, login_name: auth.state.account.login_name,
+        estimate_kind: registration.estimate_kind, expected_end_at: registration.expected_end_at, change_note: registration.change_note }
+      return true
+    } finally { state.busy = false }
+  }
+  function cancel() { if (!state.busy) { state.confirmation = null } }
+  function validResult(result, context) {
+    const row = result?.registration
+    if (!row || !Object.hasOwn(row, 'ended_at') || row.id !== context.id || row.server_id !== context.server_id || row.account_id !== context.account_id ||
+        !Number.isFinite(Date.parse(result.server_now)) ||
+        (row.ended_at != null && (!Number.isFinite(Date.parse(row.ended_at)) || !['self', 'server_disabled'].includes(row.end_kind)))) throw new Error('原登记结果无效')
+    return row
+  }
+  async function finish(row, context) {
+    // 读取共享快照后才在当前目标展示结果；刷新失败仍保留已由原ID明确确认的结果。
+    await usage.load(context.server_id)
+    if (!matches(context) || state.context?.id !== context.id) return false
+    state.result = row; state.uncertain = false
+    if (row.ended_at != null) { usage.state.feedback = ''; usage.state.outcome = 'idle' }
+    state.feedback = row.ended_at == null ? '已核对：该原登记仍未结束。需要重试时，请再次打开弹窗并明确确认。' :
+      `原登记 ${row.id} 已${row.end_kind === 'self' ? '本人结束' : '因服务器停用管理关闭'}，原记录保留。`
+    return true
+  }
+  async function checkResult() {
+    if (state.busy || !state.context || !matches(state.context)) return false
+    const context = { ...state.context }; state.busy = true; state.result = null; state.uncertain = true; state.feedback = unknownResult
+    let stamp
+    try {
+      if (!(await auth.check()) || !matches(context)) return false
+      stamp = generation
+      const result = await send(`/api/registrations/${context.id}`)
+      if (!current(context, stamp)) return false
+      return await finish(validResult(result, context), context)
+    } catch {
+      if (current(context, stamp)) { state.result = null; state.uncertain = true; state.feedback = unknownResult }
+      return false
+    } finally {
+      state.busy = false
+      if (!disposed && allowed() && usage.state.status === 'idle') await usage.load()
+    }
+  }
+  async function confirm() {
+    if (!state.confirmation || state.busy || !canEnd.value || !matches(state.confirmation)) return false
+    const context = { id: state.confirmation.id, server_id: state.confirmation.server_id, account_id: state.confirmation.account_id }
+    state.confirmation = null; state.busy = true; state.result = null; state.feedback = ''
+    let sent = false, stamp
+    try {
+      if (!(await auth.check()) || !matches(context)) return false
+      stamp = generation
+      sent = true; state.uncertain = true; state.feedback = unknownResult
+      const result = await send(`/api/registrations/${context.id}/end`, { method: 'POST', body: {} })
+      if (!current(context, stamp)) return false
+      const row = validResult(result, context)
+      if (row.ended_at == null) throw new Error('结束响应未确认终态')
+      return await finish(row, context)
+    } catch (error) {
+      if (current(context, stamp)) {
+        if (rejected(error.code) || error.code === 'REGISTRATION_NOT_FOUND') {
+          state.uncertain = false; state.feedback = error.message
+          if (denied(error.code)) await auth.check()
+        } else { state.uncertain = true; state.feedback = unknownResult }
+      }
+      return false
+    } finally {
+      state.busy = false
+      if (sent && state.uncertain && state.context?.id === context.id) state.feedback = unknownResult
+      if (!disposed && allowed() && usage.state.status === 'idle') await usage.load()
+    }
+  }
+  function dispose() { disposed = true; ++generation; stop(); clear() }
+  return { state, canEnd, ask, cancel, confirm, checkResult, dispose }
+}

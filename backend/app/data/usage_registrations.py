@@ -7,6 +7,18 @@ def own_open(db, account_id, server_id):
     return dict(row) if row is not None else None
 
 
+def by_id(db, registration_id):
+    row = db.execute('SELECT * FROM registrations WHERE id=?', (registration_id,)).fetchone()
+    return dict(row) if row is not None else None
+
+
+def end_self(db, registration_id, account_id, now):
+    db.execute("UPDATE registrations SET ended_at=?,end_kind='self',end_reason='本人结束',ended_by=?,"
+               'version=version+1,updated_at=? WHERE id=? AND ended_at IS NULL',
+               (now, account_id, now, registration_id))
+    return by_id(db, registration_id)
+
+
 def shared_open(db, server_id):
     """按稳定ID取当前联系，不过滤目标资格，也不读取申请草稿。"""
     return db.execute(

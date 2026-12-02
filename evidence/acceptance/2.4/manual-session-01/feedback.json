@@ -1,0 +1,333 @@
+{
+  "story": "2.4",
+  "timezone": "Asia/Shanghai",
+  "batches": [
+    {
+      "items": [
+        "M01",
+        "M02",
+        "M03"
+      ],
+      "user_reply_verbatim": "都符合预期",
+      "scope": "针对上一批M01—M03的本人实际反馈，不推定后续项目或整体故事接受",
+      "results": [
+        {
+          "id": "M01",
+          "expected": "项目根目录，复用指定虚构副本，初始无登记且服务未运行",
+          "actual": "A确认符合预期",
+          "result": "符合预期（本人反馈）"
+        },
+        {
+          "id": "M02",
+          "expected": "8024隔离服务启动，本机查看虚构随机口令",
+          "actual": "A确认符合预期，聊天未接收口令",
+          "result": "符合预期（本人反馈）"
+        },
+        {
+          "id": "M03",
+          "expected": "owner/other专用Edge窗口分别登录Review_甲/Review_乙并显示本人身份",
+          "actual": "A确认符合预期",
+          "result": "符合预期（本人反馈）"
+        }
+      ],
+      "screenshots_provided": [],
+      "exact_user_action_time": null
+    },
+    {
+      "items": [
+        "M04",
+        "M05",
+        "M06"
+      ],
+      "feedback_recorded_at": "2026-12-03T00:04:52+08:00",
+      "timestamp_scope": "记录工具观测；不是消息准确时刻或点击时刻，页面保存时间另列",
+      "user_reply_verbatim": "1。\n\n## 我的登记\n\n本人使用登记已保存，请核对下方已保存结果。\n\n### 本人已保存的未结束登记\n\n2026/12/04 18:00:00.000（北京时间）\n\n\n\n最后更新时间：2026/12/03 00:03:03.604（北京时间）\n\n\n\n登记编号：1 · 版本：1 · 当前服务器上的本人记录\n\n2.符合预期，本人使用登记已保存，请核对下方已保存结果。\n\n### 本人已保存的未结束登记\n\n无法预计\n\n\n\n最后更新时间：2026/12/03 00:03:26.747（北京时间）\n\n\n\n登记编号：2 · 版本：1 · 当前服务器上的本人记录\n\n3.符合预期",
+      "results": [
+        {
+          "id": "M04",
+          "actor": "Review_甲",
+          "actual": "本人反馈已保存，R编号1、version1，具体预计2026/12/04 18:00:00.000（北京时间），最后更新时间2026/12/03 00:03:03.604（北京时间）",
+          "registration_id": 1,
+          "version": 1,
+          "estimate_beijing": "2026-12-04T18:00:00.000+08:00",
+          "updated_at_beijing": "2026-12-03T00:03:03.604+08:00",
+          "result": "符合预期（本人反馈和页面文字）",
+          "ac": [
+            "AC-2.4-01前置",
+            "AC-2.4-14前置"
+          ]
+        },
+        {
+          "id": "M05",
+          "actor": "Review_乙",
+          "actual": "A明确符合预期并提供已保存文字，编号2、version1、无法预计，最后更新时间2026/12/03 00:03:26.747（北京时间）；对应上一批同台两行/本人标记/甲原行保持预期",
+          "registration_id": 2,
+          "version": 1,
+          "estimate_kind": "unknown",
+          "updated_at_beijing": "2026-12-03T00:03:26.747+08:00",
+          "result": "符合预期（本人反馈和页面文字）",
+          "ac": [
+            "AC-2.4-03前置",
+            "AC-2.4-14前置"
+          ]
+        },
+        {
+          "id": "M06",
+          "actor": "Review_长资料",
+          "actual": "A明确符合预期，第三人未登记仍可查看甲乙两计划及当前联系",
+          "result": "符合预期（本人反馈）",
+          "ac": [
+            "AC-2.4-03前置",
+            "AC-2.4-14前置"
+          ]
+        }
+      ],
+      "screenshots_provided": [],
+      "human_acceptance": null
+    },
+    {
+      "items": [
+        "M07",
+        "M08",
+        "M09"
+      ],
+      "feedback_recorded_at": "2026-12-03T00:07:28+08:00",
+      "timestamp_scope": "工具观测，非准确消息/点击时刻",
+      "user_reply_verbatim": "都符合预期，不过我结束登记点击确定结束了",
+      "results": [
+        {
+          "id": "M07",
+          "actual": "A反馈确认内容符合预期",
+          "result": "符合预期（本人反馈）"
+        },
+        {
+          "id": "M08",
+          "actual": "A对键盘/取消步骤反馈符合预期；另述已确认结束，具体发生在哪次弹窗未述，不自行推断",
+          "result": "符合预期（本人反馈）"
+        },
+        {
+          "id": "M09",
+          "actual": "A对布局检查反馈符合预期；其最终主动确认结束改变了原计划本批结束后仍未结束的预期，照实保留",
+          "result": "布局符合；实际确认动作接续M10核对"
+        }
+      ],
+      "additional_action": "A实际点击确认结束本人登记；M10页面/焦点/处理状态仍需核对，不补造观察",
+      "machine_followup": "after-user-confirm-01.json：指定虚构库只读核对R1 self/version2，结束北京时间00:06:42.666；乙2原version1/未结束/更新时间00:03:26.747保持；无写请求",
+      "screenshots_provided": [],
+      "human_acceptance": null
+    },
+    {
+      "items": [
+        "M10结果核对",
+        "M11",
+        "M12a"
+      ],
+      "feedback_recorded_at": "2026-12-03T00:10:39+08:00",
+      "timestamp_scope": "记录工具观测，页面保存时刻由用户文字另列，非消息准确时刻",
+      "user_reply_verbatim": "1.符合预期\n\n2.符合预期\n\n3.\n\n## 的登记\n\n原登记 1 已本人结束，原记录保留。\n\n原登记编号：1 · 结束方式：本人结束 · 结束时间：2026/12/03 00:06:42.666（北京时间）\n\n按原登记编号核对结束结果\n\n### 本人已保存的未结束登记\n\n无法预计\n\n\n\n最后更新时间：2026/12/03 00:10:05.662（北京时间）\n\n\n\n登记编号：3 · 版本：1 · 当前服务器上的本人记录",
+      "results": [
+        {
+          "id": "M10",
+          "actual": "A明确符合预期：接续已发生的确认动作查看原登记1本人结束及原时间、本人创建入口/原ID核对；不重复确认，具体焦点或处理中瞬时轨迹未另提供",
+          "result": "符合预期（本人反馈）",
+          "ac": [
+            "AC-2.4-02",
+            "AC-2.4-03",
+            "AC-2.4-13"
+          ]
+        },
+        {
+          "id": "M11",
+          "actual": "A明确符合预期：乙及第三人刷新移除甲R1，乙2/unknown/原更新时间保持，页面不称空闲",
+          "result": "符合预期（本人反馈）",
+          "ac": [
+            "AC-2.4-03",
+            "AC-2.4-14"
+          ]
+        },
+        {
+          "id": "M12a",
+          "actual": "页面原ID核对仍为1/self/结束北京时间00:06:42.666；本人新未结束3/version1/无法预计/更新时间00:10:05.662，同页分开显示",
+          "registration_id": 3,
+          "version": 1,
+          "estimate_kind": "unknown",
+          "updated_at_beijing": "2026-12-03T00:10:05.662+08:00",
+          "original_registration_id": 1,
+          "original_ended_at_beijing": "2026-12-03T00:06:42.666+08:00",
+          "result": "符合预期（本人反馈和页面文字）",
+          "ac": [
+            "AC-2.4-03",
+            "AC-2.4-05显示及再创建",
+            "AC-2.4-11原ID核对"
+          ]
+        }
+      ],
+      "screenshots_provided": [],
+      "human_acceptance": null
+    },
+    {
+      "items": [
+        "M12b-1",
+        "M12b-2",
+        "M13a"
+      ],
+      "feedback_recorded_at": "2026-12-03T00:13:34+08:00",
+      "timestamp_scope": "工具记录时刻，非消息/点击准确时刻",
+      "user_reply_verbatim": "1.符合预期\n\n### 本人已保存的未结束登记\n\n无法预计\n\n\n\n最后更新时间：2026/12/03 00:11:56.038（北京时间）\n\n\n\n登记编号：4 · 版本：1 · 当前服务器上的本人记录\n\n2.符合预期\n\n3，符合预期",
+      "results": [
+        {
+          "id": "M12b-1",
+          "actual": "A确认另一目标unknown创建符合，页面登记4/version1/更新时间00:11:56.038",
+          "registration_id": 4,
+          "estimate_kind": "unknown",
+          "version": 1,
+          "updated_at_beijing": "2026-12-03T00:11:56.038+08:00",
+          "result": "符合预期（本人反馈/页面文字）"
+        },
+        {
+          "id": "M12b-2",
+          "actual": "A确认另一目标登记4确认结束、同页结果/空表符合预期，具体结束时间未提供",
+          "ended_at_beijing": null,
+          "result": "符合预期（本人反馈）",
+          "ac": [
+            "AC-2.4-02",
+            "AC-2.4-03"
+          ]
+        },
+        {
+          "id": "M13a",
+          "actual": "A确认主管窗口选择Review_甲，有效成员/普通成员符合；未推定撤销已执行",
+          "result": "符合预期（本人反馈/仅准备）"
+        }
+      ],
+      "screenshots_provided": [],
+      "human_acceptance": null
+    },
+    {
+      "items": [
+        "M13b",
+        "M13c",
+        "M14a"
+      ],
+      "feedback_recorded_at": "2026-12-03T00:17:40+08:00",
+      "timestamp_scope": "工具记录时刻，非消息或点击准确时刻",
+      "user_reply_verbatim": "1.2。3符合预期",
+      "results": [
+        {
+          "id": "M13b",
+          "expected": "主管核对甲后撤销普通成员资格，甲原长目标登记3保持",
+          "actual": "A对上一批第1项反馈符合预期",
+          "result": "符合预期（本人反馈）"
+        },
+        {
+          "id": "M13c",
+          "expected": "甲旧页清理共享和登记内容，显示资格变化提醒，本人资格入口可达，不误报密码变化",
+          "actual": "A对上一批第2项反馈符合预期",
+          "result": "符合预期（本人反馈）"
+        },
+        {
+          "id": "M14a",
+          "expected": "甲原账号按虚构平台及课题组重申，待审核期间不恢复资格或共享权限，主管暂不审核",
+          "actual": "A对上一批第3项反馈符合预期；未推定重审已完成",
+          "result": "符合预期（本人反馈）"
+        }
+      ],
+      "screenshots_provided": [],
+      "human_acceptance": null
+    },
+    {
+      "items": [
+        "M14b",
+        "M14c",
+        "M14d"
+      ],
+      "feedback_recorded_at": "2026-12-03T00:21:28+08:00",
+      "timestamp_scope": "工具记录时刻，非消息或点击准确时刻",
+      "user_reply_verbatim": "都符合预期",
+      "results": [
+        {
+          "id": "M14b",
+          "actor": "Review_主管",
+          "expected": "按原账号重申审核通过，仅恢复普通成员资格",
+          "actual": "A对上一批第1项反馈符合预期",
+          "result": "符合预期（本人反馈）"
+        },
+        {
+          "id": "M14c",
+          "actor": "Review_甲",
+          "expected": "有效成员、普通账号；原长目标甲3及乙2未结束且编号、计划、版本、更新时间保持，1不列未结束；3结束按钮可用且不提交",
+          "actual": "A对上一批第2项反馈符合预期",
+          "result": "符合预期（本人反馈）",
+          "ac": [
+            "AC-2.4-03",
+            "AC-2.4-12人工重申部分",
+            "AC-2.4-14"
+          ]
+        },
+        {
+          "id": "M14d",
+          "actor": "Review_甲",
+          "expected": "另一目标登记4不恢复，暂无未结束登记，不称空闲",
+          "actual": "A对上一批第3项反馈符合预期",
+          "result": "符合预期（本人反馈）",
+          "ac": [
+            "AC-2.4-03",
+            "AC-2.4-12人工重申部分"
+          ]
+        }
+      ],
+      "screenshots_provided": [],
+      "human_acceptance": null
+    },
+    {
+      "items": [
+        "M15a",
+        "M15b",
+        "M15c"
+      ],
+      "feedback_recorded_at": "2026-12-03T00:24:56.813745+08:00",
+      "timestamp_scope": "最终只读核对工具时刻，非消息或点击准确时刻",
+      "user_reply_verbatim": "1.2都符合预期，\n3也是符合预期",
+      "results": [
+        {
+          "id": "M15a",
+          "expected": "项目根终端限定stop后start，复用原虚构库，8024启动",
+          "actual": "A确认符合，终端附件保留stop与start输出",
+          "result": "符合预期（本人反馈及终端）"
+        },
+        {
+          "id": "M15b",
+          "expected": "甲乙重读原长目标3/2保持，1不列未结束；另一目标4不恢复/真空表",
+          "actual": "A确认符合；最终只读核对3/2未结束原值、1/4保留self",
+          "result": "符合预期（本人反馈及只读核对）",
+          "ac": [
+            "AC-2.4-03",
+            "AC-2.4-12",
+            "AC-2.4-14"
+          ]
+        },
+        {
+          "id": "M15c",
+          "expected": "限定stop后status为process=null，隔离数据保留",
+          "actual": "A确认符合，终端process=null且业务数据与最终只读结果完全一致",
+          "result": "符合预期（本人反馈、终端及只读核对）"
+        }
+      ],
+      "attachments": [
+        {
+          "preserved": "user-terminal-01.txt",
+          "sha256": "6de0ccb4a38ec64c0fa057a71cd3b23ea410f7ee6350df0454fd2a8cb22c3e4f",
+          "contains_private_credentials": false
+        }
+      ],
+      "machine_followup": "finalcheck.json；源码构建/保护与独立复验一致，索引原字节保持，第三连接只读核对、库字节未变",
+      "screenshots_provided": [],
+      "human_acceptance": null
+    }
+  ],
+  "next_batch": [],
+  "human_acceptance": null,
+  "story_status": "review",
+  "next_step": "展示final-acceptance-summary.md并等待A明确接受；不自动done；接受后再接续完整使用闭环和R1—R3评价",
+  "all_applicable_manual_checks_feedback_received": true
+}

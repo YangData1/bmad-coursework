@@ -1,0 +1,16 @@
+{
+  "scope": "本次Git交付准备工具失败及修正；非产品缺陷，不改既有开发/首评失败历史",
+  "attempts": [
+    {
+      "attempt": 1,
+      "command": "uv run --frozen python evidence/acceptance/2.4/prepare_git_delivery.py",
+      "exit_code": 1,
+      "actual": "safe_path的缓存目录保护断言拒绝候选清单，尚未进行过滤探针或暂存",
+      "cause": "初步只排除了0字节npm缓存标记，目录中另有3份npm调试缓存日志",
+      "correction": "把该目录全部4份缓存列为精确排除；本机原件保留，提交验证明确允许这一组本机残留；真实运行日志和失败结果仍交付",
+      "git_stage_commit_push_executed": false,
+      "product_changed": false
+    }
+  ],
+  "final_execution_result_location": "git-delivery-checks.json/worktree_verification"
+}

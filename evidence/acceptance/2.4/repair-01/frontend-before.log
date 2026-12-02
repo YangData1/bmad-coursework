@@ -1,0 +1,268 @@
+✖ R24-01 POST晚失败/return/new不污染且可继续办理 (6.8457ms)
+✖ R24-01 POST晚失败/return/empty不污染且可继续办理 (1.6468ms)
+✖ R24-01 POST晚失败/return/original不污染且可继续办理 (1.0114ms)
+✖ R24-01 POST晚失败/stay/new不污染且可继续办理 (0.96ms)
+✔ R24-01 POST晚失败/stay/empty不污染且可继续办理 (1.0367ms)
+✖ R24-01 POST晚失败/stay/original不污染且可继续办理 (0.9144ms)
+✔ R24-01 POST晚失败/dispose/new不污染且可继续办理 (0.6486ms)
+✔ R24-01 POST晚失败/dispose/empty不污染且可继续办理 (0.6853ms)
+✔ R24-01 POST晚失败/dispose/original不污染且可继续办理 (0.5395ms)
+✖ R24-01 POST晚失败/account-return/new不污染且可继续办理 (0.7224ms)
+✖ R24-01 POST晚失败/account-return/empty不污染且可继续办理 (0.7334ms)
+✖ R24-01 POST晚失败/account-return/original不污染且可继续办理 (0.7788ms)
+✖ R24-01 GET晚失败/return/new不污染且可继续办理 (1.1166ms)
+✖ R24-01 GET晚失败/return/empty不污染且可继续办理 (1.9107ms)
+✖ R24-01 GET晚失败/return/original不污染且可继续办理 (1.2066ms)
+✖ R24-01 GET晚失败/stay/new不污染且可继续办理 (0.7751ms)
+✔ R24-01 GET晚失败/stay/empty不污染且可继续办理 (0.8474ms)
+✖ R24-01 GET晚失败/stay/original不污染且可继续办理 (0.8855ms)
+✔ R24-01 GET晚失败/dispose/new不污染且可继续办理 (0.6151ms)
+✔ R24-01 GET晚失败/dispose/empty不污染且可继续办理 (0.5071ms)
+✔ R24-01 GET晚失败/dispose/original不污染且可继续办理 (0.507ms)
+✖ R24-01 GET晚失败/account-return/new不污染且可继续办理 (0.5902ms)
+✖ R24-01 GET晚失败/account-return/empty不污染且可继续办理 (0.7705ms)
+✖ R24-01 GET晚失败/account-return/original不污染且可继续办理 (0.6474ms)
+✔ R24-01 POST当前上下文晚失败仍有原ID核对且不重放 (0.9218ms)
+✔ R24-01 GET当前上下文晚失败仍有原ID核对且不重放 (0.6786ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 10
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.8691
+
+✖ failing tests:
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 POST晚失败/return/new不污染且可继续办理 (6.8457ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:172:16)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 POST晚失败/return/empty不污染且可继续办理 (1.6468ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:172:16)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 POST晚失败/return/original不污染且可继续办理 (1.0114ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:172:16)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 POST晚失败/stay/new不污染且可继续办理 (0.96ms)
+  TypeError: Cannot read properties of null (reading 'id')
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:181:53)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 POST晚失败/stay/original不污染且可继续办理 (0.9144ms)
+  TypeError: Cannot read properties of null (reading 'id')
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:181:53)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 POST晚失败/account-return/new不污染且可继续办理 (0.7224ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:172:16)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 POST晚失败/account-return/empty不污染且可继续办理 (0.7334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:172:16)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 POST晚失败/account-return/original不污染且可继续办理 (0.7788ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:172:16)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 GET晚失败/return/new不污染且可继续办理 (1.1166ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:172:16)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 GET晚失败/return/empty不污染且可继续办理 (1.9107ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:172:16)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 GET晚失败/return/original不污染且可继续办理 (1.2066ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:172:16)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 GET晚失败/stay/new不污染且可继续办理 (0.7751ms)
+  TypeError: Cannot read properties of null (reading 'id')
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:181:53)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 GET晚失败/stay/original不污染且可继续办理 (0.8855ms)
+  TypeError: Cannot read properties of null (reading 'id')
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:181:53)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 GET晚失败/account-return/new不污染且可继续办理 (0.5902ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:172:16)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 GET晚失败/account-return/empty不污染且可继续办理 (0.7705ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:172:16)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 GET晚失败/account-return/original不污染且可继续办理 (0.6474ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:172:16)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

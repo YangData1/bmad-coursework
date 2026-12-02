@@ -1,0 +1,82 @@
+✔ 真实createAuth核实后打开目标，取消零写；确认后刷新共享表并保留原ID结果 (5.0652ms)
+✔ 丢响应原ID核对，已提交=true；不以当前新条/空表推断，不自动重放 (1.9287ms)
+✔ 丢响应原ID核对，已提交=false；不以当前新条/空表推断，不自动重放 (1.1129ms)
+✔ 并发连点仅一次POST，晚R结果不移除刷新读回的新N (3.2133ms)
+✔ 结束晚响应遇target不回填原目标 (0.7072ms)
+✔ 结束晚响应遇revoked不回填原目标 (0.3434ms)
+✔ 结束晚响应遇account不回填原目标 (0.4468ms)
+✔ 结束晚响应遇anonymous不回填原目标 (0.34ms)
+✔ 结束晚响应遇dispose不回填原目标 (0.3761ms)
+✔ 弹窗打开后切目标/核实失权关闭；未核实目标禁止弹窗 (0.5351ms)
+✔ DATABASE_BUSY确定拒绝不报成功不重放 (0.4989ms)
+✔ CSRF_INVALID确定拒绝不报成功不重放 (0.5617ms)
+✔ VALIDATION_ERROR确定拒绝不报成功不重放 (0.4094ms)
+✔ FORBIDDEN确定拒绝不报成功不重放 (0.409ms)
+✔ 生命周期核实打断POST响应时保持未确认，之后只读原ID核对 (2.518ms)
+✔ 原ID核对返回其他ID不能当作成功，保留未知状态 (0.6824ms)
+✔ 核对缺少终态字段时不能误称仍未结束 (0.6297ms)
+✔ 原ID只读核对被新身份核实打断后保留未知且恢复可重试页面 (0.9737ms)
+✔ R24-01 POST晚失败/return/new不污染且可继续办理 (1.6484ms)
+✔ R24-01 POST晚失败/return/empty不污染且可继续办理 (0.6882ms)
+✔ R24-01 POST晚失败/return/original不污染且可继续办理 (0.7251ms)
+✖ R24-01 POST晚失败/stay/new不污染且可继续办理 (0.7533ms)
+✔ R24-01 POST晚失败/stay/empty不污染且可继续办理 (0.9982ms)
+✖ R24-01 POST晚失败/stay/original不污染且可继续办理 (0.515ms)
+✔ R24-01 POST晚失败/dispose/new不污染且可继续办理 (0.5311ms)
+✔ R24-01 POST晚失败/dispose/empty不污染且可继续办理 (0.3726ms)
+✔ R24-01 POST晚失败/dispose/original不污染且可继续办理 (0.4511ms)
+✔ R24-01 POST晚失败/account-return/new不污染且可继续办理 (0.6628ms)
+✔ R24-01 POST晚失败/account-return/empty不污染且可继续办理 (0.5638ms)
+✔ R24-01 POST晚失败/account-return/original不污染且可继续办理 (0.6228ms)
+✔ R24-01 GET晚失败/return/new不污染且可继续办理 (0.6868ms)
+✔ R24-01 GET晚失败/return/empty不污染且可继续办理 (0.7257ms)
+✔ R24-01 GET晚失败/return/original不污染且可继续办理 (1.6645ms)
+✖ R24-01 GET晚失败/stay/new不污染且可继续办理 (0.6801ms)
+✔ R24-01 GET晚失败/stay/empty不污染且可继续办理 (0.7191ms)
+✖ R24-01 GET晚失败/stay/original不污染且可继续办理 (0.6512ms)
+✔ R24-01 GET晚失败/dispose/new不污染且可继续办理 (0.6278ms)
+✔ R24-01 GET晚失败/dispose/empty不污染且可继续办理 (0.5045ms)
+✔ R24-01 GET晚失败/dispose/original不污染且可继续办理 (0.4569ms)
+✔ R24-01 GET晚失败/account-return/new不污染且可继续办理 (0.6039ms)
+✔ R24-01 GET晚失败/account-return/empty不污染且可继续办理 (0.6012ms)
+✔ R24-01 GET晚失败/account-return/original不污染且可继续办理 (0.7603ms)
+✔ R24-01 POST当前上下文晚失败仍有原ID核对且不重放 (0.6388ms)
+✔ R24-01 GET当前上下文晚失败仍有原ID核对且不重放 (0.6526ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 40
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.084
+
+✖ failing tests:
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 POST晚失败/stay/new不污染且可继续办理 (0.7533ms)
+  TypeError: Cannot read properties of null (reading 'id')
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:181:53)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 POST晚失败/stay/original不污染且可继续办理 (0.515ms)
+  TypeError: Cannot read properties of null (reading 'id')
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:181:53)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 GET晚失败/stay/new不污染且可继续办理 (0.6801ms)
+  TypeError: Cannot read properties of null (reading 'id')
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:181:53)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at frontend\tests\end-registrations.test.js:148:7
+✖ R24-01 GET晚失败/stay/original不污染且可继续办理 (0.6512ms)
+  TypeError: Cannot read properties of null (reading 'id')
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/end-registrations.test.js:181:53)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

@@ -1,0 +1,37 @@
+{
+  "finding": "R24-01",
+  "original_review": "evidence/reviews/2.4/round-01/report.md",
+  "original_conclusion": "需修改",
+  "original_files_policy": "原首评、开发交付及全部失败历史保持原字节，修复另建证据；不自行关闭",
+  "entries": [
+    {
+      "id": "R24-01-BEFORE-EDGE",
+      "evidence": "edge-before/demo/edge/result.json",
+      "actual": "直接运行原评审Edge脚本，新虚构环境真实结束R→新建N→Vue路由S到T再回S→晚失败，原ID核对按钮0、结束禁用，普通刷新仍不能恢复",
+      "meaning_of_exit_zero": "原脚本预期观察缺陷；退出0和reproduced=true是成功复现缺陷，不是产品通过"
+    },
+    {
+      "id": "R24-01-BEFORE-MODEL",
+      "evidence": ["frontend-before.log", "corrected-tests-before.log"],
+      "actual": "首轮新增26项中10通过16失败，含4项新测试目标T响应混入S记录的前置错误；修正前置后，将同组测试运行于隔离修前原字节模型，26项中14通过12失败（POST/GET各覆盖新N、无N和原R，目标往返/账号往返）",
+      "repair": "产品异常与成功响应统一检查generation及现存原ID/归属/目标上下文；不改变测试预期迁就实现"
+    },
+    {
+      "id": "TEST24-REPAIR-01",
+      "evidence": ["frontend-targeted-after.log", "frontend-targeted-after-02.log"],
+      "actual": "第一次修后定向仍4项失败，读取了null.id；定位为新增stay分支测试给T返回S登记，应用正确拒绝响应",
+      "correction": "目标T返回空登记，保持S对应新N/原R仅在返回S后恢复；修后完整44项结束模型通过。随后全前端380通过"
+    },
+    {
+      "id": "TOOL24-REPAIR-01",
+      "evidence": ["edge-after/demo/edge/result.json", "edge-after/demo/edge/owner/failure.png"],
+      "actual": "新增Edge脚本先完成8场景，在current正向对照中过早读取Vue渲染结果，断言当前未知应有原ID入口失败；失败截图显示稍后入口已出现",
+      "correction": "等待详情及未知/原ID按钮完成渲染后再读页面；不修改产品断言。edge-after-02两模式各18场景通过，记录第三连接"
+    }
+  ],
+  "finding_status": "开发修复待原评审独立复验；未关闭",
+  "human_acceptance": null,
+  "experiment_a_until": "2026-12-07T19:56:03+08:00",
+  "experiment_a_final_rework_count": null,
+  "experiment_classification": "2.4未正式接受前修复；本轮没有证实已接受的1.7/2.1原缺陷，不计为其done后返工，不结算最终次数"
+}

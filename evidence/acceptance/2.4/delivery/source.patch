@@ -1,0 +1,1259 @@
+diff --git a/backend/app/api/usage_registrations.py b/backend/app/api/usage_registrations.py
+--- a/backend/app/api/usage_registrations.py
++++ b/backend/app/api/usage_registrations.py
+@@ -29,3 +29,15 @@
+ @usage_registrations_api.post('/servers/<int:server_id>/registrations')
+ def create(server_id):
+     return success(service.create(server_id, request.get_json()), 'REGISTRATION_CREATED', '本人使用登记已保存。'), 201
++
++
++@usage_registrations_api.get('/registrations/<registration_id>')
++def result(registration_id):
++    return success(service.read_result(registration_id, request.args))
++
++
++@usage_registrations_api.post('/registrations/<registration_id>/end')
++def end(registration_id):
++    saved, already = service.end(registration_id, request.get_json(), has_query=bool(request.args))
++    return success(saved, 'ALREADY_ENDED' if already else 'REGISTRATION_ENDED',
++                   '该原登记已结束，请核对原方式和时刻。' if already else '本人原登记已结束并保存。')
+diff --git a/backend/app/data/usage_registrations.py b/backend/app/data/usage_registrations.py
+--- a/backend/app/data/usage_registrations.py
++++ b/backend/app/data/usage_registrations.py
+@@ -5,6 +5,18 @@
+     row = db.execute('SELECT * FROM registrations WHERE account_id=? AND server_id=? AND ended_at IS NULL',
+                      (account_id, server_id)).fetchone()
+     return dict(row) if row is not None else None
++
++
++def by_id(db, registration_id):
++    row = db.execute('SELECT * FROM registrations WHERE id=?', (registration_id,)).fetchone()
++    return dict(row) if row is not None else None
++
++
++def end_self(db, registration_id, account_id, now):
++    db.execute("UPDATE registrations SET ended_at=?,end_kind='self',end_reason='本人结束',ended_by=?,"
++               'version=version+1,updated_at=? WHERE id=? AND ended_at IS NULL',
++               (now, account_id, now, registration_id))
++    return by_id(db, registration_id)
+ 
+ 
+ def shared_open(db, server_id):
+diff --git a/backend/app/services/usage_registrations.py b/backend/app/services/usage_registrations.py
+--- a/backend/app/services/usage_registrations.py
++++ b/backend/app/services/usage_registrations.py
+@@ -1,4 +1,4 @@
+-"""本人使用登记：锁内复核，最外层唯一事务，不执行未来更新或结束操作。"""
++"""本人使用登记：锁内复核，最外层唯一事务，按原ID终结。"""
+ 
+ from datetime import datetime, timezone
+ import re
+@@ -115,3 +115,42 @@
+                     exists(existing, now)
+             raise
+         return {'registration': serialize(row), 'server_now': iso(now)}
++
++
++def own_by_id(db, account, registration_id):
++    if not re.fullmatch(r'[1-9][0-9]*', registration_id) or len(registration_id) > 19 or int(registration_id) > 9223372036854775807:
++        raise RegistrationError('VALIDATION_ERROR', '请核对原登记编号。')
++    row = data.by_id(db, int(registration_id))
++    if row is None:
++        raise RegistrationError('REGISTRATION_NOT_FOUND', '未找到该登记，请核对原登记编号。', 404)
++    if row['account_id'] != account['id']:
++        raise RegistrationError('FORBIDDEN', '只能办理或核对本人的原登记。', 403)
++    return row
++
++
++def read_result(registration_id, parameters):
++    db = get_db()
++    with transaction(db, write=False):
++        account = require_scope(db, 'shared')
++        if parameters:
++            raise RegistrationError('VALIDATION_ERROR', '结果核对不接受额外查询字段。')
++        row = own_by_id(db, account, registration_id)
++        return {'registration': serialize(row), 'server_now': iso(now_ms())}
++
++
++def end(registration_id, payload, *, has_query=False):
++    db = get_db()
++    with transaction(db):
++        account = require_scope(db, 'shared')
++        row = own_by_id(db, account, registration_id)
++        if has_query:
++            raise RegistrationError('VALIDATION_ERROR', '结束不接受额外查询字段。')
++        if isinstance(payload, dict) and set(payload) & {'account_id', 'role', 'end_kind', 'ended_by', 'ended_at'}:
++            raise RegistrationError('FORBIDDEN', '本人及结束方式、操作者和时刻均由服务端核对。', 403)
++        if payload != {}:
++            raise RegistrationError('VALIDATION_ERROR', '结束只接受确认原登记的空对象，不提交计划或版本。')
++        if row['ended_at'] is not None:
++            return {'registration': serialize(row), 'server_now': iso(now_ms())}, True
++        now = now_ms()
++        row = data.end_self(db, row['id'], account['id'], now)
++        return {'registration': serialize(row), 'server_now': iso(now)}, False
+diff --git a/backend/tests/test_end_registrations.py b/backend/tests/test_end_registrations.py
+--- /dev/null
++++ b/backend/tests/test_end_registrations.py
+@@ -0,0 +1,171 @@
++"""2.4：实际创建/共享→原ID终结，逐字段数据库与授权核对。"""
++import json
++import sqlite3
++import pytest
++from app.data.database import opened, transaction
++from app.data import usage_registrations as data
++from app.services import usage_registrations as service
++from test_auth import register, login
++from test_membership_review import setup, post as review
++from test_membership import post as apply
++from test_membership_revocation import revoke
++from test_password_reset import grant, complete
++from test_usage_registrations import usage, post, rows, FUTURE
++
++
++def end(client, rid, payload=None, *, csrf=True):
++    headers = {'X-CSRFToken': client.get('/api/auth/csrf').json['data']['csrf_token']} if csrf else {}
++    return client.post(f'/api/registrations/{rid}/end', json={} if payload is None else payload, headers=headers)
++
++
++@pytest.mark.parametrize('kind', ['future', 'past', 'unknown'])
++def test_real_end_shared_removal_repeat_new_id_and_old_request(usage, app, monkeypatch, kind):
++    head, clients, accounts, sid, _ = usage
++    owner, viewer = clients[:2]
++    monkeypatch.setattr(service, 'now_ms', lambda: 1800000000000)
++    r = post(owner, sid, FUTURE if kind != 'unknown' else None).json['data']['registration']
++    other = post(viewer, sid).json['data']['registration']
++    assert len(viewer.get(f'/api/servers/{sid}').json['data']['plans']) == 2
++    before = rows(app)
++    now = 4000000000000 if kind == 'past' else 1800000000001
++    monkeypatch.setattr(service, 'now_ms', lambda: now)
++    result = end(owner, r['id'])
++    assert result.status_code == 200 and result.json['code'] == 'REGISTRATION_ENDED'
++    ended = result.json['data']['registration']
++    assert ended['ended_at'] == ended['updated_at'] == service.iso(now)
++    assert ended['version'] == 2 and ended['end_kind'] == 'self' and ended['end_reason'] == '本人结束'
++    assert ended['ended_by'] == accounts[0]['id']
++    for key in ['id', 'account_id', 'server_id', 'estimate_kind', 'expected_end_at', 'change_note', 'created_at']:
++        assert ended[key] == r[key]
++    for actor in [owner, viewer]:
++        plans = actor.get(f'/api/servers/{sid}').json['data']['plans']
++        assert [p['id'] for p in plans] == [other['id']]
++    frozen = rows(app)
++    assert frozen[1] == before[1]
++    assert end(owner, r['id']).json['code'] == 'ALREADY_ENDED'
++    assert owner.get(f'/api/registrations/{r["id"]}').json['data']['registration'] == ended
++    assert rows(app) == frozen
++    n = post(owner, sid).json['data']['registration']
++    assert n['id'] != r['id']
++    after = rows(app)
++    assert end(owner, r['id']).json['data']['registration'] == ended and rows(app) == after
++    assert owner.get(f'/api/servers/{sid}').json['data']['registration'] == n
++    assert end(viewer, other['id']).status_code == 200
++    assert end(owner, n['id']).status_code == 200
++    assert viewer.get(f'/api/servers/{sid}').json['data']['plans'] == []
++    print('AC02/03/05/14真实创建→共享→结束→重复→新建→旧ID请求；', kind)
++
++
++@pytest.mark.parametrize('identity', ['anonymous', 'none', 'pending', 'rejected', 'revoked', 'reapply_pending', 'reapply_rejected', 'reset'])
++def test_nfr1_end_and_result_current_identity_zero_leak(usage, app, identity):
++    head, clients, accounts, sid, _ = usage
++    actor = clients[0]
++    rid = post(actor, sid, FUTURE).json['data']['registration']['id']
++    assert actor.get(f'/api/registrations/{rid}').status_code == 200
++    expected = 403
++    if identity == 'anonymous': actor = app.test_client(); expected = 401
++    elif identity == 'none':
++        actor = app.test_client(); register(app, actor, login_name='End_None', email='end-none@example.org')
++        assert login(actor, 'End_None').status_code == 200
++    elif identity in ['pending', 'rejected']:
++        actor = clients[2]
++        if identity == 'rejected': assert review(head, accounts[2]['id'], 'rejected', reason='虚构待核对').status_code == 200
++    elif identity == 'reset':
++        reset = app.test_client(); _, _, capability = grant(app, reset, accounts[0]['email'])
++        assert complete(reset, capability).status_code == 200
++        expected = 401
++    else:
++        assert revoke(head, accounts[0]['id']).status_code == 200
++        if identity.startswith('reapply'):
++            assert apply(actor, {'platform_account': 'Platform14_0', 'research_group': '虚构重申', 'expected_version': 2}).status_code == 200
++            if identity == 'reapply_rejected': assert review(head, accounts[0]['id'], 'rejected', version=3, reason='虚构待补正').status_code == 200
++    before = rows(app)
++    checks = []
++    for target in [rid, 999999]:
++        for response in [actor.get(f'/api/registrations/{target}'), end(actor, target)]:
++            assert response.status_code == expected and not response.json.get('data')
++            assert response.headers['Cache-Control'] == 'no-store'
++            assert all(marker not in response.text for marker in [accounts[0]['email'], '虚构申请组0', '2090-01-01T19:04:05.123Z'])
++            checks.append(dict(status=response.status_code, code=response.json['code'], registration=0, group=0, email=0))
++    assert rows(app) == before
++    print('END_NFR1 ' + json.dumps(dict(identity=identity, positive_id=rid, requests=checks), ensure_ascii=False))
++
++
++@pytest.mark.parametrize('role', ['member', 'admin', 'head'])
++def test_even_managers_cannot_end_or_read_others(usage, app, role):
++    head, clients, accounts, sid, _ = usage
++    rid = post(clients[0], sid).json['data']['registration']['id']
++    actor = head if role == 'head' else clients[1]
++    if role == 'admin':
++        with opened(app.config['DATABASE_PATH']) as db:
++            db.execute("UPDATE accounts SET management_role='admin' WHERE id=?", (accounts[1]['id'],))
++    before = rows(app)
++    for response in [actor.get(f'/api/registrations/{rid}'), end(actor, rid)]:
++        assert response.status_code == 403 and not response.json.get('data')
++    assert rows(app) == before
++
++
++@pytest.mark.parametrize('payload', [{'account_id': 1}, {'role': 'head'}, {'end_kind': 'server_disabled'},
++    {'ended_by': 1}, {'ended_at': 1}, {'end_reason': '伪造'}, {'expected_version': 1}, [], {'expected_end_at': '2090'}])
++def test_forged_fields_never_written(usage, app, payload):
++    client, sid = usage[1][0], usage[3]
++    rid = post(client, sid).json['data']['registration']['id']; before = rows(app)
++    assert end(client, rid, payload).status_code in [403, 422] and rows(app) == before
++
++
++def test_ids_csrf_get_no_write_and_old_version_tolerated(usage, app):
++    owner, sid = usage[1][0], usage[3]
++    rid = post(owner, sid).json['data']['registration']['id']; before = rows(app)
++    for value in ['0', '-1', 'x', '1.2', '9223372036854775808']:
++        assert end(owner, value).status_code == 422
++        assert owner.get(f'/api/registrations/{value}').status_code == 422
++    assert end(owner, 999999).status_code == 404
++    assert owner.get('/api/registrations/999999').status_code == 404
++    assert end(owner, rid, csrf=False).json['code'] == 'CSRF_INVALID'
++    assert owner.post(f'/api/registrations/{rid}/end', json={}, headers={'X-CSRFToken': 'bad'}).status_code == 422
++    assert owner.get(f'/api/registrations/{rid}?account_id=1').status_code == 422
++    token = owner.get('/api/auth/csrf').json['data']['csrf_token']
++    assert owner.post(f'/api/registrations/{rid}/end?role=head', json={}, headers={'X-CSRFToken': token}).status_code == 422
++    assert rows(app) == before
++    # 仅合法旧计划版本前置，不充当尚未交付的2.5真实更新。
++    with opened(app.config['DATABASE_PATH']) as db:
++        db.execute('UPDATE registrations SET version=7,change_note=? WHERE id=?', ('虚构较新计划', rid))
++    newer = rows(app)[0]
++    assert end(owner, rid).status_code == 200
++    ended = rows(app)[0]
++    assert ended['version'] == 8 and ended['change_note'] == newer['change_note']
++    assert owner.get(f'/api/registrations/{rid}').headers['Cache-Control'] == 'no-store'
++    frozen = rows(app)
++    assert end(owner, rid).json['code'] == 'ALREADY_ENDED' and rows(app) == frozen
++
++
++def test_server_disabled_repeat_keeps_legal_original_terminal_fixture(usage, app):
++    owner, sid = usage[1][0], usage[3]
++    rid = post(owner, sid).json['data']['registration']['id']
++    with opened(app.config['DATABASE_PATH']) as db:
++        db.execute("UPDATE registrations SET ended_at=updated_at+1,end_kind='server_disabled',end_reason='服务器停用',ended_by=?,version=version+1 WHERE id=?", (usage[4]['id'], rid))
++    before = rows(app)
++    assert end(owner, rid).json['code'] == 'ALREADY_ENDED' and rows(app) == before
++    assert owner.get(f'/api/registrations/{rid}').json['data']['registration']['end_kind'] == 'server_disabled'
++
++
++def test_write_fault_busy_and_constraint_roll_back_whole_original(usage, app, monkeypatch):
++    owner, sid = usage[1][0], usage[3]
++    rid = post(owner, sid, FUTURE).json['data']['registration']['id']; before = rows(app)
++    original = data.end_self
++    def broken(*args):
++        original(*args)
++        raise sqlite3.OperationalError('虚构提交前故障')
++    monkeypatch.setattr(data, 'end_self', broken)
++    assert end(owner, rid).json['code'] == 'DATABASE_UNAVAILABLE' and rows(app) == before
++    def invalid(db, *_args):
++        db.execute('UPDATE registrations SET ended_at=1 WHERE id=?', (rid,))
++    monkeypatch.setattr(data, 'end_self', invalid)
++    assert end(owner, rid).json['code'] == 'INTERNAL_ERROR' and rows(app) == before
++    monkeypatch.setattr(data, 'end_self', original)
++    app.config['DB_BUSY_TIMEOUT_MS'] = 10
++    with opened(app.config['DATABASE_PATH']) as blocker, transaction(blocker):
++        response = end(owner, rid)
++        assert response.status_code == 503 and response.json['code'] == 'DATABASE_BUSY'
++    assert rows(app) == before
++    assert end(owner, rid).status_code == 200
+diff --git a/backend/tests/test_end_registrations_concurrency.py b/backend/tests/test_end_registrations_concurrency.py
+--- /dev/null
++++ b/backend/tests/test_end_registrations_concurrency.py
+@@ -0,0 +1,113 @@
++"""同库、独立请求/连接、可控重叠和第三连接：结束/创建及身份提交先后。"""
++from concurrent.futures import ThreadPoolExecutor
++from threading import Barrier, Event, get_ident
++import json
++import time
++import pytest
++from app.data.database import opened
++from app.data import usage_registrations as data
++from app.services import usage_registrations as service
++from test_auth import login
++from test_membership_review import setup
++from test_membership_revocation import revoke
++from test_password_reset import grant, complete
++from test_usage_registrations import usage, post, rows
++from test_end_registrations import end
++
++
++@pytest.mark.parametrize('initially_ended', [False, True])
++def test_two_independent_end_requests_one_terminal_and_repeat(usage, app, monkeypatch, initially_ended):
++    owner, account, sid = usage[1][0], usage[2][0], usage[3]
++    rid = post(owner, sid).json['data']['registration']['id']
++    if initially_ended:
++        assert end(owner, rid).status_code == 200
++    before = rows(app)
++    other = app.test_client(); assert login(other, account['login_name']).status_code == 200
++    barrier = Barrier(2); original = service.get_db; connections = []; trace = []
++    def synchronized():
++        db = original(); connections.append(db)
++        trace.append(dict(connection=id(db), thread=get_ident(), phase='connected', ns=time.monotonic_ns()))
++        db.set_trace_callback(lambda sql: trace.append(dict(connection=id(db), phase=sql, ns=time.monotonic_ns())) if sql in ['BEGIN IMMEDIATE', 'COMMIT', 'ROLLBACK'] else None)
++        barrier.wait(10); return db
++    monkeypatch.setattr(service, 'get_db', synchronized)
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        futures = [pool.submit(end, actor, rid) for actor in [owner, other]]
++        results = [f.result(15) for f in futures]
++    assert sorted(r.json['code'] for r in results) == (['ALREADY_ENDED', 'ALREADY_ENDED'] if initially_ended else ['ALREADY_ENDED', 'REGISTRATION_ENDED'])
++    assert results[0].json['data']['registration'] == results[1].json['data']['registration']
++    assert len({id(c) for c in connections}) == 2 and len({t['thread'] for t in trace if t['phase'] == 'connected'}) == 2
++    with opened(app.config['DATABASE_PATH']) as third:
++        assert id(third) not in {id(c) for c in connections}
++        stored = [dict(r) for r in third.execute('SELECT * FROM registrations')]
++        assert len(stored) == 1 and stored[0]['version'] == 2 and stored[0]['end_kind'] == 'self'
++        assert not third.execute('PRAGMA foreign_key_check').fetchall()
++        if initially_ended: assert stored == before
++    print('END_CONCURRENCY ' + json.dumps(dict(trace=trace, codes=[r.json['code'] for r in results], stored=stored), ensure_ascii=False))
++
++
++@pytest.mark.parametrize('first', ['create', 'end'])
++def test_end_create_real_lock_order(usage, app, monkeypatch, first):
++    owner, sid = usage[1][0], usage[3]
++    rid = post(owner, sid).json['data']['registration']['id']
++    other = app.test_client(); assert login(other, usage[2][0]['login_name']).status_code == 200
++    held, release, waiting = Event(), Event(), Event()
++    original_get = service.get_db; original_own = data.own_open; original_end = data.end_self
++    trace, connections = [], []
++    def get_db():
++        db = original_get(); connections.append(db)
++        db.set_trace_callback(lambda sql: (trace.append(dict(connection=id(db), sql=sql, ns=time.monotonic_ns())), waiting.set() if held.is_set() and sql == 'BEGIN IMMEDIATE' else None) if sql in ['BEGIN IMMEDIATE', 'COMMIT', 'ROLLBACK'] else None)
++        return db
++    def pause(): held.set(); assert release.wait(10)
++    def own(*args):
++        row = original_own(*args)
++        if first == 'create': pause()
++        return row
++    def end_self(*args):
++        row = original_end(*args)
++        if first == 'end': pause()
++        return row
++    monkeypatch.setattr(service, 'get_db', get_db)
++    monkeypatch.setattr(data, 'own_open', own); monkeypatch.setattr(data, 'end_self', end_self)
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        a = pool.submit(post, other, sid) if first == 'create' else pool.submit(end, owner, rid)
++        try:
++            assert held.wait(5)
++            b = pool.submit(end, owner, rid) if first == 'create' else pool.submit(post, other, sid)
++            assert waiting.wait(5)
++        finally: release.set()
++        responses = [a.result(15), b.result(15)]
++    assert len({id(c) for c in connections}) == 2
++    assert [r.json['code'] for r in responses] == (['REGISTRATION_EXISTS', 'REGISTRATION_ENDED'] if first == 'create' else ['REGISTRATION_ENDED', 'REGISTRATION_CREATED'])
++    saved = rows(app)
++    assert saved[0]['id'] == rid and saved[0]['end_kind'] == 'self'
++    assert len(saved) == (1 if first == 'create' else 2)
++    assert len([r for r in saved if r['ended_at'] is None]) == (0 if first == 'create' else 1)
++    print('END_CREATE_ORDER ' + json.dumps(dict(first=first, trace=trace, codes=[r.json['code'] for r in responses], third_connection_rows=saved), ensure_ascii=False))
++
++
++@pytest.mark.parametrize('change', ['revoke', 'reset'])
++@pytest.mark.parametrize('first', ['identity', 'end'])
++def test_real_identity_api_before_or_after_end_transaction(usage, app, monkeypatch, change, first):
++    head, clients, accounts, sid, _ = usage
++    owner = clients[0]; rid = post(owner, sid).json['data']['registration']['id']
++    entered, release = Event(), Event(); original = service.get_db
++    def waiting():
++        db = original(); entered.set(); assert release.wait(10); return db
++    def identity():
++        if change == 'revoke': assert revoke(head, accounts[0]['id']).status_code == 200
++        else:
++            reset = app.test_client(); _, _, capability = grant(app, reset, accounts[0]['email'])
++            assert complete(reset, capability).status_code == 200
++    before = rows(app)
++    if first == 'identity':
++        monkeypatch.setattr(service, 'get_db', waiting)
++        with ThreadPoolExecutor(max_workers=1) as pool:
++            pending = pool.submit(end, owner, rid)
++            try: assert entered.wait(5); identity()
++            finally: release.set()
++            response = pending.result(15)
++        assert response.status_code == (403 if change == 'revoke' else 401) and rows(app) == before
++    else:
++        assert end(owner, rid).status_code == 200
++        frozen = rows(app); identity(); assert rows(app) == frozen
++    print('END_IDENTITY_ORDER', first, change, '真实API先后及第三连接核对通过')
+diff --git a/backend/tests/test_end_registrations_continuity.py b/backend/tests/test_end_registrations_continuity.py
+--- /dev/null
++++ b/backend/tests/test_end_registrations_continuity.py
+@@ -0,0 +1,55 @@
++"""真实self终态与未结束N，经已交付身份维护/再创建/重启保持。"""
++from app import create_app
++from app.data.database import opened
++from test_auth import login
++from test_membership_review import setup, post as review
++from test_membership import post as apply
++from test_membership_revocation import revoke
++from test_member_profile import post as profile_post
++from test_email_change import start as email_start, post as email_post, binding
++from test_password_reset import grant, complete, NEW_PASSWORD
++from test_servers import post as server_post
++from test_usage_registrations import usage, post, rows, FUTURE
++from test_end_registrations import end
++
++
++def test_actual_terminal_reapplication_profile_email_reset_new_and_restart(usage, app):
++    head, clients, accounts, sid, _ = usage
++    owner, account = clients[0], accounts[0]
++    rid = post(owner, sid, FUTURE).json['data']['registration']['id']
++    assert end(owner, rid).status_code == 200
++    other_sid = server_post(head, {'name': '虚构未结束保留目标24'}).json['data']['server']['id']
++    assert post(owner, other_sid).status_code == 201
++    original = rows(app)
++    assert revoke(head, account['id']).status_code == 200
++    assert end(owner, rid).status_code == 403
++    assert apply(owner, {'platform_account': 'Platform14_0', 'research_group': '虚构重申24', 'expected_version': 2}).status_code == 200
++    assert owner.get(f'/api/registrations/{rid}').status_code == 403
++    assert review(head, account['id'], 'rejected', version=3, reason='虚构补正').status_code == 200
++    assert apply(owner, {'platform_account': 'Platform14_0', 'research_group': '虚构重审24', 'expected_version': 4}).status_code == 200
++    assert review(head, account['id'], version=5).status_code == 200
++    assert rows(app) == original
++    assert owner.get(f'/api/servers/{sid}').json['data']['registration'] is None
++    assert owner.get(f'/api/servers/{other_sid}').json['data']['registration']['id'] == original[1]['id']
++    assert profile_post(head, account['id'], 'EndCurrent24', '虚构核对24', version=2).status_code == 200
++    flow, code = email_start(app, owner, 'end-current24@example.org')
++    assert email_post(owner, 'complete', binding(flow, code)).status_code == 200
++    reset = app.test_client(); _, _, capability = grant(app, reset, 'end-current24@example.org')
++    assert complete(reset, capability).status_code == 200
++    assert owner.get(f'/api/registrations/{rid}').status_code == 401
++    assert login(owner, 'end-current24@example.org', NEW_PASSWORD).status_code == 200
++    assert rows(app) == original
++    assert owner.get(f'/api/registrations/{rid}').json['data']['registration']['end_kind'] == 'self'
++    new = post(owner, sid).json['data']['registration']
++    assert new['id'] != rid and rows(app)[:2] == original
++    frozen = rows(app)
++    assert end(owner, rid).json['code'] == 'ALREADY_ENDED' and rows(app) == frozen
++    restarted = create_app({key: app.config[key] for key in ['APP_MODE', 'DATABASE_PATH', 'SECRET_KEY', 'OTP_HMAC_KEY']})
++    fresh = restarted.test_client(); assert login(fresh, account['login_name'], NEW_PASSWORD).status_code == 200
++    assert fresh.get(f'/api/registrations/{rid}').json['data']['registration']['ended_at'] is not None
++    assert fresh.get(f'/api/servers/{sid}').json['data']['registration']['id'] == new['id']
++    assert rows(app) == frozen
++    with opened(app.config['DATABASE_PATH']) as third:
++        assert not third.execute('PRAGMA foreign_key_check').fetchall()
++        assert third.execute('SELECT count(*) FROM administration_head').fetchone()[0] == 1
++    print('AC12/14 E1-R1/R2真实终态R+未结束N→撤销/重申/拒绝/补正/重审→核对→Mock换邮箱/找回→新建→旧请求→同库重启通过。')
+diff --git a/backend/tests/test_usage_registrations.py b/backend/tests/test_usage_registrations.py
+--- a/backend/tests/test_usage_registrations.py
++++ b/backend/tests/test_usage_registrations.py
+@@ -121,7 +121,7 @@
+     assert client.get(f'/api/servers/{sid}').json['data']['server']['enabled'] is False
+     assert post(client, sid).json['code'] == 'SERVER_DISABLED'
+     token = client.get('/api/auth/csrf').json['data']['csrf_token']
+-    for path in ['/api/registrations/1/end', '/api/registrations/1', f'/api/management/servers/{sid}/disable']:
++    for path in [f'/api/management/servers/{sid}/disable']:
+         assert client.post(path, json={}, headers={'X-CSRFToken': token}).status_code == 404
+     assert not rows(app)
+ 
+diff --git a/frontend/src/usage-registrations.js b/frontend/src/usage-registrations.js
+--- a/frontend/src/usage-registrations.js
++++ b/frontend/src/usage-registrations.js
+@@ -175,3 +175,100 @@
+   function startClock() { if (!tick) tick = setInterval(pulse, 1000) }
+   return { state, canCreate, overdue, isOverdue, load, save, pulse, startClock, dispose }
+ }
++
++// 结束结果与“服务器当前本人条目”分开：仅按本次原ID核对，不能用新条推断旧请求。
++export function createEndRegistration(auth, usage, send = request) {
++  const state = reactive({ confirmation: null, context: null, result: null, busy: false, uncertain: false, feedback: '' })
++  let generation = 0, disposed = false
++  const allowed = () => !disposed && auth.state.status === 'authenticated' && auth.state.permissions?.shared === true
++  const matches = context => allowed() && context?.account_id === auth.state.account?.account_id && context?.server_id === usage.state.target
++  const canEnd = computed(() => allowed() && usage.state.status === 'ready' && usage.state.registration &&
++    !usage.state.saving && !usage.state.verifying && !state.busy && !state.uncertain)
++  function clear() { state.confirmation = null; state.context = null; state.result = null; state.uncertain = false; state.feedback = '' }
++  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared, usage.state.target], () => {
++    ++generation; state.confirmation = null
++    if (disposed || (state.context && usage.state.target !== state.context.server_id) ||
++        ['anonymous'].includes(auth.state.status) ||
++        (auth.state.account && state.context && auth.state.account.account_id !== state.context.account_id) ||
++        (auth.state.status === 'authenticated' && auth.state.permissions?.shared === false)) clear()
++    else if (auth.state.status === 'error') { state.result = null; if (state.context) { state.uncertain = true; state.feedback = unknownResult } }
++  }, { flush: 'sync' })
++  async function ask() {
++    if (!canEnd.value) return false
++    state.busy = true
++    try {
++      if (!(await usage.load()) || !allowed() || !usage.state.registration) return false
++      const registration = usage.state.registration
++      state.context = { id: registration.id, server_id: registration.server_id, account_id: registration.account_id }
++      state.result = null; state.feedback = ''
++      state.confirmation = { ...state.context, name: usage.state.server.name, login_name: auth.state.account.login_name,
++        estimate_kind: registration.estimate_kind, expected_end_at: registration.expected_end_at, change_note: registration.change_note }
++      return true
++    } finally { state.busy = false }
++  }
++  function cancel() { if (!state.busy) { state.confirmation = null } }
++  function validResult(result, context) {
++    const row = result?.registration
++    if (!row || !Object.hasOwn(row, 'ended_at') || row.id !== context.id || row.server_id !== context.server_id || row.account_id !== context.account_id ||
++        !Number.isFinite(Date.parse(result.server_now)) ||
++        (row.ended_at != null && (!Number.isFinite(Date.parse(row.ended_at)) || !['self', 'server_disabled'].includes(row.end_kind)))) throw new Error('原登记结果无效')
++    return row
++  }
++  async function finish(row, context) {
++    // 读取共享快照后才在当前目标展示结果；刷新失败仍保留已由原ID明确确认的结果。
++    await usage.load(context.server_id)
++    if (!matches(context) || state.context?.id !== context.id) return false
++    state.result = row; state.uncertain = false
++    if (row.ended_at != null) { usage.state.feedback = ''; usage.state.outcome = 'idle' }
++    state.feedback = row.ended_at == null ? '已核对：该原登记仍未结束。需要重试时，请再次打开弹窗并明确确认。' :
++      `原登记 ${row.id} 已${row.end_kind === 'self' ? '本人结束' : '因服务器停用管理关闭'}，原记录保留。`
++    return true
++  }
++  async function checkResult() {
++    if (state.busy || !state.context || !matches(state.context)) return false
++    const context = { ...state.context }; state.busy = true; state.result = null; state.uncertain = true; state.feedback = unknownResult
++    try {
++      if (!(await auth.check()) || !matches(context)) return false
++      const stamp = generation
++      const result = await send(`/api/registrations/${context.id}`)
++      if (stamp !== generation || !matches(context)) return false
++      return await finish(validResult(result, context), context)
++    } catch {
++      if (matches(context)) { state.result = null; state.uncertain = true; state.feedback = unknownResult }
++      return false
++    } finally {
++      state.busy = false
++      if (!disposed && allowed() && usage.state.status === 'idle') await usage.load()
++    }
++  }
++  async function confirm() {
++    if (!state.confirmation || state.busy || !canEnd.value || !matches(state.confirmation)) return false
++    const context = { id: state.confirmation.id, server_id: state.confirmation.server_id, account_id: state.confirmation.account_id }
++    state.confirmation = null; state.busy = true; state.result = null; state.feedback = ''
++    let sent = false
++    try {
++      if (!(await auth.check()) || !matches(context)) return false
++      const stamp = generation
++      sent = true; state.uncertain = true; state.feedback = unknownResult
++      const result = await send(`/api/registrations/${context.id}/end`, { method: 'POST', body: {} })
++      if (stamp !== generation || !matches(context)) return false
++      const row = validResult(result, context)
++      if (row.ended_at == null) throw new Error('结束响应未确认终态')
++      return await finish(row, context)
++    } catch (error) {
++      if (matches(context)) {
++        if (rejected(error.code) || error.code === 'REGISTRATION_NOT_FOUND') {
++          state.uncertain = false; state.feedback = error.message
++          if (denied(error.code)) await auth.check()
++        } else { state.uncertain = true; state.feedback = unknownResult }
++      }
++      return false
++    } finally {
++      state.busy = false
++      if (sent && state.uncertain && state.context?.id === context.id) state.feedback = unknownResult
++      if (!disposed && allowed() && usage.state.status === 'idle') await usage.load()
++    }
++  }
++  function dispose() { disposed = true; ++generation; stop(); clear() }
++  return { state, canEnd, ask, cancel, confirm, checkResult, dispose }
++}
+diff --git a/frontend/src/views/ServerDetailView.vue b/frontend/src/views/ServerDetailView.vue
+--- a/frontend/src/views/ServerDetailView.vue
++++ b/frontend/src/views/ServerDetailView.vue
+@@ -1,8 +1,8 @@
+ <script setup>
+-import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
++import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+ import { useRoute } from 'vue-router'
+ import { auth } from '../auth.js'
+-import { createUsageRegistration } from '../usage-registrations.js'
++import { createUsageRegistration, createEndRegistration } from '../usage-registrations.js'
+ import { serverUpdatedAt } from '../servers.js'
+ import FormField from '../components/FormField.vue'
+ import StatusNotice from '../components/StatusNotice.vue'
+@@ -10,13 +10,31 @@
+ const route = useRoute()
+ const model = createUsageRegistration(auth)
+ const { state, canCreate, overdue, isOverdue } = model
++const end = createEndRegistration(auth, model)
++const ending = end.state
++const dialog = ref(null)
++watch(() => ending.confirmation, async value => {
++  await nextTick()
++  if (value && !dialog.value?.open) { dialog.value?.showModal(); document.getElementById('cancel-end')?.focus() }
++  else if (!value && dialog.value?.open) dialog.value.close()
++})
+ watch(() => route.params.id, () => { void model.load(route.params.id) }, { flush: 'sync' })
+ watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared], () => {
+-  if (!state.verifying && !state.saving && auth.state.status === 'authenticated' && auth.state.permissions?.shared) void model.load(route.params.id)
++  if (!ending.busy && !state.verifying && !state.saving && auth.state.status === 'authenticated' && auth.state.permissions?.shared) void model.load(route.params.id)
+ }, { immediate: true, flush: 'sync' })
+ watch(() => state.kind, () => { if (state.kind === 'unknown') state.date = ''; state.fields = {} })
+ onMounted(model.startClock)
+-onBeforeUnmount(model.dispose)
++onBeforeUnmount(() => { end.dispose(); model.dispose() })
++async function cancelEnd() { dialog.value?.close(); end.cancel(); await nextTick(); document.getElementById('ask-end')?.focus() }
++async function confirmEnd() { await end.confirm(); await nextTick(); document.getElementById('end-feedback')?.focus() }
++async function checkEnd() { await end.checkResult(); await nextTick(); document.getElementById('end-feedback')?.focus() }
++function trapEnd(event) {
++  if (event.key !== 'Tab') return
++  const buttons = [...dialog.value.querySelectorAll('button:not(:disabled)')]
++  const first = buttons[0], last = buttons.at(-1)
++  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
++  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
++}
+ async function save() {
+   await model.save(); await nextTick()
+   const field = Object.keys(state.fields)[0]
+@@ -36,6 +54,8 @@
+       <StatusNotice error>{{ state.error }}</StatusNotice>
+       <StatusNotice v-if="state.outcome === 'unknown'" error>{{ state.feedback }}</StatusNotice>
+       <button @click="model.load(route.params.id)">重试核对已保存结果</button>
++      <StatusNotice v-if="ending.feedback" :error="ending.uncertain">{{ ending.feedback }}</StatusNotice>
++      <button v-if="ending.context" :disabled="ending.busy" @click="checkEnd">按原登记编号核对结束结果</button>
+     </section>
+     <template v-else-if="state.server">
+       <section class="panel server-panel">
+@@ -46,6 +66,12 @@
+       <StatusNotice>这里显示人工计划，不代表实时占用或资源空闲。请在 AutoDL 开机后立即办理登记，无须等待终端任务成功运行；实际使用情况仍须回 AutoDL 核实。</StatusNotice>
+       <section class="panel server-panel">
+         <h2>我的登记</h2>
++        <div id="end-feedback" tabindex="-1" aria-live="polite">
++          <StatusNotice v-if="ending.busy">正在核对或处理原登记，请勿重复提交…</StatusNotice>
++          <StatusNotice v-else-if="ending.feedback" :error="ending.uncertain">{{ ending.feedback }}</StatusNotice>
++          <p v-if="ending.result?.ended_at">原登记编号：{{ ending.result.id }} · 结束方式：{{ ending.result.end_kind === 'self' ? '本人结束' : '服务器停用管理关闭' }} · 结束时间：{{ serverUpdatedAt(ending.result.ended_at) }}</p>
++          <button v-if="ending.context" class="secondary" :disabled="ending.busy || state.saving" @click="checkEnd">按原登记编号核对结束结果</button>
++        </div>
+         <div id="registration-feedback" tabindex="-1" aria-live="polite">
+           <StatusNotice v-if="state.saving">正在核对并保存本人登记…</StatusNotice>
+           <StatusNotice v-else-if="state.feedback" :error="['error', 'unknown'].includes(state.outcome)">{{ state.feedback }}</StatusNotice>
+@@ -56,12 +82,13 @@
+           <p v-if="overdue" class="registration-warning" role="status">已过预计时间，待本人更新</p>
+           <p>最后更新时间：{{ serverUpdatedAt(state.registration.updated_at) }}</p>
+           <p class="muted">登记编号：{{ state.registration.id }} · 版本：{{ state.registration.version }} · 当前服务器上的本人记录</p>
++          <button id="ask-end" class="danger-button" :disabled="!end.canEnd.value" @click="end.ask">结束本人登记</button>
+         </div>
+         <template v-else>
+           <p>本人暂无未结束登记。</p>
+           <StatusNotice v-if="!state.server.enabled" error>服务器清单项已停用，不能新建登记。</StatusNotice>
+           <form v-else novalidate @submit.prevent="save">
+-            <fieldset :disabled="state.saving || state.verifying || state.outcome === 'unknown'">
++            <fieldset :disabled="state.saving || state.verifying || state.outcome === 'unknown' || ending.busy || ending.uncertain">
+               <legend>本次使用的预计结束时间</legend>
+               <div class="estimate-options" :aria-describedby="state.fields.estimate_kind ? 'estimate-kind-error' : undefined">
+                 <label><input id="estimate-at" v-model="state.kind" type="radio" value="at" name="estimate-kind" />具体预计结束时间</label>
+@@ -69,11 +96,11 @@
+               </div>
+               <p v-if="state.fields.estimate_kind" id="estimate-kind-error" class="field-error">{{ state.fields.estimate_kind }}</p>
+               <FormField v-if="state.kind === 'at'" id="expected_end_at" v-model="state.date" type="datetime-local" label="预计结束时间（完整日期、北京时间）" hint="按北京时间填写未来日期和时间，不随浏览器所在地改变。" :error="state.fields.expected_end_at" />
+-              <button type="submit" :disabled="!canCreate">{{ state.saving ? '正在保存…' : '保存本人使用登记' }}</button>
++              <button type="submit" :disabled="!canCreate || ending.busy || ending.uncertain">{{ state.saving ? '正在保存…' : '保存本人使用登记' }}</button>
+             </fieldset>
+           </form>
+         </template>
+-        <button class="secondary" :disabled="state.saving || state.verifying" @click="model.load(route.params.id)">核对已保存结果</button>
++        <button class="secondary" :disabled="state.saving || state.verifying || ending.busy" @click="model.load(route.params.id)">核对已保存结果</button>
+       </section>
+       <section class="panel shared-plans" aria-labelledby="shared-plans-title">
+         <h2 id="shared-plans-title">各成员未结束计划</h2>
+@@ -97,4 +124,17 @@
+       </section>
+     </template>
+   </div>
++  <dialog ref="dialog" aria-labelledby="end-title" @cancel.prevent="cancelEnd" @keydown="trapEnd">
++    <h2 id="end-title">确认结束本人登记</h2>
++    <template v-if="ending.confirmation">
++      <p class="server-text">服务器：{{ ending.confirmation.name }}</p>
++      <p class="server-text">本人系统账号：{{ ending.confirmation.login_name }} · 原登记编号：{{ ending.confirmation.id }}</p>
++      <p>对应计划：{{ ending.confirmation.estimate_kind === 'unknown' ? '无法预计' : serverUpdatedAt(ending.confirmation.expected_end_at) }}</p>
++      <p v-if="ending.confirmation.change_note" class="server-text">{{ ending.confirmation.change_note }}</p>
++      <p>正常收尾请先在 AutoDL 关闭自己账号下与该服务器本次使用相关的实例／容器，释放本人占用，再结束人工登记。</p>
++      <p>本按钮只保存登记结束，不会自动关机、停止任务、检测或证明资源已释放；其他成员可能仍在使用，不代表整台服务器空闲。</p>
++      <p>原记录不能恢复。仍需使用时，须在资格有效、服务器启用且没有本人未结束登记时新建登记。</p>
++      <div class="dialog-actions"><button id="cancel-end" class="secondary" @click="cancelEnd">取消</button><button id="confirm-end" class="danger-button" @click="confirmEnd">确认结束本人登记</button></div>
++    </template>
++  </dialog>
+ </template>
+diff --git a/frontend/tests/end-registrations.test.js b/frontend/tests/end-registrations.test.js
+--- /dev/null
++++ b/frontend/tests/end-registrations.test.js
+@@ -0,0 +1,142 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { reactive } from 'vue'
++import { ApiError } from '../src/api.js'
++import { createAuth } from '../src/auth.js'
++import { createUsageRegistration, createEndRegistration, unknownResult } from '../src/usage-registrations.js'
++
++const now = '2026-12-02T12:00:00.000Z'
++const item = { id: 7, account_id: 1, server_id: 3, estimate_kind: 'unknown', expected_end_at: null,
++  updated_at: now, created_at: now, version: 1, ended_at: null, end_kind: null, change_note: '' }
++const ended = { ...item, version: 2, ended_at: now, end_kind: 'self', end_reason: '本人结束', ended_by: 1 }
++const gate = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b }); return { promise, resolve, reject } }
++const settle = () => new Promise(resolve => setImmediate(resolve))
++function setup({ auth: supplied, send: suppliedSend } = {}) {
++  let stored = { ...item }, old = { ...item }, posts = 0, checks = 0
++  const account = { account_id: 1, login_name: '虚构本人' }
++  const auth = supplied || createAuth(async () => ({ account, permissions: { shared: true } }), () => {})
++  const send = async (path, options) => {
++    if (options) { posts++; if (suppliedSend) return suppliedSend(path, options); old = { ...ended }; stored = null; return { registration: old, server_now: now } }
++    if (path.startsWith('/api/registrations/')) { checks++; if (suppliedSend) return suppliedSend(path); return { registration: old, server_now: now } }
++    return { server: { id: Number(path.split('/').at(-1)), name: '<script>虚构完整名</script>', enabled: true }, registration: stored,
++      plans: stored ? [{ ...stored, platform_account: '虚构平台', research_group: '虚构组', email: 'end@example.org', member_disabled: false }] : [], server_now: now }
++  }
++  const usage = createUsageRegistration(auth, send)
++  const end = createEndRegistration(auth, usage, send)
++  return { auth, usage, end, start: async () => { await auth.check(); await usage.load(3) }, dispose: () => { end.dispose(); usage.dispose() },
++    counts: () => ({ posts, checks }), setStored: value => { stored = value }, setOld: value => { old = value } }
++}
++
++test('真实createAuth核实后打开目标，取消零写；确认后刷新共享表并保留原ID结果', async () => {
++  const s = setup(); await s.start()
++  assert.equal(await s.end.ask(), true)
++  assert.equal(s.end.state.confirmation.id, 7); assert.equal(s.end.state.confirmation.login_name, '虚构本人')
++  s.end.cancel(); assert.equal(s.end.state.confirmation, null); assert.equal(s.counts().posts, 0)
++  s.usage.state.feedback = '先前创建已保存'; s.usage.state.outcome = 'saved'
++  await s.end.ask(); assert.equal(await s.end.confirm(), true)
++  assert.equal(s.counts().posts, 1); assert.equal(s.usage.state.registration, null); assert.deepEqual(s.usage.state.plans, [])
++  assert.equal(s.end.state.result.id, 7); assert.equal(s.end.state.uncertain, false)
++  assert.equal(s.usage.state.feedback, ''); s.dispose()
++})
++
++for (const persisted of [true, false]) test(`丢响应原ID核对，已提交=${persisted}；不以当前新条/空表推断，不自动重放`, async () => {
++  const calls = []; let readFails = true
++  const s = setup({ send: async (path, options) => {
++    calls.push({ path, options })
++    if (options) throw new ApiError('连接丢失', 'NETWORK_UNKNOWN')
++    if (readFails) throw new ApiError('读取失败', 'DATABASE_UNAVAILABLE')
++    return { registration: persisted ? ended : item, server_now: now }
++  } })
++  await s.start(); await s.end.ask(); await s.end.confirm()
++  assert.equal(s.end.state.uncertain, true); assert.equal(s.end.state.feedback, unknownResult)
++  assert.equal(await s.end.ask(), false); assert.equal(s.counts().posts, 1)
++  s.setStored(persisted ? { ...item, id: 8 } : null); await s.usage.load()
++  assert.equal(s.end.state.uncertain, true)
++  assert.equal(await s.end.checkResult(), false); assert.equal(s.end.state.uncertain, true)
++  readFails = false; assert.equal(await s.end.checkResult(), true)
++  assert.equal(s.counts().posts, 1); assert.equal(s.end.state.result.id, 7)
++  assert.equal(s.end.state.result.ended_at, persisted ? now : null)
++  assert.equal(s.usage.state.registration?.id, persisted ? 8 : undefined)
++  assert.ok(calls.filter(c => !c.options).every(c => c.path === '/api/registrations/7')); s.dispose()
++})
++
++test('并发连点仅一次POST，晚R结果不移除刷新读回的新N', async () => {
++  const pending = gate(); const s = setup({ send: async (_path, options) => options ? pending.promise : { registration: ended, server_now: now } })
++  await s.start(); await s.end.ask()
++  const ending = s.end.confirm(); await settle()
++  assert.equal(await s.end.confirm(), false)
++  s.setStored({ ...item, id: 8 }); pending.resolve({ registration: ended, server_now: now })
++  assert.equal(await ending, true)
++  assert.equal(s.usage.state.registration.id, 8); assert.equal(s.end.state.result.id, 7); assert.equal(s.counts().posts, 1); s.dispose()
++})
++
++for (const change of ['target', 'revoked', 'account', 'anonymous', 'dispose']) test(`结束晚响应遇${change}不回填原目标`, async () => {
++  const pending = gate()
++  const auth = { state: reactive({ status: 'authenticated', account: { account_id: 1 }, permissions: { shared: true } }), async check() { return true } }
++  const s = setup({ auth, send: () => pending.promise }); await s.start(); await s.end.ask()
++  const ending = s.end.confirm(); await settle()
++  if (change === 'target') { s.setStored(null); await s.usage.load(4) }
++  else if (change === 'revoked') auth.state.permissions.shared = false
++  else if (change === 'account') auth.state.account = { account_id: 2 }
++  else if (change === 'anonymous') auth.state.status = 'anonymous'
++  else s.dispose()
++  pending.resolve({ registration: ended, server_now: now }); await ending
++  assert.equal(s.end.state.result, null); assert.equal(s.end.state.confirmation, null)
++  assert.equal(s.end.state.context, null); s.dispose()
++})
++
++test('弹窗打开后切目标/核实失权关闭；未核实目标禁止弹窗', async () => {
++  const s = setup(); await s.start(); await s.end.ask()
++  s.setStored(null); await s.usage.load(4)
++  assert.equal(s.end.state.confirmation, null); assert.equal(await s.end.confirm(), false)
++  assert.equal(s.counts().posts, 0); s.dispose()
++})
++
++for (const code of ['DATABASE_BUSY', 'CSRF_INVALID', 'VALIDATION_ERROR', 'FORBIDDEN']) test(`${code}确定拒绝不报成功不重放`, async () => {
++  const s = setup({ send: async () => { throw new ApiError('本次未保存', code) } })
++  await s.start(); await s.end.ask(); await s.end.confirm()
++  assert.equal(s.end.state.result, null); assert.equal(s.end.state.uncertain, false); assert.equal(s.counts().posts, 1)
++  assert.equal(s.usage.state.registration.id, 7); s.dispose()
++})
++
++test('生命周期核实打断POST响应时保持未确认，之后只读原ID核对', async () => {
++  const pending = gate(); const s = setup({ send: async (_path, options) => options ? pending.promise : { registration: ended, server_now: now } })
++  await s.start(); await s.end.ask(); const task = s.end.confirm(); await settle()
++  await s.auth.check(); pending.resolve({ registration: ended, server_now: now }); await task
++  assert.equal(s.end.state.uncertain, true); assert.equal(s.end.state.result, null)
++  s.setStored(null); await s.end.checkResult()
++  assert.equal(s.end.state.result.id, 7); assert.equal(s.counts().posts, 1); s.dispose()
++})
++
++test('原ID核对返回其他ID不能当作成功，保留未知状态', async () => {
++  const s = setup({ send: async (_path, options) => {
++    if (options) throw new ApiError('丢响应', 'NETWORK_UNKNOWN')
++    return { registration: { ...ended, id: 8 }, server_now: now }
++  } })
++  await s.start(); await s.end.ask(); await s.end.confirm(); await s.end.checkResult()
++  assert.equal(s.end.state.uncertain, true); assert.equal(s.end.state.result, null); s.dispose()
++})
++
++test('核对缺少终态字段时不能误称仍未结束', async () => {
++  const malformed = { ...item }; delete malformed.ended_at
++  const s = setup({ send: async (_path, options) => {
++    if (options) throw new ApiError('丢响应', 'NETWORK_UNKNOWN')
++    return { registration: malformed, server_now: now }
++  } })
++  await s.start(); await s.end.ask(); await s.end.confirm(); await s.end.checkResult()
++  assert.equal(s.end.state.uncertain, true); assert.equal(s.end.state.result, null); s.dispose()
++})
++
++test('原ID只读核对被新身份核实打断后保留未知且恢复可重试页面', async () => {
++  const pending = gate(); let hold = true
++  const s = setup({ send: async (_path, options) => {
++    if (options) throw new ApiError('丢响应', 'NETWORK_UNKNOWN')
++    return hold ? pending.promise : { registration: ended, server_now: now }
++  } })
++  await s.start(); await s.end.ask(); await s.end.confirm()
++  const checking = s.end.checkResult(); await settle()
++  await s.auth.check(); pending.resolve({ registration: ended, server_now: now }); await checking
++  assert.equal(s.end.state.uncertain, true); assert.equal(s.usage.state.status, 'ready')
++  hold = false; assert.equal(await s.end.checkResult(), true)
++  assert.equal(s.counts().posts, 1); s.dispose()
++})
+diff --git a/scripts/capture_end_registration_delivery.py b/scripts/capture_end_registration_delivery.py
+--- /dev/null
++++ b/scripts/capture_end_registration_delivery.py
+@@ -0,0 +1,73 @@
++"""2.4只读交付：固定完整HEAD、源码差异/新增全文及原字节指纹，不复制历史树。"""
++from datetime import datetime, timezone, timedelta
++import difflib
++import hashlib
++import json
++from pathlib import Path
++import sqlite3
++import subprocess
++import sys
++import tempfile
++ROOT = Path(__file__).resolve().parents[1]
++BASELINE = '4c299d5c5f1a3f4710e2971e3ed19a4945df6ece'
++OUTPUT = ROOT/'evidence/acceptance/2.4/delivery'
++
++
++def git(*args):
++    return subprocess.check_output(['git', '-c', 'core.quotepath=false', *args], cwd=ROOT, stderr=subprocess.PIPE)
++
++
++def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def main():
++    assert git('rev-parse', 'HEAD').decode().strip() == BASELINE, 'HEAD变化，拒绝替换真实基线'
++    baseline = json.loads((ROOT/'evidence/acceptance/2.4/preflight-baseline.json').read_text(encoding='utf-8'))
++    index = Path(git('rev-parse', '--git-path', 'index').decode().strip())
++    if not index.is_absolute(): index = ROOT/index
++    assert digest(index) == baseline['git_index_sha256'] and not git('diff', '--cached', '--name-only').strip(), '索引变化，拒绝冒称未暂存'
++    for item in baseline['protected']:
++        assert digest(ROOT/item['path']) == item['sha256'], '保护文件变化：'+item['path']
++    tracked = set(git('diff', '--name-only', BASELINE).decode('utf-8').splitlines())
++    untracked = set(git('ls-files', '--others', '--exclude-standard').decode('utf-8').splitlines())
++    changed = tracked | untracked
++    sources = sorted(p for p in changed if p.startswith(('backend/', 'frontend/', 'scripts/')))
++    documents = sorted(p for p in changed if p == 'README.md' or p.startswith('_bmad-output/implementation-artifacts/') or p == 'evidence/sprints/sprint-2/progress.md')
++    def patch(paths):
++        result = []
++        for name in paths:
++            old = git('show', BASELINE+':'+name).decode('utf-8').replace('\r\n','\n') if name in tracked else ''
++            current = (ROOT/name).read_text(encoding='utf-8') if (ROOT/name).exists() else ''
++            result.append('diff --git a/'+name+' b/'+name+'\n')
++            result.extend(difflib.unified_diff(old.splitlines(keepends=True), current.splitlines(keepends=True),
++                fromfile='a/'+name if name in tracked else '/dev/null', tofile='b/'+name, n=3))
++        return ''.join(result)
++    OUTPUT.mkdir(parents=True, exist_ok=True)
++    source_patch = patch(sources)
++    (OUTPUT/'source.patch').write_text(source_patch, encoding='utf-8', newline='\n')
++    (OUTPUT/'documents.patch').write_text(patch(documents), encoding='utf-8', newline='\n')
++    with tempfile.NamedTemporaryFile(prefix='story-2-4-full-source-', suffix='.patch', delete=False) as stream:
++        stream.write(source_patch.encode('utf-8')); temporary = stream.name
++    def entry(name):
++        path = ROOT/name
++        return dict(path=name, size=path.stat().st_size, sha256=digest(path))
++    all_sources = set(git('ls-files', '-co', '--exclude-standard', '--', 'backend', 'frontend', 'scripts', 'pyproject.toml', 'uv.lock',
++        '.python-version', '.gitattributes', 'config.example.toml', '.env.example').decode('utf-8').splitlines())
++    manifest = dict(baseline=BASELINE, head=BASELINE, branch=git('branch', '--show-current').decode().strip(),
++        observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(), git_index_sha256=digest(index), git_index_unchanged=True,
++        source_files=[entry(p) for p in sorted(all_sources) if (ROOT/p).is_file()],
++        build_files=[entry(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT/'frontend/dist').rglob('*')) if p.is_file()],
++        changes=[entry(p)|dict(new=p in untracked) for p in sources+documents], protected=baseline['protected'],
++        patches={name:digest(OUTPUT/name) for name in ['source.patch','documents.patch']}, temp_source_diff=temporary,
++        patch_format='完整源码差异含新增文件全文；文本差异LF，指纹为磁盘原字节；无ZIP/历史树副本',
++        python=sys.version, sqlite=sqlite3.sqlite_version, independent_review=None, human_acceptance=None)
++    (OUTPUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n', encoding='utf-8')
++    (OUTPUT/'status.txt').write_bytes(git('status','--short','--branch'))
++    evidence = ROOT/'evidence/acceptance/2.4'
++    entries = [entry(p.relative_to(ROOT).as_posix()) for p in sorted(evidence.rglob('*')) if p.is_file() and p != OUTPUT/'evidence-manifest.json']
++    (OUTPUT/'evidence-manifest.json').write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(json.dumps(dict(baseline=BASELINE, changed_sources=len(sources), new_sources=sum(p in untracked for p in sources),
++        source_lines=len(source_patch.splitlines()), source_diff=temporary, evidence_files=len(entries)),ensure_ascii=False))
++
++
++if __name__ == '__main__': main()
+diff --git a/scripts/end_registration_manual.py b/scripts/end_registration_manual.py
+--- /dev/null
++++ b/scripts/end_registration_manual.py
+@@ -0,0 +1,99 @@
++"""2.4本人检查：新虚构库、指纹预检、独立Edge配置与限定PID启停。"""
++import argparse
++from datetime import datetime, timezone
++import hashlib
++import json
++from pathlib import Path
++import socket
++import subprocess
++import sys
++
++from verify_runtime import ROOT, wait_url, flags
++from verify_bootstrap_runtime import clean_env
++from verify_end_registration_runtime import prepare, serve, state, checked_workspace
++
++LOCATION = ROOT / '.analysis/end-registration-manual-location.json'
++
++
++def fingerprint(root, folder):
++    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++            for p in (root / folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
++
++
++def workspace(check=True):
++    path = checked_workspace(Path(json.loads(LOCATION.read_text(encoding='utf-8'))['workspace']))
++    if check:
++        for folder in ['backend/app', 'backend/migrations', 'frontend/dist']:
++            if fingerprint(ROOT, folder) != fingerprint(path, folder):
++                raise RuntimeError('本副本不是当前源码/构建，请停止后prepare新副本；旧数据保持。')
++    return path
++
++
++def own_process(path):
++    record = path / 'end-process.json'
++    if not record.exists(): return None
++    value = json.loads(record.read_text(encoding='utf-8'))
++    pid = value['pid']
++    if type(pid) is not int or pid < 1: raise RuntimeError('无效PID记录')
++    result = subprocess.run(['powershell.exe', '-NoProfile', '-Command',
++        f'[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new(); Get-CimInstance Win32_Process -Filter "ProcessId = {pid}" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress'],
++        capture_output=True, text=True, encoding='utf-8', errors='replace', **flags())
++    if result.returncode: raise RuntimeError('不能核对进程，拒绝盲停')
++    if not result.stdout.strip(): return None
++    command = json.loads(result.stdout).get('CommandLine') or ''
++    if str(Path(__file__).resolve()) not in command or str(path) not in command or '--worker' not in command:
++        raise RuntimeError('PID不属于本故事副本，拒绝操作')
++    return value
++
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('action', choices=['prepare', 'start', 'stop', 'status', 'open-login', 'open-browser'])
++    p.add_argument('--port', type=int, default=8024)
++    p.add_argument('--profile', choices=['head', 'owner', 'other', 'viewer', 'restricted'], default='viewer')
++    p.add_argument('--worker', action='store_true'); p.add_argument('--workspace', type=Path)
++    a = p.parse_args()
++    if a.worker:
++        if a.action != 'start' or a.workspace is None: raise RuntimeError('无效worker')
++        serve(checked_workspace(a.workspace), 'demo', a.port); return
++    if a.action == 'prepare':
++        if LOCATION.exists() and own_process(workspace(False)): raise RuntimeError('先stop旧副本')
++        stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
++        output = ROOT / '.analysis' / ('end-manual-preparation-' + stamp)
++        output.mkdir(parents=True, exist_ok=False)
++        path = ROOT / '.analysis' / ('review-isolated-end-manual-' + stamp)
++        prepare(path, output)
++        LOCATION.write_text(json.dumps(dict(workspace=str(path), preparation_output=str(output)), ensure_ascii=False), encoding='utf-8')
++        (output / 'preparation.json').write_text(json.dumps(dict(state=state(path), real_mail_attempts=0, human_checks=[], human_acceptance=None), ensure_ascii=False, indent=2), encoding='utf-8')
++        print('已新建2.4虚构副本：4目标/5有效账号及角色，无使用登记。尚无本人检查结果。'); return
++    path = workspace(a.action not in ['stop', 'status'])
++    if a.action == 'start':
++        if not 1024 <= a.port <= 65535 or own_process(path): raise RuntimeError('端口无效或本副本已运行')
++        with socket.socket() as probe:
++            probe.bind(('127.0.0.1', a.port))
++        command = [sys.executable, str(Path(__file__).resolve()), 'start', '--worker', '--workspace', str(path), '--port', str(a.port)]
++        with (path / 'manual-server.log').open('a', encoding='utf-8') as stream:
++            process = subprocess.Popen(command, cwd=ROOT, env=clean_env(), stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT, **flags())
++        (path / 'end-process.json').write_text(json.dumps(dict(pid=process.pid, port=a.port)), encoding='utf-8')
++        wait_url(f'http://127.0.0.1:{a.port}/api/system/status')
++        if process.poll() is not None or own_process(path) is None: raise RuntimeError('本副本启动失败，请看manual-server.log')
++        print(f'2.4虚构副本启动：http://127.0.0.1:{a.port}/login；仅用本工具stop停止。')
++    elif a.action == 'stop':
++        value = own_process(path)
++        if value is None: print('本副本没有仍在运行的已核对进程。'); return
++        result = subprocess.run(['taskkill', '/PID', str(value['pid']), '/T', '/F'], capture_output=True, **flags())
++        if result.returncode: raise RuntimeError('停止失败，请保留记录核对')
++        print('已仅停止本故事已核对PID及进程树；隔离数据库保留供重启。')
++    elif a.action == 'open-login':
++        subprocess.Popen(['notepad.exe', str(path / 'private-login.json')], cwd=ROOT)
++    elif a.action == 'open-browser':
++        value = own_process(path)
++        if value is None: raise RuntimeError('先start本副本')
++        edge = next((p for p in [Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'), Path('C:/Program Files/Microsoft/Edge/Application/msedge.exe')] if p.is_file()), None)
++        if edge is None: raise RuntimeError('未找到稳定Edge')
++        subprocess.Popen([str(edge), '--no-first-run', '--no-default-browser-check', f'--user-data-dir={path / ("edge-manual-" + a.profile)}', f'http://127.0.0.1:{value["port"]}/login'], cwd=ROOT)
++    else:
++        print(json.dumps(dict(workspace=str(path), process=own_process(path), business=state(path)), ensure_ascii=False, indent=2))
++
++
++if __name__ == '__main__': main()
+diff --git a/scripts/verify_end_registration_edge.mjs b/scripts/verify_end_registration_edge.mjs
+--- /dev/null
++++ b/scripts/verify_end_registration_edge.mjs
+@@ -0,0 +1,148 @@
++// 2.4：实际稳定Edge/CDP，独立Cookie，真实页面创建与结束；只访问本机虚构环境。
++import { readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++import { open, until, expect } from './usage_registration_edge_helpers.mjs'
++const [base, output, workspace, python, restart] = process.argv.slice(2)
++if (!path.resolve(workspace).startsWith(path.resolve('.analysis/review-isolated-')) || !process.env.END_TEST_PASSWORD) throw new Error('只允许2.4虚构隔离环境')
++const password = process.env.END_TEST_PASSWORD
++const targets = JSON.parse(await readFile(path.join(workspace, 'end-targets.json'), 'utf8'))
++const browsers = [], checks = [], ended = [], opens = []
++async function browser(label) { const b = await open(base, path.join(output, label)); browsers.push(b); return b }
++async function detail(b, index) {
++  await b.navigate(`/servers/${targets[index].id}`)
++  await until(() => b.evaluate("!!document.querySelector('.shared-plans') && !document.documentElement.classList.contains('identity-unverified')"))
++}
++async function data(b, index) { const r = await b.api(`/api/servers/${targets[index].id}`); expect(r.status === 200 && r.cache === 'no-store', '有效成员应可读取且no-store'); return r.body.data }
++async function create(b, index, kind = 'unknown') {
++  await detail(b, index)
++  if (kind === 'unknown') { await b.evaluate("document.querySelector('input[value=unknown]').focus()"); await b.key(' ', 'Space', 32) }
++  else await b.evaluate("const input=document.getElementById('expected_end_at');input.value='2090-01-02T03:04';input.dispatchEvent(new Event('input',{bubbles:true}))")
++  await b.clickText('保存本人使用登记')
++  await until(() => b.evaluate("!!document.getElementById('ask-end') && !document.getElementById('ask-end').disabled"), '创建后应可结束')
++  return (await data(b, index)).registration
++}
++async function ask(b) {
++  await b.clickText('结束本人登记')
++  await until(() => b.evaluate("!!document.querySelector('dialog[open]') && document.activeElement.id==='cancel-end'"), '焦点应进入确认弹窗取消按钮')
++}
++async function confirm(b) {
++  await b.clickText('确认结束本人登记')
++  await until(() => b.evaluate("!document.querySelector('dialog[open]') && !!document.querySelector('.shared-plans') && document.body.innerText.includes('原记录保留')"), '确认结束后明确保存反馈')
++  expect(await b.evaluate("document.activeElement.id==='end-feedback'"), '成功后焦点应回本人结果区')
++  expect(await b.evaluate("!document.getElementById('registration-feedback').innerText.includes('本人使用登记已保存')"), '结束后清除先前创建反馈')
++}
++const save = (name, value) => writeFile(path.join(output, name+'.json'), JSON.stringify(value, null, 2))
++try {
++  const owner = await browser('owner'), version = await owner.call('Browser.getVersion')
++  await owner.login('Review_甲', password)
++  if (restart) {
++    const old = JSON.parse(await readFile(path.join(output, 'result.json'), 'utf8'))
++    for (const record of old.ended) {
++      const r = await owner.api(`/api/registrations/${record.id}`)
++      expect(r.status === 200 && r.body.data.registration.ended_at === record.ended_at, '重启后原终态/时刻保持')
++    }
++    await detail(owner, 0)
++    expect((await data(owner, 0)).registration.id === old.open[0].id, '重启后新登记仍存在')
++    await owner.screenshot('restart-original-and-new')
++    await save('restart', { version, passed: true })
++  } else {
++    const other = await browser('other'), viewer = await browser('viewer'), owner2 = await browser('owner-second'), head = await browser('head')
++    await other.login('Review_乙', password); await viewer.login('Review_长资料', password)
++    await owner2.login('Review_甲', password); await head.login('Review_主管', password)
++    const r = await create(owner, 0, 'at'), otherR = await create(other, 0)
++    await detail(viewer, 0); expect((await data(viewer, 0)).plans.length === 2, '第三人读取真实多人计划')
++    await owner.evaluate(`window.endPosts=0;window.endFetch=window.fetch;window.fetch=(...args)=>{if(String(args[0]).endsWith('/end')&&args[1]?.method==='POST')window.endPosts++;return window.endFetch(...args)}`)
++    await ask(owner)
++    const modal = await owner.evaluate("document.querySelector('dialog[open]').innerText")
++    expect(modal.includes(targets[0].name) && modal.includes('Review_甲') && modal.includes('2090') && modal.includes('实例／容器') && modal.includes('释放本人占用') && modal.includes('不能恢复'), '确认内容完整')
++    expect(await owner.evaluate('window.badEnd!==true'), '用户文本必须转义')
++    await owner.evaluate("window.endKeyTrace=[];document.querySelector('dialog[open]').addEventListener('keydown',e=>window.endKeyTrace.push({key:e.key,shift:e.shiftKey,prevented:e.defaultPrevented,active:document.activeElement.id}))")
++    await owner.key('Tab', 'Tab', 9, 8)
++    await save('keyboard-trace', await owner.evaluate('({trace:window.endKeyTrace,active:document.activeElement.id})'))
++    await until(() => owner.evaluate("document.activeElement.id==='confirm-end'"), 'ShiftTab限制在弹窗')
++    await owner.key('Tab', 'Tab', 9)
++    expect(await owner.evaluate("document.activeElement.id==='cancel-end'"), 'Tab环回取消')
++    await owner.screenshot('confirm-1280')
++    for (const width of [1440, 900]) {
++      await owner.call('Emulation.setDeviceMetricsOverride', { width, height: 720, deviceScaleFactor: 1, mobile: false })
++      expect(await owner.evaluate("(()=>{let r=document.querySelector('dialog[open]').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height<=innerHeight})()"), '弹窗窄窗保持可操作')
++      await owner.screenshot('confirm-'+width)
++    }
++    await owner.call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false })
++    await owner.key('Escape', 'Escape', 27)
++    await until(() => owner.evaluate("!document.querySelector('dialog[open]') && document.activeElement.id==='ask-end'"))
++    expect(await owner.evaluate('window.endPosts===0'), 'Escape取消零写')
++    await ask(owner); await owner.clickText('取消'); expect(await owner.evaluate('window.endPosts===0'), '取消按钮零写')
++    await ask(owner); await confirm(owner)
++    expect(await owner.evaluate('window.endPosts===1'), '确认只写一次')
++    const terminal = (await owner.api(`/api/registrations/${r.id}`)).body.data.registration; ended.push(terminal)
++    expect((await data(viewer, 0)).plans.length === 1 && (await data(viewer, 0)).plans[0].id === otherR.id, '其他成员保持')
++    await detail(viewer, 0); await viewer.screenshot('shared-after-end')
++    const n = await create(owner, 0); opens.push(n, otherR)
++    expect(n.id !== r.id, '再次创建必须新ID')
++    const repeat = await owner.api(`/api/registrations/${r.id}/end`, {})
++    expect(repeat.body.code === 'ALREADY_ENDED' && JSON.stringify(repeat.body.data.registration) === JSON.stringify(terminal), '重复不改终态')
++    expect((await data(owner, 0)).registration.id === n.id, '旧请求不得结束新条')
++    checks.push('AC01-06/13/14：两成员真实创建、第三人查看、长目标/at弹窗、Tab/取消零写/确认/共享移除/新建/旧ID')
++    // 响应已提交后丢失：先给未知，再由原ID只读核对；不自动重放。
++    const unknown = await create(owner, 2)
++    await owner.evaluate(`window.unknownPosts=0;window.unknownFetch=window.fetch;window.fetch=async(...args)=>{const response=await window.unknownFetch(...args);if(String(args[0]).endsWith('/end')&&args[1]?.method==='POST'){window.unknownPosts++;throw new TypeError('虚构响应丢失')}return response}`)
++    await ask(owner); await owner.clickText('确认结束本人登记')
++    await until(() => owner.evaluate("document.body.innerText.includes('暂未确认提交结果') && !!document.querySelector('.shared-plans')"))
++    await owner.screenshot('unknown-original-id')
++    await owner.evaluate('window.fetch=window.unknownFetch')
++    await owner.clickText('按原登记编号核对结束结果')
++    await until(() => owner.evaluate("document.body.innerText.includes('原记录保留') && !!document.querySelector('.shared-plans')"))
++    expect(await owner.evaluate('window.unknownPosts===1'), '不自动重放写')
++    ended.push((await owner.api(`/api/registrations/${unknown.id}`)).body.data.registration)
++    // 原结束响应晚到，新条从独立浏览器会话真实创建。
++    const late = await create(owner, 3)
++    await owner.evaluate(`window.lateFetch=window.fetch;window.heldEnd=false;window.fetch=async(...args)=>{const response=await window.lateFetch(...args);if(String(args[0]).endsWith('/end')&&args[1]?.method==='POST'){window.heldEnd=true;await new Promise(resolve=>window.releaseEnd=resolve)}return response}`)
++    await ask(owner); await owner.clickText('确认结束本人登记')
++    await until(() => owner.evaluate('window.heldEnd'))
++    const newLate = await owner2.api(`/api/servers/${targets[3].id}/registrations`, { estimate_kind: 'unknown', expected_end_at: null })
++    expect(newLate.status === 201, '旧结束已提交后另一独立本人会话可新建')
++    await owner.evaluate('window.fetch=window.lateFetch;window.releaseEnd()')
++    await until(() => owner.evaluate("document.body.innerText.includes('原记录保留') && !!document.getElementById('ask-end')"))
++    expect((await data(owner, 3)).registration.id === newLate.body.data.registration.id, '晚R响应不移除N')
++    opens.push(newLate.body.data.registration)
++    ended.push((await owner.api(`/api/registrations/${late.id}`)).body.data.registration)
++    // unknown计划/真实空表，弹窗不要求先补预计。
++    const empty = await create(owner, 1)
++    await ask(owner); expect(await owner.evaluate("document.querySelector('dialog[open]').innerText.includes('无法预计')"), 'unknown确认')
++    await confirm(owner); expect((await data(owner, 1)).plans.length === 0, '真实空表')
++    expect(await owner.evaluate("document.querySelector('.shared-plans').innerText.includes('暂无未结束登记')"), '空表只表达无登记')
++    ended.push((await owner.api(`/api/registrations/${empty.id}`)).body.data.registration)
++    await owner.screenshot('unknown-ended-empty')
++    // 当前所有权及CSRF，即便head也不能代结束。
++    for (const actor of [other, head]) {
++      expect((await actor.api(`/api/registrations/${n.id}`)).status === 403, '他人不能核对原ID')
++      expect((await actor.api(`/api/registrations/${n.id}/end`, {})).status === 403, 'head无代结束权')
++    }
++    const csrf = await owner.evaluate(`(async()=>{const r=await fetch('/api/registrations/${n.id}/end',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});return {status:r.status,body:await r.json()}})()`)
++    expect(csrf.body.code === 'CSRF_INVALID' && csrf.status === 422, 'CSRF缺失拒绝')
++    // 原弹窗遇资格撤销：切回清共享，旧确认不提交，无权核对零数据。
++    await detail(owner, 0); await ask(owner)
++    const revoked = await head.api(`/api/management/members/${n.account_id}/revoke`, {})
++    expect(revoked.status === 200, '真实撤销API')
++    await owner.evaluate("window.dispatchEvent(new Event('focus'))")
++    await until(() => owner.evaluate("location.pathname==='/login' && !!document.querySelector('dialog[open]')"))
++    expect(await owner.evaluate("!document.getElementById('confirm-end') && !document.querySelector('.shared-plans')"), '失权关闭操作及共享')
++    for (const rid of [r.id, n.id]) {
++      const denied = await owner.api(`/api/registrations/${rid}`)
++      expect(denied.status === 403 && !denied.body.data, '撤销后原结果不泄露')
++    }
++    // 为重启检查通过真实原账号重申/审核恢复普通成员；不触及角色功能。
++    expect((await owner.api('/api/me/membership-application', { platform_account: 'ReviewPlatform_A', research_group: '虚构2.4重新核对', expected_version: 2 })).status === 200, '真实重申')
++    expect((await head.api(`/api/management/members/applications/${n.account_id}/review`, { decision: 'approved', expected_version: 3, reason: '' })).status === 200, '真实重审')
++    checks.push('AC05/11：已提交丢响应→原ID只读核对；独立本人会话新建N→R响应晚到保持N；unknown真实空表')
++    checks.push('AC06/07/13：当前本人/CSRF/head归属拒绝；真实撤销时关闭旧弹窗/清共享→原ID拒绝→真实重申重审')
++    expect(await viewer.evaluate('localStorage.length===0 && sessionStorage.length===0'), '共享结果不入持久存储')
++    await save('result', { version, viewport: '1280x720@1,1440x720@1,900x720@1', checks, ended, open: opens,
++      real_business: true, real_mail_attempts: 0, autodl_operations: 0, human_acceptance: null, passed: true })
++  }
++} catch (error) {
++  await save('failure', { error: error.message, checks, human_acceptance: null })
++  for (let i = 0; i < browsers.length; i++) try { await browsers[i].screenshot('failure-'+i) } catch {}
++  throw error
++} finally { for (const b of browsers.reverse()) await b.close() }
+diff --git a/scripts/verify_end_registration_runtime.py b/scripts/verify_end_registration_runtime.py
+--- /dev/null
++++ b/scripts/verify_end_registration_runtime.py
+@@ -0,0 +1,100 @@
++"""2.4新虚构库/真实API与CLI前置，两模式Edge/第三连接及同库重启。"""
++import argparse
++from contextlib import closing
++from datetime import datetime, timezone, timedelta
++import hashlib
++import json
++from pathlib import Path
++import shutil
++import sqlite3
++import subprocess
++import sys
++from tempfile import TemporaryDirectory
++from verify_runtime import ROOT, free_port, run, server, wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_review_runtime import clone, isolated_app, checked_workspace, NAMES
++from verify_usage_registration_runtime import state, serve
++from verify_shared_server_plans_runtime import actor
++
++
++def setup_extra(workspace):
++    app = isolated_app(workspace, 'development')
++    password = json.loads((workspace/'private-login.json').read_text(encoding='utf-8'))['password']
++    _, post = actor(app, NAMES[0], password)
++    with closing(sqlite3.connect(workspace/'instance/app.sqlite3')) as db:
++        targets = db.execute("SELECT account_id FROM membership_applications WHERE status='pending'").fetchall()
++    for target in targets:
++        post(f'management/members/applications/{target[0]}/review', dict(decision='approved', expected_version=1, reason=''))
++    names = ['虚构结束完整服务器 <script>window.badEnd=true</script> ' + '长完整名称' * 20,
++             '虚构结束无法预计目标', '虚构未知结果目标', '虚构晚结束响应目标']
++    servers = [post('management/servers', dict(name=name, description='仅2.4虚构隔离，不连接AutoDL'))['server'] for name in names]
++    (workspace/'end-targets.json').write_text(json.dumps(servers, ensure_ascii=False), encoding='utf-8')
++    print('2.4新环境：真实注册申请/CLI初始head、真实审核4成员及新增4服务器；登记留给Edge。SMTP真实0。')
++
++
++def prepare(workspace, output):
++    clone(workspace, output)
++    run([sys.executable, str(Path(__file__).resolve()), '--setup-extra', '--workspace', str(workspace)],
++        workspace, clean_env(), output, 'end-extra-apis')
++
++
++def verify(output):
++    output.mkdir(parents=True, exist_ok=False)
++    (ROOT/'.analysis').mkdir(exist_ok=True)
++    results = []
++    for mode in ['demo', 'development']:
++        with TemporaryDirectory(prefix='review-isolated-end-', dir=ROOT/'.analysis') as temporary:
++            workspace = Path(temporary)/'review-isolated-app'
++            local = output/mode; local.mkdir()
++            prepare(workspace, local)
++            env = clean_env()
++            env['END_TEST_PASSWORD'] = json.loads((workspace/'private-login.json').read_text(encoding='utf-8'))['password']
++            port = free_port()
++            command = [sys.executable, str(Path(__file__).resolve()), '--serve', '--workspace', str(workspace), '--mode', mode, '--port', str(port)]
++            before = state(workspace)
++            edge = [shutil.which('node'), 'scripts/verify_end_registration_edge.mjs']
++            args = [str(local/'edge'), str(workspace), sys.executable]
++            with server(command, workspace, env, local/'normal.log'):
++                base = f'http://127.0.0.1:{port}'; wait_url(base+'/api/system/status')
++                if mode == 'development':
++                    vite_port = free_port(); env['BACKEND_PORT'] = str(port)
++                    with server([shutil.which('npm.cmd'), '--prefix', 'frontend', 'run', 'dev', '--', '--port', str(vite_port)], ROOT, env, local/'vite.log'):
++                        vite = f'http://127.0.0.1:{vite_port}'; wait_url(vite)
++                        run(edge+[vite]+args, ROOT, env, local, 'edge')
++                else: run(edge+[base]+args, ROOT, env, local, 'edge')
++            after = state(workspace)
++            assert after['head'] == before['head']
++            assert any(r['end_kind'] == 'self' for r in after['registrations'])
++            recorded = json.loads((local/'edge/result.json').read_text(encoding='utf-8'))
++            by_id = {r['id']: r for r in after['registrations']}
++            for item in recorded['ended']:
++                row = by_id[item['id']]
++                assert row['account_id'] == item['account_id'] and row['end_kind'] == 'self' and row['version'] == 2
++                assert row['end_reason'] == '本人结束' and row['ended_by'] == item['account_id']
++            for item in recorded['open']:
++                row = by_id[item['id']]
++                assert row['ended_at'] is None and row['version'] == 1
++            with server(command, workspace, env, local/'restart.log'):
++                wait_url(base+'/api/system/status')
++                run(edge+[base]+args+['--restart'], ROOT, env, local, 'edge-restart')
++                assert state(workspace) == after
++            results.append(dict(mode=mode, before=before, after=after, third_connection_checked=True, restart_persistent=True))
++    (output/'results.json').write_text(json.dumps(dict(observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),
++        baseline=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(), python=sys.version,
++        sqlite=sqlite3.sqlite_version, locks={p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['uv.lock', 'frontend/package-lock.json']},
++        modes=results, personal_database_used=False, real_mail_attempts=0, autodl_operations=0, independent_review=False,
++        human_acceptance=None), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
++    print('2.4两模式Edge、真实结束小流程、第三连接及同库重启通过。')
++
++
++if __name__ == '__main__':
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--output', type=Path); p.add_argument('--workspace', type=Path)
++    p.add_argument('--setup-extra', action='store_true'); p.add_argument('--serve', action='store_true')
++    p.add_argument('--mode', choices=['demo', 'development'], default='demo'); p.add_argument('--port', type=int, default=8024)
++    a = p.parse_args()
++    if a.workspace is not None: a.workspace = checked_workspace(a.workspace)
++    if a.setup_extra: setup_extra(a.workspace)
++    elif a.serve: serve(a.workspace, a.mode, a.port)
++    elif a.output: verify(a.output.resolve())
++    else: p.error('指定--output新证据目录或隔离worker参数')

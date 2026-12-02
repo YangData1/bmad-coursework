@@ -121,7 +121,7 @@ def test_csrf_target_failure_no_write_and_unimplemented_operations(usage, app):
     assert client.get(f'/api/servers/{sid}').json['data']['server']['enabled'] is False
     assert post(client, sid).json['code'] == 'SERVER_DISABLED'
     token = client.get('/api/auth/csrf').json['data']['csrf_token']
-    for path in ['/api/registrations/1/end', '/api/registrations/1', f'/api/management/servers/{sid}/disable']:
+    for path in [f'/api/management/servers/{sid}/disable']:
         assert client.post(path, json={}, headers={'X-CSRFToken': token}).status_code == 404
     assert not rows(app)
 

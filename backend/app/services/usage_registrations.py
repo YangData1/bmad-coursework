@@ -1,4 +1,4 @@
-"""本人使用登记：锁内复核，最外层唯一事务，不执行未来更新或结束操作。"""
+"""本人使用登记：锁内复核，最外层唯一事务，按原ID终结。"""
 
 from datetime import datetime, timezone
 import re
@@ -115,3 +115,42 @@ def create(server_id, payload):
                     exists(existing, now)
             raise
         return {'registration': serialize(row), 'server_now': iso(now)}
+
+
+def own_by_id(db, account, registration_id):
+    if not re.fullmatch(r'[1-9][0-9]*', registration_id) or len(registration_id) > 19 or int(registration_id) > 9223372036854775807:
+        raise RegistrationError('VALIDATION_ERROR', '请核对原登记编号。')
+    row = data.by_id(db, int(registration_id))
+    if row is None:
+        raise RegistrationError('REGISTRATION_NOT_FOUND', '未找到该登记，请核对原登记编号。', 404)
+    if row['account_id'] != account['id']:
+        raise RegistrationError('FORBIDDEN', '只能办理或核对本人的原登记。', 403)
+    return row
+
+
+def read_result(registration_id, parameters):
+    db = get_db()
+    with transaction(db, write=False):
+        account = require_scope(db, 'shared')
+        if parameters:
+            raise RegistrationError('VALIDATION_ERROR', '结果核对不接受额外查询字段。')
+        row = own_by_id(db, account, registration_id)
+        return {'registration': serialize(row), 'server_now': iso(now_ms())}
+
+
+def end(registration_id, payload, *, has_query=False):
+    db = get_db()
+    with transaction(db):
+        account = require_scope(db, 'shared')
+        row = own_by_id(db, account, registration_id)
+        if has_query:
+            raise RegistrationError('VALIDATION_ERROR', '结束不接受额外查询字段。')
+        if isinstance(payload, dict) and set(payload) & {'account_id', 'role', 'end_kind', 'ended_by', 'ended_at'}:
+            raise RegistrationError('FORBIDDEN', '本人及结束方式、操作者和时刻均由服务端核对。', 403)
+        if payload != {}:
+            raise RegistrationError('VALIDATION_ERROR', '结束只接受确认原登记的空对象，不提交计划或版本。')
+        if row['ended_at'] is not None:
+            return {'registration': serialize(row), 'server_now': iso(now_ms())}, True
+        now = now_ms()
+        row = data.end_self(db, row['id'], account['id'], now)
+        return {'registration': serialize(row), 'server_now': iso(now)}, False
