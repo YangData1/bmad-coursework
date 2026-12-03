@@ -1,0 +1,109 @@
+{
+  "observed_at": "2026-12-03T10:32:21.174904+08:00",
+  "commands": [
+    {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "backend/tests/test_update_registrations.py",
+        "backend/tests/test_update_registrations_concurrency.py",
+        "backend/tests/test_update_registrations_continuity.py",
+        "backend/tests/test_end_registrations.py",
+        "backend/tests/test_end_registrations_concurrency.py",
+        "backend/tests/test_end_registrations_continuity.py",
+        "backend/tests/test_shared_server_plans.py",
+        "backend/tests/test_shared_server_plans_snapshots.py",
+        "backend/tests/test_shared_server_plans_continuity.py",
+        "--ignore=backend/tests/test_git_checkout.py",
+        "-q",
+        "-s"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T10:24:44.715523+08:00",
+      "finished_at": "2026-12-03T10:26:14.884256+08:00",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T10:23:10.007112+08:00",
+      "finished_at": "2026-12-03T10:23:10.834437+08:00",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T10:22:40.426832+08:00",
+      "finished_at": "2026-12-03T10:22:41.623162+08:00",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_update_registration_runtime.py",
+        "--late-only",
+        "--output",
+        "evidence/reviews/2.5/round-02/late-runtime"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T10:26:36.883268+08:00",
+      "finished_at": "2026-12-03T10:27:25.551737+08:00",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_update_registration_runtime.py",
+        "--output",
+        "evidence/reviews/2.5/round-02/main-runtime"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T10:27:48.768448+08:00",
+      "finished_at": "2026-12-03T10:28:33.173822+08:00",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "D:\\nodejs\\node.EXE",
+        "--test",
+        "evidence/reviews/2.5/round-01/pending-operation-probe.mjs"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T10:22:40.097924+08:00",
+      "finished_at": "2026-12-03T10:22:40.292774+08:00",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "evidence/acceptance/2.5/repair-01/run_browser.py",
+        "--script",
+        "scripts/verify_update_registration_pending_edge.mjs",
+        "--output",
+        "evidence/reviews/2.5/round-02/pending-edge"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T10:23:11.337357+08:00",
+      "finished_at": "2026-12-03T10:23:56.358187+08:00",
+      "exit_code": 0
+    }
+  ],
+  "report_links_verified": true,
+  "verdict": "recheck_passed",
+  "R25_01": "closed",
+  "D22_01": "deferred-open",
+  "human_acceptance": null,
+  "story_status": "review/in-review"
+}

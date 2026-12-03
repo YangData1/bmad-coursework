@@ -1,0 +1,487 @@
+{
+  "observed_at": "2026-12-03T09:45:33.508779+08:00",
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "sqlite": "3.50.4",
+  "baseline": "a0b9dfd65b29c27b0bc6f30f90e53d8ab1331c0a",
+  "head": "a0b9dfd65b29c27b0bc6f30f90e53d8ab1331c0a",
+  "index_sha256": "9191ffba65035cccd3b0ebbaf0ea78f62cdc401d1ba8ff6a5c33bd805b2b8b21",
+  "index_unchanged": true,
+  "original_delivery_groups": {
+    "source_files": {
+      "count": 231,
+      "mismatches": []
+    },
+    "build_files": {
+      "count": 3,
+      "mismatches": []
+    },
+    "protected": {
+      "count": 15,
+      "mismatches": []
+    }
+  },
+  "original_evidence_files_preserved": 305,
+  "frozen_block_unchanged": true,
+  "spec_current_sha256": "35b65278db64cf869332aa55cbd93addd35e04e70550dd19757b846630bc8058",
+  "spec_delivery_sha256": "a0ae5fa8fee44ae5224de80bac4dda133d633ec66843c78d71bd5d417af8152d",
+  "product_modified_by_reviewer": false,
+  "human_acceptance": null,
+  "story_status_changed": false,
+  "backend_passed": 730,
+  "frontend_existing_passed": 423,
+  "independent_pending_tests": {
+    "total": 4,
+    "failed": 4,
+    "interpretation": "Product regression reproduced; not an infrastructure failure"
+  },
+  "nfr1_new_entry_identities": 8,
+  "nfr1_new_entry_requests": 32,
+  "nfr2_rounds": {
+    "A": 10,
+    "B": 10,
+    "C": 10
+  },
+  "controlled_orders": [
+    {
+      "first": "update",
+      "codes": [
+        "REGISTRATION_UPDATED",
+        "REGISTRATION_ENDED"
+      ],
+      "trace": [
+        {
+          "connection": 2019012689200,
+          "thread": 252932,
+          "sql": "BEGIN IMMEDIATE",
+          "ns": 665305384815200
+        },
+        {
+          "connection": 2019012685840,
+          "thread": 252288,
+          "sql": "BEGIN IMMEDIATE",
+          "ns": 665305386996400
+        },
+        {
+          "connection": 2019012689200,
+          "thread": 252932,
+          "sql": "COMMIT",
+          "ns": 665305387050100
+        },
+        {
+          "connection": 2019012685840,
+          "thread": 252288,
+          "sql": "COMMIT",
+          "ns": 665305416625900
+        },
+        {
+          "connection": 2019004098224,
+          "thread": 251180,
+          "sql": "COMMIT",
+          "ns": 665305420168000
+        }
+      ],
+      "third_connection_rows": [
+        {
+          "id": 1,
+          "account_id": 2,
+          "server_id": 1,
+          "estimate_kind": "at",
+          "expected_end_at": 3787034400123,
+          "change_note": "先成功计划",
+          "version": 3,
+          "created_at": 1796261918929,
+          "updated_at": 1796261919038,
+          "ended_at": 1796261919038,
+          "end_kind": "self",
+          "end_reason": "本人结束",
+          "ended_by": 2
+        },
+        {
+          "id": 2,
+          "account_id": 3,
+          "server_id": 1,
+          "estimate_kind": "unknown",
+          "expected_end_at": null,
+          "change_note": "",
+          "version": 1,
+          "created_at": 1796261918932,
+          "updated_at": 1796261918932,
+          "ended_at": null,
+          "end_kind": null,
+          "end_reason": null,
+          "ended_by": null
+        }
+      ]
+    },
+    {
+      "first": "end",
+      "codes": [
+        "REGISTRATION_ENDED",
+        "REGISTRATION_ENDED"
+      ],
+      "trace": [
+        {
+          "connection": 2018982064144,
+          "thread": 253368,
+          "sql": "BEGIN IMMEDIATE",
+          "ns": 665306169263000
+        },
+        {
+          "connection": 2019012686320,
+          "thread": 249776,
+          "sql": "BEGIN IMMEDIATE",
+          "ns": 665306171552100
+        },
+        {
+          "connection": 2018982064144,
+          "thread": 253368,
+          "sql": "COMMIT",
+          "ns": 665306171645900
+        },
+        {
+          "connection": 2019012686320,
+          "thread": 249776,
+          "sql": "ROLLBACK",
+          "ns": 665306175071000
+        },
+        {
+          "connection": 2019012679600,
+          "thread": 251180,
+          "sql": "COMMIT",
+          "ns": 665306177195500
+        }
+      ],
+      "third_connection_rows": [
+        {
+          "id": 1,
+          "account_id": 2,
+          "server_id": 1,
+          "estimate_kind": "at",
+          "expected_end_at": 3787041600123,
+          "change_note": "",
+          "version": 2,
+          "created_at": 1796261919713,
+          "updated_at": 1796261919791,
+          "ended_at": 1796261919791,
+          "end_kind": "self",
+          "end_reason": "本人结束",
+          "ended_by": 2
+        },
+        {
+          "id": 2,
+          "account_id": 3,
+          "server_id": 1,
+          "estimate_kind": "unknown",
+          "expected_end_at": null,
+          "change_note": "",
+          "version": 1,
+          "created_at": 1796261919716,
+          "updated_at": 1796261919716,
+          "ended_at": null,
+          "end_kind": null,
+          "end_reason": null,
+          "ended_by": null
+        }
+      ]
+    },
+    {
+      "first": "update-update",
+      "codes": [
+        "REGISTRATION_UPDATED",
+        "VERSION_CONFLICT"
+      ],
+      "trace": [
+        {
+          "connection": 2019012684880,
+          "thread": 253148,
+          "sql": "BEGIN IMMEDIATE",
+          "ns": 665306891329300
+        },
+        {
+          "connection": 2019012677200,
+          "thread": 235656,
+          "sql": "BEGIN IMMEDIATE",
+          "ns": 665306893618800
+        },
+        {
+          "connection": 2019012684880,
+          "thread": 253148,
+          "sql": "COMMIT",
+          "ns": 665306893668700
+        },
+        {
+          "connection": 2019012677200,
+          "thread": 235656,
+          "sql": "ROLLBACK",
+          "ns": 665306918374500
+        }
+      ],
+      "third_connection_rows": [
+        {
+          "id": 1,
+          "account_id": 2,
+          "server_id": 1,
+          "estimate_kind": "at",
+          "expected_end_at": 3787034400123,
+          "change_note": "先成功计划",
+          "version": 2,
+          "created_at": 1796261920436,
+          "updated_at": 1796261920514,
+          "ended_at": null,
+          "end_kind": null,
+          "end_reason": null,
+          "ended_by": null
+        },
+        {
+          "id": 2,
+          "account_id": 3,
+          "server_id": 1,
+          "estimate_kind": "unknown",
+          "expected_end_at": null,
+          "change_note": "",
+          "version": 1,
+          "created_at": 1796261920438,
+          "updated_at": 1796261920438,
+          "ended_at": null,
+          "end_kind": null,
+          "end_reason": null,
+          "ended_by": null
+        }
+      ]
+    }
+  ],
+  "edge_versions": {
+    "demo": {
+      "protocolVersion": "1.3",
+      "product": "Edg/158.0.4370.45",
+      "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+      "jsVersion": "15.8.13.4"
+    },
+    "development": {
+      "protocolVersion": "1.3",
+      "product": "Edg/158.0.4370.45",
+      "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+      "jsVersion": "15.8.13.4"
+    }
+  },
+  "pending_edge_reproductions": 8,
+  "commands": [
+    {
+      "label": "backend-all-01-command.json",
+      "started_at": "2026-12-03T09:34:15.225460+08:00",
+      "ended_at": "2026-12-03T09:39:22.893489+08:00",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "--ignore=backend/tests/test_git_checkout.py",
+        "-q",
+        "-s"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0,
+      "excluded": "backend/tests/test_git_checkout.py (six cases)",
+      "source_manifest_sha256": "12675888e1cfde54edc218d8616ffb7d334fdaab0b8e5dae3189465ab508e18f"
+    },
+    {
+      "label": "backend-related-command.json",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "backend/tests/test_usage_registrations.py",
+        "backend/tests/test_usage_registrations_concurrency.py",
+        "backend/tests/test_usage_registrations_continuity.py",
+        "backend/tests/test_shared_server_plans.py",
+        "backend/tests/test_shared_server_plans_snapshots.py",
+        "backend/tests/test_shared_server_plans_continuity.py",
+        "backend/tests/test_end_registrations.py",
+        "backend/tests/test_end_registrations_concurrency.py",
+        "backend/tests/test_end_registrations_continuity.py",
+        "--ignore=backend/tests/test_git_checkout.py",
+        "-q",
+        "-s"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T09:14:48.368387+08:00",
+      "finished_at": "2026-12-03T09:16:20.920342+08:00",
+      "exit_code": 0
+    },
+    {
+      "label": "backend-rules-command.json",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "backend/tests/test_update_registrations.py",
+        "backend/tests/test_update_registrations_concurrency.py",
+        "backend/tests/test_update_registrations_continuity.py",
+        "-q",
+        "-s"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T09:09:25.623162+08:00",
+      "finished_at": "2026-12-03T09:10:16.209778+08:00",
+      "exit_code": 0
+    },
+    {
+      "label": "build-01-command.json",
+      "started_at": "2026-12-03T09:40:10.032242+08:00",
+      "ended_at": "2026-12-03T09:40:10.826326+08:00",
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0,
+      "excluded": "backend/tests/test_git_checkout.py (six cases)",
+      "source_manifest_sha256": "12675888e1cfde54edc218d8616ffb7d334fdaab0b8e5dae3189465ab508e18f"
+    },
+    {
+      "label": "build-command.json",
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T09:16:39.690600+08:00",
+      "finished_at": "2026-12-03T09:16:40.874744+08:00",
+      "exit_code": 0
+    },
+    {
+      "label": "frontend-all-01-command.json",
+      "started_at": "2026-12-03T09:39:55.112421+08:00",
+      "ended_at": "2026-12-03T09:39:56.393817+08:00",
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0,
+      "excluded": "backend/tests/test_git_checkout.py (six cases)",
+      "source_manifest_sha256": "12675888e1cfde54edc218d8616ffb7d334fdaab0b8e5dae3189465ab508e18f"
+    },
+    {
+      "label": "frontend-all-command.json",
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T09:10:56.974343+08:00",
+      "finished_at": "2026-12-03T09:10:59.858246+08:00",
+      "exit_code": 0
+    },
+    {
+      "label": "independent-pending-01-command.json",
+      "started_at": "2026-12-03T09:40:09.378486+08:00",
+      "ended_at": "2026-12-03T09:40:09.584982+08:00",
+      "command": [
+        "node",
+        "--test",
+        "evidence/reviews/2.5/round-01/pending-operation-probe.mjs"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 1,
+      "excluded": "backend/tests/test_git_checkout.py (six cases)",
+      "source_manifest_sha256": "12675888e1cfde54edc218d8616ffb7d334fdaab0b8e5dae3189465ab508e18f"
+    },
+    {
+      "label": "pending-edge-01-command.json",
+      "started_at": "2026-12-03T09:40:11.237552+08:00",
+      "ended_at": "2026-12-03T09:40:35.059079+08:00",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "evidence/reviews/2.5/round-01/runtime_probe.py"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0,
+      "excluded": "backend/tests/test_git_checkout.py (six cases)",
+      "source_manifest_sha256": "12675888e1cfde54edc218d8616ffb7d334fdaab0b8e5dae3189465ab508e18f"
+    },
+    {
+      "label": "pending-edge-command.json",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "evidence/reviews/2.5/round-01/pending-operation-runtime.py"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T09:13:58.537226+08:00",
+      "finished_at": "2026-12-03T09:14:24.359523+08:00",
+      "exit_code": 0
+    },
+    {
+      "label": "pending-model-command.json",
+      "command": [
+        "D:\\nodejs\\node.EXE",
+        "evidence/reviews/2.5/round-01/pending-operation-probe.mjs"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T09:12:05.938455+08:00",
+      "finished_at": "2026-12-03T09:12:06.086907+08:00",
+      "exit_code": 0
+    },
+    {
+      "label": "runtime-main-01-command.json",
+      "started_at": "2026-12-03T09:40:54.557799+08:00",
+      "ended_at": "2026-12-03T09:41:39.567164+08:00",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_update_registration_runtime.py",
+        "--output",
+        "evidence/reviews/2.5/round-01/runtime-main-01"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0,
+      "excluded": "backend/tests/test_git_checkout.py (six cases)",
+      "source_manifest_sha256": "12675888e1cfde54edc218d8616ffb7d334fdaab0b8e5dae3189465ab508e18f"
+    },
+    {
+      "label": "runtime-main-command.json",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_update_registration_runtime.py",
+        "--output",
+        "evidence/reviews/2.5/round-01/runtime-main"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T09:12:06.649343+08:00",
+      "finished_at": "2026-12-03T09:13:01.376119+08:00",
+      "exit_code": 0
+    },
+    {
+      "label": "runtime-related-command.json",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_update_registration_regressions.py",
+        "--output",
+        "evidence/reviews/2.5/round-01/runtime-related"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "started_at": "2026-12-03T09:16:41.570633+08:00",
+      "finished_at": "2026-12-03T09:19:14.573627+08:00",
+      "exit_code": 0
+    }
+  ],
+  "exclusions": [
+    "backend/tests/test_git_checkout.py: six tests not executed; D22-01 medium/defer remains open",
+    "No manual acceptance",
+    "No real server disable/reenable/management-close/role workflows",
+    "No personal database/credentials/real mail/AutoDL"
+  ],
+  "original_specialized_edge_regressions": "Reviewed same-fingerprint development evidence for create/shared/end and 40 late-response cases; not independently rerun as separate legacy scripts",
+  "actual_independent_edge": "2.5 complete main flow + both restarts; 8 newly authored pending-target cases",
+  "remaining_observation": "Experiment A remains open until 2026-12-07T19:56:03+08:00; R1-R3 in-progress"
+}

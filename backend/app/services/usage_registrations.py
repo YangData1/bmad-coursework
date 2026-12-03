@@ -138,6 +138,42 @@ def read_result(registration_id, parameters):
         return {'registration': serialize(row), 'server_now': iso(now_ms())}
 
 
+def update(registration_id, payload, *, has_query=False):
+    db = get_db()
+    with transaction(db):
+        account = require_scope(db, 'shared')
+        row = own_by_id(db, account, registration_id)
+        if row['ended_at'] is not None:
+            raise RegistrationError('REGISTRATION_ENDED', '该原登记已结束，本次未保存；请核对原登记结果。', 409)
+        if not target(db, row['server_id'])['enabled']:
+            raise RegistrationError('SERVER_DISABLED', '该服务器清单项已停用，不能更新登记。', 409)
+        if isinstance(payload, dict) and set(payload) & {
+                'account_id', 'server_id', 'role', 'active', 'membership_status',
+                'ended_at', 'end_kind', 'end_reason', 'ended_by'}:
+            raise RegistrationError('FORBIDDEN', '只能更新本人原登记的预计和本次说明，身份、归属及结束字段不可提交。', 403)
+        if has_query or not isinstance(payload, dict) or not {'expected_version', 'estimate_kind'} <= set(payload) <= {
+                'expected_version', 'estimate_kind', 'expected_end_at', 'change_note'}:
+            raise RegistrationError('VALIDATION_ERROR', '更新只接受原版本、预计类型/时刻和本次说明。')
+        version = payload['expected_version']
+        if type(version) is not int or version < 1:
+            raise RegistrationError('VALIDATION_ERROR', '请刷新取得有效的原登记版本，本次未保存。',
+                                    field_errors={'expected_version': '缺少或无效的原版本，请刷新后重新修改。'})
+        # 版本检查在说明/预计校验之前，不能用最新原预计替旧页计算缺说明错误。
+        if version != row['version']:
+            raise RegistrationError('VERSION_CONFLICT', '本次未保存，请刷新查看最新内容后手动修改。', 409)
+        now = now_ms()
+        kind, expected = estimate({key: payload[key] for key in ('estimate_kind', 'expected_end_at') if key in payload}, now)
+        note = payload.get('change_note', '')
+        if not isinstance(note, str):
+            raise RegistrationError('VALIDATION_ERROR', '请填写文字说明，本次未保存。', field_errors={'change_note': '本次说明应为文字。'})
+        required = row['estimate_kind'] == 'at' and (kind == 'unknown' or expected > row['expected_end_at'])
+        if required and not note.strip():
+            raise RegistrationError('VALIDATION_ERROR', '延长原预计或改为无法预计须说明，本次未保存。',
+                                    field_errors={'change_note': '延长原预计或从具体时间改为无法预计，请填写非空白说明。'})
+        saved = data.update_plan(db, row['id'], kind, expected, note, now)
+        return {'registration': serialize(saved), 'server_now': iso(now)}
+
+
 def end(registration_id, payload, *, has_query=False):
     db = get_db()
     with transaction(db):

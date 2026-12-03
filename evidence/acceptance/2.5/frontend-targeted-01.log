@@ -1,0 +1,121 @@
+✔ 同页草稿与摘要分离，真实身份核实不换原版本，成功后重读共享 (5.5691ms)
+✔ 动态说明具体原值→at/2090-01-02T21:00：true (0.5114ms)
+✔ 动态说明具体原值→unknown/：true (0.4779ms)
+✔ 动态说明具体原值→at/2090-01-02T18:00：false (0.5522ms)
+✔ 动态说明具体原值→at/2090-01-02T20:00：false (0.4032ms)
+✔ unknown原值改具体或保留unknown不强制 (0.3302ms)
+✔ 背景重读不换草稿version；409后必须明确刷新再手动改 (1.0657ms)
+✔ VALIDATION_ERROR拒绝不写摘要、不自动重放且保留允许输入 (0.6103ms)
+✔ CSRF_INVALID拒绝不写摘要、不自动重放且保留允许输入 (0.6144ms)
+✔ DATABASE_BUSY拒绝不写摘要、不自动重放且保留允许输入 (0.6583ms)
+✔ SERVER_DISABLED拒绝不写摘要、不自动重放且保留允许输入 (0.4606ms)
+✔ REGISTRATION_ENDED拒绝不写摘要、不自动重放且保留允许输入 (0.3966ms)
+✔ FORBIDDEN拒绝不写摘要、不自动重放且保留允许输入 (0.4621ms)
+✔ 结果不明原ID核对terminal=false；当前新N不能替代R或反推历史 (1.0094ms)
+✔ 结果不明原ID核对terminal=true；当前新N不能替代R或反推历史 (0.7005ms)
+✔ 重复提交/结束互斥；进行中只有一次PATCH (5.4329ms)
+✖ PATCH晚success遇target-return不回填孤立结果或阻塞新条 (1.0075ms)
+✔ PATCH晚success遇dispose不回填孤立结果或阻塞新条 (0.7149ms)
+✔ PATCH晚success遇account不回填孤立结果或阻塞新条 (0.4756ms)
+✔ PATCH晚success遇revoked不回填孤立结果或阻塞新条 (0.3992ms)
+✔ PATCH晚success遇anonymous不回填孤立结果或阻塞新条 (0.3737ms)
+✖ PATCH晚error遇target-return不回填孤立结果或阻塞新条 (0.4678ms)
+✔ PATCH晚error遇dispose不回填孤立结果或阻塞新条 (0.6682ms)
+✔ PATCH晚error遇account不回填孤立结果或阻塞新条 (0.3725ms)
+✔ PATCH晚error遇revoked不回填孤立结果或阻塞新条 (0.2848ms)
+✔ PATCH晚error遇anonymous不回填孤立结果或阻塞新条 (0.267ms)
+✖ GET晚success遇target-return不回填孤立结果或阻塞新条 (0.4375ms)
+✔ GET晚success遇dispose不回填孤立结果或阻塞新条 (0.4418ms)
+✔ GET晚success遇account不回填孤立结果或阻塞新条 (0.2586ms)
+✔ GET晚success遇revoked不回填孤立结果或阻塞新条 (0.304ms)
+✔ GET晚success遇anonymous不回填孤立结果或阻塞新条 (0.252ms)
+✖ GET晚error遇target-return不回填孤立结果或阻塞新条 (0.3861ms)
+✔ GET晚error遇dispose不回填孤立结果或阻塞新条 (0.5358ms)
+✔ GET晚error遇account不回填孤立结果或阻塞新条 (0.3354ms)
+✔ GET晚error遇revoked不回填孤立结果或阻塞新条 (0.3092ms)
+✔ GET晚error遇anonymous不回填孤立结果或阻塞新条 (0.2804ms)
+✔ 生命周期身份核实打断PATCH，保留原ID未知与可核对入口 (0.741ms)
+✔ 核对畸形响应不假成功 {"id":99,"account_id":1,"server_id":3,"estimate_kind":"at","expected_end_at":"2090-01-02T12:00:00.000Z","change_note":"","updated_at":"2026-12-03T00:00:00.000Z","created_at":"2026-12-03T00:00:00.000Z","version":1,"ended_at":null,"end_kind":null} (0.5037ms)
+✔ 核对畸形响应不假成功 {"id":7,"account_id":1,"server_id":3,"estimate_kind":"at","expected_end_at":"2090-01-02T12:00:00.000Z","change_note":"","updated_at":"2026-12-03T00:00:00.000Z","created_at":"2026-12-03T00:00:00.000Z","version":0,"ended_at":null,"end_kind":null} (0.362ms)
+✔ 核对畸形响应不假成功 {"id":7,"account_id":1,"server_id":3,"estimate_kind":"at","expected_end_at":"2090-01-02T12:00:00.000Z","change_note":"","updated_at":"2026-12-03T00:00:00.000Z","created_at":"2026-12-03T00:00:00.000Z","version":1,"end_kind":null} (0.3822ms)
+✔ 核对畸形响应不假成功 {"id":7,"account_id":1,"server_id":3,"estimate_kind":"at","expected_end_at":"bad","change_note":"","updated_at":"2026-12-03T00:00:00.000Z","created_at":"2026-12-03T00:00:00.000Z","version":1,"ended_at":null,"end_kind":null} (0.3721ms)
+✔ 核对畸形响应不假成功 {"id":7,"account_id":1,"server_id":3,"estimate_kind":"at","expected_end_at":"2090-01-02T12:00:00.000Z","change_note":null,"updated_at":"2026-12-03T00:00:00.000Z","created_at":"2026-12-03T00:00:00.000Z","version":1,"ended_at":null,"end_kind":null} (0.3467ms)
+✔ 身份核实网络失败不冒称撤销，失败后草稿和原版本保留 (0.3111ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 39
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 150.2587
+
+✖ failing tests:
+
+test at frontend\tests\update-registrations.test.js:100:3
+✖ PATCH晚success遇target-return不回填孤立结果或阻塞新条 (1.0075ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-registrations.test.js:116:87)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\update-registrations.test.js:100:3
+✖ PATCH晚error遇target-return不回填孤立结果或阻塞新条 (0.4678ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-registrations.test.js:116:87)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\update-registrations.test.js:100:3
+✖ GET晚success遇target-return不回填孤立结果或阻塞新条 (0.4375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-registrations.test.js:116:87)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\update-registrations.test.js:100:3
+✖ GET晚error遇target-return不回填孤立结果或阻塞新条 (0.3861ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-registrations.test.js:116:87)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

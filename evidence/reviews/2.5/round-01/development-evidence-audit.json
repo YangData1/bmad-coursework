@@ -1,0 +1,135 @@
+{
+  "backend-regression-01": {
+    "returncode": 0,
+    "product_mismatches": []
+  },
+  "backend-manager-positive-01": {
+    "returncode": 0,
+    "product_mismatches": []
+  },
+  "frontend-targeted-01": {
+    "returncode": 1,
+    "product_mismatches": [
+      "frontend/src/usage-registrations.js"
+    ]
+  },
+  "frontend-targeted-02": {
+    "returncode": 0,
+    "product_mismatches": []
+  },
+  "frontend-all-01": {
+    "returncode": 0,
+    "product_mismatches": []
+  },
+  "build-01": {
+    "returncode": 0,
+    "product_mismatches": []
+  },
+  "runtime-02": {
+    "modes": [
+      "demo",
+      "development"
+    ]
+  },
+  "late-runtime-02": {
+    "modes": [
+      "demo",
+      "development"
+    ]
+  },
+  "related-runtime-01": {
+    "completed": [
+      {
+        "scope": "create",
+        "passed": true,
+        "evidence": "create/results.json"
+      },
+      {
+        "scope": "shared",
+        "passed": true,
+        "evidence": "shared/results.json"
+      },
+      {
+        "scope": "end",
+        "passed": true,
+        "evidence": "end/results.json"
+      }
+    ],
+    "human_acceptance": null,
+    "independent_review": false,
+    "real_mail_attempts": 0,
+    "autodl_operations": 0
+  },
+  "failure_history": [
+    {
+      "id": "F25-01",
+      "kind": "产品恢复分支",
+      "initial": "frontend-targeted-01.log",
+      "actual": "43项中39通过、4失败；PATCH/GET晚成功/晚失败遇切走再返回时，新N已读到但base未在busy解除后初始化，保存不可用。",
+      "fix": "stopRow同时观察registration/busy/uncertain，在当前请求结束后初始化新条草稿，不采信废弃响应。",
+      "retest": [
+        "frontend-targeted-02.log",
+        "frontend-all-01.log"
+      ],
+      "result": "43项/423项通过；late-runtime-02两模式各20场景通过。"
+    },
+    {
+      "id": "T25-01",
+      "kind": "检查运行器控制台编码",
+      "initial": "frontend-targeted-01-command.json",
+      "actual": "子测试退出1已落盘；运行器随后打印Unicode勾号时遇GBK UnicodeEncodeError，原始UTF-8子测试日志完整保留。",
+      "fix": "运行器stdout显式UTF-8。",
+      "retest": [
+        "frontend-targeted-02-command.json",
+        "frontend-all-01-command.json"
+      ],
+      "result": "正常打印并保留真实退出码。"
+    },
+    {
+      "id": "T25-02",
+      "kind": "Edge脚本",
+      "initial": "runtime-01/demo/edge.log",
+      "actual": "首轮CDP表达式重复顶层let i，SyntaxError: Identifier 'i' has already been declared；脚本未进入目标更新断言。",
+      "fix": "日期赋值表达式使用块作用域；不修改产品。",
+      "retest": [
+        "runtime-02/results.json",
+        "runtime-02/demo/edge/result.json",
+        "runtime-02/development/edge/result.json"
+      ],
+      "result": "两模式主流程及各自重启通过。"
+    },
+    {
+      "id": "T25-03",
+      "kind": "Edge脚本同步",
+      "initial": "late-runtime-01/demo/edge.log",
+      "actual": "当前PATCH晚失败用例在fetch wrapper finished后立即检查，早于Vue完成异常处理/渲染；稍后的原failure截图已显示正确未知提示和原ID核对按钮。",
+      "fix": "严格等待未知提示及原ID核对按钮可用，不降低断言或修改产品。",
+      "retest": [
+        "late-runtime-02/demo/edge/result.json",
+        "late-runtime-02/development/edge/result.json"
+      ],
+      "result": "两模式各20个PATCH/GET晚成功/晚失败场景全部通过，含当前未知正向对照。"
+    },
+    {
+      "id": "T25-04",
+      "kind": "Windows行尾检查解释",
+      "initial": "git-diff-check-01.log",
+      "actual": "默认git diff --check把sprint-status沿用的CRLF两处变更行中CR判为trailing whitespace。",
+      "fix": "不改Git配置或原文件行尾；仅本次只读命令以core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol识别CRLF。",
+      "retest": [
+        "git-diff-check-02.log"
+      ],
+      "result": "同一工作区退出0；原默认退出2和行尾提示完整保留。"
+    }
+  ],
+  "late-demo": {
+    "passed": true,
+    "checks": 20,
+    "all_passed": true
+  },
+  "late-development": {
+    "passed": true,
+    "checks": 20,
+    "all_passed": true
+  }
+}

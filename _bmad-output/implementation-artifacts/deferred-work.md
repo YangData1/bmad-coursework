@@ -1,5 +1,14 @@
 # 延后事项接续
 
+## Deferred from: code review of spec-2-5-update-own-plan（2026-12-03）
+
+- **D22-01 / medium / defer，未关闭**：沿2.2原编号接续，非2.5新增缺陷。独立核对固定`backend/tests/test_git_checkout.py:49/151`的0006_probe仍与现有迁移链重号，源码未变；原Git检出六项内部会git add/checkout-index，本轮明确排除未执行。231源码/3构建/15保护文件与索引核对不替代真实检出；后续仍需明确允许隔离仓库暂存的任务中适配探针并执行原六项。见[2.5独立首评](../../evidence/reviews/2.5/round-01/report.md)。不因记录延期而关闭问题。
+
 ## Deferred from: code review of spec-2-4-end-own-registration（2026-12-02）
 
 - **D22-01 / medium / defer，未关闭**：沿故事2.2原独立评审编号接续，非本次新增缺陷。`backend/tests/test_git_checkout.py:49`固定写入`0006_probe.sql`，当前已有0006—0008迁移，迁移解析器要求从0001连续编号，因此未来迁移探针仍重号。原Git检出六项含临时仓库`git add/checkout-index`，本任务禁止暂存，整模块未执行；指纹一致不代表检出通过。后续须在明确授权隔离仓库暂存的任务中适配探针并执行原六项，不由本记录自动关闭。原始证据：`evidence/reviews/2.2/round-01/report.md`；本次影响核对：`evidence/reviews/2.4/round-01/report.md`。
+
+
+## 2.5接受后的债务接续（D-205，2026-12-03）
+
+故事2.5已明确接受并done；R25-01由原评审round-02独立关闭。**Git六项仍未执行，D22-01仍medium/defer/open，固定0006_probe重号未修**；不因接受或指纹一致关闭。未来服务器修正/停用启用/管理关闭、角色/E1-R4及全系统义务继续对应故事；本次不开发2.6。[接受收口](../../evidence/acceptance/2.5/closeout.md)。

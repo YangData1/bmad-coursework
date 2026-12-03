@@ -1,0 +1,24 @@
+{
+  "attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-12-03T11:43:57.502498+08:00",
+      "result": "failed",
+      "completed_at": "2026-12-03T11:48:44.781246+08:00",
+      "failures_in_attempt": 0,
+      "scope": "准备工具失败，未暂存提交推送；未覆盖产品/历史证据",
+      "failed_at": "2026-12-03T11:48:51.244024+08:00",
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\acceptance\\2.5\\prepare_git_delivery.py\", line 328, in <module>\n    main()\n    ~~~~^^\n  File \"D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\acceptance\\2.5\\prepare_git_delivery.py\", line 305, in main\n    assert (filtered != oid(value)) == (name in endings[field])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+      "cause": "生成中的指南占位稿通过Windows write_text写为CRLF，成稿通过write_bytes写为LF；最终过滤类别与占位稿不同，触发保护断言。产品/历史原件/索引保持。",
+      "fix": "所有新交付元数据统一用UTF-8无BOM和LF字节写入；重新完整运行核对，保留首次失败。"
+    },
+    {
+      "number": 2,
+      "started_at": "2026-12-03T11:49:20.220632+08:00",
+      "result": "passed",
+      "completed_at": "2026-12-03T11:54:07.348707+08:00",
+      "failures_in_attempt": 0,
+      "scope": "仅交付准备及只读核对；未暂存/提交/推送"
+    }
+  ]
+}

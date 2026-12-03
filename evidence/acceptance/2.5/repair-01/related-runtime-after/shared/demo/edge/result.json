@@ -1,0 +1,1135 @@
+{
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.45",
+    "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.4"
+  },
+  "checks": [
+    "管理员真实新增→两独立成员通过P07创建→第三成员无本人登记仍从清单键盘进入读两行；P08同源、稳定ID我、跨目标隔离、非北京时区",
+    "既有计划说明仅明确合法渲染fixture，完整转义显示；不计2.5真实更新或延期说明规则",
+    "1280/1440/900/640、局部宽表/可见焦点/键盘返回；真实空表；真实短期预计前与到时页面提示、原行保持、unknown不过期",
+    "focus/pageshow核实交错隐藏共享并可重试；读取/身份网络异常可恢复不报空/撤销；S晚响应不填T",
+    "真实撤销遗留/当前邮箱、被撤销查询者旧响应丢弃/后退拒绝、重申待审/拒绝草稿不公开、再获批原ID和唯一性保持",
+    "真实关联核对/邮箱验证前后/Mock找回→旧登录失效→新邮箱新密码原ID；密码重置晚响应保护和R22-02提醒等待"
+  ],
+  "nfr1": [
+    {
+      "identity": "anonymous",
+      "page": "/servers",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "anonymous",
+      "page": "/servers/1",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "anonymous",
+      "page": "/platform-accounts",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "anonymous",
+      "method": "GET",
+      "api": "/api/servers",
+      "expected": 401,
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "anonymous",
+      "method": "GET",
+      "api": "/api/servers/1",
+      "expected": 401,
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "anonymous",
+      "method": "GET",
+      "api": "/api/servers/1/registrations/mine",
+      "expected": 401,
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "anonymous",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "expected": 401,
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "anonymous",
+      "method": "GET",
+      "api": "/api/servers/999999",
+      "expected": 401,
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "anonymous",
+      "method": "GET",
+      "api": "/api/servers/1?active=true&role=head&account_id=1",
+      "expected": 401,
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "anonymous",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_B&role=head",
+      "expected": 401,
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "anonymous",
+      "method": "POST",
+      "api": "/api/servers/1/registrations",
+      "expected": 401,
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "anonymous",
+      "method": "POST",
+      "api": "/api/servers/999999/registrations",
+      "expected": 401,
+      "status": 401,
+      "code": "LOGIN_REQUIRED",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "none",
+      "page": "/servers",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "none",
+      "page": "/servers/1",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "none",
+      "page": "/platform-accounts",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "none",
+      "method": "GET",
+      "api": "/api/servers",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "none",
+      "method": "GET",
+      "api": "/api/servers/1",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "none",
+      "method": "GET",
+      "api": "/api/servers/1/registrations/mine",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "none",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "none",
+      "method": "GET",
+      "api": "/api/servers/999999",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "none",
+      "method": "GET",
+      "api": "/api/servers/1?active=true&role=head&account_id=1",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "none",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_B&role=head",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "none",
+      "method": "POST",
+      "api": "/api/servers/1/registrations",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "none",
+      "method": "POST",
+      "api": "/api/servers/999999/registrations",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "pending",
+      "page": "/servers",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "pending",
+      "page": "/servers/1",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "pending",
+      "page": "/platform-accounts",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "pending",
+      "method": "GET",
+      "api": "/api/servers",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "pending",
+      "method": "GET",
+      "api": "/api/servers/1",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "pending",
+      "method": "GET",
+      "api": "/api/servers/1/registrations/mine",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "pending",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "pending",
+      "method": "GET",
+      "api": "/api/servers/999999",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "pending",
+      "method": "GET",
+      "api": "/api/servers/1?active=true&role=head&account_id=1",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "pending",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_B&role=head",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "pending",
+      "method": "POST",
+      "api": "/api/servers/1/registrations",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "pending",
+      "method": "POST",
+      "api": "/api/servers/999999/registrations",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "rejected",
+      "page": "/servers",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "rejected",
+      "page": "/servers/1",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "rejected",
+      "page": "/platform-accounts",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "rejected",
+      "method": "GET",
+      "api": "/api/servers",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "rejected",
+      "method": "GET",
+      "api": "/api/servers/1",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "rejected",
+      "method": "GET",
+      "api": "/api/servers/1/registrations/mine",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "rejected",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "rejected",
+      "method": "GET",
+      "api": "/api/servers/999999",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "rejected",
+      "method": "GET",
+      "api": "/api/servers/1?active=true&role=head&account_id=1",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "rejected",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_B&role=head",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "rejected",
+      "method": "POST",
+      "api": "/api/servers/1/registrations",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "rejected",
+      "method": "POST",
+      "api": "/api/servers/999999/registrations",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "revoked",
+      "page": "/servers",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "revoked",
+      "page": "/servers/1",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "revoked",
+      "page": "/platform-accounts",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "revoked",
+      "method": "GET",
+      "api": "/api/servers",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "revoked",
+      "method": "GET",
+      "api": "/api/servers/1",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "revoked",
+      "method": "GET",
+      "api": "/api/servers/1/registrations/mine",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "revoked",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "revoked",
+      "method": "GET",
+      "api": "/api/servers/999999",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "revoked",
+      "method": "GET",
+      "api": "/api/servers/1?active=true&role=head&account_id=1",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "revoked",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_B&role=head",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "revoked",
+      "method": "POST",
+      "api": "/api/servers/1/registrations",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "revoked",
+      "method": "POST",
+      "api": "/api/servers/999999/registrations",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "page": "/servers",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "page": "/servers/1",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "page": "/platform-accounts",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "method": "GET",
+      "api": "/api/servers",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "method": "GET",
+      "api": "/api/servers/1",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "method": "GET",
+      "api": "/api/servers/1/registrations/mine",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "method": "GET",
+      "api": "/api/servers/999999",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "method": "GET",
+      "api": "/api/servers/1?active=true&role=head&account_id=1",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_B&role=head",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "method": "POST",
+      "api": "/api/servers/1/registrations",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_pending",
+      "method": "POST",
+      "api": "/api/servers/999999/registrations",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "page": "/servers",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "page": "/servers/1",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "page": "/platform-accounts",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "method": "GET",
+      "api": "/api/servers",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "method": "GET",
+      "api": "/api/servers/1",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "method": "GET",
+      "api": "/api/servers/1/registrations/mine",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "method": "GET",
+      "api": "/api/servers/999999",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "method": "GET",
+      "api": "/api/servers/1?active=true&role=head&account_id=1",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_B&role=head",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "method": "POST",
+      "api": "/api/servers/1/registrations",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reapply_rejected",
+      "method": "POST",
+      "api": "/api/servers/999999/registrations",
+      "expected": 403,
+      "status": 403,
+      "code": "FORBIDDEN",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reset",
+      "page": "/servers",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reset",
+      "page": "/servers/1",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reset",
+      "page": "/platform-accounts",
+      "expected": "无共享内容",
+      "actual": "拒绝或登录提醒",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reset",
+      "method": "GET",
+      "api": "/api/servers",
+      "expected": 401,
+      "status": 401,
+      "code": "SESSION_RESET",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reset",
+      "method": "GET",
+      "api": "/api/servers/1",
+      "expected": 401,
+      "status": 401,
+      "code": "SESSION_RESET",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reset",
+      "method": "GET",
+      "api": "/api/servers/1/registrations/mine",
+      "expected": 401,
+      "status": 401,
+      "code": "SESSION_RESET",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reset",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_A",
+      "expected": 401,
+      "status": 401,
+      "code": "SESSION_RESET",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reset",
+      "method": "GET",
+      "api": "/api/servers/999999",
+      "expected": 401,
+      "status": 401,
+      "code": "SESSION_RESET",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reset",
+      "method": "GET",
+      "api": "/api/servers/1?active=true&role=head&account_id=1",
+      "expected": 401,
+      "status": 401,
+      "code": "SESSION_RESET",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reset",
+      "method": "GET",
+      "api": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_B&role=head",
+      "expected": 401,
+      "status": 401,
+      "code": "SESSION_RESET",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reset",
+      "method": "POST",
+      "api": "/api/servers/1/registrations",
+      "expected": 401,
+      "status": 401,
+      "code": "SESSION_RESET",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    },
+    {
+      "identity": "reset",
+      "method": "POST",
+      "api": "/api/servers/999999/registrations",
+      "expected": 401,
+      "status": 401,
+      "code": "SESSION_RESET",
+      "shared_registrations": 0,
+      "research_groups": 0,
+      "emails": 0
+    }
+  ],
+  "positives": {
+    "third_member": {
+      "plans": [
+        {
+          "account_id": 2,
+          "change_note": "虚构既有计划说明 <script>window.badShared=true</script>\n只读展示前置，不计更新业务",
+          "email": "review-fictional-1@example.org",
+          "estimate_kind": "unknown",
+          "expected_end_at": null,
+          "id": 1,
+          "member_disabled": false,
+          "platform_account": "ReviewPlatform_A",
+          "research_group": "虚构课题组甲",
+          "server_id": 1,
+          "updated_at": "2026-12-03T02:04:20.759Z"
+        },
+        {
+          "account_id": 3,
+          "change_note": "",
+          "email": "review-fictional-2@example.org",
+          "estimate_kind": "at",
+          "expected_end_at": "2090-01-01T19:04:05.123Z",
+          "id": 2,
+          "member_disabled": false,
+          "platform_account": "ReviewPlatform_B",
+          "research_group": "虚构课题组乙",
+          "server_id": 1,
+          "updated_at": "2026-12-03T02:04:21.008Z"
+        }
+      ],
+      "registration": null,
+      "server": {
+        "description": "2.3虚构人工计划；不连接AutoDL",
+        "enabled": true,
+        "id": 1,
+        "name": "虚构共享完整服务器 <script>window.badShared=true</script> 长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称长完整名称",
+        "updated_at": "2026-12-03T02:04:16.433Z",
+        "version": 1
+      },
+      "server_now": "2026-12-03T02:04:21.923Z"
+    },
+    "final_plans": [
+      {
+        "account_id": 2,
+        "change_note": "虚构既有计划说明 <script>window.badShared=true</script>\n只读展示前置，不计更新业务",
+        "email": "shared-current-contact23@example.org",
+        "estimate_kind": "unknown",
+        "expected_end_at": null,
+        "id": 1,
+        "member_disabled": false,
+        "platform_account": "SharedCurrent23 <script>window.badShared=true</script> 完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号",
+        "research_group": "虚构当前课题组23 <script>window.badShared=true</script> 完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组",
+        "server_id": 1,
+        "updated_at": "2026-12-03T02:04:20.759Z"
+      },
+      {
+        "account_id": 3,
+        "change_note": "",
+        "email": "review-fictional-2@example.org",
+        "estimate_kind": "at",
+        "expected_end_at": "2090-01-01T19:04:05.123Z",
+        "id": 2,
+        "member_disabled": false,
+        "platform_account": "ReviewPlatform_B",
+        "research_group": "虚构重新核对组23",
+        "server_id": 1,
+        "updated_at": "2026-12-03T02:04:21.008Z"
+      }
+    ]
+  },
+  "finalPlans": [
+    {
+      "account_id": 2,
+      "change_note": "虚构既有计划说明 <script>window.badShared=true</script>\n只读展示前置，不计更新业务",
+      "email": "shared-current-contact23@example.org",
+      "estimate_kind": "unknown",
+      "expected_end_at": null,
+      "id": 1,
+      "member_disabled": false,
+      "platform_account": "SharedCurrent23 <script>window.badShared=true</script> 完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号完整平台账号",
+      "research_group": "虚构当前课题组23 <script>window.badShared=true</script> 完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组完整课题组",
+      "server_id": 1,
+      "updated_at": "2026-12-03T02:04:20.759Z"
+    },
+    {
+      "account_id": 3,
+      "change_note": "",
+      "email": "review-fictional-2@example.org",
+      "estimate_kind": "at",
+      "expected_end_at": "2090-01-01T19:04:05.123Z",
+      "id": 2,
+      "member_disabled": false,
+      "platform_account": "ReviewPlatform_B",
+      "research_group": "虚构重新核对组23",
+      "server_id": 1,
+      "updated_at": "2026-12-03T02:04:21.008Z"
+    }
+  ],
+  "contrast": {
+    "text": 14.345701662209436,
+    "muted": 8.644716292754008,
+    "focus": 8.45817440229711,
+    "warning": 7.731331773484851
+  },
+  "browser_timezone": "America/Los_Angeles",
+  "passed": true,
+  "real_mail_attempts": 0,
+  "human_acceptance": null
+}

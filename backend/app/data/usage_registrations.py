@@ -12,6 +12,12 @@ def by_id(db, registration_id):
     return dict(row) if row is not None else None
 
 
+def update_plan(db, registration_id, kind, expected, note, now):
+    db.execute('UPDATE registrations SET estimate_kind=?,expected_end_at=?,change_note=?,version=version+1,updated_at=? '
+               'WHERE id=? AND ended_at IS NULL', (kind, expected, note, now, registration_id))
+    return by_id(db, registration_id)
+
+
 def end_self(db, registration_id, account_id, now):
     db.execute("UPDATE registrations SET ended_at=?,end_kind='self',end_reason='本人结束',ended_by=?,"
                'version=version+1,updated_at=? WHERE id=? AND ended_at IS NULL',

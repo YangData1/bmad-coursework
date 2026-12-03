@@ -1,0 +1,222 @@
+✖ R25-01 PATCH持续悬挂，existing新目标独立可操作/核对 (6.1924ms)
+✖ R25-01 PATCH持续悬挂，empty新目标独立可操作/核对 (1.0957ms)
+✖ R25-01 GET持续悬挂，existing新目标独立可操作/核对 (1.4003ms)
+✖ R25-01 GET持续悬挂，empty新目标独立可操作/核对 (0.8668ms)
+✖ R25-01 PATCH旧success/finally不解除T新PATCH忙碌 (0.7841ms)
+✖ R25-01 PATCH旧error/finally不解除T新PATCH忙碌 (0.6823ms)
+✖ R25-01 GET旧success/finally不解除T新PATCH忙碌 (0.6559ms)
+✖ R25-01 GET旧error/finally不解除T新PATCH忙碌 (0.6951ms)
+✖ R25-01 PATCH切回S记原R；新原IDGET仍悬挂时旧success不得清busy (0.8503ms)
+✖ R25-01 PATCH切回S记原R；新原IDGET仍悬挂时旧error不得清busy (0.7581ms)
+✖ R25-01 GET切回S记原R；新原IDGET仍悬挂时旧success不得清busy (0.6901ms)
+✖ R25-01 GET切回S记原R；新原IDGET仍悬挂时旧error不得清busy (0.6534ms)
+✖ R25-01 PATCH可切走返回多次；失权清除内存未确认ID (0.7498ms)
+✖ R25-01 GET可切走返回多次；失权清除内存未确认ID (0.5631ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 0
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.7875
+
+✖ failing tests:
+
+test at frontend\tests\update-pending-operations.test.js:38:82
+✖ R25-01 PATCH持续悬挂，existing新目标独立可操作/核对 (6.1924ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:40:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\update-pending-operations.test.js:38:82
+✖ R25-01 PATCH持续悬挂，empty新目标独立可操作/核对 (1.0957ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:40:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\update-pending-operations.test.js:38:82
+✖ R25-01 GET持续悬挂，existing新目标独立可操作/核对 (1.4003ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:40:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\update-pending-operations.test.js:38:82
+✖ R25-01 GET持续悬挂，empty新目标独立可操作/核对 (0.8668ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:40:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\update-pending-operations.test.js:48:77
+✖ R25-01 PATCH旧success/finally不解除T新PATCH忙碌 (0.7841ms)
+  TypeError: Cannot read properties of null (reading 'id')
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:50:124)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at frontend\tests\update-pending-operations.test.js:48:77
+✖ R25-01 PATCH旧error/finally不解除T新PATCH忙碌 (0.6823ms)
+  TypeError: Cannot read properties of null (reading 'id')
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:50:124)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at frontend\tests\update-pending-operations.test.js:48:77
+✖ R25-01 GET旧success/finally不解除T新PATCH忙碌 (0.6559ms)
+  TypeError: Cannot read properties of null (reading 'id')
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:50:124)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at frontend\tests\update-pending-operations.test.js:48:77
+✖ R25-01 GET旧error/finally不解除T新PATCH忙碌 (0.6951ms)
+  TypeError: Cannot read properties of null (reading 'id')
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:50:124)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at frontend\tests\update-pending-operations.test.js:61:77
+✖ R25-01 PATCH切回S记原R；新原IDGET仍悬挂时旧success不得清busy (0.8503ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:65:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\update-pending-operations.test.js:61:77
+✖ R25-01 PATCH切回S记原R；新原IDGET仍悬挂时旧error不得清busy (0.7581ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:65:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\update-pending-operations.test.js:61:77
+✖ R25-01 GET切回S记原R；新原IDGET仍悬挂时旧success不得清busy (0.6901ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:65:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\update-pending-operations.test.js:61:77
+✖ R25-01 GET切回S记原R；新原IDGET仍悬挂时旧error不得清busy (0.6534ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:65:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\update-pending-operations.test.js:77:36
+✖ R25-01 PATCH可切走返回多次；失权清除内存未确认ID (0.7498ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:80:34)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at frontend\tests\update-pending-operations.test.js:77:36
+✖ R25-01 GET可切走返回多次；失权清除内存未确认ID (0.5631ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/update-pending-operations.test.js:80:34)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

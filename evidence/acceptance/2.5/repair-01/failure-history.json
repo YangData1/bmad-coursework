@@ -1,0 +1,48 @@
+[
+  {
+    "id": "R25-01-reproduction",
+    "type": "首评产品问题复现",
+    "before": [
+      "original-model-before.log",
+      "edge-before/results.json",
+      "new-model-before.log"
+    ],
+    "actual": "原评审模型4失败；原Edge两模式各4场景复现阻塞（退出0仅表示复现完成，productMeetsTargetIndependence=false）；新增14项有效行为回归修前全部失败。",
+    "fix": "以操作代次限定busy/收尾归属，切换释放当前界面占用；仅内存保留未确认原ID，返回后先原ID核对。",
+    "after": [
+      "original-model-after.log",
+      "new-model-after-01.log",
+      "pending-edge-after-02/results.json",
+      "pending-edge-after-03/results.json"
+    ],
+    "result": "原4项及新增14项通过；两模式各12个新Edge场景通过。开发自检不关闭R25-01。 最终03轮额外确认T真实结束再新建，不只检查按钮。"
+  },
+  {
+    "id": "regression-expectation-update",
+    "type": "回归预期及模拟前置修正",
+    "before": [
+      "frontend-after-01.log",
+      "frontend-after-02.log"
+    ],
+    "actual": "初轮437项中433通过/4失败，均为旧测试要求切回原目标后context=null；按本次要求改为保留原ID并核对后可操作。第二轮435通过/2失败，模拟核对重复使用已reject的同一个Promise，新核对无法成功。",
+    "fix": "增强切回原ID/新条/无重放断言，旧响应释放后新的GET使用新的可成功响应；不删除晚响应/失权/旧版本保护断言。",
+    "after": [
+      "frontend-after-03.log"
+    ],
+    "result": "437通过。新增14项在未经产品修复的原字节上已失败，原独立探针亦修前失败/修后通过，不以改测试代替修产品。"
+  },
+  {
+    "id": "edge-dom-guard",
+    "type": "新增Edge脚本控件状态检查",
+    "before": [
+      "pending-edge-after-01.log",
+      "pending-edge-after-01/demo/edge.log"
+    ],
+    "actual": "新T更新核实身份时本人表单已按既有规则隐藏；脚本直接访问缺席的ask-end/fieldset.disabled产生TypeError。",
+    "fix": "同时断言新busy提示持续和写控件未启用（控件可隐藏或disabled），保持旧finally不能解锁新请求的核心断言。未修改产品。",
+    "after": [
+      "pending-edge-after-02/results.json"
+    ],
+    "result": "两模式每模式12场景通过。旧请求未释放时T的可操作性在前面步骤已单独实际验证。"
+  }
+]

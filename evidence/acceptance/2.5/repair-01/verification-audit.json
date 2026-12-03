@@ -1,0 +1,49 @@
+{
+  "observed_at": "2026-12-03T10:13:42.403353+08:00",
+  "passed": true,
+  "commands": {
+    "original-model-before": 1,
+    "new-model-before": 1,
+    "original-edge-before": 0,
+    "original-model-after": 0,
+    "new-model-after-01": 0,
+    "frontend-after-01": 1,
+    "frontend-after-02": 1,
+    "frontend-after-03": 0,
+    "build-after-01": 0,
+    "pending-edge-after-01": 1,
+    "pending-edge-after-02": 0,
+    "pending-edge-after-03": 0,
+    "main-runtime-after": 0,
+    "late-runtime-after": 0,
+    "related-runtime-after": 0,
+    "backend-related": 0,
+    "manual-final-status": 0,
+    "whitespace-check": 0
+  },
+  "source_byte_unchanged_except_declared_model_and_test_scripts": true,
+  "unchanged_source_count": 198,
+  "backend_unchanged": true,
+  "review_issue": "R25-01",
+  "review_issue_closed": false,
+  "status": "review/in-review",
+  "human_acceptance": null,
+  "manual_service_stopped": true,
+  "source_diff_review_basis": "原完整故事差异1454行已在开发交付读取；本轮410行修复增量完整读取，最终1693行完整差异同时交付；首交付未改部分按原字节核对",
+  "coverage": [
+    "旧PATCH/GET持续悬挂时T已有/空可操作",
+    "旧成功/失败/finally与新T PATCH重叠不解锁",
+    "返回S记原R，新的原IDGET和旧响应重叠",
+    "失权/换人/卸载清理",
+    "真实创建/取消确认结束/更新/核对及原新ID第三连接"
+  ],
+  "exclusions": [
+    "Git检出六项",
+    "全730后端未重跑/原NFR2本轮未重跑：后端同字节沿首评证据",
+    "未来真实停用启用/角色/全系统验证"
+  ],
+  "real_mail_attempts": 0,
+  "autodl_operations": 0,
+  "subagents": 0,
+  "experiment_a_settled": false
+}

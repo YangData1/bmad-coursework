@@ -2,7 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { auth } from '../auth.js'
-import { createUsageRegistration, createEndRegistration } from '../usage-registrations.js'
+import { createUsageRegistration, createEndRegistration, createUpdateRegistration } from '../usage-registrations.js'
 import { serverUpdatedAt } from '../servers.js'
 import FormField from '../components/FormField.vue'
 import StatusNotice from '../components/StatusNotice.vue'
@@ -12,6 +12,8 @@ const model = createUsageRegistration(auth)
 const { state, canCreate, overdue, isOverdue } = model
 const end = createEndRegistration(auth, model)
 const ending = end.state
+const update = createUpdateRegistration(auth, model, end)
+const updating = update.state
 const dialog = ref(null)
 watch(() => ending.confirmation, async value => {
   await nextTick()
@@ -20,11 +22,12 @@ watch(() => ending.confirmation, async value => {
 })
 watch(() => route.params.id, () => { void model.load(route.params.id) }, { flush: 'sync' })
 watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared], () => {
-  if (!ending.busy && !state.verifying && !state.saving && auth.state.status === 'authenticated' && auth.state.permissions?.shared) void model.load(route.params.id)
+  if (!ending.busy && !updating.busy && !state.verifying && !state.saving && auth.state.status === 'authenticated' && auth.state.permissions?.shared) void model.load(route.params.id)
 }, { immediate: true, flush: 'sync' })
 watch(() => state.kind, () => { if (state.kind === 'unknown') state.date = ''; state.fields = {} })
+watch(() => updating.kind, () => { if (updating.kind === 'unknown') updating.date = ''; updating.fields = {} })
 onMounted(model.startClock)
-onBeforeUnmount(() => { end.dispose(); model.dispose() })
+onBeforeUnmount(() => { update.dispose(); end.dispose(); model.dispose() })
 async function cancelEnd() { dialog.value?.close(); end.cancel(); await nextTick(); document.getElementById('ask-end')?.focus() }
 async function confirmEnd() { await end.confirm(); await nextTick(); document.getElementById('end-feedback')?.focus() }
 async function checkEnd() { await end.checkResult(); await nextTick(); document.getElementById('end-feedback')?.focus() }
@@ -40,6 +43,11 @@ async function save() {
   const field = Object.keys(state.fields)[0]
   document.getElementById(field === 'estimate_kind' ? 'estimate-at' : field || 'registration-feedback')?.focus()
 }
+async function saveUpdate() {
+  await update.save(); await nextTick()
+  const field = Object.keys(updating.fields)[0]
+  document.getElementById(field === 'estimate_kind' ? 'update-at' : field === 'expected_end_at' ? 'update-date' : field === 'change_note' ? 'update-note' : 'update-feedback')?.focus()
+}
 </script>
 
 <template>
@@ -49,11 +57,18 @@ async function save() {
   <StatusNotice v-else-if="state.verifying || auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
   <StatusNotice v-else-if="!auth.state.permissions?.shared" error>当前无权读取服务器及登记，请前往“成员资格”查看本人状态。</StatusNotice>
   <div v-else class="sensitive">
+    <div id="update-feedback" tabindex="-1" aria-live="polite">
+      <StatusNotice v-if="updating.busy">正在核对或保存本人计划，请勿重复提交…</StatusNotice>
+      <StatusNotice v-else-if="updating.feedback" :error="updating.uncertain || updating.conflict || Object.keys(updating.fields).length > 0">{{ updating.feedback }}</StatusNotice>
+      <p v-if="updating.result?.ended_at">原登记 {{ updating.result.id }} 已{{ updating.result.end_kind === 'self' ? '本人结束' : '因服务器停用管理关闭' }}，结束时间：{{ serverUpdatedAt(updating.result.ended_at) }}</p>
+      <button v-if="updating.uncertain && updating.context" :disabled="updating.busy" @click="update.checkResult">按原登记编号核对更新结果</button>
+      <button v-else-if="updating.conflict" :disabled="updating.busy" @click="update.refresh">刷新最新计划后手动修改</button>
+    </div>
     <StatusNotice v-if="state.status === 'idle' || state.status === 'loading'">正在读取服务器目标和本人登记…</StatusNotice>
     <section v-else-if="['error', 'missing'].includes(state.status)" class="panel">
       <StatusNotice error>{{ state.error }}</StatusNotice>
       <StatusNotice v-if="state.outcome === 'unknown'" error>{{ state.feedback }}</StatusNotice>
-      <button @click="model.load(route.params.id)">重试核对已保存结果</button>
+      <button :disabled="updating.busy" @click="updating.uncertain ? update.checkResult() : update.refresh()">重试核对已保存结果</button>
       <StatusNotice v-if="ending.feedback" :error="ending.uncertain">{{ ending.feedback }}</StatusNotice>
       <button v-if="ending.context" :disabled="ending.busy" @click="checkEnd">按原登记编号核对结束结果</button>
     </section>
@@ -81,14 +96,32 @@ async function save() {
           <p class="estimate-value">{{ state.registration.estimate_kind === 'unknown' ? '无法预计' : serverUpdatedAt(state.registration.expected_end_at) }}</p>
           <p v-if="overdue" class="registration-warning" role="status">已过预计时间，待本人更新</p>
           <p>最后更新时间：{{ serverUpdatedAt(state.registration.updated_at) }}</p>
+          <p v-if="state.registration.change_note" class="server-text">本次说明：{{ state.registration.change_note }}</p>
           <p class="muted">登记编号：{{ state.registration.id }} · 版本：{{ state.registration.version }} · 当前服务器上的本人记录</p>
+          <form v-if="updating.base?.id === state.registration.id" class="update-plan" novalidate @submit.prevent="saveUpdate">
+            <fieldset :disabled="updating.busy || updating.uncertain || updating.conflict || ending.busy || ending.uncertain || !!ending.confirmation">
+              <legend>更新本人计划</legend>
+              <div class="estimate-options">
+                <label><input id="update-at" v-model="updating.kind" type="radio" value="at" name="update-kind" />具体预计结束时间</label>
+                <label><input id="update-unknown" v-model="updating.kind" type="radio" value="unknown" name="update-kind" />无法预计</label>
+              </div>
+              <FormField v-if="updating.kind === 'at'" id="update-date" v-model="updating.date" type="datetime-local" label="新预计结束时间（完整日期、北京时间）" hint="具体新预计须严格晚于提交时的当前北京时间。" :error="updating.fields.expected_end_at" />
+              <div class="form-field">
+                <label for="update-note">本次计划说明{{ update.noteRequired.value ? '（必填）' : '（选填）' }}</label>
+                <textarea id="update-note" v-model="updating.note" rows="3" :aria-required="update.noteRequired.value" :aria-invalid="!!updating.fields.change_note" :aria-describedby="updating.fields.change_note ? 'update-note-hint update-note-error' : 'update-note-hint'"></textarea>
+                <p id="update-note-hint" class="muted">{{ update.noteRequired.value ? '延长原具体预计或从具体时间改为无法预计，请填写非空白说明。' : '提前预计、无法预计改具体未来等未延期情形，不强制说明。' }}</p>
+                <p v-if="updating.fields.change_note" id="update-note-error" class="field-error">{{ updating.fields.change_note }}</p>
+              </div>
+              <button id="save-update" type="submit" :disabled="!update.canUpdate.value">{{ updating.busy ? '正在保存…' : '保存本人计划更新' }}</button>
+            </fieldset>
+          </form>
           <button id="ask-end" class="danger-button" :disabled="!end.canEnd.value" @click="end.ask">结束本人登记</button>
         </div>
         <template v-else>
           <p>本人暂无未结束登记。</p>
           <StatusNotice v-if="!state.server.enabled" error>服务器清单项已停用，不能新建登记。</StatusNotice>
           <form v-else novalidate @submit.prevent="save">
-            <fieldset :disabled="state.saving || state.verifying || state.outcome === 'unknown' || ending.busy || ending.uncertain">
+            <fieldset :disabled="state.saving || state.verifying || state.updating || state.outcome === 'unknown' || ending.busy || ending.uncertain">
               <legend>本次使用的预计结束时间</legend>
               <div class="estimate-options" :aria-describedby="state.fields.estimate_kind ? 'estimate-kind-error' : undefined">
                 <label><input id="estimate-at" v-model="state.kind" type="radio" value="at" name="estimate-kind" />具体预计结束时间</label>
@@ -100,7 +133,7 @@ async function save() {
             </fieldset>
           </form>
         </template>
-        <button class="secondary" :disabled="state.saving || state.verifying || ending.busy" @click="model.load(route.params.id)">核对已保存结果</button>
+        <button class="secondary" :disabled="state.saving || state.verifying || ending.busy || updating.busy" @click="update.refresh">核对已保存结果</button>
       </section>
       <section class="panel shared-plans" aria-labelledby="shared-plans-title">
         <h2 id="shared-plans-title">各成员未结束计划</h2>

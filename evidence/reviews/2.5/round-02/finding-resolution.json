@@ -1,0 +1,36 @@
+{
+  "story": "2.5",
+  "round": "round-02",
+  "baseline": "a0b9dfd65b29c27b0bc6f30f90e53d8ab1331c0a",
+  "review_type": "continuation of review chat; sequential independent recheck; no participation in product repair",
+  "verdict": "recheck_passed",
+  "resolutions": [
+    {
+      "id": "R25-01",
+      "previous_status": "open",
+      "status": "closed",
+      "severity": "medium",
+      "priority": 2,
+      "reason": "旧请求未结算时新目标真实可操作；旧成功/失败/finally不清后来新PATCH/原IDGET的busy/context/提示；返回原R保留未知并只读核对，无重放、不反推历史。源码/构建/原证据指纹和本轮独立模型、Edge、相关回归均通过。",
+      "product_model_sha256": "4a66b5e0ecb017990fa39a57e836a8aa6e68ca9ee4ed57efcc170ee186d5bd8e",
+      "evidence": ["original-model.log", "frontend.log", "pending-edge/results.json", "pending-third-connection-audit.json", "backend-related.log", "late-runtime/results.json", "main-runtime/results.json", "runtime-audit.json", "final-audit.json"],
+      "product_fixed_by_reviewer": false,
+      "first_review_overwritten": false
+    },
+    {
+      "id": "D22-01",
+      "status": "deferred-open",
+      "severity": "medium",
+      "reason": "既有固定0006_probe重号仍在；Git六项含内部暂存，本轮未执行、不计通过、不关闭。"
+    }
+  ],
+  "new_product_findings": [],
+  "story_status": "review/in-review",
+  "story_status_changed": false,
+  "human_acceptance": null,
+  "git_six_executed": false,
+  "git_staged_committed_pushed": false,
+  "subagents_started": 0,
+  "experiment_a_settled": false,
+  "historical_provenance_limitation": "磁盘首评报告/探针与本聊天上一轮记录存在版本差异，本轮不推定归属、不回写；关闭依据为本轮新目录实际独立执行。详见report.md。"
+}

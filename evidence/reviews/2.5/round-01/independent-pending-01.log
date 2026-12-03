@@ -1,0 +1,90 @@
+PENDING_TARGET {"phase":"PATCH","destination":"existing","target":4,"status":"ready","context":null,"busy":true,"updating":true,"base":null,"registration":8,"canCreate":false,"canEnd":false,"canUpdate":false}
+AFTER_OLD_RESPONSE {"phase":"PATCH","destination":"existing","recovered":true}
+✖ PATCH尚未返回时切换目标：existing应可独立操作 (4.8927ms)
+PENDING_TARGET {"phase":"PATCH","destination":"empty","target":4,"status":"ready","context":null,"busy":true,"updating":true,"base":null,"canCreate":false,"canEnd":false,"canUpdate":false}
+AFTER_OLD_RESPONSE {"phase":"PATCH","destination":"empty","recovered":true}
+✖ PATCH尚未返回时切换目标：empty应可独立操作 (2.0423ms)
+PENDING_TARGET {"phase":"GET","destination":"existing","target":4,"status":"ready","context":null,"busy":true,"updating":true,"base":null,"registration":8,"canCreate":false,"canEnd":false,"canUpdate":false}
+AFTER_OLD_RESPONSE {"phase":"GET","destination":"existing","recovered":true}
+✖ GET尚未返回时切换目标：existing应可独立操作 (1.4993ms)
+PENDING_TARGET {"phase":"GET","destination":"empty","target":4,"status":"ready","context":null,"busy":true,"updating":true,"base":null,"canCreate":false,"canEnd":false,"canUpdate":false}
+AFTER_OLD_RESPONSE {"phase":"GET","destination":"empty","recovered":true}
+✖ GET尚未返回时切换目标：empty应可独立操作 (1.0123ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.5746
+
+✖ failing tests:
+
+test at evidence\reviews\2.5\round-01\pending-operation-probe.mjs:12:3
+✖ PATCH尚未返回时切换目标：existing应可独立操作 (4.8927ms)
+  AssertionError [ERR_ASSERTION]: 旧目标请求尚未返回，新目标已ready，却被旧busy禁用
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/evidence/reviews/2.5/round-01/pending-operation-probe.mjs:42:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at evidence\reviews\2.5\round-01\pending-operation-probe.mjs:12:3
+✖ PATCH尚未返回时切换目标：empty应可独立操作 (2.0423ms)
+  AssertionError [ERR_ASSERTION]: 旧目标请求尚未返回，新目标已ready，却被旧busy禁用
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/evidence/reviews/2.5/round-01/pending-operation-probe.mjs:42:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at evidence\reviews\2.5\round-01\pending-operation-probe.mjs:12:3
+✖ GET尚未返回时切换目标：existing应可独立操作 (1.4993ms)
+  AssertionError [ERR_ASSERTION]: 旧目标请求尚未返回，新目标已ready，却被旧busy禁用
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/evidence/reviews/2.5/round-01/pending-operation-probe.mjs:42:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at evidence\reviews\2.5\round-01\pending-operation-probe.mjs:12:3
+✖ GET尚未返回时切换目标：empty应可独立操作 (1.0123ms)
+  AssertionError [ERR_ASSERTION]: 旧目标请求尚未返回，新目标已ready，却被旧busy禁用
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/evidence/reviews/2.5/round-01/pending-operation-probe.mjs:42:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

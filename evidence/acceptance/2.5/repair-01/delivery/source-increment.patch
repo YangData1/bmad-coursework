@@ -1,0 +1,410 @@
+diff --git a/frontend/src/usage-registrations.js b/frontend/src/usage-registrations.js
+--- a/frontend/src/usage-registrations.js
++++ b/frontend/src/usage-registrations.js
+@@ -280,11 +280,17 @@
+ export function createUpdateRegistration(auth, usage, ending, send = request) {
+   const state = reactive({ base: null, kind: 'at', date: '', note: '', fields: {}, busy: false,
+     uncertain: false, conflict: false, context: null, result: null, feedback: '' })
+-  let generation = 0, serial = 0, disposed = false
++  let generation = 0, serial = 0, operation = 0, disposed = false
++  let owner = auth.state.account?.account_id, target = usage.state.target
++  // 仅在本详情组件内存中保留未确认原ID；切目标不代表服务端请求被取消。
++  const pending = new Map()
++  const key = c => `${c.account_id}:${c.server_id}`
++  const forget = c => { if (pending.get(key(c))?.nonce === c.nonce) pending.delete(key(c)) }
+   const allowed = () => !disposed && auth.state.status === 'authenticated' && auth.state.permissions?.shared === true
+   const matches = c => allowed() && c?.account_id === auth.state.account?.account_id && c?.server_id === usage.state.target
+   const same = c => state.context?.nonce === c.nonce && state.context?.id === c.id
+-  const current = (c, stamp) => stamp === generation && matches(c) && same(c)
++  const owns = run => !disposed && run === operation
++  const current = (c, stamp, run) => owns(run) && stamp === generation && matches(c) && same(c)
+   const canUpdate = computed(() => allowed() && usage.state.status === 'ready' && usage.state.server?.enabled &&
+     state.base && state.base.id === usage.state.registration?.id && !state.busy && !state.uncertain && !state.conflict &&
+     !usage.state.saving && !usage.state.verifying && !ending.state.busy && !ending.state.uncertain && !ending.state.confirmation)
+@@ -302,10 +308,19 @@
+   const stopBlock = watch(() => state.busy || state.uncertain, value => { usage.state.updating = value }, { flush: 'sync' })
+   const stopIdentity = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared, usage.state.target], () => {
+     ++generation
+-    const c = state.context || state.base
+-    if (disposed || (c && c.server_id !== usage.state.target) || auth.state.status === 'anonymous' ||
+-        (auth.state.account && c && auth.state.account.account_id !== c.account_id) ||
+-        (auth.state.status === 'authenticated' && auth.state.permissions?.shared === false)) clear()
++    const nextOwner = auth.state.account?.account_id
++    const lost = auth.state.status === 'anonymous' || (nextOwner != null && owner != null && nextOwner !== owner) ||
++      (auth.state.status === 'authenticated' && auth.state.permissions?.shared === false)
++    if (lost || target !== usage.state.target) {
++      ++operation; clear(); state.busy = false
++      if (lost) pending.clear()
++      target = usage.state.target
++      if (!lost && owner != null) {
++        const c = pending.get(`${owner}:${target}`)
++        if (c) { state.context = c; state.uncertain = true; state.feedback = unknownResult }
++      }
++    }
++    if (nextOwner != null) owner = nextOwner
+   }, { flush: 'sync' })
+   const stopRow = watch(() => [usage.state.registration, state.busy, state.uncertain], ([row]) => {
+     if (!row || !allowed() || state.busy || state.uncertain) return
+@@ -323,77 +338,84 @@
+     }
+     return row
+   }
+-  async function reload(c) {
++  async function reload(c, run) {
+     await usage.load(c.server_id)
+-    return matches(c) && same(c)
++    return owns(run) && matches(c) && same(c)
+   }
+   async function refresh() {
+     if (state.busy || !allowed() || ending.state.busy || ending.state.uncertain) return false
+     if (state.uncertain) return checkResult()
++    const run = ++operation
+     state.busy = true
+     const c = state.base ? { id: state.base.id, account_id: state.base.account_id, server_id: state.base.server_id } : null
+     try {
+       const target = usage.state.target
+-      if (!(await usage.load()) || target !== usage.state.target || !allowed()) return false
++      if (!(await usage.load()) || !owns(run) || target !== usage.state.target || !allowed()) return false
+       seed(usage.state.registration); state.conflict = false; state.fields = {}; state.context = null
+       state.feedback = c ? '已读取最新已保存内容，请基于新值手动修改；旧草稿未自动提交。' : ''
+       return true
+-    } finally { state.busy = false }
++    } finally { if (owns(run)) state.busy = false }
+   }
+   async function checkResult() {
+     if (state.busy || !state.context || !matches(state.context)) return false
+-    const c = state.context; state.busy = true; state.result = null
++    const c = state.context, run = ++operation; state.busy = true; state.result = null
+     let stamp
+     try {
+-      if (!(await auth.check()) || !matches(c) || !same(c)) return false
++      if (!(await auth.check()) || !owns(run) || !matches(c) || !same(c)) return false
+       stamp = generation
+       const row = valid(await send(`/api/registrations/${c.id}`), c)
+-      if (!current(c, stamp)) return false
+-      if (!(await reload(c))) return false
++      if (!current(c, stamp, run)) return false
++      if (!(await reload(c, run))) return false
++      forget(c)
+       state.result = row; state.uncertain = false; state.conflict = false; seed(usage.state.registration)
+       state.feedback = `已核对原登记 ${row.id} 当前${row.ended_at ? '已结束' : '已保存'}的值及版本。无法据此判定某次未确认请求的结果；请以当前内容为准，需要时手动修改。`
+       return true
+     } catch {
+-      if (current(c, stamp)) { state.uncertain = true; state.feedback = unknownResult }
++      if (current(c, stamp, run)) { state.uncertain = true; state.feedback = unknownResult }
+       return false
+-    } finally { state.busy = false }
++    } finally { if (owns(run)) state.busy = false }
+   }
+   async function save() {
+     if (!canUpdate.value) return false
+     const c = { id: state.base.id, account_id: state.base.account_id, server_id: state.base.server_id, nonce: ++serial }
++    const run = ++operation
+     const body = { expected_version: state.base.version, estimate_kind: state.kind,
+       expected_end_at: state.kind === 'unknown' ? null : beijingInput(state.date), change_note: state.note }
+     state.context = c; state.busy = true; state.fields = {}; state.feedback = ''; state.result = null
+     let stamp, sent = false
+     try {
+-      if (!(await auth.check()) || !matches(c) || !same(c)) return false
++      if (!(await auth.check()) || !owns(run) || !matches(c) || !same(c)) return false
+       stamp = generation
+       if (body.estimate_kind === 'at' && !body.expected_end_at) {
+         state.fields = { expected_end_at: '请填写完整有效日期和北京时间。' }; return false
+       }
+       // 说明由服务端在版本检查之后校验；前端只作动态必填提示，不抢报陈旧版本的说明错误。
+       sent = true; state.uncertain = true; state.feedback = unknownResult
++      pending.set(key(c), c)
+       const row = valid(await send(`/api/registrations/${c.id}`, { method: 'PATCH', body }), c)
+-      if (!current(c, stamp)) return false
++      if (!current(c, stamp, run)) return false
+       if (row.ended_at !== null || row.version !== body.expected_version + 1) throw new Error('更新响应未确认保存')
+-      if (!(await reload(c))) return false
++      if (!(await reload(c, run))) return false
++      forget(c)
+       state.result = row; state.uncertain = false; state.conflict = false; seed(usage.state.registration)
+       state.feedback = '本人计划已更新并保存，请核对已保存内容及最后更新时间。'
+       return true
+     } catch (error) {
+-      if (!current(c, stamp)) return false
++      if (!current(c, stamp, run)) return false
+       if (rejected(error.code) || ['VERSION_CONFLICT', 'REGISTRATION_ENDED', 'REGISTRATION_NOT_FOUND'].includes(error.code)) {
+-        state.uncertain = false; state.fields = error.fieldErrors || {}; state.feedback = error.message
++        forget(c); state.uncertain = false; state.fields = error.fieldErrors || {}; state.feedback = error.message
+         state.conflict = ['VERSION_CONFLICT', 'REGISTRATION_ENDED', 'REGISTRATION_NOT_FOUND', 'SERVER_DISABLED'].includes(error.code)
+         if (denied(error.code)) await auth.check()
+       } else { state.uncertain = true; state.feedback = unknownResult }
+       return false
+     } finally {
+-      state.busy = false
+-      if (sent && same(c) && state.uncertain) state.feedback = unknownResult
+-      if (!disposed && allowed() && usage.state.status === 'idle') await usage.load()
+-    }
+-  }
+-  function dispose() { disposed = true; ++generation; stopIdentity(); stopRow(); stopBlock(); clear(); usage.state.updating = false }
++      if (owns(run)) {
++        state.busy = false
++        if (sent && same(c) && state.uncertain) state.feedback = unknownResult
++        if (allowed() && matches(c) && usage.state.status === 'idle') await usage.load()
++      }
++    }
++  }
++  function dispose() { disposed = true; ++generation; ++operation; pending.clear(); stopIdentity(); stopRow(); stopBlock(); clear(); state.busy = false; usage.state.updating = false }
+   return { state, canUpdate, noteRequired, save, refresh, checkResult, dispose }
+ }
+diff --git a/frontend/tests/update-pending-operations.test.js b/frontend/tests/update-pending-operations.test.js
+--- /dev/null
++++ b/frontend/tests/update-pending-operations.test.js
+@@ -0,0 +1,89 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { reactive } from 'vue'
++import { ApiError } from '../src/api.js'
++import { createUsageRegistration, createEndRegistration, createUpdateRegistration } from '../src/usage-registrations.js'
++
++const now='2026-12-03T01:00:00.000Z'
++const row=(id,sid)=>({id,account_id:1,server_id:sid,estimate_kind:'unknown',expected_end_at:null,change_note:'',version:1,created_at:now,updated_at:now,ended_at:null,end_kind:null})
++const gate=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return{promise,resolve,reject}}
++const settle=()=>new Promise(resolve=>setImmediate(resolve))
++function setup(phase,destination='existing') {
++  const old=gate(),next=gate(),checks=gate();let holdNext=false,holdCheck=false,patches=0
++  const records=new Map([[3,row(7,3)],[4,destination==='existing'?row(8,4):null]])
++  const auth={state:reactive({status:'authenticated',account:{account_id:1},permissions:{shared:true}}),async check(){return true}}
++  const calls=[]
++  const send=async(path,options)=>{
++    calls.push({path,method:options?.method||'GET'})
++    if(options?.method==='PATCH'){
++      patches++
++      if(path==='/api/registrations/7'){
++        if(phase==='GET')throw new ApiError('原PATCH丢响应','NETWORK_UNKNOWN')
++        return old.promise
++      }
++      if(holdNext)return next.promise
++      return{registration:{...row(8,4),version:2},server_now:now}
++    }
++    if(path==='/api/registrations/7')return holdCheck?checks.promise:old.promise
++    const sid=Number(path.split('/').at(-1)),registration=records.get(sid)||null
++    return{server:{id:sid,name:'虚构目标',enabled:true},registration,server_now:now,
++      plans:registration?[{...registration,platform_account:'虚构',research_group:'虚构组',email:'fictional@example.org',member_disabled:false}]:[]}
++  }
++  const usage=createUsageRegistration(auth,send),end=createEndRegistration(auth,usage,send),update=createUpdateRegistration(auth,usage,end,send)
++  return{auth,usage,end,update,old,next,checks,records,calls,holdNext:()=>{holdNext=true},holdCheck:()=>{holdCheck=true},patches:()=>patches,
++    async start(){await usage.load(3);let task=update.save();await settle();if(phase==='GET'){await task;task=update.checkResult();await settle()}return{task}},
++    dispose(){update.dispose();end.dispose();usage.dispose()}}
++}
++
++for(const phase of ['PATCH','GET'])for(const destination of ['existing','empty'])test(`R25-01 ${phase}持续悬挂，${destination}新目标独立可操作/核对`,async()=>{
++  const s=setup(phase,destination);const{task}=await s.start();await s.usage.load(4)
++  assert.equal(s.update.state.busy,false);assert.equal(s.usage.state.updating,false)
++  if(destination==='existing'){assert.equal(Boolean(s.update.canUpdate.value),true);assert.equal(Boolean(s.end.canEnd.value),true)}
++  else assert.equal(s.usage.canCreate.value,true)
++  assert.equal(await s.update.refresh(),true,'原请求仍悬挂，新目标能核对')
++  s.old.resolve({registration:{...row(7,3),version:2},server_now:now});await task
++  assert.equal(s.update.state.context,null);assert.equal(s.update.state.uncertain,false);s.dispose()
++})
++
++for(const phase of ['PATCH','GET'])for(const outcome of ['success','error'])test(`R25-01 ${phase}旧${outcome}/finally不解除T新PATCH忙碌`,async()=>{
++  const s=setup(phase);const{task}=await s.start();await s.usage.load(4);s.holdNext()
++  const nextTask=s.update.save();await settle();assert.equal(s.update.state.busy,true);assert.equal(s.update.state.context.id,8)
++  if(outcome==='success')s.old.resolve({registration:{...row(7,3),version:2},server_now:now})
++  else s.old.reject(new ApiError('旧异常','NETWORK_UNKNOWN'))
++  await task
++  assert.equal(s.update.state.busy,true);assert.equal(s.usage.state.updating,true);assert.equal(s.update.state.context.id,8)
++  assert.equal(s.update.state.feedback,'暂未确认提交结果，请先核对已保存结果，再决定是否重试')
++  assert.equal(await s.update.save(),false);assert.equal(s.patches(),2)
++  s.records.set(4,{...row(8,4),version:2});s.next.resolve({registration:{...row(8,4),version:2},server_now:now});await nextTask
++  assert.equal(s.update.state.busy,false);assert.equal(s.update.state.result.id,8);s.dispose()
++})
++
++for(const phase of ['PATCH','GET'])for(const outcome of ['success','error'])test(`R25-01 ${phase}切回S记原R；新原IDGET仍悬挂时旧${outcome}不得清busy`,async()=>{
++  const s=setup(phase);const{task}=await s.start();await s.usage.load(4)
++  // 原R可能已被真实结束，新N已出现：不能用N代替原R核对。
++  s.records.set(3,row(9,3));await s.usage.load(3)
++  assert.equal(s.update.state.uncertain,true);assert.equal(s.update.state.context.id,7)
++  assert.equal(s.update.state.busy,false);assert.equal(await s.update.save(),false)
++  s.holdCheck();const checking=s.update.checkResult();await settle();assert.equal(s.update.state.busy,true)
++  if(outcome==='success')s.old.resolve({registration:{...row(7,3),version:2},server_now:now})
++  else s.old.reject(new ApiError('旧异常','NETWORK_UNKNOWN'))
++  await task;assert.equal(s.update.state.busy,true);assert.equal(s.update.state.uncertain,true)
++  s.checks.resolve({registration:{...row(7,3),version:3,ended_at:now,end_kind:'self'},server_now:now});await checking
++  assert.equal(s.update.state.result.id,7);assert.equal(s.update.state.base.id,9);assert.equal(s.update.state.busy,false)
++  assert.equal(Boolean(s.update.canUpdate.value),true);assert.match(s.update.state.feedback,/无法据此判定/)
++  assert.equal(s.patches(),1);s.dispose()
++})
++
++for(const phase of ['PATCH','GET'])test(`R25-01 ${phase}可切走返回多次；失权清除内存未确认ID`,async()=>{
++  const s=setup(phase);const{task}=await s.start()
++  for(let i=0;i<2;i++){
++    await s.usage.load(4);assert.equal(s.update.state.busy,false);assert.equal(Boolean(s.end.canEnd.value),true)
++    await s.usage.load(3);assert.equal(s.update.state.context.id,7);assert.equal(s.update.state.uncertain,true)
++  }
++  s.auth.state.permissions.shared=false
++  assert.equal(s.update.state.context,null);assert.equal(s.update.state.base,null);assert.equal(s.update.state.busy,false)
++  s.auth.state.permissions.shared=true;await s.usage.load(4);await s.usage.load(3)
++  assert.equal(s.update.state.uncertain,false);assert.equal(s.update.state.context,null)
++  s.old.reject(new ApiError('晚失败','NETWORK_UNKNOWN'));await task
++  assert.equal(s.update.state.context,null);s.dispose()
++})
+diff --git a/frontend/tests/update-registrations.test.js b/frontend/tests/update-registrations.test.js
+--- a/frontend/tests/update-registrations.test.js
++++ b/frontend/tests/update-registrations.test.js
+@@ -99,8 +99,10 @@
+ for (const operation of ['PATCH','GET']) for (const outcome of ['success','error']) for (const change of ['target-return','dispose','account','revoked','anonymous']) {
+   test(`${operation}晚${outcome}遇${change}不回填孤立结果或阻塞新条`,async()=>{
+     const pending=gate()
++    let holding=true
+     const auth={state:reactive({status:'authenticated',account:{account_id:1},permissions:{shared:true}}),async check(){return true}}
+-    const s=setup({suppliedAuth:auth,mutate:()=>operation==='PATCH'?pending.promise:Promise.reject(new ApiError('丢响应','NETWORK_UNKNOWN')),readResult:()=>pending.promise})
++    const s=setup({suppliedAuth:auth,mutate:()=>operation==='PATCH'?pending.promise:Promise.reject(new ApiError('丢响应','NETWORK_UNKNOWN')),
++      readResult:()=>holding?pending.promise:Promise.resolve({registration:{...row,version:2},server_now:now})})
+     await s.start();let task=s.update.save();await settle()
+     if(operation==='GET'){await task;task=s.update.checkResult();await settle()}
+     if(change==='target-return'){
+@@ -112,8 +114,16 @@
+     if(outcome==='success')pending.resolve({registration:{...row,version:2},server_now:now})
+     else pending.reject(new ApiError('晚失败','NETWORK_UNKNOWN'))
+     await task
+-    assert.equal(s.update.state.context,null);assert.equal(s.update.state.result,null);assert.equal(s.update.state.uncertain,false)
+-    if(change==='target-return'){assert.equal(s.usage.state.registration.id,8);assert.equal(s.update.canUpdate.value,true);assert.equal(s.end.canEnd.value,true)}
++    holding=false
++    assert.equal(s.update.state.result,null);assert.equal(s.update.state.busy,false)
++    if(change==='target-return'){
++      // 回到原目标时须保留原R的未确认信息；切走不等于原PATCH取消或已知结果。
++      assert.equal(s.update.state.context.id,7);assert.equal(s.update.state.uncertain,true)
++      assert.equal(s.usage.state.registration.id,8)
++      assert.equal(await s.update.checkResult(),true)
++      assert.equal(s.update.state.result.id,7);assert.equal(s.update.state.base.id,8)
++      assert.equal(s.update.canUpdate.value,true);assert.equal(s.end.canEnd.value,true)
++    }else{assert.equal(s.update.state.context,null);assert.equal(s.update.state.uncertain,false)}
+     s.dispose()
+   })
+ }
+diff --git a/scripts/verify_update_registration_late_edge.mjs b/scripts/verify_update_registration_late_edge.mjs
+--- a/scripts/verify_update_registration_late_edge.mjs
++++ b/scripts/verify_update_registration_late_edge.mjs
+@@ -47,10 +47,17 @@
+     expect(await owner.evaluate("!document.body.innerText.includes('暂未确认提交结果')"),'当前明确响应不误报未知')
+    }
+   }else{
+-   expect(await owner.evaluate("!document.body.innerText.includes('暂未确认提交结果') && ![...document.querySelectorAll('button')].some(b=>b.textContent==='按原登记编号核对更新结果')"),'废弃响应不回填孤立未知')
++   if(navigation==='stay'||navigation==='unmount') expect(await owner.evaluate("!document.body.innerText.includes('暂未确认提交结果') && ![...document.querySelectorAll('button')].some(b=>b.textContent==='按原登记编号核对更新结果')"),'其他目标不回填孤立未知')
+    if(navigation==='stay')await push(owner,`/servers/${sid}`)
+   }
+-  await ready(owner);await until(()=>owner.evaluate("!!document.getElementById('save-update') && !document.getElementById('save-update').disabled && !document.getElementById('ask-end').disabled"),'新N正常可操作')
++  await ready(owner)
++  if(['params','history','stay'].includes(navigation)){
++   // 同组件返回原目标必须保留原ID未确认信息；切走不表示服务端取消。
++   await until(()=>owner.evaluate("[...document.querySelectorAll('button')].some(b=>b.textContent==='按原登记编号核对更新结果'&&!b.disabled)"))
++   await owner.clickText('按原登记编号核对更新结果')
++   await until(()=>owner.evaluate(`document.getElementById('update-feedback').innerText.includes('原登记 ${rid} ')&&document.getElementById('update-feedback').innerText.includes('无法据此判定')`))
++  }
++  await until(()=>owner.evaluate("!!document.getElementById('save-update') && !document.getElementById('save-update').disabled && !document.getElementById('ask-end').disabled"),'新N正常可操作')
+   expect(JSON.stringify((await second.api(`/api/registrations/${rid}`)).body.data.registration)===JSON.stringify(original),'原终态不变')
+   expect(JSON.stringify((await second.api(`/api/registrations/${next.id}`)).body.data.registration)===JSON.stringify(next),'新N完整保持')
+   expect(await owner.evaluate('window.sent25===1'),'只一次旧R更新无自动重放')
+diff --git a/scripts/verify_update_registration_pending_edge.mjs b/scripts/verify_update_registration_pending_edge.mjs
+--- /dev/null
++++ b/scripts/verify_update_registration_pending_edge.mjs
+@@ -0,0 +1,103 @@
++// R25-01：旧请求持续悬挂时实际操作新目标，并验证旧finally不解锁新请求。
++import path from 'node:path'
++import {readFile,writeFile} from 'node:fs/promises'
++import {open,until,expect,pause} from './usage_registration_edge_helpers.mjs'
++const[base,output,workspace]=process.argv.slice(2)
++if(!path.resolve(workspace).startsWith(path.resolve('.analysis/review-isolated-'))||!process.env.UPDATE_TEST_PASSWORD)throw new Error('仅允许本机虚构副本')
++const targets=JSON.parse(await readFile(path.join(workspace,'update-targets.json'),'utf8')),sid=targets[0].id,tid=targets[1].id
++const checks=[],browsers=[];let version
++const ready=b=>until(()=>b.evaluate("!!document.querySelector('.shared-plans')&&!document.documentElement.classList.contains('identity-unverified')"))
++const push=async(b,id)=>{await b.evaluate(`document.getElementById('app').__vue_app__.config.globalProperties.$router.push('/servers/${id}')`);await until(()=>b.evaluate(`location.pathname==='/servers/${id}'`));await ready(b)}
++const get=async(b,id)=>(await b.api(`/api/registrations/${id}`)).body.data.registration
++const create=async(b,id)=>{const r=await b.api(`/api/servers/${id}/registrations`,{estimate_kind:'unknown',expected_end_at:null});expect(r.status===201,'实际API创建原条');return r.body.data.registration}
++const end=async(b,id)=>{const r=await b.api(`/api/registrations/${id}/end`,{});expect(r.status===200,'实际API结束原条')}
++async function holdOld(b,rid,phase){
++ await b.evaluate(`window.pendingRaw=window.fetch;window.oldHeld=false;window.oldFinished=false;window.oldWrites=0;
++ window.fetch=async(...args)=>{const response=await window.pendingRaw(...args);const patch=String(args[0])==='/api/registrations/${rid}'&&args[1]?.method==='PATCH';
++ const get=String(args[0])==='/api/registrations/${rid}'&&(!args[1]?.method||args[1].method==='GET');
++ if(patch){window.oldWrites++;${phase==='GET'?"throw new TypeError('虚构丢失PATCH响应')":''}}
++ if(${phase==='PATCH'?'patch':'get'}){window.oldHeld=true;try{await new Promise((resolve,reject)=>window.releaseOld=ok=>ok?resolve():reject(new TypeError('虚构旧失败')))}finally{window.oldFinished=true}}return response}`)
++ await b.clickText('保存本人计划更新')
++ if(phase==='GET'){
++  await until(()=>b.evaluate("!![...document.querySelectorAll('button')].find(b=>b.textContent==='按原登记编号核对更新结果'&&!b.disabled)"))
++  await b.clickText('按原登记编号核对更新结果')
++ }
++ await until(()=>b.evaluate('window.oldHeld'))
++}
++async function releaseOld(b,outcome){await b.evaluate(`window.releaseOld(${outcome==='success'})`);await until(()=>b.evaluate('window.oldFinished'));await pause(100)}
++async function confirmCancel(b){
++ await b.clickText('结束本人登记');await until(()=>b.evaluate("!!document.querySelector('dialog[open]')"))
++ await b.clickText('取消');await until(()=>b.evaluate("!document.querySelector('dialog[open]')"))
++}
++try{
++ const owner=await open(base,path.join(output,'owner')),other=await open(base,path.join(output,'other'));browsers.push(owner,other)
++ version=await owner.call('Browser.getVersion');await owner.login('Review_甲',process.env.UPDATE_TEST_PASSWORD);await other.login('Review_甲',process.env.UPDATE_TEST_PASSWORD)
++ for(const phase of ['PATCH','GET'])for(const destination of ['existing','empty'])for(const outcome of ['success','error']){
++  const r=await create(other,sid);let t=destination==='existing'?await create(other,tid):null
++  await owner.navigate(`/servers/${sid}`);await ready(owner);await holdOld(owner,r.id,phase)
++  await push(owner,tid)
++  expect(await owner.evaluate("!document.getElementById('update-feedback').innerText.includes('正在核对或保存')"),'旧busy不跟到T')
++  if(t)expect(await owner.evaluate("!!document.getElementById('save-update')&&!document.getElementById('save-update').disabled&&!document.getElementById('ask-end').disabled"),'旧响应仍悬挂，新目标更新/结束立即可用')
++  else expect(await owner.evaluate("!document.querySelector('form fieldset').disabled"),'旧响应仍悬挂，新目标创建可用')
++  await owner.clickText('核对已保存结果');await ready(owner)
++  expect(await owner.evaluate('window.oldHeld&&!window.oldFinished'),'核对T期间旧请求依然未返回')
++  if(!t){
++   await owner.evaluate("document.querySelector('input[value=unknown]').click()")
++   await owner.clickText('保存本人使用登记');await until(()=>owner.evaluate("!!document.getElementById('save-update')&&!document.getElementById('save-update').disabled"))
++   t=(await other.api(`/api/servers/${tid}`)).body.data.registration
++  }
++  await confirmCancel(owner)
++  // 旧S仍未返回时，T也能真正确认结束，再通过页面创建不同ID的新条。
++  await owner.clickText('结束本人登记');await until(()=>owner.evaluate("!!document.querySelector('dialog[open]')"))
++  await owner.clickText('确认结束本人登记')
++  await until(()=>owner.evaluate("document.getElementById('end-feedback').innerText.includes('原记录保留')&&!!document.querySelector('.shared-plans')&&!document.getElementById('ask-end')"))
++  const retiredTarget=await get(other,t.id)
++  expect(retiredTarget.end_kind==='self'&&await owner.evaluate('!window.oldFinished'),'旧S仍悬挂，T实际self结束')
++  await owner.evaluate("document.querySelector('input[value=unknown]').click()")
++  await owner.clickText('保存本人使用登记')
++  await until(()=>owner.evaluate("!!document.getElementById('save-update')&&!document.getElementById('save-update').disabled"))
++  t=(await other.api(`/api/servers/${tid}`)).body.data.registration
++  expect(t.id!==retiredTarget.id,'当前目标重新创建保持新旧ID隔离')
++  // T的新更新也保持在途；释放旧S后，T必须仍然忙碌且原ID/提示不被改写。
++  await owner.evaluate(`window.newRaw=window.fetch;window.newHeld=false;window.newFinished=false;window.newWrites=0;
++   window.fetch=async(...args)=>{const response=await window.newRaw(...args);if(String(args[0])==='/api/registrations/${t.id}'&&args[1]?.method==='PATCH'){
++    window.newWrites++;window.newHeld=true;await new Promise(resolve=>window.releaseNew=resolve);window.newFinished=true}return response}`)
++  await owner.clickText('保存本人计划更新');await until(()=>owner.evaluate('window.newHeld'))
++  await releaseOld(owner,outcome)
++  expect(await owner.evaluate("!window.newFinished&&document.getElementById('update-feedback').innerText.includes('正在核对或保存')&&document.getElementById('ask-end')?.disabled!==false&&document.querySelector('form fieldset')?.disabled!==false"),'旧成功/异常/finally不解锁新T操作')
++  await owner.screenshot(`${phase}-${destination}-${outcome}-new-busy`)
++  await owner.evaluate('window.fetch=window.pendingRaw;window.releaseNew()')
++  await until(()=>owner.evaluate("document.getElementById('update-feedback').innerText.includes('本人计划已更新并保存')&&!document.getElementById('save-update').disabled"))
++  expect(await owner.evaluate('window.oldWrites===1&&window.newWrites===1'),'不自动重放原R或新T')
++  const original=await get(other,r.id),saved=await get(other,t.id)
++  expect(original.version===2&&saved.version===2,'旧R和新T各只保存一次')
++  await push(owner,sid)
++  expect(await owner.evaluate("![...document.querySelectorAll('p')].some(n=>n.textContent==='正在核对或保存本人计划，请勿重复提交…')&&!![...document.querySelectorAll('button')].find(b=>b.textContent==='按原登记编号核对更新结果'&&!b.disabled)"),'回S保留未确认原ID但不假busy')
++  await owner.clickText('按原登记编号核对更新结果');await until(()=>owner.evaluate("document.getElementById('update-feedback').innerText.includes('无法据此判定')&&!document.getElementById('save-update').disabled"))
++  expect(JSON.stringify(await get(other,r.id))===JSON.stringify(original),'原ID核对零写入')
++  checks.push({phase,destination,outcome,path:'new-target-operation',rid:r.id,tid:t.id,retiredTarget,original,saved,passed:true})
++  await end(other,r.id);await end(other,t.id)
++ }
++ // 切回S时旧请求仍悬挂，新原IDGET也悬挂；旧finally不得解锁新GET。
++ for(const phase of ['PATCH','GET'])for(const outcome of ['success','error']){
++  const r=await create(other,sid);await owner.navigate(`/servers/${sid}`);await ready(owner);await holdOld(owner,r.id,phase)
++  await push(owner,tid);await end(other,r.id);const n=await create(other,sid);await push(owner,sid)
++  expect(await owner.evaluate("!![...document.querySelectorAll('button')].find(b=>b.textContent==='按原登记编号核对更新结果'&&!b.disabled)"),'返回先核对R，不用N推断旧请求')
++  await owner.evaluate(`window.checkRaw=window.fetch;window.checkHeld=false;window.checkFinished=false;
++   window.fetch=async(...args)=>{const response=await window.pendingRaw(...args);if(String(args[0])==='/api/registrations/${r.id}'&&(!args[1]?.method||args[1].method==='GET')){
++    window.checkHeld=true;await new Promise(resolve=>window.releaseCheck=resolve);window.checkFinished=true}return response}`)
++  await owner.clickText('按原登记编号核对更新结果');await until(()=>owner.evaluate('window.checkHeld'))
++  const terminal=await get(other,r.id),newBefore=await get(other,n.id)
++  await releaseOld(owner,outcome)
++  expect(await owner.evaluate("!window.checkFinished&&document.getElementById('update-feedback').innerText.includes('正在核对或保存')"),'旧finally不解锁S新原ID核对')
++  await owner.evaluate('window.fetch=window.pendingRaw;window.releaseCheck()')
++  await until(()=>owner.evaluate(`document.getElementById('update-feedback').innerText.includes('原登记 ${r.id} ')&&document.getElementById('update-feedback').innerText.includes('无法据此判定')&&!document.getElementById('save-update').disabled`))
++  expect(JSON.stringify(await get(other,r.id))===JSON.stringify(terminal)&&JSON.stringify(await get(other,n.id))===JSON.stringify(newBefore),'终态R和新N逐字段保持')
++  expect(await owner.evaluate('window.oldWrites===1'),'返回核对不重放PATCH')
++  await owner.screenshot(`${phase}-${outcome}-return-original-id`)
++  checks.push({phase,outcome,path:'return-before-old-settles',rid:r.id,nid:n.id,terminal,newBefore,passed:true})
++  await end(other,n.id)
++ }
++ await writeFile(path.join(output,'result.json'),JSON.stringify({passed:true,version,checks,human_acceptance:null,review_issue_closed:false,real_mail_attempts:0,autodl_operations:0},null,2)+'\n')
++}catch(error){await writeFile(path.join(output,'result.json'),JSON.stringify({passed:false,version,checks,error:error.message,human_acceptance:null,review_issue_closed:false},null,2)+'\n');for(const b of browsers)try{await b.screenshot('failure')}catch{};throw error}
++finally{for(const b of browsers.reverse())await b.close()}

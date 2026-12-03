@@ -1,0 +1,16 @@
+{
+  "command": ".venv\\Scripts\\python.exe evidence\\acceptance\\2.5\\manual-session-01\\final_check.py",
+  "attempt": 1,
+  "result": "failed before writing final audit or feedback",
+  "exception": "zoneinfo._common.ZoneInfoNotFoundError: 'No time zone found with key Asia/Shanghai'",
+  "cause": "新审计脚本使用ZoneInfo，但当前Windows虚拟环境没有tzdata。此前产品/证据及同副本快照断言均已通过，失败发生在生成审计时间戳。",
+  "fix": "仅将本session审计脚本改为北京时间固定UTC+08:00；没有安装依赖、修改产品或操作业务数据。",
+  "retest": "final-check-after.log及final-check-after-command.json",
+  "classification": "本轮AI审计工具错误，非人工检查不符或产品失败；保留记录。",
+  "material_link_check": {
+    "first_attempt": "AssertionError: ('final-acceptance-summary.md', 'session-manifest.json')",
+    "cause": "最终链接检查在生成session-manifest之前检查了指向该文件的链接，尚未生成而失败；未写manifest。",
+    "fix": "先检查其他链接、生成排除自身的manifest，再检查全部链接。未修改产品或业务数据。",
+    "retest": "final-material-check.json"
+  }
+}

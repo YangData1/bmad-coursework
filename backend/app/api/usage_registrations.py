@@ -41,3 +41,9 @@ def end(registration_id):
     saved, already = service.end(registration_id, request.get_json(), has_query=bool(request.args))
     return success(saved, 'ALREADY_ENDED' if already else 'REGISTRATION_ENDED',
                    '该原登记已结束，请核对原方式和时刻。' if already else '本人原登记已结束并保存。')
+
+
+@usage_registrations_api.patch('/registrations/<registration_id>')
+def update(registration_id):
+    return success(service.update(registration_id, request.get_json(), has_query=bool(request.args)),
+                   'REGISTRATION_UPDATED', '本人计划已更新并保存。')

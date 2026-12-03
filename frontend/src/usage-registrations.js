@@ -21,14 +21,14 @@ export function beijingInput(value) {
 export function createUsageRegistration(auth, send = request, monotonic = () => performance.now()) {
   const state = reactive({ target: null, server: null, registration: null, plans: null, status: 'idle', error: '',
     kind: 'at', date: '', fields: {}, saving: false, verifying: false, feedback: '', outcome: 'idle',
-    serverNow: null })
+    serverNow: null, updating: false })
   let epoch = 0, operation = 0, disposed = false, owner = auth.state.account?.account_id
   let anchor = 0, tick = 0
   const elapsed = reactive({ value: 0 })
   const allowed = () => !disposed && auth.state.status === 'authenticated' &&
     auth.state.permissions?.shared === true && auth.state.account != null
   const canCreate = computed(() => allowed() && state.status === 'ready' && state.server?.enabled &&
-    !state.registration && !state.saving && !state.verifying && state.outcome !== 'unknown')
+    !state.registration && !state.saving && !state.verifying && !state.updating && state.outcome !== 'unknown')
   const isOverdue = item => item?.estimate_kind === 'at' && state.serverNow != null &&
     Date.parse(item.expected_end_at) <= state.serverNow + elapsed.value
   const overdue = computed(() => isOverdue(state.registration))
@@ -185,7 +185,7 @@ export function createEndRegistration(auth, usage, send = request) {
   const current = (context, stamp) => stamp === generation && matches(context) && state.context?.id === context.id &&
     state.context.account_id === context.account_id && state.context.server_id === context.server_id
   const canEnd = computed(() => allowed() && usage.state.status === 'ready' && usage.state.registration &&
-    !usage.state.saving && !usage.state.verifying && !state.busy && !state.uncertain)
+    !usage.state.saving && !usage.state.verifying && !usage.state.updating && !state.busy && !state.uncertain)
   function clear() { state.confirmation = null; state.context = null; state.result = null; state.uncertain = false; state.feedback = '' }
   const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared, usage.state.target], () => {
     ++generation; state.confirmation = null
@@ -274,4 +274,148 @@ export function createEndRegistration(auth, usage, send = request) {
   }
   function dispose() { disposed = true; ++generation; stop(); clear() }
   return { state, canEnd, ask, cancel, confirm, checkResult, dispose }
+}
+
+// 更新草稿保留其原版本；身份核实或后台重读不得给旧输入静默套用新版本。
+export function createUpdateRegistration(auth, usage, ending, send = request) {
+  const state = reactive({ base: null, kind: 'at', date: '', note: '', fields: {}, busy: false,
+    uncertain: false, conflict: false, context: null, result: null, feedback: '' })
+  let generation = 0, serial = 0, operation = 0, disposed = false
+  let owner = auth.state.account?.account_id, target = usage.state.target
+  // 仅在本详情组件内存中保留未确认原ID；切目标不代表服务端请求被取消。
+  const pending = new Map()
+  const key = c => `${c.account_id}:${c.server_id}`
+  const forget = c => { if (pending.get(key(c))?.nonce === c.nonce) pending.delete(key(c)) }
+  const allowed = () => !disposed && auth.state.status === 'authenticated' && auth.state.permissions?.shared === true
+  const matches = c => allowed() && c?.account_id === auth.state.account?.account_id && c?.server_id === usage.state.target
+  const same = c => state.context?.nonce === c.nonce && state.context?.id === c.id
+  const owns = run => !disposed && run === operation
+  const current = (c, stamp, run) => owns(run) && stamp === generation && matches(c) && same(c)
+  const canUpdate = computed(() => allowed() && usage.state.status === 'ready' && usage.state.server?.enabled &&
+    state.base && state.base.id === usage.state.registration?.id && !state.busy && !state.uncertain && !state.conflict &&
+    !usage.state.saving && !usage.state.verifying && !ending.state.busy && !ending.state.uncertain && !ending.state.confirmation)
+  const noteRequired = computed(() => state.base?.estimate_kind === 'at' && (state.kind === 'unknown' ||
+    Date.parse(beijingInput(state.date)) > Date.parse(state.base.expected_end_at)))
+  function seed(row) {
+    state.base = row ? { ...row } : null
+    state.kind = row?.estimate_kind || 'at'
+    state.date = row?.expected_end_at ? new Date(Date.parse(row.expected_end_at) + 8 * 3600000).toISOString().slice(0, 23) : ''
+    state.note = row?.change_note || ''; state.fields = {}
+  }
+  function clear() {
+    seed(null); state.context = null; state.result = null; state.uncertain = false; state.conflict = false; state.feedback = ''
+  }
+  const stopBlock = watch(() => state.busy || state.uncertain, value => { usage.state.updating = value }, { flush: 'sync' })
+  const stopIdentity = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared, usage.state.target], () => {
+    ++generation
+    const nextOwner = auth.state.account?.account_id
+    const lost = auth.state.status === 'anonymous' || (nextOwner != null && owner != null && nextOwner !== owner) ||
+      (auth.state.status === 'authenticated' && auth.state.permissions?.shared === false)
+    if (lost || target !== usage.state.target) {
+      ++operation; clear(); state.busy = false
+      if (lost) pending.clear()
+      target = usage.state.target
+      if (!lost && owner != null) {
+        const c = pending.get(`${owner}:${target}`)
+        if (c) { state.context = c; state.uncertain = true; state.feedback = unknownResult }
+      }
+    }
+    if (nextOwner != null) owner = nextOwner
+  }, { flush: 'sync' })
+  const stopRow = watch(() => [usage.state.registration, state.busy, state.uncertain], ([row]) => {
+    if (!row || !allowed() || state.busy || state.uncertain) return
+    if (!state.base || state.base.id !== row.id) { ++generation; state.context = null; state.conflict = false; seed(row) }
+  }, { flush: 'sync', immediate: true })
+  function valid(result, c) {
+    const row = result?.registration
+    if (!row || row.id !== c.id || row.account_id !== c.account_id || row.server_id !== c.server_id ||
+        !Number.isSafeInteger(row.version) || row.version < 1 || !Object.hasOwn(row, 'ended_at') ||
+        !['at', 'unknown'].includes(row.estimate_kind) || typeof row.change_note !== 'string' ||
+        (row.estimate_kind === 'at' ? !Number.isFinite(Date.parse(row.expected_end_at)) : row.expected_end_at !== null) ||
+        !Number.isFinite(Date.parse(row.updated_at)) || !Number.isFinite(Date.parse(result.server_now)) ||
+        (row.ended_at !== null && (!Number.isFinite(Date.parse(row.ended_at)) || !['self', 'server_disabled'].includes(row.end_kind)))) {
+      throw new Error('原登记结果无效')
+    }
+    return row
+  }
+  async function reload(c, run) {
+    await usage.load(c.server_id)
+    return owns(run) && matches(c) && same(c)
+  }
+  async function refresh() {
+    if (state.busy || !allowed() || ending.state.busy || ending.state.uncertain) return false
+    if (state.uncertain) return checkResult()
+    const run = ++operation
+    state.busy = true
+    const c = state.base ? { id: state.base.id, account_id: state.base.account_id, server_id: state.base.server_id } : null
+    try {
+      const target = usage.state.target
+      if (!(await usage.load()) || !owns(run) || target !== usage.state.target || !allowed()) return false
+      seed(usage.state.registration); state.conflict = false; state.fields = {}; state.context = null
+      state.feedback = c ? '已读取最新已保存内容，请基于新值手动修改；旧草稿未自动提交。' : ''
+      return true
+    } finally { if (owns(run)) state.busy = false }
+  }
+  async function checkResult() {
+    if (state.busy || !state.context || !matches(state.context)) return false
+    const c = state.context, run = ++operation; state.busy = true; state.result = null
+    let stamp
+    try {
+      if (!(await auth.check()) || !owns(run) || !matches(c) || !same(c)) return false
+      stamp = generation
+      const row = valid(await send(`/api/registrations/${c.id}`), c)
+      if (!current(c, stamp, run)) return false
+      if (!(await reload(c, run))) return false
+      forget(c)
+      state.result = row; state.uncertain = false; state.conflict = false; seed(usage.state.registration)
+      state.feedback = `已核对原登记 ${row.id} 当前${row.ended_at ? '已结束' : '已保存'}的值及版本。无法据此判定某次未确认请求的结果；请以当前内容为准，需要时手动修改。`
+      return true
+    } catch {
+      if (current(c, stamp, run)) { state.uncertain = true; state.feedback = unknownResult }
+      return false
+    } finally { if (owns(run)) state.busy = false }
+  }
+  async function save() {
+    if (!canUpdate.value) return false
+    const c = { id: state.base.id, account_id: state.base.account_id, server_id: state.base.server_id, nonce: ++serial }
+    const run = ++operation
+    const body = { expected_version: state.base.version, estimate_kind: state.kind,
+      expected_end_at: state.kind === 'unknown' ? null : beijingInput(state.date), change_note: state.note }
+    state.context = c; state.busy = true; state.fields = {}; state.feedback = ''; state.result = null
+    let stamp, sent = false
+    try {
+      if (!(await auth.check()) || !owns(run) || !matches(c) || !same(c)) return false
+      stamp = generation
+      if (body.estimate_kind === 'at' && !body.expected_end_at) {
+        state.fields = { expected_end_at: '请填写完整有效日期和北京时间。' }; return false
+      }
+      // 说明由服务端在版本检查之后校验；前端只作动态必填提示，不抢报陈旧版本的说明错误。
+      sent = true; state.uncertain = true; state.feedback = unknownResult
+      pending.set(key(c), c)
+      const row = valid(await send(`/api/registrations/${c.id}`, { method: 'PATCH', body }), c)
+      if (!current(c, stamp, run)) return false
+      if (row.ended_at !== null || row.version !== body.expected_version + 1) throw new Error('更新响应未确认保存')
+      if (!(await reload(c, run))) return false
+      forget(c)
+      state.result = row; state.uncertain = false; state.conflict = false; seed(usage.state.registration)
+      state.feedback = '本人计划已更新并保存，请核对已保存内容及最后更新时间。'
+      return true
+    } catch (error) {
+      if (!current(c, stamp, run)) return false
+      if (rejected(error.code) || ['VERSION_CONFLICT', 'REGISTRATION_ENDED', 'REGISTRATION_NOT_FOUND'].includes(error.code)) {
+        forget(c); state.uncertain = false; state.fields = error.fieldErrors || {}; state.feedback = error.message
+        state.conflict = ['VERSION_CONFLICT', 'REGISTRATION_ENDED', 'REGISTRATION_NOT_FOUND', 'SERVER_DISABLED'].includes(error.code)
+        if (denied(error.code)) await auth.check()
+      } else { state.uncertain = true; state.feedback = unknownResult }
+      return false
+    } finally {
+      if (owns(run)) {
+        state.busy = false
+        if (sent && same(c) && state.uncertain) state.feedback = unknownResult
+        if (allowed() && matches(c) && usage.state.status === 'idle') await usage.load()
+      }
+    }
+  }
+  function dispose() { disposed = true; ++generation; ++operation; pending.clear(); stopIdentity(); stopRow(); stopBlock(); clear(); state.busy = false; usage.state.updating = false }
+  return { state, canUpdate, noteRequired, save, refresh, checkResult, dispose }
 }

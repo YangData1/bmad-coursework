@@ -1,0 +1,46 @@
+{
+  "story": "2.5",
+  "round": "round-01",
+  "review_type": "new-chat independent review; sequential single reviewer",
+  "verdict": "changes-required",
+  "baseline": "a0b9dfd65b29c27b0bc6f30f90e53d8ab1331c0a",
+  "findings": [
+    {
+      "id": "R25-01",
+      "source": "edge-case-hunter+verification-gap+acceptance-auditor",
+      "severity": "medium",
+      "priority": 2,
+      "bucket": "patch",
+      "status": "open",
+      "title": "废弃目标的未返回更新请求继续阻塞新目标",
+      "location": {"file": "frontend/src/usage-registrations.js", "start": 299, "end": 308},
+      "criteria": ["AC-2.5-10", "AC-2.5-13", "AC-2.5-14"],
+      "detail": "Target invalidation clears context/base but retains busy until the old PATCH or original-ID GET settles. The new target is ready but update seeding, creation, ending, and refresh remain blocked. Existing tests release the old response before checking usability.",
+      "evidence": ["independent-pending-01.log", "pending-edge-01/demo/result.json", "pending-edge-01/development/result.json"],
+      "independent_model_assertions": {"passed": 0, "failed": 4},
+      "independent_edge_reproductions": 8,
+      "repaired_by_reviewer": false
+    },
+    {
+      "id": "D22-01",
+      "source": "inherited baseline debt; independently inspected",
+      "severity": "medium",
+      "bucket": "defer",
+      "status": "deferred-open",
+      "location": {"file": "backend/tests/test_git_checkout.py", "start": 49},
+      "detail": "Fixed 0006_probe migration collides with the existing migration chain. Six Git checkout tests remain excluded because they internally stage files. Fingerprint checks do not substitute for real index checkout. No execution or repair of this known failure in this review."
+    }
+  ],
+  "rejected_audit_candidate": {
+    "subject": "Document patch regenerated string inequality",
+    "verdict": "false",
+    "reason": "Only mixed historical line endings differ in string normalization; every regenerated line and original byte fingerprint matches.",
+    "evidence": "document-patch-line-ending-audit.json"
+  },
+  "product_modified_by_reviewer": false,
+  "story_status_changed": false,
+  "human_acceptance": null,
+  "subagents_started": 0,
+  "git_six_executed": false,
+  "experiment_a_settled": false
+}

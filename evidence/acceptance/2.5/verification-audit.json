@@ -1,0 +1,50 @@
+{
+  "observed_at": "2026-12-03T01:37:40.693699+08:00",
+  "source_diff_read": "C:/Users/A/AppData/Local/Temp/story-2-5-full-source-a58ghkvv.patch",
+  "source_diff_sha256": "d46964481b734bba76e2c1ad2fd38d56b70f65cab79c7fc9950793093165ee08",
+  "source_diff_lines": 1454,
+  "tasks_verified": true,
+  "matrix": [
+    {
+      "row": "具体→更晚/unknown",
+      "proof_log": "backend-rules-01.log",
+      "coverage": "六组原新预计/三类说明，前端动态说明及Edge四种更新",
+      "executed_and_passed": true
+    },
+    {
+      "row": "具体→更早/unknown→未来",
+      "proof_log": "backend-rules-01.log",
+      "coverage": "不额外强制说明，含原值不变",
+      "executed_and_passed": true
+    },
+    {
+      "row": "旧版本/已结束/旧R新N",
+      "proof_log": "backend-concurrency-01.log",
+      "coverage": "版本先验/真实两序/第三连接及新旧ID",
+      "executed_and_passed": true
+    },
+    {
+      "row": "失权/CSRF/故障/忙碌",
+      "proof_log": "backend-regression-01.log",
+      "coverage": "8身份矩阵/回滚/503/真实身份API",
+      "executed_and_passed": true
+    },
+    {
+      "row": "未知/晚响应",
+      "proof_log": "frontend-all-01.log",
+      "coverage": "43项新增模型、两模式20场景及主流程原ID核对",
+      "executed_and_passed": true
+    }
+  ],
+  "supplemental": [
+    "late-runtime-02/demo/edge/result.json",
+    "late-runtime-02/development/edge/result.json",
+    "runtime-02/results.json"
+  ],
+  "independent_review": null,
+  "human_acceptance": null,
+  "exclusions": [
+    "Git检出六项",
+    "真实停用/启用/角色等未来联动"
+  ]
+}

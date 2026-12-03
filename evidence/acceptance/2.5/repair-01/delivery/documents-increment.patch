@@ -1,0 +1,41 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,9 @@
++## 故事2.5 R25-01修复自检接续（2026-12-03，待原评审复验）
++
++首轮独立评审“需修改”发现旧PATCH/原ID GET悬挂时阻塞新目标。原开发聊天已保留修前失败并修复操作忙碌归属/旧finally保护；切换不表示服务端取消，返回保留原R核对、不自动重放。前端437/构建、原4项和新增14项、两模式新增各12悬挂重叠场景、原各20晚响应/2.5主流程重启/前序创建共享结束回归、相关后端131及本人机器预检通过。全730/NFR2本次未重跑，后端同字节复用原首评证据。
++
++[修复报告](evidence/acceptance/2.5/repair-01/report.md)、[完整/增量差异与指纹](evidence/acceptance/2.5/repair-01/delivery/manifest.json)、[发原评审聊天复验请求](evidence/acceptance/2.5/repair-01/recheck-request.md)。保持review/in-review，R25-01未自行关闭、A人工验收和接受空。首轮“需修改”和全部失败/旧交付保留。修后新虚构本人副本已停止；原本人指南待复验后按每批最多三项安排，不用旧副本。Git六项/D22-01/未来联动/实验A观察保持，不暂存提交推送、不开始2.6。以下原时点历史保持。
++
+ # 故事2.5开发自检交付（2026-12-03）
+ 
+ 当前2.5已实施并停在原生review/规格in-review，尚待新聊天独立评审与A本人检查/明确接受；累计仍13条94点、剩7条68点。真实基线a0b9dfd65b29c27b0bc6f30f90e53d8ab1331c0a/main，当前是未提交工作区，不以HEAD冒充当前源码。
+diff --git a/_bmad-output/implementation-artifacts/spec-2-5-update-own-plan.md b/_bmad-output/implementation-artifacts/spec-2-5-update-own-plan.md
+--- a/_bmad-output/implementation-artifacts/spec-2-5-update-own-plan.md
++++ b/_bmad-output/implementation-artifacts/spec-2-5-update-own-plan.md
+@@ -82,3 +82,11 @@
+ ## Verification
+ 
+ 根目录：`uv run --frozen python -m pytest --ignore=backend/tests/test_git_checkout.py -q -s`；`npm.cmd --prefix frontend test`及`run build`；新增两模式runtime。按影响回归创建/共享/结束；Git六项及D22-01保持。NFR-2三类30轮沿2.2，改动影响创建/约束或有失败疑虑时复测。所有失败另存；技术自检不替代独立评审或人工验收。
++
++## R25-01原开发聊天修复接续（2026-12-03，待原评审复验）
++
++A明确委托按首评复现修复。修前原独立模型4失败、两模式Edge共8场景复现、新增有效14项全部失败均保留；更新模型现在按操作代次隔离busy/成功/异常/reload/finally。换目标释放旧界面占用，未确认原ID仅内存保留，返回时先按原R核对，不承诺取消、不自动重放、不以新N推断旧请求。旧finally不能解除新PATCH/新GET的busy。
++
++原4项及新增14项、全部前端437/构建通过；两模式新增各12场景（旧响应仍悬挂时实际创建/更新/取消确认结束/核对及新旧请求重叠）、原各20晚响应、2.5常规两模式/各自重启、原创建/共享/结束两模式/各自重启、相关后端131通过。修后本人新虚构环境机器启停/重启/角色登录预检通过并停止，人工结果空。
++
++[修复报告](../../evidence/acceptance/2.5/repair-01/report.md)、[完整故事差异及修复增量/指纹](../../evidence/acceptance/2.5/repair-01/delivery/manifest.json)、[失败/修复/复测历史](../../evidence/acceptance/2.5/repair-01/failure-history.json)、[给原评审聊天的复验请求](../../evidence/acceptance/2.5/repair-01/recheck-request.md)。原R25-01未勾选/首评“需修改”不改，本聊天不关闭；原生review/规格in-review、A人工/接受空、13条94点保持。Git六项/D22-01/未来联动/实验观察义务继续，不开始2.6。冻结块、项目规则/后端/迁移/依赖/索引保持，原首交付及首评字节不覆盖。
+diff --git a/evidence/sprints/sprint-2/progress.md b/evidence/sprints/sprint-2/progress.md
+--- a/evidence/sprints/sprint-2/progress.md
++++ b/evidence/sprints/sprint-2/progress.md
+@@ -56,3 +56,9 @@
+ 适用后端728通过，后补两项管理者本人正向单独2通过；前端423/构建、2.5两模式Edge/重启、两模式各20晚响应、原创建/共享/结束两模式/重启及本人环境机器启停预检均通过并停止。产品恢复遗漏和工具失败/修复/重测保留，见[逐AC报告](../../acceptance/2.5/report.md)及[失败历史](../../acceptance/2.5/failure-history.json)。规格in-review/原生review，独立评审与A人工结果空，不标done；累计保持13条94点，第二轮已接受3条26点、剩7条68点。
+ 
+ R1具体三项一批、R2指纹/前置/限定启停与影响复验、R3同目录新评审后回原开发聊天继续落实；行动保持in-progress。Git六项/D22-01 medium/defer、真实停用启用/角色与未来联合验收保持，实验A观察至2026-12-07T19:56:03+08:00不提前结算。未操作个人库/凭据/真实邮件/AutoDL/规则或Git索引，不暂存提交推送，不开始2.6。独立评审与本人接受继续待办，不将自检替代教师验收或现实外部价值。
++
++## 2026-12-03 2.5首评R25-01修复自检交付
++
++首评“需修改”，R25-01 medium/P2记录open，D22-01沿medium/defer。A明确要求原开发聊天复现和修复；修前原独立4项/两模式8场景及新增14项失败保留。操作代次隔离新旧busy与请求收尾，切目标释放当前占用、返回原ID核对，不自动重放。前端437/构建、两模式新各12场景、原各20晚响应及常规/前序三条各两模式重启、相关后端131和新本人环境启停预检通过并停止。[报告及复验请求](../../acceptance/2.5/repair-01/report.md)。
++
++R25-01待原评审聊天独立复验，不自行关闭；规格in-review/原生review、人工/接受空、13条94点保持。R1—R3继续in-progress；Git六项/D22-01、未来停用启用/角色/全系统义务保持，实验A仍观察至2026-12-07T19:56:03+08:00未结算。未改规则/后端/迁移/锁/索引、不操作个人库/凭据/真实邮件/AutoDL、不暂存提交推送、不开始2.6。
