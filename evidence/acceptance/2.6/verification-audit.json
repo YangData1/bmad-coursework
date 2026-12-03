@@ -1,0 +1,138 @@
+{
+  "baseline": "4770e726599a96be39b43f61b5913d10b08fc8db",
+  "tasks": [
+    {
+      "task": 1,
+      "implemented": true,
+      "technical_verification_passed": true
+    },
+    {
+      "task": 2,
+      "implemented": true,
+      "technical_verification_passed": true
+    },
+    {
+      "task": 3,
+      "implemented": true,
+      "technical_verification_passed": true
+    },
+    {
+      "task": 4,
+      "implemented": true,
+      "technical_verification_passed": true
+    },
+    {
+      "task": 5,
+      "implemented": true,
+      "technical_verification_passed": true
+    }
+  ],
+  "matrix": [
+    {
+      "row": "空名/首尾空白/内部字符",
+      "tests": [
+        "test_blank_and_non_text_name_no_write",
+        "test_exact_names_disabled_name_uniqueness_and_long_strings"
+      ],
+      "evidence": "backend-full-first.log",
+      "ran_and_passed": true
+    },
+    {
+      "row": "另一项重名/本项原名",
+      "tests": [
+        "test_exact_names_disabled_name_uniqueness_and_long_strings",
+        "test_correct_original_same_name_description_member_reads_all_rows_kept"
+      ],
+      "evidence": "backend-full-first.log",
+      "ran_and_passed": true
+    },
+    {
+      "row": "旧版/非法版本",
+      "tests": [
+        "test_invalid_payload_or_version_no_write",
+        "test_old_page_version_first_and_refresh_manual_save"
+      ],
+      "evidence": "backend-full-first.log",
+      "ran_and_passed": true
+    },
+    {
+      "row": "失权/CSRF/夹带字段",
+      "tests": [
+        "test_disallowed_fields_never_change_id_state_or_records",
+        "test_new_management_nfr1_and_shared_real_content_positive_control",
+        "test_csrf_missing_wrong_query_and_bad_target"
+      ],
+      "evidence": "backend-full-first.log",
+      "ran_and_passed": true
+    },
+    {
+      "row": "忙碌/中段故障",
+      "tests": [
+        "test_fault_after_write_full_rollback_busy_and_constraint_classification"
+      ],
+      "evidence": "backend-full-first.log",
+      "ran_and_passed": true
+    },
+    {
+      "row": "未知/晚响应/换目标",
+      "tests": [
+        "原ID未知/读取失败/旧PATCH或GET持续悬挂/同人focus旧版/真实createAuth换账号"
+      ],
+      "evidence": "frontend-account-after.log + runtime-05/results.json",
+      "ran_and_passed": true
+    }
+  ],
+  "backend_current_files_match_passed_command": true,
+  "frontend_current_files_match_passed_command_build_edge_manual": true,
+  "backend_passed": 788,
+  "frontend_passed": 461,
+  "edge_modes": 2,
+  "late_scenarios": 8,
+  "manual_environment_preflight_passed": true,
+  "source_paths_verified": [
+    "backend/app/api/servers.py",
+    "backend/app/services/servers.py",
+    "backend/app/data/servers.py",
+    "backend/tests/test_server_correction.py",
+    "backend/tests/test_server_correction_concurrency.py",
+    "backend/tests/test_server_correction_continuity.py",
+    "frontend/src/servers.js",
+    "frontend/src/server-correction.js",
+    "frontend/src/views/ServersView.vue",
+    "frontend/tests/server-correction.test.js",
+    "frontend/tests/servers-view.test.js"
+  ],
+  "registered_new_backend_functions": [
+    "test_blank_and_non_text_name_no_write",
+    "test_correct_original_same_name_description_member_reads_all_rows_kept",
+    "test_correction_registration_interleaving_both_orders",
+    "test_csrf_missing_wrong_query_and_bad_target",
+    "test_current_admin_and_head_positive_member_cannot_manage",
+    "test_disallowed_fields_never_change_id_state_or_records",
+    "test_exact_names_disabled_name_uniqueness_and_long_strings",
+    "test_fault_after_write_full_rollback_busy_and_constraint_classification",
+    "test_fixture_disabled_terminal_and_server_state_remain_exact",
+    "test_invalid_payload_or_version_no_write",
+    "test_new_management_nfr1_and_shared_real_content_positive_control",
+    "test_old_page_version_first_and_refresh_manual_save",
+    "test_real_identity_and_profile_cycle_correction_and_original_operations_restart",
+    "test_unique_and_old_pages_actual_requests_two_orders",
+    "test_waiting_lock_rechecks_management_auth_and_version"
+  ],
+  "frozen_block_unchanged": true,
+  "native_status": "review",
+  "spec_status": "in-review",
+  "accepted_story_count": 14,
+  "accepted_points": 102,
+  "excluded_git_tests": 6,
+  "D22_01": "medium/defer/open",
+  "unexplained_prior_identity_failure": "runtime-04 development保留，最终runtime-05同产品两模式通过，底层原因未确定",
+  "independent_review": null,
+  "human_acceptance": null,
+  "complete_diff_read_by_developer": true,
+  "complete_diff_read_paths": [
+    "C:/Users/A/AppData/Local/Temp/story-2-6-complete-gew1awg8.patch",
+    "C:/Users/A/AppData/Local/Temp/story-2-6-complete-96hkvx_n.patch"
+  ],
+  "patch_reconstruction": "patch-reconstruction.json"
+}

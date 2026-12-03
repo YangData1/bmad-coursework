@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "C26-whitespace-01",
+      "kind": "接受收口文档换行检查失败/修正",
+      "before_returncode": 2,
+      "before_log": "whitespace-before.log",
+      "actual": "新追加CSV行使用csv默认CRLF，Git按当前属性将行末CR报告为trailing whitespace",
+      "repair": "仅把两份CSV本次追加行末改为LF，旧行原字节保持；没有修改产品、规则、测试或既有证据",
+      "after_returncode": 0,
+      "after_log": "whitespace-after.log"
+    }
+  ],
+  "product_changed": false,
+  "post_done_product_rework": false
+}

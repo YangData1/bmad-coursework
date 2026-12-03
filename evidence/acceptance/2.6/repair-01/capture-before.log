@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\capture_server_correction_repair_delivery.py", line 109, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\capture_server_correction_repair_delivery.py", line 84, in main
+    text=patch(paths,increment);(OUTPUT/name).write_text(text,encoding='utf-8',newline='\n')
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\capture_server_correction_repair_delivery.py", line 76, in patch
+    old=old_text(name,increment);current=(ROOT/name).read_text(encoding='utf-8')
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\capture_server_correction_repair_delivery.py", line 72, in old_text
+    return normalize(git('show',BASELINE+':'+name)) if name in tracked or name in original_paths else ''
+                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\capture_server_correction_repair_delivery.py", line 18, in git
+    def git(*args):return subprocess.check_output(['git','-c','core.quotepath=false',*args],cwd=ROOT,stderr=subprocess.PIPE)
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\experiments\python3145\Lib\subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "D:\experiments\python3145\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', '-c', 'core.quotepath=false', 'show', '4770e726599a96be39b43f61b5913d10b08fc8db:backend/tests/test_server_correction.py']' returned non-zero exit status 128.

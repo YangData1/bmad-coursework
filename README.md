@@ -1,4 +1,27 @@
-# 当前：故事2.5已接受并同步done，累计14条102点
+# 当前：故事2.6已接受并同步done，累计15条107点
+
+A在最终验收汇总后明确“接受故事2.6”（D-208）。M01—M15当前适用本人检查反馈齐备，R26-01由原评审round-02独立关闭，无新增待修产品问题；首轮“需修改”、修前复现、全部失败及人工澄清/复查历史保留。原生/规格done，本故事5点，累计15条107点；第二轮接受5条39点，剩5条55点。O26-01仍open/root-cause-unknown，人工首次焦点现象原因未定、明确加载后复查符合，两者不混同、不宣称根因解决。Git六项未执行、D22-01 medium/defer/open及未来真实停用/启用/管理关闭、角色/E1-R4与全系统义务继续。R1—R3仍in-progress；实验A观察至2026-12-07T19:56:03+08:00，未结算。本次仅文档状态收口，源码/构建/规则/迁移/锁及索引保持，虚构服务已停止。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不开始2.7，不宣布第二轮或史诗结束。
+
+[接受收口](evidence/acceptance/2.6/closeout.md)、[明确接受决定](evidence/acceptance/2.6/acceptance-decision.json)、[逐AC最终汇总原件](evidence/acceptance/2.6/manual-session-01/final-acceptance-summary.md)、[人工逐批记录](evidence/acceptance/2.6/manual-session-01/manual-results.md)、[已接受源码/构建指纹](evidence/acceptance/2.6/accepted-manifest.json)。下方review/待复验/待接受均为原时点历史，不覆盖原评审或人工汇总。
+
+# 当前：故事2.6 R26-01已开发修复，待原评审独立复验
+
+首轮独立评审“需修改”，R26-01 medium/P2/open；旧S保存收尾夺走新T焦点。本聊天按A要求复现并修复，原T数据/busy保护保持。焦点移动现在同时核对操作上下文与用户后续活动。修前原脚本两模式复现及新增DOM红测保留；修后前端462/构建、两模式28项实际DOM焦点/键盘、原2.6主流程/重启、原结束取消/键盘/重启、恢复探针3项和新本人环境机器预检通过并停止。
+
+[修复报告](evidence/acceptance/2.6/repair-01/report.md)、[完整故事差异/修复增量/指纹](evidence/acceptance/2.6/repair-01/delivery/manifest.json)、[交回原评审聊天的复验请求](evidence/acceptance/2.6/repair-01/recheck-request.md)、[修后人工准备交接](evidence/acceptance/2.6/repair-01/manual-handoff.md)。未由开发聊天关闭R26-01，O26-01历史身份核实异常原因仍未明；原首评和全部失败历史保留。规格in-review/原生review、A人工/接受空、14条102点保持。Git六项/D22-01、未来联动、R1—R3及实验A观察继续，不暂存提交推送，不开始2.7。
+
+# 当前：故事2.6开发自检完成，停在review，累计接受仍14条102点
+
+P11现在可选中原服务器同页修正完整名称/识别说明，锁内核验当前管理权和原版本；仅更新原对象许可资料/版本/时间，ID、启用状态及全部登记保持。旧页冲突刷新后手动修改，未知先按原ID核对，旧响应不污染新目标。无迁移/依赖变更，不开发2.7或正式角色操作。
+
+适用后端788、最终前端461/构建、2.6两模式Edge/各自重启及8悬挂响应场景、相关共享回归、最终本人新虚构环境启停预检通过并停止。两项开发红测/修复、首轮脚本预期错误、一次底层原因未明的开发模式身份核实失败及换行检查历史保留，见[逐AC报告](evidence/acceptance/2.6/report.md)、[失败历史](evidence/acceptance/2.6/failure-history.json)。旧通过不冒称最终全源码同字节。
+
+- [真实基线/完整源码差异和指纹](evidence/acceptance/2.6/delivery/manifest.json)、[新空白聊天独立评审请求](evidence/acceptance/2.6/independent-review-request.md)。当前为4770e726599a96be39b43f61b5913d10b08fc8db/main上的未提交工作区，不只审HEAD或忽略新增文件。
+- [每批三项本人指南](evidence/acceptance/2.6/manual-check-guide.md)、[机器预检](evidence/acceptance/2.6/manual-preflight/result.json)、[空白人工记录](evidence/acceptance/2.6/manual-acceptance.md)。独立评审通过后回原开发聊天逐批引导，尚未人工接受，不标done。
+- 项目根已有锁定环境：`.\.venv\Scripts\python.exe scripts/server_correction_manual.py start`；本故事虚构地址为`http://127.0.0.1:8026/login`，只用本工具`stop`停止。已准备当前版本新副本，不重复prepare；指纹不符先核对，详细步骤见指南。
+- Git六项未执行，D22-01 medium/defer/open；未来停用启用/管理关闭、角色/E1-R4/全系统义务继续。实验A观察至北京时间2026-12-07 19:56:03，未结算。未改规则/迁移/锁，无个人库/凭据读取、真实发信、AutoDL、子agent或Git暂存提交推送；R1—R3继续in-progress。
+
+# 历史：故事2.5已接受并同步done，累计14条102点
 
 A在最终验收汇总后明确接受故事2.5（D-205）。M01—M15当前适用人工检查反馈齐备，原评审round-02独立通过并关闭R25-01，无新增待修产品问题；首轮“需修改”及全部失败/修复/复测历史保留。原生/规格done，本故事8点，累计14条102点；第二轮接受4条34点，剩6条60点。Git原六项未执行、D22-01 medium/defer/open、未来服务器修正/停用启用/管理关闭及角色/E1-R4/全系统义务继续。R1—R3继续in-progress，实验A观察至2026-12-07T19:56:03+08:00，未结算。本次仅文档状态收口，源码/构建/规则/迁移/锁及索引保持；虚构服务已停止。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不开始2.6，不宣布第二轮或史诗结束。
 

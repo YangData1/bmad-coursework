@@ -1,0 +1,86 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,9 @@
++# 当前：故事2.6 R26-01已开发修复，待原评审独立复验
++
++首轮独立评审“需修改”，R26-01 medium/P2/open；旧S保存收尾夺走新T焦点。本聊天按A要求复现并修复，原T数据/busy保护保持。焦点移动现在同时核对操作上下文与用户后续活动。修前原脚本两模式复现及新增DOM红测保留；修后前端462/构建、两模式28项实际DOM焦点/键盘、原2.6主流程/重启、原结束取消/键盘/重启、恢复探针3项和新本人环境机器预检通过并停止。
++
++[修复报告](evidence/acceptance/2.6/repair-01/report.md)、[完整故事差异/修复增量/指纹](evidence/acceptance/2.6/repair-01/delivery/manifest.json)、[交回原评审聊天的复验请求](evidence/acceptance/2.6/repair-01/recheck-request.md)、[修后人工准备交接](evidence/acceptance/2.6/repair-01/manual-handoff.md)。未由开发聊天关闭R26-01，O26-01历史身份核实异常原因仍未明；原首评和全部失败历史保留。规格in-review/原生review、A人工/接受空、14条102点保持。Git六项/D22-01、未来联动、R1—R3及实验A观察继续，不暂存提交推送，不开始2.7。
++
+ # 当前：故事2.6开发自检完成，停在review，累计接受仍14条102点
+ 
+ P11现在可选中原服务器同页修正完整名称/识别说明，锁内核验当前管理权和原版本；仅更新原对象许可资料/版本/时间，ID、启用状态及全部登记保持。旧页冲突刷新后手动修改，未知先按原ID核对，旧响应不污染新目标。无迁移/依赖变更，不开发2.7或正式角色操作。
+diff --git a/_bmad-output/implementation-artifacts/spec-2-6-correct-server-details.md b/_bmad-output/implementation-artifacts/spec-2-6-correct-server-details.md
+--- a/_bmad-output/implementation-artifacts/spec-2-6-correct-server-details.md
++++ b/_bmad-output/implementation-artifacts/spec-2-6-correct-server-details.md
+@@ -67,6 +67,14 @@
+ 
+ ## Review Triage Log
+ 
++### R26-01首评与原开发修复接续（2026-12-03，待原评审复验）
++
++- [ ] [Review][Patch] **R26-01 / medium / P2 / open**：首轮独立评审“需修改”。旧S保存响应的页面收尾夺走T键盘焦点，T数据/草稿/busy正确；A明确委托复现修复。原首评报告/发现及原首交付保持，不由本聊天关闭。
++- 开发修复：复用模型已有操作/身份/目标归属检查，await及nextTick后仍匹配且用户没有后续键盘/指针/焦点活动才移动焦点。正常字段纠错/保存和选择的焦点保持，旧finally/数据/busy逻辑不改。新增只读captureOperation，不改后端/迁移/依赖/规则。
++- 原独立脚本修前两模式实际复现，新有效DOM回归修前失败；修后前端462/构建、两模式各14共28个实际DOM焦点/事件/键盘场景、原2.6两模式/重启、原结束两模式/取消/键盘/重启、原恢复探针3项及修后新本人环境机器预检通过并停止。原788后端同字节复用，不冒称本轮重跑。
++- [修复报告](../../evidence/acceptance/2.6/repair-01/report.md)、[完整故事/修复增量及指纹](../../evidence/acceptance/2.6/repair-01/delivery/manifest.json)、[原评审复验请求](../../evidence/acceptance/2.6/repair-01/recheck-request.md)。O26-01仍open/root-cause-unknown；Git六项/D22-01、未来联动、实验A观察义务保持。规格in-review/原生review、人工/接受空、14条102点不变，不开始2.7。
++
++
+ ## Verification
+ 
+ 根目录运行已有锁定环境pytest（排除`backend/tests/test_git_checkout.py`原六项）、`npm.cmd --prefix frontend test`及`run build`；新增两模式runtime。按影响回归新增/共享/本人创建更新结束，未改机制沿同字节证据；Git六项/D22-01保留。人工与独立评审不由自检代填。
+diff --git a/_bmad-output/implementation-artifacts/sprint-plan.md b/_bmad-output/implementation-artifacts/sprint-plan.md
+--- a/_bmad-output/implementation-artifacts/sprint-plan.md
++++ b/_bmad-output/implementation-artifacts/sprint-plan.md
+@@ -1,3 +1,5 @@
++> 2.6 R26-01修复接续（2026-12-03）：首轮独立评审需修改，A委托原开发聊天复现修复，现开发自检完成待原评审复验，不自行关闭。前端462/构建、两模式28项DOM焦点/键盘及主流程/结束取消回归/重启、本人环境机器预检通过并停止。[修复报告及交接](../../evidence/acceptance/2.6/repair-01/report.md)。原首评/失败历史保持，O26-01根因未明；规格in-review/原生review、人工空、14条102点不变。Git六项/D22-01、未来联动和实验A观察继续，不开始2.7、不暂存提交推送。以下旧记录按原时点保留。
++
+ > 当前接续（2026-12-03，2.6开发自检）：规格in-review/原生review，待新聊天独立评审及A本人验收；累计接受仍14条102点、剩6条60点。后端788、最终前端461/构建、2.6两模式Edge/重启/8悬挂场景及本人机器预检通过并停止。[2.6报告](../../evidence/acceptance/2.6/report.md)保留原失败、复测范围及一次原因未明的身份核实异常。Git六项/D22-01、未来联动、R1—R3及实验A至12月7日19:56:03北京时间继续，不标done、不代填人工、不开始2.7，不暂存提交推送。以下旧段落按原时点保留。
+ 
+ > 当前接续（2026-12-03，D-203）：A在最终验收汇总后明确“接受故事2.4”（D-203）。M01—M15本人反馈齐备，R24-01由原评审round-02独立关闭，无新增待修；首轮需修改及全部失败历史保留。原生/规格done，本故事8点，累计13条94点；第二轮接受3条26点，剩7条68点。Git原六项未执行、D22-01 medium/defer未关闭，未来真实更新/停用启用/角色联动继续。实验A观察至2026-12-07T19:56:03+08:00，未结算最终返工数。本次2.4接受后的完整使用闭环检查与R1—R3效果评价已完成：闭环满足A目前使用预期；R1更清楚，R2准备及重复检查负担减少，R3“差不多，能够接受”，未报告切换负担减少。R1—R3原生行动继续in-progress，在第二轮回顾复核。本次仅文档状态收口，源码/构建/规则/迁移/锁及索引保持，隔离服务已停止。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不开始2.5；史诗/回顾字段保持。
+diff --git a/_bmad-output/implementation-artifacts/sprint-status.yaml b/_bmad-output/implementation-artifacts/sprint-status.yaml
+--- a/_bmad-output/implementation-artifacts/sprint-status.yaml
++++ b/_bmad-output/implementation-artifacts/sprint-status.yaml
+@@ -36,7 +36,7 @@
+ # Project instructions require sequential work and human acceptance before done.
+ 
+ generated: "11-22-2026 17:51"
+-last_updated: "12-03-2026 12:44"
++last_updated: "12-03-2026 16:29"
+ # 跟踪字段按原生工具使用北京时间；精确结束代理2026-11-30T23:25:25+08:00见首轮closeout。
+ project: "软件工程项目"
+ project_key: "NOKEY"
+@@ -137,3 +137,7 @@
+ 
+ # 2026-12-03T12:44:26.074282+08:00 2.6开发自检review，14条102点接受量保持；独立评审/人工空。
+ # 证据evidence/acceptance/2.6/report.md；原Git六项/D22-01、未来联动、R1—R3及实验A观察保持，不开始2.7。
++
++# R26-01首轮需修改；原开发修复自检完成待原评审独立复验，不自行关闭。
++# 2.6继续review/in-review，A人工空、14条102点保持；O26-01根因未明。
++# 证据evidence/acceptance/2.6/repair-01/report.md；Git六项/D22-01、未来联动、实验A观察保持，不开始2.7。
+diff --git a/decision-log.md b/decision-log.md
+--- a/decision-log.md
++++ b/decision-log.md
+@@ -1870,3 +1870,9 @@
+ - **规格决定**：在展示可审阅规格与13AC计划后，A明确回复“批准并继续”。未另述理由，不将实现分析当用户理由。记录时刻见evidence/acceptance/2.6/spec-approval.json，是工具记录而非准确消息时刻。
+ - **范围与边界**：沿已批准正式故事2.6及原服务器ID/名称唯一/管理版本/登记保持契约，不新选业务规则或改变项目规则；原缓存排除不重问，Git六项/D22-01及未来联动保持，实验A仍观察至2026-12-07 19:56:03北京时间。
+ - **当前结果**：顺序开发自检完成，规格in-review/原生review，独立评审及本人结果/接受空，14条102点保持。技术证据、两项开发红测修复、原因未明的身份核实异常及交接见[2.6报告](evidence/acceptance/2.6/report.md)。不将自检当人工或独立评审，不标done。
++
++## D-207 2026-12-03 委托修复故事2.6独立首评R26-01
++
++- **用户真实要求**：确认P2 R26-01，完整读原报告/发现，按原步骤复现并修复旧S保存响应的焦点收尾；要求保留T数据/busy、不得抢新目标或用户后续焦点，正常保存/取消/纠错焦点保持，补真实DOM及两模式/键盘/前序回归。
++- **边界**：不自行关闭发现，保留首轮需修改/全部失败；给完整差异/修复增量/指纹及原评审复验请求。O26-01历史身份异常原因未明继续保留；顺序无子agent，review/人工空，不Git暂存提交推送或开始2.7，其他债务/实验观察保持。用户未另述理由，不把实现分析当理由。
++- **结果**：按现有批准规格作修复，不改冻结块/规则。开发自检完成，R26-01仍待原评审独立复验；实际证据见[repair-01](evidence/acceptance/2.6/repair-01/report.md)，不是独立关闭或人工接受。工具起止观测见各command.json，不补准确消息时间或工时。
+diff --git a/evidence/sprints/sprint-2/progress.md b/evidence/sprints/sprint-2/progress.md
+--- a/evidence/sprints/sprint-2/progress.md
++++ b/evidence/sprints/sprint-2/progress.md
+@@ -115,3 +115,9 @@
+ A明确委托只实施2.6，并在展示规格后“批准并继续”。真实基线4770e726599a96be39b43f61b5913d10b08fc8db/main；唯一既有缓存保留排除。原ID同页修正及名称唯一/管理版本、原登记保持、当前权限/未知/晚响应已实施。后端788、前端461/构建、最终两模式Edge/重启/8悬挂场景、相关共享回归及本人环境启停预检通过并停止；两项产品红测/修复和全部失败历史保留，一次开发模式身份核实异常原因未明，最终同产品复验通过但不改写旧失败。
+ 
+ [逐AC/范围/剩余义务](../../acceptance/2.6/report.md)、[交付](../../acceptance/2.6/delivery/manifest.json)、[新聊天评审请求](../../acceptance/2.6/independent-review-request.md)。规格in-review/原生review，独立评审/本人结果空，累计接受仍14条102点、剩6条60点；R1—R3继续in-progress，效果待A。Git六项/D22-01 medium/defer/open、未来停用启用/管理关闭/角色与全系统义务继续；实验A观察至12月7日19:56:03北京时间不提前结算。无规则/迁移/锁/索引变更、个人库/凭据读取、真实邮件/AutoDL、子agent或Git暂存提交推送，不开始2.7。缺测工时/等待/消息时刻不补造。
++
++## 2026-12-03 2.6首评R26-01原开发修复自检
++
++首评需修改，R26-01 medium/P2/open。A明确委托按原报告复现修复；修前原脚本两模式夺焦点及新DOM红测保留，现焦点收尾核对操作上下文/用户后续交互，原T数据/busy保护保持。前端462/构建、两模式28项DOM焦点/键盘、原2.6两模式/重启、原结束取消/Tab/Escape/重启、恢复探针3项及本人环境机器预检通过并停止。原788后端同字节复用，无服务端/迁移/依赖/规则变化。
++
++[修复报告及原评审复验请求](../../acceptance/2.6/repair-01/report.md)。原首评/全部失败历史保持，R26-01待原评审独立复验不自行关闭；O26-01身份核实异常原因仍未明，不因本次焦点修复销项。规格in-review/原生review、A人工/接受空、14条102点保持；Git六项/D22-01、未来联动、R1—R3与实验A观察继续，不提前结算、不开始2.7，无子agent/Git暂存提交推送/个人库凭据/真实邮件/AutoDL操作。

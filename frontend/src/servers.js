@@ -57,12 +57,12 @@ export function createServers(auth, send = request, { managing = false } = {}) {
     } finally { state.verifying = false }
   }
 
-  async function read(run, account) {
-    if (!(await verify(run, account))) return false
+  async function read(run, account, verifyIdentity = true) {
+    if (verifyIdentity && !(await verify(run, account))) return false
     const generation = epoch, id = ++reads
     state.listStatus = 'loading'; state.listError = ''
     try {
-      const result = await send('/api/servers')
+      const result = await send(managementPage() ? '/api/management/servers' : '/api/servers')
       if (!current(run, generation, account) || id !== reads) return false
       if (!Array.isArray(result.servers)) throw new Error('清单响应无效')
       state.servers = result.servers
@@ -81,6 +81,11 @@ export function createServers(auth, send = request, { managing = false } = {}) {
     if (state.saving || state.verifying || !allowed()) return false
     const run = ++command, account = auth.state.account.account_id
     return read(run, account)
+  }
+
+  async function loadVerified() {
+    if (!allowed() || state.saving || state.verifying) return false
+    return read(++command, auth.state.account.account_id, false)
   }
 
   async function save() {
@@ -118,5 +123,5 @@ export function createServers(auth, send = request, { managing = false } = {}) {
     disposed = true; ++command; ++epoch; stop(); clearDraft(); clearList()
     state.saveMessage = ''; state.saveStatus = 'idle'
   }
-  return { state, load, save, dispose }
+  return { state, load, loadVerified, save, dispose }
 }

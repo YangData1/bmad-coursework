@@ -1,0 +1,51 @@
+{
+  "R26_01": "开发修复自检后待原评审复验，未自行关闭",
+  "O26_01": "open/root-cause-unknown",
+  "entries": [
+    {
+      "id": "R26-01-before-original",
+      "kind": "修前原报告复现",
+      "evidence": "original-before/results.json",
+      "actual": "原focus-editable.mjs未改，两模式均真实夺焦点；退出0表示缺陷观察完成"
+    },
+    {
+      "id": "R26-01-before-regression",
+      "kind": "修前有效回归失败",
+      "evidence": "focus-regression-before/demo/edge/failure.json",
+      "actual": "首个旧PATCH成功→T可编辑场景，实际DOM焦点变为correction-feedback并有focusin事件；退出1"
+    },
+    {
+      "id": "R26-01-after",
+      "kind": "修复后重测",
+      "evidence": "focus-after-final/results.json",
+      "actual": "两模式各14个场景28通过，实际焦点/事件/键盘与原目标/busy均核对；早一轮修后矩阵保留但不重复相加"
+    },
+    {
+      "id": "tool-capture-before",
+      "kind": "交付脚本失败/修正",
+      "evidence": [
+        "capture-before.log",
+        "capture-before-command.json",
+        "capture-after.log",
+        "capture-after-command.json"
+      ],
+      "actual": "完整故事补丁生成时把首交付新增文件误当基线已存在，git show返回128；失败日志保留。",
+      "repair": "基线原文只对实际tracked变化读取；首交付新增文本从原补丁无索引重建，修复增量仍以首交付为准。",
+      "retest": "四份完整/增量源码/文档补丁全部无索引重建为当前文本通过。",
+      "product_changed": false
+    },
+    {
+      "id": "tool-final-audit-before",
+      "kind": "交付核对脚本断言修正",
+      "evidence": "final-audit-before.json",
+      "actual": "最终核对误按TAP的# pass 462匹配Node输出，实际日志为ℹ pass 462；断言失败。此前产品/测试指纹核对均通过，前端实际462通过。",
+      "repair": "按实际Node日志的行尾pass 462核对；不修改原日志、产品或测试结果。",
+      "retest": "见final-audit.json，最终完整核对结果独立记录。",
+      "product_changed": false
+    }
+  ],
+  "original_history_unchanged": true,
+  "root_cause_history_not_resolved": true,
+  "independent_recheck": null,
+  "human_acceptance": null
+}

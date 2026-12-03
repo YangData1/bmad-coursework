@@ -1,0 +1,50 @@
+✔ 先核实原ID/版本，规范名称，只有明确PATCH响应才更新保存摘要 (2.1799ms)
+✔ 空名字段旁错误并保留草稿；同项原名可以清空说明 (0.4474ms)
+✔ VERSION_CONFLICT不假报成功，普通草稿保留，冲突/未知先刷新核对不自动重放 (0.4124ms)
+✔ SERVER_NAME_EXISTS不假报成功，普通草稿保留，冲突/未知先刷新核对不自动重放 (0.2205ms)
+✔ VALIDATION_ERROR不假报成功，普通草稿保留，冲突/未知先刷新核对不自动重放 (0.2074ms)
+✔ CSRF_INVALID不假报成功，普通草稿保留，冲突/未知先刷新核对不自动重放 (0.7697ms)
+✔ DATABASE_BUSY不假报成功，普通草稿保留，冲突/未知先刷新核对不自动重放 (0.2119ms)
+✔ NETWORK_UNKNOWN不假报成功，普通草稿保留，冲突/未知先刷新核对不自动重放 (0.3429ms)
+✔ INVALID_RESPONSE不假报成功，普通草稿保留，冲突/未知先刷新核对不自动重放 (0.2888ms)
+✔ 读取错误有明确重试，核对失败不当空对象，提交中禁止重复 (3.1044ms)
+✔ 旧PATCH持续悬挂→T可读取/保存；旧成功及finally不污染T新请求busy (0.4767ms)
+✔ 旧PATCH持续悬挂→T可读取/保存；旧失败及finally不污染T新请求busy (0.2927ms)
+✔ 旧GET持续悬挂→T可读取/保存；旧成功及finally不污染T新请求busy (0.2503ms)
+✔ 旧GET持续悬挂→T可读取/保存；旧失败及finally不污染T新请求busy (0.2944ms)
+✔ 失权/离开anonymous同步清目标与草稿，旧PATCH不能回填 (0.5573ms)
+✔ 失权/离开error同步清目标与草稿，旧PATCH不能回填 (0.2943ms)
+✔ 失权/离开account同步清目标与草稿，旧PATCH不能回填 (0.2883ms)
+✔ 失权/离开management同步清目标与草稿，旧PATCH不能回填 (0.2096ms)
+✔ 失权/离开dispose同步清目标与草稿，旧PATCH不能回填 (0.2463ms)
+✔ 真实createAuth临时空账号不误判失权；外部核实打断PATCH后必须原ID核对 (0.9452ms)
+✔ 切回S原ID核对时旧PATCH收尾不得解除新GET busy (0.5529ms)
+✔ 同一管理员切回旧页核实后保留原版本/普通草稿，旧提交得到409而不自动套新版 (0.34ms)
+✖ 真实createAuth核实返回另一管理账号，临时checking也不能继承原目标和草稿 (0.7579ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 22
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.5903
+
+✖ failing tests:
+
+test at frontend\tests\server-correction.test.js:138:1
+✖ 真实createAuth核实返回另一管理账号，临时checking也不能继承原目标和草稿 (0.7579ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== null
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/server-correction.test.js:144:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,356 @@
+diff --git a/frontend/src/server-correction.js b/frontend/src/server-correction.js
+--- a/frontend/src/server-correction.js
++++ b/frontend/src/server-correction.js
+@@ -128,5 +128,9 @@
+     } finally { if (run === operation) { state.busy = false; state.verifying = false } }
+   }
+   function dispose() { disposed = true; stop(); clear() }
+-  return { state, select, load, save, dispose }
++  function captureOperation() {
++    const run = operation, id = state.targetId, account = owner
++    return () => same(run, id, account)
++  }
++  return { state, select, load, save, dispose, captureOperation }
+ }
+diff --git a/frontend/src/views/ServersView.vue b/frontend/src/views/ServersView.vue
+--- a/frontend/src/views/ServersView.vue
++++ b/frontend/src/views/ServersView.vue
+@@ -1,5 +1,5 @@
+ <script setup>
+-import { nextTick, onBeforeUnmount, watch } from 'vue'
++import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
+ import { auth } from '../auth.js'
+ import { createServers, serverUpdatedAt } from '../servers.js'
+ import { createServerCorrection } from '../server-correction.js'
+@@ -19,19 +19,37 @@
+   if (!state.verifying && !state.saving && !edit.verifying && !edit.busy && auth.state.status === 'authenticated' && auth.state.account && auth.state.permissions?.shared &&
+     (!props.managing || auth.state.permissions?.management)) void model.load()
+ }, { immediate: true, flush: 'sync' })
+-onBeforeUnmount(() => { model.dispose(); correction.dispose() })
++let focusActivity = 0
++const focusEvents = ['keydown', 'pointerdown', 'input', 'focusin']
++function noteFocusActivity() { ++focusActivity }
++onMounted(() => {
++  for (const event of focusEvents) document.addEventListener(event, noteFocusActivity, true)
++})
++onBeforeUnmount(() => {
++  for (const event of focusEvents) document.removeEventListener(event, noteFocusActivity, true)
++  model.dispose(); correction.dispose()
++})
+ async function save() {
+   await model.save(); await nextTick()
+   document.getElementById(Object.keys(state.fields)[0] || 'server-save-feedback')?.focus()
+ }
+ async function saveCorrection() {
+-  await correction.save(); await nextTick()
+-  document.getElementById(Object.keys(edit.fields)[0] || 'correction-feedback')?.focus()
++  if (edit.busy || edit.needsRefresh || !edit.saved) return
++  await completeCorrection(() => correction.save(), () =>
++    document.getElementById(Object.keys(edit.fields)[0]) || document.getElementById('correction-feedback'))
+ }
+ async function selectCorrection(id) {
+-  const selected = await correction.select(id)
++  await completeCorrection(() => correction.select(id), selected =>
++    selected ? document.getElementById('correction-name') : null)
++}
++async function completeCorrection(action, destination) {
++  const activity = focusActivity
++  const pending = action()
++  // action同步建立操作代次，再捕获归属；不能仅比目标ID（切走再返回仍是旧操作）。
++  const ownsOperation = correction.captureOperation()
++  const result = await pending
+   await nextTick()
+-  if (selected && edit.targetId === id) document.getElementById('correction-name')?.focus()
++  if (ownsOperation() && activity === focusActivity) destination(result)?.focus()
+ }
+ </script>
+ 
+diff --git a/frontend/tests/server-correction.test.js b/frontend/tests/server-correction.test.js
+--- a/frontend/tests/server-correction.test.js
++++ b/frontend/tests/server-correction.test.js
+@@ -143,3 +143,14 @@
+   account=2;await auth.check()
+   assert.equal(model.state.targetId,null);assert.equal(model.state.saved,null);assert.equal(model.state.name,'');model.dispose()
+ })
++
++test('页面焦点归属沿模型操作代次，同人当前完成有效；切走返回同ID/后续操作/失权均失效',async()=>{
++  const {auth,model}=setup(async(path,options)=>({server:options?row(Number(path.split('/').at(-1)),2,options.body.name):row(Number(path.split('/').at(-1)))}))
++  const reading=model.select(1),first=model.captureOperation()
++  assert.equal(first(),true);await reading;assert.equal(first(),true)
++  const saving=model.save(),saved=model.captureOperation();await saving
++  assert.equal(first(),false);assert.equal(saved(),true)
++  await model.select(2);await model.select(1);assert.equal(saved(),false)
++  const current=model.captureOperation();auth.state.permissions.management=false
++  assert.equal(current(),false);model.dispose()
++})
+diff --git a/scripts/capture_server_correction_repair_delivery.py b/scripts/capture_server_correction_repair_delivery.py
+--- /dev/null
++++ b/scripts/capture_server_correction_repair_delivery.py
+@@ -0,0 +1,109 @@
++"""R26-01：完整故事差异和相对首交付的修复增量，保留原封存/评审不覆盖。"""
++from datetime import datetime,timezone,timedelta
++import difflib
++import hashlib
++import json
++from pathlib import Path
++import re
++import subprocess
++import sys
++import tempfile
++from verify_runtime import ROOT
++
++BASELINE='4770e726599a96be39b43f61b5913d10b08fc8db'
++REPAIR=ROOT/'evidence/acceptance/2.6/repair-01'
++OUTPUT=REPAIR/'delivery'
++
++
++def git(*args):return subprocess.check_output(['git','-c','core.quotepath=false',*args],cwd=ROOT,stderr=subprocess.PIPE)
++def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
++def normalize(value):return value.decode('utf-8').replace('\r\n','\n').replace('\r','\n')
++
++
++def reconstruct(section,old):
++    # 仅内存应用原补丁，不操作Git索引或检出/替换文件。
++    lines=section.splitlines(keepends=True);original=old.splitlines(keepends=True);result=[];cursor=0;i=3
++    while i<len(lines):
++        match=re.match(r'@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@',lines[i]);assert match,lines[i]
++        start=int(match[1]);count=int(match[2]) if match[2] is not None else 1;offset=start-1 if count else start
++        result+=original[cursor:offset];cursor=offset;i+=1
++        while i<len(lines) and not lines[i].startswith('@@ '):
++            line=lines[i];i+=1
++            if line.startswith(' '):assert original[cursor]==line[1:];result.append(original[cursor]);cursor+=1
++            elif line.startswith('-'):assert original[cursor]==line[1:];cursor+=1
++            elif line.startswith('+'):result.append(line[1:])
++            else:raise AssertionError(line)
++    result+=original[cursor:];return ''.join(result)
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');preflight=json.loads((REPAIR/'preflight.json').read_text(encoding='utf-8'))
++    assert git('rev-parse','HEAD').decode().strip()==BASELINE
++    assert git('branch','--show-current').decode().strip()==preflight['branch']
++    index=Path(git('rev-parse','--git-path','index').decode().strip())
++    if not index.is_absolute():index=ROOT/index
++    assert sha(index)==preflight['index_sha256'] and not git('diff','--cached','--name-only').strip()
++    for name,value in preflight['protected'].items():assert sha(ROOT/name)==value,name
++    for name,value in preflight['original_evidence'].items():assert sha(ROOT/name)==value,name
++    approval=json.loads((ROOT/'evidence/acceptance/2.6/spec-approval.json').read_text(encoding='utf-8'))
++    frozen=re.search(r'<frozen-after-approval[\s\S]*?</frozen-after-approval>',(ROOT/approval['spec']).read_text(encoding='utf-8')).group()
++    assert hashlib.sha256(frozen.encode()).hexdigest()==approval['frozen_block_sha256']
++    original_manifest=json.loads((ROOT/'evidence/acceptance/2.6/delivery/manifest.json').read_text(encoding='utf-8'))
++    old_new={r['path']:r['new'] for r in original_manifest['changes']}
++    first={}
++    for filename in ['source.patch','documents.patch']:
++        text=(ROOT/'evidence/acceptance/2.6/delivery'/filename).read_text(encoding='utf-8')
++        for section in re.split(r'(?m)^diff --git ',text)[1:]:
++            name=section.splitlines()[0].split(' b/',1)[1]
++            old='' if old_new[name] else normalize(git('show',BASELINE+':'+name))
++            first[name]=reconstruct(section,old)
++    tracked=set(git('diff','--name-only',BASELINE).decode('utf-8').splitlines());untracked=set(git('ls-files','--others','--exclude-standard').decode('utf-8').splitlines())
++    changed=tracked|untracked
++    sources=sorted(p for p in changed if p.startswith(('backend/','frontend/','scripts/')))
++    documents=sorted(p for p in changed if p in ['README.md','decision-log.md','evidence/sprints/sprint-2/progress.md'] or p.startswith('_bmad-output/implementation-artifacts/'))
++    original_paths={r['path'] for r in preflight['original_source_files']}|set(first)
++    increments=[]
++    def old_text(name,increment):
++        if increment:
++            if name in first:return first[name]
++            snapshot=Path(preflight['before_snapshot'])/name
++            if snapshot.exists():return snapshot.read_text(encoding='utf-8')
++            if name not in original_paths:return ''
++        return normalize(git('show',BASELINE+':'+name)) if name in tracked else ''
++    def patch(paths,increment=False):
++        result=[]
++        for name in paths:
++            old=old_text(name,increment);current=(ROOT/name).read_text(encoding='utf-8')
++            if old==current:continue
++            if increment:increments.append(name)
++            result.append('diff --git a/'+name+' b/'+name+'\n')
++            result.extend(difflib.unified_diff(old.splitlines(keepends=True),current.splitlines(keepends=True),fromfile='a/'+name if old else '/dev/null',tofile='b/'+name,n=3))
++        return ''.join(result)
++    OUTPUT.mkdir(parents=True,exist_ok=True)
++    for name,paths,increment in [('source.patch',sources,False),('source-increment.patch',sources,True),('documents.patch',documents,False),('documents-increment.patch',documents,True)]:
++        text=patch(paths,increment);(OUTPUT/name).write_text(text,encoding='utf-8',newline='\n')
++        for section in re.split(r'(?m)^diff --git ',text)[1:]:
++            file=section.splitlines()[0].split(' b/',1)[1]
++            assert reconstruct(section,old_text(file,increment))==(ROOT/file).read_text(encoding='utf-8'),file
++    with tempfile.NamedTemporaryFile(prefix='story-2-6-repair-complete-',suffix='.patch',delete=False) as f:
++        f.write((OUTPUT/'source.patch').read_bytes()+(OUTPUT/'documents.patch').read_bytes());complete=f.name
++    with tempfile.NamedTemporaryFile(prefix='story-2-6-repair-increment-',suffix='.patch',delete=False) as f:
++        f.write((OUTPUT/'source-increment.patch').read_bytes()+(OUTPUT/'documents-increment.patch').read_bytes());increment=f.name
++    def entry(name):
++        p=ROOT/name;return dict(path=name,size=p.stat().st_size,sha256=sha(p))
++    all_sources=set(git('ls-files','-co','--exclude-standard','--','backend','frontend','scripts','pyproject.toml','uv.lock','.python-version','.gitattributes','config.example.toml','.env.example').decode('utf-8').splitlines())
++    manifest=dict(baseline=BASELINE,head=BASELINE,branch=preflight['branch'],observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),
++        source_files=[entry(p) for p in sorted(all_sources) if (ROOT/p).is_file()],build_files=[entry(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT/'frontend/dist').rglob('*')) if p.is_file()],
++        changes=[entry(p)|dict(new=p in untracked) for p in sources+documents],repair_increment_paths=sorted(set(increments)),
++        patches={p.name:sha(p) for p in OUTPUT.glob('*.patch')},temp_complete_diff=complete,temp_increment_diff=increment,
++        git_index_unchanged=True,git_index_sha256=sha(index),protected_files_unchanged=True,original_evidence_and_round01_unchanged=True,
++        patch_reconstruction_passed=True,patch_format='文本LF，原字节SHA-256独立核对；完整故事及相对首交付修复增量，所有新增全文；无索引/ZIP/历史树复制',
++        R26_01='开发修复自检完成，待原评审独立复验，不自行关闭',O26_01='open/root-cause-unknown',human_acceptance=None)
++    (OUTPUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    (OUTPUT/'status.txt').write_bytes(git('status','--short','--branch'))
++    evidence=[entry(p.relative_to(ROOT).as_posix()) for p in sorted(REPAIR.rglob('*')) if p.is_file() and p!=OUTPUT/'evidence-manifest.json']
++    (OUTPUT/'evidence-manifest.json').write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(json.dumps(dict(complete_diff=complete,increment_diff=increment,source_lines=len((OUTPUT/'source.patch').read_text(encoding='utf-8').splitlines()),increment_source_lines=len((OUTPUT/'source-increment.patch').read_text(encoding='utf-8').splitlines()),increment_paths=sorted(set(increments)),reconstruction_passed=True),ensure_ascii=False))
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/run_server_correction_check.py b/scripts/run_server_correction_check.py
+--- a/scripts/run_server_correction_check.py
++++ b/scripts/run_server_correction_check.py
+@@ -12,9 +12,11 @@
+ 
+ def main():
+     sys.stdout.reconfigure(encoding='utf-8')
+-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('label');p.add_argument('command',nargs=argparse.REMAINDER)
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--repair',action='store_true');p.add_argument('label');p.add_argument('command',nargs=argparse.REMAINDER)
+     a=p.parse_args();command=a.command[1:] if a.command[:1]==['--'] else a.command
+-    output=ROOT/'evidence/acceptance/2.6';output.mkdir(parents=True,exist_ok=True)
++    output=ROOT/'evidence/acceptance/2.6'
++    if a.repair:output=output/'repair-01'
++    output.mkdir(parents=True,exist_ok=True)
+     log=output/(a.label+'.log');record=output/(a.label+'-command.json')
+     if log.exists() or record.exists():raise RuntimeError('请使用新label保留失败历史')
+     config=ROOT/'.analysis/correction-empty-npm-config';config.mkdir(parents=True,exist_ok=True)
+diff --git a/scripts/verify_server_correction_focus_edge.mjs b/scripts/verify_server_correction_focus_edge.mjs
+--- /dev/null
++++ b/scripts/verify_server_correction_focus_edge.mjs
+@@ -0,0 +1,95 @@
++// R26-01：直接检查真实页面document.activeElement，不以模型状态替代焦点。
++import { readFile,writeFile } from 'node:fs/promises'
++import path from 'node:path'
++import { open,until,expect,pause } from './usage_registration_edge_helpers.mjs'
++const [base,output,workspace]=process.argv.slice(2)
++const credentials=JSON.parse(await readFile(path.join(workspace,'private-login.json'),'utf8'))
++const b=await open(base,output),checks=[]
++const save=(name,value)=>writeFile(path.join(output,name+'.json'),JSON.stringify(value,null,2)+'\n')
++async function focusState(){return b.evaluate("({active:document.activeElement.id,tag:document.activeElement.tagName,text:document.activeElement.textContent?.trim(),draft:document.getElementById('correction-name')?.value,disabled:document.getElementById('correction-name')?.closest('fieldset').disabled,target:document.body.innerText.match(/当前原服务器 ID：\\d+/)?.[0],focusLog:window.focusProbeLog||[]})")}
++async function select(id){await until(()=>b.evaluate(`!!document.querySelector('[data-correct-server="${id}"]')`));await b.evaluate(`document.querySelector('[data-correct-server="${id}"]').focus()`);await b.key('Enter','Enter',13);await until(()=>b.evaluate(`document.body.innerText.includes('当前原服务器 ID：${id}') && !!document.getElementById('correction-name') && !document.getElementById('correction-name').closest('fieldset').disabled`))}
++async function page(){await b.navigate('/management/servers');await until(()=>b.evaluate("!!document.querySelector('[data-correct-server]')"))}
++async function gate(id,method='PATCH'){
++  await b.evaluate(`window.focusRaw=window.fetch;window.focusGateStarted=false;window.focusGateDone=false;window.fetch=async(...args)=>{const r=await window.focusRaw(...args);if(String(args[0])==='/api/management/servers/${id}'&&(args[1]?.method||'GET')===${JSON.stringify(method)}){window.focusGateStarted=true;await new Promise(resolve=>window.focusGateRelease=resolve);window.focusGateDone=true;if(window.focusGateFail)throw new TypeError('虚构旧操作失败')}return r}`)
++}
++async function release(){await b.evaluate('window.focusGateRelease()');await until(()=>b.evaluate('window.focusGateDone'));await pause(180);await b.evaluate('window.fetch=window.focusRaw')}
++async function waitReady(){await until(()=>b.evaluate("!!document.getElementById('correction-name') && !document.getElementById('correction-name').closest('fieldset').disabled"))}
++try{
++  await b.login('Review_主管',credentials.password)
++  // S旧成功/失败→T仍编辑或T新请求正忙，两种状态均验证DOM焦点/随后键盘。
++  for(const method of ['PATCH','GET'])for(const failure of [false,true])for(const busy of [false,true]){
++    await page();await select(1)
++    await gate(1,method);await b.evaluate(`window.focusGateFail=${failure}`)
++    if(method==='PATCH'){await b.fill('correction-name',`旧S-${method}-${failure}-${busy}`);await b.clickText('保存原服务器修正')}
++    else{await b.clickText('重新读取原服务器 / 核对已保存结果')}
++    await until(()=>b.evaluate('window.focusGateStarted && !!window.focusGateRelease'))
++    await select(2);await b.fill('correction-name',`T后续草稿-${method}-${failure}-${busy}`)
++    if(busy){
++      await b.evaluate(`window.newRaw=window.fetch;window.newStarted=false;window.newDone=false;window.fetch=async(...args)=>{const r=await window.newRaw(...args);if(String(args[0])==='/api/management/servers/2'&&args[1]?.method==='PATCH'){window.newStarted=true;await new Promise(resolve=>window.releaseNew=resolve);window.newDone=true}return r}`)
++      await b.clickText('保存原服务器修正');await until(()=>b.evaluate('window.newStarted && !!window.releaseNew'))
++      await b.evaluate("document.querySelector('[data-correct-server=\"2\"]').focus()")
++    }
++    await b.evaluate("window.focusProbeLog=[];window.recordFocus=e=>window.focusProbeLog.push({id:e.target.id,tag:e.target.tagName,text:e.target.textContent?.trim()});document.addEventListener('focusin',window.recordFocus,true)")
++    const before=await focusState()
++    expect(before.disabled===busy,'新T忙碌与预期对应')
++    if(!busy)expect(before.active==='correction-name','T仍可编辑且焦点在名称')
++    await release()
++    const after=await focusState()
++    await save(`late-${method}-${failure}-${busy}`,{before,after})
++    expect(after.active===before.active&&after.tag===before.tag&&after.text===before.text,'旧操作不得改变当前DOM焦点')
++    expect(after.focusLog.length===0,'旧操作不应产生任何focusin事件')
++    expect(after.draft===before.draft&&after.target===before.target&&after.disabled===before.disabled,'T草稿/目标/busy保护保持')
++    if(!busy){await b.call('Input.insertText',{text:'键盘继续'});expect(await b.evaluate("document.getElementById('correction-name').value.endsWith('键盘继续')"),'旧响应之后仍能直接键盘输入')}
++    else{
++      await b.evaluate('window.releaseNew()');await until(()=>b.evaluate("window.newDone && !document.getElementById('correction-name').closest('fieldset').disabled"))
++      // 用户已选了新的焦点，新T自己的完成也不能把它抢走。
++      expect((await focusState()).text===before.text,'新T完成保留用户随后选择的焦点')
++    }
++    await b.evaluate("document.removeEventListener('focusin',window.recordFocus,true)")
++    checks.push({method,failure,busy,passed:true})
++  }
++  // 同一目标旧操作在用户继续编辑别处或移走又回来后，也不能再夺焦点。
++  for(const moveBack of [false,true]){
++    await page();await select(3);await gate(3);await b.fill('correction-name',`同目标-${moveBack}`);await b.clickText('保存原服务器修正')
++    await until(()=>b.evaluate('window.focusGateStarted'))
++    await b.fill('name','随后新增区普通草稿')
++    if(moveBack)await b.evaluate("document.querySelector('[data-correct-server=\"3\"]').focus()")
++    const before=await focusState();await release();const after=await focusState()
++    expect(after.active===before.active&&after.text===before.text,'同目标用户后续焦点也不被完成收尾抢走')
++    checks.push({same_target_user_moved:true,moveBack,passed:true})
++  }
++  // 切走再返回同一ID也属于新上下文，不能仅按当前ID相等放行旧收尾。
++  for(const failure of [false,true]){
++    await page();await select(1);await gate(1);await b.evaluate(`window.focusGateFail=${failure}`)
++    await b.fill('correction-name',`原S返回前保存-${failure}`);await b.clickText('保存原服务器修正')
++    await until(()=>b.evaluate('window.focusGateStarted'));await select(2)
++    // 返回S的读取不能被旧PATCH闸门拦截，且仍须核对当前保存值。
++    await select(1);await b.fill('correction-name','返回S后的新草稿')
++    const before=await focusState();await release();const after=await focusState()
++    expect(before.active==='correction-name'&&after.active===before.active&&after.draft===before.draft&&!after.disabled,'返回同ID的新操作保持自身焦点/草稿')
++    checks.push({revisited_original_id:true,failure,passed:true})
++  }
++  // 当前目标正常选择/保存/字段错误/重名及恢复仍有可见、可达的正确焦点。
++  await page();await select(4)
++  await until(()=>b.evaluate("document.activeElement.id==='correction-name'"))
++  await b.fill('correction-name',' \u3000');await b.clickText('保存原服务器修正')
++  await until(()=>b.evaluate("document.activeElement.id==='correction-name' && !!document.getElementById('correction-name-error')"))
++  expect(await b.evaluate("document.activeElement.getAttribute('aria-describedby').includes('correction-name-error') && getComputedStyle(document.activeElement).outlineWidth==='2px'"),'字段错误焦点/关联/可见外框保持')
++  await b.fill('correction-name','虚构焦点恢复正常保存');await b.key('Tab','Tab',9)
++  expect(await b.evaluate("document.activeElement.id==='correction-description'"),'正常Tab顺序到说明')
++  await b.key('Tab','Tab',9);await b.key('Enter','Enter',13)
++  await until(()=>b.evaluate("document.activeElement.id==='correction-feedback' && document.getElementById('correction-feedback').innerText.includes('已保存原服务器资料')"))
++  const targetName=(await b.api('/api/management/servers/2')).body.data.server.name
++  await b.fill('correction-name',targetName);await b.clickText('保存原服务器修正')
++  await until(()=>b.evaluate("document.activeElement.id==='correction-name' && !!document.getElementById('correction-name-error')"))
++  await b.fill('correction-name','虚构错误恢复后名称');await b.clickText('保存原服务器修正')
++  await until(()=>b.evaluate("document.activeElement.id==='correction-feedback' && document.getElementById('correction-feedback').innerText.includes('已保存原服务器资料')"))
++  await b.screenshot('normal-error-recovery-focus')
++  checks.push({normal_selection_save_field_duplicate_recovery:true,passed:true})
++  // 放弃未保存S草稿，选择T后焦点停在T；P11没有新增取消确认弹窗。
++  await select(1);await b.fill('correction-name','放弃此普通草稿');await select(2)
++  await until(()=>b.evaluate("document.activeElement.id==='correction-name' && !document.getElementById('correction-name').value.includes('放弃此普通草稿')"))
++  checks.push({cancel_draft_by_selecting_another_target:true,passed:true})
++  await save('result',{passed:true,checks,version:await b.call('Browser.getVersion'),actual_dom_focus:true,human_acceptance:null})
++}catch(error){await save('failure',{error:error.message,checks,focus:await focusState()});await b.screenshot('failure');throw error}
++finally{await b.close()}
+diff --git a/scripts/verify_server_correction_focus_runtime.py b/scripts/verify_server_correction_focus_runtime.py
+--- /dev/null
++++ b/scripts/verify_server_correction_focus_runtime.py
+@@ -0,0 +1,38 @@
++"""R26-01两模式真实DOM焦点检查；原复现与修后有效断言均留独立证据。"""
++import argparse
++import json
++from pathlib import Path
++import shutil
++import sys
++from tempfile import TemporaryDirectory
++from verify_runtime import ROOT,free_port,run,server,wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_server_correction_runtime import prepare,state
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,required=True)
++    p.add_argument('--original',action='store_true');a=p.parse_args();output=a.output.resolve();output.mkdir(parents=True,exist_ok=False)
++    results=[]
++    for mode in ['demo','development']:
++        local=output/mode;local.mkdir()
++        with TemporaryDirectory(prefix='review-isolated-focus-repair-',dir=ROOT/'.analysis') as temporary:
++            workspace=Path(temporary)/'review-isolated-app';prepare(workspace,local);before=state(workspace)
++            env=clean_env();port=free_port();base=f'http://127.0.0.1:{port}'
++            command=[sys.executable,str(ROOT/'scripts/verify_server_correction_runtime.py'),'--serve','--workspace',str(workspace),'--mode',mode,'--port',str(port)]
++            script='evidence/reviews/2.6/round-01/focus-editable.mjs' if a.original else 'scripts/verify_server_correction_focus_edge.mjs'
++            args=[str(local/'edge'),str(workspace)]
++            with server(command,workspace,env,local/'normal.log'):
++                wait_url(base+'/api/system/status')
++                if mode=='development':
++                    vite_port=free_port();env['BACKEND_PORT']=str(port)
++                    with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,local/'vite.log'):
++                        vite=f'http://127.0.0.1:{vite_port}';wait_url(vite);run([shutil.which('node'),script,vite]+args,ROOT,env,local,'edge')
++                else:run([shutil.which('node'),script,base]+args,ROOT,env,local,'edge')
++            after=state(workspace);assert after['registrations']==before['registrations'] and after['head']==before['head']
++            results.append(dict(mode=mode,before=before,after=after,edge=json.loads((local/'edge/result.json').read_text(encoding='utf-8'))))
++    (output/'results.json').write_text(json.dumps(dict(original_reproduction=a.original,modes=results,independent_review=False,human_acceptance=None,real_mail_attempts=0,autodl_operations=0),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('原独立脚本两模式复现焦点缺陷，退出0代表观察完成。' if a.original else 'R26-01两模式DOM焦点、键盘及数据/busy保护通过。')
++
++
++if __name__=='__main__':main()

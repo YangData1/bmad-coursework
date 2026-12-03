@@ -1,0 +1,90 @@
+{
+  "observed_at": "2026-12-03T16:51:57.790142+08:00",
+  "baseline": "4770e726599a96be39b43f61b5913d10b08fc8db",
+  "branch": "main",
+  "counts": {
+    "source_files": 247,
+    "build_files": 3,
+    "changes": 26
+  },
+  "repair_evidence_files": 246,
+  "original_evidence_files": 524,
+  "protected": 15,
+  "original_history_unchanged": true,
+  "backend_same_bytes": 100,
+  "changed_from_first": [
+    "frontend/src/server-correction.js",
+    "frontend/src/views/ServersView.vue",
+    "frontend/tests/server-correction.test.js",
+    "scripts/run_server_correction_check.py"
+  ],
+  "patches": {
+    "documents-increment.patch": {
+      "files": [
+        "README.md",
+        "_bmad-output/implementation-artifacts/spec-2-6-correct-server-details.md",
+        "_bmad-output/implementation-artifacts/sprint-plan.md",
+        "_bmad-output/implementation-artifacts/sprint-status.yaml",
+        "decision-log.md",
+        "evidence/sprints/sprint-2/progress.md"
+      ],
+      "lines": 86,
+      "reconstructed": true
+    },
+    "documents.patch": {
+      "files": [
+        "README.md",
+        "_bmad-output/implementation-artifacts/spec-2-6-correct-server-details.md",
+        "_bmad-output/implementation-artifacts/sprint-plan.md",
+        "_bmad-output/implementation-artifacts/sprint-status.yaml",
+        "decision-log.md",
+        "evidence/sprints/sprint-2/progress.md"
+      ],
+      "lines": 192,
+      "reconstructed": true
+    },
+    "source-increment.patch": {
+      "files": [
+        "frontend/src/server-correction.js",
+        "frontend/src/views/ServersView.vue",
+        "frontend/tests/server-correction.test.js",
+        "scripts/capture_server_correction_repair_delivery.py",
+        "scripts/run_server_correction_check.py",
+        "scripts/verify_server_correction_focus_edge.mjs",
+        "scripts/verify_server_correction_focus_runtime.py"
+      ],
+      "lines": 356,
+      "reconstructed": true
+    },
+    "source.patch": {
+      "files": [
+        "backend/app/api/servers.py",
+        "backend/app/data/servers.py",
+        "backend/app/services/servers.py",
+        "backend/tests/test_server_correction.py",
+        "backend/tests/test_server_correction_concurrency.py",
+        "backend/tests/test_server_correction_continuity.py",
+        "frontend/src/server-correction.js",
+        "frontend/src/servers.js",
+        "frontend/src/views/ServersView.vue",
+        "frontend/tests/server-correction.test.js",
+        "frontend/tests/servers-view.test.js",
+        "scripts/capture_server_correction_delivery.py",
+        "scripts/capture_server_correction_repair_delivery.py",
+        "scripts/run_server_correction_check.py",
+        "scripts/server_correction_manual.py",
+        "scripts/verify_server_correction_edge.mjs",
+        "scripts/verify_server_correction_focus_edge.mjs",
+        "scripts/verify_server_correction_focus_runtime.py",
+        "scripts/verify_server_correction_manual_preflight.py",
+        "scripts/verify_server_correction_runtime.py"
+      ],
+      "lines": 1848,
+      "reconstructed": true
+    }
+  },
+  "index_sha256": "b3361cb4cccc1d85ef69e632e1361efaa1d2c17a5e019ac090182f47eb99f703",
+  "staged_changes": false,
+  "unexpected": [],
+  "complete_diff": "C:\\Users\\A\\AppData\\Local\\Temp\\review-2-6-recheck-full-5eeadnfb.patch"
+}

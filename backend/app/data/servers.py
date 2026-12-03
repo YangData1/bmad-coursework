@@ -26,3 +26,13 @@ def insert(db, name, description, actor_id, now):
     )
     return {'id': cursor.lastrowid, 'name': name, 'description': description,
             'enabled': True, 'version': 1, 'updated_at': now}
+
+
+def other_named(db, name, server_id):
+    return db.execute('SELECT 1 FROM servers WHERE name=? AND id<>?', (name, server_id)).fetchone() is not None
+
+
+def correct(db, server_id, name, description, now):
+    db.execute('UPDATE servers SET name=?, description=?, version=version+1, updated_at=? WHERE id=?',
+               (name, description, now, server_id))
+    return by_id(db, server_id)

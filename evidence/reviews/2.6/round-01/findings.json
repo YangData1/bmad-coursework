@@ -1,0 +1,54 @@
+{
+  "story": "2.6",
+  "round": "01",
+  "conclusion": "changes_requested",
+  "product_findings": [
+    {
+      "id": "R26-01",
+      "title": "旧S保存响应的页面收尾夺走新T键盘焦点",
+      "severity": "medium",
+      "priority": 2,
+      "bucket": "patch",
+      "status": "open",
+      "file": "frontend/src/views/ServersView.vue",
+      "start_line": 27,
+      "end_line": 29,
+      "acceptance": ["AC-2.6-11", "AC-2.6-12"],
+      "reproduced": true,
+      "evidence": ["focus-editable/edge/result.json", "focus-editable/edge/focus-stolen-from-editable-T.png", "runtime-01/demo/edge/review-focus-PATCH-false.json", "runtime-01/demo/edge/review-focus-PATCH-true.json", "runtime-01/development/edge/review-focus-PATCH-false.json", "runtime-01/development/edge/review-focus-PATCH-true.json"],
+      "data_corruption_observed": false,
+      "new_request_busy_released": false,
+      "fixed_in_this_review": false
+    }
+  ],
+  "observations": [
+    {
+      "id": "O26-01",
+      "title": "开发第4轮development身份核实异常原因未明",
+      "status": "open/root-cause-unknown",
+      "original_failure_preserved": true,
+      "recovery_model_probes": "recovery.log",
+      "recovery_edge_probes": ["runtime-01/demo/edge/review-identity-recovery.json", "runtime-01/development/edge/review-identity-recovery.json"],
+      "root_cause_resolved": false,
+      "later_success_proves_original_cause_fixed": false
+    }
+  ],
+  "inherited_deferred": [
+    {
+      "id": "D22-01",
+      "severity": "medium",
+      "bucket": "defer",
+      "status": "open",
+      "git_tests_not_executed": 6,
+      "fixed_0006_probe_collision_still_present": true,
+      "closed_by_this_review": false
+    }
+  ],
+  "story_status_unchanged": "review",
+  "spec_status_unchanged": "in-review",
+  "human_acceptance": null,
+  "accepted_stories": 14,
+  "accepted_points": 102,
+  "experiment_A_settled": false,
+  "experiment_A_observe_until": "2026-12-07T19:56:03+08:00"
+}

@@ -21,3 +21,19 @@ def listing():
 @servers_api.post('/management/servers')
 def create():
     return success(servers.create(request.get_json()), 'SERVER_CREATED', '服务器清单已保存。'), 201
+
+
+@servers_api.get('/management/servers')
+def management_listing():
+    return success(servers.listing(request.args, managing=True))
+
+
+@servers_api.get('/management/servers/<server_id>')
+def management_read(server_id):
+    return success(servers.read(server_id, request.args))
+
+
+@servers_api.patch('/management/servers/<server_id>')
+def correct(server_id):
+    return success(servers.correct(server_id, request.get_json(), has_query=bool(request.args)),
+                   'SERVER_CORRECTED', '已保存原服务器资料，原登记保持。')

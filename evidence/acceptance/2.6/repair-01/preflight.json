@@ -1,0 +1,1793 @@
+{
+  "observed_at": "2026-12-03T16:17:30.940645+08:00",
+  "head": "4770e726599a96be39b43f61b5913d10b08fc8db",
+  "branch": "main",
+  "index_sha256": "b3361cb4cccc1d85ef69e632e1361efaa1d2c17a5e019ac090182f47eb99f703",
+  "protected": {
+    "AGENTS.md": "de09d102a19e5672822f246e0c39b4ab63a18a6b3a36bdcb7835d4dff55f2665",
+    "_bmad-output/project-context.md": "83ccb3ed2a2f9955b2d27f16283e7826c8e1fe1ad2da8dbbadcaa54ad7bbb154",
+    "uv.lock": "b30e42ca95b55f962108b175149385aa1549dacd5ebc70bb27db908da97d81eb",
+    "frontend/package-lock.json": "8c407b7fbd108d7cf584ad5ceef69b3cfef85a218146cff4aa682537e4c17b88",
+    "pyproject.toml": "0b421fa41cce9d4f2bb31ac04208471db60b8e4e29a3d70c1a013d4c076e3547",
+    "frontend/package.json": "1e72dae5d40e56c30fa7e6e9bf75b3a1251b6be48dbe77ffa231d4b4e96a8953",
+    ".gitattributes": "10f25c611b43707ce3eb0408472afab9e8f2e36be387b92813b756406271030d",
+    "backend/migrations/0001_schema_metadata.sql": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115",
+    "backend/migrations/0002_registration.sql": "4b6932d294801af5faf1491fb0939fba764d492b2d9b6e15d928f63b203f7b1f",
+    "backend/migrations/0003_membership.sql": "94a69753b254fe0da2609ba57aa33a00b808125f6dd18535bcd9ac5d38777f77",
+    "backend/migrations/0004_administration_head.sql": "efabe81bc385bc84c8f28b2d4a63d0137afc1f0223d70f092526153e54df1925",
+    "backend/migrations/0005_password_reset.sql": "0532b04ca80666ce8a2afcd61bc6524f8d12b9118d03250fc844e7877728ce8a",
+    "backend/migrations/0006_servers.sql": "49ccec681113b63de89be4e8951a3d330e3aa0d91c4c8e27930cdd47d9e8fc07",
+    "backend/migrations/0007_server_initial_state.sql": "2fac7e11d0ab97650bb9578acc5a9beb1759c74710ce8259099869fc43d070a2",
+    "backend/migrations/0008_usage_registrations.sql": "71f9a03acfb5babab381cb63f29d6e02e2a17f8620431663d6210b5ea4862d95"
+  },
+  "original_source_files": [
+    {
+      "path": ".env.example",
+      "size": 541,
+      "sha256": "13f4b7964309bee25acfeddba5a896fc3d86dac8733bc9ea8fb358b633a65367"
+    },
+    {
+      "path": ".gitattributes",
+      "size": 139,
+      "sha256": "10f25c611b43707ce3eb0408472afab9e8f2e36be387b92813b756406271030d"
+    },
+    {
+      "path": ".python-version",
+      "size": 7,
+      "sha256": "11418a5b37ee3358335edfaf2c728355c3a955d040aee91fa881842b8891cb9c"
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "size": 4186,
+      "sha256": "d95fb7f47d2d65f512b3ca632acf24f29fe6092c4e169802ac2a7eb2fb3e176e"
+    },
+    {
+      "path": "backend/app/api/__init__.py",
+      "size": 440,
+      "sha256": "75d25cb1be4c865f092f0f62f2cb75ad6278a286f6d5adec26cbabfdf92d74f0"
+    },
+    {
+      "path": "backend/app/api/auth.py",
+      "size": 1009,
+      "sha256": "4c26f5bd389c736d22b71a0b98e1e61bd647a28f6845b8bb36c53070f222a715"
+    },
+    {
+      "path": "backend/app/api/email_change.py",
+      "size": 1454,
+      "sha256": "92d4d962fd093f475e27475efc2fb2d368d2709fc46187f067f5b614a376ebe5"
+    },
+    {
+      "path": "backend/app/api/member_profile.py",
+      "size": 1062,
+      "sha256": "a5f8396872183c31676284ef6399e05c26f4510dc57611a17d004a02331611f0"
+    },
+    {
+      "path": "backend/app/api/membership.py",
+      "size": 1053,
+      "sha256": "b42b7f0aab42279f255a9298fbaf1d57713ddd044d58ba8c397d41393d97c2c7"
+    },
+    {
+      "path": "backend/app/api/membership_review.py",
+      "size": 1201,
+      "sha256": "468af64f496ae8e85649a16ac5b2db0d00358d67c95fca0b4060a5a63b2f36c2"
+    },
+    {
+      "path": "backend/app/api/membership_revocation.py",
+      "size": 1431,
+      "sha256": "0029884d0159a570213d45bcdda5988e16b2bb39037b84c0887f66eba3dec7f2"
+    },
+    {
+      "path": "backend/app/api/password_reset.py",
+      "size": 1741,
+      "sha256": "4c966a710c53dd7cecbde927aa324adc2804eaa9fa61ddb22e06f1fdcd46ff38"
+    },
+    {
+      "path": "backend/app/api/platform_lookup.py",
+      "size": 628,
+      "sha256": "a277711b2e658d65010451d530f9d882428aceb6e0e30b7ebb798348bc17d41c"
+    },
+    {
+      "path": "backend/app/api/registration.py",
+      "size": 1561,
+      "sha256": "72eeebd60b4d56fad99561103ce1a582c3c374414a13e652b06fc6c2ea7a3807"
+    },
+    {
+      "path": "backend/app/api/servers.py",
+      "size": 1278,
+      "sha256": "aae69d48a2e6953e11591f326e40fdd1af0d9b871c66a67b49bc0ad8bcfe3812"
+    },
+    {
+      "path": "backend/app/api/usage_registrations.py",
+      "size": 2015,
+      "sha256": "527f3b665897f5cd52f3cfeb2653134d10bcb2f27e3020b36e9d81f3513114a5"
+    },
+    {
+      "path": "backend/app/cli.py",
+      "size": 3239,
+      "sha256": "75d7062c999f49ac33175fbcee46333a3f714aec3800f682ba880194cf6a1ab1"
+    },
+    {
+      "path": "backend/app/config.py",
+      "size": 4231,
+      "sha256": "101bb8a853a35b467c46001344fafa12144576523ab42b1183de05fa36a3a7e5"
+    },
+    {
+      "path": "backend/app/data/__init__.py",
+      "size": 74,
+      "sha256": "a466e1499d3b25a188cf77ba6129c3dd7ac1de8e4748c970eb62098446cacad9"
+    },
+    {
+      "path": "backend/app/data/administration.py",
+      "size": 1903,
+      "sha256": "5f2a52967729259bf88e1e52f88de49def1111840b1e8371e7f8296dafd73117"
+    },
+    {
+      "path": "backend/app/data/auth.py",
+      "size": 949,
+      "sha256": "e55845711907f5f12548533ba995934a5e5e92e795c99ccd870827d4e005707e"
+    },
+    {
+      "path": "backend/app/data/database.py",
+      "size": 1822,
+      "sha256": "8f36d53d9b4364064578975d316a24a6a0e90e5f725356fa81ba14665250853b"
+    },
+    {
+      "path": "backend/app/data/email_change.py",
+      "size": 3069,
+      "sha256": "fc6c0ed92cdfc8f06bcddcb7027b6a683bb057698ce1ce28ffa72b3a27543590"
+    },
+    {
+      "path": "backend/app/data/member_profile.py",
+      "size": 616,
+      "sha256": "67454459eb55a4650ccf480ead6e6d4efd221e917517d88310bc46884d49dadc"
+    },
+    {
+      "path": "backend/app/data/membership.py",
+      "size": 1038,
+      "sha256": "666a9c84574ce6fc3fe48b941527fcd61cc1f20ad8f961588dad0a747ceb1e6c"
+    },
+    {
+      "path": "backend/app/data/membership_review.py",
+      "size": 1603,
+      "sha256": "3e834e4a3d0217b23a2b86b241b6969e8501ce27bd361a3b6b669e9f8bd36bf8"
+    },
+    {
+      "path": "backend/app/data/membership_revocation.py",
+      "size": 655,
+      "sha256": "46305c1c49793e1ca5e5f70aa7deba277c044cbab100d9055207132f1be6e49a"
+    },
+    {
+      "path": "backend/app/data/migrations.py",
+      "size": 4870,
+      "sha256": "e2d5d54c0c44cf6f238a498f0f58774277b6247f8edf4943f623c1b5e4be1cb8"
+    },
+    {
+      "path": "backend/app/data/password_reset.py",
+      "size": 4186,
+      "sha256": "1a7b176c11516d3e3a16bbd29ea54ad2fee08309228208196b194e045409f13b"
+    },
+    {
+      "path": "backend/app/data/platform_lookup.py",
+      "size": 386,
+      "sha256": "763d97f573771d6453816a8bbdd55e9680b16c0bbe0ded127630bc1b2e4e67ee"
+    },
+    {
+      "path": "backend/app/data/registration.py",
+      "size": 1178,
+      "sha256": "0a9515f82d4d8fca3fa1176c3fe4e55263e354c8f787120da54c857f6420827d"
+    },
+    {
+      "path": "backend/app/data/servers.py",
+      "size": 1448,
+      "sha256": "7689a717aff044e7c4d9ad27f0d5250f672d052f5f2a5dd2e3d45acdd65db93b"
+    },
+    {
+      "path": "backend/app/data/usage_registrations.py",
+      "size": 2108,
+      "sha256": "003ac66a7aac3d264349576d62b4e13aad71e3b02af28619c416321b772d8f93"
+    },
+    {
+      "path": "backend/app/infrastructure/__init__.py",
+      "size": 34,
+      "sha256": "06f0ac49c9eca37b009ca1fe4fd84f1d716ec87699fc1d2df6dd65f6c72563b6"
+    },
+    {
+      "path": "backend/app/infrastructure/mail.py",
+      "size": 3526,
+      "sha256": "178c734a3f0751aef637a892249526183a2f68b647037c3bca877f04f9e683f6"
+    },
+    {
+      "path": "backend/app/responses.py",
+      "size": 2358,
+      "sha256": "4d8208b7f676c6b35076bea44967b0f76b00227570558a0e5108fe1ae7d81277"
+    },
+    {
+      "path": "backend/app/services/__init__.py",
+      "size": 71,
+      "sha256": "1c2d30ef202e4c1e989ecfa08a889b2344a3a3eb49713483914d00e47b70600d"
+    },
+    {
+      "path": "backend/app/services/administration.py",
+      "size": 4241,
+      "sha256": "b709f7221bc3ed3cb86fb2a84d73df66b0f3f49e49741a5a032585ed0692f229"
+    },
+    {
+      "path": "backend/app/services/auth.py",
+      "size": 4444,
+      "sha256": "f0a529599b3b82f511f94e15c487407ebd905b422bbbc63b67109f41a93353f4"
+    },
+    {
+      "path": "backend/app/services/email_change.py",
+      "size": 4664,
+      "sha256": "ca08cb9750558130abb86a48a95f523908eb17aa0cda6d2b56dcbf08d65d59ff"
+    },
+    {
+      "path": "backend/app/services/email_verification.py",
+      "size": 4015,
+      "sha256": "2723fa242de7c68b5544b43237a09b748e70e74d910639f9520d3207cf352a24"
+    },
+    {
+      "path": "backend/app/services/member_profile.py",
+      "size": 4069,
+      "sha256": "e4996f416fdec175198271efbd96430ddfdff0fa2d20b03deafe77e39b7aada5"
+    },
+    {
+      "path": "backend/app/services/membership.py",
+      "size": 3416,
+      "sha256": "6b18e9105ebb94677d810b03f7b03cc99e228913df49e0bef8e278d4701738c8"
+    },
+    {
+      "path": "backend/app/services/membership_review.py",
+      "size": 4725,
+      "sha256": "ad876670e0278d872ca7bc9bfcf9cdc2481d80c11b28b2da74953a6d3b9f2b76"
+    },
+    {
+      "path": "backend/app/services/membership_revocation.py",
+      "size": 2691,
+      "sha256": "f8610e889f7e4cd8276ee8fcddd98ecbdb51ba1d444916849fb7d0a6b3d0d8f4"
+    },
+    {
+      "path": "backend/app/services/password_reset.py",
+      "size": 7114,
+      "sha256": "518ba6292e3dcf5cd634aa4a1db7e9720e06f48216f2a1fa4158bbf90b02daa2"
+    },
+    {
+      "path": "backend/app/services/platform_lookup.py",
+      "size": 1307,
+      "sha256": "e0ce77b70d9933826f22c1af5aec327df385bdac110b86952536b50e79f59c3c"
+    },
+    {
+      "path": "backend/app/services/registration.py",
+      "size": 5133,
+      "sha256": "c4a2a0da6c28743c4bae9ecd256681bc08c04c23ef8992576cfbdaca248bc7b1"
+    },
+    {
+      "path": "backend/app/services/registration_inputs.py",
+      "size": 4409,
+      "sha256": "3f577327e6a9653f03b4173364fc45752b89a6a7c19c895f08c60355a572f189"
+    },
+    {
+      "path": "backend/app/services/runtime.py",
+      "size": 1125,
+      "sha256": "c00fc0e6265a2cfe39b88259e91d9583e01039f578cc1803f01857a7521ad9b5"
+    },
+    {
+      "path": "backend/app/services/servers.py",
+      "size": 5432,
+      "sha256": "d3d5969664c4a61fa0c6d6deb344e3e1dd24a1e7e0fca74eebe4c65925001a9f"
+    },
+    {
+      "path": "backend/app/services/usage_registrations.py",
+      "size": 11082,
+      "sha256": "6d01b039449f27f61a05c28062663d44acb138485316fa4d2c402214f649baf0"
+    },
+    {
+      "path": "backend/manage.py",
+      "size": 3574,
+      "sha256": "4e041b60a4ef86995a2e65cc78b588d3904e29e1b8fdde613a41f4a85eb16349"
+    },
+    {
+      "path": "backend/migrations/0001_schema_metadata.sql",
+      "size": 259,
+      "sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115"
+    },
+    {
+      "path": "backend/migrations/0002_registration.sql",
+      "size": 2323,
+      "sha256": "4b6932d294801af5faf1491fb0939fba764d492b2d9b6e15d928f63b203f7b1f"
+    },
+    {
+      "path": "backend/migrations/0003_membership.sql",
+      "size": 1390,
+      "sha256": "94a69753b254fe0da2609ba57aa33a00b808125f6dd18535bcd9ac5d38777f77"
+    },
+    {
+      "path": "backend/migrations/0004_administration_head.sql",
+      "size": 1854,
+      "sha256": "efabe81bc385bc84c8f28b2d4a63d0137afc1f0223d70f092526153e54df1925"
+    },
+    {
+      "path": "backend/migrations/0005_password_reset.sql",
+      "size": 503,
+      "sha256": "0532b04ca80666ce8a2afcd61bc6524f8d12b9118d03250fc844e7877728ce8a"
+    },
+    {
+      "path": "backend/migrations/0006_servers.sql",
+      "size": 255,
+      "sha256": "49ccec681113b63de89be4e8951a3d330e3aa0d91c4c8e27930cdd47d9e8fc07"
+    },
+    {
+      "path": "backend/migrations/0007_server_initial_state.sql",
+      "size": 509,
+      "sha256": "2fac7e11d0ab97650bb9578acc5a9beb1759c74710ce8259099869fc43d070a2"
+    },
+    {
+      "path": "backend/migrations/0008_usage_registrations.sql",
+      "size": 1031,
+      "sha256": "71f9a03acfb5babab381cb63f29d6e02e2a17f8620431663d6210b5ea4862d95"
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "size": 3453,
+      "sha256": "9b5837824201610987efc6f4e5b21c84bcda9d4ff776a6668deec2a8b39e8720"
+    },
+    {
+      "path": "backend/tests/test_auth.py",
+      "size": 11798,
+      "sha256": "17de49bdf83723cc5ee3c37c396ce3d97cddd192a00ddb060421a591a3e33145"
+    },
+    {
+      "path": "backend/tests/test_bootstrap_head.py",
+      "size": 18885,
+      "sha256": "281f389b05c299d1e780ec0f0eec2a48a9bf57b5f2aaeca431229dc83b592373"
+    },
+    {
+      "path": "backend/tests/test_boundaries.py",
+      "size": 11263,
+      "sha256": "b25288ff71b9d687dc143189376f3bfa751b5650f956199fa599cedc53a71e95"
+    },
+    {
+      "path": "backend/tests/test_email_change.py",
+      "size": 12709,
+      "sha256": "aed54952c1489f4132cafd1f61810096ff6cffe7efce8e0b95480d89dae28a21"
+    },
+    {
+      "path": "backend/tests/test_email_change_concurrency.py",
+      "size": 11281,
+      "sha256": "2d9ca0b0b1a78a99916db75f51d50d812d0cea6d79c0714fdb4a13bbc2b76d02"
+    },
+    {
+      "path": "backend/tests/test_end_registrations.py",
+      "size": 9850,
+      "sha256": "0bb0ae228873870c51a38a906411b7262835b521b7d2ff41e1e8820dec42163b"
+    },
+    {
+      "path": "backend/tests/test_end_registrations_concurrency.py",
+      "size": 6515,
+      "sha256": "4d9cfa91fac748e1a93d5f4186810d793e9c8a7a7527c1260a875e5b840233a4"
+    },
+    {
+      "path": "backend/tests/test_end_registrations_continuity.py",
+      "size": 3765,
+      "sha256": "f1b2a60139def977c7fc2a857b9fd822d4741bfc1d510aed4c23d56b683df2c3"
+    },
+    {
+      "path": "backend/tests/test_git_checkout.py",
+      "size": 7656,
+      "sha256": "987a201ac05133b1f27e39bbb5690b0e19ef9e6522abd8497a5177b5deb6d3ea"
+    },
+    {
+      "path": "backend/tests/test_integration_profiles_servers.py",
+      "size": 6604,
+      "sha256": "b4f82f872fe3fca424131bb07c8b14cf2334bc65805ed4e5ba020469112faafe"
+    },
+    {
+      "path": "backend/tests/test_mail.py",
+      "size": 2483,
+      "sha256": "eab6c17b1fcbaa236690781d81254f0867c7c934340981daf356112d2acd5e21"
+    },
+    {
+      "path": "backend/tests/test_member_profile.py",
+      "size": 18705,
+      "sha256": "d5dae7b5c17e342ddd731ba4d543c8b447f70a2996409128f19acf6f70110368"
+    },
+    {
+      "path": "backend/tests/test_membership.py",
+      "size": 15607,
+      "sha256": "089aa37488310c21403f6d7fa35234a1423c16713a2512a3e67e5d9df04c4cc3"
+    },
+    {
+      "path": "backend/tests/test_membership_migration.py",
+      "size": 3119,
+      "sha256": "593e35bd0b5e7beba3692ad4777460f3cf3f2c479acc39bc5d943323b114d5c9"
+    },
+    {
+      "path": "backend/tests/test_membership_review.py",
+      "size": 21110,
+      "sha256": "c1c590f46e16da7007aaad917d85d2858cd19f4050f894073fab8c58d90219ca"
+    },
+    {
+      "path": "backend/tests/test_membership_revocation.py",
+      "size": 13342,
+      "sha256": "2c2a29d5ab0bbcd845bfe82f89fba058ac19f80bca293eed0e3e834561e62aa4"
+    },
+    {
+      "path": "backend/tests/test_migrations.py",
+      "size": 5707,
+      "sha256": "85bb00fa4fe36f08216d06949cd9ce4ad277509a4736bd3fe81dc3ad9033eba6"
+    },
+    {
+      "path": "backend/tests/test_password_reset.py",
+      "size": 19944,
+      "sha256": "19df90f2a35aadc46723dabcaa9c773bc3caf69357dd6e5a13b8b24cfff55e4a"
+    },
+    {
+      "path": "backend/tests/test_password_reset_concurrency.py",
+      "size": 12181,
+      "sha256": "90724fbe2ed9f666059afd17fbd705f7c2ff94214e4973bb2bb912f3c6927472"
+    },
+    {
+      "path": "backend/tests/test_platform_lookup.py",
+      "size": 10454,
+      "sha256": "d807efda725998c8ffc9f07ee83e787de2589bfac434429356e999f1130fd9ee"
+    },
+    {
+      "path": "backend/tests/test_registration.py",
+      "size": 14874,
+      "sha256": "4db318f4a67c7188b6731e2ac0f65b7fb264701a148f7148fe5f0f6620692b24"
+    },
+    {
+      "path": "backend/tests/test_registration_concurrency.py",
+      "size": 7065,
+      "sha256": "44cb40cdee3578907c3dfda9d6f8db5a58494f9cf38b531cc611f1c567cc69ed"
+    },
+    {
+      "path": "backend/tests/test_registration_idna.py",
+      "size": 3058,
+      "sha256": "288bfa6a6c94175c8ec52ecfb029c5f4ee670ce8b0090fdda56009efc2368070"
+    },
+    {
+      "path": "backend/tests/test_registration_migration.py",
+      "size": 1615,
+      "sha256": "4c40e82b0389ddbbe0668eef83dbfc5397598782325bdc946d099b9af22523b5"
+    },
+    {
+      "path": "backend/tests/test_server_correction.py",
+      "size": 11892,
+      "sha256": "2147c2e2991d3722657a2d87a888e3e76429cd4919afd9a19efcc12a53cdbc3c"
+    },
+    {
+      "path": "backend/tests/test_server_correction_concurrency.py",
+      "size": 8866,
+      "sha256": "140eac5e7a771dee6af41e2797cd7146a5fa1f04a117abd61e6d4cc7ca688fa5"
+    },
+    {
+      "path": "backend/tests/test_server_correction_continuity.py",
+      "size": 5106,
+      "sha256": "3c47a039b86fb52d4b5f5fc3376f94f9a04f2f644940c8b7b3deb2e973041344"
+    },
+    {
+      "path": "backend/tests/test_servers.py",
+      "size": 12239,
+      "sha256": "f7da86a1ebc872a76863c9154a9a493e94e1b5d8fa134fc6f9dc62ba72e03fbf"
+    },
+    {
+      "path": "backend/tests/test_servers_fix01.py",
+      "size": 5973,
+      "sha256": "da426b4011906463224821d14d3c88a47ae8937cf0e3d304e7b97a7f7ded5012"
+    },
+    {
+      "path": "backend/tests/test_servers_fix02.py",
+      "size": 2558,
+      "sha256": "a6b1af6a9460cddfea71d3b4247a4081ff002a26d0e638ed0b051a08a83f6bd8"
+    },
+    {
+      "path": "backend/tests/test_shared_server_plans.py",
+      "size": 11195,
+      "sha256": "5b7746654c4f8fc92e838304dea208d1f44b4795d656f16647e55aa7e69000b5"
+    },
+    {
+      "path": "backend/tests/test_shared_server_plans_continuity.py",
+      "size": 4971,
+      "sha256": "e290ee2a45cbbe7e21a2efa50032c1925b3e754ba9c67f3605118ceb5713d300"
+    },
+    {
+      "path": "backend/tests/test_shared_server_plans_snapshots.py",
+      "size": 6633,
+      "sha256": "9e4c5e40e7949c723ae21903553c4333f59083fd60bfa571a451ba439d7df379"
+    },
+    {
+      "path": "backend/tests/test_test_isolation.py",
+      "size": 7041,
+      "sha256": "d0844395793e15b164a55a178bbd2aa30291760860978451fbbfd238a0b2adb5"
+    },
+    {
+      "path": "backend/tests/test_update_registrations.py",
+      "size": 11855,
+      "sha256": "82ab84eafddca835790a7f99708e8ac95cef2fa16f3f5452e9c24c3f8f715e8e"
+    },
+    {
+      "path": "backend/tests/test_update_registrations_concurrency.py",
+      "size": 6961,
+      "sha256": "a4835d28e453c0eb25c22154aaac052adfc92599937ff1cf8b147100f3a8751f"
+    },
+    {
+      "path": "backend/tests/test_update_registrations_continuity.py",
+      "size": 3558,
+      "sha256": "b7a2ee8ea4313c794ce42665e8328b5490bf8f3b8a588dc48ba3ffa76104d26a"
+    },
+    {
+      "path": "backend/tests/test_usage_registrations.py",
+      "size": 15476,
+      "sha256": "4f00fdfefbc084f85de79e7d6d6090118cd6138fc1f994db56c4c91d8fe04e17"
+    },
+    {
+      "path": "backend/tests/test_usage_registrations_concurrency.py",
+      "size": 5730,
+      "sha256": "4af0e5560984e950c8e6a800b5304a875dbdded5d72194afc900e1f40dc71718"
+    },
+    {
+      "path": "backend/tests/test_usage_registrations_continuity.py",
+      "size": 5219,
+      "sha256": "92587da2083ca9796674a52d29f4692b433473dadc02b8641ea705d26f4c7f53"
+    },
+    {
+      "path": "backend/tests/test_usage_registrations_migration.py",
+      "size": 3151,
+      "sha256": "49a0e2818fdcd8dfc67ed7c96bcb5f30a2b3f2895f93452d9e04e94cd06faab0"
+    },
+    {
+      "path": "config.example.toml",
+      "size": 600,
+      "sha256": "6284d97d816c97649720c17292d42e8fc76e4df59f3458529179acb21a919983"
+    },
+    {
+      "path": "frontend/index.html",
+      "size": 321,
+      "sha256": "f979afe853b42b5c921e22da5420e86a565dd62456fd1e819b94326fedfa1c8d"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "size": 38539,
+      "sha256": "8c407b7fbd108d7cf584ad5ceef69b3cfef85a218146cff4aa682537e4c17b88"
+    },
+    {
+      "path": "frontend/package.json",
+      "size": 384,
+      "sha256": "1e72dae5d40e56c30fa7e6e9bf75b3a1251b6be48dbe77ffa231d4b4e96a8953"
+    },
+    {
+      "path": "frontend/src/App.vue",
+      "size": 3452,
+      "sha256": "d2d7d00f44a81899e049d015f82ae8afa8db27f0d63d83a131ca6e289e652d81"
+    },
+    {
+      "path": "frontend/src/api.js",
+      "size": 2036,
+      "sha256": "4d7c96002a47fb1b7bca216c22c03ae5923ea960f704fa5ed551badbc55b458a"
+    },
+    {
+      "path": "frontend/src/auth.js",
+      "size": 6635,
+      "sha256": "e6a419ead1011688c9affac607869e50598f5f25cebdb8353f8799ff7db71683"
+    },
+    {
+      "path": "frontend/src/components/EmailChangePanel.vue",
+      "size": 4014,
+      "sha256": "26c4588a6dbb056ceeb08b1214e13fab5634f21748280b64dac6312f5fe29f96"
+    },
+    {
+      "path": "frontend/src/components/FormField.vue",
+      "size": 754,
+      "sha256": "f0e113816007535dc50f7e33d3e18dd3fb4a784c29bd5a9c8b0d0b9caf00f449"
+    },
+    {
+      "path": "frontend/src/components/MemberProfilePanel.vue",
+      "size": 6237,
+      "sha256": "3f1b83562261b0b25b07eaa40592c67606be87c338bea536340d38c92f5b070c"
+    },
+    {
+      "path": "frontend/src/components/MemberRevocationPanel.vue",
+      "size": 6240,
+      "sha256": "56ecc9549ac9420eac050ed2f6fa9fdb26118f689db348382c9453b926c4786a"
+    },
+    {
+      "path": "frontend/src/components/StatusNotice.vue",
+      "size": 180,
+      "sha256": "04e2a6d007d8d5e0401ff36df9634520ed0ee1948ac21a8afcf5476d8fd11c2b"
+    },
+    {
+      "path": "frontend/src/email-change.js",
+      "size": 8488,
+      "sha256": "999bb7c20c7e8a6489cb075f14d879022980fc707c53468ef3b3b9f8cd94d33e"
+    },
+    {
+      "path": "frontend/src/main.js",
+      "size": 157,
+      "sha256": "ceb86b4001256fa1e3539d6a2653ecb6a758ea76fbfce6c6ff18c677f5e4a5ee"
+    },
+    {
+      "path": "frontend/src/member-profile.js",
+      "size": 9437,
+      "sha256": "f0d63e3b9e8877aa0d18e3199c6d594e6e36c32782ba40cf5ca95095350e4614"
+    },
+    {
+      "path": "frontend/src/membership-review.js",
+      "size": 9589,
+      "sha256": "0848f755d3246ba4597cfd471cbc6faaf3d49831a17e9d073b0fdcb7d1b4e270"
+    },
+    {
+      "path": "frontend/src/membership-revocation.js",
+      "size": 7843,
+      "sha256": "5cdec6f87cbeca3b7ee53e9c26a219bfb508544ab27792fe1d0f086a0a209950"
+    },
+    {
+      "path": "frontend/src/membership.js",
+      "size": 5595,
+      "sha256": "b7f5f39a3b6624a7dd57eebbfc7a2f54a22e4519b21f94920abe567ad4e4d6f2"
+    },
+    {
+      "path": "frontend/src/password-reset.js",
+      "size": 6089,
+      "sha256": "fc9c4df1ce5fb527965fa4c295fc726224eafd9eec6f8967c156e0d816e6281a"
+    },
+    {
+      "path": "frontend/src/platform-lookup.js",
+      "size": 3325,
+      "sha256": "f93ccbea19bc3328a5ae5d26404dece1db6126e97aeabe5714d64e5e1e1f8caa"
+    },
+    {
+      "path": "frontend/src/registration.js",
+      "size": 1646,
+      "sha256": "6772d218407bfeec9b94e8bf969490c1a4093acc3a17d09b6529ea6ccbe2cc9e"
+    },
+    {
+      "path": "frontend/src/router.js",
+      "size": 2209,
+      "sha256": "d5476059fb58710a1a49c896754a156813d96c0763d517eb030cfd94ae6f1621"
+    },
+    {
+      "path": "frontend/src/server-correction.js",
+      "size": 8352,
+      "sha256": "536ade4a701091dc01ce7229b8c75e6b8aeb5e372174852343030225070ed6da"
+    },
+    {
+      "path": "frontend/src/servers.js",
+      "size": 6905,
+      "sha256": "5e322b45af3543447e1b7c1f1a98bfa8124142357edf6c876b5db054f50d2f53"
+    },
+    {
+      "path": "frontend/src/styles.css",
+      "size": 7612,
+      "sha256": "4f921b0b890bd69c1797926d969a07da713b64c24ad7c8cfe62cfb961dcf4fc6"
+    },
+    {
+      "path": "frontend/src/usage-registrations.js",
+      "size": 26483,
+      "sha256": "4a66b5e0ecb017990fa39a57e836a8aa6e68ca9ee4ed57efcc170ee186d5bd8e"
+    },
+    {
+      "path": "frontend/src/views/AccountView.vue",
+      "size": 2890,
+      "sha256": "664c115759de392487be062ed404a0339dffaced76b8076be2f97a213e63d528"
+    },
+    {
+      "path": "frontend/src/views/LoginView.vue",
+      "size": 5169,
+      "sha256": "0d3d3d9b0065b60e032988352ae87f029de77dd1924e4890092d7a458cbd0aa1"
+    },
+    {
+      "path": "frontend/src/views/ManagementHomeView.vue",
+      "size": 1415,
+      "sha256": "0e148aa6ecc55d9acb53cc463c21e4597c6c2e82ee05f08990915b8a72ddba19"
+    },
+    {
+      "path": "frontend/src/views/ManagementMembersView.vue",
+      "size": 7898,
+      "sha256": "dcdeaf98ab2f5f7949ee7f8b4a535ea52c0f6828000e75af5e7de03131b2186a"
+    },
+    {
+      "path": "frontend/src/views/MembershipView.vue",
+      "size": 6844,
+      "sha256": "bebb7ce78ebaffe11ddfc9546e7ca6ffb4edc06f55e9e3334f62fd9b89c1497e"
+    },
+    {
+      "path": "frontend/src/views/PasswordResetView.vue",
+      "size": 4930,
+      "sha256": "0976269d91fe6148b1cde4ca7966719cada6cdfd2f2dc492089693583a44c863"
+    },
+    {
+      "path": "frontend/src/views/PlatformLookupView.vue",
+      "size": 3233,
+      "sha256": "7a0388511654c8aa5568d60b60c4c63dc42f93f3217429d7a366d478f291ad5e"
+    },
+    {
+      "path": "frontend/src/views/RegisterView.vue",
+      "size": 8538,
+      "sha256": "e51b03a27371b8ee9f301f29e4248749471301e1b0f8efa49cf6458c182cc59d"
+    },
+    {
+      "path": "frontend/src/views/ServerDetailView.vue",
+      "size": 15235,
+      "sha256": "d6c8cfd0455d633cfb402383568d117ad02cb3bd2e1d410a7c8c0f17a85b4731"
+    },
+    {
+      "path": "frontend/src/views/ServersView.vue",
+      "size": 8852,
+      "sha256": "1e214632211ef57e0c672fa253d60da2719b96802ade4ecab73c069eb9dc1566"
+    },
+    {
+      "path": "frontend/src/views/SetupView.vue",
+      "size": 1731,
+      "sha256": "f2c5957cbdc4458a02180ced99e7b6dcd1b23fdd9dc14435cd954aaa62ac484a"
+    },
+    {
+      "path": "frontend/tests/api.test.js",
+      "size": 2023,
+      "sha256": "f9446b9422b1a641f399c51a94516d2e9521cae30696859bf417b9e4127e8791"
+    },
+    {
+      "path": "frontend/tests/auth.test.js",
+      "size": 14339,
+      "sha256": "2a8006e81ab61809d1cbdb04c7759aa460d786d73e91c9e4fd1d0fd7d3db34e8"
+    },
+    {
+      "path": "frontend/tests/email-change.test.js",
+      "size": 10176,
+      "sha256": "8f7d5e85e01230382d7a8545143ae59aa4f1ddc61d78378304e689662c38f377"
+    },
+    {
+      "path": "frontend/tests/end-registrations.test.js",
+      "size": 12977,
+      "sha256": "16acadbac0abd621cd024af94d12b755d86a414d1caf4fd7c59dc2f1a0562ca0"
+    },
+    {
+      "path": "frontend/tests/member-profile-preflight.test.js",
+      "size": 4603,
+      "sha256": "3c58c198953d0e051c2d72b896d3e36afd016d45c24fb578780bc577d986e9ef"
+    },
+    {
+      "path": "frontend/tests/member-profile.test.js",
+      "size": 11626,
+      "sha256": "3634053fc020ed7134041910aa517ec2232d5e977cc002a293ae57a890dfe7b7"
+    },
+    {
+      "path": "frontend/tests/membership-review-recovery.test.js",
+      "size": 12279,
+      "sha256": "67e1e4196b42c681260aeab2f327d87866df09a9ca1133baf3ce6571eba6b498"
+    },
+    {
+      "path": "frontend/tests/membership-review.test.js",
+      "size": 8052,
+      "sha256": "aa2adfce77fe7d92a7678e980deb8017773256e968fb04effa694fc38704865c"
+    },
+    {
+      "path": "frontend/tests/membership-revocation.test.js",
+      "size": 8219,
+      "sha256": "28dfdfc4cfa21a7034a67e9e4fdc5268c0afbf9316dd76b325ffdbbd79f83053"
+    },
+    {
+      "path": "frontend/tests/membership.test.js",
+      "size": 11880,
+      "sha256": "e350cd6c843d100b43196cbbe52b858626acaaf10a2111b03c1a2c147587db3a"
+    },
+    {
+      "path": "frontend/tests/password-reset.test.js",
+      "size": 8443,
+      "sha256": "aab50d722ea6e0cb4aa0456d93f05b434bcfb3e11479021afa2bd79346d87358"
+    },
+    {
+      "path": "frontend/tests/platform-lookup.test.js",
+      "size": 5740,
+      "sha256": "ec24947ba7a5f665cd49aaa42fd386670469e0448722db437a525167e227cf02"
+    },
+    {
+      "path": "frontend/tests/registration.test.js",
+      "size": 2626,
+      "sha256": "5e5ade96d492cb53966c57c2aece2c10455102cbc4015be4bccc07b2aa041b91"
+    },
+    {
+      "path": "frontend/tests/server-correction.test.js",
+      "size": 10285,
+      "sha256": "72c4f7ff899affe63a3d78c483f0530de747827cbb835a4c3382b604ca41aa02"
+    },
+    {
+      "path": "frontend/tests/servers-fix01.test.js",
+      "size": 7557,
+      "sha256": "0211ee27537de1df6621329105e9f2c5014acf69c1abae62b899204f55547ee6"
+    },
+    {
+      "path": "frontend/tests/servers-fix02.test.js",
+      "size": 909,
+      "sha256": "e67c9094944f60975b217a361144b61e85a6c47e199b1e0da4e9b81c8eb3baa8"
+    },
+    {
+      "path": "frontend/tests/servers-view.test.js",
+      "size": 6131,
+      "sha256": "1503cf5eab65f2fbcbbe85b0cf818c4d030de234e29427bec43b6607e575e10e"
+    },
+    {
+      "path": "frontend/tests/servers.test.js",
+      "size": 8163,
+      "sha256": "3343adf13d1db8ff9d375503cf03da6a1d7a63dd28b68719c78c56b82858c563"
+    },
+    {
+      "path": "frontend/tests/shared-server-plans.test.js",
+      "size": 8207,
+      "sha256": "b63cb3c71069c4c0b2c3722d702c1f0983af6a7db2b198b3e8c3264fc6438392"
+    },
+    {
+      "path": "frontend/tests/update-pending-operations.test.js",
+      "size": 6466,
+      "sha256": "ce31c73edb7182f33a792042900a7bc68218e5b73cd708f99324752451eeac2e"
+    },
+    {
+      "path": "frontend/tests/update-registrations.test.js",
+      "size": 10482,
+      "sha256": "c47ed7b608257d98ab502107d278f464ae8754738bc5779a5f4c866f38cd46c1"
+    },
+    {
+      "path": "frontend/tests/usage-identity-overlap.test.js",
+      "size": 5644,
+      "sha256": "ed302f22fcb01f8eb0ec6db6f92a6d93b4044cd129416feb2b9a46c535026138"
+    },
+    {
+      "path": "frontend/tests/usage-registrations.test.js",
+      "size": 10443,
+      "sha256": "d6985414eba48ce46b6b42fe42380f1b63cffd6782b255884f4e5ab0ee0c92e0"
+    },
+    {
+      "path": "frontend/vite.config.js",
+      "size": 476,
+      "sha256": "5e487db08686e54466d10617bf7a87a9246dd711e483258059c575fc3beb8cea"
+    },
+    {
+      "path": "pyproject.toml",
+      "size": 475,
+      "sha256": "0b421fa41cce9d4f2bb31ac04208471db60b8e4e29a3d70c1a013d4c076e3547"
+    },
+    {
+      "path": "scripts/capture_accepted_auth_delivery.py",
+      "size": 9652,
+      "sha256": "888266e459b9165ac90aa086836c074b761a672bad4097e308b5687e0db46cd0"
+    },
+    {
+      "path": "scripts/capture_accepted_bootstrap_delivery.py",
+      "size": 11849,
+      "sha256": "23c8a5f26134cf0df73481fd988721ba88b1b061e97fda4041da41e809e77dd2"
+    },
+    {
+      "path": "scripts/capture_auth_review.py",
+      "size": 4959,
+      "sha256": "1661a4b5ca675e005f8b9444c3edde777528779df8ce61ca096c1e65ef24a3c1"
+    },
+    {
+      "path": "scripts/capture_bootstrap_review.py",
+      "size": 7334,
+      "sha256": "a1e150d55173bbafb37a2686da1d3ade1d5924b6e4e9d2307c781c0949138868"
+    },
+    {
+      "path": "scripts/capture_email_change_delivery.py",
+      "size": 5042,
+      "sha256": "190e39f1d933a094b5bbfd75c6a6df4beccabad73fa3209ecf6a635bd3f44d8b"
+    },
+    {
+      "path": "scripts/capture_end_registration_delivery.py",
+      "size": 4885,
+      "sha256": "ac1d603325c24587f2f102ef88c601700779cd3f92a2f255a71981397b2d057e"
+    },
+    {
+      "path": "scripts/capture_lookup_delivery.py",
+      "size": 4966,
+      "sha256": "b0672706ef2431a7d631427155578dddff974757a0b135b9490021f2711ed723"
+    },
+    {
+      "path": "scripts/capture_membership_review.py",
+      "size": 7258,
+      "sha256": "5f4e28db355155d82845f672a2d8e9aa79a12b97bec0de303428f7ab8158a4b2"
+    },
+    {
+      "path": "scripts/capture_password_reset_delivery.py",
+      "size": 4683,
+      "sha256": "615a8bc8d1a7ea60319f9704582ea8d257b68c948e0020efe41a56163c8ad2d5"
+    },
+    {
+      "path": "scripts/capture_registration_review.py",
+      "size": 4835,
+      "sha256": "661860a966da5a1d4b22dde5d82d752f17332d542787c466301d165ac3c4b54d"
+    },
+    {
+      "path": "scripts/capture_review.py",
+      "size": 2815,
+      "sha256": "78fb14e2cf17b285de096a48f2f1c42519121aec666e91d8011468bd5394e9c7"
+    },
+    {
+      "path": "scripts/capture_review_delivery.py",
+      "size": 7651,
+      "sha256": "bc8c1526c81202de2623d39dc5e916b71503faa3c323cc70349336374e33ad7b"
+    },
+    {
+      "path": "scripts/capture_review_fix_delivery.py",
+      "size": 2787,
+      "sha256": "016a3ce3cf163684bc3446d20105fbc9896f0d6b6d25f2f4bffe0be17b5bc4d7"
+    },
+    {
+      "path": "scripts/capture_revocation_delivery.py",
+      "size": 4672,
+      "sha256": "8f22128bb1d6ee8559994d3aa70996c86bf57ac068867e5a1613ca44731aa118"
+    },
+    {
+      "path": "scripts/capture_server_correction_delivery.py",
+      "size": 5247,
+      "sha256": "51fba6297c43584f9fba0ab3be1d7626bb437b6391b6f9ca1974f454b0abda18"
+    },
+    {
+      "path": "scripts/capture_shared_server_plans_delivery.py",
+      "size": 5322,
+      "sha256": "0a1c8849ac1d76bd12679685cb0bc4c2b05876a3110c93ea4bb3d9f1f940fb89"
+    },
+    {
+      "path": "scripts/capture_update_registration_delivery.py",
+      "size": 5419,
+      "sha256": "c1a8d7f9d656a38578f4499fb3156b1b1034823e289ddebcc6e62e7bd740c166"
+    },
+    {
+      "path": "scripts/capture_usage_registration_delivery.py",
+      "size": 5773,
+      "sha256": "75c12372139865948967ad2ed4e7a5ce22a5f416abbb8b97b12bbea9e10e40bf"
+    },
+    {
+      "path": "scripts/email-change-edge-probe.mjs",
+      "size": 16188,
+      "sha256": "1924396a7714111505bc831cdb057b839e90e71c7bca73a56048419fbb1c4a35"
+    },
+    {
+      "path": "scripts/email_change_manual.py",
+      "size": 5177,
+      "sha256": "4d6d593a1e1d7bb156aca739dfdc1f0a8679b1383df24932830f524c0c1cfd65"
+    },
+    {
+      "path": "scripts/end_registration_manual.py",
+      "size": 6115,
+      "sha256": "e9ce76bd68d9bc19d14e2a79644e6c69c78e23d889b64f0cd8785bb4c4cf623a"
+    },
+    {
+      "path": "scripts/lookup-edge-probe.mjs",
+      "size": 15370,
+      "sha256": "56e65fa070dc583999210d1f5586c94c50ec80effa49e064a5f29d416c58af74"
+    },
+    {
+      "path": "scripts/lookup_manual.py",
+      "size": 3361,
+      "sha256": "1856f021bface399ed455ec45c02753fcb1096c4a34f3fca81c75bf5d5007a5c"
+    },
+    {
+      "path": "scripts/password-reset-edge-probe.mjs",
+      "size": 19320,
+      "sha256": "b7932c2cec5eccab1ae7a17bc31a5433e7d86d4b960f42cd58686aef42f4159f"
+    },
+    {
+      "path": "scripts/password_reset_manual.py",
+      "size": 5245,
+      "sha256": "a20bdcf7926e63feca1bdd8e0b2b5985c5c90d04f8f5900061c6f5efc2dbd56a"
+    },
+    {
+      "path": "scripts/restore_evidence_artifacts.py",
+      "size": 4280,
+      "sha256": "58636409898cf0f13c4195202a0c1ff8401ed0c3cf58bd6b56768418df63fb23"
+    },
+    {
+      "path": "scripts/review-edge-probe.mjs",
+      "size": 15175,
+      "sha256": "8797740711209f6eb41b3e95c9aa80f4aa6e9c5189a21c068a4842b64eb04f4e"
+    },
+    {
+      "path": "scripts/review-fix-edge-probe.mjs",
+      "size": 10993,
+      "sha256": "0769aea469e94fc694fdcc5ff6a8b255ac0d686d39c234466ae9645f5c5890f9"
+    },
+    {
+      "path": "scripts/revocation-edge-probe.mjs",
+      "size": 15258,
+      "sha256": "7c01d5566ac89bb74545de1cfb940b02943ce3b63f86259d180deef1e4398410"
+    },
+    {
+      "path": "scripts/revocation_manual.py",
+      "size": 5461,
+      "sha256": "dd156e7b1ec1b2bdbe1f98b8f6155430f69d65a10c0c5f6d4d22c2377f9b451d"
+    },
+    {
+      "path": "scripts/run_server_correction_check.py",
+      "size": 2370,
+      "sha256": "d4e9233e04a448a63d9fe8aef901d993a4d2a1839b9d6cb91a782407f024be9c"
+    },
+    {
+      "path": "scripts/run_update_registration_check.py",
+      "size": 2574,
+      "sha256": "5f1806118ae73a203c6699f3a78b53d077f7e6a56a7d05198ad30ad7f2fa1825"
+    },
+    {
+      "path": "scripts/server_correction_manual.py",
+      "size": 5814,
+      "sha256": "2d102e4d8634670a7771ab96f6eb1bf0def19aa165c6c1b7e94a196c27822210"
+    },
+    {
+      "path": "scripts/shared_server_plans_manual.py",
+      "size": 6597,
+      "sha256": "efb74d0dcbf8c880c1f4a6e296f49bd7738bc96131a8f8a97a4bc561a61e228d"
+    },
+    {
+      "path": "scripts/update_registration_manual.py",
+      "size": 6135,
+      "sha256": "3ba552799caf62f92d1c1ff1093cdb61f317b04060a3cf7d86a0c2fbbd364f24"
+    },
+    {
+      "path": "scripts/usage_registration_edge_helpers.mjs",
+      "size": 6120,
+      "sha256": "f43b31e48218360307ff2346bd588702bd8d6728030728e4da306707f737f083"
+    },
+    {
+      "path": "scripts/usage_registration_manual.py",
+      "size": 6753,
+      "sha256": "d9ded0aac029c84dd30507c7556cca054b36f220fdd6f89683387de066536a6f"
+    },
+    {
+      "path": "scripts/verify_auth_context_return.py",
+      "size": 9719,
+      "sha256": "4d62223d41e62b3f23cb9a1c2c2798a417921edf0e3e5e918e3a917368e19206"
+    },
+    {
+      "path": "scripts/verify_auth_edge.mjs",
+      "size": 14280,
+      "sha256": "16054fef3d6bebe375c8a1cbb23bdb7b16477fde069b787c71d216a776ff2254"
+    },
+    {
+      "path": "scripts/verify_auth_runtime.py",
+      "size": 4603,
+      "sha256": "f6f938929b7575b5e813b7c37a4046997bcb99805112ea1b2fe13b2a9709ba57"
+    },
+    {
+      "path": "scripts/verify_bootstrap_edge.mjs",
+      "size": 6398,
+      "sha256": "366bc02b711115f71ef4b27867b4475823231f889580aae96eab86fb48695c9e"
+    },
+    {
+      "path": "scripts/verify_bootstrap_runtime.py",
+      "size": 10973,
+      "sha256": "dd6d562d7cbba249f49bc8094647e4ebc25130cc3ca97e44896f23cd5abe36de"
+    },
+    {
+      "path": "scripts/verify_edge.mjs",
+      "size": 5835,
+      "sha256": "bd086fb32e9952d553c3aaec4d5ed924281f2d96855fa93dff7539b651be33e8"
+    },
+    {
+      "path": "scripts/verify_email_change_edge.mjs",
+      "size": 1062,
+      "sha256": "32f860f05a3d9cf32e3be930ae440fb4c416c6cdab8f85318bb7b40e96b4766b"
+    },
+    {
+      "path": "scripts/verify_email_change_runtime.py",
+      "size": 7586,
+      "sha256": "dce2ad719786abbb2ac5966a834000a12ed2fdda2fedc3aa4e318b7f0f8b4109"
+    },
+    {
+      "path": "scripts/verify_end_registration_edge.mjs",
+      "size": 13188,
+      "sha256": "b65c1794d679ef8ae593ca82e192cb12471cc8228db0c2b7cc58ab21e5ca5f07"
+    },
+    {
+      "path": "scripts/verify_end_registration_late_error_edge.mjs",
+      "size": 9543,
+      "sha256": "f4acefd2aa31cf21861779bc8f1a63d4e0fb56cfc6316306cdaa9b4fc496b391"
+    },
+    {
+      "path": "scripts/verify_end_registration_runtime.py",
+      "size": 6209,
+      "sha256": "ddbf9a3769ba99cbab7006632233994281c31f036605193afe60548940433460"
+    },
+    {
+      "path": "scripts/verify_idna_regression.py",
+      "size": 1264,
+      "sha256": "a97a8c59c83507eb299353c2772b1f01687646c94e0c18e7c212775dec83a55e"
+    },
+    {
+      "path": "scripts/verify_lookup_edge.mjs",
+      "size": 1028,
+      "sha256": "4ad4188fa33d407d491e00be019f75c81dd03a6f839b9afe11c1cae126a9bc5e"
+    },
+    {
+      "path": "scripts/verify_lookup_runtime.py",
+      "size": 9237,
+      "sha256": "2a604fea08c3771c4a2ccb873ed219c08f85d889aff8fd87e270cd12aded14b1"
+    },
+    {
+      "path": "scripts/verify_membership_edge.mjs",
+      "size": 14275,
+      "sha256": "e61490c4da21ebe31487f26c4bac5a52bafed0244448c24cc1fbb34895e171d0"
+    },
+    {
+      "path": "scripts/verify_membership_feedback.mjs",
+      "size": 8131,
+      "sha256": "8eb837d7b80c6977122d02ff99c8625f28223195a683141287a186b068e5103c"
+    },
+    {
+      "path": "scripts/verify_membership_feedback.py",
+      "size": 9000,
+      "sha256": "c1a7cf256400f2c1359891e0c0cf04f200434affcc3f95a5e44ab13bb0b0d19f"
+    },
+    {
+      "path": "scripts/verify_membership_runtime.py",
+      "size": 7662,
+      "sha256": "a455de0996fc34a9a0f77eab8470a94d9dfc7a6fd12624106f6d802586963bc1"
+    },
+    {
+      "path": "scripts/verify_password_reset_edge.mjs",
+      "size": 1163,
+      "sha256": "4fde8bf0ee0dbad7f47874b0af067b38509d4df708a7ae67ed517ba132e8bd0c"
+    },
+    {
+      "path": "scripts/verify_password_reset_runtime.py",
+      "size": 8074,
+      "sha256": "3951271a4e6576cac433c96766f18fce48414bd4d3a89978ca3760e9ffcaaa97"
+    },
+    {
+      "path": "scripts/verify_registration_edge.mjs",
+      "size": 10213,
+      "sha256": "ae42dcf6fc6e3740a1633d5e7d563f9282c8cbb0e99760aa30607c3b6247587c"
+    },
+    {
+      "path": "scripts/verify_registration_runtime.py",
+      "size": 5390,
+      "sha256": "d6a5291638d2877d24c238bbce62f83c157872d13fc978d0c1908eee8a0983e5"
+    },
+    {
+      "path": "scripts/verify_review_edge.mjs",
+      "size": 1193,
+      "sha256": "e0d5c958c3b2fd7863d294700bcffe20d9422f648af4b329d99b93315099381d"
+    },
+    {
+      "path": "scripts/verify_review_fix.py",
+      "size": 4793,
+      "sha256": "c2787083ae19c356022d41300ae3dab01ea077dea69e3de777ba5aeea2609c96"
+    },
+    {
+      "path": "scripts/verify_review_runtime.py",
+      "size": 10760,
+      "sha256": "563b7062ffb7be54ad641a773776f2d36d0b5d1c8fc868eea6f4bc4a73e3e1e5"
+    },
+    {
+      "path": "scripts/verify_revocation_edge.mjs",
+      "size": 1043,
+      "sha256": "b008f1629b4fd9086c5a42b2c0bd6c0510fcc0f0213e91fd4ca43467b0a5d927"
+    },
+    {
+      "path": "scripts/verify_revocation_runtime.py",
+      "size": 5836,
+      "sha256": "13bd416836aaee4896884767821bee3e46b765d7fd76ceee4c9bcea42601f32d"
+    },
+    {
+      "path": "scripts/verify_runtime.py",
+      "size": 9772,
+      "sha256": "60028661477b0d6164ab9a4cc72f813e87389557c47fbf17f42634992f6f5c4f"
+    },
+    {
+      "path": "scripts/verify_server_correction_edge.mjs",
+      "size": 19999,
+      "sha256": "8345e3441ad6af4876f0fe0ba9bd562e828bedf9b26a3ca5039486d9b9f81d7d"
+    },
+    {
+      "path": "scripts/verify_server_correction_manual_preflight.py",
+      "size": 3449,
+      "sha256": "d62e948651afab8cf2d1102b455c9479b9af6c185d935781b888e064072398e5"
+    },
+    {
+      "path": "scripts/verify_server_correction_runtime.py",
+      "size": 8639,
+      "sha256": "b7de87a027e79b3b9fe14e056546a6b4d0171f722de7a472b77cf3c0a43b0228"
+    },
+    {
+      "path": "scripts/verify_shared_server_plans_edge.mjs",
+      "size": 25048,
+      "sha256": "29fb4fcdb24cae912f1733ecc9f214d899423aa90d3be609ab80f49cd3156d1a"
+    },
+    {
+      "path": "scripts/verify_shared_server_plans_runtime.py",
+      "size": 11717,
+      "sha256": "89a3c8248ea94b3197c3bbc4e8dd23ed0c800ab7e94bac485c1a53b0850cd2e1"
+    },
+    {
+      "path": "scripts/verify_update_registration_edge.mjs",
+      "size": 13793,
+      "sha256": "7588cb881c61cfc948d3e2d6030ccc22019610f9e52fe44efb11ea73cdc0f6e0"
+    },
+    {
+      "path": "scripts/verify_update_registration_late_edge.mjs",
+      "size": 7400,
+      "sha256": "d5ae99251b96bb8543790d64c6adb8dfca75c7e613bb752cc22e72a17515c9ad"
+    },
+    {
+      "path": "scripts/verify_update_registration_manual_preflight.mjs",
+      "size": 1987,
+      "sha256": "3fff8abda3c8071763ec864ad2180e563461b65db6ae3a8859e15356948fce19"
+    },
+    {
+      "path": "scripts/verify_update_registration_pending_edge.mjs",
+      "size": 10811,
+      "sha256": "e3f09ab118bf61c39adfa99c275c6aeac00acd4e3268fef286211202d3d28abe"
+    },
+    {
+      "path": "scripts/verify_update_registration_regressions.py",
+      "size": 1198,
+      "sha256": "6bb65757aaf6d98a9a28207f0d4ad7525eb7fbb4df4d1cea48e63f548763130d"
+    },
+    {
+      "path": "scripts/verify_update_registration_runtime.py",
+      "size": 7848,
+      "sha256": "16363cfff51574be38d1998e47efb95fda808f8771b3741ca40181fd5c75de30"
+    },
+    {
+      "path": "scripts/verify_usage_registration_edge.mjs",
+      "size": 20164,
+      "sha256": "f90aaa102b6893643c5e4ffba86e4d6480239e675d81fe93777a72fe77b31ead"
+    },
+    {
+      "path": "scripts/verify_usage_registration_runtime.py",
+      "size": 9722,
+      "sha256": "5f3e9d0245ab7c1974ebb2545b6562a27ca8f4a47711610513a14dcdb648d669"
+    },
+    {
+      "path": "uv.lock",
+      "size": 25752,
+      "sha256": "b30e42ca95b55f962108b175149385aa1549dacd5ebc70bb27db908da97d81eb"
+    }
+  ],
+  "original_build_files": [
+    {
+      "path": "frontend/dist/assets/index-BiVbxO4w.css",
+      "size": 6748,
+      "sha256": "8745bef4971cb76796d97a40e8324b881b754814f070594ab7194ec702ec7cc0"
+    },
+    {
+      "path": "frontend/dist/assets/index-sJ1MRp5N.js",
+      "size": 237408,
+      "sha256": "abd994ce9f9802ba8f4b4f78134e7c701aa83e7162162408de38cf089310c45a"
+    },
+    {
+      "path": "frontend/dist/index.html",
+      "size": 420,
+      "sha256": "56138964121c824195068dfed0665be1b33dc9212489b6dc7becd10634c8ca9d"
+    }
+  ],
+  "original_evidence": {
+    "evidence/acceptance/2.6/account-check-before-command.json": "474d127a3a4f961e24ee3d2d2360c392a9e64188a202682158643e26e41afa6a",
+    "evidence/acceptance/2.6/account-check-before.log": "04745829957ca69464fe561efb7fad5d5d2305d002ee1af001e42591b69cdebc",
+    "evidence/acceptance/2.6/backend-concurrency-continuity-first-command.json": "26ddd962599748aee9dd40d1691b2b6af0cdc36778aa8a2245f8e032db076d83",
+    "evidence/acceptance/2.6/backend-concurrency-continuity-first.log": "0208827af00a32d674d3627de20ece922006f75ae8e7274c5e53656778ebf0a5",
+    "evidence/acceptance/2.6/backend-first-command.json": "abc95cc901a02000026ba958a62ea920161e5e58a0e974d41400df37df38c5af",
+    "evidence/acceptance/2.6/backend-first.log": "92f45b125e68c3a748b39d817a12fedb57e6b6788a1bbcf0cd3f280f8f2420fa",
+    "evidence/acceptance/2.6/backend-full-first-command.json": "a8c8e233916ad7125a94261fcc3d3c57c6338f124b1d80b7121ebf8ebcf1a7d1",
+    "evidence/acceptance/2.6/backend-full-first.log": "6434bb2e642e90cff01fb3651baec4a954137f377394efd6d2cbf0ed4aec4ec3",
+    "evidence/acceptance/2.6/baseline.json": "e42b666c2567abccf3b445224b80bc14f2ddd7715feed485e4d77901c05d1710",
+    "evidence/acceptance/2.6/build-account-after-command.json": "eb9defecec15ac0582618fae9ab8483b4c94c99329ee80ed85b2884f5682001e",
+    "evidence/acceptance/2.6/build-account-after.log": "d6d50def2aedc3132561c1be9263248058e79b84c9cd8255b1178ea7d6f77f01",
+    "evidence/acceptance/2.6/build-first-command.json": "cd65a3b7b168d8a0a32b6fb62605e45407eec83e1f3e0629986ce014f65f7dbe",
+    "evidence/acceptance/2.6/build-first.log": "fdf3b94d58b59cb334e8ef1e35aa71365f5568e2704e47fa5511dfb5a92d95f3",
+    "evidence/acceptance/2.6/build-focus-after-command.json": "4d3de28759b7df30fbd8e03eb75aaad1a0579654ba6269a136b4eb3600b3ba34",
+    "evidence/acceptance/2.6/build-focus-after.log": "ed3fba4354c0da793b713a6c1108b0b67ac0b95e9938f391efdca269a4f07871",
+    "evidence/acceptance/2.6/environment.json": "b3e36dcd99b17dff7dcb5051b0ff0c79cd848a5dac0e0f2221e6df710785bc7f",
+    "evidence/acceptance/2.6/failure-history.json": "617a787e21e471d9a2a5c3e49a531b3aef7ea3bacc3c0f484ae7c89f09bdbfa7",
+    "evidence/acceptance/2.6/final-audit.json": "29187ec50d27c90ffbd321973f939e79de996a09b19b47eaf237083a02bb566b",
+    "evidence/acceptance/2.6/final-self-check.md": "c9bde5da0b93d82124cb7a37097e13b2ee41280f6ff705926d2f83fcaca2d6b5",
+    "evidence/acceptance/2.6/frontend-account-after-command.json": "016cca7b23e1c1a471a8d08154018aa8d61df007180c87b58362b43d1eba4969",
+    "evidence/acceptance/2.6/frontend-account-after.log": "8759dd18c0419d8a695331eccdeac00e12faa6ceaea20e011afa612cede7f430",
+    "evidence/acceptance/2.6/frontend-final-command.json": "57465ee876064d360308aac399e86ed917d76ce389fea1e7a321a4afa46d3fa1",
+    "evidence/acceptance/2.6/frontend-final.log": "78867891409654085afdfc0873f1469414b5cb18fd075fc5ff4097c5c9e2308e",
+    "evidence/acceptance/2.6/frontend-first-command.json": "fdadd6533bccdad8d8e74a8ee876360fe8bb3911afe5685293e669b5f60daac8",
+    "evidence/acceptance/2.6/frontend-first.log": "e4b53239ebe840854db97d088a5d8839f12f14dc7f48d706d8c4a1693b33cabb",
+    "evidence/acceptance/2.6/frontend-focus-after-command.json": "fe2e9685a9a7adcbc0f743bdebec4e6fa671ce3c9c4ff10c4cf82bb81525274a",
+    "evidence/acceptance/2.6/frontend-focus-after.log": "d81adffd58878ebdb4ecd28c6a76fc5e10e0a421b2deae88185cc9054281d430",
+    "evidence/acceptance/2.6/independent-review-request.md": "5b7569598e7b41aca030cfcdad4b477023e7cdebb9eec0433a35d4e53e6e7cd6",
+    "evidence/acceptance/2.6/manual-acceptance.md": "7d0418e11d84ee464721c2cce3b2f93373e822b868d338d6ccc75f1fecb4c858",
+    "evidence/acceptance/2.6/manual-check-guide.md": "61b60a68e4b53b6ca1ab38ee6acdb0bc02969f81081f79e62d4e948f38573dd7",
+    "evidence/acceptance/2.6/manual-preflight-command.json": "6ae29ed1a98f5ac8943a921ffc0f2401be954ee48c6148bf28a32f0bfa3cc32b",
+    "evidence/acceptance/2.6/manual-preflight.log": "6076c145938341ea914eb257a3fc47894833c2a076ebb4715867bec711a7ccda",
+    "evidence/acceptance/2.6/old-window-focus-before-command.json": "67c2daff62b3d904da523148df6e2c6265fe2c8a5eb1dbefac8574b3b7f2a031",
+    "evidence/acceptance/2.6/old-window-focus-before.log": "339512d76fc293c1a0e961178dc4479b401e6cb49864d228823c107a837376c2",
+    "evidence/acceptance/2.6/patch-reconstruction.json": "3790dac061d037c12353f4db795fdd3d8338c0e677eb4252917d1b05fc26838a",
+    "evidence/acceptance/2.6/report.md": "8be6754d0d6366babb25338b58c0180db9b2f81d59298dcb25a02d3874c65064",
+    "evidence/acceptance/2.6/runtime-account-after-command.json": "0b132993d17d126770605dd7ffc5a85b227e34109c14263384c2939d279346b4",
+    "evidence/acceptance/2.6/runtime-account-after.log": "a37cdd5855feaecb71c27a406397b40a33e72438ba7a2bdac535a559d4913da0",
+    "evidence/acceptance/2.6/runtime-final-command.json": "e466a5321147b3800d79162f72fda06548f2e485f1947b7fb4ecddacbc67d336",
+    "evidence/acceptance/2.6/runtime-final.log": "06e1026edbe52229603a7f02e8351357d32df3841283d58f02afa30b0e4067a9",
+    "evidence/acceptance/2.6/runtime-first-command.json": "75e6cca1ad4e33c2fd357ecc3a6e47007757e7d0db6b737be83c21568a49297c",
+    "evidence/acceptance/2.6/runtime-first.log": "d74f35cf4ebb889a9f5083c4a38420abad50ed8860759066e3b74e20c1bc4d4e",
+    "evidence/acceptance/2.6/runtime-focus-after-command.json": "096f8aa21f7675d30bc096570cec82eea003245fda8c6767851a0bcd1c200a79",
+    "evidence/acceptance/2.6/runtime-focus-after.log": "06e1026edbe52229603a7f02e8351357d32df3841283d58f02afa30b0e4067a9",
+    "evidence/acceptance/2.6/runtime-second-command.json": "0dbb0f6ef789bd065f4d7fdbef88e1fc4ecc072dd752586a114efe32072609d5",
+    "evidence/acceptance/2.6/runtime-second.log": "06e1026edbe52229603a7f02e8351357d32df3841283d58f02afa30b0e4067a9",
+    "evidence/acceptance/2.6/shared-regression-command.json": "927180c65fda8fab26a9c55ae4e14c9cc228c7151f0a7cc3cf493aef896b8e28",
+    "evidence/acceptance/2.6/shared-regression-focus-after-command.json": "a1e51cb43b8bacefebd42396f0f758c056f9e61ca734eb8aa0928cca2a091fd4",
+    "evidence/acceptance/2.6/shared-regression-focus-after.log": "850d64691a11108fa909afd877d9712e1480dfd9358985525e3f425c49bb0a3b",
+    "evidence/acceptance/2.6/shared-regression.log": "850d64691a11108fa909afd877d9712e1480dfd9358985525e3f425c49bb0a3b",
+    "evidence/acceptance/2.6/spec-approval.json": "f9bfd8b23e63b86820ed4674fd082566809f826aaee1af1c6d6ecaa1ff3ce9e3",
+    "evidence/acceptance/2.6/start-and-plan.md": "eba5a53fca9c170314c7b99058fece5562bbc4eedeb93ec8e2488ef076a9dc5f",
+    "evidence/acceptance/2.6/verification-audit.json": "0b4afeb4b07a8ee0774d36f3f12e0d3ee900c4b6b1836e9453f3d9d23673992d",
+    "evidence/acceptance/2.6/whitespace-after-command.json": "c07b396c2bcd90b646085f7812a5c7702505439b81597091a548155b48384ac7",
+    "evidence/acceptance/2.6/whitespace-after.log": "182698ca1783b2c7e4fb774db3a991aa589e9fb95abc513d39a1aebdb0863879",
+    "evidence/acceptance/2.6/whitespace-before-command.json": "c8364ccffcdcdffe2e8c402c74c5b7e7c881d3a31a6c5e88f96206e3ae182210",
+    "evidence/acceptance/2.6/whitespace-before.log": "8e7cc4c110c168f27ade5b20a0e9fe0a1c59f89c87a23e058012e6f8c4c96c12",
+    "evidence/acceptance/2.6/delivery/documents.patch": "faf8e6dea81100242f3169393ba51b8ecd2054dded3c455e0235d53e6d172459",
+    "evidence/acceptance/2.6/delivery/evidence-manifest.json": "b2e376686342fc0d1a6bcab74320517740c044b9b6e03ed354dcd7ff598d3d47",
+    "evidence/acceptance/2.6/delivery/manifest.json": "97caa7f9c154b9a1494b0de23c8477171851dfa14345c9cbd7580c0b744cf604",
+    "evidence/acceptance/2.6/delivery/source.patch": "d7c9f3c44d322cc31d5ff25fe589c7d9e5ce37f1b34694f6529babdbe7e89fc4",
+    "evidence/acceptance/2.6/delivery/status.txt": "fce84829ac2ee6529c685296b2bfaf31a98cc4b78d5152c121653e26bf82f97a",
+    "evidence/acceptance/2.6/manual-preflight/commands.log": "3b7c43ff37c06e2841f554d6652b86c9d8d6880b92655ef4bbc9c539f00caed5",
+    "evidence/acceptance/2.6/manual-preflight/result.json": "61ff839ca9010fa604e1db00248db483e7d0fb6d09d506c0891c99653ea193a6",
+    "evidence/acceptance/2.6/runtime-02/results.json": "796745c234ed4484570c432a401a401246a1157de17e1182dfcab972a21fa851",
+    "evidence/acceptance/2.6/runtime-03/results.json": "d357445540d6803281279fba80fc42dd35a34b6742b581170b47c400c4de13e1",
+    "evidence/acceptance/2.6/runtime-05/results.json": "c4a41d6e61c287121fca2d82b964489034073ff76fc24818feb80a24fe6cc232",
+    "evidence/acceptance/2.6/shared-regression/results.json": "480662d83027923bbba8fab992ba0779f011b826a486f84c46cb6f5f074edde5",
+    "evidence/acceptance/2.6/shared-regression-focus-after/results.json": "5749924af6c5edfb8ac953c4fe047e528d06f565abe870b3656b3f91ec373ca1",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/bootstrap-head.log": "b80628369794adfc6580555f58b21a8c0b00a36329111008eabd22421bf42f1c",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge-restart.log": "0e2836e5e54c57d70cc99ae288fe2a824ff57e0a60e8c5715dd76a5bb1301582",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge.log": "e741f8fb2fdad63b6837ec6cc857d074e50bce46b6ab9d1855aae7ba4afce08f",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/normal.log": "a9845ca32f9b99e8ba34991e2692504cfbd578a2c86dacfce2d956e46e945dce",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/restart.log": "4190015f4169d2686ca2a0baa2e75fb076a66f72552ebcd3aee2b70888f21d8e",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/seed-original-apis.log": "2d5087dcf7fad3aaff10e98c1f664f73582dc35ac5ec726ee0969524192985c4",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/shared-extra-apis.log": "83b65550bfe5c89e5d4d7f4cf45c4b1eca6b5e7898247f01b3fdc2f82c46da96",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/bootstrap-head.log": "0042587c77f3a8193a660b3354e4fbddd48fb488d3ef943989f4ac0a8353d73b",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge-restart.log": "f3f6d39128b6bcf5810bbec6c5538cb8cbbecd3ece4ef345548c001a73246fda",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge.log": "b45e96e7aa74dd216907a4815446b17b4f4c10672d3643b9dc83ee3bccbde9d4",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/normal.log": "f3feab1cd8ab62c853c035af8ed1dd9155979ca25be1bf4536c955dd3d51353a",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/restart.log": "a65856ff820936f5ce8a73098ead78658dc18d7738bc9152a12a2e7d402adace",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/seed-original-apis.log": "621bd52f215cc921e9e034895fda3abdff70772701153a4819360c84a25918a4",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/shared-extra-apis.log": "79426a8caa6b13834fd2e1dcd230d7439846b63dde3a242b1fdfcff6fd5edc83",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/vite.log": "0195c31bf4d9e14459e448446772d653eba7788f1191af3668bbb00a3ecdccc3",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/restart.json": "2156889c5d30f8a78e2d313f57abd6b07ecf45cec56407591b30005ba11f10a2",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/result.json": "550c5f7a3daf54aedede17bd2af11ff9b1ebefa8ebd167250e3e6ad38fa13cb4",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/other/back-rejected.png": "8efcf2e709809102037a76c44aa8cb57d24efb59bef7531b13c3c0f0f7fc4837",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/other/revoked-old-response.png": "d3a6c6a1d85de01dff2e96368c1623d1614ff221104a038cd015d4830f3217a6",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/viewer/current-long-contact.png": "36d702af93e53a9c7e4c3ae40beb56ad334b9da972d50052a105c67de42e27e6",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/viewer/read-failure.png": "f9642e9563a57b88f8885bb799a06e498655aec9f906db20e697e997c3c75045",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/viewer/restart-current-plans.png": "36d702af93e53a9c7e4c3ae40beb56ad334b9da972d50052a105c67de42e27e6",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/viewer/shared-overdue.png": "c97b7206948d176dbf2d7f67de5557b33193082665e94f00117ef91dbdb7296a",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/viewer/table-1280.png": "28840b91fb7dff66d9db06684e62ff51d1d3d479edcc48910e3dacd080f48209",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/viewer/table-1440.png": "c87aaffc1281e7c5f0d6b71fec68dcf0c326935318b559855b1c31af9b53fa1b",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/viewer/table-640.png": "3659c93fb613aa9dbfb111103df77d613016657cffd9fcd1faf7c650c7fabdbc",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/viewer/table-900.png": "504cf1fddad1fe13cbd64e12dff26375e6b9d9076201c9f7ec940cf02114f5ff",
+    "evidence/acceptance/2.6/shared-regression-focus-after/development/edge/viewer/third-member-1280.png": "8f5db88f2ebe3443717440e3b08278dc662cc291854ef1069eb829a624eeca16",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/restart.json": "19a275cb4c0159a2cde89ebd776c930a9365eeed5dcdef0280a92d40b54e84e8",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/result.json": "eb57ea315eb7c1c0446ac8406868447e046bb694d43c2c6ddb5dc2d9bae0ad0f",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/other/back-rejected.png": "8efcf2e709809102037a76c44aa8cb57d24efb59bef7531b13c3c0f0f7fc4837",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/other/revoked-old-response.png": "d3a6c6a1d85de01dff2e96368c1623d1614ff221104a038cd015d4830f3217a6",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/viewer/current-long-contact.png": "985273038d25c5b952a3904310e5d57224fdb080822d8d32f0ec6792983bc3e8",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/viewer/read-failure.png": "f9642e9563a57b88f8885bb799a06e498655aec9f906db20e697e997c3c75045",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/viewer/restart-current-plans.png": "985273038d25c5b952a3904310e5d57224fdb080822d8d32f0ec6792983bc3e8",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/viewer/shared-overdue.png": "7346f509e7cc9711e7e9917c7a23478c68033d007a9fc4762c24568daee453d4",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/viewer/table-1280.png": "7a814d68dee3ad9d99ea99022001bd637c36e4bf68ff8c6330b6c9d97a22f2b4",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/viewer/table-1440.png": "74944c9805000f83f61fca03762fede5d616d0001938aca9ea982b74009db741",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/viewer/table-640.png": "90aae91fea94951255e43de1ee68c078a2731d22b439834ebbe82085c8ef2224",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/viewer/table-900.png": "da2c5848838dc374ae87a24c351d74406e654370e76547df9330272f7d2d559f",
+    "evidence/acceptance/2.6/shared-regression-focus-after/demo/edge/viewer/third-member-1280.png": "67e6f0f357c84faf060719850eefc396a8655340e6cf12cdc8c2d8549e1d0467",
+    "evidence/acceptance/2.6/shared-regression/demo/bootstrap-head.log": "da8d1c47164054930384310dccc738beae226e190eb0e508c33a891ee5b50d1d",
+    "evidence/acceptance/2.6/shared-regression/demo/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/shared-regression/demo/edge-restart.log": "b819c35a0122dd82984884d897b37c022821325b392e5609748a0ed92e770e05",
+    "evidence/acceptance/2.6/shared-regression/demo/edge.log": "8c292c759aae5d5697076555700298cfa6560f273cd1169f457d33bc11cdd990",
+    "evidence/acceptance/2.6/shared-regression/demo/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/shared-regression/demo/normal.log": "558740e57301edafd2527db2b79df81ce64d3e8fc5ed437963dd5e7c16c3d01c",
+    "evidence/acceptance/2.6/shared-regression/demo/restart.log": "ee6e94422b483b3b9649ff2b6452d5cb6c7efca8db7630f88118c28478771a13",
+    "evidence/acceptance/2.6/shared-regression/demo/seed-original-apis.log": "4aea0d91252828cad43a71def8b84636ca47de502594c84ae03228c1aa4cbb06",
+    "evidence/acceptance/2.6/shared-regression/demo/shared-extra-apis.log": "efc89b35a5ac6d6a89e4a56e3d9f3fe8f1a0df5e19e576db9fedd6998c737424",
+    "evidence/acceptance/2.6/shared-regression/development/bootstrap-head.log": "0e1acd53626f29ef159aceef81164b22d77c5e14b73a382adb59b4df4f7d654a",
+    "evidence/acceptance/2.6/shared-regression/development/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/shared-regression/development/edge-restart.log": "e1451fac695a738e6e1efa2691a5dfab8ee700d8ecf7754a5adf267754558841",
+    "evidence/acceptance/2.6/shared-regression/development/edge.log": "8d6943be34b11b8b7ee2b07e51433c79488edfe1093772147ae2a9eb521b4e0c",
+    "evidence/acceptance/2.6/shared-regression/development/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/shared-regression/development/normal.log": "eb95ae47053e7271814a511d3b4a742e1e12754b74c6e1f6563a7db8efe072e1",
+    "evidence/acceptance/2.6/shared-regression/development/restart.log": "0067de61c99e410e21feae6f73cfae008ea2e6b4e5c6f2f1766c19c53fd4b531",
+    "evidence/acceptance/2.6/shared-regression/development/seed-original-apis.log": "4e31d24e3af184bc58ed981a052bc37bca1d876291880ebb8a8f69f358cb0f57",
+    "evidence/acceptance/2.6/shared-regression/development/shared-extra-apis.log": "36ed5515d724f155d0c8af9f33d50cd819dcbd084a1cd8ce00798ebf29c01f4b",
+    "evidence/acceptance/2.6/shared-regression/development/vite.log": "a23cf7004db3ff51782764fee4db038abcf1a930c602c67d565810a7e2238304",
+    "evidence/acceptance/2.6/shared-regression/development/edge/restart.json": "6c53077b510e4dffc1bbbf91f4ba250ab6e4c4faa4746bdfe9c3793088632d43",
+    "evidence/acceptance/2.6/shared-regression/development/edge/result.json": "4781ddf451671962ea7aed0bcfc2469476113024b505139d6f1d8322f4322be2",
+    "evidence/acceptance/2.6/shared-regression/development/edge/other/back-rejected.png": "8efcf2e709809102037a76c44aa8cb57d24efb59bef7531b13c3c0f0f7fc4837",
+    "evidence/acceptance/2.6/shared-regression/development/edge/other/revoked-old-response.png": "d3a6c6a1d85de01dff2e96368c1623d1614ff221104a038cd015d4830f3217a6",
+    "evidence/acceptance/2.6/shared-regression/development/edge/viewer/current-long-contact.png": "2b64f0a7d55430350aec5856b6168066217aa8934591a17056267a5241042bf7",
+    "evidence/acceptance/2.6/shared-regression/development/edge/viewer/read-failure.png": "f9642e9563a57b88f8885bb799a06e498655aec9f906db20e697e997c3c75045",
+    "evidence/acceptance/2.6/shared-regression/development/edge/viewer/restart-current-plans.png": "2b64f0a7d55430350aec5856b6168066217aa8934591a17056267a5241042bf7",
+    "evidence/acceptance/2.6/shared-regression/development/edge/viewer/shared-overdue.png": "870ed916debea2abc0f19679d1c8326fd466926749766c093429c651efd4d157",
+    "evidence/acceptance/2.6/shared-regression/development/edge/viewer/table-1280.png": "f80981fcc796bda57347b7d7a2c3c51c4d59d4b6cc1e3e604c0b3414916dbfad",
+    "evidence/acceptance/2.6/shared-regression/development/edge/viewer/table-1440.png": "6d6708749a4559876df010b40a9cba48f75279e4487ea8adedc6a078b0e65143",
+    "evidence/acceptance/2.6/shared-regression/development/edge/viewer/table-640.png": "3ed8822e3dd86ee64f76310a6c64bcc3c1bc7add30059863a4b7b25af9471058",
+    "evidence/acceptance/2.6/shared-regression/development/edge/viewer/table-900.png": "52331549616141d759221036e2ee10e8ce61a7a2e351099652acf11b2ef5aa02",
+    "evidence/acceptance/2.6/shared-regression/development/edge/viewer/third-member-1280.png": "4a8ab3aa9b275b2d11e1383c0036ad026629469f46e1240f8df8c0949c9bd31f",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/restart.json": "37e34722c10f49f11c31ce8149661b126c3da17e4bcbce8d66a8c97dbee8c50a",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/result.json": "c70079e329029a091c4f0784117acfa58b8e901b40e7644660e1c9f1bbe2536a",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/other/back-rejected.png": "8efcf2e709809102037a76c44aa8cb57d24efb59bef7531b13c3c0f0f7fc4837",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/other/revoked-old-response.png": "d3a6c6a1d85de01dff2e96368c1623d1614ff221104a038cd015d4830f3217a6",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/viewer/current-long-contact.png": "c351f718b0a408d87209e3c7ebc81bffb78c09456d424c78b182a50753dc5148",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/viewer/read-failure.png": "f9642e9563a57b88f8885bb799a06e498655aec9f906db20e697e997c3c75045",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/viewer/restart-current-plans.png": "c351f718b0a408d87209e3c7ebc81bffb78c09456d424c78b182a50753dc5148",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/viewer/shared-overdue.png": "adea11697f585867873384086ff1bbe6e47bdc4907c2f32e0b4d9c6d5465e60f",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/viewer/table-1280.png": "69266f37021ad497c2c0bcb4d1f0966363d3696836392c41973900236e3d0d96",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/viewer/table-1440.png": "52b45b260b308f85b62036800d617856a4200d7f96ff846061bbf9bcdfc897d3",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/viewer/table-640.png": "33e1d23768b1c42ed2d1307fe4abe8d4a6237d1732efaf7dcb86501068b51a29",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/viewer/table-900.png": "e7a5a514ff4a6c10558013f284534a1690e885cf42bc16be8bc59944526fe1d5",
+    "evidence/acceptance/2.6/shared-regression/demo/edge/viewer/third-member-1280.png": "7e2f3003de64b1fa916b155db354cd019481fc415a173b63af8d235850a56913",
+    "evidence/acceptance/2.6/runtime-05/demo/bootstrap-head.log": "234fb6653b355fd8e5091e7fdc5fab5dba97be6e798d9ff076923b7b5d1a711d",
+    "evidence/acceptance/2.6/runtime-05/demo/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/runtime-05/demo/correction-extra-apis.log": "841a93238c1e87394a75a69af840e55bd7f666a950697569971dbad6788ac88d",
+    "evidence/acceptance/2.6/runtime-05/demo/edge-restart.log": "51cc001ac8e400c944dbdd90a92dadc49e47c4b89e9bc031364f499d4967d412",
+    "evidence/acceptance/2.6/runtime-05/demo/edge.log": "4a734c0575eef1a08519cb6e6b298bff6df7cbacb090c1a5065ffaa998229571",
+    "evidence/acceptance/2.6/runtime-05/demo/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/runtime-05/demo/normal.log": "7218274ed4ed373adb8cc386feabbdb3a5371379d815079137812d69ad5c1176",
+    "evidence/acceptance/2.6/runtime-05/demo/restart.log": "fa987325d2864b4124910a37134b363c7ca374e73aeb63bdfb27352173bcd5de",
+    "evidence/acceptance/2.6/runtime-05/demo/seed-original-apis.log": "3769126560b887c2337932addcd31e17b5fd6ceb0adf53e50b177004522b5679",
+    "evidence/acceptance/2.6/runtime-05/development/bootstrap-head.log": "f468f1c1a6039b3d018f712adb61f4c2749bc72c0b9af0fd164d8d5436eabad8",
+    "evidence/acceptance/2.6/runtime-05/development/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/runtime-05/development/correction-extra-apis.log": "a404936cd02b425c46a7a42745ade7d2333ec866f3adf170dd303c012bc93c79",
+    "evidence/acceptance/2.6/runtime-05/development/edge-restart.log": "047d92414cd628f632ff099e33910b3fd3c932e13eb0fd1c4e0e8cc29605ed65",
+    "evidence/acceptance/2.6/runtime-05/development/edge.log": "70bdb5ac61e5e8dd209c7f1422588b72db38dca8cc1a5001f2dc2d06ecb16a6e",
+    "evidence/acceptance/2.6/runtime-05/development/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/runtime-05/development/normal.log": "f0e2105b3613a7c0b695dfd7b4b7e21e0ead89ec6f2a35057a03af74a92aa4e0",
+    "evidence/acceptance/2.6/runtime-05/development/restart.log": "2e74717435c166520e10833aa29395433be3ac3e3200cd8f917474cb8b58ab60",
+    "evidence/acceptance/2.6/runtime-05/development/seed-original-apis.log": "b1ea3dbafd416d1c81ccbc4ed82dfbc5955fd097cc3baf610702bbf21016e2bf",
+    "evidence/acceptance/2.6/runtime-05/development/vite.log": "87ec5b006f4c3216570c2260f80d346988567b0454c3e7ec05e84584ee7b0d3b",
+    "evidence/acceptance/2.6/runtime-05/development/edge/after-correction.json": "50148fbc0a8b0a0866dff928728c5c5cec0f934fc5b958c64171b4d6a54a691b",
+    "evidence/acceptance/2.6/runtime-05/development/edge/before-correction.json": "9294958a029b2ef55f54baf8777caa5cf26f6ecc173d440e9c7983bd3e50c5bc",
+    "evidence/acceptance/2.6/runtime-05/development/edge/final-state.json": "db47185a516928d5268daacd4894549e77467c872a960ab93aa36f20388a81ea",
+    "evidence/acceptance/2.6/runtime-05/development/edge/first-saved-server.json": "6f2723b081b7d7a1af56cab436123387a1c2c00e5963bd6eb2017d0bbc4973d4",
+    "evidence/acceptance/2.6/runtime-05/development/edge/restart-state.json": "db47185a516928d5268daacd4894549e77467c872a960ab93aa36f20388a81ea",
+    "evidence/acceptance/2.6/runtime-05/development/edge/restart.json": "03b6d670a42c4b0627a47ca82818850dc1234591465e6f6bff6279ede55f0bbd",
+    "evidence/acceptance/2.6/runtime-05/development/edge/result.json": "0a129a9b72df8fc2b6f98bed34fb76704bd5fc88ea273b9cec2aa034a3d31041",
+    "evidence/acceptance/2.6/runtime-05/development/edge/head/correction-1280.png": "98c61afb0b568a561bc3d0907e0678e1f6115b430b5901026f3a2292d22a3f04",
+    "evidence/acceptance/2.6/runtime-05/development/edge/head/correction-1440.png": "7ab0b98dabeb4f47c6da350248da9b4d01f6f0998ecbd89eb164d39aa8904a40",
+    "evidence/acceptance/2.6/runtime-05/development/edge/head/correction-640.png": "9418dc9132caec0d59c2c3ead6cb39e0781de108397766ec8a7d9af28a9b5e13",
+    "evidence/acceptance/2.6/runtime-05/development/edge/head/correction-900.png": "287b80dcaa7a0709e8d9c3b847cb623caf2d1ebeaf38d30bf4b5d0d843f0ddd1",
+    "evidence/acceptance/2.6/runtime-05/development/edge/head/late-GET-false.png": "6dbf353a03a986c78e7416c302115861f08d7263348c23bbe7daa32cefb02554",
+    "evidence/acceptance/2.6/runtime-05/development/edge/head/late-GET-true.png": "74f649e066caf30f5431a73adffa05f3d3704c854032589078153c826bfa7dbe",
+    "evidence/acceptance/2.6/runtime-05/development/edge/head/late-PATCH-false.png": "aaa23d5d13bdf7db7639cf8381c319133b24c1935b6d580934e2933bbca4eb1e",
+    "evidence/acceptance/2.6/runtime-05/development/edge/head/late-PATCH-true.png": "4492ad49793b7c1b723a129192503eb338a781cd86f1869537c0f8794ec86209",
+    "evidence/acceptance/2.6/runtime-05/development/edge/head/restart-original.png": "8f305d5e6e79aef4182c033e0f41e324d13dc58e72fc1178793c93307c8f878e",
+    "evidence/acceptance/2.6/runtime-05/development/edge/head/unknown-current-only.png": "6639546cfe4f06d30e29dc90a667be498c1afe65e28315faeeffeba89017a2e7",
+    "evidence/acceptance/2.6/runtime-05/development/edge/viewer/member-1280.png": "672bdfc14aa128e1f985750b910a59d9023a5b02cf1b70b9cd683d7e455df1db",
+    "evidence/acceptance/2.6/runtime-05/development/edge/viewer/member-1440.png": "5292856206bc406bc254b62e8f931e73c396578132ba6c05eb776d7e3b4e84ba",
+    "evidence/acceptance/2.6/runtime-05/development/edge/viewer/member-640.png": "feed299957ff1752d824d3c0e07f9df68febcc087041be72ba265338699c033f",
+    "evidence/acceptance/2.6/runtime-05/development/edge/viewer/member-900.png": "05fda73e7ebf4ae8c4b69f581e807926046fd410add5cb4b3aaf2aecb330e6a0",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/after-correction.json": "334c7b7f5f4e5cd22008e9776aecb4e57c5a5bd2818d0f3dc099db2d09ca74ee",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/before-correction.json": "622a8b57de0ccaaae4cae93de810811ed8c7eae32b5fef1ed9a847c2214af36c",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/final-state.json": "fadea67e15ff644faeeaa7bd689e1b5fbe2e379a79aabddb7d6a75aa5cebf44b",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/first-saved-server.json": "9154c3e20bed893b693e65706bacbdb0410118a06baa2bc4d33c35678f9306a5",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/restart-state.json": "fadea67e15ff644faeeaa7bd689e1b5fbe2e379a79aabddb7d6a75aa5cebf44b",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/restart.json": "03b6d670a42c4b0627a47ca82818850dc1234591465e6f6bff6279ede55f0bbd",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/result.json": "0a129a9b72df8fc2b6f98bed34fb76704bd5fc88ea273b9cec2aa034a3d31041",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/head/correction-1280.png": "8f9539c188b0e27367d1960fa95a7afc6716bc779fcc044f6a35b49d94d0d574",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/head/correction-1440.png": "c99431d79ae70c2bfdf46a2fcb4890a7768878004813b8db1b552c95b44ae50b",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/head/correction-640.png": "9cb771e846b0b68f7b38fa348d80354569967e91e8f726fb406346813bea81cd",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/head/correction-900.png": "7235aa59efbcef0760593fc1f212e6d425acb0366256f69ea4be32f5c13e576d",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/head/late-GET-false.png": "14f8014bc97435e225e37376b5c7aa73881df997383938a2b7d791e22f9a6a00",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/head/late-GET-true.png": "9efdfb3dc7e40f122aa6de7e3c1130878752a042ec5003902ca15b51a35b1efe",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/head/late-PATCH-false.png": "a28f5d739ddc81a7dae7bd6b484bee86a2d7e2c8096c40155d8461e35b81370b",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/head/late-PATCH-true.png": "8ec7aaa8f33483669351de5867872c39816c12ce7af9f17f90390c3e462ac28d",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/head/restart-original.png": "6bb734287c8537e6af1696958763acb6b1fbe2efbba6512b652161b9f93ab90c",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/head/unknown-current-only.png": "7420c8d6c2b2db9baf697c94809ae3ac14c6a58edfc155256e5e49cb6290ad67",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/viewer/member-1280.png": "091cab178e9c5a03940e680b3e5f7e760bab51c4c278083e475dba8309c2a995",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/viewer/member-1440.png": "82a073cbee1616b425b3ea400b326d7a1e178a9eab4dfcedaec4cbf69b3f9edd",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/viewer/member-640.png": "c1eddee6886fa9a4177c609ffc9f3576de48694fdd73de957d24d13c351906f3",
+    "evidence/acceptance/2.6/runtime-05/demo/edge/viewer/member-900.png": "0a47f4b91dcf1795b0730c56506db85c0eaf4e93eaf2c3b9e9afa1fb457fe8c6",
+    "evidence/acceptance/2.6/runtime-04/demo/bootstrap-head.log": "9b770b9c5e14a150ed819e52d811fb7a273ffe663ec3f2eec810af5cfa2517ec",
+    "evidence/acceptance/2.6/runtime-04/demo/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/runtime-04/demo/correction-extra-apis.log": "0326fedd18b853099771b2b0d6f5cab32520b7fa852ac0bb84ef672c46179865",
+    "evidence/acceptance/2.6/runtime-04/demo/edge-restart.log": "5f4fba45cf6f839a7c6c2730f03ccfcc7a61f9b3d88d4c722f33f663e7948aa9",
+    "evidence/acceptance/2.6/runtime-04/demo/edge.log": "88f3b1f83391f1c8c31eca3d28669e597afcae6b9c41b341440a1dec4cf7021c",
+    "evidence/acceptance/2.6/runtime-04/demo/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/runtime-04/demo/normal.log": "2e00c48cf0a8d4054145627c230cee094af7580923300ab8bb71211aa5cd918b",
+    "evidence/acceptance/2.6/runtime-04/demo/restart.log": "7e8a3119e8c06a1199aea56956f34d950791d76ec902609c67f059f336f0a446",
+    "evidence/acceptance/2.6/runtime-04/demo/seed-original-apis.log": "5bd679a98224c80120f1fe34ea21b7f9a6bcda3ff3adc8d7cbed0370c1d22f01",
+    "evidence/acceptance/2.6/runtime-04/development/bootstrap-head.log": "483bb8be84440709e0b8aad2e25320baa74e5dcc34b197fe2cfa105ce83f12ea",
+    "evidence/acceptance/2.6/runtime-04/development/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/runtime-04/development/correction-extra-apis.log": "b48636bc95222e1de2db753941197075af4d87075563dc03e82972fa5bd4be92",
+    "evidence/acceptance/2.6/runtime-04/development/edge.log": "4b3db403248173bd308b4b04c1dd624d25fed4e1837c4bf01565d83a62310ba8",
+    "evidence/acceptance/2.6/runtime-04/development/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/runtime-04/development/normal.log": "c44a592069fa48234763a2f127095ec37b483fc7915d20d9a091a81aa3993e87",
+    "evidence/acceptance/2.6/runtime-04/development/seed-original-apis.log": "eeea7a1844c6ebee2e6a8d7dfdca2d2165554ab31b472a4db2900cb220709781",
+    "evidence/acceptance/2.6/runtime-04/development/vite.log": "e44b595bd9e7cb5ca931168462465c9f055dc507c410f3c3909c3376aef18822",
+    "evidence/acceptance/2.6/runtime-04/development/edge/before-correction.json": "f377f1bad6b81c6e88176f15a4103f4de2b1331017fd07d77075a364565b37bb",
+    "evidence/acceptance/2.6/runtime-04/development/edge/failure.json": "76414b09a9c65198006e6ab9e5331262dad86ed5fb5604659f02185750361d61",
+    "evidence/acceptance/2.6/runtime-04/development/edge/first-saved-server.json": "d7c9c2c8cfda55b6c12f707f3b17e004efe3c55250c0d75be54b585d674f682a",
+    "evidence/acceptance/2.6/runtime-04/development/edge/head/correction-1280.png": "fbc71b3a87bb9a37c8fcff7c7661b55f199baa11ecce250a001db81f51176c08",
+    "evidence/acceptance/2.6/runtime-04/development/edge/head/correction-1440.png": "4eb72650a27ca6d22ff6bf7e02950515e64c21b45f773b17785be1cfcb4bde7b",
+    "evidence/acceptance/2.6/runtime-04/development/edge/head/correction-640.png": "491c694c532fe7e9754879f2a9aa2148f18bc2c8b476e5e1c7424e865cd6e832",
+    "evidence/acceptance/2.6/runtime-04/development/edge/head/correction-900.png": "283ea3ef6192a29727a2ac1a58823468faa3cdb0abdedac07657b90a08329d6b",
+    "evidence/acceptance/2.6/runtime-04/development/edge/head/failure.png": "f173b999997be8e0f294da70f5c1161ed7617c3cc82b8234b7ecac6c3034638e",
+    "evidence/acceptance/2.6/runtime-04/development/edge/member/failure.png": "4105390eef8149f72f3cfefcd4cc84e49a4373c469f63e9eaa16f116516445bb",
+    "evidence/acceptance/2.6/runtime-04/development/edge/owner/failure.png": "cf25420a4c80b207a5a6cf116ca62b3b303a73d5b1d91ab5dd75a7445fe2c360",
+    "evidence/acceptance/2.6/runtime-04/development/edge/second/failure.png": "9acf5d5e6e4331293a4612607b1a3ad9c657bccd01059a0b167c7de26b60c57d",
+    "evidence/acceptance/2.6/runtime-04/development/edge/viewer/failure.png": "9324e1ec6a1fcaea3a40bd0cdb0a0d7b0fd9264792308665857a9a6721ab89c8",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/after-correction.json": "49598adaa798cf5f9558674832e3debf20dc66dbb6009c7c1daa91811d4edeee",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/before-correction.json": "61d2c7759affdb36854ee3109d6620abeaf5d244dd4ab0756e2e2bc8a33b4fa9",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/final-state.json": "92484de51d70e1277bc899fa98134a4f8a1b20e14e71f80fdab1bab66974a0e6",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/first-saved-server.json": "9151a529e749c3a469ba81e6d6666193098a474621ec6b9d36ce8ee295e0ea73",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/restart-state.json": "92484de51d70e1277bc899fa98134a4f8a1b20e14e71f80fdab1bab66974a0e6",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/restart.json": "03b6d670a42c4b0627a47ca82818850dc1234591465e6f6bff6279ede55f0bbd",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/result.json": "0a129a9b72df8fc2b6f98bed34fb76704bd5fc88ea273b9cec2aa034a3d31041",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/head/correction-1280.png": "a1a48db050a5a0b0fe4b237af012e14882b4d6ea38549cbca7e625b53cc84ea8",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/head/correction-1440.png": "c138f387efd2a08902918a365f7a5c0623be16041538cc8dc4e7035a28c0f766",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/head/correction-640.png": "4e44d5e1da7aa8fc3e19da9d6c9ddb660e58b3f62cfdb43dd777a82eaddf8081",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/head/correction-900.png": "ffdfc54f637787ecfc9cbed720446175df0e4c321851e41c8551d3f31004406d",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/head/late-GET-false.png": "69089adb4c00ea5edcdefb707b6fc4134cb83e8afcecfaf0b1d9a88766f6c4d3",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/head/late-GET-true.png": "95598c40da6c99b49991f3cd5a403499216122ee4d8d89bc0c4ede568939c021",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/head/late-PATCH-false.png": "d57ac45811f8648f2b91a92269b4818e3eadd2a6992b522660f6815e59257ed1",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/head/late-PATCH-true.png": "d112de6b203f9312fbee46d5016bc1407d26bd578d92216fcf69d7dd0a06ea5d",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/head/restart-original.png": "e18691bb71b0d758557e243485c207f7ee69d56ae3aa78bddfa576ec6da81926",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/head/unknown-current-only.png": "bc54bd91369281ab60ec67773370dddb517479109f2186cb295aa43b9f67da34",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/viewer/member-1280.png": "f3eed90ee47fa61608f24b755b12a33bd4233097b71bc9ebc9f748fc2c93b4d3",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/viewer/member-1440.png": "7b8dea519007587d81db4034b0301dc44cca7c872f05fc3c922ea5eb5545b43e",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/viewer/member-640.png": "bc878ca44e9df391bde311620fbb214464239c9feed7feae35353a3326859923",
+    "evidence/acceptance/2.6/runtime-04/demo/edge/viewer/member-900.png": "3b480a77749a1226511ec8de3bc9cc3de56cd79b22ce3ec7aa6605074a0a5efe",
+    "evidence/acceptance/2.6/runtime-03/demo/bootstrap-head.log": "fa368f45eb4c927423358dcc3b8babe0a153d99bb74046821c061247050ada01",
+    "evidence/acceptance/2.6/runtime-03/demo/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/runtime-03/demo/correction-extra-apis.log": "acb87a8685404a8c70020897730c9e39d60fb8d091932bda1266a11b029a73bb",
+    "evidence/acceptance/2.6/runtime-03/demo/edge-restart.log": "3c096add57eef2b5a4e8be3e480865c22b98a771d83bb5c2061b29d2d1333ec6",
+    "evidence/acceptance/2.6/runtime-03/demo/edge.log": "599503f317f5556ec2268fdfebd01eb5bc38f3353e921f138adf827e653bd28c",
+    "evidence/acceptance/2.6/runtime-03/demo/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/runtime-03/demo/normal.log": "fd723dbe97f4412766c27ff44a6c795f0aa50638b6a9d7f6639d866aa0312351",
+    "evidence/acceptance/2.6/runtime-03/demo/restart.log": "959e4533b579e30596c14154f316836c0a9ba067801e74d340741cad517f6aa4",
+    "evidence/acceptance/2.6/runtime-03/demo/seed-original-apis.log": "217e5a2cb97bfdda3c581990b9de15b6bee13179bd937a0ce3d5e8b73cb5d5ed",
+    "evidence/acceptance/2.6/runtime-03/development/bootstrap-head.log": "d67b7f0855995e30483543b42829736d3a523646daaba4a2e5ad1cdf79431852",
+    "evidence/acceptance/2.6/runtime-03/development/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/runtime-03/development/correction-extra-apis.log": "8ca6e0d779cf0a7eab4ebabcbda294c9935dc08f68cdd6239fba9c8f658e382f",
+    "evidence/acceptance/2.6/runtime-03/development/edge-restart.log": "9263c0deb421f331ff08260fed2c737a4d2d190ea75805f4761854bc3bc634d3",
+    "evidence/acceptance/2.6/runtime-03/development/edge.log": "91d438157a8fc743cebbc30d087491d9813ba9eb7743544465e267006e4f3c4d",
+    "evidence/acceptance/2.6/runtime-03/development/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/runtime-03/development/normal.log": "0c95eecb428804263cdc86c57da197d021d1f3b876ecc855e2a2c45db75d6ed0",
+    "evidence/acceptance/2.6/runtime-03/development/restart.log": "167713f9da398f095cca107ed5def409c3822eef5e4798dbc928fdeb3ea74241",
+    "evidence/acceptance/2.6/runtime-03/development/seed-original-apis.log": "bf2b058e662065195cb70c8e77499e230e50cd1253f491b56634e0ad39a7606f",
+    "evidence/acceptance/2.6/runtime-03/development/vite.log": "3ec3e84d9217d62c3bd41a4b5b45bf2f484e6d30131193cb24cb3785d2433afd",
+    "evidence/acceptance/2.6/runtime-03/development/edge/after-correction.json": "5f6b059d0a38acdfcc250eb1952ed9a3fd2ed716e22fee3a988b2126620b7720",
+    "evidence/acceptance/2.6/runtime-03/development/edge/before-correction.json": "a2c1390e643c43c060a425aa42ec8105191c557540a15ca12850e8a0e8efb6ab",
+    "evidence/acceptance/2.6/runtime-03/development/edge/final-state.json": "6f45df50eddbd3c6fe7297f3b58cf3bfc524253ec9495fe33a1fdb6ef161363a",
+    "evidence/acceptance/2.6/runtime-03/development/edge/first-saved-server.json": "459d2e2b657557799a5606028f0396889b0ffdc3c1f9045c443723a25522fc28",
+    "evidence/acceptance/2.6/runtime-03/development/edge/restart-state.json": "6f45df50eddbd3c6fe7297f3b58cf3bfc524253ec9495fe33a1fdb6ef161363a",
+    "evidence/acceptance/2.6/runtime-03/development/edge/restart.json": "03b6d670a42c4b0627a47ca82818850dc1234591465e6f6bff6279ede55f0bbd",
+    "evidence/acceptance/2.6/runtime-03/development/edge/result.json": "0a129a9b72df8fc2b6f98bed34fb76704bd5fc88ea273b9cec2aa034a3d31041",
+    "evidence/acceptance/2.6/runtime-03/development/edge/head/correction-1280.png": "ee8e6ad7c044772e32f51ae466fb519f0e20382471cdcbdc7db580c6ae3ff37e",
+    "evidence/acceptance/2.6/runtime-03/development/edge/head/correction-1440.png": "f236068a2b1f7b6b4af4f7e9ccfb20498da60a7da13421dbd4fcd3450dc9a962",
+    "evidence/acceptance/2.6/runtime-03/development/edge/head/correction-640.png": "eafea402314772384071490b63115c9715ad492c1fe251cf1d66d29796769404",
+    "evidence/acceptance/2.6/runtime-03/development/edge/head/correction-900.png": "69d151c5c580b3516d50cf144fa6329f5c4753b2bdf6eb61b45c2613738c89fd",
+    "evidence/acceptance/2.6/runtime-03/development/edge/head/late-GET-false.png": "936db6b773caaf0957124bd833432a16fae163fa9ceae0516a1cbdf3d4141d5b",
+    "evidence/acceptance/2.6/runtime-03/development/edge/head/late-GET-true.png": "cef4fd396a46d6a2c3862ac275b10f8ad9a12226aa765e43077b4968e8e96e41",
+    "evidence/acceptance/2.6/runtime-03/development/edge/head/late-PATCH-false.png": "cc8e103c63889fe8fdfe81558a179f7650abc0f9a3c807a934fae4e5a0f13029",
+    "evidence/acceptance/2.6/runtime-03/development/edge/head/late-PATCH-true.png": "7f241d365bcdb43d3174716403d46313887e3cd49d7551bc9c753db9b66d5565",
+    "evidence/acceptance/2.6/runtime-03/development/edge/head/restart-original.png": "2f75fcebffe32f9b6b79d0a746c21db6a2b998032052e47cbbc3f800ef1d9d5b",
+    "evidence/acceptance/2.6/runtime-03/development/edge/head/unknown-current-only.png": "5983ddb33f28791ce2f5d392e5bdc4b7f3f8f11ae4312ca1deb7c476286ffcbf",
+    "evidence/acceptance/2.6/runtime-03/development/edge/viewer/member-1280.png": "31271e92a5d1e6f134ae91dde4ac79d4ae4a115fcc942320003c6fea8485f14d",
+    "evidence/acceptance/2.6/runtime-03/development/edge/viewer/member-1440.png": "6471be6d724d98030b849597e3f8d7de92fb71f8192a198164b686137783c768",
+    "evidence/acceptance/2.6/runtime-03/development/edge/viewer/member-640.png": "e6a2f4a8ad56053c01af871190b960f978f1d7bf4a507ab9e69e9cce95c66546",
+    "evidence/acceptance/2.6/runtime-03/development/edge/viewer/member-900.png": "0d1079ae1b794866996b838ec1f0ce71abc59b6c53f243cef9b42b56458f0181",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/after-correction.json": "57f1b93a4759a016acd7d32e641f50d854c18c45eaa7f76bec4f53a821758866",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/before-correction.json": "48fb9ac450b67edfac4816315a0737c8705a364da0b554acac17129d7bacd46c",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/final-state.json": "5804b7b30413d0f966e60d7859110ea58d0ee5f4e7237cfd79ae5c2b655f9be0",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/first-saved-server.json": "cef708d599e665c0a6c8a70f6c453c340c340e322c1ee3865dab01314a968f17",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/restart-state.json": "5804b7b30413d0f966e60d7859110ea58d0ee5f4e7237cfd79ae5c2b655f9be0",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/restart.json": "03b6d670a42c4b0627a47ca82818850dc1234591465e6f6bff6279ede55f0bbd",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/result.json": "0a129a9b72df8fc2b6f98bed34fb76704bd5fc88ea273b9cec2aa034a3d31041",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/head/correction-1280.png": "fd59d1014c6051e904fbe80ba2f2e13ccc79bc52653bf449c37fdca4ee87e98e",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/head/correction-1440.png": "4832a753315865ac356bb759caeea0b1c54710c0b88dcbfaf1acf79edc0442f6",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/head/correction-640.png": "b80caf2c6ff015dbc5bf220222546eb665f83df1f66eeab9b80f58bff6bf1c49",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/head/correction-900.png": "b5f34d9e56d816ed21056897c2b5bf84a246c316583d3dd9230501cd1c891b5f",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/head/late-GET-false.png": "94e8d3be1be54e80fe0a9d497ed571c572e80936528757be06ee72672c58d678",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/head/late-GET-true.png": "6193238bf83ac00bea5cd95be42d9d15de97b438c0ddef91d5c1a77577d3a7cc",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/head/late-PATCH-false.png": "8677850aeadcbad3915333cd4fcc01d919367aa3319713d8e3f989f35cd3354a",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/head/late-PATCH-true.png": "04314872abae218094f0865970798f61e3bcbfe067d95e851e7506c397f0bb24",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/head/restart-original.png": "f4c679a395639679de5ea5ccf9d7e96fb7baacc27e2224898d08640a7d5f6132",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/head/unknown-current-only.png": "cebf01423e0acfe2f59b526261c11b3d7d0debd6b8831f771e5fc7c0bea94471",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/viewer/member-1280.png": "ef2d7c3143dfb942758aea6d525bbb96f9372dd3cb59d86bc9b209a1e11b7d5d",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/viewer/member-1440.png": "85e11fff853abda07b939a06e45eca16056b80d40c54b7b55ecc1a8df3e5131d",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/viewer/member-640.png": "ab100c240f77649c7ed5f7a8403d0934478f105efdeae5e32298de2179290837",
+    "evidence/acceptance/2.6/runtime-03/demo/edge/viewer/member-900.png": "dae0e2bf1a1d64b04582a4bc73fcaf48dc590b7c935e8df72f2cce8198175858",
+    "evidence/acceptance/2.6/runtime-02/demo/bootstrap-head.log": "fc58c7dadd7058beb6f3660565aab4c92b72b14c4628d9920ff669d0e4dceeaf",
+    "evidence/acceptance/2.6/runtime-02/demo/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/runtime-02/demo/correction-extra-apis.log": "49dff42181ee7ab74628d4164b7b30e6528ec0a8d6b4cc455e3248d85c45b65c",
+    "evidence/acceptance/2.6/runtime-02/demo/edge-restart.log": "a22bd644ce264a1cf44f61ab11ffea7b1305532710ab5bfc3da9f01c96720522",
+    "evidence/acceptance/2.6/runtime-02/demo/edge.log": "75c2aa565966fdb9a073e7d12d4fc4a0fcd35d70256a9cf4e1d2897260636c21",
+    "evidence/acceptance/2.6/runtime-02/demo/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/runtime-02/demo/normal.log": "a66f1a35f5b3ea02ea9daa709a58ad332a0af2642c605e68d4c9b7949d614ec1",
+    "evidence/acceptance/2.6/runtime-02/demo/restart.log": "2a93d497b0808966331f75431dc30d32c822ee96db4683126443764bbd08e3b8",
+    "evidence/acceptance/2.6/runtime-02/demo/seed-original-apis.log": "468818cf0ed49af857094b73c10c04cce813b8ef190fe916897d0d9ab78319c0",
+    "evidence/acceptance/2.6/runtime-02/development/bootstrap-head.log": "1f6f83bc2e9ea9e123427aa1d568d967146cd20fced811bd45b8f26bc76c1736",
+    "evidence/acceptance/2.6/runtime-02/development/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/runtime-02/development/correction-extra-apis.log": "64220e64c256345871ec80a237df749aab503157eef06cf09bc2f840e02daaf1",
+    "evidence/acceptance/2.6/runtime-02/development/edge-restart.log": "05845a200d274f461556e7e7edf85a339235b8fe0f88d2326e1dee4ff139097b",
+    "evidence/acceptance/2.6/runtime-02/development/edge.log": "b17fd4c4809b62725437bdff486ad8b91ea2ef17c3e07bd284c9df5228143d8d",
+    "evidence/acceptance/2.6/runtime-02/development/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/runtime-02/development/normal.log": "4857c8e5d3b05f6abad9d7574c00ac229cadd2a9174149943cc470a2ee95a47f",
+    "evidence/acceptance/2.6/runtime-02/development/restart.log": "5f621cf435c78f05a767c6db549eb616c8a584724ed1be8dcf5a1c1e696c1eda",
+    "evidence/acceptance/2.6/runtime-02/development/seed-original-apis.log": "3e7fac7fa1742d382e751faeb28e0c8816f8ef05a07aba3f267e098561d03435",
+    "evidence/acceptance/2.6/runtime-02/development/vite.log": "1bf0363b9364c704e85d350d75037a4115e36daa26f6787242f8fa44086c71bc",
+    "evidence/acceptance/2.6/runtime-02/development/edge/after-correction.json": "d9a2b5c619490b0449014eed7b56872290e27003e966d904e36bdc13faa59d39",
+    "evidence/acceptance/2.6/runtime-02/development/edge/before-correction.json": "2364d910e2f615ed137767303ef78ccf92d9003695367f5826ef7e1533845829",
+    "evidence/acceptance/2.6/runtime-02/development/edge/final-state.json": "96a375967da5fc42e23698c6e2b3825ea1168b08147986bf5f4d686fe09e6591",
+    "evidence/acceptance/2.6/runtime-02/development/edge/first-saved-server.json": "5d5c0e1e97ff4e89291ffe35498e63ad8f9aec0984e7a5deb93a8881d04b7ba8",
+    "evidence/acceptance/2.6/runtime-02/development/edge/restart-state.json": "96a375967da5fc42e23698c6e2b3825ea1168b08147986bf5f4d686fe09e6591",
+    "evidence/acceptance/2.6/runtime-02/development/edge/restart.json": "03b6d670a42c4b0627a47ca82818850dc1234591465e6f6bff6279ede55f0bbd",
+    "evidence/acceptance/2.6/runtime-02/development/edge/result.json": "0a129a9b72df8fc2b6f98bed34fb76704bd5fc88ea273b9cec2aa034a3d31041",
+    "evidence/acceptance/2.6/runtime-02/development/edge/head/correction-1280.png": "532d4f2555ed29bd4c9edf5c425d63710bdc0436ed3010fb3d33555d3653545a",
+    "evidence/acceptance/2.6/runtime-02/development/edge/head/correction-1440.png": "d96d370cc8ddc9c9bfa9b839163cc24f33ceba6a1e7b02a62cda865078120860",
+    "evidence/acceptance/2.6/runtime-02/development/edge/head/correction-640.png": "4f37ff385c17b04d64c1bbfce69d5ae87446236264cd646bbc8c7d76c7b07ecd",
+    "evidence/acceptance/2.6/runtime-02/development/edge/head/correction-900.png": "74e2c334a6a316859281ab7ecffa8681de39a8c920f839dc3af22d475cf1e38a",
+    "evidence/acceptance/2.6/runtime-02/development/edge/head/late-GET-false.png": "c94859f3b176ce8076bc25097eba9327c56ab99e7f3abcbce981d3165ddadb6f",
+    "evidence/acceptance/2.6/runtime-02/development/edge/head/late-GET-true.png": "03df0760e1880b602f200535c2ab3868e1dd96ae00ca6d010910cb1b2de4e664",
+    "evidence/acceptance/2.6/runtime-02/development/edge/head/late-PATCH-false.png": "366e78b05446075735cbe05a10ad31f7ce23712f9aa839b95d713fa31057673b",
+    "evidence/acceptance/2.6/runtime-02/development/edge/head/late-PATCH-true.png": "98220f4b2876681969f0b8ec11e6987a8e63b3d354a28cd10ef6b2378b8d4fda",
+    "evidence/acceptance/2.6/runtime-02/development/edge/head/restart-original.png": "467e54c4a75785cc73c93a0388fd96d646da4b96944bf859735d591d36dcafde",
+    "evidence/acceptance/2.6/runtime-02/development/edge/head/unknown-current-only.png": "a60338c8a8603524fecdf5638b348f342d794f9888130867927f93bec7884dea",
+    "evidence/acceptance/2.6/runtime-02/development/edge/viewer/member-1280.png": "8593be05d3adf088c5f566dc18e9856efa13a9c4b1817e7dab56b373eb477d90",
+    "evidence/acceptance/2.6/runtime-02/development/edge/viewer/member-1440.png": "3d7133958b1414c1fd5bf6dfd5139079c86b93443e2c799ce20a56c13b40b12b",
+    "evidence/acceptance/2.6/runtime-02/development/edge/viewer/member-640.png": "6700c11d245ea4c76db23893089992aba4c924d4b682c62c603142cd5dc713e5",
+    "evidence/acceptance/2.6/runtime-02/development/edge/viewer/member-900.png": "a50ffecb329c43670e1a0dea4cba59a0052df3e76d3dbd68d92710e163b09fd6",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/after-correction.json": "1c6d325ebfb95d4f0d3d5ffc019e8cdc80fc790e02d15cf8f97f3f68c258208b",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/before-correction.json": "25f44a4f289373b4d9108fbe183aae823622994dbe4c2db1e59bc0e77f87e161",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/final-state.json": "4b63f725d9ed4456cc31463f3ee81e39279eef3ce96c842eacde5476bfa50e70",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/first-saved-server.json": "a27d7da9c9e6d349137e2784104b8e2caf163732b462cced7751ed51ad486374",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/restart-state.json": "4b63f725d9ed4456cc31463f3ee81e39279eef3ce96c842eacde5476bfa50e70",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/restart.json": "03b6d670a42c4b0627a47ca82818850dc1234591465e6f6bff6279ede55f0bbd",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/result.json": "0a129a9b72df8fc2b6f98bed34fb76704bd5fc88ea273b9cec2aa034a3d31041",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/head/correction-1280.png": "68531422ef31367fb78fe3a6c329f68665a2d793bcd4aa367d5d8df618ecda51",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/head/correction-1440.png": "d3b7246cc54c0d975c4831e7522ed0c1b46783be38c05f40077b040bc4844c34",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/head/correction-640.png": "21702a14db35fe91e4eb5f9c1c473443c44238a7233a4883467705f7250fc8af",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/head/correction-900.png": "ee06309d105dc0124e8e3c5c473cc188b5b3a27d2fe5f49198b29685cb67ae2b",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/head/late-GET-false.png": "39cad14aeabf641af49b11e77d4d55b83399f00900df3cb973ad7646f734f287",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/head/late-GET-true.png": "26ebd4c5f697d85bcd267ad35c9784b0910da80c29debb2259c8af9e9de1c5d6",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/head/late-PATCH-false.png": "99843c88c35888328267362915f9596019b4a0e2bdaebae1f912dcce723bb607",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/head/late-PATCH-true.png": "224084b9c784f99c523907baeca32765cd878b41a5e5277d45f2b83bd96135de",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/head/restart-original.png": "7fbb82cd663cf0c1cdf2796675faa73d514875659aad89941c604a2a4d992059",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/head/unknown-current-only.png": "817c086b2dcc6da4759453757d48ec97f098a941f2fb670deb03bbe3dae0020e",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/viewer/member-1280.png": "3bb1d1b49378312f6a9a4c4340d148954e96c4a07fecc6bef5f7678a177a9ec9",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/viewer/member-1440.png": "335a5ee76642eaf90a949db05872dbc4219acd9679d33fc38384e4f772c33ea6",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/viewer/member-640.png": "bab8c11c8d1392231ba091483c8166d7ec1a50c5cb26362f6a84c6d1779decd2",
+    "evidence/acceptance/2.6/runtime-02/demo/edge/viewer/member-900.png": "07f69fe6e1a18dba64606f7e2fb1953142bfc8d07707f0eeb66714922b5b81f0",
+    "evidence/acceptance/2.6/runtime-01/demo/bootstrap-head.log": "3977ed1ba6e3f48850ebd2e9082db3bec1505d1caaea87d2f08b2a236ad6703a",
+    "evidence/acceptance/2.6/runtime-01/demo/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/acceptance/2.6/runtime-01/demo/correction-extra-apis.log": "bfed07712caeaf39b6d16981c1f15e7c84b62917c3d0e85bb35087933b4064b4",
+    "evidence/acceptance/2.6/runtime-01/demo/edge.log": "1850184247823727392806257a0fdb9d20fc1483d75c523fcb9677580837b089",
+    "evidence/acceptance/2.6/runtime-01/demo/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/acceptance/2.6/runtime-01/demo/normal.log": "b36b64e40371ed49da69f7c878344749140afdb3b9d89dff75b91d7f325da491",
+    "evidence/acceptance/2.6/runtime-01/demo/seed-original-apis.log": "5c19b4719f966061aa5a34c94a12d111459c64356bbc4fd78984e3cca0d5f654",
+    "evidence/acceptance/2.6/runtime-01/demo/edge/before-correction.json": "5d4ec8c70fa0fd53dbdc6ee509987ad653093cfe2f28ca20b3e9bd9ef7ae2303",
+    "evidence/acceptance/2.6/runtime-01/demo/edge/failure.json": "0aedd552612d8231f9db8006d134418b1aa5cc8d18755f9962c7ea42642c70d0",
+    "evidence/acceptance/2.6/runtime-01/demo/edge/head/failure.png": "a54e520cfad4c09557719c0bc51e301c54cda055600ddd2d303664d2a4b4cd2f",
+    "evidence/acceptance/2.6/runtime-01/demo/edge/member/failure.png": "4105390eef8149f72f3cfefcd4cc84e49a4373c469f63e9eaa16f116516445bb",
+    "evidence/acceptance/2.6/runtime-01/demo/edge/owner/failure.png": "cf25420a4c80b207a5a6cf116ca62b3b303a73d5b1d91ab5dd75a7445fe2c360",
+    "evidence/acceptance/2.6/runtime-01/demo/edge/second/failure.png": "38fcb6fd74ca0549a7f1c9f7a571ac89f14ed0f7c5b8a5cd486b6aa7a2329c0a",
+    "evidence/acceptance/2.6/runtime-01/demo/edge/viewer/failure.png": "9324e1ec6a1fcaea3a40bd0cdb0a0d7b0fd9264792308665857a9a6721ab89c8",
+    "evidence/reviews/2.6/round-01/audit_scope.py": "fcb18167e74c7b638189b38fc32798a3a3ff6eedf2093284f8b646bde8e6d532",
+    "evidence/reviews/2.6/round-01/backend-command.json": "c872f25e9b4910a4326272bffca8e89d2faf74cf6a8f6aec5834b52634e3b506",
+    "evidence/reviews/2.6/round-01/backend.log": "4380422a8bd9fb60707f4b1d6f06c9effe8fdea709ef8c9ae07409225e3c98d2",
+    "evidence/reviews/2.6/round-01/build-command.json": "8050578b4dccb59b9a0f5919fdba44857a5c18aebf0fdc9de5b2fedacbde2620",
+    "evidence/reviews/2.6/round-01/build.log": "f4e810c1ac2efcc3c70d77a661751a7857174a85c083e47bbec911e95b1a3e82",
+    "evidence/reviews/2.6/round-01/claims.txt": "8a49ae49891f08ce992958a9ff5db132de78b1e2c63e8786694dacd8920cf6e1",
+    "evidence/reviews/2.6/round-01/edge-command.json": "73a8118a5fda0721df2cb4273a24a05158ef7ad88e919e47ffd7ef7e4fa98e2a",
+    "evidence/reviews/2.6/round-01/edge-observer.mjs": "5f0e42dd9021b46eee9221fa32114c3ccff0fb433c504621c37a2e040955bd3a",
+    "evidence/reviews/2.6/round-01/edge.log": "06e1026edbe52229603a7f02e8351357d32df3841283d58f02afa30b0e4067a9",
+    "evidence/reviews/2.6/round-01/finalize_evidence.py": "aaeacd610395f7265cf85ee90a4a3cbc5a5d572cd96fbc718822cf19c9b00d66",
+    "evidence/reviews/2.6/round-01/findings.json": "b9da1bc37c5c184127b48006440b7ab2491a1334d821645e921695ff2e588288",
+    "evidence/reviews/2.6/round-01/focus-editable-command.json": "f5eb0aec9eae3b9e46f3ba7c2e52cd15db1da6ce88cf02225a2b292d9b09f0df",
+    "evidence/reviews/2.6/round-01/focus-editable.log": "cb2d6892a0b1f701ddcacb9f55b51f341216d6c306344a5c1805bdd2a758f293",
+    "evidence/reviews/2.6/round-01/focus-editable.mjs": "3d7ab34acdd5993e3b9d28f87d33b3dd099853bc70abbdf5b1e3b6024789cc33",
+    "evidence/reviews/2.6/round-01/frontend-command.json": "04bbcc4dfb33b042dd1c01ab0057d1044b1cf4dc481b0965d110ae710a330d7e",
+    "evidence/reviews/2.6/round-01/frontend.log": "9930019e2108ae88aa4e6bb2708e78184501f37b89237f073b740d008aec31ef",
+    "evidence/reviews/2.6/round-01/manifest.json": "3bb970e4854073543a0c4c5c848727158000a0a730d9afe4da79edfe9075ddfc",
+    "evidence/reviews/2.6/round-01/recovery-command.json": "b50c99f2c738f1fb7727fde11cf2c7c2e46682badde58dbc505ef3dbb273b067",
+    "evidence/reviews/2.6/round-01/recovery.log": "20b5bbd5ee2a48aabd76fcff2c01db2849fa225b763f89afee90b2a7673784d3",
+    "evidence/reviews/2.6/round-01/recovery.test.mjs": "ed713da86ac3df5c057026cd1e4d54d71420e3441d7b8733c0793a4c1ab8aaa4",
+    "evidence/reviews/2.6/round-01/report.md": "f21df4c2f1222f18600dc6b2eaf588c3ba479a700852b455fa77673bddeecb3d",
+    "evidence/reviews/2.6/round-01/run_check.py": "4afb0092d9791ebe7e23c5dfd4d205b36e20e3b76c146a18b7b503af6cfe699f",
+    "evidence/reviews/2.6/round-01/run_edge_review.py": "53cc13f5baf18e4b4d9895e3b211f814d18202bd544c483018be0450928a2579",
+    "evidence/reviews/2.6/round-01/run_focus_editable.py": "27e75dcabf565a61fc647a05cdf09f6a7758756b39a2902bc39736c828f6167d",
+    "evidence/reviews/2.6/round-01/scope-after.json": "9ecb4f08cd905374d6b200ea98a3aa671055cfb2819476e52982d215d5854f5a",
+    "evidence/reviews/2.6/round-01/scope-audit.json": "f424f3415fbef831f2544cbe47539bb73f7067bb8e2478ccce983f90cc612e9a",
+    "evidence/reviews/2.6/round-01/verification-summary.json": "1abce50a32165e04264b8b6a3ebaf9f7b03218abdf09ae68d2a2233fae51b35a",
+    "evidence/reviews/2.6/round-01/whitespace-command.json": "c9ba2e61dc4adc2a9741976e57d7003851bdd4603e375a9e84c65a4951d97229",
+    "evidence/reviews/2.6/round-01/whitespace.log": "182698ca1783b2c7e4fb774db3a991aa589e9fb95abc513d39a1aebdb0863879",
+    "evidence/reviews/2.6/round-01/empty-npm-config/global.npmrc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/reviews/2.6/round-01/empty-npm-config/user.npmrc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/reviews/2.6/round-01/focus-editable/bootstrap-head.log": "05bfa4f598507375539184a84974919e8db9bdc168699a1a0b3463a861685cc7",
+    "evidence/reviews/2.6/round-01/focus-editable/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/reviews/2.6/round-01/focus-editable/correction-extra-apis.log": "90bca2eca2e3beb2c428ec3c95746d607d9621679720e4f9f1a1b3b92ca167ea",
+    "evidence/reviews/2.6/round-01/focus-editable/edge.log": "fafd8cf1e01ad860cd4d70f4bde0fc9189c1447247adc41945b562e0fa018cb5",
+    "evidence/reviews/2.6/round-01/focus-editable/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/reviews/2.6/round-01/focus-editable/seed-original-apis.log": "0bf7baed4c6356b61ff42fd5b95f1c711754456cbb990e46cd34c7c6b79da25a",
+    "evidence/reviews/2.6/round-01/focus-editable/server.log": "af60921f7add513a5fdb35fafb8b1fc384db546f2b48ec5bd71fb0dc4df50738",
+    "evidence/reviews/2.6/round-01/runtime-01/results.json": "803f349d46c9e291cd6cd67fc8c6da75d60eddc58b68467ab555e9e5bcabb950",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/bootstrap-head.log": "d01f50e9a6ed5586510efe9256b1b69c224262e967a3cff34f71f11ecabd03e1",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/correction-extra-apis.log": "3e563273680b580632f6c7c751af3b9a8db55b6bd5270d7c6110953dd706a36e",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge-restart.log": "f4e719b0ce2d6441c2f3737b6c3a7667651c572db6648f386a188c586f9627de",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge.log": "da13850356711687e18bac54779bebc465b56aedd9da836f5d039d3bcb5e2a0d",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/normal.log": "03ac4597394dbf36e72140eda9adbf1688954a94db05d25fea62b616525f8cf1",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/restart.log": "edd51f2d8b654508815785e7469b986bdcae8c8e4ef90f3dc4f42ea27143911f",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/seed-original-apis.log": "715e1753e70187f8e84244a07f108399e9f2a053a8af8f31fa17df1e38917766",
+    "evidence/reviews/2.6/round-01/runtime-01/development/bootstrap-head.log": "d07f90fa9ddce5312490706dc89f53633d2bf8857bd2201908bdec1359162d30",
+    "evidence/reviews/2.6/round-01/runtime-01/development/configure-local.log": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+    "evidence/reviews/2.6/round-01/runtime-01/development/correction-extra-apis.log": "496d61d2b18dbe85c68efbfc88d2a8c8c7842a5b675fe573406b2b4cf0771ad1",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge-restart.log": "95212480cbba12ea2c195b78e5780a87a7862e8fb613f489f2bfca7009c2a462",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge.log": "99639f532666b6750f3fc98bead777ff3b084cf0d49d4bc2cbb95c2f2a2e32a7",
+    "evidence/reviews/2.6/round-01/runtime-01/development/init-db.log": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+    "evidence/reviews/2.6/round-01/runtime-01/development/normal.log": "282a69cbb2953669ae563eddf07e8855d81f66da01eff0747f7396d6b4b98947",
+    "evidence/reviews/2.6/round-01/runtime-01/development/restart.log": "972d956ed2ec97c49e9280a825dcd3d9175e765b25bed4ae73d4e3ec1a8db164",
+    "evidence/reviews/2.6/round-01/runtime-01/development/seed-original-apis.log": "5d6a97dbb07604ae8ac8f1a553fad31427b03d1426599a4ec3210fd3dd782f34",
+    "evidence/reviews/2.6/round-01/runtime-01/development/vite.log": "94ffbc7e3e4e468a3f5a2c72a1b11fe3c0cb70b11d5b28b8a268ca6a3bf3c77c",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/after-correction.json": "fcbf5fad2ccddf98f02938d4117562bf7d3bae27e99c492ba1f48c72a627d4b0",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/before-correction.json": "f6b4ec8dad8fe5ee516d8478fd6e7249b0157eef7bbb69e866752b6bc25bb494",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/final-state.json": "5e3b6913a2b579c492b039a35575c6265d0dce5fdd2c705165bfdeabb6c5ce3a",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/first-saved-server.json": "6f4b399440d52879a3e466984c861f462f999ee03b40b4d494a987f4ba3c0265",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/restart-state.json": "5e3b6913a2b579c492b039a35575c6265d0dce5fdd2c705165bfdeabb6c5ce3a",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/restart.json": "03b6d670a42c4b0627a47ca82818850dc1234591465e6f6bff6279ede55f0bbd",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/result.json": "0a129a9b72df8fc2b6f98bed34fb76704bd5fc88ea273b9cec2aa034a3d31041",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/review-focus-GET-false.json": "839e907747e8a986bcf66fefc20cb7cc381f94338b4648ae75ef4e7355a5e4b0",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/review-focus-GET-true.json": "839e907747e8a986bcf66fefc20cb7cc381f94338b4648ae75ef4e7355a5e4b0",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/review-focus-PATCH-false.json": "8121d7fafa94699e266398474ed543692170ba8e0026e5e8e89a51ea707f067f",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/review-focus-PATCH-true.json": "8121d7fafa94699e266398474ed543692170ba8e0026e5e8e89a51ea707f067f",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/review-identity-recovery.json": "b36b31614f33b5b6085c31fe78c6f248ca3df9ced82576e140164a9fc39f3b43",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/head/correction-1280.png": "0e39b3d147bdfe6d35f40de733ab6b4955c26c13da17d4ad6b66a1a64f7288f8",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/head/correction-1440.png": "f29c68ff9d0d2e87cd42dc2bdb1810f8fbb6ed3d171d5365a874098e91cad9c1",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/head/correction-640.png": "8e14513b54a55cc3885e06060b67a46604a2d2a14864c83e42cc5cc66e57cace",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/head/correction-900.png": "a6f176950b009eaf97f031d16dff9fdd357bc9b5fce0336b21b82a22e4a8be61",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/head/late-GET-false.png": "6d1b571267d1100068a7f6d048e2477f2de951c34b745f30fc423f7c6b11546b",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/head/late-GET-true.png": "e9c198d9082e538fe9abc9cc2b9b6d279ad34f5f40f3f99697c335e1a20544fc",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/head/late-PATCH-false.png": "158dbc9503a355e4fbe779aa0cc3541ad25435c9737b1a2af30a155b91ead1cd",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/head/late-PATCH-true.png": "2221e96a57c3b87f61969ad3c33cb61d4af714a1a4f6807afdfbac5fecbb30b2",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/head/restart-original.png": "3f798cbc08764734dccf70e28b2d68a8e18c4264b67d1456ebc6546bb354b04a",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/head/unknown-current-only.png": "f13a4efe52c546974ea90eb653546cfe8a5c411db3bbe9f929aec1e8eff68d23",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/second/review-identity-error.png": "9acf5d5e6e4331293a4612607b1a3ad9c657bccd01059a0b167c7de26b60c57d",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/viewer/member-1280.png": "2a3657bd8d3f830f72d68441519528f84ef02bf4f43b17694681591fccf329c8",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/viewer/member-1440.png": "eef0b6d6ff33cdca31c47c11c17cd740e9908b137702afdd787cc559e6a0e2da",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/viewer/member-640.png": "aa7052710771f3b31da07b683d42944d2cb5e6614d5ab2a8653efbdc5cdf3e1f",
+    "evidence/reviews/2.6/round-01/runtime-01/development/edge/viewer/member-900.png": "948290fff5a58bbdf8964d3000089c0fa8685b1433a15dab8a080f4f73a47527",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/after-correction.json": "ca7121a83fb8a84b8402c6ce08a1dacfe2d8caf8834faaae87657e346b69c19d",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/before-correction.json": "3c722e1a1aec69de45975af0fede7aa5f2e97d93ee317ce7bd60e068866d648d",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/final-state.json": "6967a662f3a507d31a48ec3f7a215144087d634646438b019aed24a95ee8ebcb",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/first-saved-server.json": "03ee1837500ce6623a4f8edab13eb51875c3eadbf02a110bff89faab2385052c",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/restart-state.json": "6967a662f3a507d31a48ec3f7a215144087d634646438b019aed24a95ee8ebcb",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/restart.json": "03b6d670a42c4b0627a47ca82818850dc1234591465e6f6bff6279ede55f0bbd",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/result.json": "0a129a9b72df8fc2b6f98bed34fb76704bd5fc88ea273b9cec2aa034a3d31041",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/review-focus-GET-false.json": "839e907747e8a986bcf66fefc20cb7cc381f94338b4648ae75ef4e7355a5e4b0",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/review-focus-GET-true.json": "839e907747e8a986bcf66fefc20cb7cc381f94338b4648ae75ef4e7355a5e4b0",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/review-focus-PATCH-false.json": "8121d7fafa94699e266398474ed543692170ba8e0026e5e8e89a51ea707f067f",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/review-focus-PATCH-true.json": "8121d7fafa94699e266398474ed543692170ba8e0026e5e8e89a51ea707f067f",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/review-identity-recovery.json": "b36b31614f33b5b6085c31fe78c6f248ca3df9ced82576e140164a9fc39f3b43",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/head/correction-1280.png": "a6b1d951be310f0dafefba6c86f6f752ee532078ac5cd0074dd1d95b48704448",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/head/correction-1440.png": "7ddc46f0a5324eca434703f1de610f0446c96f73f77678f5657a5cff0b397915",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/head/correction-640.png": "f43a8ab3cf8762ae849e44ad89f4936c99fbdea1257939df5e3f36ccd9c3df33",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/head/correction-900.png": "71a001e477956728ee65bf6d02885d40436818b9e78fc66a39eb02cb8c44fd2b",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/head/late-GET-false.png": "27531a95bfbc7107f33953a60c2f9aff9a1e12487d7bff9becd251c8301565e4",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/head/late-GET-true.png": "5a5645320e2a0c07884ccbfa68efb275b402fc2b1df0738c960b3adce59750a5",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/head/late-PATCH-false.png": "3ec03ecad104afa6f7fa7bd457ec2a9c83a7f5a193e93a215a90c40eb38777f9",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/head/late-PATCH-true.png": "e73927479b43423a8e88470d459145c17cf572b47fa76926c42c74bb2212e07a",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/head/restart-original.png": "785bb0eab37f280bf067de2bd16dfb12f25cc98b5885921cc8020cb99007bf9c",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/head/unknown-current-only.png": "9e13b60cf2cca1c6d44678160466dd61b63b4d6af6f795f05501a1b1dee792b4",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/second/review-identity-error.png": "9acf5d5e6e4331293a4612607b1a3ad9c657bccd01059a0b167c7de26b60c57d",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/viewer/member-1280.png": "254f719de6ca9c199a69ab249f7349373c41506da836be607242f95a7b36791d",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/viewer/member-1440.png": "eab4b1386e9b43e4a807aa36129bf19df6b85594f6995f8f230c607eb2be784b",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/viewer/member-640.png": "07f4369045264981934caf57d570a9ffef9c8d0058bf9e88fc16fc27ec879203",
+    "evidence/reviews/2.6/round-01/runtime-01/demo/edge/viewer/member-900.png": "533b2f1fba94e910c04213d3058734811d7515c04c6d177e4767a1036a3912ad",
+    "evidence/reviews/2.6/round-01/focus-editable/edge/focus-stolen-from-editable-T.png": "e1389450c317c018709c648a09e5e95294794c5438b40ba6c1bb7fbf147c22ae",
+    "evidence/reviews/2.6/round-01/focus-editable/edge/result.json": "767e8ecbe0fae03c923fbfd8e0a884ea186a17890f6b806566de5567470433a9",
+    "evidence/reviews/2.6/round-01/empty-npm-config/cache/_update-notifier-last-checked": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/reviews/2.6/round-01/empty-npm-config/cache/_logs/2026-12-03T07_31_29_587Z-debug-0.log": "709333e27d270814512f3fcf0e661675852993d675c3ade6f011076adfc7990d",
+    "evidence/reviews/2.6/round-01/empty-npm-config/cache/_logs/2026-12-03T07_31_42_412Z-debug-0.log": "b6da19ca9f933cfa04b6e212219364642e1363e6b8bf2574b9f79a76b53ba150",
+    "evidence/reviews/2.6/round-01/empty-npm-config/cache/_logs/2026-12-03T07_32_16_410Z-debug-0.log": "0b1be4e6081638331bb80f013f3f37cffb62a19b85e699a3c6bbbd12f86cc06a"
+  },
+  "before_snapshot": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\correction-repair-01-before",
+  "review": "changes_requested",
+  "R26_01": "open",
+  "O26_01": "open/root-cause-unknown",
+  "human_acceptance": null
+}

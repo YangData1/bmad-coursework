@@ -1,0 +1,109 @@
+{
+  "story": "2.6",
+  "history_policy": "保留原日志/截图/退出码，不用修后通过覆盖原失败；开发自检不冒称独立评审。",
+  "entries": [
+    {
+      "id": "F26-01",
+      "kind": "浏览器脚本预期错误",
+      "evidence": [
+        "runtime-first-command.json",
+        "runtime-01/demo/edge.log",
+        "runtime-01/demo/edge/failure.json",
+        "runtime-01/demo/edge/head/failure.png"
+      ],
+      "actual": "第一次修正保存后长名称断言失败，页面显示已保存/version 2。",
+      "cause": "脚本repeat生成的预期long末尾仍有一个空格，与正式去首尾空白契约不符。",
+      "repair": "预期基准trimEnd，同时继续提交额外首尾空白并验证保留内部空格/大小写；产品未改。",
+      "retest": [
+        "runtime-second-command.json",
+        "runtime-02/results.json"
+      ]
+    },
+    {
+      "id": "F26-02",
+      "kind": "开发自检产品问题",
+      "evidence": [
+        "old-window-focus-before-command.json",
+        "old-window-focus-before.log"
+      ],
+      "actual": "22项模型检查中21通过、1失败；同一管理员真实createAuth重核后saved.version从1变undefined，旧页草稿不能按旧版本提交。",
+      "repair": "相同账号核实期间由页面隐藏敏感内容，核实成功保留原版本和普通草稿；在途请求仍失效并要求重读/原ID核对，核实失败及失权清理保持。",
+      "retest": [
+        "frontend-focus-after-command.json",
+        "frontend-focus-after.log",
+        "build-focus-after.log",
+        "runtime-03/results.json"
+      ]
+    },
+    {
+      "id": "F26-03",
+      "kind": "开发自检产品问题",
+      "evidence": [
+        "account-check-before-command.json",
+        "account-check-before.log"
+      ],
+      "actual": "23项模型检查中22通过、1失败；createAuth在checking期间返回另一管理账号，原目标ID仍为1。",
+      "repair": "非空account_id改变立即清理，不等authenticated阶段；保留同人旧版本和草稿的断言继续成立。",
+      "retest": [
+        "frontend-account-after-command.json",
+        "frontend-account-after.log",
+        "build-account-after.log"
+      ]
+    },
+    {
+      "id": "F26-04",
+      "kind": "文档换行检查",
+      "evidence": [
+        "whitespace-before-command.json",
+        "whitespace-before.log"
+      ],
+      "actual": "git diff --check退出2；sprint-status本故事新增状态行的CR被识别为trailing whitespace。",
+      "repair": "最终同步状态时仅将本次变动行使用LF，其他原字节/注释保持。",
+      "retest": [
+        "whitespace-after-command.json",
+        "whitespace-after.log"
+      ]
+    },
+    {
+      "id": "F26-05",
+      "kind": "浏览器身份核实异常，底层原因未确定",
+      "evidence": [
+        "runtime-account-after-command.json",
+        "runtime-04/development/edge.log",
+        "runtime-04/development/edge/failure.json",
+        "runtime-04/development/edge/second/failure.png"
+      ],
+      "actual": "第4轮demo通过及重启；development切回旧管理页的成功保留断言超时。截图实际为未能核实当前身份、提示重试且已清管理内容。",
+      "cause": "原日志没有足够网络/窗口事件信息，不能确定底层失败原因，也不能称该轮development通过。",
+      "repair": "未改产品以跳过检查；新增失败可见状态与请求/窗口事件诊断，另建证据目录复验。",
+      "retest": [
+        "runtime-final-command.json",
+        "runtime-05/results.json"
+      ]
+    },
+    {
+      "id": "T26-01",
+      "kind": "调查工具调用",
+      "actual": "PowerShell下rg传入未展开的test_servers*路径时报路径语法错误；后续直接读取实际源码/测试。首次基线脚本中文输出出现编码异常，已用显式UTF-8重写stage并核对。",
+      "impact": "不涉及产品写入或测试通过结论；基线HEAD/索引/保护指纹及最终UTF-8记录保持可核对。"
+    },
+    {
+      "id": "T26-02",
+      "kind": "文档补丁定位失败",
+      "actual": "一次多文件apply_patch因sprint-plan长行定位不符被整体拒绝；核对spec和README未部分写入后，采用原字节定点替换/追加，不改历史段落。",
+      "impact": "只涉及跟踪文档操作，产品不变。"
+    },
+    {
+      "id": "T26-03",
+      "kind": "交付文本归一化及校验脚本修正",
+      "actual": "初次文档diff对旧CR行尾只归一CRLF，导致未改README历史行显示大段差异；改为双方相同通用换行后内容差异缩回真实增量。随后首个校验脚本按任意diff --git字符串分段，误切交付脚本内的字面量，失败后改用行首锚定，逐块重建全部源码/文档通过。",
+      "repair": "仅交付脚本/验证脚本调整，无产品变化；原字节指纹独立保持。",
+      "retest": [
+        "patch-reconstruction.json",
+        "delivery/manifest.json"
+      ]
+    }
+  ],
+  "independent_review": null,
+  "human_acceptance": null
+}

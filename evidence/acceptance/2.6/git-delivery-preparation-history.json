@@ -1,0 +1,43 @@
+{
+  "scope": "本次Git交付准备工具历史，不改产品/原证据",
+  "failures": [
+    {
+      "id": "GD26-01",
+      "phase": "准备工具首轮过滤探针",
+      "actual_exit_code": 1,
+      "error_type": "AssertionError",
+      "trace": [
+        "prepare-story26-git-delivery.py main line143 probe=probes()",
+        "probes line136 checkout_default=filtered(env,False,raw)",
+        "filtered line124 assert raw[cursor:cursor+1]==b\\n"
+      ],
+      "actual": "过滤后内容长度与batch头所报底层对象长度不一定相同，按未过滤size定位下一帧失败",
+      "product_changed": false,
+      "original_evidence_changed": false,
+      "index_modified": false,
+      "stage_commit_push_executed": false
+    },
+    {
+      "id": "GD26-02",
+      "phase": "准备工具第二轮有效配置核对",
+      "actual_exit_code": 1,
+      "error_type": "AssertionError",
+      "actual": "读取core.autocrlf时复用了带单次core.autocrlf=false的只读包装器，因此读到包装器覆盖值，不是仓库的true",
+      "repair": "配置读取显式关闭该单次覆盖；不修改任何Git配置。全量空白实测已完成并保存检查点，复用前重新核对原件，五份新材料最后实际重测",
+      "product_changed": false,
+      "original_evidence_changed": false,
+      "index_modified": false,
+      "stage_commit_push_executed": false
+    }
+  ],
+  "resolution": "按实际batch过滤输出分帧并核对底层OID/长度；size头不是过滤后长度。保留原失败，不改产品或旧证据。",
+  "retest": "逐路径默认/保留配置clean和checkout探针通过；最终worktree核对由验证器另行执行。",
+  "edit_attempts": [
+    {
+      "kind": "一次apply_patch上下文未匹配",
+      "actual": "工具拒绝应用整份补丁，文件未部分修改",
+      "repair": "读取实际上下文，拆小补丁后应用",
+      "product_changed": false
+    }
+  ]
+}

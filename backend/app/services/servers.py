@@ -1,6 +1,7 @@
 """同一事务核对当前资格/角色并读取或保存；数据库保证并发唯一性。"""
 
 import sqlite3
+import re
 
 from ..data import servers as data
 from ..data.database import get_db, transaction
@@ -14,10 +15,10 @@ def serialize(row):
     return dict(row) | {'updated_at': iso(row['updated_at'])}
 
 
-def listing(parameters):
+def listing(parameters, *, managing=False):
     db = get_db()
     with transaction(db, write=False):
-        require_scope(db, 'shared')
+        require_scope(db, 'management' if managing else 'shared')
         if parameters:
             raise RegistrationError('VALIDATION_ERROR', '服务器清单不接受额外查询字段。')
         return {'servers': [serialize(row) for row in data.listing(db)]}
@@ -50,3 +51,58 @@ def create(payload):
             raise
         raise RegistrationError('SERVER_NAME_EXISTS', '该完整名称已登记，本次未新增。', 409,
                                 field_errors={'name': '去掉首尾空白后的完整名称不能重复，请先核对服务器列表。'}) from None
+
+
+def target(db, server_id):
+    if (not re.fullmatch(r'[1-9][0-9]*', server_id) or len(server_id) > 19
+            or int(server_id) > 9223372036854775807):
+        raise RegistrationError('VALIDATION_ERROR', '请核对原服务器编号。')
+    row = data.by_id(db, int(server_id))
+    if row is None:
+        raise RegistrationError('SERVER_NOT_FOUND', '未找到该服务器，请刷新清单核对原目标。', 404)
+    return row
+
+
+def read(server_id, parameters):
+    db = get_db()
+    with transaction(db, write=False):
+        require_scope(db, 'management')
+        if parameters:
+            raise RegistrationError('VALIDATION_ERROR', '管理读取不接受额外查询字段。')
+        return {'server': serialize(target(db, server_id))}
+
+
+def name_exists():
+    raise RegistrationError('SERVER_NAME_EXISTS', '该完整名称已登记，本次修正未保存。', 409,
+                            field_errors={'name': '另一清单项已使用该完整名称，请核对后修改。'})
+
+
+def correct(server_id, payload, *, has_query=False):
+    db = get_db()
+    try:
+        with transaction(db):
+            require_scope(db, 'management')
+            original = target(db, server_id)
+            if isinstance(payload, dict) and set(payload) & {
+                    'id', 'server_id', 'enabled', 'account_id', 'role', 'registrations',
+                    'ended_at', 'end_kind', 'end_reason', 'ended_by'}:
+                raise RegistrationError('FORBIDDEN', '修正只允许名称和识别说明，身份、状态及登记字段不可提交。', 403)
+            if has_query or not isinstance(payload, dict) or not {'name', 'expected_version'} <= set(payload) <= {
+                    'name', 'description', 'expected_version'}:
+                raise RegistrationError('VALIDATION_ERROR', '修正只接受原版本、完整名称及可选识别说明。')
+            version = payload['expected_version']
+            if type(version) is not int or version < 1:
+                raise RegistrationError('VALIDATION_ERROR', '缺少或无效的原版本，请刷新后重新修改。',
+                                        field_errors={'expected_version': '请刷新核对原服务器版本。'})
+            if version != original['version']:
+                raise RegistrationError('VERSION_CONFLICT', '本次修改未保存，请刷新查看最新内容后手动修改。', 409)
+            name, description = details({key: payload[key] for key in ('name', 'description') if key in payload})
+            if data.other_named(db, name, original['id']):
+                name_exists()
+            return {'server': serialize(data.correct(db, original['id'], name, description, now_ms()))}
+    except sqlite3.IntegrityError as error:
+        # 仅名称唯一冲突映射为重名；CHECK/外键等不伪装成业务冲突。
+        if (getattr(error, 'sqlite_errorname', '') == 'SQLITE_CONSTRAINT_UNIQUE'
+                and str(error) == 'UNIQUE constraint failed: servers.name'):
+            name_exists()
+        raise

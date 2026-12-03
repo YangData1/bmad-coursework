@@ -1,0 +1,1848 @@
+diff --git a/backend/app/api/servers.py b/backend/app/api/servers.py
+--- a/backend/app/api/servers.py
++++ b/backend/app/api/servers.py
+@@ -21,3 +21,19 @@
+ @servers_api.post('/management/servers')
+ def create():
+     return success(servers.create(request.get_json()), 'SERVER_CREATED', '服务器清单已保存。'), 201
++
++
++@servers_api.get('/management/servers')
++def management_listing():
++    return success(servers.listing(request.args, managing=True))
++
++
++@servers_api.get('/management/servers/<server_id>')
++def management_read(server_id):
++    return success(servers.read(server_id, request.args))
++
++
++@servers_api.patch('/management/servers/<server_id>')
++def correct(server_id):
++    return success(servers.correct(server_id, request.get_json(), has_query=bool(request.args)),
++                   'SERVER_CORRECTED', '已保存原服务器资料，原登记保持。')
+diff --git a/backend/app/data/servers.py b/backend/app/data/servers.py
+--- a/backend/app/data/servers.py
++++ b/backend/app/data/servers.py
+@@ -26,3 +26,13 @@
+     )
+     return {'id': cursor.lastrowid, 'name': name, 'description': description,
+             'enabled': True, 'version': 1, 'updated_at': now}
++
++
++def other_named(db, name, server_id):
++    return db.execute('SELECT 1 FROM servers WHERE name=? AND id<>?', (name, server_id)).fetchone() is not None
++
++
++def correct(db, server_id, name, description, now):
++    db.execute('UPDATE servers SET name=?, description=?, version=version+1, updated_at=? WHERE id=?',
++               (name, description, now, server_id))
++    return by_id(db, server_id)
+diff --git a/backend/app/services/servers.py b/backend/app/services/servers.py
+--- a/backend/app/services/servers.py
++++ b/backend/app/services/servers.py
+@@ -1,6 +1,7 @@
+ """同一事务核对当前资格/角色并读取或保存；数据库保证并发唯一性。"""
+ 
+ import sqlite3
++import re
+ 
+ from ..data import servers as data
+ from ..data.database import get_db, transaction
+@@ -14,10 +15,10 @@
+     return dict(row) | {'updated_at': iso(row['updated_at'])}
+ 
+ 
+-def listing(parameters):
++def listing(parameters, *, managing=False):
+     db = get_db()
+     with transaction(db, write=False):
+-        require_scope(db, 'shared')
++        require_scope(db, 'management' if managing else 'shared')
+         if parameters:
+             raise RegistrationError('VALIDATION_ERROR', '服务器清单不接受额外查询字段。')
+         return {'servers': [serialize(row) for row in data.listing(db)]}
+@@ -50,3 +51,58 @@
+             raise
+         raise RegistrationError('SERVER_NAME_EXISTS', '该完整名称已登记，本次未新增。', 409,
+                                 field_errors={'name': '去掉首尾空白后的完整名称不能重复，请先核对服务器列表。'}) from None
++
++
++def target(db, server_id):
++    if (not re.fullmatch(r'[1-9][0-9]*', server_id) or len(server_id) > 19
++            or int(server_id) > 9223372036854775807):
++        raise RegistrationError('VALIDATION_ERROR', '请核对原服务器编号。')
++    row = data.by_id(db, int(server_id))
++    if row is None:
++        raise RegistrationError('SERVER_NOT_FOUND', '未找到该服务器，请刷新清单核对原目标。', 404)
++    return row
++
++
++def read(server_id, parameters):
++    db = get_db()
++    with transaction(db, write=False):
++        require_scope(db, 'management')
++        if parameters:
++            raise RegistrationError('VALIDATION_ERROR', '管理读取不接受额外查询字段。')
++        return {'server': serialize(target(db, server_id))}
++
++
++def name_exists():
++    raise RegistrationError('SERVER_NAME_EXISTS', '该完整名称已登记，本次修正未保存。', 409,
++                            field_errors={'name': '另一清单项已使用该完整名称，请核对后修改。'})
++
++
++def correct(server_id, payload, *, has_query=False):
++    db = get_db()
++    try:
++        with transaction(db):
++            require_scope(db, 'management')
++            original = target(db, server_id)
++            if isinstance(payload, dict) and set(payload) & {
++                    'id', 'server_id', 'enabled', 'account_id', 'role', 'registrations',
++                    'ended_at', 'end_kind', 'end_reason', 'ended_by'}:
++                raise RegistrationError('FORBIDDEN', '修正只允许名称和识别说明，身份、状态及登记字段不可提交。', 403)
++            if has_query or not isinstance(payload, dict) or not {'name', 'expected_version'} <= set(payload) <= {
++                    'name', 'description', 'expected_version'}:
++                raise RegistrationError('VALIDATION_ERROR', '修正只接受原版本、完整名称及可选识别说明。')
++            version = payload['expected_version']
++            if type(version) is not int or version < 1:
++                raise RegistrationError('VALIDATION_ERROR', '缺少或无效的原版本，请刷新后重新修改。',
++                                        field_errors={'expected_version': '请刷新核对原服务器版本。'})
++            if version != original['version']:
++                raise RegistrationError('VERSION_CONFLICT', '本次修改未保存，请刷新查看最新内容后手动修改。', 409)
++            name, description = details({key: payload[key] for key in ('name', 'description') if key in payload})
++            if data.other_named(db, name, original['id']):
++                name_exists()
++            return {'server': serialize(data.correct(db, original['id'], name, description, now_ms()))}
++    except sqlite3.IntegrityError as error:
++        # 仅名称唯一冲突映射为重名；CHECK/外键等不伪装成业务冲突。
++        if (getattr(error, 'sqlite_errorname', '') == 'SQLITE_CONSTRAINT_UNIQUE'
++                and str(error) == 'UNIQUE constraint failed: servers.name'):
++            name_exists()
++        raise
+diff --git a/backend/tests/test_server_correction.py b/backend/tests/test_server_correction.py
+--- /dev/null
++++ b/backend/tests/test_server_correction.py
+@@ -0,0 +1,199 @@
++"""2.6原ID修正，真实多人/更新/self前置与拒绝零写入。"""
++import json
++import sqlite3
++import pytest
++from app.data.database import opened, transaction
++from app.data import servers as data
++from app.services import servers as service
++from test_auth import register, login
++from test_membership_review import setup, post as review
++from test_usage_registrations import usage, post as create, rows
++from test_update_registrations import update, AT
++from test_end_registrations import end
++from test_servers import post as new_server
++from test_membership_revocation import revoke
++
++
++def patch(client, sid, payload=None, *, csrf=True, query=''):
++    headers = {'X-CSRFToken': client.get('/api/auth/csrf').json['data']['csrf_token']} if csrf else {}
++    return client.patch(f'/api/management/servers/{sid}{query}', json=payload if payload is not None else
++                        dict(name='修正 A  B', description='修正识别说明', expected_version=1), headers=headers)
++
++
++def read(client, sid):
++    return client.get(f'/api/management/servers/{sid}')
++
++
++def business(app):
++    with opened(app.config['DATABASE_PATH']) as db:
++        assert not db.execute('PRAGMA foreign_key_check').fetchall()
++        return {table: [dict(r) for r in db.execute(f'SELECT * FROM {table} ORDER BY 1')]
++                for table in ['servers', 'registrations', 'verified_profiles', 'administration_head']}
++
++
++@pytest.fixture
++def correction(usage, app):
++    head, clients, accounts, sid, head_account = usage
++    old = create(clients[0], sid, AT).json['data']['registration']
++    assert end(clients[0], old['id']).status_code == 200
++    own = create(clients[0], sid).json['data']['registration']
++    assert update(clients[0], own['id'], dict(AT, expected_version=1, change_note='真实更新的计划')).status_code == 200
++    assert create(clients[1], sid).status_code == 201
++    other = new_server(head, dict(name='其他完整名称', description='其他服务器保持')).json['data']['server']
++    return head, clients, accounts, sid, other, old, own, head_account
++
++
++def test_correct_original_same_name_description_member_reads_all_rows_kept(correction, app, monkeypatch):
++    head, clients, _, sid, _, _, _, _ = correction
++    before = business(app)
++    monkeypatch.setattr(service, 'now_ms', lambda: 1900000000123)
++    saved = patch(head, sid, dict(name=' \u0085修正 A  B\u3000', description='<script>识别</script>\n完整说明', expected_version=1))
++    assert saved.status_code == 200 and saved.json['code'] == 'SERVER_CORRECTED'
++    row = saved.json['data']['server']
++    assert row['id'] == sid and row['name'] == '修正 A  B' and row['version'] == 2
++    assert row['updated_at'] == service.iso(1900000000123) and row['enabled'] is True
++    after = business(app)
++    for table in ['registrations', 'verified_profiles', 'administration_head']: assert before[table] == after[table]
++    assert len(after['servers']) == len(before['servers']) == 2 and after['servers'][1] == before['servers'][1]
++    for key in ['id', 'enabled', 'created_by', 'created_at']: assert after['servers'][0][key] == before['servers'][0][key]
++    for actor in [head, clients[0], clients[1]]:
++        detail = actor.get(f'/api/servers/{sid}')
++        assert detail.status_code == 200 and detail.json['data']['server'] == row
++        assert actor.get('/api/servers').json['data']['servers'][0] == row
++        assert detail.headers['Cache-Control'] == 'no-store'
++    assert read(head, sid).json['data']['server'] == row and business(app) == after
++    # 本项原名仅改/清空说明正常，不误报为另一项占用。
++    assert patch(head, sid, dict(name=row['name'], description='', expected_version=2)).status_code == 200
++    assert rows(app) == before['registrations']
++    print('CORRECTION AC01/04/05 原S资料/version/time正确，仅本项许可字段变动，所有登记整行保持；GET无业务写入。')
++
++
++@pytest.mark.parametrize('name', ['', ' \u3000\u0085\t', None, 1, [], {}])
++def test_blank_and_non_text_name_no_write(correction, app, name):
++    before = business(app)
++    result = patch(correction[0], correction[3], dict(name=name, expected_version=1))
++    assert result.status_code == 422 and result.json['field_errors']['name']
++    assert business(app) == before
++
++
++@pytest.mark.parametrize('payload', [{}, [], 'wrong', {'name':'X'}, {'name':'X','expected_version':True},
++    {'name':'X','expected_version':0}, {'name':'X','expected_version':-1}, {'name':'X','expected_version':'1'},
++    {'name':'X','expected_version':None}, {'name':'X','expected_version':1.0},
++    {'name':'X','description':None,'expected_version':1}, {'name':'X','unexpected':'x','expected_version':1}])
++def test_invalid_payload_or_version_no_write(correction, app, payload):
++    before = business(app)
++    assert patch(correction[0], correction[3], payload).status_code == 422
++    assert business(app) == before
++
++
++@pytest.mark.parametrize('field', ['id','server_id','enabled','account_id','role','registrations','ended_at','end_kind','end_reason','ended_by'])
++def test_disallowed_fields_never_change_id_state_or_records(correction, app, field):
++    before = business(app)
++    result = patch(correction[0], correction[3], dict(name='X', expected_version=1) | {field: 2})
++    assert result.status_code == 403 and not result.json.get('data') and business(app) == before
++
++
++def test_exact_names_disabled_name_uniqueness_and_long_strings(correction, app):
++    head, _, _, sid, other, *_ = correction
++    for disabled in [False, True]:
++        if disabled:
++            with opened(app.config['DATABASE_PATH']) as db: db.execute('UPDATE servers SET enabled=0 WHERE id=?',(other['id'],))
++        before = business(app)
++        result = patch(head, sid, dict(name=' \u0085'+other['name']+'\u001c', expected_version=1))
++        assert result.status_code == 409 and result.json['code'] == 'SERVER_NAME_EXISTS' and business(app) == before
++    version=1
++    for name in ['Case  Name', 'case  Name', 'Case Name', '\ufeffCase Name\ufeff', '<script>x</script>'+'完整名称'*200]:
++        result=patch(head,sid,dict(name=name,description='说明\n'*300,expected_version=version))
++        assert result.status_code==200 and result.json['data']['server']['name']==name
++        assert result.json['data']['server']['description']=='说明\n'*300
++        version+=1
++    print('CORRECTION AC02/03 精确大小写/内部空白/BOM/长文本保持；停用占名仅隔离前置。')
++
++
++def test_current_admin_and_head_positive_member_cannot_manage(correction,app):
++    head,clients,accounts,sid,*_=correction
++    assert clients[1].get('/api/servers').status_code==200
++    for path in ['/api/management/servers',f'/api/management/servers/{sid}']:
++        assert clients[1].get(path).status_code==403
++    assert patch(clients[1],sid).status_code==403
++    with opened(app.config['DATABASE_PATH']) as db:
++        db.execute("UPDATE accounts SET management_role='admin' WHERE id=?",(accounts[0]['id'],))
++    assert read(clients[0],sid).status_code==200
++    assert clients[0].get('/api/management/servers').status_code==200
++    assert patch(clients[0],sid).status_code==200
++    assert read(head,sid).json['data']['server']['version']==2
++
++
++@pytest.mark.parametrize('identity', ['anonymous','none','pending','rejected','revoked','reset','member'])
++def test_new_management_nfr1_and_shared_real_content_positive_control(correction,app,identity):
++    head,clients,accounts,sid,*_=correction
++    assert clients[1].get(f'/api/servers/{sid}').json['data']['plans']
++    actor,status=clients[1],403
++    if identity=='anonymous': actor,status=app.test_client(),401
++    elif identity=='none':
++        actor=app.test_client();register(app,actor,login_name='Correction_None',email='correction-none@example.org');login(actor,'Correction_None')
++    elif identity in ['pending','rejected']:
++        actor=clients[2]
++        if identity=='rejected': assert review(head,accounts[2]['id'],'rejected',reason='虚构未过').status_code==200
++    elif identity=='revoked': assert revoke(head,accounts[1]['id']).status_code==200
++    elif identity=='reset':
++        from test_password_reset import grant,complete
++        reset=app.test_client();_,_,cap=grant(app,reset,accounts[1]['email']);assert complete(reset,cap).status_code==200
++        status=401
++    with actor.session_transaction() as cookie: cookie['role']='head'
++    before=business(app)
++    for response in [actor.get('/api/management/servers'),read(actor,sid),read(actor,99999),
++                     patch(actor,sid),patch(actor,sid,dict(name='X',expected_version=1,role='head',account_id=1))]:
++        assert response.status_code==status and not response.json.get('data')
++        assert response.headers['Cache-Control']=='no-store'
++        assert all(marker not in response.text for marker in ['虚构登记服务器','真实更新的计划','Platform14','apply14-','虚构申请组'])
++    if identity!='member':
++        for path in ['/api/servers',f'/api/servers/{sid}','/api/platform-accounts/lookup?platform_account=Platform14_0']:
++            r=actor.get(path);assert r.status_code==status and not r.json.get('data')
++    assert business(app)==before
++    print('CORRECTION NFR1',identity,'新管理GET/PATCH及适用共享入口零泄露；active真实内容正向对照。')
++
++
++def test_csrf_missing_wrong_query_and_bad_target(correction,app):
++    head,_,_,sid,*_=correction;before=business(app)
++    assert patch(head,sid,csrf=False).json['code']=='CSRF_INVALID'
++    assert head.patch(f'/api/management/servers/{sid}',json={},headers={'X-CSRFToken':'wrong'}).json['code']=='CSRF_INVALID'
++    assert patch(head,sid,query='?enabled=0').status_code==422
++    assert head.get(f'/api/management/servers/{sid}?role=head').status_code==422
++    for target in ['0','-1','1.5','bad','9223372036854775808','9'*100]:
++        assert patch(head,target).status_code==read(head,target).status_code==422
++    assert patch(head,99999).status_code==404
++    assert business(app)==before
++
++
++def test_old_page_version_first_and_refresh_manual_save(correction,app):
++    head,_,_,sid,*_=correction
++    second=app.test_client();assert login(second,'Review_主管').status_code==200
++    original=read(head,sid).json['data']['server']
++    assert read(second,sid).json['data']['server']==original
++    assert patch(head,sid).status_code==200
++    before=business(app)
++    r=patch(second,sid,dict(name='',expected_version=1))
++    assert r.status_code==409 and r.json['code']=='VERSION_CONFLICT' and business(app)==before
++    fresh=read(second,sid).json['data']['server']
++    assert patch(second,sid,dict(name='手动刷新后修正',expected_version=fresh['version'])).status_code==200
++
++
++def test_fault_after_write_full_rollback_busy_and_constraint_classification(correction,app,monkeypatch):
++    head,_,_,sid,*_=correction;before=business(app);original=data.correct
++    def fault(*args): original(*args);raise RuntimeError('fictional fault before commit')
++    monkeypatch.setattr(data,'correct',fault)
++    assert patch(head,sid).status_code==500 and business(app)==before
++    monkeypatch.setattr(data,'correct',original)
++    app.config['DB_BUSY_TIMEOUT_MS']=10
++    with opened(app.config['DATABASE_PATH']) as db,transaction(db):
++        r=patch(head,sid);assert r.status_code==503 and r.json['code']=='DATABASE_BUSY'
++    assert business(app)==before
++    assert patch(head,sid).status_code==200
++    # 唯一兜底被触发时与CHECK异常不能混为一谈。
++    fresh=business(app)
++    def other_unique(*args):
++        error=sqlite3.IntegrityError('UNIQUE constraint failed: other.field');error.sqlite_errorname='SQLITE_CONSTRAINT_UNIQUE';raise error
++    monkeypatch.setattr(data,'correct',other_unique)
++    r=patch(head,sid,dict(name='其他修正',expected_version=2));assert r.status_code==500 and business(app)==fresh
++    print('CORRECTION AC10 写后异常共同回滚；BUSY独立503且无写入；其他约束不误报重名。')
+diff --git a/backend/tests/test_server_correction_concurrency.py b/backend/tests/test_server_correction_concurrency.py
+--- /dev/null
++++ b/backend/tests/test_server_correction_concurrency.py
+@@ -0,0 +1,149 @@
++"""2.6同文件库独立请求/连接、实际取锁次序及第三连接核对。"""
++from concurrent.futures import ThreadPoolExecutor
++from contextlib import contextmanager
++from threading import Barrier, Event, get_ident
++import json
++import time
++import pytest
++from app.data.database import opened, transaction
++from app.services import servers as service, usage_registrations as usage_service
++from test_auth import login
++from test_membership_review import setup
++from test_usage_registrations import usage, post as create
++from test_update_registrations import update, AT
++from test_end_registrations import end
++from test_servers import post as new_server
++from test_server_correction import correction, patch, read, business
++
++
++def overlap(monkeypatch, actions, modules, first=0):
++    barrier=Barrier(2);held=Event();waiting=Event();trace=[];connections=[]
++    def wrapper(index):
++        @contextmanager
++        def ordered(db,**kwargs):
++            connections.append(db)
++            def traced(sql):
++                if sql in ['BEGIN IMMEDIATE','COMMIT','ROLLBACK']:
++                    trace.append(dict(index=index,connection=id(db),thread=get_ident(),sql=sql,ns=time.monotonic_ns()))
++                    if index!=first and sql=='BEGIN IMMEDIATE':waiting.set()
++            db.set_trace_callback(traced)
++            barrier.wait(10)
++            if index!=first:assert held.wait(10)
++            with transaction(db,**kwargs):
++                yield db
++                if index==first:held.set();assert waiting.wait(10)
++        return ordered
++    # 同模块的两次请求按线程局部动作标签分配事务。
++    from threading import local
++    marker=local()
++    @contextmanager
++    def routed(db,**kwargs):
++        with wrapper(marker.index)(db,**kwargs):yield db
++    for module in set(modules):monkeypatch.setattr(module,'transaction',routed)
++    def run(index):marker.index=index;return actions[index]()
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        futures=[pool.submit(run,index) for index in [0,1]]
++        results=[future.result(20) for future in futures]
++    assert len(connections)==2 and len({id(c) for c in connections})==2
++    assert len({row['thread'] for row in trace})==2
++    begins=[r for r in trace if r['sql']=='BEGIN IMMEDIATE']
++    commits=[r for r in trace if r['sql']=='COMMIT']
++    assert len(begins)==2 and commits and begins[1]['ns']<commits[0]['ns']
++    for connection in connections:
++        with pytest.raises(Exception):connection.execute('SELECT 1')
++    return results,trace,[id(c) for c in connections]
++
++
++@pytest.mark.parametrize('kind',['old-pages','rename-rename','rename-create'])
++@pytest.mark.parametrize('first',[0,1])
++def test_unique_and_old_pages_actual_requests_two_orders(correction,app,monkeypatch,kind,first):
++    head,_,_,sid,other,*_=correction
++    second=app.test_client();assert login(second,'Review_主管').status_code==200
++    before=business(app)
++    body=dict(name='同一新完整名称',description='胜者说明',expected_version=1)
++    actions=[lambda:patch(head,sid,body), lambda:patch(second, sid if kind=='old-pages' else other['id'],body)]
++    if kind=='rename-create':actions[1]=lambda:new_server(second,dict(name=body['name'],description='新增说明'))
++    responses,trace,connections=overlap(monkeypatch,actions,[service,service],first)
++    assert sorted(r.status_code for r in responses)==([201,409] if kind=='rename-create' and first==1 else [200,409])
++    loser=responses[1-first]
++    assert loser.json['code']==('VERSION_CONFLICT' if kind=='old-pages' else 'SERVER_NAME_EXISTS')
++    after=business(app)
++    assert after['registrations']==before['registrations'] and after['administration_head']==before['administration_head']
++    with opened(app.config['DATABASE_PATH']) as third:
++        assert id(third) not in connections
++        winners=[dict(r) for r in third.execute('SELECT * FROM servers WHERE name=?',(body['name'],))]
++        assert len(winners)==1
++    if kind=='rename-create' and first==1:
++        assert len(after['servers'])==len(before['servers'])+1 and after['servers'][:2]==before['servers']
++    else:
++        assert len(after['servers'])==len(before['servers'])
++        unchanged=other['id'] if kind=='old-pages' or first==0 else sid
++        assert next(r for r in after['servers'] if r['id']==unchanged)==next(r for r in before['servers'] if r['id']==unchanged)
++    print('CORRECTION_CONCURRENCY '+json.dumps(dict(kind=kind,first=first,codes=[r.json['code'] for r in responses],trace=trace,servers=after['servers'],third_checked=True),ensure_ascii=False))
++
++
++@pytest.mark.parametrize('member_action',['create','update','end'])
++@pytest.mark.parametrize('first',[0,1])
++def test_correction_registration_interleaving_both_orders(correction,app,monkeypatch,member_action,first):
++    head,clients,_,sid,_,old,own,_=correction
++    if member_action=='create':assert end(clients[0],own['id']).status_code==200
++    before=business(app)
++    def member():
++        if member_action=='create':return create(clients[0],sid,AT)
++        if member_action=='update':return update(clients[0],own['id'],dict(AT,expected_version=2,change_note='并发本人计划'))
++        return end(clients[0],own['id'])
++    responses,trace,connections=overlap(monkeypatch,[lambda:patch(head,sid),member],[service,usage_service],first)
++    assert responses[0].status_code==200 and responses[1].status_code==(201 if member_action=='create' else 200)
++    after=business(app);saved=responses[1].json['data']['registration']
++    assert saved['server_id']==sid
++    assert after['servers'][0]['name']=='修正 A  B' and after['servers'][0]['version']==2
++    assert after['servers'][1]==before['servers'][1] and after['registrations'][0]==before['registrations'][0]
++    original_others=[r for r in before['registrations'] if r['id']!=own['id']]
++    for original in original_others:assert next(r for r in after['registrations'] if r['id']==original['id'])==original
++    if member_action=='create':assert saved['id']!=own['id'] and saved['version']==1
++    elif member_action=='update':assert saved['id']==own['id'] and saved['version']==3
++    else:assert saved['id']==own['id'] and saved['end_kind']=='self'
++    monkeypatch.setattr(usage_service,'transaction',transaction)
++    result=clients[1].get(f'/api/servers/{sid}').json['data']
++    assert result['server']['name']=='修正 A  B'
++    assert old['id'] not in [r['id'] for r in result['plans']]
++    print('CORRECTION_USAGE '+json.dumps(dict(action=member_action,first=first,trace=trace,third_checked=True,registration=saved),ensure_ascii=False))
++
++
++@pytest.mark.parametrize('change',['demote','reset','version'])
++def test_waiting_lock_rechecks_management_auth_and_version(correction,app,monkeypatch,change):
++    head,clients,accounts,sid,*_=correction
++    admin=clients[0]
++    with opened(app.config['DATABASE_PATH']) as db:db.execute("UPDATE accounts SET management_role='admin' WHERE id=?",(accounts[0]['id'],))
++    entered=Event();original=service.get_db
++    def traced():
++        db=original();db.set_trace_callback(lambda sql:entered.set() if sql=='BEGIN IMMEDIATE' else None);return db
++    monkeypatch.setattr(service,'get_db',traced)
++    before=business(app)
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        if change=='reset':
++            # 请求已到服务但尚未取锁；真实1.9流程先提交，不能用夹具冒充密码找回。
++            release=Event()
++            def queued():
++                db=original();entered.set();assert release.wait(10);return db
++            monkeypatch.setattr(service,'get_db',queued)
++            pending=pool.submit(patch,admin,sid)
++            try:
++                assert entered.wait(5)
++                from test_password_reset import grant,complete
++                reset=app.test_client();_,_,cap=grant(app,reset,accounts[0]['email']);assert complete(reset,cap).status_code==200
++            finally:release.set()
++            response=pending.result(15)
++        else:
++            with opened(app.config['DATABASE_PATH']) as blocker,transaction(blocker):
++                pending=pool.submit(patch,admin,sid);assert entered.wait(5)
++                if change=='demote':blocker.execute("UPDATE accounts SET management_role='member',demotion_seq=demotion_seq+1 WHERE id=?",(accounts[0]['id'],))
++                else:blocker.execute('UPDATE servers SET version=version+1 WHERE id=?',(sid,))
++            response=pending.result(15)
++    assert response.json['code']==dict(demote='FORBIDDEN',reset='SESSION_RESET',version='VERSION_CONFLICT')[change]
++    after=business(app)
++    assert after['registrations']==before['registrations']
++    if change!='version':assert after==before
++    else:
++        before['servers'][0]['version']+=1;assert after==before
++    print('CORRECTION_WAIT',change,response.json['code'],'拒绝后无本次写入；角色/版本变化仅隔离前置，reset真实API。')
+diff --git a/backend/tests/test_server_correction_continuity.py b/backend/tests/test_server_correction_continuity.py
+--- /dev/null
++++ b/backend/tests/test_server_correction_continuity.py
+@@ -0,0 +1,69 @@
++"""真实修正与身份/资料维护、后续本人操作及同库重启。"""
++from app import create_app
++from app.data.database import opened, transaction
++from test_auth import login
++from test_membership_review import setup, post as review
++from test_membership import post as apply
++from test_membership_revocation import revoke
++from test_member_profile import post as profile_post
++from test_email_change import start as email_start,post as email_post,binding
++from test_password_reset import grant,complete,NEW_PASSWORD
++from test_usage_registrations import usage,post as create,rows
++from test_update_registrations import update,AT,UNKNOWN
++from test_end_registrations import end
++from test_server_correction import correction,patch,read,business
++
++
++def test_real_identity_and_profile_cycle_correction_and_original_operations_restart(correction,app):
++    head,clients,accounts,sid,_,old,own,_=correction;owner=clients[0];account=accounts[0]
++    original=business(app)
++    assert revoke(head,account['id']).status_code==200
++    assert patch(head,sid).status_code==200
++    shared=clients[1].get(f'/api/servers/{sid}').json['data']['plans']
++    target=next(r for r in shared if r['account_id']==account['id'])
++    assert target['member_disabled'] is True and target['email']==account['email']
++    assert apply(owner,dict(platform_account='Platform14_0',research_group='虚构重申26',expected_version=2)).status_code==200
++    assert owner.get(f'/api/servers/{sid}').status_code==403
++    assert review(head,account['id'],'rejected',version=3,reason='虚构补正').status_code==200
++    assert apply(owner,dict(platform_account='Platform14_0',research_group='虚构重审26',expected_version=4)).status_code==200
++    assert review(head,account['id'],version=5).status_code==200
++    assert owner.get('/api/auth/context').json['data']['account']['role']=='member'
++    assert profile_post(head,account['id'],'CorrectionCurrent26','虚构当前课题组26',version=2).status_code==200
++    flow,code=email_start(app,owner,'correction-current26@example.org')
++    assert email_post(owner,'complete',binding(flow,code)).status_code==200
++    reset=app.test_client();_,_,cap=grant(app,reset,'correction-current26@example.org');assert complete(reset,cap).status_code==200
++    assert owner.get(f'/api/servers/{sid}').status_code==401
++    assert login(owner,'correction-current26@example.org',NEW_PASSWORD).status_code==200
++    assert patch(head,sid,dict(name='真实资料维护后的原服务器',expected_version=2,description='新识别说明')).status_code==200
++    assert rows(app)==original['registrations']
++    current=clients[1].get(f'/api/servers/{sid}').json['data']
++    target=next(r for r in current['plans'] if r['account_id']==account['id'])
++    assert target['platform_account']=='CorrectionCurrent26' and target['research_group']=='虚构当前课题组26'
++    assert target['email']=='correction-current26@example.org' and target['member_disabled'] is False
++    assert current['server']['id']==sid and current['server']['name']=='真实资料维护后的原服务器'
++    assert update(owner,own['id'],dict(UNKNOWN,expected_version=2,change_note='修正后本人继续计划')).status_code==200
++    assert end(owner,own['id']).status_code==200
++    fresh=create(owner,sid,AT).json['data']['registration']
++    assert fresh['id']!=own['id'] and fresh['server_id']==sid
++    assert end(owner,old['id']).json['code']=='ALREADY_ENDED'
++    frozen=business(app)
++    restarted=create_app({k:app.config[k] for k in ['APP_MODE','DATABASE_PATH','SECRET_KEY','OTP_HMAC_KEY']})
++    actor=restarted.test_client();assert login(actor,'correction-current26@example.org',NEW_PASSWORD).status_code==200
++    assert actor.get(f'/api/servers/{sid}').json['data']['registration']['id']==fresh['id']
++    assert business(app)==frozen and frozen['administration_head']==original['administration_head']
++    print('CORRECTION_CONTINUITY 真实多人/更新/self→修正→撤销/重申/未过/补正/重审→资料核对/Mock换邮箱/找回→原ID修正/本人更新结束新建→重启；E1-R1/R2原归属/终态保持。')
++
++
++def test_fixture_disabled_terminal_and_server_state_remain_exact(correction,app):
++    head,_,_,sid,*_=correction
++    with opened(app.config['DATABASE_PATH']) as db,transaction(db):
++        db.execute("UPDATE registrations SET ended_at=updated_at, end_kind='server_disabled',end_reason='服务器停用',ended_by=?,version=version+1 WHERE server_id=? AND ended_at IS NULL",(correction[-1]['id'],sid))
++        db.execute('UPDATE servers SET enabled=0 WHERE id=?',(sid,))
++    before=business(app)
++    response=patch(head,sid)
++    assert response.status_code==200 and response.json['data']['server']['enabled'] is False
++    after=business(app)
++    assert after['registrations']==before['registrations'] and after['servers'][0]['enabled']==0
++    assert any(r['end_kind']=='self' for r in after['registrations'])
++    assert any(r['end_kind']=='server_disabled' for r in after['registrations'])
++    print('CORRECTION_FIXTURE 合法停用/server_disabled前置整行保持，不宣称2.7停用流程已实现。')
+diff --git a/frontend/src/server-correction.js b/frontend/src/server-correction.js
+--- /dev/null
++++ b/frontend/src/server-correction.js
+@@ -0,0 +1,136 @@
++import { reactive, watch } from 'vue'
++import { request } from './api.js'
++import { serverName } from './servers.js'
++
++const denied = code => ['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID'].includes(code)
++const definite = code => denied(code) || ['VALIDATION_ERROR', 'VERSION_CONFLICT', 'SERVER_NAME_EXISTS',
++  'CSRF_INVALID', 'DATABASE_BUSY', 'SERVER_NOT_FOUND', 'BAD_REQUEST', 'UNSUPPORTED_MEDIA_TYPE', 'REQUEST_TOO_LARGE'].includes(code)
++const unknown = '暂未确认提交结果，请先核对已保存结果，再决定是否重试。'
++const valid = (row, id) => row && row.id === id && typeof row.name === 'string' &&
++  typeof row.description === 'string' && Number.isSafeInteger(row.version) && row.version > 0 &&
++  typeof row.enabled === 'boolean' && Number.isFinite(Date.parse(row.updated_at))
++
++// 每次操作独立拥有busy和收尾；旧请求仍可在服务端完成，切换不承诺取消。
++export function createServerCorrection(auth, send = request, { refreshList = async () => {}, onSaved = () => {} } = {}) {
++  const state = reactive({ targetId: null, saved: null, name: '', description: '', fields: {},
++    status: 'idle', busy: false, verifying: false, feedback: 'idle', message: '', needsRefresh: true })
++  let operation = 0, epoch = 0, disposed = false, verifying = 0
++  let owner = auth.state.account?.account_id
++  const uncertain = new Set()
++  const allowed = () => !disposed && auth.state.status === 'authenticated' && auth.state.account &&
++    auth.state.permissions?.management === true
++  const same = (run, id, account) => run === operation && state.targetId === id && allowed() && auth.state.account.account_id === account
++  function clear() {
++    ++operation; state.busy = false; state.verifying = false; state.targetId = null; state.saved = null
++    state.name = ''; state.description = ''; state.fields = {}; state.status = 'idle'
++    state.feedback = 'idle'; state.message = ''; state.needsRefresh = true; uncertain.clear()
++  }
++  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.management], () => {
++    ++epoch
++    const account = auth.state.account?.account_id
++    if (['anonymous', 'error'].includes(auth.state.status) ||
++      (account != null && owner != null && account !== owner) ||
++      (auth.state.status === 'authenticated' && account != null && !auth.state.permissions?.management)) {
++      clear()
++    } else if (!verifying) {
++      const interrupted = state.busy || uncertain.has(state.targetId)
++      ++operation; state.busy = false; state.verifying = false
++      // 相同身份切回时只核实权限，不替换已核实的原对象版本或普通草稿。
++      // 正在途的请求仍失效并转为重新读取/原ID核对；核实中页面统一隐藏敏感区域。
++      if (interrupted) {
++        state.saved = null; state.status = 'idle'; state.needsRefresh = true; state.fields = {}
++        state.feedback = uncertain.has(state.targetId) ? 'unknown' : 'idle'
++        state.message = uncertain.has(state.targetId) ? unknown : '本次读取被身份核实打断，请重新读取原服务器。'
++      }
++    }
++    if (account != null) owner = account
++  }, { flush: 'sync' })
++
++  async function verify(run, id, account) {
++    ++verifying; state.verifying = true
++    try { return await auth.check() && same(run, id, account) }
++    finally { --verifying; if (run === operation) state.verifying = false }
++  }
++  async function load() {
++    if (!allowed() || state.busy || state.targetId == null) return false
++    const run = ++operation, id = state.targetId, account = auth.state.account.account_id
++    state.busy = true; state.status = 'loading'; state.saved = null; state.fields = {}; state.needsRefresh = true
++    try {
++      if (!(await verify(run, id, account))) {
++        if (same(run, id, account)) { state.status = 'error'; state.message = '身份核实被打断，请重新读取原服务器。' }
++        return false
++      }
++      const generation = epoch
++      await refreshList()
++      if (!same(run, id, account) || generation !== epoch) return false
++      try {
++        const result = await send(`/api/management/servers/${id}`)
++        if (!same(run, id, account) || generation !== epoch) return false
++        if (!valid(result.server, id)) throw new Error('原服务器响应无效')
++        const wasUnknown = uncertain.has(id)
++        uncertain.delete(id)
++        state.saved = result.server; state.name = result.server.name; state.description = result.server.description
++        state.status = 'ready'; state.needsRefresh = false; state.feedback = wasUnknown ? 'checked' : 'idle'
++        state.message = wasUnknown ? '已按原ID核对当前已保存资料；这不能确定此前未知请求的历史结果。请按当前资料手动修改。' : ''
++        return true
++      } catch (error) {
++        if (!same(run, id, account) || generation !== epoch) return false
++        state.status = 'error'; state.feedback = uncertain.has(id) ? 'unknown' : 'error'
++        state.message = '未能读取原服务器，尚不能判断保存结果或对象是否存在，请重试读取。'
++        if (denied(error.code)) await verify(run, id, account)
++        return false
++      }
++    } finally { if (run === operation) { state.busy = false; state.verifying = false } }
++  }
++  async function select(id) {
++    if (!allowed() || !Number.isSafeInteger(id) || id < 1) return false
++    ++operation; state.busy = false; state.verifying = false; state.targetId = id; state.saved = null
++    state.name = ''; state.description = ''; state.fields = {}; state.message = ''; state.feedback = 'idle'
++    state.status = 'idle'; state.needsRefresh = true
++    return load()
++  }
++  async function save() {
++    if (!allowed() || state.busy || state.needsRefresh || !state.saved || state.status !== 'ready') return false
++    const run = ++operation, id = state.targetId, account = auth.state.account.account_id, base = state.saved
++    const name = serverName(state.name), description = state.description
++    state.busy = true; state.fields = {}; state.message = ''; state.feedback = 'idle'
++    try {
++      if (!(await verify(run, id, account))) {
++        if (same(run, id, account)) { state.needsRefresh = true; state.message = '身份核实被打断，请重新读取原服务器后手动修改。' }
++        return false
++      }
++      if (!name) { state.fields = { 'correction-name': '请填写原平台完整名称，不能全为空白。' }; return false }
++      const generation = epoch
++      await refreshList()
++      if (!same(run, id, account) || generation !== epoch) return false
++      state.feedback = 'saving'; uncertain.add(id)
++      try {
++        const result = await send(`/api/management/servers/${id}`, {
++          method: 'PATCH', body: { name, description, expected_version: base.version },
++        })
++        if (!same(run, id, account) || generation !== epoch) return false
++        if (!valid(result.server, id) || result.server.version !== base.version + 1 || result.server.name !== name ||
++          result.server.description !== description || result.server.enabled !== base.enabled) throw new Error('修正响应无效')
++        uncertain.delete(id); state.saved = result.server; state.name = result.server.name; state.description = result.server.description
++        state.feedback = 'saved'; state.message = '已保存原服务器资料，原ID、清单状态和全部登记保持。成员重新读取后可看到修正值。'
++        onSaved(result.server)
++        return true
++      } catch (error) {
++        if (!same(run, id, account) || generation !== epoch) return false
++        if (definite(error.code)) uncertain.delete(id)
++        state.fields = Object.fromEntries(Object.entries(error.fieldErrors || {}).map(([key, value]) => [`correction-${key}`, value]))
++        state.feedback = definite(error.code) ? 'error' : 'unknown'
++        state.message = definite(error.code) ? error.message : unknown
++        state.needsRefresh = !definite(error.code) || ['VERSION_CONFLICT', 'SERVER_NOT_FOUND'].includes(error.code)
++        if (denied(error.code)) await verify(run, id, account)
++        return false
++      }
++    } finally { if (run === operation) { state.busy = false; state.verifying = false } }
++  }
++  function dispose() { disposed = true; stop(); clear() }
++  function captureOperation() {
++    const run = operation, id = state.targetId, account = owner
++    return () => same(run, id, account)
++  }
++  return { state, select, load, save, dispose, captureOperation }
++}
+diff --git a/frontend/src/servers.js b/frontend/src/servers.js
+--- a/frontend/src/servers.js
++++ b/frontend/src/servers.js
+@@ -57,12 +57,12 @@
+     } finally { state.verifying = false }
+   }
+ 
+-  async function read(run, account) {
+-    if (!(await verify(run, account))) return false
++  async function read(run, account, verifyIdentity = true) {
++    if (verifyIdentity && !(await verify(run, account))) return false
+     const generation = epoch, id = ++reads
+     state.listStatus = 'loading'; state.listError = ''
+     try {
+-      const result = await send('/api/servers')
++      const result = await send(managementPage() ? '/api/management/servers' : '/api/servers')
+       if (!current(run, generation, account) || id !== reads) return false
+       if (!Array.isArray(result.servers)) throw new Error('清单响应无效')
+       state.servers = result.servers
+@@ -81,6 +81,11 @@
+     if (state.saving || state.verifying || !allowed()) return false
+     const run = ++command, account = auth.state.account.account_id
+     return read(run, account)
++  }
++
++  async function loadVerified() {
++    if (!allowed() || state.saving || state.verifying) return false
++    return read(++command, auth.state.account.account_id, false)
+   }
+ 
+   async function save() {
+@@ -118,5 +123,5 @@
+     disposed = true; ++command; ++epoch; stop(); clearDraft(); clearList()
+     state.saveMessage = ''; state.saveStatus = 'idle'
+   }
+-  return { state, load, save, dispose }
++  return { state, load, loadVerified, save, dispose }
+ }
+diff --git a/frontend/src/views/ServersView.vue b/frontend/src/views/ServersView.vue
+--- a/frontend/src/views/ServersView.vue
++++ b/frontend/src/views/ServersView.vue
+@@ -1,29 +1,62 @@
+ <script setup>
+-import { nextTick, onBeforeUnmount, watch } from 'vue'
++import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
+ import { auth } from '../auth.js'
+ import { createServers, serverUpdatedAt } from '../servers.js'
++import { createServerCorrection } from '../server-correction.js'
+ import FormField from '../components/FormField.vue'
+ import StatusNotice from '../components/StatusNotice.vue'
+ 
+ const props = defineProps({ managing: { type: Boolean, default: false } })
+ const model = createServers(auth, undefined, { managing: () => props.managing })
+ const { state } = model
++const correction = createServerCorrection(auth, undefined, {
++  refreshList: model.loadVerified,
++  onSaved: row => { state.servers = state.servers.map(server => server.id === row.id ? row : server) },
++})
++const edit = correction.state
+ watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared,
+   auth.state.permissions?.management, props.managing], () => {
+-  if (!state.verifying && !state.saving && auth.state.status === 'authenticated' && auth.state.account && auth.state.permissions?.shared &&
++  if (!state.verifying && !state.saving && !edit.verifying && !edit.busy && auth.state.status === 'authenticated' && auth.state.account && auth.state.permissions?.shared &&
+     (!props.managing || auth.state.permissions?.management)) void model.load()
+ }, { immediate: true, flush: 'sync' })
+-onBeforeUnmount(model.dispose)
++let focusActivity = 0
++const focusEvents = ['keydown', 'pointerdown', 'input', 'focusin']
++function noteFocusActivity() { ++focusActivity }
++onMounted(() => {
++  for (const event of focusEvents) document.addEventListener(event, noteFocusActivity, true)
++})
++onBeforeUnmount(() => {
++  for (const event of focusEvents) document.removeEventListener(event, noteFocusActivity, true)
++  model.dispose(); correction.dispose()
++})
+ async function save() {
+   await model.save(); await nextTick()
+   document.getElementById(Object.keys(state.fields)[0] || 'server-save-feedback')?.focus()
++}
++async function saveCorrection() {
++  if (edit.busy || edit.needsRefresh || !edit.saved) return
++  await completeCorrection(() => correction.save(), () =>
++    document.getElementById(Object.keys(edit.fields)[0]) || document.getElementById('correction-feedback'))
++}
++async function selectCorrection(id) {
++  await completeCorrection(() => correction.select(id), selected =>
++    selected ? document.getElementById('correction-name') : null)
++}
++async function completeCorrection(action, destination) {
++  const activity = focusActivity
++  const pending = action()
++  // action同步建立操作代次，再捕获归属；不能仅比目标ID（切走再返回仍是旧操作）。
++  const ownsOperation = correction.captureOperation()
++  const result = await pending
++  await nextTick()
++  if (ownsOperation() && activity === focusActivity) destination(result)?.focus()
+ }
+ </script>
+ 
+ <template>
+   <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><h1>{{ managing ? '服务器管理' : '服务器列表' }}</h1></header>
+   <section v-if="auth.state.status === 'error'" class="panel"><StatusNotice error>{{ auth.state.error }}</StatusNotice><button @click="auth.check">核对当前登录状态</button></section>
+-  <StatusNotice v-else-if="state.verifying || auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
++  <StatusNotice v-else-if="state.verifying || edit.verifying || auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
+   <StatusNotice v-else-if="!auth.state.permissions?.shared || (managing && !auth.state.permissions?.management)" error>当前无权访问此清单页面，请前往“成员资格”查看本人状态。</StatusNotice>
+   <div v-else class="sensitive">
+     <section v-if="managing" class="panel server-panel">
+@@ -47,6 +80,37 @@
+       <RouterLink to="/servers" class="text-link">查看成员服务器列表</RouterLink>
+       <RouterLink to="/management" class="text-link server-back">返回管理</RouterLink>
+     </section>
++    <section v-if="managing" class="panel server-panel" aria-labelledby="correction-heading" :aria-busy="edit.busy">
++      <h2 id="correction-heading">修正原服务器资料</h2>
++      <p v-if="edit.targetId == null">请在下方已登记清单中选择“修正此服务器”，在本页核对原对象后修改。</p>
++      <template v-else>
++        <p>当前原服务器 ID：{{ edit.targetId }}</p>
++        <StatusNotice v-if="edit.status === 'loading'">正在读取原服务器资料…</StatusNotice>
++        <div v-if="edit.saved" class="server-text">
++          <h3>当前已保存：{{ edit.saved.name }}</h3>
++          <p>{{ edit.saved.description || '未填写识别说明' }}</p>
++          <p>清单状态：{{ edit.saved.enabled ? '已启用' : '已停用' }} · 版本：{{ edit.saved.version }} · 更新时间：{{ serverUpdatedAt(edit.saved.updated_at) }}</p>
++        </div>
++        <p>这里只修正本系统清单资料，保留原ID和全部登记；实际资源信息请在原平台核对。</p>
++        <button class="secondary" :disabled="edit.busy" @click="correction.load">{{ edit.busy ? '正在处理…' : '重新读取原服务器 / 核对已保存结果' }}</button>
++        <form v-if="edit.saved" novalidate @submit.prevent="saveCorrection">
++          <fieldset :disabled="edit.busy || edit.needsRefresh">
++            <FormField id="correction-name" v-model="edit.name" label="修正后的完整名称（必填）" autocomplete="off" :error="edit.fields['correction-name']" hint="去掉首尾空白后精确判重，保留内部空格和大小写。" />
++            <div class="form-field">
++              <label for="correction-description">修正后的识别说明（可选）</label>
++              <textarea id="correction-description" v-model="edit.description" rows="3" :aria-invalid="!!edit.fields['correction-description']" :aria-describedby="edit.fields['correction-description'] ? 'correction-description-error' : undefined"></textarea>
++              <p v-if="edit.fields['correction-description']" id="correction-description-error" class="field-error">{{ edit.fields['correction-description'] }}</p>
++            </div>
++            <button type="submit">{{ edit.busy ? '正在保存修正…' : '保存原服务器修正' }}</button>
++          </fieldset>
++        </form>
++        <div id="correction-feedback" tabindex="-1" aria-live="polite">
++          <StatusNotice v-if="edit.feedback === 'saving'">正在保存原服务器修正…</StatusNotice>
++          <StatusNotice v-else-if="edit.message" :error="!['saved', 'checked'].includes(edit.feedback)">{{ edit.message }}</StatusNotice>
++          <StatusNotice v-else-if="edit.needsRefresh && !edit.busy">原目标待核对，请重新读取原服务器后手动修改。</StatusNotice>
++        </div>
++      </template>
++    </section>
+     <section class="panel server-panel" :aria-busy="state.listStatus === 'loading'">
+       <h2>已登记服务器</h2>
+       <p class="muted">这里只登记清单，实际使用情况请另行核实。</p>
+@@ -62,6 +126,7 @@
+             <p class="server-text">{{ server.description || '未填写识别说明' }}</p>
+             <p>清单状态：{{ server.enabled ? '已启用' : '已停用' }}（本系统清单状态，不代表实际开机、空闲或可用 GPU）</p>
+             <p class="muted">版本：{{ server.version }} · 更新时间：{{ serverUpdatedAt(server.updated_at) }}</p>
++            <button v-if="managing" class="secondary" :data-correct-server="server.id" @click="selectCorrection(server.id)">修正此服务器</button>
+           </li>
+         </ul>
+       </div>
+diff --git a/frontend/tests/server-correction.test.js b/frontend/tests/server-correction.test.js
+--- /dev/null
++++ b/frontend/tests/server-correction.test.js
+@@ -0,0 +1,156 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { reactive } from 'vue'
++import { createServerCorrection } from '../src/server-correction.js'
++import { createAuth } from '../src/auth.js'
++import { ApiError } from '../src/api.js'
++
++const identity = { status: 'authenticated', account: { account_id: 1 }, permissions: { shared: true, management: true } }
++const row = (id = 1, version = 1, name = `原S${id}`) => ({ id, name, description: '原说明', enabled: true, version, updated_at: '2026-12-03T03:00:00.123Z' })
++const gate = () => { let resolve, reject; const promise = new Promise((a,b) => { resolve=a;reject=b });return {promise,resolve,reject} }
++const tick = () => new Promise(resolve => setImmediate(resolve))
++function setup(send) {
++  const auth = { state: reactive(structuredClone(identity)), async check() { return true } }
++  return {auth,model:createServerCorrection(auth,send)}
++}
++
++test('先核实原ID/版本，规范名称，只有明确PATCH响应才更新保存摘要', async () => {
++  const calls=[];const {model}=setup(async(path,options)=>{calls.push([path,options]);return {server:options?row(1,2,options.body.name):row()} })
++  assert.equal(await model.save(),false);assert.equal(calls.length,0)
++  assert.equal(await model.select(1),true)
++  model.state.name=' \u0085修正 A  B\u3000';assert.equal(await model.save(),true)
++  assert.deepEqual(calls[1],['/api/management/servers/1',{method:'PATCH',body:{name:'修正 A  B',description:'原说明',expected_version:1}}])
++  assert.equal(model.state.saved.version,2);assert.equal(model.state.feedback,'saved');assert.equal(model.state.targetId,1)
++  model.dispose()
++})
++
++test('空名字段旁错误并保留草稿；同项原名可以清空说明',async()=>{
++  let writes=0;const {model}=setup(async(_path,options)=>({server:options?(writes++,{...row(1,2),description:options.body.description}):row()}))
++  await model.select(1);model.state.name=' \u0085';assert.equal(await model.save(),false)
++  assert.ok(model.state.fields['correction-name']);assert.equal(model.state.name,' \u0085');assert.equal(writes,0)
++  model.state.name=row().name;model.state.description='';assert.equal(await model.save(),true);assert.equal(model.state.saved.description,'')
++  model.dispose()
++})
++
++for(const code of ['VERSION_CONFLICT','SERVER_NAME_EXISTS','VALIDATION_ERROR','CSRF_INVALID','DATABASE_BUSY','NETWORK_UNKNOWN','INVALID_RESPONSE']) {
++  test(`${code}不假报成功，普通草稿保留，冲突/未知先刷新核对不自动重放`,async()=>{
++    let writes=0;const {model}=setup(async(_path,options)=>{if(options){writes++;throw new ApiError('未保存',code,null,{name:'就近纠错'})}return {server:row()}})
++    await model.select(1);model.state.name='未保存';assert.equal(await model.save(),false)
++    assert.equal(writes,1);assert.equal(model.state.saved.version,1);assert.equal(model.state.name,'未保存')
++    if(['NETWORK_UNKNOWN','INVALID_RESPONSE'].includes(code)){assert.equal(model.state.feedback,'unknown');assert.match(model.state.message,/暂未确认提交结果/)}
++    else {assert.equal(model.state.feedback,'error');assert.equal(model.state.fields['correction-name'],'就近纠错')}
++    if(['VERSION_CONFLICT','NETWORK_UNKNOWN','INVALID_RESPONSE'].includes(code)){
++      assert.equal(await model.save(),false);assert.equal(writes,1);assert.equal(await model.load(),true)
++      assert.equal(model.state.needsRefresh,false);assert.equal(model.state.name,row().name)
++      if(code!=='VERSION_CONFLICT')assert.match(model.state.message,/不能确定此前未知请求/)
++    }
++    model.dispose()
++  })
++}
++
++test('读取错误有明确重试，核对失败不当空对象，提交中禁止重复',async()=>{
++  let broken=true,writes=0;const pending=gate()
++  const {model}=setup(async(_path,options)=>{if(options){writes++;return pending.promise}if(broken)throw new Error('读取中断');return {server:row()}})
++  assert.equal(await model.select(1),false);assert.equal(model.state.status,'error');assert.match(model.state.message,/重试读取/)
++  broken=false;await model.load();model.state.name='新资料';const saving=model.save();await tick()
++  assert.equal(model.state.busy,true);assert.equal(await model.save(),false);assert.equal(writes,1);assert.equal(model.state.saved.version,1)
++  pending.reject(new Error('提交丢响应'));await saving;broken=true;assert.equal(await model.load(),false)
++  assert.equal(model.state.saved,null);assert.equal(model.state.status,'error');assert.equal(model.state.needsRefresh,true);assert.equal(writes,1)
++  model.dispose()
++})
++
++for(const method of ['PATCH','GET']) for(const failure of [false,true]) {
++  test(`旧${method}持续悬挂→T可读取/保存；旧${failure?'失败':'成功'}及finally不污染T新请求busy`,async()=>{
++    const old=gate(),fresh=gate();let first=true,writes=0
++    const {model}=setup(async(path,options)=>{
++      const id=Number(path.split('/').at(-1))
++      if(id===1&&((method==='GET'&&first)||options)){first=false;return old.promise}
++      if(options){writes++;return fresh.promise}return {server:row(id)}
++    })
++    let pending
++    if(method==='GET'){pending=model.select(1);await tick()}
++    else{await model.select(1);model.state.name='S旧草稿';pending=model.save();await tick()}
++    assert.equal(model.state.busy,true)
++    assert.equal(await model.select(2),true);assert.equal(model.state.busy,false);assert.equal(model.state.saved.id,2)
++    model.state.name='T新保存';const newer=model.save();await tick();assert.equal(writes,1);assert.equal(model.state.busy,true)
++    if(failure)old.reject(new Error('旧错误'));else old.resolve({server:row(1,method==='PATCH'?2:1,'S旧草稿')})
++    await pending;assert.equal(model.state.targetId,2);assert.equal(model.state.saved.id,2);assert.equal(model.state.name,'T新保存');assert.equal(model.state.busy,true)
++    fresh.resolve({server:row(2,2,'T新保存')});await newer;assert.equal(model.state.feedback,'saved');assert.equal(model.state.busy,false)
++    model.dispose()
++  })
++}
++
++for(const change of ['anonymous','error','account','management','dispose']) {
++  test(`失权/离开${change}同步清目标与草稿，旧PATCH不能回填`,async()=>{
++    const pending=gate();const {auth,model}=setup(async(_path,options)=>options?pending.promise:{server:row()})
++    await model.select(1);const saving=model.save();await tick()
++    if(change==='account')auth.state.account={account_id:2}
++    else if(change==='management')auth.state.permissions.management=false
++    else if(change==='dispose')model.dispose()
++    else auth.state.status=change
++    assert.equal(model.state.saved,null);assert.equal(model.state.targetId,null);assert.equal(model.state.name,'')
++    pending.resolve({server:row(1,2)});await saving;assert.equal(model.state.saved,null);assert.notEqual(model.state.feedback,'saved')
++    model.dispose()
++  })
++}
++
++test('真实createAuth临时空账号不误判失权；外部核实打断PATCH后必须原ID核对',async()=>{
++  const auth=createAuth(async()=>({account:{account_id:1},permissions:{shared:true,management:true}}),()=>{})
++  await auth.check();const pending=gate();let writes=0
++  const model=createServerCorrection(auth,async(_path,options)=>options?(writes++,pending.promise):{server:row()})
++  await model.select(1);model.state.name='真实核实后修正';const saving=model.save();await tick()
++  assert.equal(model.state.feedback,'saving');assert.equal(writes,1)
++  await auth.check();assert.equal(model.state.saved,null);assert.equal(model.state.feedback,'unknown');assert.equal(model.state.needsRefresh,true)
++  pending.resolve({server:row(1,2,'真实核实后修正')});await saving;assert.notEqual(model.state.feedback,'saved')
++  await model.load();assert.equal(model.state.saved.id,1);assert.equal(writes,1);assert.match(model.state.message,/不能确定此前未知请求/)
++  model.dispose()
++})
++
++test('切回S原ID核对时旧PATCH收尾不得解除新GET busy',async()=>{
++  const old=gate(),current=gate();let gets=0
++  const {model}=setup(async(path,options)=>{
++    if(options)return old.promise
++    const id=Number(path.split('/').at(-1));if(id===1&&++gets===2)return current.promise
++    return {server:row(id)}
++  })
++  await model.select(1);const saving=model.save();await tick();await model.select(2)
++  const checking=model.select(1);await tick();assert.equal(model.state.busy,true)
++  old.resolve({server:row(1,2)});await saving;assert.equal(model.state.busy,true);assert.equal(model.state.saved,null)
++  current.resolve({server:row(1,3,'后来资料')});await checking
++  assert.equal(model.state.saved.version,3);assert.match(model.state.message,/不能确定此前未知请求/);assert.equal(model.state.busy,false)
++  model.dispose()
++})
++
++test('同一管理员切回旧页核实后保留原版本/普通草稿，旧提交得到409而不自动套新版',async()=>{
++  const auth=createAuth(async()=>({account:{account_id:1},permissions:{shared:true,management:true}}),()=>{})
++  await auth.check();const bodies=[]
++  const model=createServerCorrection(auth,async(_path,options)=>{
++    if(options){bodies.push(options.body);throw new ApiError('本次修改未保存，请刷新查看最新内容后手动修改。','VERSION_CONFLICT')}
++    return {server:row()}
++  })
++  await model.select(1);model.state.name='旧管理页普通草稿';model.state.description='未保存说明'
++  await auth.check()
++  assert.equal(model.state.saved?.version,1);assert.equal(model.state.name,'旧管理页普通草稿');assert.equal(model.state.needsRefresh,false)
++  assert.equal(await model.save(),false);assert.equal(bodies.length,1);assert.equal(bodies[0].expected_version,1)
++  assert.equal(model.state.needsRefresh,true);assert.equal(model.state.feedback,'error');model.dispose()
++})
++
++test('真实createAuth核实返回另一管理账号，临时checking也不能继承原目标和草稿',async()=>{
++  let account=1
++  const auth=createAuth(async()=>({account:{account_id:account},permissions:{shared:true,management:true}}),()=>{})
++  await auth.check();const model=createServerCorrection(auth,async()=>({server:row()}))
++  await model.select(1);model.state.name='原管理者普通草稿'
++  account=2;await auth.check()
++  assert.equal(model.state.targetId,null);assert.equal(model.state.saved,null);assert.equal(model.state.name,'');model.dispose()
++})
++
++test('页面焦点归属沿模型操作代次，同人当前完成有效；切走返回同ID/后续操作/失权均失效',async()=>{
++  const {auth,model}=setup(async(path,options)=>({server:options?row(Number(path.split('/').at(-1)),2,options.body.name):row(Number(path.split('/').at(-1)))}))
++  const reading=model.select(1),first=model.captureOperation()
++  assert.equal(first(),true);await reading;assert.equal(first(),true)
++  const saving=model.save(),saved=model.captureOperation();await saving
++  assert.equal(first(),false);assert.equal(saved(),true)
++  await model.select(2);await model.select(1);assert.equal(saved(),false)
++  const current=model.captureOperation();auth.state.permissions.management=false
++  assert.equal(current(),false);model.dispose()
++})
+diff --git a/frontend/tests/servers-view.test.js b/frontend/tests/servers-view.test.js
+--- a/frontend/tests/servers-view.test.js
++++ b/frontend/tests/servers-view.test.js
+@@ -16,11 +16,12 @@
+ const notice = renderFile('../src/components/StatusNotice.vue')
+ const field = renderFile('../src/components/FormField.vue')
+ const member = { status: 'authenticated', account: { account_id: 2 }, permissions: { shared: true, management: false } }
+-async function page({ identity = member, managing = false, values = {} } = {}) {
++async function page({ identity = member, managing = false, values = {}, editing = {} } = {}) {
+   const state = { servers: [], listStatus: 'empty', listError: '', saving: false, saveStatus: 'idle',
+     saveMessage: '', name: '', description: '', fields: {}, ...values }
+   const app = Vue.createSSRApp({ render, setup: () => ({ auth: { state: identity, check() {} }, managing,
+-    state, model: { load() {} }, save() {}, serverUpdatedAt }) })
++    state, edit: { verifying: false, busy: false, targetId: null, fields: {}, ...editing }, correction: { select() {}, load() {} },
++    model: { load() {} }, save() {}, saveCorrection() {}, selectCorrection() {}, serverUpdatedAt }) })
+   app.component('StatusNotice', { props: ['error'], render: notice })
+   app.component('FormField', { props: ['id', 'label', 'error', 'hint', 'modelValue', 'type', 'autocomplete'], render: field })
+   app.component('RouterLink', { props: ['to'], setup: (props, { slots }) => () => Vue.h('a', { href: props.to }, slots.default?.()) })
+@@ -62,3 +63,15 @@
+   const idle = await page({ values: { listStatus: 'idle' } })
+   assert.match(idle, /清单待核对/); assert.doesNotMatch(idle, /正在读取服务器清单|服务器清单为空/)
+ })
++
++test('2.6实际P11模板同页目标/保存值/普通草稿/字段关联/未知核对及转义',async()=>{
++  const identity={...member,permissions:{shared:true,management:true}}
++  const editing={targetId:7,status:'ready',saved:{id:7,name:'<script>原S</script>',description:'原说明',enabled:true,version:2,updated_at:'2026-12-03T03:00:00.123Z'},
++    name:'未保存草稿',description:'',needsRefresh:true,feedback:'unknown',message:'暂未确认提交结果，请先核对已保存结果，再决定是否重试。',fields:{'correction-name':'请核对完整名称'}}
++  const html=await page({identity,managing:true,editing})
++  assert.match(html,/当前原服务器 ID：7/);assert.match(html,/当前已保存：&lt;script&gt;原S&lt;\/script&gt;/)
++  assert.match(html,/value="未保存草稿"/);assert.match(html,/correction-name-error/);assert.match(html,/aria-invalid="true"/)
++  assert.match(html,/重新读取原服务器 \/ 核对已保存结果/);assert.match(html,/<fieldset disabled/);assert.doesNotMatch(html,/<script>/)
++  const hidden=await page({identity:{...identity,status:'checking'},managing:true,editing})
++  assert.doesNotMatch(hidden,/原S|未保存草稿|correction-name/)
++})
+diff --git a/scripts/capture_server_correction_delivery.py b/scripts/capture_server_correction_delivery.py
+--- /dev/null
++++ b/scripts/capture_server_correction_delivery.py
+@@ -0,0 +1,72 @@
++"""2.6完整真实基线差异、全部新增全文和原字节指纹；无暂存/递归封存。"""
++from datetime import datetime,timezone,timedelta
++import difflib
++import hashlib
++import json
++from pathlib import Path
++import re
++import sqlite3
++import subprocess
++import sys
++import tempfile
++ROOT=Path(__file__).resolve().parents[1]
++BASELINE='4770e726599a96be39b43f61b5913d10b08fc8db'
++OUTPUT=ROOT/'evidence/acceptance/2.6/delivery'
++
++
++def git(*args):return subprocess.check_output(['git','-c','core.quotepath=false',*args],cwd=ROOT,stderr=subprocess.PIPE)
++def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8')
++    baseline=json.loads((ROOT/'evidence/acceptance/2.6/baseline.json').read_text(encoding='utf-8'))
++    approval=json.loads((ROOT/'evidence/acceptance/2.6/spec-approval.json').read_text(encoding='utf-8'))
++    frozen=re.search(r'<frozen-after-approval[\s\S]*?</frozen-after-approval>',(ROOT/approval['spec']).read_text(encoding='utf-8')).group()
++    assert hashlib.sha256(frozen.encode('utf-8')).hexdigest()==approval['frozen_block_sha256']
++    assert git('rev-parse','HEAD').decode().strip()==BASELINE
++    index=Path(git('rev-parse','--git-path','index').decode().strip())
++    if not index.is_absolute():index=ROOT/index
++    assert digest(index)==baseline['git_index_sha256'] and not git('diff','--cached','--name-only').strip()
++    for name,value in baseline['protected_files'].items():assert digest(ROOT/name)==value,name
++    tracked=set(git('diff','--name-only',BASELINE).decode('utf-8').splitlines())
++    untracked=set(git('ls-files','--others','--exclude-standard').decode('utf-8').splitlines());changed=tracked|untracked
++    sources=sorted(p for p in changed if p.startswith(('backend/','frontend/','scripts/')))
++    documents=sorted(p for p in changed if p in ['README.md','decision-log.md','evidence/sprints/sprint-2/progress.md'] or p.startswith('_bmad-output/implementation-artifacts/'))
++    def patch(paths):
++        result=[]
++        for name in paths:
++            # 旧文档含混合CR/CRLF；双方同按通用换行解码，避免把原字节未改的历史段落列成新增。
++            old=git('show',BASELINE+':'+name).decode('utf-8').replace('\r\n','\n').replace('\r','\n') if name in tracked else ''
++            current=(ROOT/name).read_text(encoding='utf-8') if (ROOT/name).exists() else ''
++            result.append('diff --git a/'+name+' b/'+name+'\n')
++            result.extend(difflib.unified_diff(old.splitlines(keepends=True),current.splitlines(keepends=True),fromfile='a/'+name if name in tracked else '/dev/null',tofile='b/'+name,n=3))
++        return ''.join(result)
++    OUTPUT.mkdir(parents=True,exist_ok=True)
++    source_patch=patch(sources)
++    (OUTPUT/'source.patch').write_text(source_patch,encoding='utf-8',newline='\n')
++    (OUTPUT/'documents.patch').write_text(patch(documents),encoding='utf-8',newline='\n')
++    with tempfile.NamedTemporaryFile(prefix='story-2-6-complete-',suffix='.patch',delete=False) as stream:
++        stream.write((source_patch+patch(documents)).encode('utf-8'));temporary=stream.name
++    def entry(name):
++        p=ROOT/name
++        return dict(path=name,size=p.stat().st_size,sha256=digest(p))
++    all_sources=set(git('ls-files','-co','--exclude-standard','--','backend','frontend','scripts','pyproject.toml','uv.lock','.python-version','.gitattributes','config.example.toml','.env.example').decode('utf-8').splitlines())
++    manifest=dict(baseline=BASELINE,head=BASELINE,branch=git('branch','--show-current').decode().strip(),
++        observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),git_index_sha256=digest(index),git_index_unchanged=True,
++        excluded_existing_untracked='evidence/reviews/2.4/round-01/empty-npm-config/cache/',
++        source_files=[entry(p) for p in sorted(all_sources) if (ROOT/p).is_file()],
++        build_files=[entry(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT/'frontend/dist').rglob('*')) if p.is_file()],
++        changes=[entry(p)|dict(new=p in untracked) for p in sources+documents],protected_files=baseline['protected_files'],
++        patches={name:digest(OUTPUT/name) for name in ['source.patch','documents.patch']},temp_complete_diff=temporary,
++        patch_format='完整源码差异含新增文件全文；文本LF，指纹为磁盘原字节；没有历史树/ZIP副本',python=sys.version,sqlite=sqlite3.sqlite_version,
++        independent_review=None,human_acceptance=None)
++    (OUTPUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    (OUTPUT/'status.txt').write_bytes(git('status','--short','--branch'))
++    evidence=ROOT/'evidence/acceptance/2.6'
++    entries=[entry(p.relative_to(ROOT).as_posix()) for p in sorted(evidence.rglob('*')) if p.is_file() and p!=OUTPUT/'evidence-manifest.json']
++    (OUTPUT/'evidence-manifest.json').write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(json.dumps(dict(baseline=BASELINE,changed_sources=len(sources),new_sources=sum(p in untracked for p in sources),source_lines=len(source_patch.splitlines()),complete_diff=temporary,evidence_files=len(entries)),ensure_ascii=False))
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/capture_server_correction_repair_delivery.py b/scripts/capture_server_correction_repair_delivery.py
+--- /dev/null
++++ b/scripts/capture_server_correction_repair_delivery.py
+@@ -0,0 +1,109 @@
++"""R26-01：完整故事差异和相对首交付的修复增量，保留原封存/评审不覆盖。"""
++from datetime import datetime,timezone,timedelta
++import difflib
++import hashlib
++import json
++from pathlib import Path
++import re
++import subprocess
++import sys
++import tempfile
++from verify_runtime import ROOT
++
++BASELINE='4770e726599a96be39b43f61b5913d10b08fc8db'
++REPAIR=ROOT/'evidence/acceptance/2.6/repair-01'
++OUTPUT=REPAIR/'delivery'
++
++
++def git(*args):return subprocess.check_output(['git','-c','core.quotepath=false',*args],cwd=ROOT,stderr=subprocess.PIPE)
++def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
++def normalize(value):return value.decode('utf-8').replace('\r\n','\n').replace('\r','\n')
++
++
++def reconstruct(section,old):
++    # 仅内存应用原补丁，不操作Git索引或检出/替换文件。
++    lines=section.splitlines(keepends=True);original=old.splitlines(keepends=True);result=[];cursor=0;i=3
++    while i<len(lines):
++        match=re.match(r'@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@',lines[i]);assert match,lines[i]
++        start=int(match[1]);count=int(match[2]) if match[2] is not None else 1;offset=start-1 if count else start
++        result+=original[cursor:offset];cursor=offset;i+=1
++        while i<len(lines) and not lines[i].startswith('@@ '):
++            line=lines[i];i+=1
++            if line.startswith(' '):assert original[cursor]==line[1:];result.append(original[cursor]);cursor+=1
++            elif line.startswith('-'):assert original[cursor]==line[1:];cursor+=1
++            elif line.startswith('+'):result.append(line[1:])
++            else:raise AssertionError(line)
++    result+=original[cursor:];return ''.join(result)
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');preflight=json.loads((REPAIR/'preflight.json').read_text(encoding='utf-8'))
++    assert git('rev-parse','HEAD').decode().strip()==BASELINE
++    assert git('branch','--show-current').decode().strip()==preflight['branch']
++    index=Path(git('rev-parse','--git-path','index').decode().strip())
++    if not index.is_absolute():index=ROOT/index
++    assert sha(index)==preflight['index_sha256'] and not git('diff','--cached','--name-only').strip()
++    for name,value in preflight['protected'].items():assert sha(ROOT/name)==value,name
++    for name,value in preflight['original_evidence'].items():assert sha(ROOT/name)==value,name
++    approval=json.loads((ROOT/'evidence/acceptance/2.6/spec-approval.json').read_text(encoding='utf-8'))
++    frozen=re.search(r'<frozen-after-approval[\s\S]*?</frozen-after-approval>',(ROOT/approval['spec']).read_text(encoding='utf-8')).group()
++    assert hashlib.sha256(frozen.encode()).hexdigest()==approval['frozen_block_sha256']
++    original_manifest=json.loads((ROOT/'evidence/acceptance/2.6/delivery/manifest.json').read_text(encoding='utf-8'))
++    old_new={r['path']:r['new'] for r in original_manifest['changes']}
++    first={}
++    for filename in ['source.patch','documents.patch']:
++        text=(ROOT/'evidence/acceptance/2.6/delivery'/filename).read_text(encoding='utf-8')
++        for section in re.split(r'(?m)^diff --git ',text)[1:]:
++            name=section.splitlines()[0].split(' b/',1)[1]
++            old='' if old_new[name] else normalize(git('show',BASELINE+':'+name))
++            first[name]=reconstruct(section,old)
++    tracked=set(git('diff','--name-only',BASELINE).decode('utf-8').splitlines());untracked=set(git('ls-files','--others','--exclude-standard').decode('utf-8').splitlines())
++    changed=tracked|untracked
++    sources=sorted(p for p in changed if p.startswith(('backend/','frontend/','scripts/')))
++    documents=sorted(p for p in changed if p in ['README.md','decision-log.md','evidence/sprints/sprint-2/progress.md'] or p.startswith('_bmad-output/implementation-artifacts/'))
++    original_paths={r['path'] for r in preflight['original_source_files']}|set(first)
++    increments=[]
++    def old_text(name,increment):
++        if increment:
++            if name in first:return first[name]
++            snapshot=Path(preflight['before_snapshot'])/name
++            if snapshot.exists():return snapshot.read_text(encoding='utf-8')
++            if name not in original_paths:return ''
++        return normalize(git('show',BASELINE+':'+name)) if name in tracked else ''
++    def patch(paths,increment=False):
++        result=[]
++        for name in paths:
++            old=old_text(name,increment);current=(ROOT/name).read_text(encoding='utf-8')
++            if old==current:continue
++            if increment:increments.append(name)
++            result.append('diff --git a/'+name+' b/'+name+'\n')
++            result.extend(difflib.unified_diff(old.splitlines(keepends=True),current.splitlines(keepends=True),fromfile='a/'+name if old else '/dev/null',tofile='b/'+name,n=3))
++        return ''.join(result)
++    OUTPUT.mkdir(parents=True,exist_ok=True)
++    for name,paths,increment in [('source.patch',sources,False),('source-increment.patch',sources,True),('documents.patch',documents,False),('documents-increment.patch',documents,True)]:
++        text=patch(paths,increment);(OUTPUT/name).write_text(text,encoding='utf-8',newline='\n')
++        for section in re.split(r'(?m)^diff --git ',text)[1:]:
++            file=section.splitlines()[0].split(' b/',1)[1]
++            assert reconstruct(section,old_text(file,increment))==(ROOT/file).read_text(encoding='utf-8'),file
++    with tempfile.NamedTemporaryFile(prefix='story-2-6-repair-complete-',suffix='.patch',delete=False) as f:
++        f.write((OUTPUT/'source.patch').read_bytes()+(OUTPUT/'documents.patch').read_bytes());complete=f.name
++    with tempfile.NamedTemporaryFile(prefix='story-2-6-repair-increment-',suffix='.patch',delete=False) as f:
++        f.write((OUTPUT/'source-increment.patch').read_bytes()+(OUTPUT/'documents-increment.patch').read_bytes());increment=f.name
++    def entry(name):
++        p=ROOT/name;return dict(path=name,size=p.stat().st_size,sha256=sha(p))
++    all_sources=set(git('ls-files','-co','--exclude-standard','--','backend','frontend','scripts','pyproject.toml','uv.lock','.python-version','.gitattributes','config.example.toml','.env.example').decode('utf-8').splitlines())
++    manifest=dict(baseline=BASELINE,head=BASELINE,branch=preflight['branch'],observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),
++        source_files=[entry(p) for p in sorted(all_sources) if (ROOT/p).is_file()],build_files=[entry(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT/'frontend/dist').rglob('*')) if p.is_file()],
++        changes=[entry(p)|dict(new=p in untracked) for p in sources+documents],repair_increment_paths=sorted(set(increments)),
++        patches={p.name:sha(p) for p in OUTPUT.glob('*.patch')},temp_complete_diff=complete,temp_increment_diff=increment,
++        git_index_unchanged=True,git_index_sha256=sha(index),protected_files_unchanged=True,original_evidence_and_round01_unchanged=True,
++        patch_reconstruction_passed=True,patch_format='文本LF，原字节SHA-256独立核对；完整故事及相对首交付修复增量，所有新增全文；无索引/ZIP/历史树复制',
++        R26_01='开发修复自检完成，待原评审独立复验，不自行关闭',O26_01='open/root-cause-unknown',human_acceptance=None)
++    (OUTPUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    (OUTPUT/'status.txt').write_bytes(git('status','--short','--branch'))
++    evidence=[entry(p.relative_to(ROOT).as_posix()) for p in sorted(REPAIR.rglob('*')) if p.is_file() and p!=OUTPUT/'evidence-manifest.json']
++    (OUTPUT/'evidence-manifest.json').write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(json.dumps(dict(complete_diff=complete,increment_diff=increment,source_lines=len((OUTPUT/'source.patch').read_text(encoding='utf-8').splitlines()),increment_source_lines=len((OUTPUT/'source-increment.patch').read_text(encoding='utf-8').splitlines()),increment_paths=sorted(set(increments)),reconstruction_passed=True),ensure_ascii=False))
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/run_server_correction_check.py b/scripts/run_server_correction_check.py
+--- /dev/null
++++ b/scripts/run_server_correction_check.py
+@@ -0,0 +1,38 @@
++"""2.6顺序检查留证；空npm配置及新日志，不覆盖历史。"""
++import argparse
++from datetime import datetime, timezone, timedelta
++import hashlib
++import json
++import shutil
++import subprocess
++import sys
++from verify_bootstrap_runtime import clean_env
++from verify_runtime import ROOT, flags
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8')
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--repair',action='store_true');p.add_argument('label');p.add_argument('command',nargs=argparse.REMAINDER)
++    a=p.parse_args();command=a.command[1:] if a.command[:1]==['--'] else a.command
++    output=ROOT/'evidence/acceptance/2.6'
++    if a.repair:output=output/'repair-01'
++    output.mkdir(parents=True,exist_ok=True)
++    log=output/(a.label+'.log');record=output/(a.label+'-command.json')
++    if log.exists() or record.exists():raise RuntimeError('请使用新label保留失败历史')
++    config=ROOT/'.analysis/correction-empty-npm-config';config.mkdir(parents=True,exist_ok=True)
++    for name in ['user.npmrc','global.npmrc']:(config/name).touch(exist_ok=True)
++    env=clean_env();env.update(NPM_CONFIG_USERCONFIG=str(config/'user.npmrc'),NPM_CONFIG_GLOBALCONFIG=str(config/'global.npmrc'),NPM_CONFIG_CACHE=str(config/'cache'))
++    if command[0]=='python':command[0]=sys.executable
++    elif command[0]=='npm':command[0]=shutil.which('npm.cmd')
++    sources=sorted(x for folder in ['backend/app','frontend/src','backend/tests','frontend/tests','scripts'] for x in (ROOT/folder).rglob('*') if x.is_file() and '__pycache__' not in x.parts)
++    started=datetime.now(timezone(timedelta(hours=8))).isoformat()
++    with log.open('w',encoding='utf-8') as stream:
++        result=subprocess.run(command,cwd=ROOT,env=env,stdout=stream,stderr=subprocess.STDOUT,**flags())
++    record.write_text(json.dumps(dict(started_at=started,ended_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),
++        cwd=str(ROOT),command=command,returncode=result.returncode,baseline=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
++        source_fingerprints={x.relative_to(ROOT).as_posix():hashlib.sha256(x.read_bytes()).hexdigest() for x in sources}),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(json.dumps(dict(label=a.label,exit_code=result.returncode,log=str(log)),ensure_ascii=False));print(log.read_text(encoding='utf-8')[-3800:])
++    raise SystemExit(result.returncode)
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/server_correction_manual.py b/scripts/server_correction_manual.py
+--- /dev/null
++++ b/scripts/server_correction_manual.py
+@@ -0,0 +1,84 @@
++"""2.6本人检查：新虚构前置、当前源码/构建核对与限定PID启停。"""
++import argparse
++from datetime import datetime,timezone
++import hashlib
++import json
++from pathlib import Path
++import socket
++import subprocess
++import sys
++from verify_runtime import ROOT,wait_url,flags
++from verify_bootstrap_runtime import clean_env
++from verify_server_correction_runtime import prepare,serve,state,checked_workspace
++
++LOCATION=ROOT/'.analysis/server-correction-manual-location.json'
++
++
++def fingerprint(root,folder):
++    return {p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
++
++
++def workspace(check=True):
++    path=checked_workspace(Path(json.loads(LOCATION.read_text(encoding='utf-8'))['workspace']))
++    if check:
++        for folder in ['backend/app','backend/migrations','frontend/dist']:
++            if fingerprint(ROOT,folder)!=fingerprint(path,folder):raise RuntimeError('本副本不是当前源码/构建，请stop后prepare新副本，旧库保留')
++    return path
++
++
++def own_process(path):
++    record=path/'correction-process.json'
++    if not record.exists():return None
++    value=json.loads(record.read_text(encoding='utf-8'));pid=value['pid']
++    if type(pid) is not int or pid<1:raise RuntimeError('无效PID')
++    result=subprocess.run(['powershell.exe','-NoProfile','-Command',f'[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new(); Get-CimInstance Win32_Process -Filter "ProcessId = {pid}" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress'],capture_output=True,text=True,encoding='utf-8',errors='replace',**flags())
++    if result.returncode:raise RuntimeError('无法核对PID，拒绝操作')
++    if not result.stdout.strip():return None
++    command=json.loads(result.stdout).get('CommandLine') or ''
++    if str(Path(__file__).resolve()) not in command or str(path) not in command or '--worker' not in command:raise RuntimeError('PID不属于本故事副本，拒绝操作')
++    return value
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8')
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['prepare','start','stop','status','open-login','open-browser'])
++    p.add_argument('--port',type=int,default=8026);p.add_argument('--profile',choices=['head','head-second','owner','viewer','member'],default='head')
++    p.add_argument('--worker',action='store_true');p.add_argument('--workspace',type=Path);a=p.parse_args()
++    if a.worker:
++        if a.action!='start' or a.workspace is None:raise RuntimeError('无效worker')
++        serve(checked_workspace(a.workspace),'demo',a.port);return
++    if a.action=='prepare':
++        if LOCATION.exists() and own_process(workspace(False)):raise RuntimeError('先stop旧副本')
++        stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
++        output=ROOT/'.analysis'/('correction-manual-preparation-'+stamp);output.mkdir(parents=True,exist_ok=False)
++        path=ROOT/'.analysis'/('review-isolated-correction-manual-'+stamp);prepare(path,output)
++        LOCATION.write_text(json.dumps(dict(workspace=str(path),preparation_output=str(output)),ensure_ascii=False),encoding='utf-8')
++        (output/'preparation.json').write_text(json.dumps(dict(state=state(path),human_checks=[],human_acceptance=None,real_mail_attempts=0),ensure_ascii=False,indent=2),encoding='utf-8')
++        print('已准备2.6新虚构副本：5账号、4服务器、真实多人/更新/self/撤销遗留；尚无本人检查结果。');return
++    path=workspace(a.action not in ['stop','status'])
++    if a.action=='start':
++        if not 1024<=a.port<=65535 or own_process(path):raise RuntimeError('端口无效或副本已运行')
++        with socket.socket() as probe:probe.bind(('127.0.0.1',a.port))
++        command=[sys.executable,str(Path(__file__).resolve()),'start','--worker','--workspace',str(path),'--port',str(a.port)]
++        with (path/'manual-server.log').open('a',encoding='utf-8') as stream:process=subprocess.Popen(command,cwd=ROOT,env=clean_env(),stdin=subprocess.DEVNULL,stdout=stream,stderr=subprocess.STDOUT,**flags())
++        (path/'correction-process.json').write_text(json.dumps(dict(pid=process.pid,port=a.port)),encoding='utf-8')
++        wait_url(f'http://127.0.0.1:{a.port}/api/system/status')
++        if process.poll() is not None or own_process(path) is None:raise RuntimeError('虚构副本启动失败')
++        print(f'2.6虚构副本已启动：http://127.0.0.1:{a.port}/login；只用本工具stop停止。')
++    elif a.action=='stop':
++        value=own_process(path)
++        if value is None:print('本副本没有运行中的已核对进程。');return
++        result=subprocess.run(['taskkill','/PID',str(value['pid']),'/T','/F'],capture_output=True,**flags())
++        if result.returncode:raise RuntimeError('停止失败，请保留现场')
++        print('已仅停止2.6已核对PID及进程树，虚构数据库保留。')
++    elif a.action=='open-login':subprocess.Popen(['notepad.exe',str(path/'private-login.json')],cwd=ROOT)
++    elif a.action=='open-browser':
++        value=own_process(path)
++        if value is None:raise RuntimeError('先start本副本')
++        edge=next((p for p in [Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'),Path('C:/Program Files/Microsoft/Edge/Application/msedge.exe')] if p.is_file()),None)
++        if edge is None:raise RuntimeError('未找到稳定Edge')
++        subprocess.Popen([str(edge),'--no-first-run','--no-default-browser-check',f'--user-data-dir={path/("edge-manual-"+a.profile)}',f'http://127.0.0.1:{value["port"]}/login'],cwd=ROOT)
++    else:print(json.dumps(dict(workspace=str(path),process=own_process(path),business=state(path)),ensure_ascii=False,indent=2))
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/verify_server_correction_edge.mjs b/scripts/verify_server_correction_edge.mjs
+--- /dev/null
++++ b/scripts/verify_server_correction_edge.mjs
+@@ -0,0 +1,163 @@
++// 2.6稳定Edge真实同页修正/成员原ID继续操作/未知/悬挂响应/身份及重启。
++import { readFile, writeFile } from 'node:fs/promises'
++import { spawnSync } from 'node:child_process'
++import path from 'node:path'
++import { open, until, expect } from './usage_registration_edge_helpers.mjs'
++const [base,output,workspace,python,restart]=process.argv.slice(2)
++if(!path.resolve(workspace).startsWith(path.resolve('.analysis/review-isolated-'))||!process.env.CORRECTION_TEST_PASSWORD)throw new Error('只允许2.6虚构副本')
++const password=process.env.CORRECTION_TEST_PASSWORD
++const targets=JSON.parse(await readFile(path.join(workspace,'correction-targets.json'),'utf8'))
++const [S,T,U,V]=targets.servers
++const browsers=[],checks=[],late=[]
++const save=(name,value)=>writeFile(path.join(output,name+'.json'),JSON.stringify(value,null,2)+'\n')
++async function browser(label){const b=await open(base,path.join(output,label));browsers.push(b);return b}
++function worker(args){const r=spawnSync(python,['scripts/verify_server_correction_runtime.py','--workspace',workspace,...args],{cwd:process.cwd(),env:process.env,encoding:'utf8',windowsHide:true});expect(r.status===0,'隔离worker失败：'+r.stdout+r.stderr)}
++async function snapshot(name){worker(['--snapshot-output',path.join(output,name+'.json')]);return JSON.parse(await readFile(path.join(output,name+'.json'),'utf8'))}
++async function management(b){await b.navigate('/management/servers');await until(()=>b.evaluate("!!document.querySelector('[data-correct-server]') && !document.documentElement.classList.contains('identity-unverified')"))}
++async function select(b,id){await until(()=>b.evaluate(`!!document.querySelector('[data-correct-server="${id}"]')`));await b.evaluate(`document.querySelector('[data-correct-server="${id}"]').focus()`);await b.key('Enter','Enter',13);await until(()=>b.evaluate(`!!document.getElementById('correction-name') && document.body.innerText.includes('当前原服务器 ID：${id}') && !document.getElementById('correction-name').disabled && !document.getElementById('correction-name').closest('fieldset').disabled`))}
++async function draft(b,name,description='虚构修正说明'){await b.fill('correction-name',name);await b.key('Tab','Tab',9);expect(await b.evaluate("document.activeElement.id==='correction-description'"),'Tab到识别说明');await b.fill('correction-description',description)}
++async function submit(b,text='已保存原服务器资料'){await b.clickText('保存原服务器修正');await until(()=>b.evaluate(`document.getElementById('correction-feedback')?.innerText.includes(${JSON.stringify(text)})`))}
++async function read(b,id){const r=await b.api(`/api/management/servers/${id}`);expect(r.status===200&&r.cache==='no-store','管理原ID只读/no-store');return r.body.data.server}
++async function patch(b,id,body){return b.evaluate(`(async()=>{const c=(await(await fetch('/api/auth/csrf')).json()).data.csrf_token;const r=await fetch('/api/management/servers/${id}',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRFToken':c},body:JSON.stringify(${JSON.stringify(body)}),cache:'no-store'});return{status:r.status,body:await r.json()}})()`)}
++async function detail(b,id){await b.navigate(`/servers/${id}`);await until(()=>b.evaluate("!!document.querySelector('.shared-plans') && !document.documentElement.classList.contains('identity-unverified')"))}
++async function pending(b,id,method,failure,newId){
++  await b.evaluate(`window.rawCorrection=window.fetch;window.oldStarted=false;window.newStarted=false;window.oldFinished=false;window.fetch=async(...args)=>{
++    const url=String(args[0]),verb=args[1]?.method||'GET';
++    const isOld=url==='/api/management/servers/${id}'&&verb===${JSON.stringify(method)};
++    const isNew=url==='/api/management/servers/${newId}'&&verb==='PATCH';
++    const r=await window.rawCorrection(...args);
++    if(isOld){window.oldStarted=true;await new Promise(resolve=>window.releaseOld=resolve);window.oldFinished=true;${failure?"throw new TypeError('虚构旧响应中断')":'return r'}}
++    if(isNew){window.newStarted=true;await new Promise(resolve=>window.releaseNew=resolve);return r}return r}`)
++}
++try{
++  const head=await browser('head'),version=await head.call('Browser.getVersion')
++  const privateLogin=JSON.parse(await readFile(path.join(workspace,'private-login.json'),'utf8'))
++  await head.login('Review_主管',privateLogin.head_password||password)
++  if(restart){
++    const original=JSON.parse(await readFile(path.join(output,'final-state.json'),'utf8'))
++    for(const row of original.servers){const got=await read(head,row.id);expect(got.name===row.name&&got.version===row.version&&got.enabled===!!row.enabled,'重启管理原ID/名称/version/状态持久')}
++    const now=await snapshot('restart-state');expect(JSON.stringify(now)===JSON.stringify(original),'重启前后完整业务状态相等')
++    await management(head);await select(head,S.id);await head.screenshot('restart-original')
++    await save('restart',{passed:true,version,third_connection_exact:true})
++  }else{
++    const second=await browser('second'),owner=await browser('owner'),viewer=await browser('viewer'),member=await browser('member')
++    await second.login('Review_主管',password);await owner.login('Review_甲',password);await viewer.login('Review_长资料',password);await member.login('Review_普通管理员',password)
++    await second.evaluate(`window.correctionFocusTrace=[];window.correctionFocusRaw=window.fetch;
++      for(const event of ['focus','pageshow','visibilitychange'])window.addEventListener(event,()=>window.correctionFocusTrace.push({event,hidden:document.hidden,at:performance.now()}));
++      window.fetch=async(...args)=>{const watched=String(args[0])==='/api/auth/context';if(watched)window.correctionFocusTrace.push({event:'context-start',at:performance.now()});
++        try{const r=await window.correctionFocusRaw(...args);if(watched)window.correctionFocusTrace.push({event:'context-response',status:r.status,at:performance.now()});return r}
++        catch(e){if(watched)window.correctionFocusTrace.push({event:'context-error',message:e.message,at:performance.now()});throw e}}`)
++    await head.navigate('/management');await until(()=>head.evaluate("!!document.querySelector('a[href=\"/management/servers\"]')"));await head.evaluate("document.querySelector('a[href=\"/management/servers\"]').focus()");await head.key('Enter','Enter',13)
++    await until(()=>head.evaluate("!!document.querySelector('[data-correct-server]')"));await select(head,S.id)
++    expect(await head.evaluate("document.activeElement.id==='correction-name'"),'选择原对象后焦点进入同页编辑')
++    await management(second);await select(second,S.id)
++    const before=await snapshot('before-correction')
++    await head.fill('correction-name',' \u3000\u0085');await head.clickText('保存原服务器修正')
++    await until(()=>head.evaluate("!!document.getElementById('correction-name-error') && document.activeElement.id==='correction-name'"))
++    expect((await read(head,S.id)).version===1,'空白拒绝无版本写入')
++    const long=('修正后原平台 <script>window.badCorrection=true</script> A  B '+'完整长名称 '.repeat(22)).trimEnd()
++    const description='虚构识别说明 <img src=x onerror=window.badCorrection=true>\n'+'完整说明 '.repeat(40)
++    await draft(head,' \u0085'+long+'\u3000',description);await submit(head)
++    const corrected=await read(head,S.id)
++    await save('first-saved-server',corrected)
++    expect(corrected.id===S.id&&corrected.name===long&&corrected.description===description&&corrected.version===2,'首尾规范/原ID/版本及说明')
++    expect(await head.evaluate("!window.badCorrection && document.getElementById('correction-heading').parentElement.innerText.includes('<script>window.badCorrection=true</script>')"),'名称/说明Vue转义')
++    for(const width of [1280,1440,900,640]){
++      await head.call('Emulation.setDeviceMetricsOverride',{width,height:720,deviceScaleFactor:1,mobile:false})
++      expect(await head.evaluate('document.documentElement.scrollWidth<=innerWidth && devicePixelRatio===1'),'整页无横向溢出且100%')
++      await head.evaluate("document.getElementById('correction-name').focus()")
++      expect(await head.evaluate("getComputedStyle(document.activeElement).outlineWidth==='2px'"),'修正字段焦点可见')
++      await head.key('Tab','Tab',9);expect(await head.evaluate("document.activeElement.id==='correction-description'"),'键盘说明顺序')
++      await head.key('Tab','Tab',9);expect(await head.evaluate("document.activeElement.type==='submit'"),'键盘保存顺序')
++      await head.screenshot('correction-'+width)
++    }
++    await head.call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++    await second.fill('correction-name','旧管理页普通草稿')
++    await second.evaluate("window.dispatchEvent(new Event('focus'))")
++    await until(()=>second.evaluate("document.getElementById('correction-name')?.value==='旧管理页普通草稿' && !document.documentElement.classList.contains('identity-unverified') && !!document.querySelector('[data-correct-server]')"))
++    await draft(second,'旧管理页不应覆盖','旧草稿');await submit(second,'本次修改未保存')
++    expect((await read(head,S.id)).version===2,'旧页版本冲突不改保存值')
++    await second.clickText('重新读取原服务器 / 核对已保存结果');await until(()=>second.evaluate(`document.getElementById('correction-name')?.value===${JSON.stringify(long)}`))
++    await draft(second,T.name,'重名不保存');await submit(second,'该完整名称已登记')
++    expect(JSON.stringify(await read(head,S.id))===JSON.stringify(corrected),'重名失败保存整行不变')
++    await draft(second,long,'');await submit(second)
++    const cleared=await read(head,S.id);expect(cleared.version===3&&cleared.description==='','同项原名仅清空说明成功')
++    const after=await snapshot('after-correction')
++    expect(JSON.stringify(after.registrations)===JSON.stringify(before.registrations),'修正后原多人/更新/self/撤销遗留逐字段不变')
++    expect(JSON.stringify(after.servers.slice(1))===JSON.stringify(before.servers.slice(1)),'其他服务器保持')
++    checks.push('P09→P11同页选择/字段焦点/名称规范/空名/长文转义/原名说明/重名/旧页冲突/原登记整行保持')
++    await viewer.navigate('/servers');await until(()=>viewer.evaluate(`document.querySelector('.server-list')?.innerText.includes(${JSON.stringify(long)})`))
++    expect(!await viewer.evaluate("document.body.innerText.includes('保存原服务器修正')"),'普通成员无管理写表单')
++    await detail(viewer,S.id)
++    const shared=(await viewer.api(`/api/servers/${S.id}`)).body.data
++    expect(shared.server.name===long&&shared.plans.length===3&&shared.plans.some(r=>r.member_disabled),'原ID共享看到新名称及撤销遗留')
++    expect(shared.plans.some(r=>r.change_note==='2.6修正前真实更新计划')&&!shared.plans.some(r=>r.id===targets.old.id),'真实更新/self保留')
++    for(const width of [1280,1440,900,640]){await viewer.call('Emulation.setDeviceMetricsOverride',{width,height:720,deviceScaleFactor:1,mobile:false});expect(await viewer.evaluate('document.documentElement.scrollWidth<=innerWidth'),'成员详情局部滚动');await viewer.screenshot('member-'+width)}
++    expect(await viewer.evaluate('localStorage.length===0 && sessionStorage.length===0 && !window.badCorrection'),'不持久存储/不执行特殊字符')
++    for(const r of [await member.api('/api/management/servers'),await member.api(`/api/management/servers/${S.id}`),await patch(member,S.id,{name:'伪造',expected_version:3,role:'head'})])expect(r.status===403&&!r.body.data,'普通成员管理GET/PATCH拒绝零资料')
++    const csrf=await head.evaluate(`(async()=>{const r=await fetch('/api/management/servers/${S.id}',{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'});return(await r.json()).code})()`)
++    expect(csrf==='CSRF_INVALID','修正缺CSRF拒绝')
++    // 修正后继续在原服务器本人区更新→结束→新建，其他人的计划保持。
++    await detail(owner,S.id);await owner.evaluate("document.getElementById('update-unknown').focus()");await owner.key(' ','Space',32);await owner.fill('update-note','修正后原ID继续计划')
++    await owner.clickText('保存本人计划更新');await until(()=>owner.evaluate("document.getElementById('update-feedback')?.innerText.includes('已保存')"))
++    await owner.clickText('结束本人登记');await until(()=>owner.evaluate("!!document.querySelector('dialog[open]')"));await owner.clickText('确认结束本人登记')
++    await until(()=>owner.evaluate("document.getElementById('end-feedback')?.innerText.includes('原记录保留') && !!document.querySelector('input[value=unknown]')"))
++    await owner.evaluate("document.querySelector('input[value=unknown]').focus()");await owner.key(' ','Space',32);await owner.clickText('保存本人使用登记')
++    await until(()=>owner.evaluate("!!document.getElementById('save-update') && !document.getElementById('save-update').disabled"))
++    const newer=(await owner.api(`/api/servers/${S.id}`)).body.data.registration
++    expect(newer.id!==targets.own.id&&newer.server_id===S.id,'修正后本人新建仍原server_id')
++    checks.push('成员P06找到新名/原ID P07当前共享、撤销提示/self不复活；原ID本人更新/结束/新建；成员越权/CSRF拒绝')
++    // 已提交丢失响应，随后另一管理员又修改；核对当前值不能反推历史请求。
++    await management(head);await select(head,U.id)
++    await head.evaluate(`window.rawUnknown=window.fetch;window.unknownPatches=0;window.fetch=async(...args)=>{const r=await window.rawUnknown(...args);if(String(args[0])==='/api/management/servers/${U.id}'&&args[1]?.method==='PATCH'){window.unknownPatches++;throw new TypeError('虚构提交响应丢失')}return r}`)
++    await draft(head,'未知请求已提交');await submit(head,'暂未确认提交结果')
++    expect(await head.evaluate("document.getElementById('correction-name').closest('fieldset').disabled"),'未知时先核对禁止直接重试')
++    await head.evaluate('window.fetch=window.rawUnknown')
++    const currentU=await read(second,U.id);expect(currentU.version===2,'响应丢失但实际已提交')
++    expect((await patch(second,U.id,{name:'后来的当前资料',description:'后来管理员修正',expected_version:2})).status===200,'后续真实修正')
++    await head.clickText('重新读取原服务器 / 核对已保存结果')
++    await until(()=>head.evaluate("document.getElementById('correction-feedback')?.innerText.includes('不能确定此前未知请求') && document.getElementById('correction-name')?.value==='后来的当前资料'"))
++    expect(await head.evaluate('window.unknownPatches===1'),'核对GET不自动重放PATCH')
++    await head.screenshot('unknown-current-only')
++    // 读取失败必须可重试，不能显示空对象或允许保存。
++    await head.evaluate(`window.rawRead=window.fetch;window.fetch=(...args)=>String(args[0])==='/api/management/servers/${V.id}'?Promise.reject(new TypeError('虚构读取失败')):window.rawRead(...args)`)
++    await head.evaluate(`document.querySelector('[data-correct-server="${V.id}"]').focus()`);await head.key('Enter','Enter',13)
++    await until(()=>head.evaluate("document.getElementById('correction-feedback')?.innerText.includes('未能读取原服务器')"))
++    expect(!await head.evaluate("!!document.getElementById('correction-name')"),'读取失败无可保存编辑对象')
++    await head.evaluate('window.fetch=window.rawRead');await head.clickText('重新读取原服务器 / 核对已保存结果')
++    await until(()=>head.evaluate(`document.getElementById('correction-name')?.value===${JSON.stringify(V.name)}`))
++    checks.push('提交丢响应→后来又修正→原ID核对仅当前值/不重放；读取失败/重试不假报空')
++    for(const method of ['PATCH','GET'])for(const failure of [false,true]){
++      await management(head)
++      if(method==='PATCH')await select(head,U.id)
++      await pending(head,U.id,method,failure,T.id)
++      if(method==='PATCH'){await draft(head,`旧悬挂${method}-${failure}`);await head.clickText('保存原服务器修正')}
++      else{await head.evaluate(`document.querySelector('[data-correct-server="${U.id}"]').focus()`);await head.key('Enter','Enter',13)}
++      await until(()=>head.evaluate('window.oldStarted && !!window.releaseOld'))
++      await select(head,T.id);await draft(head,`新T-${method}-${failure}`);await head.clickText('保存原服务器修正')
++      await until(()=>head.evaluate('window.newStarted && !!window.releaseNew'))
++      await head.evaluate('window.releaseOld()');await until(()=>head.evaluate('window.oldFinished'))
++      expect(await head.evaluate(`document.getElementById('correction-name')?.value==='新T-${method}-${failure}' && document.getElementById('correction-name').closest('fieldset').disabled && document.body.innerText.includes('当前原服务器 ID：${T.id}')`),'旧响应/finally不污染T或解除新请求busy')
++      await head.screenshot(`late-${method}-${failure}`)
++      await head.evaluate('window.releaseNew()');await until(()=>head.evaluate("document.getElementById('correction-feedback')?.innerText.includes('已保存原服务器资料')"))
++      await head.evaluate('window.fetch=window.rawCorrection')
++      late.push({method,failure,old_still_pending_when_new_target_editable:true,new_patch_busy_protected:true})
++    }
++    checks.push('旧PATCH/GET×晚成功/失败四场景：旧请求持续悬挂时新T真实可保存，旧finally不解锁新PATCH')
++    // 当前管理权限旧页：合法角色前置仅隔离fixture，不计史诗3真实任免交付。
++    worker(['--role','promote']);await member.login('Review_普通管理员',password);await management(member);await select(member,S.id)
++    worker(['--role','demote']);await member.evaluate("window.dispatchEvent(new Event('focus'))")
++    await until(()=>member.evaluate("location.pathname==='/login' && !!document.querySelector('dialog[open]')"))
++    expect(!await member.evaluate("!!document.getElementById('correction-name') || !!document.querySelector('[data-correct-server]')"),'失权清管理内容')
++    expect((await patch(member,S.id,{name:'失权旧页',expected_version:3})).status===403,'失权旧Cookie修正拒绝')
++    // 当前head真实密码重置，新管理请求401，旧页面清除并按原身份分支提示。
++    worker(['--reset-head']);expect((await head.api(`/api/management/servers/${S.id}`)).status===401,'真实重置head旧管理会话401')
++    await head.evaluate("window.dispatchEvent(new Event('focus'))");await until(()=>head.evaluate("location.pathname==='/login' && !!document.querySelector('dialog[open]')"))
++    expect(!await head.evaluate("!!document.getElementById('correction-name')"),'重置清管理旧页')
++    checks.push('合法隔离角色变化旧页清管理/新请求403；真实1.9重置head旧会话401并清内容，真实角色操作后续补验')
++    const final=await snapshot('final-state')
++    await save('result',{passed:true,version,checks,late,original_server_id:S.id,original_registration:targets.old.id,new_registration:newer.id,
++      viewport:'1280x720@1,1440x720@1,900x720@1,640x720@1',third_connection_checked:true,real_mail_attempts:0,autodl_operations:0,human_acceptance:null})
++  }
++}catch(error){await save('failure',{error:error.message,checks,late,human_acceptance:null});for(let i=0;i<browsers.length;i++)try{await save('failure-diagnostics-'+i,await browsers[i].evaluate("({path:location.pathname,hidden:document.hidden,ready:document.readyState,trace:window.correctionFocusTrace||[],visibleText:document.body.innerText})"));await browsers[i].screenshot('failure')}catch{};throw error}
++finally{for(const b of browsers.reverse())await b.close()}
+diff --git a/scripts/verify_server_correction_focus_edge.mjs b/scripts/verify_server_correction_focus_edge.mjs
+--- /dev/null
++++ b/scripts/verify_server_correction_focus_edge.mjs
+@@ -0,0 +1,95 @@
++// R26-01：直接检查真实页面document.activeElement，不以模型状态替代焦点。
++import { readFile,writeFile } from 'node:fs/promises'
++import path from 'node:path'
++import { open,until,expect,pause } from './usage_registration_edge_helpers.mjs'
++const [base,output,workspace]=process.argv.slice(2)
++const credentials=JSON.parse(await readFile(path.join(workspace,'private-login.json'),'utf8'))
++const b=await open(base,output),checks=[]
++const save=(name,value)=>writeFile(path.join(output,name+'.json'),JSON.stringify(value,null,2)+'\n')
++async function focusState(){return b.evaluate("({active:document.activeElement.id,tag:document.activeElement.tagName,text:document.activeElement.textContent?.trim(),draft:document.getElementById('correction-name')?.value,disabled:document.getElementById('correction-name')?.closest('fieldset').disabled,target:document.body.innerText.match(/当前原服务器 ID：\\d+/)?.[0],focusLog:window.focusProbeLog||[]})")}
++async function select(id){await until(()=>b.evaluate(`!!document.querySelector('[data-correct-server="${id}"]')`));await b.evaluate(`document.querySelector('[data-correct-server="${id}"]').focus()`);await b.key('Enter','Enter',13);await until(()=>b.evaluate(`document.body.innerText.includes('当前原服务器 ID：${id}') && !!document.getElementById('correction-name') && !document.getElementById('correction-name').closest('fieldset').disabled`))}
++async function page(){await b.navigate('/management/servers');await until(()=>b.evaluate("!!document.querySelector('[data-correct-server]')"))}
++async function gate(id,method='PATCH'){
++  await b.evaluate(`window.focusRaw=window.fetch;window.focusGateStarted=false;window.focusGateDone=false;window.fetch=async(...args)=>{const r=await window.focusRaw(...args);if(String(args[0])==='/api/management/servers/${id}'&&(args[1]?.method||'GET')===${JSON.stringify(method)}){window.focusGateStarted=true;await new Promise(resolve=>window.focusGateRelease=resolve);window.focusGateDone=true;if(window.focusGateFail)throw new TypeError('虚构旧操作失败')}return r}`)
++}
++async function release(){await b.evaluate('window.focusGateRelease()');await until(()=>b.evaluate('window.focusGateDone'));await pause(180);await b.evaluate('window.fetch=window.focusRaw')}
++async function waitReady(){await until(()=>b.evaluate("!!document.getElementById('correction-name') && !document.getElementById('correction-name').closest('fieldset').disabled"))}
++try{
++  await b.login('Review_主管',credentials.password)
++  // S旧成功/失败→T仍编辑或T新请求正忙，两种状态均验证DOM焦点/随后键盘。
++  for(const method of ['PATCH','GET'])for(const failure of [false,true])for(const busy of [false,true]){
++    await page();await select(1)
++    await gate(1,method);await b.evaluate(`window.focusGateFail=${failure}`)
++    if(method==='PATCH'){await b.fill('correction-name',`旧S-${method}-${failure}-${busy}`);await b.clickText('保存原服务器修正')}
++    else{await b.clickText('重新读取原服务器 / 核对已保存结果')}
++    await until(()=>b.evaluate('window.focusGateStarted && !!window.focusGateRelease'))
++    await select(2);await b.fill('correction-name',`T后续草稿-${method}-${failure}-${busy}`)
++    if(busy){
++      await b.evaluate(`window.newRaw=window.fetch;window.newStarted=false;window.newDone=false;window.fetch=async(...args)=>{const r=await window.newRaw(...args);if(String(args[0])==='/api/management/servers/2'&&args[1]?.method==='PATCH'){window.newStarted=true;await new Promise(resolve=>window.releaseNew=resolve);window.newDone=true}return r}`)
++      await b.clickText('保存原服务器修正');await until(()=>b.evaluate('window.newStarted && !!window.releaseNew'))
++      await b.evaluate("document.querySelector('[data-correct-server=\"2\"]').focus()")
++    }
++    await b.evaluate("window.focusProbeLog=[];window.recordFocus=e=>window.focusProbeLog.push({id:e.target.id,tag:e.target.tagName,text:e.target.textContent?.trim()});document.addEventListener('focusin',window.recordFocus,true)")
++    const before=await focusState()
++    expect(before.disabled===busy,'新T忙碌与预期对应')
++    if(!busy)expect(before.active==='correction-name','T仍可编辑且焦点在名称')
++    await release()
++    const after=await focusState()
++    await save(`late-${method}-${failure}-${busy}`,{before,after})
++    expect(after.active===before.active&&after.tag===before.tag&&after.text===before.text,'旧操作不得改变当前DOM焦点')
++    expect(after.focusLog.length===0,'旧操作不应产生任何focusin事件')
++    expect(after.draft===before.draft&&after.target===before.target&&after.disabled===before.disabled,'T草稿/目标/busy保护保持')
++    if(!busy){await b.call('Input.insertText',{text:'键盘继续'});expect(await b.evaluate("document.getElementById('correction-name').value.endsWith('键盘继续')"),'旧响应之后仍能直接键盘输入')}
++    else{
++      await b.evaluate('window.releaseNew()');await until(()=>b.evaluate("window.newDone && !document.getElementById('correction-name').closest('fieldset').disabled"))
++      // 用户已选了新的焦点，新T自己的完成也不能把它抢走。
++      expect((await focusState()).text===before.text,'新T完成保留用户随后选择的焦点')
++    }
++    await b.evaluate("document.removeEventListener('focusin',window.recordFocus,true)")
++    checks.push({method,failure,busy,passed:true})
++  }
++  // 同一目标旧操作在用户继续编辑别处或移走又回来后，也不能再夺焦点。
++  for(const moveBack of [false,true]){
++    await page();await select(3);await gate(3);await b.fill('correction-name',`同目标-${moveBack}`);await b.clickText('保存原服务器修正')
++    await until(()=>b.evaluate('window.focusGateStarted'))
++    await b.fill('name','随后新增区普通草稿')
++    if(moveBack)await b.evaluate("document.querySelector('[data-correct-server=\"3\"]').focus()")
++    const before=await focusState();await release();const after=await focusState()
++    expect(after.active===before.active&&after.text===before.text,'同目标用户后续焦点也不被完成收尾抢走')
++    checks.push({same_target_user_moved:true,moveBack,passed:true})
++  }
++  // 切走再返回同一ID也属于新上下文，不能仅按当前ID相等放行旧收尾。
++  for(const failure of [false,true]){
++    await page();await select(1);await gate(1);await b.evaluate(`window.focusGateFail=${failure}`)
++    await b.fill('correction-name',`原S返回前保存-${failure}`);await b.clickText('保存原服务器修正')
++    await until(()=>b.evaluate('window.focusGateStarted'));await select(2)
++    // 返回S的读取不能被旧PATCH闸门拦截，且仍须核对当前保存值。
++    await select(1);await b.fill('correction-name','返回S后的新草稿')
++    const before=await focusState();await release();const after=await focusState()
++    expect(before.active==='correction-name'&&after.active===before.active&&after.draft===before.draft&&!after.disabled,'返回同ID的新操作保持自身焦点/草稿')
++    checks.push({revisited_original_id:true,failure,passed:true})
++  }
++  // 当前目标正常选择/保存/字段错误/重名及恢复仍有可见、可达的正确焦点。
++  await page();await select(4)
++  await until(()=>b.evaluate("document.activeElement.id==='correction-name'"))
++  await b.fill('correction-name',' \u3000');await b.clickText('保存原服务器修正')
++  await until(()=>b.evaluate("document.activeElement.id==='correction-name' && !!document.getElementById('correction-name-error')"))
++  expect(await b.evaluate("document.activeElement.getAttribute('aria-describedby').includes('correction-name-error') && getComputedStyle(document.activeElement).outlineWidth==='2px'"),'字段错误焦点/关联/可见外框保持')
++  await b.fill('correction-name','虚构焦点恢复正常保存');await b.key('Tab','Tab',9)
++  expect(await b.evaluate("document.activeElement.id==='correction-description'"),'正常Tab顺序到说明')
++  await b.key('Tab','Tab',9);await b.key('Enter','Enter',13)
++  await until(()=>b.evaluate("document.activeElement.id==='correction-feedback' && document.getElementById('correction-feedback').innerText.includes('已保存原服务器资料')"))
++  const targetName=(await b.api('/api/management/servers/2')).body.data.server.name
++  await b.fill('correction-name',targetName);await b.clickText('保存原服务器修正')
++  await until(()=>b.evaluate("document.activeElement.id==='correction-name' && !!document.getElementById('correction-name-error')"))
++  await b.fill('correction-name','虚构错误恢复后名称');await b.clickText('保存原服务器修正')
++  await until(()=>b.evaluate("document.activeElement.id==='correction-feedback' && document.getElementById('correction-feedback').innerText.includes('已保存原服务器资料')"))
++  await b.screenshot('normal-error-recovery-focus')
++  checks.push({normal_selection_save_field_duplicate_recovery:true,passed:true})
++  // 放弃未保存S草稿，选择T后焦点停在T；P11没有新增取消确认弹窗。
++  await select(1);await b.fill('correction-name','放弃此普通草稿');await select(2)
++  await until(()=>b.evaluate("document.activeElement.id==='correction-name' && !document.getElementById('correction-name').value.includes('放弃此普通草稿')"))
++  checks.push({cancel_draft_by_selecting_another_target:true,passed:true})
++  await save('result',{passed:true,checks,version:await b.call('Browser.getVersion'),actual_dom_focus:true,human_acceptance:null})
++}catch(error){await save('failure',{error:error.message,checks,focus:await focusState()});await b.screenshot('failure');throw error}
++finally{await b.close()}
+diff --git a/scripts/verify_server_correction_focus_runtime.py b/scripts/verify_server_correction_focus_runtime.py
+--- /dev/null
++++ b/scripts/verify_server_correction_focus_runtime.py
+@@ -0,0 +1,38 @@
++"""R26-01两模式真实DOM焦点检查；原复现与修后有效断言均留独立证据。"""
++import argparse
++import json
++from pathlib import Path
++import shutil
++import sys
++from tempfile import TemporaryDirectory
++from verify_runtime import ROOT,free_port,run,server,wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_server_correction_runtime import prepare,state
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,required=True)
++    p.add_argument('--original',action='store_true');a=p.parse_args();output=a.output.resolve();output.mkdir(parents=True,exist_ok=False)
++    results=[]
++    for mode in ['demo','development']:
++        local=output/mode;local.mkdir()
++        with TemporaryDirectory(prefix='review-isolated-focus-repair-',dir=ROOT/'.analysis') as temporary:
++            workspace=Path(temporary)/'review-isolated-app';prepare(workspace,local);before=state(workspace)
++            env=clean_env();port=free_port();base=f'http://127.0.0.1:{port}'
++            command=[sys.executable,str(ROOT/'scripts/verify_server_correction_runtime.py'),'--serve','--workspace',str(workspace),'--mode',mode,'--port',str(port)]
++            script='evidence/reviews/2.6/round-01/focus-editable.mjs' if a.original else 'scripts/verify_server_correction_focus_edge.mjs'
++            args=[str(local/'edge'),str(workspace)]
++            with server(command,workspace,env,local/'normal.log'):
++                wait_url(base+'/api/system/status')
++                if mode=='development':
++                    vite_port=free_port();env['BACKEND_PORT']=str(port)
++                    with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,local/'vite.log'):
++                        vite=f'http://127.0.0.1:{vite_port}';wait_url(vite);run([shutil.which('node'),script,vite]+args,ROOT,env,local,'edge')
++                else:run([shutil.which('node'),script,base]+args,ROOT,env,local,'edge')
++            after=state(workspace);assert after['registrations']==before['registrations'] and after['head']==before['head']
++            results.append(dict(mode=mode,before=before,after=after,edge=json.loads((local/'edge/result.json').read_text(encoding='utf-8'))))
++    (output/'results.json').write_text(json.dumps(dict(original_reproduction=a.original,modes=results,independent_review=False,human_acceptance=None,real_mail_attempts=0,autodl_operations=0),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('原独立脚本两模式复现焦点缺陷，退出0代表观察完成。' if a.original else 'R26-01两模式DOM焦点、键盘及数据/busy保护通过。')
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/verify_server_correction_manual_preflight.py b/scripts/verify_server_correction_manual_preflight.py
+--- /dev/null
++++ b/scripts/verify_server_correction_manual_preflight.py
+@@ -0,0 +1,53 @@
++"""本人验收前机器预检：新虚构环境、角色登录及启动/停止/重启；不代填人工。"""
++import argparse
++from http.cookiejar import CookieJar
++import json
++from pathlib import Path
++import subprocess
++import sys
++import urllib.request
++from verify_runtime import ROOT,flags
++from verify_bootstrap_runtime import clean_env
++from verify_server_correction_runtime import state
++from server_correction_manual import LOCATION,fingerprint,own_process
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
++    output=a.output.resolve();output.mkdir(parents=True,exist_ok=False)
++    def command(action):
++        r=subprocess.run([sys.executable,'scripts/server_correction_manual.py',action],cwd=ROOT,env=clean_env(),capture_output=True,text=True,encoding='utf-8',**flags())
++        with (output/'commands.log').open('a',encoding='utf-8') as stream:stream.write(action+' exit='+str(r.returncode)+'\n'+r.stdout+r.stderr+'\n')
++        assert r.returncode==0,action
++    command('prepare');path=Path(json.loads(LOCATION.read_text(encoding='utf-8'))['workspace'])
++    credentials=json.loads((path/'private-login.json').read_text(encoding='utf-8'));password=credentials['password']
++    before=state(path);checks=[]
++    def login(name,management):
++        opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
++        def request(route,body=None):
++            headers={}
++            if body is not None:
++                csrf=json.load(opener.open('http://127.0.0.1:8026/api/auth/csrf'))['data']['csrf_token']
++                headers={'Content-Type':'application/json','X-CSRFToken':csrf}
++            req=urllib.request.Request('http://127.0.0.1:8026/api/'+route,data=json.dumps(body).encode() if body is not None else None,headers=headers)
++            with opener.open(req) as response:return json.load(response)['data']
++        result=request('auth/login',dict(identifier=name,password=password))
++        context=request('auth/context');assert context['permissions']['management'] is management
++        assert context['permissions']['shared'] is True
++        rows=request('management/servers' if management else 'servers')['servers'];assert len(rows)==4
++        checks.append(dict(login_name=name,management=management,account_id=result['account']['account_id'],server_count=len(rows)))
++    try:
++        command('start')
++        for name,management in [('Review_主管',True),('Review_甲',False),('Review_长资料',False),('Review_普通管理员',False)]:login(name,management)
++        command('stop');assert own_process(path) is None
++        command('start');login('Review_主管',True);assert state(path)==before
++    finally:
++        command('stop')
++    assert own_process(path) is None
++    for folder in ['backend/app','backend/migrations','frontend/dist']:assert fingerprint(ROOT,folder)==fingerprint(path,folder)
++    (output/'result.json').write_text(json.dumps(dict(passed=True,workspace=str(path),checks=checks,source_and_build_match=True,
++        restart_exact=True,process=None,before=before,after=state(path),human_checks=[],human_acceptance=None,real_mail_attempts=0,autodl_operations=0),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('2.6本人环境机器预检通过：4角色/两次启动、停止、重启与当前源码/构建匹配；服务已停止，人工结果空。')
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/verify_server_correction_runtime.py b/scripts/verify_server_correction_runtime.py
+--- /dev/null
++++ b/scripts/verify_server_correction_runtime.py
+@@ -0,0 +1,120 @@
++"""2.6新虚构环境真实API/CLI前置、两模式Edge、第三连接及同库重启。"""
++import argparse
++from contextlib import closing
++from datetime import datetime, timezone, timedelta
++import hashlib
++import json
++from pathlib import Path
++import re
++import secrets
++import shutil
++import sqlite3
++import subprocess
++import sys
++from tempfile import TemporaryDirectory
++from verify_runtime import ROOT,free_port,run,server,wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_review_runtime import clone,isolated_app,checked_workspace,NAMES,fixture
++from verify_usage_registration_runtime import state as base_state,serve
++from verify_shared_server_plans_runtime import actor
++
++
++def state(workspace):
++    result=base_state(workspace)
++    with closing(sqlite3.connect(checked_workspace(workspace)/'instance/app.sqlite3')) as db:
++        db.row_factory=sqlite3.Row
++        result['profiles']=[dict(r) for r in db.execute('SELECT * FROM verified_profiles ORDER BY account_id')]
++    return result
++
++
++def setup_extra(workspace):
++    app=isolated_app(workspace,'development')
++    private=json.loads((workspace/'private-login.json').read_text(encoding='utf-8'));password=private['password']
++    head,post=actor(app,NAMES[0],password)
++    for account in private['accounts'][1:]:post(f'management/members/applications/{account["account_id"]}/review',dict(decision='approved',expected_version=1,reason=''))
++    names=['虚构原完整服务器 <script>window.badCorrection=true</script> A  B '+'长完整名称'*20,
++           '虚构另一服务器原名','虚构未知结果核对服务器','虚构读取失败目标']
++    targets=[post('management/servers',dict(name=name,description='2.6明确虚构清单，不连接AutoDL'))['server'] for name in names]
++    owner,owner_post=actor(app,NAMES[1],password)
++    sid=targets[0]['id']
++    old=owner_post(f'servers/{sid}/registrations',dict(estimate_kind='unknown',expected_end_at=None))['registration']
++    owner_post(f'registrations/{old["id"]}/end',{})
++    own=owner_post(f'servers/{sid}/registrations',dict(estimate_kind='unknown',expected_end_at=None))['registration']
++    token=owner.get('/api/auth/csrf').json['data']['csrf_token']
++    response=owner.patch(f'/api/registrations/{own["id"]}',json=dict(estimate_kind='at',expected_end_at='2090-01-02T20:00+08:00',change_note='2.6修正前真实更新计划',expected_version=1),headers={'X-CSRFToken':token})
++    assert response.status_code==200
++    for name in NAMES[2:4]:
++        _,other_post=actor(app,name,password);other_post(f'servers/{sid}/registrations',dict(estimate_kind='unknown',expected_end_at=None))
++    post(f'management/members/{private["accounts"][2]["account_id"]}/revoke',{})
++    (workspace/'correction-targets.json').write_text(json.dumps(dict(servers=targets,old=old,own=response.json['data']['registration']),ensure_ascii=False),encoding='utf-8')
++    print('2.6真实API前置：多人创建/更新/self结束/撤销遗留，原head由真实CLI引导；真实邮件0。')
++
++
++def reset_head(workspace):
++    app=isolated_app(workspace,'development');client=app.test_client()
++    private_path=workspace/'private-login.json';private=json.loads(private_path.read_text(encoding='utf-8'))
++    def post(action,body):
++        token=client.get('/api/auth/csrf').json['data']['csrf_token']
++        r=client.post('/api/auth/password-reset/'+action,json=body,headers={'X-CSRFToken':token});assert r.status_code==200,r.json['code'];return r.json['data']
++    flow=post('start',dict(email='review-fictional-0@example.org'))
++    code=re.search(r'验证码：([0-9]{6})',app.extensions['mail'].deliveries[-1]['body']).group(1)
++    capability=post('verify',{k:flow[k] for k in ['flow_id','flow_token','generation','submission_version','email']}|dict(code=code))
++    password=secrets.token_urlsafe(24)
++    post('complete',dict(reset_grant=capability['reset_grant'],password=password))
++    private['head_password']=password;private_path.write_text(json.dumps(private,ensure_ascii=False),encoding='utf-8')
++    print('真实1.9 Mock找回使head旧会话失效，未输出口令，真实邮件0。')
++
++
++def prepare(workspace,output):
++    clone(workspace,output)
++    run([sys.executable,str(Path(__file__).resolve()),'--setup-extra','--workspace',str(workspace)],workspace,clean_env(),output,'correction-extra-apis')
++
++
++def verify(output):
++    output.mkdir(parents=True,exist_ok=False);(ROOT/'.analysis').mkdir(exist_ok=True);results=[]
++    for mode in ['demo','development']:
++        with TemporaryDirectory(prefix='review-isolated-correction-',dir=ROOT/'.analysis') as temporary:
++            workspace=Path(temporary)/'review-isolated-app';local=output/mode;local.mkdir();prepare(workspace,local)
++            env=clean_env();env['CORRECTION_TEST_PASSWORD']=json.loads((workspace/'private-login.json').read_text(encoding='utf-8'))['password']
++            port=free_port();command=[sys.executable,str(Path(__file__).resolve()),'--serve','--workspace',str(workspace),'--mode',mode,'--port',str(port)]
++            before=state(workspace)
++            edge=[shutil.which('node'),'scripts/verify_server_correction_edge.mjs'];args=[str(local/'edge'),str(workspace),sys.executable]
++            with server(command,workspace,env,local/'normal.log'):
++                base=f'http://127.0.0.1:{port}';wait_url(base+'/api/system/status')
++                if mode=='development':
++                    vite_port=free_port();env['BACKEND_PORT']=str(port)
++                    with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,local/'vite.log'):
++                        vite=f'http://127.0.0.1:{vite_port}';wait_url(vite);run(edge+[vite]+args,ROOT,env,local,'edge')
++                else:run(edge+[base]+args,ROOT,env,local,'edge')
++            after=state(workspace)
++            assert after['head']==before['head'] and after['profiles']==before['profiles']
++            saved_only=json.loads((local/'edge/after-correction.json').read_text(encoding='utf-8'))
++            assert saved_only['registrations']==before['registrations'] and saved_only['head']==before['head']
++            assert len(after['servers'])==len(before['servers']) and [r['id'] for r in after['servers']]==[r['id'] for r in before['servers']]
++            assert [r['enabled'] for r in after['servers']]==[r['enabled'] for r in before['servers']]
++            assert after['registrations'][0]==before['registrations'][0] and after['registrations'][2:4]==before['registrations'][2:4]
++            with server(command,workspace,env,local/'restart.log'):
++                wait_url(base+'/api/system/status');run(edge+[base]+args+['--restart'],ROOT,env,local,'edge-restart')
++                assert state(workspace)==after
++            results.append(dict(mode=mode,before=before,after=after,third_connection_checked=True,restart_persistent=True,edge=json.loads((local/'edge/result.json').read_text(encoding='utf-8'))))
++    (output/'results.json').write_text(json.dumps(dict(observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),
++        baseline=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),python=sys.version,sqlite=sqlite3.sqlite_version,
++        locks={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['uv.lock','frontend/package-lock.json']},modes=results,
++        personal_database_used=False,real_mail_attempts=0,autodl_operations=0,independent_review=False,human_acceptance=None),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('2.6两模式Edge、第三连接保持及同库重启通过。')
++
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path);p.add_argument('--workspace',type=Path)
++    p.add_argument('--setup-extra',action='store_true');p.add_argument('--serve',action='store_true');p.add_argument('--snapshot-output',type=Path)
++    p.add_argument('--role',choices=['promote','demote']);p.add_argument('--reset-head',action='store_true')
++    p.add_argument('--mode',choices=['demo','development'],default='demo');p.add_argument('--port',type=int,default=8026)
++    a=p.parse_args()
++    if a.workspace is not None:a.workspace=checked_workspace(a.workspace)
++    if a.setup_extra:setup_extra(a.workspace)
++    elif a.serve:serve(a.workspace,a.mode,a.port)
++    elif a.snapshot_output:a.snapshot_output.write_text(json.dumps(state(a.workspace),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    elif a.role:fixture(a.workspace,a.role)
++    elif a.reset_head:reset_head(a.workspace)
++    elif a.output:verify(a.output.resolve())
++    else:p.error('指定--output新证据目录或虚构worker参数')

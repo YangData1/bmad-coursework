@@ -16,11 +16,12 @@ const render = renderFile('../src/views/ServersView.vue')
 const notice = renderFile('../src/components/StatusNotice.vue')
 const field = renderFile('../src/components/FormField.vue')
 const member = { status: 'authenticated', account: { account_id: 2 }, permissions: { shared: true, management: false } }
-async function page({ identity = member, managing = false, values = {} } = {}) {
+async function page({ identity = member, managing = false, values = {}, editing = {} } = {}) {
   const state = { servers: [], listStatus: 'empty', listError: '', saving: false, saveStatus: 'idle',
     saveMessage: '', name: '', description: '', fields: {}, ...values }
   const app = Vue.createSSRApp({ render, setup: () => ({ auth: { state: identity, check() {} }, managing,
-    state, model: { load() {} }, save() {}, serverUpdatedAt }) })
+    state, edit: { verifying: false, busy: false, targetId: null, fields: {}, ...editing }, correction: { select() {}, load() {} },
+    model: { load() {} }, save() {}, saveCorrection() {}, selectCorrection() {}, serverUpdatedAt }) })
   app.component('StatusNotice', { props: ['error'], render: notice })
   app.component('FormField', { props: ['id', 'label', 'error', 'hint', 'modelValue', 'type', 'autocomplete'], render: field })
   app.component('RouterLink', { props: ['to'], setup: (props, { slots }) => () => Vue.h('a', { href: props.to }, slots.default?.()) })
@@ -61,4 +62,16 @@ test('Y21-F02：显式核实中隐藏敏感DOM；待核对状态不冒充仍在�
   assert.match(hidden, /正在核实当前身份/); assert.doesNotMatch(hidden, /不得显示旧项|server-list|<form/)
   const idle = await page({ values: { listStatus: 'idle' } })
   assert.match(idle, /清单待核对/); assert.doesNotMatch(idle, /正在读取服务器清单|服务器清单为空/)
+})
+
+test('2.6实际P11模板同页目标/保存值/普通草稿/字段关联/未知核对及转义',async()=>{
+  const identity={...member,permissions:{shared:true,management:true}}
+  const editing={targetId:7,status:'ready',saved:{id:7,name:'<script>原S</script>',description:'原说明',enabled:true,version:2,updated_at:'2026-12-03T03:00:00.123Z'},
+    name:'未保存草稿',description:'',needsRefresh:true,feedback:'unknown',message:'暂未确认提交结果，请先核对已保存结果，再决定是否重试。',fields:{'correction-name':'请核对完整名称'}}
+  const html=await page({identity,managing:true,editing})
+  assert.match(html,/当前原服务器 ID：7/);assert.match(html,/当前已保存：&lt;script&gt;原S&lt;\/script&gt;/)
+  assert.match(html,/value="未保存草稿"/);assert.match(html,/correction-name-error/);assert.match(html,/aria-invalid="true"/)
+  assert.match(html,/重新读取原服务器 \/ 核对已保存结果/);assert.match(html,/<fieldset disabled/);assert.doesNotMatch(html,/<script>/)
+  const hidden=await page({identity:{...identity,status:'checking'},managing:true,editing})
+  assert.doesNotMatch(hidden,/原S|未保存草稿|correction-name/)
 })
