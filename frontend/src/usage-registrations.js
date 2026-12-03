@@ -23,6 +23,22 @@ export function createUsageRegistration(auth, send = request, monotonic = () => 
     kind: 'at', date: '', fields: {}, saving: false, verifying: false, feedback: '', outcome: 'idle',
     serverNow: null, updating: false })
   let epoch = 0, operation = 0, disposed = false, owner = auth.state.account?.account_id
+  const knownRows = new Map(), knownServers = new Map()
+  function observeRegistration(row) {
+    if (!row || row.account_id !== auth.state.account?.account_id) return row
+    const old = knownRows.get(row.id)
+    const current = old && (old.ended_at != null || old.version > row.version) ? old : row
+    knownRows.set(row.id, current)
+    if (state.registration?.id === current.id && current.ended_at != null) state.registration = null
+    if (current.ended_at != null && state.plans) state.plans = state.plans.filter(plan => plan.id !== current.id)
+    return current
+  }
+  function observeServer(row) {
+    const old = knownServers.get(row.id)
+    const current = old && old.version > row.version ? old : row
+    knownServers.set(row.id, current)
+    return current
+  }
   let anchor = 0, tick = 0
   const elapsed = reactive({ value: 0 })
   const allowed = () => !disposed && auth.state.status === 'authenticated' &&
@@ -42,7 +58,9 @@ export function createUsageRegistration(auth, send = request, monotonic = () => 
     ++epoch; clearContent()
     const next = auth.state.account?.account_id
     if (['anonymous', 'error'].includes(auth.state.status) || (next != null && next !== owner) ||
-        (auth.state.status === 'authenticated' && auth.state.permissions?.shared === false)) clearDraft()
+        (auth.state.status === 'authenticated' && auth.state.permissions?.shared === false)) {
+      clearDraft(); knownRows.clear(); knownServers.clear()
+    }
     if (next != null) owner = next
   }, { flush: 'sync' })
   const current = (run, generation, target, account) => !disposed && run === operation && epoch === generation &&
@@ -87,11 +105,15 @@ export function createUsageRegistration(auth, send = request, monotonic = () => 
           (result.registration && !result.plans.some(item => item.account_id === account && item.id === result.registration.id))) {
         throw new Error('详情响应无效')
       }
-      state.server = result.server; state.registration = result.registration; state.plans = result.plans; clock(result.server_now)
+      state.server = observeServer(result.server)
+      const own = observeRegistration(result.registration)
+      state.registration = state.server.enabled && own?.ended_at == null ? own : null
+      state.plans = state.server.enabled ? result.plans.filter(row => knownRows.get(row.id)?.ended_at == null) : []
+      clock(result.server_now)
       state.status = 'ready'
       if (state.outcome === 'unknown') {
-        state.outcome = result.registration ? 'saved' : 'checked'
-        state.feedback = result.registration ? '已核对到本人已保存登记，请以下方保存内容为准。' :
+        state.outcome = state.registration ? 'saved' : 'checked'
+        state.feedback = state.registration ? '已核对到本人已保存登记，请以下方保存内容为准。' :
           '已核对：当前没有本人未结束登记。请核实输入后决定是否重新提交。'
       }
       return true
@@ -137,7 +159,8 @@ export function createUsageRegistration(auth, send = request, monotonic = () => 
         if (!current(run, generation, target, account)) return false
         if (!result.registration || result.registration.account_id !== account || result.registration.server_id !== target ||
             !Number.isFinite(Date.parse(result.server_now))) throw new Error('保存响应无效')
-        state.registration = result.registration; clock(result.server_now)
+        const row = observeRegistration(result.registration)
+        state.registration = state.server?.enabled && row.ended_at == null ? row : null; clock(result.server_now)
         state.outcome = 'saved'; state.feedback = '本人使用登记已保存，请核对下方已保存结果。'
         // 创建响应确认本人保存；共享表必须重新取得一致快照，不用旧联系资料拼行。
         await read(run, target, account)
@@ -173,7 +196,7 @@ export function createUsageRegistration(auth, send = request, monotonic = () => 
   }
   function dispose() { disposed = true; ++operation; ++epoch; stop(); clearContent(); clearDraft(); if (tick) clearInterval(tick) }
   function startClock() { if (!tick) tick = setInterval(pulse, 1000) }
-  return { state, canCreate, overdue, isOverdue, load, save, pulse, startClock, dispose }
+  return { state, canCreate, overdue, isOverdue, load, save, pulse, startClock, dispose, observeRegistration }
 }
 
 // 结束结果与“服务器当前本人条目”分开：仅按本次原ID核对，不能用新条推断旧请求。
@@ -217,6 +240,7 @@ export function createEndRegistration(auth, usage, send = request) {
     return row
   }
   async function finish(row, context) {
+    row = usage.observeRegistration?.(row) || row
     // 读取共享快照后才在当前目标展示结果；刷新失败仍保留已由原ID明确确认的结果。
     await usage.load(context.server_id)
     if (!matches(context) || state.context?.id !== context.id) return false
@@ -363,8 +387,9 @@ export function createUpdateRegistration(auth, usage, ending, send = request) {
     try {
       if (!(await auth.check()) || !owns(run) || !matches(c) || !same(c)) return false
       stamp = generation
-      const row = valid(await send(`/api/registrations/${c.id}`), c)
+      let row = valid(await send(`/api/registrations/${c.id}`), c)
       if (!current(c, stamp, run)) return false
+      row = usage.observeRegistration?.(row) || row
       if (!(await reload(c, run))) return false
       forget(c)
       state.result = row; state.uncertain = false; state.conflict = false; seed(usage.state.registration)
@@ -392,13 +417,14 @@ export function createUpdateRegistration(auth, usage, ending, send = request) {
       // 说明由服务端在版本检查之后校验；前端只作动态必填提示，不抢报陈旧版本的说明错误。
       sent = true; state.uncertain = true; state.feedback = unknownResult
       pending.set(key(c), c)
-      const row = valid(await send(`/api/registrations/${c.id}`, { method: 'PATCH', body }), c)
+      let row = valid(await send(`/api/registrations/${c.id}`, { method: 'PATCH', body }), c)
       if (!current(c, stamp, run)) return false
       if (row.ended_at !== null || row.version !== body.expected_version + 1) throw new Error('更新响应未确认保存')
+      row = usage.observeRegistration?.(row) || row
       if (!(await reload(c, run))) return false
       forget(c)
       state.result = row; state.uncertain = false; state.conflict = false; seed(usage.state.registration)
-      state.feedback = '本人计划已更新并保存，请核对已保存内容及最后更新时间。'
+      state.feedback = row.ended_at || !usage.state.server?.enabled ? '原登记已结束或服务器已停用，请以当前核对状态为准，原条未重新打开。' : '本人计划已更新并保存，请核对已保存内容及最后更新时间。'
       return true
     } catch (error) {
       if (!current(c, stamp, run)) return false

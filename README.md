@@ -492,3 +492,21 @@ uv run --frozen python scripts/verify_runtime.py --clean --output .analysis/clea
 ## 本次Git提交与上传
 
 本轮助手未暂存、提交或推送。A自行执行的[准确文件清单、校验及上传步骤](evidence/experiment-a/run-01/git-handoff-01/README.md)已准备。为保留历史证据原字节，暂存命令单次使用-c core.autocrlf=false，不修改全局配置或项目规则；随后校验暂存blob与本机清单一致。
+
+
+## 故事2.7开发自检送review
+
+原服务器清单停用与该台全部当时未结束登记原子管理关闭已实现；包含资格撤销遗留和管理者本人，保留self及其他服务器。P11普通确认/取消、原ID当前结果核对及P07已知终态保护就绪；系统不控制AutoDL、不宣称已释放资源，重新启用留2.8。
+
+[逐AC自检报告](evidence/acceptance/2.7/report.md)、[真实基线/完整源码差异/新增全文/指纹](evidence/acceptance/2.7/delivery/manifest.json)、[新聊天独立评审请求](evidence/acceptance/2.7/independent-review-request.md)、[每批最多三项本人指南](evidence/acceptance/2.7/manual-check-guide.md)。当前review/in-review，不是人工接受，累计仍15条107点。O26-01、Git六项/D22-01、R1—R3、未来义务及实验A原观察截止继续保持。
+
+本人检查仅在独立评审后，项目根PowerShell运行`uv run --frozen python scripts/server_disabling_manual.py prepare`，再`start`、`open-login`及`open-browser --profile head`/`--profile owner`。工具新建虚构隔离副本，随机工具口令只在本地私有文件查看，不入聊天或Git；限定本工具`stop`并`status`核对进程，勿改用个人库。当前最终源码/构建、角色及启停/重启机器预检通过，服务已停止，人工结果空。
+
+自动复验使用`uv run --frozen python scripts/run_server_disabling_check.py 新标签 -- python -m pytest --ignore=backend/tests/test_git_checkout.py -v -s`，`npm test --prefix frontend`及`npm run build --prefix frontend`；两模式入口`uv run --frozen python scripts/verify_server_disabling_runtime.py --output 新证据目录`。标签和输出目录须全新以保留失败。Git六项不执行、不计通过；本轮全套旧预期失败与针对性复验的具体范围见报告，不将去重覆盖冒称最后一次全套全绿。
+
+
+## 故事2.7正式接受（D-210，2026-12-03）
+
+A在最终验收汇总后明确“接受故事2.7”（D-210）。独立首轮评审通过、有保留项，新增待修产品缺陷0项；M01—M15实际反馈齐备。原生/规格done，本故事13点，累计16条120点；第二轮接受6条52点，剩4条42点。Git原六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及未来启用/角色/E1-R4/全系统义务继续。实验A仍观察至2026-12-07T19:56:03+08:00，未结算。原失败/修复/重测、评审及人工澄清/定位历史保持。本次只同步文档状态，源码/构建/规则/迁移/锁及索引保持，虚构服务已停止。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不开始2.8；史诗/回顾状态不变。
+
+[接受收口](evidence/acceptance/2.7/closeout.md)、[接受决定](evidence/acceptance/2.7/acceptance-decision.json)、[逐AC人工/技术汇总原件](evidence/acceptance/2.7/manual-session-01/final-acceptance-summary.md)、[已接受材料指纹](evidence/acceptance/2.7/accepted-manifest.json)。此前review及未验收描述保留为阶段历史，当前状态以本次决定及原生跟踪为准。系统只维护清单和人工登记，不控制AutoDL、不宣称已释放真实资源。

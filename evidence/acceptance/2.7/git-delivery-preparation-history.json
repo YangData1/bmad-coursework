@@ -1,0 +1,17 @@
+{
+  "observed_after_failure_at": "2026-12-03T23:08:44.522248+08:00",
+  "time_basis": "修正准备材料时的工具观测代理，非失败发生精确时刻",
+  "events": [
+    {
+      "id": "GIT27-PREP-01",
+      "phase": "Git交付材料最终文案细化",
+      "failure": "对sprint-status.yaml不在default_clean_changed_paths中的假设不成立，AssertionError。此前该命令已修改新指南的一句缓存说明，尚未刷新指纹。随后--worktree正确拒绝：AssertionError: evidence/acceptance/2.7/git-delivery.md。",
+      "impact": "仅新写Git准备文档的临时字节与指纹不同步；未修改已评审源码、原证据或Git索引。未暂存提交推送。",
+      "correction": "不根据hash-object探针臆断默认diff的混合换行clean行为；依据实测将默认空白提示明确为第66行CRLF在未设置cr-at-eol时的提示。缓存说明按实际记录路径/大小/SHA-256修正；重算最终清单、统计和指纹。",
+      "retest_command": ".\\.venv\\Scripts\\python.exe evidence/acceptance/2.7/verify_git_delivery.py --worktree",
+      "retest": "待最终材料稳定后复验；最终执行结果见git-delivery-checks.json的preparation_verification",
+      "product_change": false,
+      "original_git_six_executed": false
+    }
+  ]
+}

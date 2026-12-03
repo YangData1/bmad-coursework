@@ -1,0 +1,128 @@
+{
+  "observed_at": "2026-12-03T19:55:12.168809+08:00",
+  "passed": true,
+  "baseline": "80c13074600b38b2690c4da6ff2bd328489bafb0",
+  "source_patch_reconstructs_exact_current_text": [
+    {
+      "path": "backend/app/api/servers.py",
+      "new": false
+    },
+    {
+      "path": "backend/app/data/servers.py",
+      "new": false
+    },
+    {
+      "path": "backend/app/data/usage_registrations.py",
+      "new": false
+    },
+    {
+      "path": "backend/app/services/servers.py",
+      "new": false
+    },
+    {
+      "path": "backend/tests/test_server_disabling.py",
+      "new": true
+    },
+    {
+      "path": "backend/tests/test_server_disabling_concurrency.py",
+      "new": true
+    },
+    {
+      "path": "backend/tests/test_server_disabling_continuity.py",
+      "new": true
+    },
+    {
+      "path": "backend/tests/test_usage_registrations.py",
+      "new": false
+    },
+    {
+      "path": "frontend/src/server-disabling.js",
+      "new": true
+    },
+    {
+      "path": "frontend/src/usage-registrations.js",
+      "new": false
+    },
+    {
+      "path": "frontend/src/views/ServersView.vue",
+      "new": false
+    },
+    {
+      "path": "frontend/tests/server-disabling-known-state.test.js",
+      "new": true
+    },
+    {
+      "path": "frontend/tests/server-disabling.test.js",
+      "new": true
+    },
+    {
+      "path": "frontend/tests/servers-view.test.js",
+      "new": false
+    },
+    {
+      "path": "frontend/tests/usage-registrations.test.js",
+      "new": false
+    },
+    {
+      "path": "scripts/capture_server_disabling_delivery.py",
+      "new": true
+    },
+    {
+      "path": "scripts/run_server_disabling_check.py",
+      "new": true
+    },
+    {
+      "path": "scripts/server_disabling_manual.py",
+      "new": true
+    },
+    {
+      "path": "scripts/verify_server_disabling_edge.mjs",
+      "new": true
+    },
+    {
+      "path": "scripts/verify_server_disabling_manual_preflight.py",
+      "new": true
+    },
+    {
+      "path": "scripts/verify_server_disabling_runtime.py",
+      "new": true
+    }
+  ],
+  "source_build_and_changes_fingerprints_match": true,
+  "protected_files_and_index_unchanged": true,
+  "approved_frozen_block_unchanged": true,
+  "formal_ac_rows": 16,
+  "matrix_test_rows": {
+    "确认/取消": "目标核实/取消零写入",
+    "已停用重复": "test_complete_limited_close_repeated_original_results_and_other_server",
+    "旧版/失权/CSRF": "test_version_target_query_csrf_and_disabled_name_uniqueness",
+    "中段故障/忙碌": "test_fault_rolls_back_all_rows_and_closes_connection",
+    "未知/切目标/晚响应": "持续悬挂"
+  },
+  "links_checked": 24,
+  "story_status": "review",
+  "spec_status": "in-review",
+  "next_story_status": "backlog",
+  "manual_process": null,
+  "human_checks": [],
+  "human_acceptance": null,
+  "independent_review": null,
+  "automatic_review_layers_skipped": [
+    "blind-hunter",
+    "edge-case-hunter",
+    "verification-gap"
+  ],
+  "reason": "A明确要求本聊天自检后停review、新空白聊天独立评审，不启动子agent；不执行默认发现数量下限或done",
+  "exclusions": [
+    "evidence/reviews/2.4/round-01/empty-npm-config/cache/",
+    "evidence/reviews/2.6/round-01/empty-npm-config/cache/",
+    "evidence/reviews/2.6/round-02/empty-npm-config/cache/"
+  ],
+  "carried_open": [
+    "O26-01",
+    "Git六项未执行",
+    "D22-01",
+    "R1—R3",
+    "实验A原观察截止"
+  ]
+}

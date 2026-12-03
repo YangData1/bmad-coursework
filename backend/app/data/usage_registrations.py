@@ -25,6 +25,22 @@ def end_self(db, registration_id, account_id, now):
     return by_id(db, registration_id)
 
 
+def open_count(db, server_id):
+    return db.execute('SELECT count(*) FROM registrations WHERE server_id=? AND ended_at IS NULL',
+                      (server_id,)).fetchone()[0]
+
+
+def close_for_disabled_server(db, server_id, actor_id, now):
+    """仅供服务器停用事务编排；取锁内全部未结束，不过滤成员资格。"""
+    ids = [row[0] for row in db.execute(
+        'SELECT id FROM registrations WHERE server_id=? AND ended_at IS NULL ORDER BY id', (server_id,))]
+    for registration_id in ids:
+        db.execute("UPDATE registrations SET ended_at=?,end_kind='server_disabled',end_reason='服务器停用',"
+                   'ended_by=?,version=version+1,updated_at=? WHERE id=? AND server_id=? AND ended_at IS NULL',
+                   (now, actor_id, now, registration_id, server_id))
+    return len(ids)
+
+
 def shared_open(db, server_id):
     """按稳定ID取当前联系，不过滤目标资格，也不读取申请草稿。"""
     return db.execute(

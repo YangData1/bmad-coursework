@@ -1,0 +1,71 @@
+{
+  "baseline": "80c13074600b38b2690c4da6ff2bd328489bafb0",
+  "independent_review": false,
+  "human_acceptance": null,
+  "events": [
+    {
+      "id": "DEV27-01",
+      "kind": "产品新模型缺陷",
+      "first_evidence": "frontend-01.log",
+      "observed": "真实createAuth核实会依次清account/permissions，而status尚可能为authenticated。新停用模型误将临时空账号视为失管理权，清除当前目标，select返回false。该轮485项中479通过、6失败，其中1项为本缺陷，其余5项为旧SSR测试缺少新增模板状态。",
+      "fix": "失权分支增加next != null，明确当前账号存在才依据管理权限清内容；真实anonymous/error、换账号或当前失权仍立即清除。",
+      "retests": ["frontend-02.log", "frontend-03.log", "frontend-04.log", "runtime-01/results.json", "runtime-02/results.json"],
+      "result": "485项后续通过；增加已知终态用例后488项通过，最后身份核实失败原ID保留一项增加后489通过，两模式真实页面通过。仅开发自检修复，不冒称独立评审关闭。"
+    },
+    {
+      "id": "TEST27-01",
+      "kind": "测试预期错误",
+      "first_evidence": "backend-target-01.log",
+      "observed": "50项中46通过、4失败。三个故障注入已被应用统一错误处理映射500，测试却期待异常向外抛出；一项并发更新检查误取更新前fixture返回的旧说明，而非事务前完整快照。",
+      "fix": "核对500 INTERNAL_ERROR并逐字段验证第三连接完整回滚及连接close；更新说明与before快照比较。未修改正式AC或产品关闭实现来迁就测试。",
+      "retests": ["backend-full-02.log", "backend-target-03.log"],
+      "result": "这四项在完整回归及52项针对性复验通过。"
+    },
+    {
+      "id": "TEST27-02",
+      "kind": "既有测试接续新功能",
+      "first_evidence": "backend-full-02.log",
+      "observed": "全套838项，837通过，1项仍断言停用接口未实现应404；当前2.7已实现，普通成员正确收到403。",
+      "fix": "将该旧用例改为普通成员访问已交付管理停用接口403且不含data，原CSRF、停用拒绝和零写入断言保留。",
+      "retests": ["backend-target-03.log"],
+      "result": "当前针对性52项通过，含修正项、新增普通管理员正向及全部2.7后端用例；其他同字节837项完整回归证据复用，不冒称随后重新跑了一次全套。"
+    },
+    {
+      "id": "TEST27-03",
+      "kind": "模板测试前置接续",
+      "first_evidence": "frontend-01.log",
+      "observed": "五项既有SSR模板测试手工注入页面状态，未提供新增disabled状态，读取verifying/confirmation时报undefined。",
+      "fix": "测试setup加入真实模板使用的停用状态/动作占位，原显示/权限/转义断言保持。",
+      "retests": ["frontend-02.log", "frontend-03.log"],
+      "result": "全部通过；真实脚本另在两模式Edge执行。"
+    },
+    {
+      "id": "CHECK27-01",
+      "kind": "编码自检发现并修正，非红测发现",
+      "observed": "身份重核会清旧清单，新停用模型需接续按当前身份读取列表；原修正成功回包可能晚于较新停用状态。原生弹窗关闭时的焦点恢复也不应被当作用户后续焦点来拦截正常成功定位。",
+      "fix": "停用核对/确认复用loadVerified；列表按服务器version合并；确认处理先关闭弹窗再捕获本次操作/后续交互。保留旧响应不能改变新目标和焦点的原保护。",
+      "retests": ["frontend-03.log", "build-02.log", "runtime-01/results.json"],
+      "result": "当前两模式8项各自晚响应/悬挂和正常取消/成功焦点通过；没有编造修前Edge失败。"
+    },
+    {
+      "id": "CHECK27-02",
+      "kind": "交付前边界核对补全，非修前红测",
+      "observed": "未知提交之后，如果身份核实仅网络失败，新模型应清管理内容并保留数字原ID，而非把网络失败当作实际失权丢弃原ID。",
+      "fix": "error分支保留targetId及未知标记、清除saved/openCount/confirmation；实际anonymous/换账号/失管理权仍清全部内容。恢复后由用户按原ID核对，不自动重放。",
+      "retests": ["frontend-04.log", "build-03.log", "runtime-02/results.json", "manual-preflight-01/result.json"],
+      "result": "489项前端通过；最终两模式实际未知提交→核实网络失败→恢复→原ID核对通过。其他共同登记/原修正焦点源码未因本补全改变，沿同字节影响复用原联合回归。"
+    },
+    {
+      "id": "TOOL27-01",
+      "kind": "工具与日志修正",
+      "observed": "规划时误读不存在的0006_usage_registrations.sql，rg定位实际0008后读取；两次apply_patch校验失败（重复目标操作、上下文未匹配）后按正确补丁应用，未借此改规则。首轮自写测试打印了虚构账号密码散列，未涉及个人凭据；后续打印改为服务器/登记白名单，原日志保留。",
+      "result": "工具失败不计产品失败或人工验收；原输出和失败日志不覆盖。"
+    }
+  ],
+  "carried_open": [
+    "O26-01原因未明，本故事通过不证明原异常根因解决",
+    "Git原六项未执行；D22-01 medium/defer/open",
+    "R1—R3继续in-progress，改进效果不代填",
+    "实验A观察至2026-12-07T19:56:03+08:00，不提前结算"
+  ]
+}

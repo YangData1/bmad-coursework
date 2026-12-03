@@ -36,3 +36,9 @@ def correct(db, server_id, name, description, now):
     db.execute('UPDATE servers SET name=?, description=?, version=version+1, updated_at=? WHERE id=?',
                (name, description, now, server_id))
     return by_id(db, server_id)
+
+
+def disable(db, server_id, now):
+    db.execute('UPDATE servers SET enabled=0, version=version+1, updated_at=? WHERE id=?',
+               (now, server_id))
+    return by_id(db, server_id)

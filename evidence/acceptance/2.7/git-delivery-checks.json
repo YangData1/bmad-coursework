@@ -1,0 +1,4084 @@
+{
+  "story": "2.7",
+  "stage": "Git交付准备；仅只读检查，未暂存提交推送",
+  "observed_at": "2026-12-03T23:04:53.127419+08:00",
+  "baseline_commit": "80c13074600b38b2690c4da6ff2bd328489bafb0",
+  "branch": "main",
+  "baseline_title": "feat: correct original server details and preserve registrations",
+  "index_sha256_before": "41b8c14924f07d885e23b874f8c3b9cadd426bdfda6ed1f7c53c9b4ad9cfbfe4",
+  "self_hash_exclusion": [
+    "evidence/acceptance/2.7/git-delivery-checks.json"
+  ],
+  "fingerprints": [
+    {
+      "path": "README.md",
+      "size": 76377,
+      "sha256": "927fcd17b09e7d9a13a48f06b44f1b103599ce794704ad973ef792dfdc26b7db",
+      "raw_git_oid": "db829bedd6071d6b2ca17b42f170c4bee2928217"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/epic-2-context.md",
+      "size": 7547,
+      "sha256": "373a0a56f3c184fe48cc492dca2fd81714570601c6a57df3afaa1c03827476b5",
+      "raw_git_oid": "2e52914976145351761abefa4e23c3ace1a656a7"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/spec-2-7-disable-server.md",
+      "size": 6921,
+      "sha256": "a2a93d29ec11f7f95aa10049b59414a415ab23129992bf01e13f16c9508c8f0f",
+      "raw_git_oid": "f055a62363f61644f6ced60364d9eaa5ab0d9fd6"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/sprint-status.yaml",
+      "size": 10122,
+      "sha256": "34be9f7d8b15d0b7be7f536d4332ace737fd3b48759dd999ce0a7c1d64bee6f3",
+      "raw_git_oid": "02d1cf1e83e5684a51cd0a5eb8609f30053ec4a7"
+    },
+    {
+      "path": "backend/app/api/servers.py",
+      "size": 1890,
+      "sha256": "e474f136fbe1f6127879e572d9c7e20742fe0f046b32bbcd7343ba5d6d11f3af",
+      "raw_git_oid": "ebfaf5ddf4b531e5161145f75f47cb78d47642a2"
+    },
+    {
+      "path": "backend/app/data/servers.py",
+      "size": 1639,
+      "sha256": "741cf541e2a3b7261eb0f9a4e05f2c9069dbcbdf05a52a28525d7f9c631bb982",
+      "raw_git_oid": "6051623df7e0d3e2bbb5c6231dc65ad030d894ce"
+    },
+    {
+      "path": "backend/app/data/usage_registrations.py",
+      "size": 2945,
+      "sha256": "db35224e95aeb9d7bc75c438335d6b473052ad699ac823d365312c91dcaa334a",
+      "raw_git_oid": "aeb87d516830198052b21331f6739e98baf547f0"
+    },
+    {
+      "path": "backend/app/services/servers.py",
+      "size": 7471,
+      "sha256": "1df93f76bcb408b039c5cfff35088f4924fa2387a7a57b0f9276024c1dc7008a",
+      "raw_git_oid": "af1ad6ab44e644561d4f3d71e5d17634a8ef75e0"
+    },
+    {
+      "path": "backend/tests/test_server_disabling.py",
+      "size": 10409,
+      "sha256": "8b38610289dc506f67c7dfe1d88d8f2aa584cc02984fe5f1279f94f572e0cd79",
+      "raw_git_oid": "04cd00df3879e8c3f216c29373799c6964d95dbd"
+    },
+    {
+      "path": "backend/tests/test_server_disabling_concurrency.py",
+      "size": 8201,
+      "sha256": "80255e132e4276834579e3f6ebca4827399c414f45b0aa0cfc49611b8e6f66fa",
+      "raw_git_oid": "c1e1dfc96a22a0e2493d68f067885941f00539bb"
+    },
+    {
+      "path": "backend/tests/test_server_disabling_continuity.py",
+      "size": 3820,
+      "sha256": "92b8fd6b888ca53d1ae18550a905b7a63d53e147b22dc093273cc1ebe7f1a115",
+      "raw_git_oid": "6a5c16402bd1a37aa48e047c7168f1b98b0145c9"
+    },
+    {
+      "path": "backend/tests/test_usage_registrations.py",
+      "size": 15535,
+      "sha256": "4732c39d0f0ef123302b8c196ce69086ee412dc2ec0de90fc9e49c6b11f1d306",
+      "raw_git_oid": "b366830ed566c09cd8a50c5d0d6118979131fdba"
+    },
+    {
+      "path": "decision-log.md",
+      "size": 318785,
+      "sha256": "afe8644569ea237e6d48bd4bd5db1522c5553bed371b63f7a17cf86a0aa192b2",
+      "raw_git_oid": "c777c11d9d71bf48359ea2c47ba7067364a3a255"
+    },
+    {
+      "path": "evidence/acceptance/2.7/acceptance-decision.json",
+      "size": 2311,
+      "sha256": "3e69c450723281de2d39c34b869d1cec958e26a29c4020862289d68409fbaf38",
+      "raw_git_oid": "2cc74c0f140715f84bcfeecd2b82fca9a607b7b2"
+    },
+    {
+      "path": "evidence/acceptance/2.7/accepted-manifest.json",
+      "size": 4557,
+      "sha256": "627bb03d5b0c75ec1c9fe8007eaa5aece4f159be24acc8b99550c14a24d3f268",
+      "raw_git_oid": "49c310e92c22a17b1a156dce11120fe8b11f9f98"
+    },
+    {
+      "path": "evidence/acceptance/2.7/backend-full-02-command.json",
+      "size": 27141,
+      "sha256": "47e3ec5891b0462b0854a5a80626a6b3158165c90a7a648a1fb210ebba81448e",
+      "raw_git_oid": "21194f68ec07f5f05c158e119748b178510a03af"
+    },
+    {
+      "path": "evidence/acceptance/2.7/backend-full-02.log",
+      "size": 301050,
+      "sha256": "48ac21a1eb7c71d4149922f0ad45ada5e97253220ff61aa90a486054e14c35fb",
+      "raw_git_oid": "84dc6a9291776a5d88570c13542ab5a7ab63b06d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/backend-target-01-command.json",
+      "size": 27137,
+      "sha256": "e9ac42fb5239a06dc5ecdca27ffcc72659331a1244612bb2a2c9c452c0677641",
+      "raw_git_oid": "a92457e943c9b792f338ecc1f6f874b742314443"
+    },
+    {
+      "path": "evidence/acceptance/2.7/backend-target-01.redacted.log",
+      "size": 88282,
+      "sha256": "b7c8fd228b87cb8a1c679daa198975c2f76919ba162d948441e34d284085b7c2",
+      "raw_git_oid": "bf1d5792e6a0e1dedd2900cc9281248f4d2e23c7"
+    },
+    {
+      "path": "evidence/acceptance/2.7/backend-target-03-command.json",
+      "size": 27967,
+      "sha256": "fc44660c750be184968f211b69e6fb9338558ee4d2c955f3b2ed8bbd96fb2cfa",
+      "raw_git_oid": "25bf17a68b0e733d19e01ea15aaa7fce5f53b863"
+    },
+    {
+      "path": "evidence/acceptance/2.7/backend-target-03.log",
+      "size": 38225,
+      "sha256": "e2a4aaaf0da48a230535979d98179fef89409b10546b8a945a5001aaa444b229",
+      "raw_git_oid": "b12c53ee876586be8140da5c81990e83ecbe93b3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/baseline.json",
+      "size": 2750,
+      "sha256": "ced069a872e659fb08d74e890509a4022e67b13791ba7937ab0a17b038f1a8aa",
+      "raw_git_oid": "062bdd48c4c5abbc39aba6a043a5dbb241e41148"
+    },
+    {
+      "path": "evidence/acceptance/2.7/build-01-command.json",
+      "size": 27040,
+      "sha256": "0de0034452187320dfec350e46e530138122bdfa55581d1612254342aa5dd995",
+      "raw_git_oid": "c83f6627118556b23136815547608c68666d887f"
+    },
+    {
+      "path": "evidence/acceptance/2.7/build-01.log",
+      "size": 409,
+      "sha256": "1ba936d285eeb981b7e5ab6f17a2cd58674869a39d5ac047fc72847928ebed55",
+      "raw_git_oid": "2ec6c4be2eb459f70ec755a7e9e002a502701065"
+    },
+    {
+      "path": "evidence/acceptance/2.7/build-02-command.json",
+      "size": 27764,
+      "sha256": "1d811d692dd068dd74dce6e5d66a28630705382f7d88a21dfd8f4998ff1e5a96",
+      "raw_git_oid": "883d4598ac7a699f8d0d64409eb94626419e3360"
+    },
+    {
+      "path": "evidence/acceptance/2.7/build-02.log",
+      "size": 409,
+      "sha256": "b17fe7a2a14eb621c12b2ef663a303fc0cbf5a00f2a49b9ae4d85b63099367a3",
+      "raw_git_oid": "be81b98927a211c5e10da8b974f47535e563025b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/build-03-command.json",
+      "size": 27764,
+      "sha256": "c117684353a7206ca39eed272d29a83f847f1d8bf4201529edb1b4c27990af1b",
+      "raw_git_oid": "73cc14b2e2cfba2ede7e00426bbd09fbe17535ac"
+    },
+    {
+      "path": "evidence/acceptance/2.7/build-03.log",
+      "size": 409,
+      "sha256": "55e3854a6f80320110a007a665a6e6bf2f94dcece53c33236b83f347f0481b08",
+      "raw_git_oid": "7b2bdf6fcc5688c57895e13644309187480bd183"
+    },
+    {
+      "path": "evidence/acceptance/2.7/closeout-01/document-increment-manifest.json",
+      "size": 2884,
+      "sha256": "df9a52e1979b91996cdd47bd90f1b5e46b3cc81e343cea61d4761e3598034cad",
+      "raw_git_oid": "426777a9485a7a34783673fe8f79d6de149d020d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+      "size": 897043,
+      "sha256": "79b151e48166043647ed33aa25ded1d11d824a838068f11f05a4d6def2907da0",
+      "raw_git_oid": "54b344f423484a10fc49594aa084b283aeba3fec"
+    },
+    {
+      "path": "evidence/acceptance/2.7/closeout-01/final-audit.json",
+      "size": 2330,
+      "sha256": "0931ef0d64649f035770c68207ba963b59c784cb2cf4e41636687d7d8a8ca40d",
+      "raw_git_oid": "95a63d8294c627015d45a76cff526771e19c2eb0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/closeout-01/manifest.json",
+      "size": 1430,
+      "sha256": "61db8820a41d1a30662269e07f0d93fcbfbe7e38c40da620b058b22c1c9b8a35",
+      "raw_git_oid": "7b9e9729a5c1511f5166757140656d05a087cc21"
+    },
+    {
+      "path": "evidence/acceptance/2.7/closeout-01/preflight.json",
+      "size": 6360,
+      "sha256": "8bdc18011ceea98fd784550caa4a0190b3c7af8f4f6ae0ea811b7c915bebb5df",
+      "raw_git_oid": "820ec2bb92ed5bb7a4c1d0535044fb1cf255da40"
+    },
+    {
+      "path": "evidence/acceptance/2.7/closeout.md",
+      "size": 4855,
+      "sha256": "12af31265926d326fa9fe767e99888dd98d1867cf4701e6719ac44e084312d0b",
+      "raw_git_oid": "a857d43c8e95699303df9f14fd13de22e7d69994"
+    },
+    {
+      "path": "evidence/acceptance/2.7/collection-final-command.json",
+      "size": 27877,
+      "sha256": "6ae06c13dac328a828b5d443e18fe4ec6d963af0d21eaa9729edeff29c16fec4",
+      "raw_git_oid": "fef089d1d665ecf91f1ac77c3d4c7ae7cecb8cec"
+    },
+    {
+      "path": "evidence/acceptance/2.7/collection-final.log",
+      "size": 85733,
+      "sha256": "4a104699a5ba10e6196fea33850fba98c908e6dfdbc6a4ae99daeddb2b01625d",
+      "raw_git_oid": "cf84665dfb2552c5f38029de888cb29c4b80353b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/commit-paths.txt",
+      "size": 38102,
+      "sha256": "f4df07d2aa425beab8e8668953d480b2301c4d66aa55dbd087684a7f4879d775",
+      "raw_git_oid": "67e592dc5022129c6be87db00578a3279f4d1de2"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01-command.json",
+      "size": 27904,
+      "sha256": "e1c90757230e6d51ed4057965eed29633f5f704fc72c21151b275711f881b911",
+      "raw_git_oid": "b1a54470e5820c75f47cf273cd33fb074a13f9df"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01.log",
+      "size": 64,
+      "sha256": "6d06888edb1d1e7c597489b5de2863325edf41aaa00e904aa915ee119c7ab1a9",
+      "raw_git_oid": "8835e21b1f68961df25540baeaa11c15a1851d03"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/bootstrap-head.log",
+      "size": 1111,
+      "sha256": "7a605c0e609c2d2f4315645cb209ac6b54df62831c58359bdcdcde2751a799c7",
+      "raw_git_oid": "1035fdf2710666c4162cacdedf54fdd9d1757a25"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/correction-extra-apis.log",
+      "size": 532,
+      "sha256": "df2beae6616326d564ea82185b155511fbf60e5ac1fe8e152aa5a4f98baf48ad",
+      "raw_git_oid": "d1c1e56daa5e03bff490aab6521f2be1b41970ca"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/edge.log",
+      "size": 347,
+      "sha256": "64eeec3c51c98407ac38a13a526c77de982621284f1916d00930b59f48e2756a",
+      "raw_git_oid": "b03a7b660c07d2ef1d7d928229009ee65a60803d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/edge/late-GET-false-false.json",
+      "size": 440,
+      "sha256": "dedbaf35178e4b3d3b59206564bf61216a5057279c634cf251b20ffbf897fbef",
+      "raw_git_oid": "0c191956c67cda9a8a98c5c10fcf1b31d0f4a5a4"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/edge/late-GET-false-true.json",
+      "size": 444,
+      "sha256": "17896d1c7e98ddd0fcf3ec22d8b543a26c9ffd1aabc8a7a459a763f7afe71325",
+      "raw_git_oid": "14a1308b7707040a9ffba1782934e59f09bd56f3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/edge/late-GET-true-false.json",
+      "size": 438,
+      "sha256": "0729f02d2a018f2bc2066f50c5aa18c836b632a732cb3672b1d47377683f2dd6",
+      "raw_git_oid": "aceaba380eceb85a805688e0f94bd33a56b38d61"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/edge/late-GET-true-true.json",
+      "size": 442,
+      "sha256": "7a4e467f20ea440fe9831d69645aa93003c5c676b502fd79cc12b4942ff2a291",
+      "raw_git_oid": "695ecdd7e117bccefb11e2570099cf9c18e9a7d8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/edge/late-PATCH-false-false.json",
+      "size": 444,
+      "sha256": "190325f8d17d160cdea53bd319e9399b15871d2d78202d060eff149c1599d547",
+      "raw_git_oid": "fa41b7f0fc980c2fe646027316291c95f1f94a48"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/edge/late-PATCH-false-true.json",
+      "size": 448,
+      "sha256": "cd27478b9d9b9d4c5c657f3a1338ac6982d600083f2406005acf613df63b9a18",
+      "raw_git_oid": "caf776f165b3950c72601ea9b387c0ce2a1dd1d8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/edge/late-PATCH-true-false.json",
+      "size": 442,
+      "sha256": "7c9dcde97386d78d89bf37562bbbf004c32cf2343ed5c797c5c8a80a5d570256",
+      "raw_git_oid": "d599590cf4e2b0a26ccaf0ecb065f75de222ffa7"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/edge/late-PATCH-true-true.json",
+      "size": 446,
+      "sha256": "ae31b3ceb364c6260fec042b3251f34f1a02aef275e6e1de1c372e8202b0d2d2",
+      "raw_git_oid": "bb76b009f682a00120dfbd769cde3a1dc0c1bf1b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/edge/normal-error-recovery-focus.png",
+      "size": 184116,
+      "sha256": "af46ae257aa3203925edfdf60802cdd5345c22645dd893f5a8c48b5ea8ef775e",
+      "raw_git_oid": "7696f0e07fbe0d1b955725e6fb637e7fc6a5d1fb"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/edge/result.json",
+      "size": 1809,
+      "sha256": "9d8ae73078a886a4697508e20184b06f093f536ed4a17bd47c6afde0a2976877",
+      "raw_git_oid": "44a42a27aa64e0adb0e492dd3aa7ac9b229373b0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/normal.log",
+      "size": 84,
+      "sha256": "62596a4ca7a061589be4397b0f58441c5b80c487f5efe57db079c03da7c59240",
+      "raw_git_oid": "74d8bb7b9c1f529e5f9736c8467bcf22f414edf9"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/demo/seed-original-apis.log",
+      "size": 507,
+      "sha256": "47b7b09f9478e469db52cb3da88a5e1cc0e0ef6873e7c7cac8261fadaa6614c3",
+      "raw_git_oid": "65ae1cd103c3286470e4ceceb4270316d0bbf07e"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/bootstrap-head.log",
+      "size": 1111,
+      "sha256": "5e47b312470920c9c4e628689428bca5e55963e0650a18c9b7effcc807711916",
+      "raw_git_oid": "e51f8463ed1c99ea31892412899b1cc1f4f18ae2"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/correction-extra-apis.log",
+      "size": 532,
+      "sha256": "80b0d7940da8500745009d64b49209d6365cacedbb9e88e7e08a8a62c684b5fc",
+      "raw_git_oid": "9cfaddfbbd1783e5e43c9bd615e515a2d11298ad"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/edge.log",
+      "size": 354,
+      "sha256": "7939571e2592f40ab89fcb7232fc7a696ed907f25baf35dc28462dcc8fd669f9",
+      "raw_git_oid": "325c7214357900cebb33b27c89184a36b05ca38e"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/edge/late-GET-false-false.json",
+      "size": 440,
+      "sha256": "dedbaf35178e4b3d3b59206564bf61216a5057279c634cf251b20ffbf897fbef",
+      "raw_git_oid": "0c191956c67cda9a8a98c5c10fcf1b31d0f4a5a4"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/edge/late-GET-false-true.json",
+      "size": 444,
+      "sha256": "17896d1c7e98ddd0fcf3ec22d8b543a26c9ffd1aabc8a7a459a763f7afe71325",
+      "raw_git_oid": "14a1308b7707040a9ffba1782934e59f09bd56f3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/edge/late-GET-true-false.json",
+      "size": 438,
+      "sha256": "0729f02d2a018f2bc2066f50c5aa18c836b632a732cb3672b1d47377683f2dd6",
+      "raw_git_oid": "aceaba380eceb85a805688e0f94bd33a56b38d61"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/edge/late-GET-true-true.json",
+      "size": 442,
+      "sha256": "7a4e467f20ea440fe9831d69645aa93003c5c676b502fd79cc12b4942ff2a291",
+      "raw_git_oid": "695ecdd7e117bccefb11e2570099cf9c18e9a7d8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/edge/late-PATCH-false-false.json",
+      "size": 444,
+      "sha256": "190325f8d17d160cdea53bd319e9399b15871d2d78202d060eff149c1599d547",
+      "raw_git_oid": "fa41b7f0fc980c2fe646027316291c95f1f94a48"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/edge/late-PATCH-false-true.json",
+      "size": 448,
+      "sha256": "cd27478b9d9b9d4c5c657f3a1338ac6982d600083f2406005acf613df63b9a18",
+      "raw_git_oid": "caf776f165b3950c72601ea9b387c0ce2a1dd1d8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/edge/late-PATCH-true-false.json",
+      "size": 442,
+      "sha256": "7c9dcde97386d78d89bf37562bbbf004c32cf2343ed5c797c5c8a80a5d570256",
+      "raw_git_oid": "d599590cf4e2b0a26ccaf0ecb065f75de222ffa7"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/edge/late-PATCH-true-true.json",
+      "size": 446,
+      "sha256": "ae31b3ceb364c6260fec042b3251f34f1a02aef275e6e1de1c372e8202b0d2d2",
+      "raw_git_oid": "bb76b009f682a00120dfbd769cde3a1dc0c1bf1b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/edge/normal-error-recovery-focus.png",
+      "size": 184472,
+      "sha256": "64b0502dd9e0851f3d2c1bc57766c21a89cb94a848224d31af462ebde1743897",
+      "raw_git_oid": "b8efc9abd1f62ebeeade4a3038636fbdd6b52105"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/edge/result.json",
+      "size": 1809,
+      "sha256": "9d8ae73078a886a4697508e20184b06f093f536ed4a17bd47c6afde0a2976877",
+      "raw_git_oid": "44a42a27aa64e0adb0e492dd3aa7ac9b229373b0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/normal.log",
+      "size": 84,
+      "sha256": "6a1c8fc28c79ad7aabba2fc469edca95dbec516305609f0c117771f1fbd902a8",
+      "raw_git_oid": "abc85576ad93e6230a0d94843b7bf0725a57163b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/seed-original-apis.log",
+      "size": 507,
+      "sha256": "0a439713be841c9799c27038a117085fac8525fe682e1577dc6b381838ab4b9b",
+      "raw_git_oid": "27eb8d78cb9c36bb628b2d36d4c6481bd2cf8263"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/development/vite.log",
+      "size": 139,
+      "sha256": "6cb90173c76beff9fabb0df2b5bc0558fc309ef3da240e85b82f36e4dbfeef9b",
+      "raw_git_oid": "21ff0c3fea945ce7adbe9b248563b3e231be7ee1"
+    },
+    {
+      "path": "evidence/acceptance/2.7/correction-focus-regressions-01/results.json",
+      "size": 34472,
+      "sha256": "83eb61609388acd24594a4fbaf1b76fe3388c77952aeef4332461e289a28c746",
+      "raw_git_oid": "53a26bf83d8f4cd4b554e36645a0f95ff9f21b0f"
+    },
+    {
+      "path": "evidence/acceptance/2.7/delivery/documents.patch",
+      "size": 21176,
+      "sha256": "dfd1006c2a7a9068265c19453da2d791a01cc1c0eaf604285384361fe481aed9",
+      "raw_git_oid": "9e9af045631a90a562bc72ef7747302321d803b9"
+    },
+    {
+      "path": "evidence/acceptance/2.7/delivery/evidence-manifest.json",
+      "size": 79408,
+      "sha256": "e39ee6761f26f3532a2c58a0d4f1c7b9ff0ac1d1872bb65c4447af33677040f3",
+      "raw_git_oid": "3a9955abee83ca5be42dc22e5746587091b45708"
+    },
+    {
+      "path": "evidence/acceptance/2.7/delivery/manifest.json",
+      "size": 53912,
+      "sha256": "ffa17094ee2d1bf1e3667617ea3beca8aad8a5c8a53bb4f71f3df7d71fc49977",
+      "raw_git_oid": "25632135ef6b241ecb6eb85f15355b5439f1cfeb"
+    },
+    {
+      "path": "evidence/acceptance/2.7/delivery/source.patch",
+      "size": 113266,
+      "sha256": "b1e9fbcc5b1abec26e16af505b8c5c1ee75a936005f9b985931f41aa6889b9b8",
+      "raw_git_oid": "7feca92b0a32d892871ebb0723d227ff263478c6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/delivery/status.txt",
+      "size": 1382,
+      "sha256": "2f6658c5d04c15ebf0100f051ce02d9e9834756fb2ed58c18b6eb27c9a0ce871",
+      "raw_git_oid": "c1e8b04b572cfdf7e2857c248a711d40fa466e8b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/failure-history.json",
+      "size": 5480,
+      "sha256": "1bd4babf705401eb9d33e80947063df92bc4732d96bc963f8709df8055c94285",
+      "raw_git_oid": "64418ab5cafe3f8fb3c0fe4237a7e8ff5a0d2a29"
+    },
+    {
+      "path": "evidence/acceptance/2.7/final-audit.json",
+      "size": 3549,
+      "sha256": "8ec5e4653f4afef9a59060e7cdb86f8586dfc991c49b772dc94d564e8494f8ff",
+      "raw_git_oid": "535efb515c6f6ee947c5bafb57c21d09d152db7b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/frontend-01-command.json",
+      "size": 27027,
+      "sha256": "fa1be660e36f981a4a1de80820cf79aebd5485300ba19c6acd7a2cf346b36619",
+      "raw_git_oid": "571cad9460dfdba1164d0e91819228696e56bcd2"
+    },
+    {
+      "path": "evidence/acceptance/2.7/frontend-01.log",
+      "size": 51625,
+      "sha256": "47ac7eda369d47ab15374520991c0d3c65e10372cee87a50eaff4512dad45478",
+      "raw_git_oid": "1b4a77c2e1e273e3e6dc06dfa54fea79f768f2d7"
+    },
+    {
+      "path": "evidence/acceptance/2.7/frontend-02-command.json",
+      "size": 27027,
+      "sha256": "a26ac32305c09a5bd7a4d372f6b1706daad28e0bfcb213a5b60c3bf37564af8d",
+      "raw_git_oid": "0e787176da3b7ff3f91a3e75e36fce021f3e5dc7"
+    },
+    {
+      "path": "evidence/acceptance/2.7/frontend-02.log",
+      "size": 42028,
+      "sha256": "ab0439d7d53ac48221dca60406f2a5c00ca781ce249f5646360929d4a2f5d73f",
+      "raw_git_oid": "f88ecc852b0aa210022175d860e0156bb8c48efa"
+    },
+    {
+      "path": "evidence/acceptance/2.7/frontend-03-command.json",
+      "size": 27751,
+      "sha256": "f910e48c5b07b285738a6d2086b25a4c56c7a7ac7a1044ecf999b86cee2067bc",
+      "raw_git_oid": "2cabe2118b93aaf04b8db514e21629de30ff2d25"
+    },
+    {
+      "path": "evidence/acceptance/2.7/frontend-03.log",
+      "size": 42299,
+      "sha256": "cacd8b0d0511030cb0ff0bd1ba7e7415508d81d921f0ada71d14a6af896717f0",
+      "raw_git_oid": "b74c8ce94d4c0da26eda131c7f73ea3d46cf5fac"
+    },
+    {
+      "path": "evidence/acceptance/2.7/frontend-04-command.json",
+      "size": 27751,
+      "sha256": "417ad38f4dd8220f9b732a3dbe4a08fdb0921cae47c7d3f80414821a73928ddb",
+      "raw_git_oid": "581e85abd7022a745918425ec005f84fd83e6795"
+    },
+    {
+      "path": "evidence/acceptance/2.7/frontend-04.log",
+      "size": 42404,
+      "sha256": "b4ff4c7887ce796fdb1925db1e21cb283abb2ac601bb975ffb20f7ddaca4cb1e",
+      "raw_git_oid": "a99a0f6a42d38a88fdc322a083260c87ab522bd1"
+    },
+    {
+      "path": "evidence/acceptance/2.7/git-delivery-preparation-history.json",
+      "size": 1305,
+      "sha256": "2a7edbef6664b238912a3b3b42111920ccad333332d4fa0abbf9b1fda396c080",
+      "raw_git_oid": "926747df11e454ffb05546ac42689859fd8601bf"
+    },
+    {
+      "path": "evidence/acceptance/2.7/git-delivery-redactions.json",
+      "size": 875,
+      "sha256": "8e241acb842d8dad5e8f5fa19b1904e65614fd2f7a20d8a1d6ce12cf6a84fb95",
+      "raw_git_oid": "b371ce0cf15881443d80b913ba123a754de79421"
+    },
+    {
+      "path": "evidence/acceptance/2.7/git-delivery.md",
+      "size": 13577,
+      "sha256": "5527a14e0cdcaf3740fe9ae54b44c136973f97422540567ea5a912a2cfcd5b87",
+      "raw_git_oid": "564d6f8e223af994fdcbceba8417e3890678e6e1"
+    },
+    {
+      "path": "evidence/acceptance/2.7/independent-review-request.md",
+      "size": 3142,
+      "sha256": "8d8e2f960dcbf5ee0f470ec03efcb626dd3f9930cc4be51b6cd33dcc95aeb0dd",
+      "raw_git_oid": "f4b0bd0d236366597625c153b474e1e61ebb35e7"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-check-guide.md",
+      "size": 7119,
+      "sha256": "0104733f5d86a0d4f2dbf93f60aeee388fd4d6c8e26454584020224a642949ca",
+      "raw_git_oid": "1127708392f85867972bb7523126d1499ace7097"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-preflight-01-command.json",
+      "size": 27894,
+      "sha256": "3789481092e4c2d2cc2272cf788b785d9595350bd42b4fae7193f31dec646f83",
+      "raw_git_oid": "9cee139d74336a5b8b37cb2ef1ea7157d08dda20"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-preflight-01.log",
+      "size": 143,
+      "sha256": "2597066d1108fcda323ecdf6b128656b9102de7370ec0d3c322fe4ba35b3d81c",
+      "raw_git_oid": "69b07f7f23e21a30d17118f8905b83dd206e319b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-preflight-01/commands.log",
+      "size": 532,
+      "sha256": "c8bc24c90a97c7ba65dd3d0756d5a1a4ca1d2c9d0e1f1941bf597790978829c4",
+      "raw_git_oid": "5c1c782336bbc193a16af0b86146ddf779bffc0a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-preflight-01/result.json",
+      "size": 16062,
+      "sha256": "d3bde7a3fe7cbbd4c23ac3ea4b9a110e7c9987e5f896c57d933804db0dff4839",
+      "raw_git_oid": "0a927afd764b820b94674443605198c826f491ac"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/PROGRESS.md",
+      "size": 6120,
+      "sha256": "76565b7b6f628145b49069cd71b0f518f0c9f5d5428fca370202f0724efed044",
+      "raw_git_oid": "cfd7fac34d1a698a3aa88505819277518b2c7415"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/environment/after-cancel.json",
+      "size": 7682,
+      "sha256": "8b82b5cc17f0180b4fdfa345de67c7d2c0adcf08e6e8f4d9dc35f82a9922f8bf",
+      "raw_git_oid": "fdfd2011c263a472e9cd198ba5db2e3659de093b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/environment/after-disable.json",
+      "size": 7921,
+      "sha256": "6d58e0f190420b7fffb0c979ce6b003066718f677d7d054e0b734bc2ef868455",
+      "raw_git_oid": "491e8ff6205e0c32a8e67c62da2b83987c3e0d0a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/environment/after-member-update-and-description-save.json",
+      "size": 7910,
+      "sha256": "94755558a9475212cf554701fa9b4e7b2d4f0bb125512adfa13513c4c9b4b87f",
+      "raw_git_oid": "a5b3df06ad14a5a17cf7a66b4761125e765be52f"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/environment/before-human-restart.json",
+      "size": 8008,
+      "sha256": "2a67e42cddfc3deb157824854410fa70f776e2fb1d8e95e90006833a75fe1f98",
+      "raw_git_oid": "f1d0b8831882fd2943c7467c0f4f3af4e68875cc"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/environment/commands.json",
+      "size": 730,
+      "sha256": "c37c1ead1eaffa29ea6c77dcb8d671b58b24807e003051f74f03527f07f9b4c7",
+      "raw_git_oid": "34b2aee418fe4cb0fb28f49bb8364868fb8c1a6b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/environment/final-readonly-audit.json",
+      "size": 8770,
+      "sha256": "f1a9005109957e26ca2c0e3d1073e97fbd5039c31ae0b4b133c470ead1579020",
+      "raw_git_oid": "be72890d80d7d9f8046a148fd91897f0b6dc73a9"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/environment/preparation-check.json",
+      "size": 592,
+      "sha256": "16fbba3e3d57c8128952db12e7bacb5f2db831c5af295b2a9bffb54d022c2f83",
+      "raw_git_oid": "9e0197d358a9af5587a11595ecfbb813709363d5"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/environment/ready.json",
+      "size": 8448,
+      "sha256": "5d2ea122ff4ce3e7522d5d1284b34f0d33455a9c36c4ffcf9d60043a9463a22c",
+      "raw_git_oid": "8c0646fe7f3528715ae30d904145030502f5a0c8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/environment/windows-opened.json",
+      "size": 320,
+      "sha256": "4648b7a482e7b128170c28f14b098f21bf8aef2a7f8f85b016e138a2df6cb627",
+      "raw_git_oid": "002207c9d6772febc4e54ec03f2bc5cc73246f50"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/feedback/batch-01.json",
+      "size": 329,
+      "sha256": "bc14f22e15b945189699e1fe692770e9742dc23fc0a4ede307a21a92d7cf630b",
+      "raw_git_oid": "15f8fb461df7d51847da4bd6de5a302a26e2a2b0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/feedback/batch-02.json",
+      "size": 423,
+      "sha256": "380fd4748dd0dd0ae6d0dde0b7016892cd33dff5709debdb1293889ddbe9d10d",
+      "raw_git_oid": "049bd9bc4e0f92a3bacfca8bbebef9d63c91defe"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/feedback/batch-03-partial.json",
+      "size": 901,
+      "sha256": "b9a5dc0426bdd8330b822a0ba05937504c99cbc231add78dcc9c0a232ea2f60c",
+      "raw_git_oid": "51db771b723a6f6997782ea09164b6f13516aa7d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/feedback/batch-04.json",
+      "size": 362,
+      "sha256": "786614fa2927728cf097bf33f49cbb19df6f30aeefc153d57927ad31d08be1c8",
+      "raw_git_oid": "4262ee9d729533b2ffb5c59fa37076bce65af6f4"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/feedback/batch-05.json",
+      "size": 713,
+      "sha256": "d4f4cfc3619bdb3385feb922ee1c4ad13f86bdf85983abb416c5b7132cdaf544",
+      "raw_git_oid": "267be1fa71a2d08a0b70016a9cbf98ad9798d26e"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/feedback/batch-06.json",
+      "size": 273,
+      "sha256": "e6dff0f3315d35c05854153d9a9ab9a0ceae965932428c73ee28b9fe9e1d169b",
+      "raw_git_oid": "daa0531659e40d42756ed703401d99f1499c3800"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/feedback/member-location-02.json",
+      "size": 1999,
+      "sha256": "807d12b81c1003e54ad512caa4b06a41870ddf48db6cb19edeb4898d0a0765e7",
+      "raw_git_oid": "f28b14407bc3e26cff8aaddbf583b4bf4a1e72df"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/feedback/member-location-03.json",
+      "size": 533,
+      "sha256": "7efdf187edbfe96d70bf2beefa6831250f430e689354b947db9e3ff1a12ce90b",
+      "raw_git_oid": "50437c74ccd1cc2ad872555159fe43cbbeaa3511"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/final-acceptance-summary.md",
+      "size": 11032,
+      "sha256": "2f81c68655b066f3a29ff3b9aa6ed7f1a4acadc2f82fb046e34fd0e3c567ce61",
+      "raw_git_oid": "ddf4fea60d82b32719d7878975c6ca9a15f1e0ea"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/manual-results.json",
+      "size": 4103,
+      "sha256": "d995506189b4a926a9c96e681b0625a93778e421e34b72615922459755636b38",
+      "raw_git_oid": "f5181ba709febdf2de24742b06dccecd3615a105"
+    },
+    {
+      "path": "evidence/acceptance/2.7/manual-session-01/session-manifest.json",
+      "size": 4719,
+      "sha256": "b9588c4dbdf219f73bb0246e5a0f2779b53ae29e240749ab4efe8d3e33bc7444",
+      "raw_git_oid": "97396b3a5b33a84812840f9245aa9139898f9243"
+    },
+    {
+      "path": "evidence/acceptance/2.7/report.md",
+      "size": 13187,
+      "sha256": "d71d4fb18b92829c9cba263ab63151003983518471653d06756b024752e7fb0b",
+      "raw_git_oid": "c23a124e65a66ce5c91d8499aaeb98e5892e408b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/revoke-contact-04-command.json",
+      "size": 27959,
+      "sha256": "c1a8c87f51b074a64f6540d7ab9558df172499a17300c6d3b813db1598e3f52e",
+      "raw_git_oid": "751bc957407f1114a35f7e7f44dc5fcc36d20c2b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/revoke-contact-04.log",
+      "size": 5786,
+      "sha256": "f36ac45c652bb87e3429e26f367d30de0422478ec78dc5789340c0ed513d1e4f",
+      "raw_git_oid": "c3d9448fd5458b90b3a77106160af8831c678367"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01-command.json",
+      "size": 27876,
+      "sha256": "249618958bc4dfaf402e64cb2e7bd3d6437bcb9972a884e55a56ad9677232ec4",
+      "raw_git_oid": "b47cd448fa0999dd8091fb4359c01c42a0d0ad70"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01.log",
+      "size": 57,
+      "sha256": "553a7f5ed4bb08e891cb13aab44d3fff086e4a890b7a664a45b48aab52974fdf",
+      "raw_git_oid": "8e41429ef8af830660a21ba8477b051be87a7782"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/bootstrap-head.log",
+      "size": 1108,
+      "sha256": "ec1fe7614fabe333e8ef137379f3e98044d26568ac8618bc2445e382192ef6a4",
+      "raw_git_oid": "cda62c3a8a9960f5cafc416791f0e78381bd5b3a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/disabling-extra-apis.log",
+      "size": 541,
+      "sha256": "37b52cb155f611ae1b79b579cfc18e82efc296ada790e8bfd29fd32d2cfbda9a",
+      "raw_git_oid": "3222c26711da6d6412c6f875f9c03be1b8d793a3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge-restart.log",
+      "size": 400,
+      "sha256": "9236469edd7750d1e31c52f9772aa465e0d8e1bf06545aecf609ff749cbe085d",
+      "raw_git_oid": "1f638926b8a0a773d2b631ba6f3a045ae6498fc7"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge.log",
+      "size": 390,
+      "sha256": "4465b111982ccd33237eb39e70fc73887a17402d2f0a487ba11652ca365639fe",
+      "raw_git_oid": "e8d4c3493a97896daa38a9b0f4acdfbe33e7db43"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/after-disable.json",
+      "size": 7180,
+      "sha256": "8e5f61c7a19a474eea0a55964e1da4d50c1476e185923511f6becb6d93a110ff",
+      "raw_git_oid": "39b0fc843345adfc343d4512e6492dffc52a444d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/after-disabled-correction.json",
+      "size": 6792,
+      "sha256": "7b42acc143e981fbb13407292fdb50ceba603d0902cc93b128eccd46d6e37970",
+      "raw_git_oid": "44ce70347f06a3147abc04ce5ce134da33f973df"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/after-repeat.json",
+      "size": 7180,
+      "sha256": "8e5f61c7a19a474eea0a55964e1da4d50c1476e185923511f6becb6d93a110ff",
+      "raw_git_oid": "39b0fc843345adfc343d4512e6492dffc52a444d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/before-disable.json",
+      "size": 7052,
+      "sha256": "e9bf2db19ccf1db94bf6ea87494f26a7ce249f90292d34fb1b8b76ca072c9f06",
+      "raw_git_oid": "e2d1270efe301368e191e0538ff0f29e7a29518d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/final-state.json",
+      "size": 10715,
+      "sha256": "699f6a51c0202e86ffe9d404c30025719860431d27a7c1313a37b80d43d6d8b6",
+      "raw_git_oid": "d63e3e0ff76a5a28cc972110611c4db7d93fa4ba"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/head/confirmation-1280.png",
+      "size": 245036,
+      "sha256": "e34384fce5cad1a5080a3d6853da695f6e132bec89393494c27d17022320344c",
+      "raw_git_oid": "75c59ffba2c333f26502e6a35beed7bc38c09908"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/head/confirmation-1440.png",
+      "size": 254254,
+      "sha256": "605e96273f521c13ad78de01974b64d67cf2fd0bee19b0c51f397ad0b0f85a33",
+      "raw_git_oid": "50adfb163a460e28d2e7552282c2f1ab1cabb533"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/head/confirmation-640.png",
+      "size": 208185,
+      "sha256": "908ac3abd20df7730f1c4d7d6dc999a8c6641a1ffb622727857fde7f0333a21f",
+      "raw_git_oid": "8ec98aa1c7f801166003503d00bb9578c522272b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/head/confirmation-900.png",
+      "size": 230350,
+      "sha256": "fc77ac13a541fec82e9183287053ebaf35c11b7232c2acf9a97d57099bffd35f",
+      "raw_git_oid": "6f6d980127018b8e65777b714c38c30628ee9f68"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/head/restart-disabled.png",
+      "size": 452994,
+      "sha256": "d842e9e5a85e1762c35a4ffaeab202f50db2d63bd0445651ab5f007309d3e0de",
+      "raw_git_oid": "24fb2a5880d2fa094506c9a06deabd701706949b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/head/unknown-current-facts.png",
+      "size": 175203,
+      "sha256": "415f177b8e3baa5de3e329293a651b088b8202caad3ff66822d191e1576e78f4",
+      "raw_git_oid": "90e2703227817344c6e73384f1f626661d02f1b5"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/late-GET-false-false.json",
+      "size": 1342,
+      "sha256": "957a60625bf56b8058abd4aac46c49336b68c381350a48e199d3f4c3dafe13e6",
+      "raw_git_oid": "2d9c2ee66b673918c419fd7a00bc3ae2007d9893"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/late-GET-false-true.json",
+      "size": 1375,
+      "sha256": "74f9f3ec209783e3a205ccf6d758d654f7d7ffb45109652c883100bbbf45bf0e",
+      "raw_git_oid": "d623b35d3dd9de48e881539215a9812b18aad780"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/late-GET-true-false.json",
+      "size": 1341,
+      "sha256": "958ed765e0fd2654211f8a989076861a56dd75cb358848d3cddbb2f3fbbe3262",
+      "raw_git_oid": "7801d59a239288282c09006555b7fdde32fef3bf"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/late-GET-true-true.json",
+      "size": 1374,
+      "sha256": "d4d3f16c3716b70ce5d79733157ee2b2beb9d3a6e5a326ea5cbe75dcedfb5e86",
+      "raw_git_oid": "08c1ee0b4fa9a7294606ba3dd8925e3d8f7c3e61"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/late-POST-false-false.json",
+      "size": 1347,
+      "sha256": "230dee9d01372bc9d3ccf4407b97d0aa248ad8d715c9296b53011b61dc05c7e2",
+      "raw_git_oid": "924b61751ae4b1f75305f0a17f66eb7cbe014c1c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/late-POST-false-true.json",
+      "size": 1554,
+      "sha256": "18c592acdb435ba21ed875e584c3c325576c3ac0d4e2cf657d9670ddeb3aa744",
+      "raw_git_oid": "8b136d18ae5506931499674359e050361a645b9d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/late-POST-true-false.json",
+      "size": 1344,
+      "sha256": "df72bd65681e4d5d3f0b3f0eca1eafe7622c675386deac6aa612219b17624278",
+      "raw_git_oid": "1d860e16bbd0d27b63fa0627228dbcaad27bb6d2"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/late-POST-true-true.json",
+      "size": 1551,
+      "sha256": "e8ec94e063a9e63f42369711092891727ba485d81034d06ee28da7c1386ffe41",
+      "raw_git_oid": "8aab481946ffca274194af52896c323cf94f5fa6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/restart-state.json",
+      "size": 10715,
+      "sha256": "699f6a51c0202e86ffe9d404c30025719860431d27a7c1313a37b80d43d6d8b6",
+      "raw_git_oid": "d63e3e0ff76a5a28cc972110611c4db7d93fa4ba"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/restart.json",
+      "size": 373,
+      "sha256": "06de25c226ce61d018271e81354c2874bd48231cf2d3eab85098aa787e28d404",
+      "raw_git_oid": "50f2d1634fae5dab0030ef224843d7a3c66d1446"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/edge/result.json",
+      "size": 903,
+      "sha256": "683cb94121faf57bd3b2f966cfae63bbe7baec2fff00f0feee4c2a6dc6a01e73",
+      "raw_git_oid": "5ad51da5568dceb1a3e3e9446551338f4262d218"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/normal.log",
+      "size": 84,
+      "sha256": "df4b5a2a1384d73d7e6632e3ad03686ac0f781694b481a0571d451e367aa106b",
+      "raw_git_oid": "750af72edc16288812d82d01bc1fd7213761e988"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/restart.log",
+      "size": 84,
+      "sha256": "5811ba7011686d0019f1de6b119aff98d8fa203eb74530e5c7c25681a126fcc2",
+      "raw_git_oid": "dbbd450dc1c2b255d215342152a4cf7ddb9230f6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/demo/seed-original-apis.log",
+      "size": 504,
+      "sha256": "ada59161cdc951c3ea839269a5b8e8c885f4d874a866b385528afd8ae1ee51c2",
+      "raw_git_oid": "58a334d9157910732841e4325ae4ea284a263209"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/bootstrap-head.log",
+      "size": 1108,
+      "sha256": "15782f8ee737f4f6c928d2f335f01355904e0100b85763461cf600753f176643",
+      "raw_git_oid": "619d3216bf95bdadf1ff6bc5dc6e3e824be3d3ad"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/disabling-extra-apis.log",
+      "size": 541,
+      "sha256": "ea1ebd90f7070ea345dca695d940e8f2cf9c4442fa4d7a942a781eb59b91d218",
+      "raw_git_oid": "d482974b027ee036eafac20cee837f0a1327696e"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge-restart.log",
+      "size": 407,
+      "sha256": "62310c9c84b0cf5ffc8950961987ae10897786b77e8cd0d412506871e9d90de0",
+      "raw_git_oid": "3ac614f273fa23b6950b8f14395749805da06f77"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge.log",
+      "size": 397,
+      "sha256": "b4838c1473dd400d15b3c6b02572c60fad88b80f0589af8e3d39c07b70c7931e",
+      "raw_git_oid": "cbf04b25873e6707e7a0747da6d8467bfe7baf05"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/after-disable.json",
+      "size": 7180,
+      "sha256": "e942d76060ffb7d8e6cc5b78647b4619d3f3d0bfe6361021de24f51a35e61846",
+      "raw_git_oid": "149dd465cfd524c1c7f19b7577bb591c923e7bc9"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/after-disabled-correction.json",
+      "size": 6792,
+      "sha256": "7a5e14c034a2bb011598c7403b498817747302134db76eafdb11c2fc93ec0b19",
+      "raw_git_oid": "567f2a40a6ac74632de16f572ded794c4b748349"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/after-repeat.json",
+      "size": 7180,
+      "sha256": "e942d76060ffb7d8e6cc5b78647b4619d3f3d0bfe6361021de24f51a35e61846",
+      "raw_git_oid": "149dd465cfd524c1c7f19b7577bb591c923e7bc9"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/before-disable.json",
+      "size": 7052,
+      "sha256": "8124140a46c2c5f7652fca8d37ffb1cf11235ba25b734037579eaca1a8ec1c9e",
+      "raw_git_oid": "bbb0651f81d94604aea13afdac6ea7a43e284516"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/final-state.json",
+      "size": 10715,
+      "sha256": "b49599f686ea8e6fc1b425622488157b9d5ccf2a42d24ba12dd709ad5b7f2dd1",
+      "raw_git_oid": "4732536d9f285bd05ced74bfc947c05d9bb791ad"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/head/confirmation-1280.png",
+      "size": 244837,
+      "sha256": "ea216504dd88a52802ec41200243a683e411d4439b2ea260a77c4ff4940c38d5",
+      "raw_git_oid": "3464752e99a524e180868fe8c4bafa9630ca09b4"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/head/confirmation-1440.png",
+      "size": 254082,
+      "sha256": "5b336acbe9d54bf12f9a635927292b06cab10297eb8384f12e06536026a3c3fa",
+      "raw_git_oid": "9a117c7c94409830ea7258da4f4850b926f839d1"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/head/confirmation-640.png",
+      "size": 208019,
+      "sha256": "db703017575b427f7290d9e75a25a2801006d1ea5cde42defabb45b0ae08d804",
+      "raw_git_oid": "0feb3b7a8261f0f7cd14625effff968e87486031"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/head/confirmation-900.png",
+      "size": 230180,
+      "sha256": "0a061ad0929493d740a627129234e25c7b07151c9c1f2c75bab126019bba65d5",
+      "raw_git_oid": "f8a638bb82221526cd8177816f5d4a612e0fa3f6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/head/restart-disabled.png",
+      "size": 453410,
+      "sha256": "3bd3dee366bbfb97f40c9feb32b68ba8c77b9c5af178f6827729d7362a83d638",
+      "raw_git_oid": "bf5b276cae5490d4206a2508e184977f3bfafafd"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/head/unknown-current-facts.png",
+      "size": 174963,
+      "sha256": "cf5b4f2fb55e9b9abe41dffbdd6190c9104ba1194f667427a8a21f86a2db3847",
+      "raw_git_oid": "df4086970937c19c004469457bc08643c5881792"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/late-GET-false-false.json",
+      "size": 1342,
+      "sha256": "957a60625bf56b8058abd4aac46c49336b68c381350a48e199d3f4c3dafe13e6",
+      "raw_git_oid": "2d9c2ee66b673918c419fd7a00bc3ae2007d9893"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/late-GET-false-true.json",
+      "size": 1375,
+      "sha256": "74f9f3ec209783e3a205ccf6d758d654f7d7ffb45109652c883100bbbf45bf0e",
+      "raw_git_oid": "d623b35d3dd9de48e881539215a9812b18aad780"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/late-GET-true-false.json",
+      "size": 1341,
+      "sha256": "958ed765e0fd2654211f8a989076861a56dd75cb358848d3cddbb2f3fbbe3262",
+      "raw_git_oid": "7801d59a239288282c09006555b7fdde32fef3bf"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/late-GET-true-true.json",
+      "size": 1374,
+      "sha256": "d4d3f16c3716b70ce5d79733157ee2b2beb9d3a6e5a326ea5cbe75dcedfb5e86",
+      "raw_git_oid": "08c1ee0b4fa9a7294606ba3dd8925e3d8f7c3e61"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/late-POST-false-false.json",
+      "size": 1347,
+      "sha256": "230dee9d01372bc9d3ccf4407b97d0aa248ad8d715c9296b53011b61dc05c7e2",
+      "raw_git_oid": "924b61751ae4b1f75305f0a17f66eb7cbe014c1c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/late-POST-false-true.json",
+      "size": 1554,
+      "sha256": "18c592acdb435ba21ed875e584c3c325576c3ac0d4e2cf657d9670ddeb3aa744",
+      "raw_git_oid": "8b136d18ae5506931499674359e050361a645b9d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/late-POST-true-false.json",
+      "size": 1344,
+      "sha256": "df72bd65681e4d5d3f0b3f0eca1eafe7622c675386deac6aa612219b17624278",
+      "raw_git_oid": "1d860e16bbd0d27b63fa0627228dbcaad27bb6d2"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/late-POST-true-true.json",
+      "size": 1551,
+      "sha256": "e8ec94e063a9e63f42369711092891727ba485d81034d06ee28da7c1386ffe41",
+      "raw_git_oid": "8aab481946ffca274194af52896c323cf94f5fa6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/restart-state.json",
+      "size": 10715,
+      "sha256": "b49599f686ea8e6fc1b425622488157b9d5ccf2a42d24ba12dd709ad5b7f2dd1",
+      "raw_git_oid": "4732536d9f285bd05ced74bfc947c05d9bb791ad"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/restart.json",
+      "size": 373,
+      "sha256": "06de25c226ce61d018271e81354c2874bd48231cf2d3eab85098aa787e28d404",
+      "raw_git_oid": "50f2d1634fae5dab0030ef224843d7a3c66d1446"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/edge/result.json",
+      "size": 903,
+      "sha256": "683cb94121faf57bd3b2f966cfae63bbe7baec2fff00f0feee4c2a6dc6a01e73",
+      "raw_git_oid": "5ad51da5568dceb1a3e3e9446551338f4262d218"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/normal.log",
+      "size": 84,
+      "sha256": "4a84a398c8e0031ca8806353242ed6e01407bc4b2cd3f9f01a2f9e41f54d2333",
+      "raw_git_oid": "432e8edd8cd9d4a264a6c89aa58d86a0a80ebd9b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/restart.log",
+      "size": 84,
+      "sha256": "43ca88e816a9cf4ef8a2edfef9be9cd26705db04dc38bef427c6730313f620cb",
+      "raw_git_oid": "f8871b7b5be52d4e1e4a4d21ac95a4c1634a4e55"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/seed-original-apis.log",
+      "size": 504,
+      "sha256": "ad789c486e26aec20ff6f6e443f84886cd4782947131786dc4d70d030247ad17",
+      "raw_git_oid": "ad1585975adfc4aabbaddda7d8ef25c459ce8e1c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/development/vite.log",
+      "size": 139,
+      "sha256": "29897bfe99d23919237318bc09e86a3509c4f0ef3876a89966f9887e5cf51e73",
+      "raw_git_oid": "4abd096afd4589041d84097922e22c6e747880cd"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-01/results.json",
+      "size": 45882,
+      "sha256": "627da5711925d74788df40686ae24a85d65ba0087cda0925cc9fd537ca98f789",
+      "raw_git_oid": "56778934362117663373c762cba98a8c1f818d1c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02-command.json",
+      "size": 27876,
+      "sha256": "e5b1be3ebc20ea2ae8ff6d7e0c6f99ac58630711fb65bb0365b988391b5e56e7",
+      "raw_git_oid": "144823306f62fa12efc8e738a9b7752ba6d44b4f"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02.log",
+      "size": 57,
+      "sha256": "553a7f5ed4bb08e891cb13aab44d3fff086e4a890b7a664a45b48aab52974fdf",
+      "raw_git_oid": "8e41429ef8af830660a21ba8477b051be87a7782"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/bootstrap-head.log",
+      "size": 1108,
+      "sha256": "29f756f5599e84ec4921ad19caec3b7930c5856685c5a7fc9ec0cd46ca528373",
+      "raw_git_oid": "7ef3667592652d187de4ac3698d500bb057f8574"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/disabling-extra-apis.log",
+      "size": 541,
+      "sha256": "e60bd4f3b1d1687c4f1d368944ee7aa436e327a30da59fb60ed9ef1babd03a06",
+      "raw_git_oid": "96f6332b4b29714cca6b9aeacee587699ebc613f"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge-restart.log",
+      "size": 400,
+      "sha256": "e8a7c715ddc9d1c6263b594bd189be82ae6894e5cd9f3aca98ee255e3ac48a64",
+      "raw_git_oid": "5f766471465053b893bcb29673a07a052cf982c5"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge.log",
+      "size": 390,
+      "sha256": "98065adee8f3ccd587dfafe0613c12cea8f9b347245e40ba8e0523d0f411a634",
+      "raw_git_oid": "c6c05be97ebaf0e22734c100639fb93e3dc86264"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/after-disable.json",
+      "size": 7180,
+      "sha256": "4f47065f9719e97d8004e61200e18903616ece6deaf8280be3ac52e865932a6a",
+      "raw_git_oid": "105779bda0c4ce032c1f1c2ab8ee70e40b29fce0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/after-disabled-correction.json",
+      "size": 6792,
+      "sha256": "d5f48da6fbea663f759e284485e39b3faf35e22e41a4a5723b601070b85df398",
+      "raw_git_oid": "a189ad5e591743909f1015351cfd87a43a6c0ae9"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/after-repeat.json",
+      "size": 7180,
+      "sha256": "4f47065f9719e97d8004e61200e18903616ece6deaf8280be3ac52e865932a6a",
+      "raw_git_oid": "105779bda0c4ce032c1f1c2ab8ee70e40b29fce0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/before-disable.json",
+      "size": 7052,
+      "sha256": "f2d2720cc22213d6ef714cff91f60bb012db83901978fecb720637cbe5270e9b",
+      "raw_git_oid": "cc482cbb25df97f0ffdad3d8a01fe8ed32d08395"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/final-state.json",
+      "size": 10715,
+      "sha256": "af0784eb40366a2adf5996de1d1b44504ff5576236589ed8b7d92363c100551e",
+      "raw_git_oid": "9c604d93b901c5c971f81d937f775b126df5afb6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/head/confirmation-1280.png",
+      "size": 244346,
+      "sha256": "0f4c3a61030c27260f88e4763fd4e1724e253f18b38363aa31e71e3102f8a1fa",
+      "raw_git_oid": "9c97c9e746d9847179ebbdf37e03c3919a66fb8d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/head/confirmation-1440.png",
+      "size": 253596,
+      "sha256": "971ce8eaaf3fdee37b8fcac366031038676f81e3061ed8f4b67ff5097bf4f62c",
+      "raw_git_oid": "80c81f3e4a0c07dc7afa62331b9452057705cbf9"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/head/confirmation-640.png",
+      "size": 207554,
+      "sha256": "46a9b69a245f0439fa3775d06f6eadd5288b192cdac0757c1ba2ba3331f58c0e",
+      "raw_git_oid": "a1cbb3794346fe395828dc828f903ef68e1294c1"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/head/confirmation-900.png",
+      "size": 229724,
+      "sha256": "06fb14c7f103b25a095cde9b5553f0d4241289afd1dfbf28eaf31e86e2619b84",
+      "raw_git_oid": "69f2a409e2ed59591d0b65889e5d9a63b097f4bb"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/head/restart-disabled.png",
+      "size": 452965,
+      "sha256": "6308f09dc9d4fcf13aeeec797be02ac204154ac377415b006f0b8f7096aa24bb",
+      "raw_git_oid": "794c5f6d740bf3260ad675bf7b8f2aff44fe646a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/head/unknown-current-facts.png",
+      "size": 174900,
+      "sha256": "8bf2c635a8986d3f9395ccd609f64e22895d4586af6208a2a8b003fef1a4561b",
+      "raw_git_oid": "66b78398012bb19c32ae69bece6347d2871927e3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/late-GET-false-false.json",
+      "size": 1342,
+      "sha256": "957a60625bf56b8058abd4aac46c49336b68c381350a48e199d3f4c3dafe13e6",
+      "raw_git_oid": "2d9c2ee66b673918c419fd7a00bc3ae2007d9893"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/late-GET-false-true.json",
+      "size": 1375,
+      "sha256": "74f9f3ec209783e3a205ccf6d758d654f7d7ffb45109652c883100bbbf45bf0e",
+      "raw_git_oid": "d623b35d3dd9de48e881539215a9812b18aad780"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/late-GET-true-false.json",
+      "size": 1341,
+      "sha256": "958ed765e0fd2654211f8a989076861a56dd75cb358848d3cddbb2f3fbbe3262",
+      "raw_git_oid": "7801d59a239288282c09006555b7fdde32fef3bf"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/late-GET-true-true.json",
+      "size": 1374,
+      "sha256": "d4d3f16c3716b70ce5d79733157ee2b2beb9d3a6e5a326ea5cbe75dcedfb5e86",
+      "raw_git_oid": "08c1ee0b4fa9a7294606ba3dd8925e3d8f7c3e61"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/late-POST-false-false.json",
+      "size": 1347,
+      "sha256": "230dee9d01372bc9d3ccf4407b97d0aa248ad8d715c9296b53011b61dc05c7e2",
+      "raw_git_oid": "924b61751ae4b1f75305f0a17f66eb7cbe014c1c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/late-POST-false-true.json",
+      "size": 1554,
+      "sha256": "18c592acdb435ba21ed875e584c3c325576c3ac0d4e2cf657d9670ddeb3aa744",
+      "raw_git_oid": "8b136d18ae5506931499674359e050361a645b9d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/late-POST-true-false.json",
+      "size": 1344,
+      "sha256": "df72bd65681e4d5d3f0b3f0eca1eafe7622c675386deac6aa612219b17624278",
+      "raw_git_oid": "1d860e16bbd0d27b63fa0627228dbcaad27bb6d2"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/late-POST-true-true.json",
+      "size": 1551,
+      "sha256": "e8ec94e063a9e63f42369711092891727ba485d81034d06ee28da7c1386ffe41",
+      "raw_git_oid": "8aab481946ffca274194af52896c323cf94f5fa6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/restart-state.json",
+      "size": 10715,
+      "sha256": "af0784eb40366a2adf5996de1d1b44504ff5576236589ed8b7d92363c100551e",
+      "raw_git_oid": "9c604d93b901c5c971f81d937f775b126df5afb6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/restart.json",
+      "size": 373,
+      "sha256": "06de25c226ce61d018271e81354c2874bd48231cf2d3eab85098aa787e28d404",
+      "raw_git_oid": "50f2d1634fae5dab0030ef224843d7a3c66d1446"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/edge/result.json",
+      "size": 903,
+      "sha256": "683cb94121faf57bd3b2f966cfae63bbe7baec2fff00f0feee4c2a6dc6a01e73",
+      "raw_git_oid": "5ad51da5568dceb1a3e3e9446551338f4262d218"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/normal.log",
+      "size": 84,
+      "sha256": "a1756d6acdf6c216f81167bb27078ca6e5a976726013a6b140b7d537de495b58",
+      "raw_git_oid": "c34ead013a84335d5368000cd1321dd62e544570"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/restart.log",
+      "size": 84,
+      "sha256": "714788ce70bd6be9cfd36483b88dca2a32738eaccf1048c59591f7e6d4e53f37",
+      "raw_git_oid": "6766baea7a34583900d199e622daa444c9b80e54"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/demo/seed-original-apis.log",
+      "size": 504,
+      "sha256": "43efa2518765a5baed6e0bed29ac86346411071d0c8022315be032586a26b1df",
+      "raw_git_oid": "a7a7bedc2512ba4e8258a718c65ce82ffae07c4c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/bootstrap-head.log",
+      "size": 1108,
+      "sha256": "fc7e8e96c52c655638680f2682b3f324fe5dbf5d397f02e8cf862a77f6e77cb9",
+      "raw_git_oid": "03026ec883da177954f1a713b533430be90c9139"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/disabling-extra-apis.log",
+      "size": 541,
+      "sha256": "8e0fcc9b888366c358130e0327d8a11985dc8b4e857e848ee3b1392f6706c819",
+      "raw_git_oid": "8b898e5a59052bcf44810431120fe28712252fb5"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge-restart.log",
+      "size": 407,
+      "sha256": "1a2d048c9289fb2b4b35a15eb8555188d1e1121092ae2c4c4281f9f4a23453dc",
+      "raw_git_oid": "76b1b301dce395a2f3cbfce1bd35740b4d6ed7d7"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge.log",
+      "size": 397,
+      "sha256": "6876fd9984b7241a14f4390e8088d3c48dccb034e247a5978b6a0c550d926b48",
+      "raw_git_oid": "7a3492ff22103e86051400e9c32ec8ed49c63be0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/after-disable.json",
+      "size": 7180,
+      "sha256": "64848aa2307a065a79243373fff3c9d8a9aaa6d62bd83b4ee636a5752d4360fa",
+      "raw_git_oid": "cd1aa1142a84c62135d693506af2c493bf51e2a8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/after-disabled-correction.json",
+      "size": 6792,
+      "sha256": "f8f46086d94a531b8a134b7b7c0b70ace7a06d89af79212a5a1aada00c29a543",
+      "raw_git_oid": "934e86530835b44f7d0ca8ac0012fbeb71dac981"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/after-repeat.json",
+      "size": 7180,
+      "sha256": "64848aa2307a065a79243373fff3c9d8a9aaa6d62bd83b4ee636a5752d4360fa",
+      "raw_git_oid": "cd1aa1142a84c62135d693506af2c493bf51e2a8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/before-disable.json",
+      "size": 7052,
+      "sha256": "6a506af1787f246e347fab5052a10e5f844145829a61fdea52a7bca649ee2a8c",
+      "raw_git_oid": "13dda38f4fec8aae770756dfd70dee4d249e130d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/final-state.json",
+      "size": 10715,
+      "sha256": "fb6d05dcddabae2f2aec4cd42010f3f31e9dd191382ce69af706094e477de316",
+      "raw_git_oid": "665cf3ad1e417e0c3d5c64c57fe50749e8bf0338"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/head/confirmation-1280.png",
+      "size": 244134,
+      "sha256": "435e7ac80c9099729ca016fac65e3a8c6bb1f497458406641976669d9d5d6d69",
+      "raw_git_oid": "4e26e8fe62cea78bec8748328a479dab44cd7537"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/head/confirmation-1440.png",
+      "size": 253352,
+      "sha256": "086eda52b94d78723bbbbbc422f8de5eee900d9caef4a29efcdd00abf0f79f59",
+      "raw_git_oid": "854ddbac8a6278f8d5daea0df72bd23f7cd36bfb"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/head/confirmation-640.png",
+      "size": 207327,
+      "sha256": "fe6feeb2ced0a41100dc067dfb2fef21e433dc5f90e8919265bd70864fce4546",
+      "raw_git_oid": "da995b45a13a4824425bf485f57926819ff3bd9e"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/head/confirmation-900.png",
+      "size": 229495,
+      "sha256": "0f209d571320cc7bd81897d78e4d07f6219c1f366102090bb6021391e829dd5b",
+      "raw_git_oid": "7325afdb112c42311a9c676a3e5d89e7e808117a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/head/restart-disabled.png",
+      "size": 451418,
+      "sha256": "9fcd42d9adae4c98588de494d627c2b917ca508d8586ef222d3e84a48fca7dda",
+      "raw_git_oid": "edfdf8ab0f9c68d1a091e55079432d66c636e2a2"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/head/unknown-current-facts.png",
+      "size": 174900,
+      "sha256": "d4ed02053dec8d2dfd0d34f74d1f82ad83bfaf3a219ab33eec1c61c0135044bb",
+      "raw_git_oid": "c5211e6f92f165bc783f19685dbc11a8cffc2743"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/late-GET-false-false.json",
+      "size": 1342,
+      "sha256": "957a60625bf56b8058abd4aac46c49336b68c381350a48e199d3f4c3dafe13e6",
+      "raw_git_oid": "2d9c2ee66b673918c419fd7a00bc3ae2007d9893"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/late-GET-false-true.json",
+      "size": 1375,
+      "sha256": "74f9f3ec209783e3a205ccf6d758d654f7d7ffb45109652c883100bbbf45bf0e",
+      "raw_git_oid": "d623b35d3dd9de48e881539215a9812b18aad780"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/late-GET-true-false.json",
+      "size": 1341,
+      "sha256": "958ed765e0fd2654211f8a989076861a56dd75cb358848d3cddbb2f3fbbe3262",
+      "raw_git_oid": "7801d59a239288282c09006555b7fdde32fef3bf"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/late-GET-true-true.json",
+      "size": 1374,
+      "sha256": "d4d3f16c3716b70ce5d79733157ee2b2beb9d3a6e5a326ea5cbe75dcedfb5e86",
+      "raw_git_oid": "08c1ee0b4fa9a7294606ba3dd8925e3d8f7c3e61"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/late-POST-false-false.json",
+      "size": 1347,
+      "sha256": "230dee9d01372bc9d3ccf4407b97d0aa248ad8d715c9296b53011b61dc05c7e2",
+      "raw_git_oid": "924b61751ae4b1f75305f0a17f66eb7cbe014c1c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/late-POST-false-true.json",
+      "size": 1554,
+      "sha256": "18c592acdb435ba21ed875e584c3c325576c3ac0d4e2cf657d9670ddeb3aa744",
+      "raw_git_oid": "8b136d18ae5506931499674359e050361a645b9d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/late-POST-true-false.json",
+      "size": 1344,
+      "sha256": "df72bd65681e4d5d3f0b3f0eca1eafe7622c675386deac6aa612219b17624278",
+      "raw_git_oid": "1d860e16bbd0d27b63fa0627228dbcaad27bb6d2"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/late-POST-true-true.json",
+      "size": 1551,
+      "sha256": "e8ec94e063a9e63f42369711092891727ba485d81034d06ee28da7c1386ffe41",
+      "raw_git_oid": "8aab481946ffca274194af52896c323cf94f5fa6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/restart-state.json",
+      "size": 10715,
+      "sha256": "fb6d05dcddabae2f2aec4cd42010f3f31e9dd191382ce69af706094e477de316",
+      "raw_git_oid": "665cf3ad1e417e0c3d5c64c57fe50749e8bf0338"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/restart.json",
+      "size": 373,
+      "sha256": "06de25c226ce61d018271e81354c2874bd48231cf2d3eab85098aa787e28d404",
+      "raw_git_oid": "50f2d1634fae5dab0030ef224843d7a3c66d1446"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/edge/result.json",
+      "size": 903,
+      "sha256": "683cb94121faf57bd3b2f966cfae63bbe7baec2fff00f0feee4c2a6dc6a01e73",
+      "raw_git_oid": "5ad51da5568dceb1a3e3e9446551338f4262d218"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/normal.log",
+      "size": 84,
+      "sha256": "32b891a60874c66fccb2a14f08016a96d90bde3e0ec3d259aae1c719bc758e46",
+      "raw_git_oid": "b42e2643ef98ef19e4b47a00fbb9993f9f23f6cf"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/restart.log",
+      "size": 84,
+      "sha256": "4f252206d079ccbfdba906e3399d45565f93c1aa6cd9659c876967be9151e782",
+      "raw_git_oid": "bac34cd5226518297c81304abe8d802a09b484ee"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/seed-original-apis.log",
+      "size": 504,
+      "sha256": "c939d71d5f580a00f12eead642d316f05dc0f876ce9672ad9cfdf1fa7242bdc8",
+      "raw_git_oid": "f6d53c82b1b6e4296b01681482642f44788f095b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/development/vite.log",
+      "size": 139,
+      "sha256": "e87b3742a5175812151533229980ccca6afdbb5dee03d634c5d6f54a99c93f12",
+      "raw_git_oid": "b07548f1843a677ba6a0087ec438e52439eb7481"
+    },
+    {
+      "path": "evidence/acceptance/2.7/runtime-02/results.json",
+      "size": 45882,
+      "sha256": "92f1416787bc3c642df678e542a206ea8c89f857b969b21dfd68bf0af6e9d138",
+      "raw_git_oid": "9f2044b376d66645c3adab602c81da642950b83b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/spec-approval.json",
+      "size": 373,
+      "sha256": "0a7e4066a33045fd85dd4ea2b6c031353e08b8c5f54a8efef96aef216641f47b",
+      "raw_git_oid": "a533f27220be1ec97c5774a6ebaef0fca3c439b2"
+    },
+    {
+      "path": "evidence/acceptance/2.7/start-and-plan.md",
+      "size": 11255,
+      "sha256": "afb634cb496e588320871e7db0cea1fb09da20778cee3d1b375ad8a3025f2953",
+      "raw_git_oid": "ba7d53e3519338cbec6fd881e832b0256abcee03"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01-command.json",
+      "size": 27890,
+      "sha256": "4df3a6c2744966082d23bc6d1a851678c1e6c5de29342214b08618a02495892e",
+      "raw_git_oid": "e7597669d1f6085c65afed30d1d3725380934f16"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01.log",
+      "size": 86,
+      "sha256": "134f2939a2eba24c187ac528760265b0924a42231bd58baa52edaddbd7ebf6ea",
+      "raw_git_oid": "a6a2c8666b19e93627440ffdb1608b2c4f75d281"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/bootstrap-head.log",
+      "size": 1105,
+      "sha256": "4b964b92c5b959849fc7f0670b2046e902412cbdc38d68ecaa4071edec700496",
+      "raw_git_oid": "79aa7fa47505eb2b6e54ebf5321b6d83aac12b50"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/edge-restart.log",
+      "size": 411,
+      "sha256": "4b78f2bfb4282b1d08fca74a50c85aea651697b7bae17d1ce95fa254569c168d",
+      "raw_git_oid": "102841c9ba86220820a2fe49346b9a8f01cba7e4"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/edge.log",
+      "size": 401,
+      "sha256": "18c63d17f76782ac644bee8796a5a856fa885a8a22ef64dab6dc8c6ec39c8a3f",
+      "raw_git_oid": "cefc0a9224b1c82fafaa02390018dc84a03118a0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/edge/owner/restart-current.png",
+      "size": 122892,
+      "sha256": "4f749f580f26a5a6e02ddf5dd971b9bcab0291f257d4f7762062ee09cd5cecb7",
+      "raw_git_oid": "b93c2f2cff18eabe654479519c65e301706ea0da"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/edge/owner/unknown-original-and-new.png",
+      "size": 118141,
+      "sha256": "4d565e10d1d3b1f2ba5f02b87c42e81a3a6d9ec07471a1d4248b8e25ac428fcf",
+      "raw_git_oid": "46be1e26743a45ca3697ff66b0dca48cec11bd0b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/edge/owner/update-1280.png",
+      "size": 233680,
+      "sha256": "50651d34d77f38278046dd952f6438e09519e59e4444532eeed049d16a950b33",
+      "raw_git_oid": "ef133b68c449a0ff635f9a69c85ce7c5f5914bf1"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/edge/owner/update-1440.png",
+      "size": 209476,
+      "sha256": "7c22f25d133b0f92e50e2d76eedcc703c97e2979580f8c2021e6aa46cc562cc4",
+      "raw_git_oid": "7ce733fc0d1067c61170e1234f2064a0c0614ffc"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/edge/owner/update-640.png",
+      "size": 223542,
+      "sha256": "be5acf39c1815acf036142dd4c1b3c14ad23e54326137f37970d3bf91f230489",
+      "raw_git_oid": "84d2e34224267d2126f52f995108b0605c00ac05"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/edge/owner/update-900.png",
+      "size": 225295,
+      "sha256": "c446e07113f48338d23065235abc58eaece5bba0398858f44f0afca0350a9a80",
+      "raw_git_oid": "754f08b59dd0898ebb7cbbbe6b5801a6cb57c82e"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/edge/owner/updated-overdue.png",
+      "size": 129868,
+      "sha256": "1d93eaa27f3ac81c75e814c67eaeae98ebf2a0fa27374f6d77a5118c060ccce9",
+      "raw_git_oid": "f8639f4a521e6f3c25a54ce13c52fd412c22aaef"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/edge/restart.json",
+      "size": 351,
+      "sha256": "94f0497542b88b6de143e6106d7b180bd09952428ecb029b2c68c4be6d85c43a",
+      "raw_git_oid": "005abd109428bb9faea9783e1c6bacbb7b58140c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/edge/result.json",
+      "size": 3253,
+      "sha256": "45984aa33546cfd1adb46478757a7b0afc472d9da613aa444683dc1f7318fc9f",
+      "raw_git_oid": "afe664c828455c5e8bd335e887667e06969a18f3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/edge/viewer/shared-updated.png",
+      "size": 109123,
+      "sha256": "7bc20b354a0653b56a2a9701bc5e64a92b96e727cb4e09d4357da7e7e29c5baf",
+      "raw_git_oid": "3dba478d3738e7d12b19291f1d8b80dfac43cc2b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/normal.log",
+      "size": 84,
+      "sha256": "d02cd3ba06e6cce522cbe2feb30e6dc15bcf414f19db022a0462826aec484719",
+      "raw_git_oid": "df581fe1ef72471e8ea5438e89f085a73bee1740"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/restart.log",
+      "size": 84,
+      "sha256": "285755b36a4df7ca9bd744cc61ecb8bc0cd6331d2bcc391b8a4e031894e3ca88",
+      "raw_git_oid": "ac5740577aa236a493d55b9c25f2c67ce24c48f5"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/seed-original-apis.log",
+      "size": 501,
+      "sha256": "5d100e4dbb8d7c18793415a62e899a4cacf5dcacb62b005d0d4bfa1bbd8e38e9",
+      "raw_git_oid": "853d22ce20a3778bd933af769451c6b27b609b0f"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/demo/update-extra-apis.log",
+      "size": 541,
+      "sha256": "7b60d886033b39ff7400122b2e87b829abe20566dabe5bf65675f19a98bf1428",
+      "raw_git_oid": "40c2710a2432a0004e01c92dbc53a4ee854f1768"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/bootstrap-head.log",
+      "size": 1105,
+      "sha256": "161397856dff975de949dcb39fbd7ce7087fc123524270715aeec20e21050d58",
+      "raw_git_oid": "71fc2a46e8b18f13b44f60d25c7b9cfccf775bd9"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/edge-restart.log",
+      "size": 418,
+      "sha256": "c8a8e9695608e624b0549212a834c3454be9951b98375811e94a3946cdbfddc4",
+      "raw_git_oid": "77cae0338fceb385040df1756ccfc4d11c856148"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/edge.log",
+      "size": 408,
+      "sha256": "b91a088cc9df7a415411d701c2b095e98bd51d288b4336d4177b54bd9699e70a",
+      "raw_git_oid": "542ad603ecd1fe00edb4b61d16b4bba0048f4a12"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/edge/owner/restart-current.png",
+      "size": 122669,
+      "sha256": "7ecf75a1addc999bf265f4d103971fd3360a8c42abfbdc382d45f904d03e4551",
+      "raw_git_oid": "bf5a96f14e72b238f723755f1fe447b00e3d962c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/edge/owner/unknown-original-and-new.png",
+      "size": 117823,
+      "sha256": "ff3935c8c74049ceed618b8811dc82c28e4cc0358fa40c625038e2595755820c",
+      "raw_git_oid": "4316a80e746ef0954f80bbbf9d28edf904faedc9"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/edge/owner/update-1280.png",
+      "size": 233423,
+      "sha256": "c4c4108be284fccf49c8cfdf6ac464dbf506bd0e9b92dc5656cd15067d96e282",
+      "raw_git_oid": "48a2638b2de2b8dad0b2ee3563e4dd6039e32382"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/edge/owner/update-1440.png",
+      "size": 223763,
+      "sha256": "f0875a1e2ae344420319189c068e98b3a3e47e818ade20aa2b0f27aca1864820",
+      "raw_git_oid": "398abe731774ce5cab3a27ef78ef9beecbf665a5"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/edge/owner/update-640.png",
+      "size": 223345,
+      "sha256": "22c1238c6cf667bd0b78a833149a425d93e66258cd576dae171c5b074761c1f5",
+      "raw_git_oid": "c99a2aa7804a0ff63fdf44adf023ebc3c9f0f432"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/edge/owner/update-900.png",
+      "size": 225088,
+      "sha256": "e5320d90ea6710829d7b20a997c42f479906113d48631f265122ecd0e7e06f53",
+      "raw_git_oid": "3c83c9245b23b2b9e54da68c571bc91e1917ff0e"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/edge/owner/updated-overdue.png",
+      "size": 130476,
+      "sha256": "494b187fb7922fc36af4ecdfa6632bacbf1a410b76351f0697049b56428f8b61",
+      "raw_git_oid": "cd5d14a3a8f803bbaa91a74953b163176f0cccee"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/edge/restart.json",
+      "size": 351,
+      "sha256": "94f0497542b88b6de143e6106d7b180bd09952428ecb029b2c68c4be6d85c43a",
+      "raw_git_oid": "005abd109428bb9faea9783e1c6bacbb7b58140c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/edge/result.json",
+      "size": 3253,
+      "sha256": "78f1aa7170e0060cc8a1cd7c05ace017267c789fb204176e278cb0454d9288f9",
+      "raw_git_oid": "07aab7ac51b4ffb0f7667f3b01434d99dd1d24ed"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/edge/viewer/shared-updated.png",
+      "size": 108969,
+      "sha256": "5f46bc204d7bc8564acdccbfcc922554b24666a5c5d2d3789bdc7f1a1bbf68d1",
+      "raw_git_oid": "1473958b9f31b02cbb3f0773890b7dbea142759f"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/normal.log",
+      "size": 84,
+      "sha256": "d11e38ca79e6c5c7ec105b11bcd36ca38c0d946213ed04670b07700eb1cf9935",
+      "raw_git_oid": "ccabe27ea4fac9b52e0cc452d284a9d9f5150de3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/restart.log",
+      "size": 84,
+      "sha256": "08705e1ba6ed8ab033ece07fad3896a9e39dcebab51863d363130a06fbe26ff8",
+      "raw_git_oid": "ee3e6193abe5deb9c44ef8419ba379bd3507bc70"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/seed-original-apis.log",
+      "size": 501,
+      "sha256": "610514b1436f81d89970270d64174f9f169d0750c28c0bac11f12b685da6e125",
+      "raw_git_oid": "792cf596665a6101c91a6ebc0973b260e43b31c6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/update-extra-apis.log",
+      "size": 541,
+      "sha256": "04048c74a6ee8097e61505c7a04db2a1b3865afee2e6af88941d582fd38059b9",
+      "raw_git_oid": "4b0390ff96c367e5983c41ad4a5a759ba98c9d8b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/development/vite.log",
+      "size": 139,
+      "sha256": "fa15d3d770eaa3200ae437880100b3bdbea1affc6a1d60c71240975fb92e3947",
+      "raw_git_oid": "6a6a9eee3599d53b3321cfdd8dba1915e999707b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/update-regressions-01/results.json",
+      "size": 18436,
+      "sha256": "02acd888d819f0887ece26bf317d7aa67f482779d241007a57ea39be1bb1fb03",
+      "raw_git_oid": "858470437a92a4fd8a86e3903ffaeddc2cc83ce7"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01-command.json",
+      "size": 27893,
+      "sha256": "84441b5c50ab8cfbb4d5e8a333bcb8831fcfe6ce831028f5c45cc6d66694a622",
+      "raw_git_oid": "c1187fa4a9815b42c048918ffa7c1d8e5633f500"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01.log",
+      "size": 309,
+      "sha256": "7d8fd087762a963180e0c28b81d8cfaa0c8cc02bb52e17be2a024093ac2c0030",
+      "raw_git_oid": "b6201f3510828afb27e27e2a4fba3af8b970c65a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/bootstrap-head.log",
+      "size": 1104,
+      "sha256": "e27eae9d5c5996aae8ac0ae39428534f494a9ec542106deb90bf53383eb230b3",
+      "raw_git_oid": "3a7a526a1adf218bae8ff7241acedfb27b073307"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge-restart.log",
+      "size": 415,
+      "sha256": "cd22ae341669a6b17751957a10dcd81731b11209f55b1f252963646dc25ca910",
+      "raw_git_oid": "3f6887962e4f71895a631436f64037e24e1247c0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge.log",
+      "size": 489,
+      "sha256": "827b16eb4f3c45a79b4394dc589ee8a182d69b1f829dd21c774df29c7613383d",
+      "raw_git_oid": "eb157887634bcd505ee3574f736c17f688b21489"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/field-error-1280.png",
+      "size": 87544,
+      "sha256": "bd984e5993c5ba7139917b00a5e167018ca1e25cc3fa5cad63bfaf49fbb08813",
+      "raw_git_oid": "32934c30a51d7b1a3ca8e0aad0d4e154e6d33771"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/notice-confirmation-pending.png",
+      "size": 36206,
+      "sha256": "dd923878851cb90eba265c9b44cab5819fc1eb75a6fbfee0da2977a702052c79",
+      "raw_git_oid": "49c3ff80500d54966fa2a23f23c15067aadaf405"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/other/back-after-reapplication-rejected.png",
+      "size": 23463,
+      "sha256": "8efcf2e709809102037a76c44aa8cb57d24efb59bef7531b13c3c0f0f7fc4837",
+      "raw_git_oid": "79c4310d6e2980f222cfb014869da7deffbcec9c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/other/revoked-old-page.png",
+      "size": 56558,
+      "sha256": "d3a6c6a1d85de01dff2e96368c1623d1614ff221104a038cd015d4830f3217a6",
+      "raw_git_oid": "462d066ef30be4062a49d32fd43fde29de621860"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/overdue.png",
+      "size": 125789,
+      "sha256": "ef1cb8afc822acbe7ff94fed6795847aaa88d42067b4a688d923e10b81c03ebf",
+      "raw_git_oid": "7da9597b930e215cc65f8c3d734fe77098e0fb7b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/overlap-retry-focus.png",
+      "size": 28884,
+      "sha256": "1e15932c499d20f745d2dc57059ae9171df3c39199d23794f8619be92464bb6e",
+      "raw_git_oid": "c10074a038666d05aa57782a1d95a6988b853028"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/overlap-retry-pageshow.png",
+      "size": 33329,
+      "sha256": "82865fccc78d14b79fd72dea19d130b61258dd096845d1202b1976071c4062bf",
+      "raw_git_oid": "2f87b6190a9cf4f49befcc85d3cfd00f28e8684d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/read-error.png",
+      "size": 30308,
+      "sha256": "9e54cf0b747e000e79e5f80487ac4a5004ee92378764ae4470eae39b1d7a6741",
+      "raw_git_oid": "e7bd494b9778b427fa303c484b3c8ce84ca73773"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/reset-old-page.png",
+      "size": 55720,
+      "sha256": "14dfa763e2ce7df00038801b80b2561ca7a9ebda8f773540e1f8a7becb681ac3",
+      "raw_git_oid": "df425a5f9add1594cb3cc0fbf28bb60b3ea4a380"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/restart-persisted.png",
+      "size": 122822,
+      "sha256": "1205e3c7c4d6e66d9ba90e5375a87c162f32467e1b9c03b20420e72654b642c7",
+      "raw_git_oid": "45434d4fe9f63f24c6ce23f58da095e33df9c005"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/restart.json",
+      "size": 2192,
+      "sha256": "70425dd254c93e8f171b16162c49e90ee4ca5429b4bf25ac1867872476a46401",
+      "raw_git_oid": "bf8f78c93157725a8b1c55af0fc8cfa470f2bb17"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/result.json",
+      "size": 8939,
+      "sha256": "04cd588fb879110034962a7d55e07b9917eaf669377775deba1ddfdc2f2bbae4",
+      "raw_git_oid": "f2960b0816b6ea5e8f980ea2f3251fa6b3d1aecf"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/saved-1280.png",
+      "size": 121364,
+      "sha256": "6f7c8a133dbf76d435b66a40662a08f3f4956f18b0cb05eb2d382f6a92c69991",
+      "raw_git_oid": "809c4925fc706cb8edb0421e8d8021d7ede4ed49"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/saved-1440.png",
+      "size": 122649,
+      "sha256": "9a65ecc0f921f7024b6b795b3fadb9eb08bd9667668feba03c969883ad0273d4",
+      "raw_git_oid": "2c3028002c6d9bf0b499396547b18df1dbd608e0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/saved-640.png",
+      "size": 114011,
+      "sha256": "43dc611ec760a7867eb5ff3a71513b989179a61905bb595133842213d1d63bb9",
+      "raw_git_oid": "e9817b8db7547fca6f49d65edc55f50f26c13902"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/saved-900.png",
+      "size": 117084,
+      "sha256": "6aba8d024ee7805ce6d1de343b9c22260bcbc29772664d44766361f608d07b29",
+      "raw_git_oid": "6f4223213378755b447878e25a9577f47b716d70"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge/unknown-checked.png",
+      "size": 107567,
+      "sha256": "42a991081974ed18da7f60893c73b168e4a14a868dbf5a6f4a8c248ee4b41835",
+      "raw_git_oid": "d09f6ff9259ea753b4175c6de478e1981a88eaa0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/normal.log",
+      "size": 84,
+      "sha256": "76ecc89a76200f3da318c9634c64dc56087782d0189a98701471b4f8b6ab4d87",
+      "raw_git_oid": "1fa5ff100e2e50ecc2e261651608525b8a856afb"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/restart.log",
+      "size": 84,
+      "sha256": "90dfc32768e8fe2143081c8638fd6854f2f3c7b2794d52a238b07cabf42ca469",
+      "raw_git_oid": "213b38986c02b52b0c7726c304a5e7935afc610f"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/seed-original-apis.log",
+      "size": 500,
+      "sha256": "a774f2f5c4d2ac2fc0589db46bd444c0212d90a8a6106917dd807bafb4a69fb0",
+      "raw_git_oid": "f4db35d210fb9a0688d3c8264edbb24a3fccca5d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/demo/usage-extra-apis.log",
+      "size": 557,
+      "sha256": "cfd321dd857af5f4353a60f1db7d6e030c25cea84bd7cf38586f1c6cebd24091",
+      "raw_git_oid": "b6d9bf8803817f1ce6b82bdb97c0ec8dad6caf02"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/bootstrap-head.log",
+      "size": 1104,
+      "sha256": "b9d5f70b7df6e75f06800dd495c96bd518ef62af8059965c59bc24daa017c2fc",
+      "raw_git_oid": "ff8b8db171c3cf9b07a5e0ed9b1c92c8d407cee3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge-restart.log",
+      "size": 422,
+      "sha256": "088349bae8c1f9f4697e3ffef1170f3c80aace8b8881ee8814c49bf512684c0b",
+      "raw_git_oid": "5ff56ab588231211221dbd77d47e3a3e3cb985ca"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge.log",
+      "size": 496,
+      "sha256": "3b43d0c27a063db3c8f400ff9f5aca84eeea598c5495e1193a49d06d1f2ffd99",
+      "raw_git_oid": "80311a2579a2c1a6755b0ad8677eba24ccb6007a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/field-error-1280.png",
+      "size": 87544,
+      "sha256": "bd984e5993c5ba7139917b00a5e167018ca1e25cc3fa5cad63bfaf49fbb08813",
+      "raw_git_oid": "32934c30a51d7b1a3ca8e0aad0d4e154e6d33771"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/notice-confirmation-pending.png",
+      "size": 36206,
+      "sha256": "dd923878851cb90eba265c9b44cab5819fc1eb75a6fbfee0da2977a702052c79",
+      "raw_git_oid": "49c3ff80500d54966fa2a23f23c15067aadaf405"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/other/back-after-reapplication-rejected.png",
+      "size": 23463,
+      "sha256": "8efcf2e709809102037a76c44aa8cb57d24efb59bef7531b13c3c0f0f7fc4837",
+      "raw_git_oid": "79c4310d6e2980f222cfb014869da7deffbcec9c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/other/revoked-old-page.png",
+      "size": 56558,
+      "sha256": "d3a6c6a1d85de01dff2e96368c1623d1614ff221104a038cd015d4830f3217a6",
+      "raw_git_oid": "462d066ef30be4062a49d32fd43fde29de621860"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/overdue.png",
+      "size": 125426,
+      "sha256": "2f07aca48679493402aa0de21ec9f775fd7a1f46dd2830a798bead598067a576",
+      "raw_git_oid": "af1c9271bddae10c710f1af1b623256aca8f239c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/overlap-retry-focus.png",
+      "size": 28884,
+      "sha256": "1e15932c499d20f745d2dc57059ae9171df3c39199d23794f8619be92464bb6e",
+      "raw_git_oid": "c10074a038666d05aa57782a1d95a6988b853028"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/overlap-retry-pageshow.png",
+      "size": 33329,
+      "sha256": "82865fccc78d14b79fd72dea19d130b61258dd096845d1202b1976071c4062bf",
+      "raw_git_oid": "2f87b6190a9cf4f49befcc85d3cfd00f28e8684d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/read-error.png",
+      "size": 30308,
+      "sha256": "9e54cf0b747e000e79e5f80487ac4a5004ee92378764ae4470eae39b1d7a6741",
+      "raw_git_oid": "e7bd494b9778b427fa303c484b3c8ce84ca73773"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/reset-old-page.png",
+      "size": 55720,
+      "sha256": "14dfa763e2ce7df00038801b80b2561ca7a9ebda8f773540e1f8a7becb681ac3",
+      "raw_git_oid": "df425a5f9add1594cb3cc0fbf28bb60b3ea4a380"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/restart-persisted.png",
+      "size": 122332,
+      "sha256": "c0cba1514e3da44b510a049b3b89ee15f5571dc865f297ab64d34116f1f6fd55",
+      "raw_git_oid": "5f23e7f41f5526811b50620cb5301ed947efe1a3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/restart.json",
+      "size": 2192,
+      "sha256": "2ea336ecd937afcc22bd0d3e6f009b75d8ac3d0620d166ae4df3c2e1edf0017f",
+      "raw_git_oid": "e291b84e836105d12b3cb28d887b3e92411ac64b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/result.json",
+      "size": 8939,
+      "sha256": "6d3c7b107fb6b71eae9a2566997aeda9653d19f002f77937f630b4d9fe998189",
+      "raw_git_oid": "3f56039a78f42e471279533356543d0caf86433b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/saved-1280.png",
+      "size": 120974,
+      "sha256": "c51a34080a6e68d4e49a195d5e905bf7bf41b9821694fbcee7ee2e56aa6772a6",
+      "raw_git_oid": "fbd9c0863b7c349600a82e7ef7aa59aa438488fc"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/saved-1440.png",
+      "size": 122107,
+      "sha256": "c1d42495e379a0db1a7b35fa2ed292f774c20f3d9302087c0cf27dd8c7705e09",
+      "raw_git_oid": "b38883ca4b9dda34bec5d317ba88d2edf5aa137a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/saved-640.png",
+      "size": 113623,
+      "sha256": "c9f6e3c2a3c6626406251cbdce89ebecb9d96bf024ae08353e668af693f1838c",
+      "raw_git_oid": "45d7b0dc8fd01e332cd1c98ca63826a9a9809049"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/saved-900.png",
+      "size": 116697,
+      "sha256": "5119a1fa4cb6cf134a9ad76cc8dc444243163b125096f6f198bf966d94a96490",
+      "raw_git_oid": "51ac302a74923dbc090d78019fb18c6ea679f330"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/edge/unknown-checked.png",
+      "size": 107686,
+      "sha256": "626fef5792e11b303b62fc7bb9e9c4b18698a279666940483f182837e76c7db8",
+      "raw_git_oid": "4529da243ad1458e046cbe82c9a260495a03ac7a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/normal.log",
+      "size": 84,
+      "sha256": "434a659bd745d90c8ae12545f591705312b77e1925d5c72c901bc2d918f33fbd",
+      "raw_git_oid": "78650cb9cb6e71af6d2456f90e9356a15829dbc1"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/restart.log",
+      "size": 84,
+      "sha256": "edc1696cd375821b1579376e9112a57d49ea10b5e51d48a3b30a84e9050ee059",
+      "raw_git_oid": "38f4b850ae8c8aab1a589863382580645fbdf9aa"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/seed-original-apis.log",
+      "size": 500,
+      "sha256": "e43181871c7ffd4e182abd742a70909e8632d39149f9703548fe469e313cf71b",
+      "raw_git_oid": "f2a1b5c9da695934718703b2c58b49fd9e9ccf55"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/usage-extra-apis.log",
+      "size": 557,
+      "sha256": "90cb9505b4e95d240de504851cf4584866a1347faee2f9f90e00e737f6fd774f",
+      "raw_git_oid": "a8895b981bed61d79c846f9676c3f7ea7d29022d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/development/vite.log",
+      "size": 139,
+      "sha256": "213f4aa7b9651b4a6aa1d2728f08c3ed4bc2153968740539933e91dc5aa1579c",
+      "raw_git_oid": "80ab18aa05d537e1f1a1294f24919e5b837602bd"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/create/results.json",
+      "size": 25643,
+      "sha256": "55338e459633aa528e8e5ef840553b897fc7c75e68318314ab2ad6b27dcf4e9c",
+      "raw_git_oid": "82d7d1e403a2f1769c7b4a32967eb0c5a943e705"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/bootstrap-head.log",
+      "size": 1102,
+      "sha256": "61feaf706a59d4c7dd517767d3d9d8c187cc31439888d988c76221d6d2835daf",
+      "raw_git_oid": "3787b4c404de7cf94d83c3e8cf246c403e650be3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge-restart.log",
+      "size": 408,
+      "sha256": "4c97291ac7bbb8a9c20ec8da66b66bc9cc2fed96fd4543c6c0a85465e825aba3",
+      "raw_git_oid": "644bd0c6938c0e1e0014a80fbda99bd23233b29d"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge.log",
+      "size": 398,
+      "sha256": "6c9f4300142e126025b0b05032463c23048951aa43ecd6f2c028b4a9161eb136",
+      "raw_git_oid": "084af69a8a59d208296dc1cc6d155a1e0a091ce1"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge/keyboard-trace.json",
+      "size": 155,
+      "sha256": "d1c7594b29191900976798d87ff6eb7f95aaa1b76460ab9a4a4092d963b1dbfc",
+      "raw_git_oid": "8e0cd7b93b5d95751c328bcd66ab0284dbd937a0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge/owner/confirm-1280.png",
+      "size": 187869,
+      "sha256": "abecbeb18c461af24d6ad29924672e6fe0ea60782c5de8c010c24e478e124638",
+      "raw_git_oid": "aed800fa0de3abbdae05478a4e201875278f08c2"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge/owner/confirm-1440.png",
+      "size": 191162,
+      "sha256": "a789709d20893d0d586056ccf6211cea5394f74543fe190baa4fd4bf7143ffdc",
+      "raw_git_oid": "bcd6f295f9e5baefc19a072f2a1d70b143da1b67"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge/owner/confirm-900.png",
+      "size": 158177,
+      "sha256": "4c34cd802713488eaba146a7b4324eedfc306bdc582523fd227622741a2e66a2",
+      "raw_git_oid": "2a44846cf907adafe9572a764de0c2654527198a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge/owner/restart-original-and-new.png",
+      "size": 122831,
+      "sha256": "26ceda7de470140ff56002b72ac8d0c3e075cda175d6955d487688e9098eb152",
+      "raw_git_oid": "2b7dc1df57d850b3d766736ecf5d78a55f4c3fef"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge/owner/unknown-ended-empty.png",
+      "size": 77727,
+      "sha256": "ebfdf43201632374828b9b74b1ec9b083ddda952c73e6c4b454c26fd4d20fa13",
+      "raw_git_oid": "4de1dafc20dbf86179d23a1cc2439e9b9203c79a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge/owner/unknown-original-id.png",
+      "size": 76305,
+      "sha256": "a879d027a1663face72ca90a07e0fbd0e667b41b3ba0f9b8a2d70d2f222636ae",
+      "raw_git_oid": "28923b87324469968d393af703613905fd7d2185"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge/restart.json",
+      "size": 350,
+      "sha256": "c024d2af2f80f6de98cad7af94b81d47dc66ae00d9c97044d38226abd1440a9f",
+      "raw_git_oid": "d97526c864a5b7665f17fd93eb21f55171127fd6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge/result.json",
+      "size": 3727,
+      "sha256": "71ad406e8f9b79f9e62c1ec096c19c51c433ad2efc8cae67adff371216bb8e0d",
+      "raw_git_oid": "1fe2d88cd835ae9a6c9e12d7f7c3468d4276560a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge/viewer/shared-after-end.png",
+      "size": 100833,
+      "sha256": "c11d11113091a8c76f4611f8c9fa30de06efdc0b001a720ebc6cb9de04c6b8e5",
+      "raw_git_oid": "0a33e33742255b85c3f19d11679084deb69b20e3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/end-extra-apis.log",
+      "size": 535,
+      "sha256": "bce29e717c606de28c0ca0c850d532649da993e99dc419b683c6d0302c2f3438",
+      "raw_git_oid": "d63b6f525ad16b7e04884f9ac7656652821c06cc"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/normal.log",
+      "size": 84,
+      "sha256": "76a4aa40e8abc6c7f1a0397c6adaada2374af2a0e4707aa186301ee9bc401915",
+      "raw_git_oid": "cb64665be7c112d5f88d1dbebee3367d7cf9f79a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/restart.log",
+      "size": 84,
+      "sha256": "f56e536c8ce5e9b4c1a4be778a7bac77e883f02b899e180e4485a83461ee6440",
+      "raw_git_oid": "242b292e64afb63d4e4cb57be95d3968a09135f4"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/demo/seed-original-apis.log",
+      "size": 498,
+      "sha256": "fd2f36e4a60ce1d64e873ce5c2f2858ec7e99268137d02a62eaff150a3460edf",
+      "raw_git_oid": "17ed3c7030eb288e245e2e1792324cf5040935ed"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/bootstrap-head.log",
+      "size": 1102,
+      "sha256": "ab16806afdb0ff2b06037b2eb78d835ba9e6a509903200acd0eda8b2a0f5f6b6",
+      "raw_git_oid": "10c9396165238267225f87c5292fd595e3a950f4"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/edge-restart.log",
+      "size": 415,
+      "sha256": "974e2f035d49ceed70d7af19b4753ae3ca63e35b9dec00e84ae071e929a9f317",
+      "raw_git_oid": "f6da9eefd6bb1ff79c5f79f2c192d8fcff4a9b95"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/edge.log",
+      "size": 405,
+      "sha256": "949a113537ef76beee3df88a33a68698368632494df00a126672d9220ebb1eb3",
+      "raw_git_oid": "829b69b0ece2f22902779139e5fc135cc919a911"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/edge/keyboard-trace.json",
+      "size": 155,
+      "sha256": "d1c7594b29191900976798d87ff6eb7f95aaa1b76460ab9a4a4092d963b1dbfc",
+      "raw_git_oid": "8e0cd7b93b5d95751c328bcd66ab0284dbd937a0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/edge/owner/confirm-1280.png",
+      "size": 188009,
+      "sha256": "16d585d1b8f1afa0e1ba38f3b003931946eeb64c25e000d460e7919095646b8b",
+      "raw_git_oid": "0816b1f0bb691df054fcaf2125329baa3b18eeca"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/edge/owner/confirm-1440.png",
+      "size": 191156,
+      "sha256": "5aa3885b3e05bc39ed64d6a86d55950546371212f7f199e393e19390b084014d",
+      "raw_git_oid": "51f702342b3091dfd842b7d9f83447a7cde0ed1c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/edge/owner/confirm-900.png",
+      "size": 158114,
+      "sha256": "5bc28c71818a87f07497d9d5d0e0c8ef8724bc366bc1ea1bbc2de8d8f505ae59",
+      "raw_git_oid": "33938c2eafed63687b8e22d9149c6dfffc8c3274"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/edge/owner/restart-original-and-new.png",
+      "size": 122872,
+      "sha256": "8366c81ccd4858e5215f3faf27261d5e355fdeddc01a46f6d3fbda4da37d45ab",
+      "raw_git_oid": "919d9ff7ed072292986454ddb34fad99b55b291b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/edge/owner/unknown-ended-empty.png",
+      "size": 77678,
+      "sha256": "212723983c3eb9b8afb5bdacb46ac04fff676c4904b607de3fa16fcd13a87ba6",
+      "raw_git_oid": "284685fc578cf03470292cbe39024c2d2584fc8b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/edge/owner/unknown-original-id.png",
+      "size": 76305,
+      "sha256": "a879d027a1663face72ca90a07e0fbd0e667b41b3ba0f9b8a2d70d2f222636ae",
+      "raw_git_oid": "28923b87324469968d393af703613905fd7d2185"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/edge/restart.json",
+      "size": 350,
+      "sha256": "c024d2af2f80f6de98cad7af94b81d47dc66ae00d9c97044d38226abd1440a9f",
+      "raw_git_oid": "d97526c864a5b7665f17fd93eb21f55171127fd6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/edge/result.json",
+      "size": 3727,
+      "sha256": "f1ba81fe87f3355393ed3bfbe72b094c133020c712c3258a0eafd86b6690261e",
+      "raw_git_oid": "774a6c378d1abbe2d3e317f1133084558ddcb4ae"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/edge/viewer/shared-after-end.png",
+      "size": 100982,
+      "sha256": "1d2dab09590e38ea4291b90fd6b2fdfc3679750e910c8f505336d72229099e7b",
+      "raw_git_oid": "2e085d71251c1a505e3e82a10f3a265e10f3a29b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/end-extra-apis.log",
+      "size": 535,
+      "sha256": "1de13acb91e9b165e5438e7eac27a85e2d3b9fa5ce757b00635631b25ceafd91",
+      "raw_git_oid": "fa37f29bf0a6be0a98ecd864018cc35f9ba1cc1c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/normal.log",
+      "size": 84,
+      "sha256": "0c17d173ed6edff58411abf4ad405672329381f27cbe36590c2120785d012b15",
+      "raw_git_oid": "475a6cc822eadfc3c67a58f5ac14c124fabcd185"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/restart.log",
+      "size": 84,
+      "sha256": "60d2d25f2c0f39b47860a11def48e2519da632724ed75993f7f6b17019b11739",
+      "raw_git_oid": "36010bc885f6e0a7314149ab7a89615e3c1fd830"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/seed-original-apis.log",
+      "size": 498,
+      "sha256": "fb3294eb1a2ffb4910449caebb9791fbc043deb776188e179035c74a334b8cc8",
+      "raw_git_oid": "d983909aa1be65f976b84cb64d87f5a7fed07380"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/development/vite.log",
+      "size": 139,
+      "sha256": "2f4b6db1bd5789adb88b574facaeedd1f271a9174dc17758f4d8c5ff89d44f8d",
+      "raw_git_oid": "2035ecf047d28890eb7e419825510140c7ec5480"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/end/results.json",
+      "size": 19378,
+      "sha256": "63b275302b567cabe3825d42a53ba84dd760b558eedc0bfcc1e3654134aae4b2",
+      "raw_git_oid": "44c236faa2600e08ef196c7c8747392214a67f6a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/results.json",
+      "size": 453,
+      "sha256": "7edef3e1914c82037f0d49bba34b2960a66140075b8bc2dd57ef3996336a06bf",
+      "raw_git_oid": "3944376db6faef9ded7455f0674b127006854cb3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/bootstrap-head.log",
+      "size": 1105,
+      "sha256": "6eef7e57ea4b69803c371d0a924aad10216eaff8b6902e7ca750fa57b51613e5",
+      "raw_git_oid": "8ed95f1a27018f9745d6c70326ff315f6a723672"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge-restart.log",
+      "size": 417,
+      "sha256": "d2e668a71efe90b4b51bd22857fdedb1ea866ee7b930acdd877a7a8570e7aaba",
+      "raw_git_oid": "a5add3e722724e8240a00aa7f6a22ecffdbe0d70"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge.log",
+      "size": 407,
+      "sha256": "c8a24014bd03c3c448948c4e0707b7f47a47458937e63f3a0d7b327eb11f4de4",
+      "raw_git_oid": "a0f3a36a872cea4bb42556d5529e547c68940b5f"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/other/back-rejected.png",
+      "size": 23463,
+      "sha256": "8efcf2e709809102037a76c44aa8cb57d24efb59bef7531b13c3c0f0f7fc4837",
+      "raw_git_oid": "79c4310d6e2980f222cfb014869da7deffbcec9c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/other/revoked-old-response.png",
+      "size": 56558,
+      "sha256": "d3a6c6a1d85de01dff2e96368c1623d1614ff221104a038cd015d4830f3217a6",
+      "raw_git_oid": "462d066ef30be4062a49d32fd43fde29de621860"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/restart.json",
+      "size": 1799,
+      "sha256": "317517f02ab73ed60aedc5cd01c2d01c998b641dfabfd6442d0e92c9987298a6",
+      "raw_git_oid": "b16b15c7c568aec8ac0920319458891a054c4ab0"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/result.json",
+      "size": 31310,
+      "sha256": "9ff2eea101d119d67ea03fb351608745faed39dcc625391fbb47245ff58fd117",
+      "raw_git_oid": "23c99a37179fac4b67e1d411a6f04a31102eed08"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/viewer/current-long-contact.png",
+      "size": 131912,
+      "sha256": "d118c45ce6c1bffc255ade52b37f33f06f97a4ec5c12591ca560f519d479b69d",
+      "raw_git_oid": "006a063ab49916fb3db2a5c0aaef145f715d953b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/viewer/read-failure.png",
+      "size": 30647,
+      "sha256": "f9642e9563a57b88f8885bb799a06e498655aec9f906db20e697e997c3c75045",
+      "raw_git_oid": "e2984f1f93f8630367cdb726950c124e7ce26694"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/viewer/restart-current-plans.png",
+      "size": 131912,
+      "sha256": "d118c45ce6c1bffc255ade52b37f33f06f97a4ec5c12591ca560f519d479b69d",
+      "raw_git_oid": "006a063ab49916fb3db2a5c0aaef145f715d953b"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/viewer/shared-overdue.png",
+      "size": 90777,
+      "sha256": "dc07a4ed4689a9904c157544d675340e36fcfa5eca9f4958d32db50190babdc0",
+      "raw_git_oid": "3690190af9d29e68ac750ae2969ff478a576ff18"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/viewer/table-1280.png",
+      "size": 114755,
+      "sha256": "de5c48fe49d8d6e4a159baab51694862678ef77592307e59f2533178367a0ffe",
+      "raw_git_oid": "14d79404d4c871dc5331b5b2bf4c7b62425049b3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/viewer/table-1440.png",
+      "size": 114379,
+      "sha256": "e66c9375e40412e747a1adf0bcb2cf69248eabdcfb95d971413da4270f961dea",
+      "raw_git_oid": "c6e70217d5bee3d495fb49a4bce7c504505342cb"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/viewer/table-640.png",
+      "size": 109152,
+      "sha256": "a0c19ab8db477d7094807a9de4f84d873a679056f626b952fc51533d777056da",
+      "raw_git_oid": "6964d0f5ec8f9bbf915db16eb8d5a9d9b00df180"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/viewer/table-900.png",
+      "size": 110278,
+      "sha256": "74aa83a69757736b716ca71e7fbdd3111a019dcf2cd0e0833a36b1bd3c0b3d1f",
+      "raw_git_oid": "8c217ee337372968997378ca29306d7b5511fa60"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge/viewer/third-member-1280.png",
+      "size": 114216,
+      "sha256": "c31062aa7b00d6e0079e337d0381903027654b63164fa12d13da951b6199dc92",
+      "raw_git_oid": "f148422468054289acbc8932fe2d1cd2364d8d3c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/normal.log",
+      "size": 84,
+      "sha256": "eb19b2896a249daf658bbdd30322a47627f79fb5fb15a7ce94fcf698a3e600d7",
+      "raw_git_oid": "e49a934aeff8266816c50bef44d6462b30a8e8d2"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/restart.log",
+      "size": 84,
+      "sha256": "5dda66520b2253028cf0ab68c3537a2774417d11f100f1915bff38c535868236",
+      "raw_git_oid": "871da000cfd382750ed18b8ae46fb254cc77ce37"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/seed-original-apis.log",
+      "size": 501,
+      "sha256": "ad3cd8e874faae56df5fd2ab3bc4fd326954289ab3f3019ecc8312dd02d7c282",
+      "raw_git_oid": "43fcf21154d3b96f0f2a825bad52546b627313bd"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/demo/shared-extra-apis.log",
+      "size": 550,
+      "sha256": "320006147a6247f90da0df1ed1b54193f49b303986cc470a229c5ed165a38a5f",
+      "raw_git_oid": "13cf36b8ed593b80f1b523fd3073125374d84846"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/bootstrap-head.log",
+      "size": 1105,
+      "sha256": "3acfb1d45eb98e274acdd40c40bc21fc1ad04776702c69f59a193bc9e9a452dc",
+      "raw_git_oid": "444e8d0112133dca98c67c201c3969fc2d49a4cd"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge-restart.log",
+      "size": 424,
+      "sha256": "003c020f2bc78436000496b5ed799b1f88a26b799032bc97bac8b9acb5322b53",
+      "raw_git_oid": "96cf59061b6b022676687c3b2d34c8278f35ad1a"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge.log",
+      "size": 414,
+      "sha256": "794bb8852eee888bbdf61a36719f915b122f0d3e116596fa96b7b96d27125e0a",
+      "raw_git_oid": "e4e81ce941317e8bad376df75c967c14d941caec"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/other/back-rejected.png",
+      "size": 23463,
+      "sha256": "8efcf2e709809102037a76c44aa8cb57d24efb59bef7531b13c3c0f0f7fc4837",
+      "raw_git_oid": "79c4310d6e2980f222cfb014869da7deffbcec9c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/other/revoked-old-response.png",
+      "size": 56558,
+      "sha256": "d3a6c6a1d85de01dff2e96368c1623d1614ff221104a038cd015d4830f3217a6",
+      "raw_git_oid": "462d066ef30be4062a49d32fd43fde29de621860"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/restart.json",
+      "size": 1799,
+      "sha256": "72be2f206603ddc0e5beef7e203cb46e6d648a38e7a53f871b1c5bbd00dc49c1",
+      "raw_git_oid": "4125228f6c3d0c98396ae153b19bd86f107a5697"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/result.json",
+      "size": 31310,
+      "sha256": "60d71fc74cff6717cba535955a3863c25a5d47feeb12107e14b702cd35b07f4f",
+      "raw_git_oid": "a501487c47ebc6657deb6f7599d7e7930e422f97"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/viewer/current-long-contact.png",
+      "size": 131772,
+      "sha256": "c1244c1d2f2167f5cbe3292958346254c798ebc889e7b1d17144e62cf3187846",
+      "raw_git_oid": "05cb8cee574859dfbdb410b3d518b61ca08baf99"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/viewer/read-failure.png",
+      "size": 30647,
+      "sha256": "f9642e9563a57b88f8885bb799a06e498655aec9f906db20e697e997c3c75045",
+      "raw_git_oid": "e2984f1f93f8630367cdb726950c124e7ce26694"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/viewer/restart-current-plans.png",
+      "size": 131772,
+      "sha256": "c1244c1d2f2167f5cbe3292958346254c798ebc889e7b1d17144e62cf3187846",
+      "raw_git_oid": "05cb8cee574859dfbdb410b3d518b61ca08baf99"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/viewer/shared-overdue.png",
+      "size": 90737,
+      "sha256": "633e877f22063982f8e11015fcc7ea943861eddd8bf26c59976622ccccbe9002",
+      "raw_git_oid": "370f91233009d718e8119130a4c51c246e3b37e1"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/viewer/table-1280.png",
+      "size": 114582,
+      "sha256": "e2dd0b63d9d583b19222c02c63efe771bf336af517e674efeffbe53811cb6427",
+      "raw_git_oid": "69da85802f8231d40cb09e9d1c6f609d9112308c"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/viewer/table-1440.png",
+      "size": 114288,
+      "sha256": "1670e53401a83d25ab0c010edcac284b3ff5430276c6f85f16b096f4262c225d",
+      "raw_git_oid": "efd1f4a3ddfacacf75084c63f9dce768b59aa6f7"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/viewer/table-640.png",
+      "size": 109018,
+      "sha256": "ef3cbc0ebc736c23956cfd3b1d39db210327df3f57d9bdb41194c3e8fff5dde1",
+      "raw_git_oid": "12d12ab018053d10d4b0bbb82c6cfe4b223400a3"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/viewer/table-900.png",
+      "size": 109942,
+      "sha256": "a12c6a1c13a81be4feac65d75b99aa8bb14154cbe018672cd70be94241dd21eb",
+      "raw_git_oid": "0aa729f222ee022a6791601f6509f4efd0ac5c81"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge/viewer/third-member-1280.png",
+      "size": 114046,
+      "sha256": "3348578a2a1a81f63104e87d7379585eee385b201593047190daabc1c970d0b5",
+      "raw_git_oid": "099723bd9e9472cfd9809a404609c89b0df70855"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/normal.log",
+      "size": 84,
+      "sha256": "5382afb7465222d012d7ef467c326a25834264a560492c51d98b4ee0cb576132",
+      "raw_git_oid": "5b44526a0150748b35b283661f4bc7eb7321b561"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/restart.log",
+      "size": 84,
+      "sha256": "2f78fdda5ab52a05514e306027c6c928490a1079e4546386d0985b450af019f7",
+      "raw_git_oid": "ffd617fa75a08b560a2340879cd4f4df4b5324d6"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/seed-original-apis.log",
+      "size": 501,
+      "sha256": "5e615c83c439cd27fec377194afd06f7b3283da1fb0afce1787cbdcd4f43db09",
+      "raw_git_oid": "271362acc5bc7027af62474f35c442c702f1956f"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/shared-extra-apis.log",
+      "size": 550,
+      "sha256": "b168da2cc57673322afdb46476bf214cb602a22e101d9f48413ce3b786ec7705",
+      "raw_git_oid": "6ada2a594a19179d414bd73146f03fc14fe734ed"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/development/vite.log",
+      "size": 139,
+      "sha256": "ffa48900895e0564a31cf2f726e39bae1fccd3ec42885535dc67328dc4a3d538",
+      "raw_git_oid": "cb22f3cb3a123b417a7f41c5b0be18b8c2cac681"
+    },
+    {
+      "path": "evidence/acceptance/2.7/usage-regressions-01/shared/results.json",
+      "size": 19167,
+      "sha256": "e56ba9c83c39848cfa48f068099f87098efdbce39a5941d99ccd08b507c6a79b",
+      "raw_git_oid": "e070604d2e91704dacac0e666857a04110efcc29"
+    },
+    {
+      "path": "evidence/acceptance/2.7/verify_git_delivery.py",
+      "size": 13677,
+      "sha256": "f8b783d61155afb58e1e757bcb36ee5894ea62320ee3431461dfa10cbae61fa2",
+      "raw_git_oid": "8af66e3299596e9d19d224676f70f3a12f57edd8"
+    },
+    {
+      "path": "evidence/metrics.csv",
+      "size": 49665,
+      "sha256": "2b2feb5c57f376720dc04b8b7370767f5367c293a5ccd3cb7111e50f4896630f",
+      "raw_git_oid": "96adbac40a389d3de50b1299079701dfe4b65091"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/backend-evidence-audit.json",
+      "size": 1090,
+      "sha256": "0e9a650f2d7aa86fe2ec7bf1d1f1c9955bee139044e8c63b5439281ccb5e5e2a",
+      "raw_git_oid": "d6b272694014b6d3a4b803d0726c946865892143"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/backend-full-01-command.json",
+      "size": 29668,
+      "sha256": "6273082a14a75a866f9b91a28896b4535e46a1b936090513e1d1c7ef7da8611f",
+      "raw_git_oid": "292235e6f63f79232bf7120850c0f4495a3bc989"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/backend-full-01.log",
+      "size": 299110,
+      "sha256": "05cf9763da4e4ded58596d1e0405ff10f3006a4d6ca264f0ffb7ad4d5ace5c7b",
+      "raw_git_oid": "4d898758cba0cb9673553199914dbb1388d5cf18"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/baseline-verification.json",
+      "size": 310,
+      "sha256": "9befe528dc3377cf489331f68286b9327be4722ebb14ac856547508c855eee00",
+      "raw_git_oid": "75dc5e5339c5201ad1afd6e379557474372fc7a6"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/build-01-command.json",
+      "size": 29567,
+      "sha256": "eb5c8638d48306ec88275f9396c84d1ecb7a2d0c0a24a11cf1fbbd599ecd0ab4",
+      "raw_git_oid": "9346cd1cb8b471b2d831f9c9bfe3d10a12d29c16"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/build-01.log",
+      "size": 409,
+      "sha256": "a922bbb641715c96271ac337cef97eb257956bf9684bacba9d394640c984914c",
+      "raw_git_oid": "160408ac54e4f20610248e91e94766269fd6f046"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/development-evidence-audit.json",
+      "size": 1971,
+      "sha256": "c9c354659490db64015fe21abf00ea67abbbcca1b268487ce74eff952dac0c39",
+      "raw_git_oid": "8954781b412639efc8a6391543231df2973dd30b"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/empty-npm-config/global.npmrc",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_git_oid": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/empty-npm-config/user.npmrc",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_git_oid": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/environment.json",
+      "size": 294,
+      "sha256": "92c6ad70c55178542d6d4948f9d94ad2454e64e99b137db2aae3ab00f7938a1b",
+      "raw_git_oid": "6ae39531ec90a1043cfda6d6976b8d1bb6891f21"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/final-audit.json",
+      "size": 1112,
+      "sha256": "7eb8c66840948649b75b0b01fcea6551c59cfaea4d2c4d9da0623bd1bd37eff0",
+      "raw_git_oid": "f64dc1a06a7a3ff2f9cc4f672ffa4e1e0f61d261"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/final-status.txt",
+      "size": 1440,
+      "sha256": "77e904d694464602fbf05cb715419652893e3ec811f6f70c68590660c56af4b4",
+      "raw_git_oid": "6f871880f8b47fac7b4b4bca4ccba524de8a0616"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/findings.json",
+      "size": 1939,
+      "sha256": "90fa48acc3c6a00dd7fe78bc01baafe0a16c142f355e40513f76f208e1d48671",
+      "raw_git_oid": "0107070189d270776f5b2dcfa2bf0597a5833159"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/frontend-01-command.json",
+      "size": 29554,
+      "sha256": "2c82bb3457c72c05aa1fc4d788bf8a6cd0862715b284e780678d4f62fbe59943",
+      "raw_git_oid": "2b333fb364d2e90828a8e986600f7685333a1b6d"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/frontend-01.log",
+      "size": 42401,
+      "sha256": "37083a731b7172848b68b514fb95e73a5622fc9246244a967a70295ead00b74a",
+      "raw_git_oid": "864eb128ea656aaffac63a83b2c79e80855f96f7"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/lock-wait-01-command.json",
+      "size": 29623,
+      "sha256": "2f79ef3c5497980786553fd9be71eb0cf43af79915caaaadfcef9343e002b3b6",
+      "raw_git_oid": "023d914dbe4417ae42d19bce0b0be05d9e3e0585"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/lock-wait-01.log",
+      "size": 1487,
+      "sha256": "1b0309b3d1c7fefb8506da5f6e46a2944f9f866ca2951a4cc2ed8dd01658b99f",
+      "raw_git_oid": "369004bb2de8ec1227429acb4fe9c9dc0d2a9891"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/report.md",
+      "size": 14344,
+      "sha256": "f84c25e72f1c467e68c822f9e432949af65a7fcd3ddbe5ab7f90f7486a31500f",
+      "raw_git_oid": "c00517d082e996213e6ecfd578a8c87a621d8451"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/review-manifest.json",
+      "size": 14428,
+      "sha256": "c240c4c49e84e7b1397cedfcf67049d76b867241470d60fd7fba8f16e68b0f23",
+      "raw_git_oid": "dc0133759fb6b2f3631f6f748ab6fcc7d14e979c"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/run_check.py",
+      "size": 2359,
+      "sha256": "d92edb09e7d8b5d46d7dbc7848eda87cc25400b41bdcabae27e0cb173d25ff9e",
+      "raw_git_oid": "ae7404854416255cabab91d6d7f08f3ff8879ec3"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/run_lock_wait.py",
+      "size": 374,
+      "sha256": "5008b07aff143de29b65af63c126e44f133ae3bb26eccb545ca8bc4262271950",
+      "raw_git_oid": "810036c017054949769ecb354319e25de25dc5f7"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01-command.json",
+      "size": 29685,
+      "sha256": "bfc101dbe9cc5b232a4c95680075e13baf5c23f77e06ee5fccd4b1ecc3d0c087",
+      "raw_git_oid": "bb2c5109fda4d2dc4b3dd29c3233c56bace838d1"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01.log",
+      "size": 57,
+      "sha256": "553a7f5ed4bb08e891cb13aab44d3fff086e4a890b7a664a45b48aab52974fdf",
+      "raw_git_oid": "8e41429ef8af830660a21ba8477b051be87a7782"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/bootstrap-head.log",
+      "size": 1108,
+      "sha256": "060bc58c30106a09845f6d89e32daef42bb8bb5b917fdfa3165bb1b26787a28b",
+      "raw_git_oid": "f9db2b19e16c42f71edb04586520fdf586fd9a40"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/disabling-extra-apis.log",
+      "size": 541,
+      "sha256": "be0d7c9894dcf89f339e12002be285751c96a8fe57c7ddf8d07661f2aab0813f",
+      "raw_git_oid": "139af19251c199343585b253fc1773b1016598bc"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge-restart.log",
+      "size": 406,
+      "sha256": "a3f6f8814e97fb5074d74e9d6d761cdf7258e7ad31c8e49150b277811991d939",
+      "raw_git_oid": "dba407ae00df446dc341a401fbe758eca97b8df7"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge.log",
+      "size": 396,
+      "sha256": "098149e14dd1d3a2934f0229d37d0ecd15832658a976388388a1125945dab905",
+      "raw_git_oid": "668ec6fd977dc7df3ad5bc9db901cac357420a16"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/after-disable.json",
+      "size": 7180,
+      "sha256": "e700c705ef37374add67c175d3f858d3320b3316e66d001ba7d8552bc060b38b",
+      "raw_git_oid": "54679f1316e0918a18e27b5e9eeb323599794565"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/after-disabled-correction.json",
+      "size": 6792,
+      "sha256": "8975cfd303efa769403dbecdeaf4bdb37572f4ac9203a24eb9185250e0d9e1e3",
+      "raw_git_oid": "e5040aab9572923d6fb146f7be13577724a51634"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/after-repeat.json",
+      "size": 7180,
+      "sha256": "e700c705ef37374add67c175d3f858d3320b3316e66d001ba7d8552bc060b38b",
+      "raw_git_oid": "54679f1316e0918a18e27b5e9eeb323599794565"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/before-disable.json",
+      "size": 7052,
+      "sha256": "2fca727cdfd7630ef0070c563447b3b02ae4046d202aa0b53061ff565b7105ba",
+      "raw_git_oid": "fb7ca7f684693ab66e105793a9ac720ee631c5a4"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/final-state.json",
+      "size": 10715,
+      "sha256": "95f6ec61cc60fdf8f9256181237bc6a18cf5bdb46f4cad59e0d62a7971e1e906",
+      "raw_git_oid": "6f4aa8e537384f5a3f3b5d74830a92981d45701a"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/head/confirmation-1280.png",
+      "size": 244241,
+      "sha256": "7beef24a1b9db128f10a90ad1d5420c3f8034a4eaa71124222ece35760e2bb87",
+      "raw_git_oid": "389215a89d541df045cd4af12aa1328841dbfe4c"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/head/confirmation-1440.png",
+      "size": 253493,
+      "sha256": "da0bf9d24a9e738dff93e8a6f380270f3dbbcda67bd88b59bfdf21b072959af6",
+      "raw_git_oid": "cd2edf2bf410e24a9c3d0b71c2c88357604652da"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/head/confirmation-640.png",
+      "size": 207463,
+      "sha256": "5d245771128acc74b7ed226d909e98f7ff6d62a211d55d4ec286b254444280bc",
+      "raw_git_oid": "b532b5c16dbaa8424943b26301558a6a4fdfe112"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/head/confirmation-900.png",
+      "size": 229618,
+      "sha256": "5327e6f1264e1d8a75109a4d534ff52c4638b20b8b065377bdf06282d0296f97",
+      "raw_git_oid": "d2634b46986bfc9be7427ed032dc241bc21ce22f"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/head/restart-disabled.png",
+      "size": 449985,
+      "sha256": "398f8dc680cf03b785d745050cc57491fecdce8705719c89f0c7aaedd14fd14c",
+      "raw_git_oid": "85cce68c116a4f0afcac47444373fa14af4fa00d"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/head/unknown-current-facts.png",
+      "size": 174421,
+      "sha256": "d4e30f3ee46f513f8351c1d96881cbb93ba71557e510fe8398d59652cc6def77",
+      "raw_git_oid": "7aa49675ce7e766e345e89f083316b48f3bfa321"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/late-GET-false-false.json",
+      "size": 1342,
+      "sha256": "957a60625bf56b8058abd4aac46c49336b68c381350a48e199d3f4c3dafe13e6",
+      "raw_git_oid": "2d9c2ee66b673918c419fd7a00bc3ae2007d9893"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/late-GET-false-true.json",
+      "size": 1375,
+      "sha256": "74f9f3ec209783e3a205ccf6d758d654f7d7ffb45109652c883100bbbf45bf0e",
+      "raw_git_oid": "d623b35d3dd9de48e881539215a9812b18aad780"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/late-GET-true-false.json",
+      "size": 1341,
+      "sha256": "958ed765e0fd2654211f8a989076861a56dd75cb358848d3cddbb2f3fbbe3262",
+      "raw_git_oid": "7801d59a239288282c09006555b7fdde32fef3bf"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/late-GET-true-true.json",
+      "size": 1374,
+      "sha256": "d4d3f16c3716b70ce5d79733157ee2b2beb9d3a6e5a326ea5cbe75dcedfb5e86",
+      "raw_git_oid": "08c1ee0b4fa9a7294606ba3dd8925e3d8f7c3e61"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/late-POST-false-false.json",
+      "size": 1347,
+      "sha256": "230dee9d01372bc9d3ccf4407b97d0aa248ad8d715c9296b53011b61dc05c7e2",
+      "raw_git_oid": "924b61751ae4b1f75305f0a17f66eb7cbe014c1c"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/late-POST-false-true.json",
+      "size": 1554,
+      "sha256": "18c592acdb435ba21ed875e584c3c325576c3ac0d4e2cf657d9670ddeb3aa744",
+      "raw_git_oid": "8b136d18ae5506931499674359e050361a645b9d"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/late-POST-true-false.json",
+      "size": 1344,
+      "sha256": "df72bd65681e4d5d3f0b3f0eca1eafe7622c675386deac6aa612219b17624278",
+      "raw_git_oid": "1d860e16bbd0d27b63fa0627228dbcaad27bb6d2"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/late-POST-true-true.json",
+      "size": 1551,
+      "sha256": "e8ec94e063a9e63f42369711092891727ba485d81034d06ee28da7c1386ffe41",
+      "raw_git_oid": "8aab481946ffca274194af52896c323cf94f5fa6"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/restart-state.json",
+      "size": 10715,
+      "sha256": "95f6ec61cc60fdf8f9256181237bc6a18cf5bdb46f4cad59e0d62a7971e1e906",
+      "raw_git_oid": "6f4aa8e537384f5a3f3b5d74830a92981d45701a"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/restart.json",
+      "size": 373,
+      "sha256": "06de25c226ce61d018271e81354c2874bd48231cf2d3eab85098aa787e28d404",
+      "raw_git_oid": "50f2d1634fae5dab0030ef224843d7a3c66d1446"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/edge/result.json",
+      "size": 903,
+      "sha256": "683cb94121faf57bd3b2f966cfae63bbe7baec2fff00f0feee4c2a6dc6a01e73",
+      "raw_git_oid": "5ad51da5568dceb1a3e3e9446551338f4262d218"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/normal.log",
+      "size": 84,
+      "sha256": "caa340243abef30c0455a9d3f229e7d57b70275af96fa33f72bdcb6b83a80a62",
+      "raw_git_oid": "cd406623e52000683cbe38337fed6ce39943544f"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/restart.log",
+      "size": 84,
+      "sha256": "c2f679c761375d3719f1999b8be135a3b8de2b875948327f4816eeacb7ab972f",
+      "raw_git_oid": "8532765b9e521ac8530a7bfa3603886c075aa708"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/demo/seed-original-apis.log",
+      "size": 504,
+      "sha256": "8f219228005ed132c25127e8e51d91c5a10ead1afa116209851efa8b4884d37e",
+      "raw_git_oid": "4278f02ca9b2cdce77db7990d807938adadaffd5"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/bootstrap-head.log",
+      "size": 1108,
+      "sha256": "7515ee5ca5e0bb1c296b049d96b3b18542b4f0a496007f358da98519d594015b",
+      "raw_git_oid": "e98460d313868947af9cfa9f8cd3ef9f97a7669a"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5",
+      "raw_git_oid": "38c8f77facf326e85c240b2a3828f6c0f98fdec8"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/disabling-extra-apis.log",
+      "size": 541,
+      "sha256": "21d7d8756157f395e623c58e4356c6414339148e015bbc7c343b03e69a21ab66",
+      "raw_git_oid": "f4c79ea193694fb0fb0efc567893a0b6d28be9d8"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge-restart.log",
+      "size": 413,
+      "sha256": "d3c3f5c01d455d76195bae745eaa0160144f12445973ced31db345ef258c70c0",
+      "raw_git_oid": "c23a166c0bed68e83c3f08057ea313b4b50aa489"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge.log",
+      "size": 403,
+      "sha256": "4ac2e00e8fb314e68a0b05b91f410f32ca2ad44b18975d4c38dd94baa703c932",
+      "raw_git_oid": "24d9bfe3099a29a83aa4dd78088b059099144ea8"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/after-disable.json",
+      "size": 7180,
+      "sha256": "468520d247e5bcca571a4bfe62474d06538f43a974d21e1baf0f383f3c9034a2",
+      "raw_git_oid": "f1f2f271756463cd63dc1fb64aac7b5c3d255c7d"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/after-disabled-correction.json",
+      "size": 6792,
+      "sha256": "fbd7ee32cbd611c1aa9412729cc479427f177a57a7e0220b724792b4c9630885",
+      "raw_git_oid": "6d41280a2252ad7ad3e48caaf103fe10d49c8157"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/after-repeat.json",
+      "size": 7180,
+      "sha256": "468520d247e5bcca571a4bfe62474d06538f43a974d21e1baf0f383f3c9034a2",
+      "raw_git_oid": "f1f2f271756463cd63dc1fb64aac7b5c3d255c7d"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/before-disable.json",
+      "size": 7052,
+      "sha256": "b1e64d3643111dd3c312c8da8b6b6db1279a833b91c6244e4df7f65e9680b487",
+      "raw_git_oid": "af7d3069091e027fc0ca917b479e325f415e10fb"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/final-state.json",
+      "size": 10715,
+      "sha256": "7f3d431f6349da63ce56b39eac468075090971b0a99217f1d96908de329543ea",
+      "raw_git_oid": "87027a86647f5318c289e1292b2fdd63f90114fa"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/head/confirmation-1280.png",
+      "size": 244259,
+      "sha256": "9d9d837c95843e459a5a7b03c2eebdd03a422187a58a5405e877450523e3ed77",
+      "raw_git_oid": "c65753fbedc61749b92e9b724ef1fd19c85901b4"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/head/confirmation-1440.png",
+      "size": 253477,
+      "sha256": "993d06a0c77c77ce58feae24ef1a11caca0a6a4b6c38a25ea59fd1443da7ecd3",
+      "raw_git_oid": "581c8a0e6c5976507cd24a1c9384b17d5f0390b2"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/head/confirmation-640.png",
+      "size": 207447,
+      "sha256": "644bb2c4a0a3377de5f7666266065a4999c09e976344385855f53193857532d0",
+      "raw_git_oid": "32b10c19fc082545e77fe186927ed44b7d4970cc"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/head/confirmation-900.png",
+      "size": 229595,
+      "sha256": "654d1c139471f6cf4850100c184dc8f338d3cb8b6587acffbb0f7a8f7eb7c190",
+      "raw_git_oid": "84e0a8a6b99b0f7e1523aff5199e445c21f36930"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/head/restart-disabled.png",
+      "size": 450602,
+      "sha256": "9bb4e04d3b9c284e2ef49ab84dab7e3e0b773ad480fabcbc5af5bbdfd0b529fa",
+      "raw_git_oid": "def3263537dff1907a92edd162e89f408d516152"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/head/unknown-current-facts.png",
+      "size": 174838,
+      "sha256": "e21ba6f32e344890cb2ea3dc19a52a5facee70316e4afec4b32253e03ff99647",
+      "raw_git_oid": "93a1a3b99adb843f839bbb8c4beea3a4a42770ef"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/late-GET-false-false.json",
+      "size": 1342,
+      "sha256": "957a60625bf56b8058abd4aac46c49336b68c381350a48e199d3f4c3dafe13e6",
+      "raw_git_oid": "2d9c2ee66b673918c419fd7a00bc3ae2007d9893"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/late-GET-false-true.json",
+      "size": 1375,
+      "sha256": "74f9f3ec209783e3a205ccf6d758d654f7d7ffb45109652c883100bbbf45bf0e",
+      "raw_git_oid": "d623b35d3dd9de48e881539215a9812b18aad780"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/late-GET-true-false.json",
+      "size": 1341,
+      "sha256": "958ed765e0fd2654211f8a989076861a56dd75cb358848d3cddbb2f3fbbe3262",
+      "raw_git_oid": "7801d59a239288282c09006555b7fdde32fef3bf"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/late-GET-true-true.json",
+      "size": 1374,
+      "sha256": "d4d3f16c3716b70ce5d79733157ee2b2beb9d3a6e5a326ea5cbe75dcedfb5e86",
+      "raw_git_oid": "08c1ee0b4fa9a7294606ba3dd8925e3d8f7c3e61"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/late-POST-false-false.json",
+      "size": 1347,
+      "sha256": "230dee9d01372bc9d3ccf4407b97d0aa248ad8d715c9296b53011b61dc05c7e2",
+      "raw_git_oid": "924b61751ae4b1f75305f0a17f66eb7cbe014c1c"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/late-POST-false-true.json",
+      "size": 1554,
+      "sha256": "18c592acdb435ba21ed875e584c3c325576c3ac0d4e2cf657d9670ddeb3aa744",
+      "raw_git_oid": "8b136d18ae5506931499674359e050361a645b9d"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/late-POST-true-false.json",
+      "size": 1344,
+      "sha256": "df72bd65681e4d5d3f0b3f0eca1eafe7622c675386deac6aa612219b17624278",
+      "raw_git_oid": "1d860e16bbd0d27b63fa0627228dbcaad27bb6d2"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/late-POST-true-true.json",
+      "size": 1551,
+      "sha256": "e8ec94e063a9e63f42369711092891727ba485d81034d06ee28da7c1386ffe41",
+      "raw_git_oid": "8aab481946ffca274194af52896c323cf94f5fa6"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/restart-state.json",
+      "size": 10715,
+      "sha256": "7f3d431f6349da63ce56b39eac468075090971b0a99217f1d96908de329543ea",
+      "raw_git_oid": "87027a86647f5318c289e1292b2fdd63f90114fa"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/restart.json",
+      "size": 373,
+      "sha256": "06de25c226ce61d018271e81354c2874bd48231cf2d3eab85098aa787e28d404",
+      "raw_git_oid": "50f2d1634fae5dab0030ef224843d7a3c66d1446"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/edge/result.json",
+      "size": 903,
+      "sha256": "683cb94121faf57bd3b2f966cfae63bbe7baec2fff00f0feee4c2a6dc6a01e73",
+      "raw_git_oid": "5ad51da5568dceb1a3e3e9446551338f4262d218"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5",
+      "raw_git_oid": "c4fdcfdd25cf7c8bd2b57d86b492b37dcc1c49b6"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/normal.log",
+      "size": 84,
+      "sha256": "c9c7717970661c53e55fe7d70e1df5edff7f761f9bf2cd37c3cdb620093b1fe9",
+      "raw_git_oid": "2521b4ab37b35887c9b97554f4ee6db266738459"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/restart.log",
+      "size": 84,
+      "sha256": "3e33bccdfc0ade5f1303881ccd3fb398410ae6a0f67586c4635dafa457e54931",
+      "raw_git_oid": "65eaed233ae08329b66a52012ea4f4f829beeaa2"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/seed-original-apis.log",
+      "size": 504,
+      "sha256": "1c55b839cdec2b6d586b832b53d23ea817add8d96db5fa36712c192a84a6081f",
+      "raw_git_oid": "94b04098f3a99d42bc7fb0197892bd24d26d1023"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/development/vite.log",
+      "size": 139,
+      "sha256": "a09f53fd2efa68d093896e4bee76cd3f115f83087685b8bc58c17429ee80fc4a",
+      "raw_git_oid": "55a1de8dc09119523bcdd88c44e80af3d699105b"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/runtime-01/results.json",
+      "size": 45882,
+      "sha256": "d7153d9fdeafa2e8423622ee7829639690b43b5bd59bc5809eab8a6c8aa2e867",
+      "raw_git_oid": "20d7734951e1ca99cfd028565e9186d8180a7b1d"
+    },
+    {
+      "path": "evidence/reviews/2.7/round-01/test_lock_wait.py",
+      "size": 2945,
+      "sha256": "06fa95974d3fc6cd0b58c2885d702ca1b52b477ffa7d29454665a9197faf8a96",
+      "raw_git_oid": "a139bb82966e2fdb1dc6deabd20036240c17646d"
+    },
+    {
+      "path": "evidence/sprints/sprint-2/progress.md",
+      "size": 19716,
+      "sha256": "c32d833d6f7e2534b784b77803963deb9cd6609ed0b7ff77dbc03d2a18ca4063",
+      "raw_git_oid": "35a2456d5fa6318b0a4681e7c7d3740b818cccdf"
+    },
+    {
+      "path": "frontend/src/server-disabling.js",
+      "size": 8747,
+      "sha256": "4befe325af8c23a88e6b06a82c6aa55b75f756f7997ea9da5e2d426e0d588c07",
+      "raw_git_oid": "258bc9d4a527caad125d6d368282b1f7deba4c45"
+    },
+    {
+      "path": "frontend/src/usage-registrations.js",
+      "size": 27942,
+      "sha256": "020d42afad1c9a3bf2d8dd7ab4107d8bf0b294c0ae5a599de1e5a5297921d5f8",
+      "raw_git_oid": "1ad84d267602d1482236c93feacfb10af6b820f9"
+    },
+    {
+      "path": "frontend/src/views/ServersView.vue",
+      "size": 14622,
+      "sha256": "807d913ba522b5be9384c99283a965f01d0e69541a5dcc8d1f32cb310aa24a07",
+      "raw_git_oid": "48c4c68189c6d086792bbea252b20e5c0bd93087"
+    },
+    {
+      "path": "frontend/tests/server-disabling-known-state.test.js",
+      "size": 2993,
+      "sha256": "906a9e65a42aeee8b5c99ead6e7038286aa581e84e9971ea7c8045fff4b5805d",
+      "raw_git_oid": "390562f438528f5fa4d3e7c8ced94f92f10ffa1a"
+    },
+    {
+      "path": "frontend/tests/server-disabling.test.js",
+      "size": 7832,
+      "sha256": "1a4ac41fd25e0f3983b1141d89b7f234eddec000a8e447a8b70be083cc073b87",
+      "raw_git_oid": "244f23e64bbe1d4943367acf3474fb022e9700c9"
+    },
+    {
+      "path": "frontend/tests/servers-view.test.js",
+      "size": 6381,
+      "sha256": "d1fc2ecb65464abfdd22235b3146b1244b2a4a3e3c27c5635a0e2a39927817b7",
+      "raw_git_oid": "8b4ce52c89827d82a340a3f1f9ecda4ba611b3f3"
+    },
+    {
+      "path": "frontend/tests/usage-registrations.test.js",
+      "size": 11704,
+      "sha256": "4185af8621c3d3422c7e7fcd286e785d65549fd001bb6a0502fb152d90e6b189",
+      "raw_git_oid": "5803d4471f80404e9f09a4e2b24c466509092fb6"
+    },
+    {
+      "path": "scripts/capture_server_disabling_delivery.py",
+      "size": 5091,
+      "sha256": "634f6e26dc26b5c4206b059d041d7d0f2daafc0147efee28ee8a16509ed94868",
+      "raw_git_oid": "d807e235ba05bfc133d74c62b326412e912edf6e"
+    },
+    {
+      "path": "scripts/run_server_disabling_check.py",
+      "size": 2462,
+      "sha256": "e16512e6344df830af680ec87ef9545849cea5acee5378b1469ce3dfd053f4e9",
+      "raw_git_oid": "c7567bb86b88e8e297cb889e2c10e46dcc8df149"
+    },
+    {
+      "path": "scripts/server_disabling_manual.py",
+      "size": 5828,
+      "sha256": "b88800e7b56d731178cbcf5a6bda6bf31aeffa9910842a81ca0a55920dab4868",
+      "raw_git_oid": "1768d322c401ef228e3d23f61b3105d8145a5532"
+    },
+    {
+      "path": "scripts/verify_server_disabling_edge.mjs",
+      "size": 18390,
+      "sha256": "aa3c7a5475855f4f627fa81b8534fc5a195d8dacc7d488f4d3fc1e2df14be572",
+      "raw_git_oid": "58d3e70564ade06f9749699301bfe4d221908f15"
+    },
+    {
+      "path": "scripts/verify_server_disabling_manual_preflight.py",
+      "size": 3446,
+      "sha256": "cea677005c503af89e88e03d69dc2d8593013cf37312f8894481c6c3a7efdf69",
+      "raw_git_oid": "72b781bc06ce818115c8f73322823229714f057b"
+    },
+    {
+      "path": "scripts/verify_server_disabling_runtime.py",
+      "size": 7003,
+      "sha256": "8454996647ee4c4eac4589e7b2742ecedf13679055990874649384503afa0945",
+      "raw_git_oid": "a939c00e97080d7f18153ece76742115b5315db9"
+    }
+  ],
+  "statistics": {
+    "file_count": 547,
+    "total_bytes": 23533738,
+    "largest_file_path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+    "largest_file_bytes": 897043
+  },
+  "categories": {
+    "当前规格/决策/度量/冲刺文档": 7,
+    "源码/测试/运行工具": 21,
+    "开发/人工/接受/交付材料": 431,
+    "独立评审材料": 88
+  },
+  "version_counts": {
+    "source": 257,
+    "local_build_not_delivered": 3,
+    "developer_evidence_without_credential_log": 394,
+    "redacted_failure_log": 1,
+    "independent_review": 87,
+    "manual_session": 20
+  },
+  "excluded": [
+    {
+      "path": "evidence/acceptance/2.7/backend-target-01.log",
+      "size": 95198,
+      "sha256": "9cb222faafb92127c849b50292ba839c3eaad0fc4e84243661b46fa174987af9"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/empty-npm-config/cache/_logs/2026-12-02T15_03_11_341Z-debug-0.log",
+      "size": 1180,
+      "sha256": "eef91ab4f990179bea056123bd3a506dddcc03d862fc6bb40882fabc2b5273ec"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/empty-npm-config/cache/_logs/2026-12-02T15_03_21_350Z-debug-0.log",
+      "size": 1192,
+      "sha256": "ccee394d33cc65e4c4bf5a79d5bfe2089b0e8c539a78620b511c7a9e0e051d7f"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/empty-npm-config/cache/_logs/2026-12-02T15_03_55_333Z-debug-0.log",
+      "size": 1038,
+      "sha256": "13bd025d828436dde9c0e7470bb97cd67d3c61a2b80694425ea09144183ed6c9"
+    },
+    {
+      "path": "evidence/reviews/2.4/round-01/empty-npm-config/cache/_update-notifier-last-checked",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/reviews/2.6/round-01/empty-npm-config/cache/_logs/2026-12-03T07_31_29_587Z-debug-0.log",
+      "size": 1180,
+      "sha256": "709333e27d270814512f3fcf0e661675852993d675c3ade6f011076adfc7990d"
+    },
+    {
+      "path": "evidence/reviews/2.6/round-01/empty-npm-config/cache/_logs/2026-12-03T07_31_42_412Z-debug-0.log",
+      "size": 1192,
+      "sha256": "b6da19ca9f933cfa04b6e212219364642e1363e6b8bf2574b9f79a76b53ba150"
+    },
+    {
+      "path": "evidence/reviews/2.6/round-01/empty-npm-config/cache/_logs/2026-12-03T07_32_16_410Z-debug-0.log",
+      "size": 1038,
+      "sha256": "0b1be4e6081638331bb80f013f3f37cffb62a19b85e699a3c6bbbd12f86cc06a"
+    },
+    {
+      "path": "evidence/reviews/2.6/round-01/empty-npm-config/cache/_update-notifier-last-checked",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/reviews/2.6/round-02/empty-npm-config/cache/_logs/2026-12-03T08_46_58_879Z-debug-0.log",
+      "size": 1180,
+      "sha256": "074127992b0d5155aedb6db3fd7e6f0b1027b0dd6ad677af7889bcb54f0ad1af"
+    },
+    {
+      "path": "evidence/reviews/2.6/round-02/empty-npm-config/cache/_logs/2026-12-03T08_47_00_631Z-debug-0.log",
+      "size": 1192,
+      "sha256": "acfebb95ee171f8400e28bd5430c34174e18fa478aa37b0ec44c6d3fe4b917d1"
+    },
+    {
+      "path": "evidence/reviews/2.6/round-02/empty-npm-config/cache/_logs/2026-12-03T08_47_19_277Z-debug-0.log",
+      "size": 1038,
+      "sha256": "a96b3a3ac06b00658b2793093de3527680c9d1d55aad58962b48ab3e6092f5e7"
+    },
+    {
+      "path": "evidence/reviews/2.6/round-02/empty-npm-config/cache/_logs/2026-12-03T08_48_08_927Z-debug-0.log",
+      "size": 1038,
+      "sha256": "47ee69ab98174b6f2e1f8a5ab47ed01a5305f1c41b007b11120822e8aa0e390f"
+    },
+    {
+      "path": "evidence/reviews/2.6/round-02/empty-npm-config/cache/_logs/2026-12-03T08_49_07_470Z-debug-0.log",
+      "size": 1038,
+      "sha256": "8a8a24c5e100ad599d2cefdd2f4d9716bcd417366f3a5bbbba429d05f111f6c9"
+    },
+    {
+      "path": "evidence/reviews/2.6/round-02/empty-npm-config/cache/_logs/2026-12-03T08_50_29_007Z-debug-0.log",
+      "size": 1038,
+      "sha256": "9208c5ac9a616518424913fb5254da55fcae7344c0cafe77e4a07a409fe1d913"
+    },
+    {
+      "path": "evidence/reviews/2.6/round-02/empty-npm-config/cache/_logs/2026-12-03T08_51_12_638Z-debug-0.log",
+      "size": 1038,
+      "sha256": "49cc414efe24971bd9582bf5f13adc3b9cd473a759f228c163e3271278c79a43"
+    },
+    {
+      "path": "evidence/reviews/2.6/round-02/empty-npm-config/cache/_update-notifier-last-checked",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "excluded_ignored_evidence": [
+    {
+      "path": "evidence/reviews/2.7/round-01/__pycache__/test_lock_wait.cpython-314-pytest-9.2.0.pyc",
+      "size": 10115,
+      "reason": "Python解释器缓存，不读取内容、不交付"
+    }
+  ],
+  "line_endings_probe": {
+    "default_core_autocrlf": "true",
+    "default_clean_changed_paths": [
+      "_bmad-output/implementation-artifacts/sprint-status.yaml",
+      "decision-log.md",
+      "evidence/acceptance/2.7/backend-full-02-command.json",
+      "evidence/acceptance/2.7/backend-full-02.log",
+      "evidence/acceptance/2.7/backend-target-01-command.json",
+      "evidence/acceptance/2.7/backend-target-01.redacted.log",
+      "evidence/acceptance/2.7/backend-target-03-command.json",
+      "evidence/acceptance/2.7/backend-target-03.log",
+      "evidence/acceptance/2.7/baseline.json",
+      "evidence/acceptance/2.7/build-01-command.json",
+      "evidence/acceptance/2.7/build-02-command.json",
+      "evidence/acceptance/2.7/build-03-command.json",
+      "evidence/acceptance/2.7/closeout-01/preflight.json",
+      "evidence/acceptance/2.7/collection-final-command.json",
+      "evidence/acceptance/2.7/collection-final.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01-command.json",
+      "evidence/acceptance/2.7/correction-focus-regressions-01.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/demo/bootstrap-head.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/demo/configure-local.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/demo/correction-extra-apis.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/demo/edge.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/demo/init-db.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/demo/normal.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/demo/seed-original-apis.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/development/bootstrap-head.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/development/configure-local.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/development/correction-extra-apis.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/development/edge.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/development/init-db.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/development/normal.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/development/seed-original-apis.log",
+      "evidence/acceptance/2.7/correction-focus-regressions-01/results.json",
+      "evidence/acceptance/2.7/delivery/evidence-manifest.json",
+      "evidence/acceptance/2.7/delivery/manifest.json",
+      "evidence/acceptance/2.7/final-audit.json",
+      "evidence/acceptance/2.7/frontend-01-command.json",
+      "evidence/acceptance/2.7/frontend-02-command.json",
+      "evidence/acceptance/2.7/frontend-03-command.json",
+      "evidence/acceptance/2.7/frontend-04-command.json",
+      "evidence/acceptance/2.7/manual-preflight-01-command.json",
+      "evidence/acceptance/2.7/manual-preflight-01.log",
+      "evidence/acceptance/2.7/manual-preflight-01/commands.log",
+      "evidence/acceptance/2.7/manual-preflight-01/result.json",
+      "evidence/acceptance/2.7/manual-session-01/PROGRESS.md",
+      "evidence/acceptance/2.7/manual-session-01/environment/after-cancel.json",
+      "evidence/acceptance/2.7/manual-session-01/environment/after-disable.json",
+      "evidence/acceptance/2.7/manual-session-01/environment/after-member-update-and-description-save.json",
+      "evidence/acceptance/2.7/manual-session-01/environment/before-human-restart.json",
+      "evidence/acceptance/2.7/manual-session-01/environment/commands.json",
+      "evidence/acceptance/2.7/manual-session-01/environment/final-readonly-audit.json",
+      "evidence/acceptance/2.7/manual-session-01/environment/preparation-check.json",
+      "evidence/acceptance/2.7/manual-session-01/environment/ready.json",
+      "evidence/acceptance/2.7/manual-session-01/environment/windows-opened.json",
+      "evidence/acceptance/2.7/manual-session-01/feedback/batch-01.json",
+      "evidence/acceptance/2.7/manual-session-01/feedback/batch-02.json",
+      "evidence/acceptance/2.7/manual-session-01/feedback/batch-03-partial.json",
+      "evidence/acceptance/2.7/manual-session-01/feedback/batch-04.json",
+      "evidence/acceptance/2.7/manual-session-01/feedback/batch-05.json",
+      "evidence/acceptance/2.7/manual-session-01/feedback/batch-06.json",
+      "evidence/acceptance/2.7/manual-session-01/feedback/member-location-02.json",
+      "evidence/acceptance/2.7/manual-session-01/feedback/member-location-03.json",
+      "evidence/acceptance/2.7/manual-session-01/manual-results.json",
+      "evidence/acceptance/2.7/manual-session-01/session-manifest.json",
+      "evidence/acceptance/2.7/revoke-contact-04-command.json",
+      "evidence/acceptance/2.7/revoke-contact-04.log",
+      "evidence/acceptance/2.7/runtime-01-command.json",
+      "evidence/acceptance/2.7/runtime-01.log",
+      "evidence/acceptance/2.7/runtime-01/demo/bootstrap-head.log",
+      "evidence/acceptance/2.7/runtime-01/demo/configure-local.log",
+      "evidence/acceptance/2.7/runtime-01/demo/disabling-extra-apis.log",
+      "evidence/acceptance/2.7/runtime-01/demo/edge-restart.log",
+      "evidence/acceptance/2.7/runtime-01/demo/edge.log",
+      "evidence/acceptance/2.7/runtime-01/demo/edge/after-disable.json",
+      "evidence/acceptance/2.7/runtime-01/demo/edge/after-disabled-correction.json",
+      "evidence/acceptance/2.7/runtime-01/demo/edge/after-repeat.json",
+      "evidence/acceptance/2.7/runtime-01/demo/edge/before-disable.json",
+      "evidence/acceptance/2.7/runtime-01/demo/edge/final-state.json",
+      "evidence/acceptance/2.7/runtime-01/demo/edge/restart-state.json",
+      "evidence/acceptance/2.7/runtime-01/demo/init-db.log",
+      "evidence/acceptance/2.7/runtime-01/demo/normal.log",
+      "evidence/acceptance/2.7/runtime-01/demo/restart.log",
+      "evidence/acceptance/2.7/runtime-01/demo/seed-original-apis.log",
+      "evidence/acceptance/2.7/runtime-01/development/bootstrap-head.log",
+      "evidence/acceptance/2.7/runtime-01/development/configure-local.log",
+      "evidence/acceptance/2.7/runtime-01/development/disabling-extra-apis.log",
+      "evidence/acceptance/2.7/runtime-01/development/edge-restart.log",
+      "evidence/acceptance/2.7/runtime-01/development/edge.log",
+      "evidence/acceptance/2.7/runtime-01/development/edge/after-disable.json",
+      "evidence/acceptance/2.7/runtime-01/development/edge/after-disabled-correction.json",
+      "evidence/acceptance/2.7/runtime-01/development/edge/after-repeat.json",
+      "evidence/acceptance/2.7/runtime-01/development/edge/before-disable.json",
+      "evidence/acceptance/2.7/runtime-01/development/edge/final-state.json",
+      "evidence/acceptance/2.7/runtime-01/development/edge/restart-state.json",
+      "evidence/acceptance/2.7/runtime-01/development/init-db.log",
+      "evidence/acceptance/2.7/runtime-01/development/normal.log",
+      "evidence/acceptance/2.7/runtime-01/development/restart.log",
+      "evidence/acceptance/2.7/runtime-01/development/seed-original-apis.log",
+      "evidence/acceptance/2.7/runtime-01/results.json",
+      "evidence/acceptance/2.7/runtime-02-command.json",
+      "evidence/acceptance/2.7/runtime-02.log",
+      "evidence/acceptance/2.7/runtime-02/demo/bootstrap-head.log",
+      "evidence/acceptance/2.7/runtime-02/demo/configure-local.log",
+      "evidence/acceptance/2.7/runtime-02/demo/disabling-extra-apis.log",
+      "evidence/acceptance/2.7/runtime-02/demo/edge-restart.log",
+      "evidence/acceptance/2.7/runtime-02/demo/edge.log",
+      "evidence/acceptance/2.7/runtime-02/demo/edge/after-disable.json",
+      "evidence/acceptance/2.7/runtime-02/demo/edge/after-disabled-correction.json",
+      "evidence/acceptance/2.7/runtime-02/demo/edge/after-repeat.json",
+      "evidence/acceptance/2.7/runtime-02/demo/edge/before-disable.json",
+      "evidence/acceptance/2.7/runtime-02/demo/edge/final-state.json",
+      "evidence/acceptance/2.7/runtime-02/demo/edge/restart-state.json",
+      "evidence/acceptance/2.7/runtime-02/demo/init-db.log",
+      "evidence/acceptance/2.7/runtime-02/demo/normal.log",
+      "evidence/acceptance/2.7/runtime-02/demo/restart.log",
+      "evidence/acceptance/2.7/runtime-02/demo/seed-original-apis.log",
+      "evidence/acceptance/2.7/runtime-02/development/bootstrap-head.log",
+      "evidence/acceptance/2.7/runtime-02/development/configure-local.log",
+      "evidence/acceptance/2.7/runtime-02/development/disabling-extra-apis.log",
+      "evidence/acceptance/2.7/runtime-02/development/edge-restart.log",
+      "evidence/acceptance/2.7/runtime-02/development/edge.log",
+      "evidence/acceptance/2.7/runtime-02/development/edge/after-disable.json",
+      "evidence/acceptance/2.7/runtime-02/development/edge/after-disabled-correction.json",
+      "evidence/acceptance/2.7/runtime-02/development/edge/after-repeat.json",
+      "evidence/acceptance/2.7/runtime-02/development/edge/before-disable.json",
+      "evidence/acceptance/2.7/runtime-02/development/edge/final-state.json",
+      "evidence/acceptance/2.7/runtime-02/development/edge/restart-state.json",
+      "evidence/acceptance/2.7/runtime-02/development/init-db.log",
+      "evidence/acceptance/2.7/runtime-02/development/normal.log",
+      "evidence/acceptance/2.7/runtime-02/development/restart.log",
+      "evidence/acceptance/2.7/runtime-02/development/seed-original-apis.log",
+      "evidence/acceptance/2.7/runtime-02/results.json",
+      "evidence/acceptance/2.7/spec-approval.json",
+      "evidence/acceptance/2.7/update-regressions-01-command.json",
+      "evidence/acceptance/2.7/update-regressions-01.log",
+      "evidence/acceptance/2.7/update-regressions-01/demo/bootstrap-head.log",
+      "evidence/acceptance/2.7/update-regressions-01/demo/configure-local.log",
+      "evidence/acceptance/2.7/update-regressions-01/demo/edge-restart.log",
+      "evidence/acceptance/2.7/update-regressions-01/demo/edge.log",
+      "evidence/acceptance/2.7/update-regressions-01/demo/init-db.log",
+      "evidence/acceptance/2.7/update-regressions-01/demo/normal.log",
+      "evidence/acceptance/2.7/update-regressions-01/demo/restart.log",
+      "evidence/acceptance/2.7/update-regressions-01/demo/seed-original-apis.log",
+      "evidence/acceptance/2.7/update-regressions-01/demo/update-extra-apis.log",
+      "evidence/acceptance/2.7/update-regressions-01/development/bootstrap-head.log",
+      "evidence/acceptance/2.7/update-regressions-01/development/configure-local.log",
+      "evidence/acceptance/2.7/update-regressions-01/development/edge-restart.log",
+      "evidence/acceptance/2.7/update-regressions-01/development/edge.log",
+      "evidence/acceptance/2.7/update-regressions-01/development/init-db.log",
+      "evidence/acceptance/2.7/update-regressions-01/development/normal.log",
+      "evidence/acceptance/2.7/update-regressions-01/development/restart.log",
+      "evidence/acceptance/2.7/update-regressions-01/development/seed-original-apis.log",
+      "evidence/acceptance/2.7/update-regressions-01/development/update-extra-apis.log",
+      "evidence/acceptance/2.7/update-regressions-01/results.json",
+      "evidence/acceptance/2.7/usage-regressions-01-command.json",
+      "evidence/acceptance/2.7/usage-regressions-01.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/demo/bootstrap-head.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/demo/configure-local.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge-restart.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/demo/edge.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/demo/init-db.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/demo/normal.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/demo/restart.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/demo/seed-original-apis.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/demo/usage-extra-apis.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/development/bootstrap-head.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/development/configure-local.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/development/edge-restart.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/development/edge.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/development/init-db.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/development/normal.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/development/restart.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/development/seed-original-apis.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/development/usage-extra-apis.log",
+      "evidence/acceptance/2.7/usage-regressions-01/create/results.json",
+      "evidence/acceptance/2.7/usage-regressions-01/end/demo/bootstrap-head.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/demo/configure-local.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge-restart.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/demo/edge.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/demo/end-extra-apis.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/demo/init-db.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/demo/normal.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/demo/restart.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/demo/seed-original-apis.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/development/bootstrap-head.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/development/configure-local.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/development/edge-restart.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/development/edge.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/development/end-extra-apis.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/development/init-db.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/development/normal.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/development/restart.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/development/seed-original-apis.log",
+      "evidence/acceptance/2.7/usage-regressions-01/end/results.json",
+      "evidence/acceptance/2.7/usage-regressions-01/results.json",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/demo/bootstrap-head.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/demo/configure-local.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge-restart.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/demo/edge.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/demo/init-db.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/demo/normal.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/demo/restart.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/demo/seed-original-apis.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/demo/shared-extra-apis.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/development/bootstrap-head.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/development/configure-local.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge-restart.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/development/edge.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/development/init-db.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/development/normal.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/development/restart.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/development/seed-original-apis.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/development/shared-extra-apis.log",
+      "evidence/acceptance/2.7/usage-regressions-01/shared/results.json",
+      "evidence/metrics.csv",
+      "evidence/reviews/2.7/round-01/backend-evidence-audit.json",
+      "evidence/reviews/2.7/round-01/backend-full-01-command.json",
+      "evidence/reviews/2.7/round-01/backend-full-01.log",
+      "evidence/reviews/2.7/round-01/baseline-verification.json",
+      "evidence/reviews/2.7/round-01/build-01-command.json",
+      "evidence/reviews/2.7/round-01/development-evidence-audit.json",
+      "evidence/reviews/2.7/round-01/environment.json",
+      "evidence/reviews/2.7/round-01/final-audit.json",
+      "evidence/reviews/2.7/round-01/final-status.txt",
+      "evidence/reviews/2.7/round-01/frontend-01-command.json",
+      "evidence/reviews/2.7/round-01/lock-wait-01-command.json",
+      "evidence/reviews/2.7/round-01/lock-wait-01.log",
+      "evidence/reviews/2.7/round-01/review-manifest.json",
+      "evidence/reviews/2.7/round-01/runtime-01-command.json",
+      "evidence/reviews/2.7/round-01/runtime-01.log",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/bootstrap-head.log",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/configure-local.log",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/disabling-extra-apis.log",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/edge-restart.log",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/edge.log",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/edge/after-disable.json",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/edge/after-disabled-correction.json",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/edge/after-repeat.json",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/edge/before-disable.json",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/edge/final-state.json",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/edge/restart-state.json",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/init-db.log",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/normal.log",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/restart.log",
+      "evidence/reviews/2.7/round-01/runtime-01/demo/seed-original-apis.log",
+      "evidence/reviews/2.7/round-01/runtime-01/development/bootstrap-head.log",
+      "evidence/reviews/2.7/round-01/runtime-01/development/configure-local.log",
+      "evidence/reviews/2.7/round-01/runtime-01/development/disabling-extra-apis.log",
+      "evidence/reviews/2.7/round-01/runtime-01/development/edge-restart.log",
+      "evidence/reviews/2.7/round-01/runtime-01/development/edge.log",
+      "evidence/reviews/2.7/round-01/runtime-01/development/edge/after-disable.json",
+      "evidence/reviews/2.7/round-01/runtime-01/development/edge/after-disabled-correction.json",
+      "evidence/reviews/2.7/round-01/runtime-01/development/edge/after-repeat.json",
+      "evidence/reviews/2.7/round-01/runtime-01/development/edge/before-disable.json",
+      "evidence/reviews/2.7/round-01/runtime-01/development/edge/final-state.json",
+      "evidence/reviews/2.7/round-01/runtime-01/development/edge/restart-state.json",
+      "evidence/reviews/2.7/round-01/runtime-01/development/init-db.log",
+      "evidence/reviews/2.7/round-01/runtime-01/development/normal.log",
+      "evidence/reviews/2.7/round-01/runtime-01/development/restart.log",
+      "evidence/reviews/2.7/round-01/runtime-01/development/seed-original-apis.log",
+      "evidence/reviews/2.7/round-01/runtime-01/results.json"
+    ],
+    "preserve_clean_changed_paths": [],
+    "method": "git hash-object --stdin-paths，无-w；逐文件与原始blob OID比较，不写主对象库或索引；没有执行checkout/checkout-index/clone",
+    "attributes_checked": [
+      "text",
+      "eol",
+      "filter",
+      "working-tree-encoding",
+      "ident"
+    ],
+    "attribute_value": "全部unspecified",
+    "attribute_entries": 2735,
+    "preserve_options": [
+      "core.autocrlf=false",
+      "core.eol=lf"
+    ]
+  },
+  "default_tracked_whitespace": {
+    "returncode": 2,
+    "stdout": "_bmad-output/implementation-artifacts/sprint-status.yaml:66: trailing whitespace.\n+  2-7-停用服务器清单项并统一管理关闭未结束登记: done\r\n",
+    "stderr": "warning: in the working copy of '_bmad-output/implementation-artifacts/epic-2-context.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/api/servers.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/data/servers.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/data/usage_registrations.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/services/servers.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_usage_registrations.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/usage-registrations.js', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/views/ServersView.vue', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/tests/servers-view.test.js', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/tests/usage-registrations.test.js', LF will be replaced by CRLF the next time Git touches it\n",
+    "diagnostics": [
+      {
+        "path": "_bmad-output/implementation-artifacts/sprint-status.yaml",
+        "line": 66,
+        "message": "trailing whitespace."
+      }
+    ]
+  },
+  "whitespace": {
+    "scope": "全部交付文件相对真实HEAD：跟踪修改用diff --check，新增逐文件diff --no-index --check；core.autocrlf=false/core.eol=lf/core.whitespace=cr-at-eol；不是全仓所有历史文本检查",
+    "file_count": 6,
+    "diagnostic_count": 70,
+    "diagnostics": [
+      {
+        "path": "evidence/acceptance/2.7/backend-target-01.redacted.log",
+        "line": 234,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 4,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 6,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1242,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1243,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1247,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1259,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1261,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1264,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1266,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1268,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1270,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1273,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1275,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1278,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1300,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1575,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 1579,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 5286,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 5288,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 5433,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 5435,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/closeout-01/documents-increment.patch",
+        "line": 5438,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 5,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 7,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 23,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 25,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 28,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 30,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 32,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 34,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 37,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 39,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 41,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 43,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 46,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 48,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 50,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 52,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 55,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 56,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 140,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 155,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/documents.patch",
+        "line": 184,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/source.patch",
+        "line": 38,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/source.patch",
+        "line": 39,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/source.patch",
+        "line": 64,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/source.patch",
+        "line": 487,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/source.patch",
+        "line": 488,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/source.patch",
+        "line": 502,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/source.patch",
+        "line": 503,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/source.patch",
+        "line": 717,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/source.patch",
+        "line": 768,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/source.patch",
+        "line": 839,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/delivery/source.patch",
+        "line": 1113,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 356,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 358,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 360,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 362,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 364,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 366,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 368,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 370,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 372,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 374,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 376,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 378,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 528,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/frontend-01.log",
+        "line": 530,
+        "message": "trailing whitespace."
+      },
+      {
+        "path": "evidence/acceptance/2.7/manual-preflight-01/commands.log",
+        "line": 15,
+        "message": "new blank line at EOF."
+      }
+    ]
+  },
+  "original_failure_history_unchanged": true,
+  "redaction_record": "evidence/acceptance/2.7/git-delivery-redactions.json",
+  "staged_blob_check_executed": false,
+  "committed_blob_check_executed": false,
+  "git_original_six_executed": false,
+  "D22_01": "medium/defer/open",
+  "O26_01": "open/root-cause-unknown",
+  "experiment_a_observation_until": "2026-12-07T19:56:03+08:00",
+  "experiment_a_settled": false,
+  "no_product_tests_rerun": true,
+  "preparation_verification": {
+    "result": "passed",
+    "mode": "worktree",
+    "verification_command": ".\\.venv\\Scripts\\python.exe evidence/acceptance/2.7/verify_git_delivery.py --worktree",
+    "observed_at": "2026-12-03T23:07:11.575205+08:00",
+    "accepted_source_and_local_build_unchanged": true,
+    "original_developer_review_manual_closeout_evidence_unchanged": true,
+    "index_unchanged": true,
+    "staged_files": 0,
+    "credential_hash_scan": "零实际scrypt散列/私钥匹配；原日志仅本地保留，副本52处替换",
+    "powershell_code_blocks_syntax_parsed": 3,
+    "powershell_commands_executed": false,
+    "binary_blob_reader_verified_using_existing_unchanged_HEAD_blobs": [
+      ".gitattributes",
+      "pyproject.toml",
+      "frontend/package-lock.json"
+    ],
+    "staged_blob_mode_executed": false,
+    "commit_blob_mode_executed": false
+  },
+  "preparation_history": "evidence/acceptance/2.7/git-delivery-preparation-history.json"
+}

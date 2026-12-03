@@ -110,7 +110,7 @@ def test_forged_identity_forbidden_even_managers(usage, app, field, actor):
     assert result.status_code == 403 and not result.json.get('data') and not rows(app)
 
 
-def test_csrf_target_failure_no_write_and_unimplemented_operations(usage, app):
+def test_csrf_target_failure_no_write_and_management_permission(usage, app):
     client, sid = usage[1][0], usage[3]
     assert post(client, sid, csrf=False).json['code'] == 'CSRF_INVALID'
     assert client.post(f'/api/servers/{sid}/registrations', json=UNKNOWN, headers={'X-CSRFToken': 'fake'}).status_code == 422
@@ -122,7 +122,8 @@ def test_csrf_target_failure_no_write_and_unimplemented_operations(usage, app):
     assert post(client, sid).json['code'] == 'SERVER_DISABLED'
     token = client.get('/api/auth/csrf').json['data']['csrf_token']
     for path in [f'/api/management/servers/{sid}/disable']:
-        assert client.post(path, json={}, headers={'X-CSRFToken': token}).status_code == 404
+        response = client.post(path, json={}, headers={'X-CSRFToken': token})
+        assert response.status_code == 403 and not response.json.get('data')
     assert not rows(app)
 
 

@@ -1,0 +1,19 @@
+{
+  "reason": "原失败输出含52处明确虚构测试账号的密码散列；原件与已接受指纹本机保持，不上传凭据材料。只替换散列，保留其余失败/栈/断言/时间字节。不是产品修复或改写原历史。",
+  "original": {
+    "path": "evidence/acceptance/2.7/backend-target-01.log",
+    "size": 95198,
+    "sha256": "9cb222faafb92127c849b50292ba839c3eaad0fc4e84243661b46fa174987af9"
+  },
+  "redacted": {
+    "path": "evidence/acceptance/2.7/backend-target-01.redacted.log",
+    "size": 88282,
+    "sha256": "b7c8fd228b87cb8a1c679daa198975c2f76919ba162d948441e34d284085b7c2"
+  },
+  "pattern": "scrypt:[0-9]+:[0-9]+:[0-9]+\\$[A-Za-z0-9]+\\$[0-9a-fA-F]+",
+  "replacement": "[REDACTED_TEST_PASSWORD_HASH]",
+  "replacement_count": 52,
+  "original_kept_local": true,
+  "original_in_commit": false,
+  "original_manifests_unchanged": true
+}

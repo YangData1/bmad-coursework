@@ -18,6 +18,29 @@ function setup(send, clock = () => 0) {
   return { model, auth }
 }
 
+test('2.7已核实原登记终态后，旧创建/共享响应不恢复未结束；他台仍可办理', async () => {
+  const pending = gate(); let writes = 0
+  const { model } = setup(async (_path, options) => options ? (writes++, pending.promise) : detail())
+  await model.load(3); model.state.kind = 'unknown'
+  const saving = model.save(); await settle()
+  model.observeRegistration({ ...item, version: 2, ended_at: now, end_kind: 'server_disabled' })
+  pending.resolve({ registration: item, server_now: now }); await saving
+  assert.equal(writes, 1); assert.equal(model.state.registration, null)
+  assert.equal(model.state.plans.length, 0)
+  model.dispose()
+})
+
+test('2.7已核实停用服务器版本后，旧读取不能恢复enabled或共享未结束表', async () => {
+  let response = { ...detail(), server: { ...detail().server, enabled: false, version: 2 } }
+  const { model } = setup(async () => response)
+  await model.load(3)
+  response = { ...detail(3, item), server: { ...detail().server, enabled: true, version: 1 } }
+  await model.load(3)
+  assert.equal(model.state.server.enabled, false); assert.equal(model.state.registration, null)
+  assert.deepEqual(model.state.plans, []); assert.equal(model.canCreate.value, false)
+  model.dispose()
+})
+
 test('北京时间显式+08:00，不接受无效日期或隐式正规化', () => {
   assert.equal(beijingInput('2090-01-02T03:04'), '2090-01-02T03:04+08:00')
   for (const value of ['', '2090-02-30T01:00', '2090-01-01', '2026-13-01T01:00']) assert.equal(beijingInput(value), null)

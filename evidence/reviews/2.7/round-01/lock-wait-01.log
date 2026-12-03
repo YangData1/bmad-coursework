@@ -1,0 +1,14 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+evidence/reviews/2.7/round-01/test_lock_wait.py::test_real_sqlite_lock_wait_rechecks[demote] REVIEW_REAL_LOCK_WAIT {"change": "demote", "code": "FORBIDDEN", "trace": [{"sql": "BEGIN IMMEDIATE", "connection": 1339718599440, "ns": 703237567432100}, {"sql": "ROLLBACK", "connection": 1339718599440, "ns": 703237578861700}], "blocker_connection": 1339718221344, "third_snapshot_exact": true, "request_closed": true}
+PASSED
+evidence/reviews/2.7/round-01/test_lock_wait.py::test_real_sqlite_lock_wait_rechecks[version] REVIEW_REAL_LOCK_WAIT {"change": "version", "code": "VERSION_CONFLICT", "trace": [{"sql": "BEGIN IMMEDIATE", "connection": 1339718993856, "ns": 703238260782300}, {"sql": "ROLLBACK", "connection": 1339718993856, "ns": 703238277460000}], "blocker_connection": 1339718992656, "third_snapshot_exact": true, "request_closed": true}
+PASSED
+
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+============================== 2 passed in 1.63s ==============================

@@ -4,6 +4,7 @@ import sqlite3
 import re
 
 from ..data import servers as data
+from ..data import usage_registrations as registrations
 from ..data.database import get_db, transaction
 from .auth import require_scope
 from .registration import iso, now_ms
@@ -106,3 +107,37 @@ def correct(server_id, payload, *, has_query=False):
                 and str(error) == 'UNIQUE constraint failed: servers.name'):
             name_exists()
         raise
+
+
+def disable_result(server_id, parameters):
+    db = get_db()
+    with transaction(db, write=False):
+        require_scope(db, 'management')
+        if parameters:
+            raise RegistrationError('VALIDATION_ERROR', '停用结果核对不接受额外查询字段。')
+        server = target(db, server_id)
+        return {'server': serialize(server), 'open_count': registrations.open_count(db, server['id'])}
+
+
+def disable(server_id, payload, *, has_query=False):
+    db = get_db()
+    with transaction(db):
+        actor = require_scope(db, 'management')
+        original = target(db, server_id)
+        if isinstance(payload, dict) and set(payload) & {
+                'id', 'server_id', 'enabled', 'account_id', 'role', 'registrations',
+                'ended_at', 'end_kind', 'end_reason', 'ended_by'}:
+            raise RegistrationError('FORBIDDEN', '只能停用路径中的服务器；关闭范围、原因、时刻和操作者由服务端确定。', 403)
+        if has_query or not isinstance(payload, dict) or set(payload) != {'expected_version'}:
+            raise RegistrationError('VALIDATION_ERROR', '停用只接受已核对的服务器原版本。')
+        version = payload['expected_version']
+        if type(version) is not int or version < 1:
+            raise RegistrationError('VALIDATION_ERROR', '原版本无效，请重新读取核对服务器。')
+        if not original['enabled']:
+            return {'server': serialize(original), 'open_count': registrations.open_count(db, original['id'])}, True
+        if version != original['version']:
+            raise RegistrationError('VERSION_CONFLICT', '本次未停用，请重新读取当前服务器后手动确认。', 409)
+        now = now_ms()
+        saved = data.disable(db, original['id'], now)
+        registrations.close_for_disabled_server(db, original['id'], actor['id'], now)
+        return {'server': serialize(saved), 'open_count': registrations.open_count(db, original['id'])}, False

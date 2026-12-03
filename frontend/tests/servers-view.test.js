@@ -16,11 +16,13 @@ const render = renderFile('../src/views/ServersView.vue')
 const notice = renderFile('../src/components/StatusNotice.vue')
 const field = renderFile('../src/components/FormField.vue')
 const member = { status: 'authenticated', account: { account_id: 2 }, permissions: { shared: true, management: false } }
-async function page({ identity = member, managing = false, values = {}, editing = {} } = {}) {
+async function page({ identity = member, managing = false, values = {}, editing = {}, disablingState = {} } = {}) {
   const state = { servers: [], listStatus: 'empty', listError: '', saving: false, saveStatus: 'idle',
     saveMessage: '', name: '', description: '', fields: {}, ...values }
   const app = Vue.createSSRApp({ render, setup: () => ({ auth: { state: identity, check() {} }, managing,
     state, edit: { verifying: false, busy: false, targetId: null, fields: {}, ...editing }, correction: { select() {}, load() {} },
+    disabled: { verifying: false, busy: false, targetId: null, confirmation: null, ...disablingState }, disabling: { load() {}, ask() {} },
+    selectDisabling() {}, cancelDisabling() {}, confirmDisabling() {}, trapDisable() {},
     model: { load() {} }, save() {}, saveCorrection() {}, selectCorrection() {}, serverUpdatedAt }) })
   app.component('StatusNotice', { props: ['error'], render: notice })
   app.component('FormField', { props: ['id', 'label', 'error', 'hint', 'modelValue', 'type', 'autocomplete'], render: field })
