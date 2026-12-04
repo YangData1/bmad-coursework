@@ -1,0 +1,13 @@
+{
+  "independent_review": false,
+  "records": [
+    {"id":"D22-BEFORE","kind":"既有探针缺陷实跑","evidence":"git-before-01.log","actual":"原六项5通过1失败，0006重号触发迁移编号拒绝","retest":"ordinary-after-02.xml","closure":"待独立评审"},
+    {"id":"D22-CHILD-BEFORE","kind":"新虚构隔离反例","evidence":"isolation-before-01.log","actual":"仅新虚构config被读取且等待参数污染被继承，未使用个人材料","retest":"ordinary-after-02.xml"},
+    {"id":"D22-TEST-URI","kind":"新增断言错误","evidence":"git-after-01.log","actual":"原六项已通过，新测试把SQLite URI误比普通路径；按真实URI解析修正，未弱化边界","retest":"git-after-02.xml / ordinary-after-02.xml"},
+    {"id":"O26-TOOL-IMPORT","kind":"采集工具路径","evidence":"o26-capture-01/demo/edge.log","actual":"相对导入上溯层数错误，浏览器脚本未启动；未当产品失败","retest":"o26-capture-03/results.json"},
+    {"id":"O26-TOOL-TARGET","kind":"采集工具前置","evidence":"o26-capture-02/demo/edge/failure-trace.json","actual":"创建前台目标使原页hidden后仍填暂时卸载的输入，改工具动作顺序及等待；不是历史根因证明","retest":"o26-capture-03/results.json"},
+    {"id":"TOOL-SUMMARY-ENCODING","kind":"只读汇总读取","actual":"读取UTF-8 trace时默认GBK解码失败；显式UTF-8读取原件后计数核对成功，无产品改动/重跑"}
+  ],
+  "o26_status":"open/root-cause-unknown",
+  "original_failures_preserved":true
+}

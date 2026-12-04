@@ -1,0 +1,86 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+rootdir: D:\UserData\Documents\ChatGPT\_codex-isolated-validation\d22-review-20261205-75d46e681f72\before-pollution\fictional-source
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+backend/tests/test_git_checkout_isolation.py::test_checked_out_app_ignores_fictional_config_and_environment {"witness": {"private_reads": ["config.toml"], "database_connections": [], "network_attempts": []}, "sentinel_unchanged": true}
+FAILED
+
+================================== FAILURES ===================================
+________ test_checked_out_app_ignores_fictional_config_and_environment ________
+
+tmp_path = WindowsPath('D:/UserData/Documents/ChatGPT/_codex-isolated-validation/d22-review-20261205-75d46e681f72/before-pollution/pytest/test_checked_out_app_ignores_f0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EDD5FF03E0>
+
+    def test_checked_out_app_ignores_fictional_config_and_environment(tmp_path, monkeypatch):
+        checkout = tmp_path / 'checkout'
+        backend = checkout / 'backend'
+        backend.mkdir(parents=True)
+        shutil.copytree(checkout_tests.MIGRATIONS, backend / 'migrations')
+        private = checkout / 'instance'
+        private.mkdir()
+        sentinel = private / 'fictional-personal.sqlite3'
+        sentinel.write_bytes(b'FICTIONAL_DATABASE_MUST_REMAIN_UNOPENED')
+        (private / 'config.toml').write_text(
+            'SMTP_HOST="mail.example.invalid"\nSMTP_PORT=465\nSMTP_TLS_MODE="ssl"\n'
+            'SMTP_USERNAME="fictional@example.org"\nSMTP_FROM="fictional@example.org"\n'
+            'SMTP_APP_PASSWORD="FICTIONAL_FILE_MARKER"\nCOOKIE_SECURE=true\n', encoding='utf-8')
+        witness = tmp_path / 'witness.json'
+        # 观察器只记录虚构配置/库访问；最后一层网络拒绝是安全兜底，不能冒充提交防护。
+        (backend / 'sitecustomize.py').write_text(
+            'import atexit,json,os,sys\nfrom pathlib import Path\n'
+            f'private=Path({str(private)!r}).resolve()\nresult={{"private_reads":[],"database_connections":[],"network_attempts":[]}}\n'
+            'def audit(event,args):\n'
+            '    if event=="open" and isinstance(args[0],(str,bytes,os.PathLike)):\n'
+            '        p=Path(os.fsdecode(args[0])).resolve()\n'
+            '        if p.is_relative_to(private):result["private_reads"].append(p.name)\n'
+            '    elif event=="sqlite3.connect":result["database_connections"].append(str(args[0]))\n'
+            '    elif event in {"socket.connect","smtplib.connect"}:\n'
+            '        result["network_attempts"].append(event)\n'
+            '        raise AssertionError("WITNESS_NETWORK_FALLBACK")\n'
+            'sys.addaudithook(audit)\n'
+            f'atexit.register(lambda:Path({str(witness)!r}).write_text(json.dumps(result),encoding="utf-8"))\n', encoding='utf-8')
+        database = tmp_path / 'expected.sqlite3'
+        upgrade(database)
+        before = database.read_bytes()
+        for key,value in {
+            'APP_MODE':'demo', 'DATABASE_PATH':str(sentinel), 'COOKIE_SECURE':'true',
+            'DB_BUSY_TIMEOUT_MS':'-1', 'SMTP_HOST':'mail.example.invalid',
+            'SMTP_APP_PASSWORD':'FICTIONAL_ENV_MARKER', 'SECRET_KEY':'FICTIONAL_COOKIE'*4,
+            'OTP_HMAC_KEY':'FICTIONAL_OTP'*5,
+        }.items(): monkeypatch.setenv(key,value)
+        started = checkout_tests.start_checked_out_app(checkout, database)
+        observed = json.loads(witness.read_text(encoding='utf-8'))
+        print(json.dumps(dict(witness=observed, sentinel_unchanged=sentinel.read_bytes()==b'FICTIONAL_DATABASE_MUST_REMAIN_UNOPENED'), ensure_ascii=True))
+>       assert started.returncode == 0, started.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 1, in <module>
+E             from app import create_app; app=create_app({'APP_MODE': 'bootstrap', 'DATABASE_PATH': 'D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\d22-review-20261205-75d46e681f72\\before-pollution\\pytest\\test_checked_out_app_ignores_f0\\expected.sqlite3', 'SECRET_KEY': 'test-signing-key-test-signing-key-test-signing-key-test-signing-key-', 'OTP_HMAC_KEY': 'test-otp-key-test-otp-key-test-otp-key-test-otp-key-test-otp-key-'}); response=app.test_client().get('/api/system/status'); assert response.status_code==200; print(response.get_json()['data']['schema_version'])
+E                                             ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "D:\UserData\Documents\ChatGPT\_codex-isolated-validation\d22-review-20261205-75d46e681f72\before-pollution\pytest\test_checked_out_app_ignores_f0\checkout\backend\app\__init__.py", line 31, in create_app
+E             config = load_config(overrides)
+E           File "D:\UserData\Documents\ChatGPT\_codex-isolated-validation\d22-review-20261205-75d46e681f72\before-pollution\pytest\test_checked_out_app_ignores_f0\checkout\backend\app\config.py", line 70, in load_config
+E             raise ConfigurationError("数据库等待或 SMTP 端口/超时配置无效。") from None
+E         app.config.ConfigurationError: 数据库等待或 SMTP 端口/超时配置无效。
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\.venv\\Scripts\\python.exe', '-c', "from app import create_app; app=create_app({'APP_MODE': 'bootstrap', 'DATABASE_PATH': 'D:\\\\UserData\\\\Documents\\\\ChatGPT\\\\_codex-isolated-validation\\\\d22-review-20261205-75d46e681f72\\\\before-pollution\\\\pytest\\\\test_checked_out_app_ignores_f0\\\\expected.sqlite3', 'SECRET_KEY': 'test-signing-key-test-signing-key-test-signing-key-test-signing-key-', 'OTP_HMAC_KEY': 'test-otp-key-test-otp-key-test-otp-key-test-otp-key-test-otp-key-'}); response=app.test_client().get('/api/system/status'); assert response.status_code==200; print(response.get_json()['data']['schema_version'])"], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 1, in <module>\n    from app import create_app; app=create_app({\'APP_MODE\': \'bootstrap\', \'DATABASE_PATH\': \'D:\\\\UserData\\\\Documents\\\\ChatGPT\\\\_codex-isolated-validation\\\\d22-review-20261205-75d46e681f72\\\\before-pollution\\\\pytest\\\\test_checked_out_app_ignores_f0\\\\expected.sqlite3\', \'SECRET_KEY\': \'test-signing-key-test-signing-key-test-signing-key-test-signing-key-\', \'OTP_HMAC_KEY\': \'test-otp-key-test-otp-key-test-otp-key-test-otp-key-test-otp-key-\'}); response=app.test_client().get(\'/api/system/status\'); assert response.status_code==200; print(response.get_json()[\'data\'][\'schema_version\'])\n                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\d22-review-20261205-75d46e681f72\\before-pollution\\pytest\\test_checked_out_app_ignores_f0\\checkout\\backend\\app\\__init__.py", line 31, in create_app\n    config = load_config(overrides)\n  File "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\d22-review-20261205-75d46e681f72\\before-pollution\\pytest\\test_checked_out_app_ignores_f0\\checkout\\backend\\app\\config.py", line 70, in load_config\n    raise ConfigurationError("\u6570\u636e\u5e93\u7b49\u5f85\u6216 SMTP \u7aef\u53e3/\u8d85\u65f6\u914d\u7f6e\u65e0\u6548\u3002") from None\napp.config.ConfigurationError: \u6570\u636e\u5e93\u7b49\u5f85\u6216 SMTP \u7aef\u53e3/\u8d85\u65f6\u914d\u7f6e\u65e0\u6548\u3002\n').returncode
+
+backend\tests\test_git_checkout_isolation.py:54: AssertionError
+- generated xml file: D:\UserData\Documents\ChatGPT\软件工程项目\evidence\reviews\D22-01\round-01\before-pollution.xml -
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+=========================== short test summary info ===========================
+FAILED backend/tests/test_git_checkout_isolation.py::test_checked_out_app_ignores_fictional_config_and_environment - AssertionError: Traceback (most recent call last):
+    File "<string>", line 1, in <module>
+      from app import create_app; app=create_app({'APP_MODE': 'bootstrap', 'DATABASE_PATH': 'D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\d22-review-20261205-75d46e681f72\\before-pollution\\pytest\\test_checked_out_app_ignores_f0\\expected.sqlite3', 'SECRET_KEY': 'test-signing-key-test-signing-key-test-signing-key-test-signing-key-', 'OTP_HMAC_KEY': 'test-otp-key-test-otp-key-test-otp-key-test-otp-key-test-otp-key-'}); response=app.test_client().get('/api/system/status'); assert response.status_code==200; print(response.get_json()['data']['schema_version'])
+                                      ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "D:\UserData\Documents\ChatGPT\_codex-isolated-validation\d22-review-20261205-75d46e681f72\before-pollution\pytest\test_checked_out_app_ignores_f0\checkout\backend\app\__init__.py", line 31, in create_app
+      config = load_config(overrides)
+    File "D:\UserData\Documents\ChatGPT\_codex-isolated-validation\d22-review-20261205-75d46e681f72\before-pollution\pytest\test_checked_out_app_ignores_f0\checkout\backend\app\config.py", line 70, in load_config
+      raise ConfigurationError("数据库等待或 SMTP 端口/超时配置无效。") from None
+  app.config.ConfigurationError: 数据库等待或 SMTP 端口/超时配置无效。
+  
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\.venv\\Scripts\\python.exe', '-c', "from app import create_app; app=create_app({'APP_MODE': 'bootstrap', 'DATABASE_PATH': 'D:\\\\UserData\\\\Documents\\\\ChatGPT\\\\_codex-isolated-validation\\\\d22-review-20261205-75d46e681f72\\\\before-pollution\\\\pytest\\\\test_checked_out_app_ignores_f0\\\\expected.sqlite3', 'SECRET_KEY': 'test-signing-key-test-signing-key-test-signing-key-test-signing-key-', 'OTP_HMAC_KEY': 'test-otp-key-test-otp-key-test-otp-key-test-otp-key-test-otp-key-'}); response=app.test_client().get('/api/system/status'); assert response.status_code==200; print(response.get_json()['data']['schema_version'])"], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 1, in <module>\n    from app import create_app; app=create_app({\'APP_MODE\': \'bootstrap\', \'DATABASE_PATH\': \'D:\\\\UserData\\\\Documents\\\\ChatGPT\\\\_codex-isolated-validation\\\\d22-review-20261205-75d46e681f72\\\\before-pollution\\\\pytest\\\\test_checked_out_app_ignores_f0\\\\expected.sqlite3\', \'SECRET_KEY\': \'test-signing-key-test-signing-key-test-signing-key-test-signing-key-\', \'OTP_HMAC_KEY\': \'test-otp-key-test-otp-key-test-otp-key-test-otp-key-test-otp-key-\'}); response=app.test_client().get(\'/api/system/status\'); assert response.status_code==200; print(response.get_json()[\'data\'][\'schema_version\'])\n                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\d22-review-20261205-75d46e681f72\\before-pollution\\pytest\\test_checked_out_app_ignores_f0\\checkout\\backend\\app\\__init__.py", line 31, in create_app\n    config = load_config(overrides)\n  File "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\d22-review-20261205-75d46e681f72\\before-pollution\\pytest\\test_checked_out_app_ignores_f0\\checkout\\backend\\app\\config.py", line 70, in load_config\n    raise ConfigurationError("\u6570\u636e\u5e93\u7b49\u5f85\u6216 SMTP \u7aef\u53e3/\u8d85\u65f6\u914d\u7f6e\u65e0\u6548\u3002") from None\napp.config.ConfigurationError: \u6570\u636e\u5e93\u7b49\u5f85\u6216 SMTP \u7aef\u53e3/\u8d85\u65f6\u914d\u7f6e\u65e0\u6548\u3002\n').returncode
+============================== 1 failed in 0.64s ==============================

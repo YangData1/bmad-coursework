@@ -1990,3 +1990,34 @@ D-155执行补记（普通检查反馈，非最终接受决定）：2026-11-24T1
 - **结果及边界**：A在18项本人检查及逐AC最终验收汇总展示后明确“接受故事3.3”（D-220）。新聊天独立首评通过、有保留项，新增待修产品问题0；18/18本人操作符合各批预期，17项正式AC的人工/独立技术证据已对应。原生/规格done，本故事13点，累计20条162点；第二轮10条94点已全部接受，但史诗/冲刺/回顾/项目状态未关闭，全系统最终验收仍待后续任务。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及全系统/运行交付义务继续。实验A仍观察至北京时间2026-12-07 19:56:03，不提前结算。当前虚构库唯一head为ID2/version4，原H ID1重审后active/member、auth_version1；H登记7已self结束，B登记8/version1未结束，原self/server_disabled终态保持。副本已停服、数据库保留；源码/构建/规则/迁移/锁/Git索引保持。无个人库/个人凭据/真实邮件/AutoDL或Git暂存提交推送，不自动执行全系统收尾。
 - **证据**：[接受决定](evidence/acceptance/3.3/acceptance-decision.json)、[收口](evidence/acceptance/3.3/closeout.md)、[逐AC原汇总](evidence/acceptance/3.3/manual-session-01/final-acceptance-summary.md)、[本人记录](evidence/acceptance/3.3/manual-acceptance.md)、[独立评审](evidence/reviews/3.3/round-01/report.md)、[当前接受指纹](evidence/acceptance/3.3/accepted-manifest.json)。
 - **真实性**：本次仅文档状态收口及停服/原字节核对，不重跑同版套件。独立后端1099实际通过与原开发390执行/1099仅收集保持各自历史；精确竞争/晚响应/回滚沿独立证据，不用普通人工点击冒称。重启后是否重登未单独报告，个人有效分钟/等待不补造；接受不等于教师/外部价值或全系统结论。
+
+
+## D-221 2026-12-05 A确认最新head恢复三项本人补核
+
+- **用户原话**：“都符合预期”；对应最近待答M1—M3。此前登录口令问答仅补充本轮新建虚构账号，不改变批次范围。未另述理由。
+- **确认范围**：恢复后System_B主管理员与S两条计划、System_Head普通成员/无管理入口且共享可读、同恢复库重启后保持及限定停服。只记录本人操作确认，不扩为全系统无保留接受、O26风险接受或史诗/冲刺/项目关闭。
+- **时刻口径**：收到反馈后的工具观测2026-12-05T01:08:17.313351+08:00；准确消息、点击及个人分钟缺测不补造。
+- **实际核对**：恢复库10表/结构/索引及业务摘要保持、原源库文件不变，head ID2/version4、H仍active/member；同端口62851记录PID270864→290580及各自停止，端口0监听。322项候选源码/构建保持，不重跑同版本套件。
+- **证据**：[本人结果](evidence/system-verification/2026-12-05-02/manual-results.json)、[反馈后核对](evidence/system-verification/2026-12-05-02/manual-confirmation-01/feedback-and-readonly-verification.json)、[本次报告](evidence/system-verification/2026-12-05-02/manual-confirmation-01/report.md)。
+- **保留**：D22-01由新空白聊天独立closed/verified；O26-01仍open/root-cause-unknown。原失败/修正历史、20条故事done/162点、史诗/冲刺/项目状态保持；R1—R3效果待回顾，实验A原2026-12-07 19:56:03北京时间观察期限不提前结算，无主项目Git暂存提交推送、个人材料或真实邮件操作。
+
+
+## D-222 2026-12-05 A选择B，限定本次课程候选作有保留接受
+
+- **用户原话**：
+
+选择B。
+
+我接受O26作为本次课程交付的已知剩余风险：可能出现身份核实失败、操作中断，以及未保存的名称或识别说明草稿丢失，需要重新核对状态并手动填写。
+
+接受范围仅限当前已验证候选版本和课程交付，不代表根因已解决、所有环境均可靠或适合实际生产使用。
+
+请在README、已知限制和最终有保留验收记录中披露影响、未知范围及恢复办法。O26继续保持open/root-cause-unknown，保留后续排查责任，不宣称全系统无保留通过。
+
+记录本次真实决定后，准备准确Git交付清单、指纹及PowerShell上传指南。不要暂存、提交或推送，不自动关闭史诗、冲刺或项目；实验A按原期限观察。
+
+- **时刻口径**：收到决定后工具观测2026-12-05T01:40:58.079875+08:00；不是准确消息/点击时刻，不推算工时。
+- **决定及范围**：仅接受当前已验证候选版本、本次课程交付中的已知剩余可用性风险；披露影响、未知范围和显式恢复/草稿重填办法。未另述选择理由，不将AI分析写成A理由。
+- **保留状态**：O26-01仍open/root-cause-unknown，后续排查责任保留；不是根因解决、任意环境可靠、生产适用或全系统无保留通过。D22独立关闭保持。20条done/162点、史诗/冲刺/项目/R1—R3状态与实验A原期限不变。
+- **接续授权**：决定记录后准备D22修复、系统验证、独立复核及风险说明的准确Git清单/指纹/PowerShell指南；不执行暂存提交推送。
+- **证据**：[真实决定](evidence/system-verification/2026-12-05-02/risk-decision-01/decision.json)、[最终独立复核](evidence/reviews/system-verification-2026-12-05/round-01/report.md)、[有保留验收汇总](evidence/system-verification/2026-12-05-02/final-qualified-acceptance-summary.md)、[已知限制](KNOWN-LIMITATIONS.md)。

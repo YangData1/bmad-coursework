@@ -1,0 +1,1423 @@
+{
+  "execution_kind": "\u590d\u7528\u5f53\u524d\u4e1a\u52a1\u540c\u5b57\u8282\u76843.3\u72ec\u7acb\u6267\u884c\uff0c\u975e\u672c\u6279\u91cd\u65b0\u8fd0\u884c",
+  "source": "evidence\\reviews\\3.3\\round-01\\backend-full-independent.utf8.log",
+  "log_sha256": "a0da295db9eaf6a513408db3be572f44041c70be430c912920d2d49d94eb4153",
+  "shared_identity_matrix": [
+    {
+      "identity": "anonymous",
+      "positive_ids": [
+        1,
+        2
+      ],
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/servers",
+          "expected": 401,
+          "actual": 401,
+          "code": "LOGIN_REQUIRED",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1",
+          "expected": 401,
+          "actual": 401,
+          "code": "LOGIN_REQUIRED",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1/registrations/mine",
+          "expected": 401,
+          "actual": 401,
+          "code": "LOGIN_REQUIRED",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1",
+          "expected": 401,
+          "actual": 401,
+          "code": "LOGIN_REQUIRED",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/999999",
+          "expected": 401,
+          "actual": 401,
+          "code": "LOGIN_REQUIRED",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1?role=head&active=true&account_id=1",
+          "expected": 401,
+          "actual": 401,
+          "code": "LOGIN_REQUIRED",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1&role=head",
+          "expected": 401,
+          "actual": 401,
+          "code": "LOGIN_REQUIRED",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/1/registrations",
+          "expected": 401,
+          "actual": 401,
+          "code": "LOGIN_REQUIRED",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/999999/registrations",
+          "expected": 401,
+          "actual": 401,
+          "code": "LOGIN_REQUIRED",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers/1",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/platform-accounts",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        }
+      ]
+    },
+    {
+      "identity": "none",
+      "positive_ids": [
+        1,
+        2
+      ],
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/servers",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1/registrations/mine",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/999999",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1?role=head&active=true&account_id=1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1&role=head",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/1/registrations",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/999999/registrations",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers/1",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/platform-accounts",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        }
+      ]
+    },
+    {
+      "identity": "pending",
+      "positive_ids": [
+        1,
+        2
+      ],
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/servers",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1/registrations/mine",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/999999",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1?role=head&active=true&account_id=1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1&role=head",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/1/registrations",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/999999/registrations",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers/1",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/platform-accounts",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        }
+      ]
+    },
+    {
+      "identity": "rejected",
+      "positive_ids": [
+        1,
+        2
+      ],
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/servers",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1/registrations/mine",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/999999",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1?role=head&active=true&account_id=1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1&role=head",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/1/registrations",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/999999/registrations",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers/1",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/platform-accounts",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        }
+      ]
+    },
+    {
+      "identity": "revoked",
+      "positive_ids": [
+        1,
+        2
+      ],
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/servers",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1/registrations/mine",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/999999",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1?role=head&active=true&account_id=1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1&role=head",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/1/registrations",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/999999/registrations",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers/1",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/platform-accounts",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        }
+      ]
+    },
+    {
+      "identity": "reapply_pending",
+      "positive_ids": [
+        1,
+        2
+      ],
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/servers",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1/registrations/mine",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/999999",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1?role=head&active=true&account_id=1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1&role=head",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/1/registrations",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/999999/registrations",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers/1",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/platform-accounts",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        }
+      ]
+    },
+    {
+      "identity": "reapply_rejected",
+      "positive_ids": [
+        1,
+        2
+      ],
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/servers",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1/registrations/mine",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/999999",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1?role=head&active=true&account_id=1",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1&role=head",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/1/registrations",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/999999/registrations",
+          "expected": 403,
+          "actual": 403,
+          "code": "FORBIDDEN",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers/1",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/platform-accounts",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        }
+      ]
+    },
+    {
+      "identity": "reset",
+      "positive_ids": [
+        1,
+        2
+      ],
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/servers",
+          "expected": 401,
+          "actual": 401,
+          "code": "SESSION_RESET",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1",
+          "expected": 401,
+          "actual": 401,
+          "code": "SESSION_RESET",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1/registrations/mine",
+          "expected": 401,
+          "actual": 401,
+          "code": "SESSION_RESET",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1",
+          "expected": 401,
+          "actual": 401,
+          "code": "SESSION_RESET",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/999999",
+          "expected": 401,
+          "actual": 401,
+          "code": "SESSION_RESET",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/servers/1?role=head&active=true&account_id=1",
+          "expected": 401,
+          "actual": 401,
+          "code": "SESSION_RESET",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/platform-accounts/lookup?platform_account=Platform14_1&role=head",
+          "expected": 401,
+          "actual": 401,
+          "code": "SESSION_RESET",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/1/registrations",
+          "expected": 401,
+          "actual": 401,
+          "code": "SESSION_RESET",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/servers/999999/registrations",
+          "expected": 401,
+          "actual": 401,
+          "code": "SESSION_RESET",
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/servers/1",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        },
+        {
+          "method": "GET",
+          "path": "/platform-accounts",
+          "expected": "\u65e0\u5171\u4eab\u5185\u5bb9\u7684SPA\u5916\u58f3\u6216\u672a\u6784\u5efa404",
+          "actual": 200,
+          "shared_registrations": 0,
+          "research_groups": 0,
+          "emails": 0
+        }
+      ]
+    }
+  ],
+  "shared_checks": 96,
+  "role_matrix": [
+    {
+      "identity": "anonymous",
+      "unauthorized_shared_items": 0,
+      "valid_shared_positive": true
+    },
+    {
+      "identity": "none",
+      "unauthorized_shared_items": 0,
+      "valid_shared_positive": true
+    },
+    {
+      "identity": "pending",
+      "unauthorized_shared_items": 0,
+      "valid_shared_positive": true
+    },
+    {
+      "identity": "rejected",
+      "unauthorized_shared_items": 0,
+      "valid_shared_positive": true
+    },
+    {
+      "identity": "revoked",
+      "unauthorized_shared_items": 0,
+      "valid_shared_positive": true
+    },
+    {
+      "identity": "reapply_pending",
+      "unauthorized_shared_items": 0,
+      "valid_shared_positive": true
+    },
+    {
+      "identity": "reapply_rejected",
+      "unauthorized_shared_items": 0,
+      "valid_shared_positive": true
+    },
+    {
+      "identity": "member",
+      "unauthorized_shared_items": 0,
+      "valid_shared_positive": true
+    },
+    {
+      "identity": "admin",
+      "unauthorized_shared_items": 0,
+      "valid_shared_positive": true
+    },
+    {
+      "identity": "demoted",
+      "unauthorized_shared_items": 0,
+      "valid_shared_positive": true
+    },
+    {
+      "identity": "reset",
+      "unauthorized_shared_items": 0,
+      "valid_shared_positive": true
+    },
+    {
+      "identity": "previous_head",
+      "unauthorized_shared_items": 0,
+      "valid_shared_positive": true
+    }
+  ],
+  "nfr2_rounds": [
+    {
+      "category": "A",
+      "round": 1,
+      "passed": true,
+      "responses": [
+        409,
+        201
+      ],
+      "third_connection": 1614114363552,
+      "independent_connections": 2
+    },
+    {
+      "category": "A",
+      "round": 2,
+      "passed": true,
+      "responses": [
+        201,
+        409
+      ],
+      "third_connection": 1614114368112,
+      "independent_connections": 2
+    },
+    {
+      "category": "A",
+      "round": 3,
+      "passed": true,
+      "responses": [
+        201,
+        409
+      ],
+      "third_connection": 1614114370752,
+      "independent_connections": 2
+    },
+    {
+      "category": "A",
+      "round": 4,
+      "passed": true,
+      "responses": [
+        409,
+        201
+      ],
+      "third_connection": 1614114372672,
+      "independent_connections": 2
+    },
+    {
+      "category": "A",
+      "round": 5,
+      "passed": true,
+      "responses": [
+        201,
+        409
+      ],
+      "third_connection": 1614109125232,
+      "independent_connections": 2
+    },
+    {
+      "category": "A",
+      "round": 6,
+      "passed": true,
+      "responses": [
+        409,
+        201
+      ],
+      "third_connection": 1614109116352,
+      "independent_connections": 2
+    },
+    {
+      "category": "A",
+      "round": 7,
+      "passed": true,
+      "responses": [
+        201,
+        409
+      ],
+      "third_connection": 1614109119712,
+      "independent_connections": 2
+    },
+    {
+      "category": "A",
+      "round": 8,
+      "passed": true,
+      "responses": [
+        201,
+        409
+      ],
+      "third_connection": 1614109125232,
+      "independent_connections": 2
+    },
+    {
+      "category": "A",
+      "round": 9,
+      "passed": true,
+      "responses": [
+        201,
+        409
+      ],
+      "third_connection": 1614125615760,
+      "independent_connections": 2
+    },
+    {
+      "category": "A",
+      "round": 10,
+      "passed": true,
+      "responses": [
+        201,
+        409
+      ],
+      "third_connection": 1614125617200,
+      "independent_connections": 2
+    },
+    {
+      "category": "B",
+      "round": 1,
+      "passed": true,
+      "responses": [
+        409,
+        409
+      ],
+      "third_connection": 1614109121872,
+      "independent_connections": 2
+    },
+    {
+      "category": "B",
+      "round": 2,
+      "passed": true,
+      "responses": [
+        409,
+        409
+      ],
+      "third_connection": 1614109128832,
+      "independent_connections": 2
+    },
+    {
+      "category": "B",
+      "round": 3,
+      "passed": true,
+      "responses": [
+        409,
+        409
+      ],
+      "third_connection": 1614109121872,
+      "independent_connections": 2
+    },
+    {
+      "category": "B",
+      "round": 4,
+      "passed": true,
+      "responses": [
+        409,
+        409
+      ],
+      "third_connection": 1614086438976,
+      "independent_connections": 2
+    },
+    {
+      "category": "B",
+      "round": 5,
+      "passed": true,
+      "responses": [
+        409,
+        409
+      ],
+      "third_connection": 1614109121872,
+      "independent_connections": 2
+    },
+    {
+      "category": "B",
+      "round": 6,
+      "passed": true,
+      "responses": [
+        409,
+        409
+      ],
+      "third_connection": 1614114357312,
+      "independent_connections": 2
+    },
+    {
+      "category": "B",
+      "round": 7,
+      "passed": true,
+      "responses": [
+        409,
+        409
+      ],
+      "third_connection": 1614114366672,
+      "independent_connections": 2
+    },
+    {
+      "category": "B",
+      "round": 8,
+      "passed": true,
+      "responses": [
+        409,
+        409
+      ],
+      "third_connection": 1614114357312,
+      "independent_connections": 2
+    },
+    {
+      "category": "B",
+      "round": 9,
+      "passed": true,
+      "responses": [
+        409,
+        409
+      ],
+      "third_connection": 1614125615040,
+      "independent_connections": 2
+    },
+    {
+      "category": "B",
+      "round": 10,
+      "passed": true,
+      "responses": [
+        409,
+        409
+      ],
+      "third_connection": 1614125618400,
+      "independent_connections": 2
+    },
+    {
+      "category": "C",
+      "round": 1,
+      "passed": true,
+      "responses": [
+        201,
+        201
+      ],
+      "third_connection": 1614125619840,
+      "independent_connections": 2
+    },
+    {
+      "category": "C",
+      "round": 2,
+      "passed": true,
+      "responses": [
+        201,
+        201
+      ],
+      "third_connection": 1614125618640,
+      "independent_connections": 2
+    },
+    {
+      "category": "C",
+      "round": 3,
+      "passed": true,
+      "responses": [
+        201,
+        201
+      ],
+      "third_connection": 1614125622720,
+      "independent_connections": 2
+    },
+    {
+      "category": "C",
+      "round": 4,
+      "passed": true,
+      "responses": [
+        201,
+        201
+      ],
+      "third_connection": 1614125619840,
+      "independent_connections": 2
+    },
+    {
+      "category": "C",
+      "round": 5,
+      "passed": true,
+      "responses": [
+        201,
+        201
+      ],
+      "third_connection": 1614125618640,
+      "independent_connections": 2
+    },
+    {
+      "category": "C",
+      "round": 6,
+      "passed": true,
+      "responses": [
+        201,
+        201
+      ],
+      "third_connection": 1614125627040,
+      "independent_connections": 2
+    },
+    {
+      "category": "C",
+      "round": 7,
+      "passed": true,
+      "responses": [
+        201,
+        201
+      ],
+      "third_connection": 1614125628480,
+      "independent_connections": 2
+    },
+    {
+      "category": "C",
+      "round": 8,
+      "passed": true,
+      "responses": [
+        201,
+        201
+      ],
+      "third_connection": 1614125618640,
+      "independent_connections": 2
+    },
+    {
+      "category": "C",
+      "round": 9,
+      "passed": true,
+      "responses": [
+        201,
+        201
+      ],
+      "third_connection": 1614125625120,
+      "independent_connections": 2
+    },
+    {
+      "category": "C",
+      "round": 10,
+      "passed": true,
+      "responses": [
+        201,
+        201
+      ],
+      "third_connection": 1614125628480,
+      "independent_connections": 2
+    }
+  ],
+  "nfr2_categories": {
+    "A": 10,
+    "B": 10,
+    "C": 10
+  },
+  "all_unauthorized_shared_fields_zero": true,
+  "positive_data_present": true,
+  "backend_junit_cases": 1099,
+  "browser_evidence": [
+    "evidence/reviews/3.3/round-01/back-shared-01/results.json",
+    "evidence/reviews/3.3/round-01/navigation-race-01/results.json"
+  ],
+  "boundaries": "API\u5185\u5bb9/\u5b9e\u9645\u5171\u4eab\u6b63\u5bf9\u7167\u3001\u6d4f\u89c8\u5668\u7f13\u5b58/\u65e7\u9875\u5206\u522b\u67e5\u8bc1\uff1b\u5408\u6cd5member/admin/\u539fH\u8bfb\u53d6\u4e0d\u7b97\u6cc4\u9732\uff1b30\u8f6e\u4e0d\u662f\u541e\u5410\u627f\u8bfa"
+}

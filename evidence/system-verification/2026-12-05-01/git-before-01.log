@@ -1,0 +1,59 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[true] {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[input] {"autocrlf": "input", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_existing_database_survives_real_git_checkout[false] {"autocrlf": "false", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_unprotected_checkout_reproduces_mismatch {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": false, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "65e6e90909134a66c37c05e04c9f45d8ca781d78c5f0570a08680e7b5a44867e", "checkout_crlf_count": 6}
+PASSED
+backend/tests/test_git_checkout.py::test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": true, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+PASSED
+backend/tests/test_git_checkout.py::test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database {"autocrlf": "true", "core_eol": "crlf", "attributes_enabled": true, "incoming_crlf": false, "source_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "blob_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_sha256": "fc28bbd44dded621be394b718b1003d31692d46f5bcfc387059cc77140b2c115", "checkout_crlf_count": 0}
+FAILED
+
+================================== FAILURES ===================================
+___ test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database ___
+
+tmp_path = WindowsPath('D:/UserData/Documents/ChatGPT/_codex-isolated-validation/d22-20261205-4d48bf0c19c7/git-before-01/pytest/test_future_crlf_migration_che0')
+
+    def test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database(tmp_path):
+        database = tmp_path / "existing.sqlite3"
+        upgrade(database)
+        original = metadata(database)[0]
+        probe = b"-- fictional test only\r\nCREATE TABLE checkout_probe(value TEXT);\r\n"
+        checkout, details = git_checkout(tmp_path, "true", extra_sql=probe)
+        print(json.dumps(details, ensure_ascii=False))
+        assert (checkout / "backend/migrations/0006_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
+>       result = upgrade(database, directory=checkout / "backend/migrations")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_git_checkout.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\app\data\migrations.py:80: in upgrade
+    chain = scripts(directory)
+            ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+directory = WindowsPath('D:/UserData/Documents/ChatGPT/_codex-isolated-validation/d22-20261205-4d48bf0c19c7/git-before-01/pytest/test_future_crlf_migration_che0/checkout/backend/migrations')
+
+    def scripts(directory=MIGRATIONS):
+        files = sorted(Path(directory).glob("*.sql"))
+        result = []
+        for version, path in enumerate(files, 1):
+            if not re.fullmatch(rf"{version:04d}_[a-z0-9_]+\.sql", path.name):
+>               raise MigrationError("迁移编号必须从0001连续递增且文件名有效。")
+E               app.data.migrations.MigrationError: 迁移编号必须从0001连续递增且文件名有效。
+
+backend\app\data\migrations.py:24: MigrationError
+- generated xml file: D:\UserData\Documents\ChatGPT\软件工程项目\evidence\system-verification\2026-12-05-01\git-before-01.xml -
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+=========================== short test summary info ===========================
+FAILED backend/tests/test_git_checkout.py::test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database - app.data.migrations.MigrationError: 迁移编号必须从0001连续递增且文件名有效。
+========================= 1 failed, 5 passed in 6.55s =========================

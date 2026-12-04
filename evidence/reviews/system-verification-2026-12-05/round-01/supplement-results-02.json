@@ -1,0 +1,248 @@
+{
+  "demo": {
+    "trace_events": 153,
+    "observations": 12,
+    "observation_kinds": {
+      "native-target-activation": 1,
+      "scripted-focus-without-fault-injection": 10,
+      "patch-response-held-across-focus": 1
+    },
+    "controlled": [
+      {
+        "injected": "network",
+        "failed_closed": true,
+        "no_false_notice": true,
+        "explicit_retry": true,
+        "no_automatic_target": true,
+        "original_id_selected": 1,
+        "saved_version_unchanged": true
+      },
+      {
+        "injected": "http",
+        "failed_closed": true,
+        "no_false_notice": true,
+        "explicit_retry": true,
+        "no_automatic_target": true,
+        "original_id_selected": 1,
+        "saved_version_unchanged": true
+      },
+      {
+        "injected": "parse",
+        "failed_closed": true,
+        "no_false_notice": true,
+        "explicit_retry": true,
+        "no_automatic_target": true,
+        "original_id_selected": 1,
+        "saved_version_unchanged": true
+      }
+    ],
+    "context_responses": 42,
+    "statuses": {
+      "200": 41,
+      "503": 1
+    },
+    "without_request_id": [],
+    "synthetic_response_ids": [
+      "fictional-o26-http",
+      "fictional-o26-parse"
+    ],
+    "real_responses_valid": true,
+    "patches": 1,
+    "natural_root_cause_reproduced": false,
+    "source_hashes_match": true
+  },
+  "development": {
+    "trace_events": 154,
+    "observations": 12,
+    "observation_kinds": {
+      "native-target-activation": 1,
+      "scripted-focus-without-fault-injection": 10,
+      "patch-response-held-across-focus": 1
+    },
+    "controlled": [
+      {
+        "injected": "network",
+        "failed_closed": true,
+        "no_false_notice": true,
+        "explicit_retry": true,
+        "no_automatic_target": true,
+        "original_id_selected": 1,
+        "saved_version_unchanged": true
+      },
+      {
+        "injected": "http",
+        "failed_closed": true,
+        "no_false_notice": true,
+        "explicit_retry": true,
+        "no_automatic_target": true,
+        "original_id_selected": 1,
+        "saved_version_unchanged": true
+      },
+      {
+        "injected": "parse",
+        "failed_closed": true,
+        "no_false_notice": true,
+        "explicit_retry": true,
+        "no_automatic_target": true,
+        "original_id_selected": 1,
+        "saved_version_unchanged": true
+      }
+    ],
+    "context_responses": 42,
+    "statuses": {
+      "200": 41,
+      "503": 1
+    },
+    "without_request_id": [],
+    "synthetic_response_ids": [
+      "fictional-o26-http",
+      "fictional-o26-parse"
+    ],
+    "real_responses_valid": true,
+    "patches": 1,
+    "natural_root_cause_reproduced": false,
+    "source_hashes_match": true
+  },
+  "nfr2": {
+    "raw_log_rounds": 30,
+    "raw_matches_verification": true,
+    "all_overlap": true,
+    "all_distinct_connections": true
+  },
+  "frontend": {
+    "tests_619": true,
+    "pass_619": true,
+    "fail_zero": true,
+    "skipped_zero": true
+  },
+  "commands": {
+    "count": 39,
+    "nonzero": [
+      {
+        "file": "checkout-head-01-command.json",
+        "expected": 0,
+        "returncode": 128,
+        "started_at": "2026-12-05T00:42:55.173373+08:00",
+        "finished_at": "2026-12-05T00:43:04.315527+08:00",
+        "command": [
+          "git",
+          "-C",
+          "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout",
+          "-c",
+          "core.autocrlf=false",
+          "checkout",
+          "--detach",
+          "bb6ef6a6c1e20128467847f933f063ac08599a96"
+        ],
+        "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02"
+      },
+      {
+        "file": "cold-no-head-refused-01-command.json",
+        "expected": 1,
+        "returncode": 1,
+        "started_at": "2026-12-05T00:46:23.033963+08:00",
+        "finished_at": "2026-12-05T00:46:23.637348+08:00",
+        "command": [
+          "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+          "-B",
+          "backend/manage.py",
+          "serve",
+          "--mode",
+          "demo",
+          "--port",
+          "8048"
+        ],
+        "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+      },
+      {
+        "file": "restore-bootstrap-refused-01-command.json",
+        "expected": 1,
+        "returncode": 1,
+        "started_at": "2026-12-05T00:40:11.727471+08:00",
+        "finished_at": "2026-12-05T00:40:12.252925+08:00",
+        "command": [
+          "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+          "-B",
+          "backend/manage.py",
+          "bootstrap-head",
+          "--mode",
+          "bootstrap",
+          "--login",
+          "System_Head"
+        ],
+        "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+      }
+    ]
+  },
+  "restore": {
+    "all_three_fingerprints_equal": true,
+    "tables": {
+      "accounts": {
+        "rows": 6,
+        "sha256": "921646ec0d1c288800a8e83942e4356540d8301a6383b81523b7b5bec5cec521"
+      },
+      "administration_head": {
+        "rows": 1,
+        "sha256": "5ffc342cd6a41339a95667a816b19dc20132414c7e096965ece743d57e96e3ae"
+      },
+      "email_challenges": {
+        "rows": 8,
+        "sha256": "572cc5d5e7fc76ecc800c620969b5c8f656eb18173500c9ed4cc0ca67bdd4e60"
+      },
+      "email_flows": {
+        "rows": 8,
+        "sha256": "a29ff70e4c2f00fccad9dd58ec88f2a9f12d02a0e8a2aa108bce1baedb7ac818"
+      },
+      "membership_applications": {
+        "rows": 5,
+        "sha256": "719ea3d319373be92e22820b0016c94f5b87750cfd885f81ab8d6753ca4c49ce"
+      },
+      "registrations": {
+        "rows": 8,
+        "sha256": "3255a4c035ee013c139b57e2df3dcdd8b2b303f73e9544d36fee21258003d2ea"
+      },
+      "reset_grants": {
+        "rows": 1,
+        "sha256": "2aeb757aab882820e3fd1e51fdea790a14c7ef5c7bae608ac8da11e3dbb6b227"
+      },
+      "schema_migrations": {
+        "rows": 8,
+        "sha256": "a8f49d0946e9eb321bdc9d01b6d91f0ab24d46a8c99e6f58ffdf865f8e758019"
+      },
+      "servers": {
+        "rows": 2,
+        "sha256": "23534232ae62bc000b1488e593e29f19f0bc3fa17a4aa6165025fcb0fe9397de"
+      },
+      "verified_profiles": {
+        "rows": 4,
+        "sha256": "f3fb1e9f462ecb5a39ca4279e90833e49143db5fa097030496b1f2e0b5ae7311"
+      }
+    },
+    "head": [
+      {
+        "slot": 1,
+        "account_id": 2,
+        "version": 4
+      }
+    ],
+    "registration_kinds": [
+      [
+        null,
+        4
+      ],
+      [
+        "self",
+        2
+      ],
+      [
+        "server_disabled",
+        2
+      ]
+    ],
+    "constraints": [
+      true,
+      true,
+      true
+    ]
+  }
+}

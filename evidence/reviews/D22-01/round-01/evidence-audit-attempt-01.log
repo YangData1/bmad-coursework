@@ -1,0 +1,7 @@
+Command: .venv/Scripts/python.exe -B evidence/reviews/D22-01/round-01/evidence_audit.py
+Exit: 1
+Traceback: evidence_audit.py:26, outer_guard=command['outer_guard']
+KeyError: 'outer_guard'
+Review-tool failure: early delivery command records do not contain outer_guard.
+Correction in review-owned tool only: retain field-presence metadata and infer guard use from the exact recorded pytest_guard.py command when absent.
+No test was run by this audit attempt; no delivery file or product code changed.

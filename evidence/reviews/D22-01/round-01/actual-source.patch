@@ -1,0 +1,246 @@
+diff --git a/backend/tests/test_git_checkout.py b/backend/tests/test_git_checkout.py
+--- a/backend/tests/test_git_checkout.py
++++ b/backend/tests/test_git_checkout.py
+@@ -7,6 +7,7 @@
+ import shutil
+ import subprocess
+ import sys
++import textwrap
+ 
+ import pytest
+ 
+@@ -15,13 +16,29 @@
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+ SQL_PATH = "backend/migrations/0001_schema_metadata.sql"
++APP_ENV = {'APP_MODE', 'DATABASE_PATH', 'SECRET_KEY', 'OTP_HMAC_KEY',
++           'DB_BUSY_TIMEOUT_MS', 'COOKIE_SECURE'}
++
++
++def clean_child_environment():
++    return {key: value for key, value in os.environ.items()
++            if key not in APP_ENV and not key.startswith(('SMTP_', 'GIT_', 'PYTHON'))}
++
++
++def next_probe_path():
++    # 使用迁移器验证过的真实链，不能在新增业务迁移后固定重用旧编号。
++    return f"backend/migrations/{len(scripts()) + 1:04d}_probe.sql"
+ 
+ 
+ def git_checkout(tmp_path, autocrlf, *, attributes=True, incoming_crlf=False, extra_sql=None):
+-    repo = tmp_path / "git"
++    tmp_path = tmp_path.resolve()
++    repo = (tmp_path / "git").resolve()
++    if repo.is_relative_to(ROOT) or not repo.is_relative_to(tmp_path):
++        raise AssertionError("Git测试仓库必须位于主项目之外的独立临时目录。")
++    print(json.dumps({"repository": str(repo), "verified_before_git": True}, ensure_ascii=True))
+     repo.mkdir()
+     # 不读取/修改个人Git配置，也不触碰项目索引。复现Windows的CRLF偏好。
+-    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
++    env = clean_child_environment()
+     empty = tmp_path / "empty-config"
+     empty.write_bytes(b"")
+     env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=str(empty), GIT_ATTR_NOSYSTEM="1")
+@@ -46,7 +63,7 @@
+         if migration.name != Path(SQL_PATH).name:
+             (repo / "backend/migrations" / migration.name).write_bytes(migration.read_bytes())
+     if extra_sql:
+-        (repo / "backend/migrations/0006_probe.sql").write_bytes(extra_sql)
++        (repo / next_probe_path()).write_bytes(extra_sql)
+     # 只在隔离仓库构造索引，不产生任何commit；add实际运行Git clean过滤。
+     git("add", "--", *([".gitattributes"] if (repo / ".gitattributes").exists() else []), "backend/migrations")
+     blob = git("show", f":{SQL_PATH}")
+@@ -55,6 +72,7 @@
+     git("checkout-index", "--all", "--force", f"--prefix={checkout.as_posix()}/")
+     actual = (checkout / SQL_PATH).read_bytes()
+     details = {
++        "repository": str(repo.resolve()), "checkout": str(checkout.resolve()),
+         "autocrlf": autocrlf, "core_eol": "crlf", "attributes_enabled": attributes,
+         "incoming_crlf": incoming_crlf,
+         "source_sha256": hashlib.sha256((ROOT / SQL_PATH).read_bytes()).hexdigest(),
+@@ -73,18 +91,49 @@
+ def start_checked_out_app(checkout, database):
+     # Python应用源码直接复制；关键SQL必须来自上方真实checkout-index。
+     shutil.copytree(ROOT / "backend/app", checkout / "backend/app", ignore=shutil.ignore_patterns("__pycache__"))
+-    env = {key: value for key, value in os.environ.items() if not key.startswith("SMTP_")}
+-    env.update(PYTHONPATH=str(checkout / "backend"), PYTHONIOENCODING="utf-8")
++    env = clean_child_environment()
++    env.update(PYTHONPATH=str(checkout / "backend"), PYTHONIOENCODING="utf-8", PYTHONNOUSERSITE="1")
+     settings = {"APP_MODE": "bootstrap", "DATABASE_PATH": str(database),
+                 "SECRET_KEY": "test-signing-key-" * 4, "OTP_HMAC_KEY": "test-otp-key-" * 5}
+-    code = (
+-        "from app import create_app; "
+-        f"app=create_app({settings!r}); "
+-        "response=app.test_client().get('/api/system/status'); "
+-        "assert response.status_code==200; "
+-        "print(response.get_json()['data']['schema_version'])"
+-    )
+-    return subprocess.run([sys.executable, "-c", code], cwd=checkout, env=env,
++    # 子进程不继承pytest审计钩子；在导入应用前单独建立配置/文件/数据库/网络边界。
++    code = textwrap.dedent(f"""
++        import os, sys, smtplib
++        from pathlib import Path
++        from urllib.parse import unquote, urlsplit
++        root, checkout, database = Path({str(ROOT)!r}), Path({str(checkout)!r}), Path({str(database)!r})
++        database = database.resolve()
++        private_roots = [base / part for base in (root, checkout) for part in ('instance', 'backend/instance')]
++        def path_of(value):
++            value = os.fsdecode(value)
++            if value.startswith('file:'):
++                value = unquote(urlsplit(value).path)
++                if os.name == 'nt' and len(value)>2 and value[0]=='/' and value[2]==':': value=value[1:]
++            return Path(value).resolve()
++        def audit(event, args):
++            blocked = False
++            if event == 'open' and isinstance(args[0], (str, bytes, os.PathLike)):
++                p = path_of(args[0])
++                blocked = any(p.is_relative_to(base) for base in private_roots) or (
++                    p.parent in (root, checkout) and p.name.startswith('.env') and p.name != '.env.example')
++            elif event == 'sqlite3.connect':
++                blocked = path_of(args[0]) != database
++            elif event in ('socket.connect', 'smtplib.connect'):
++                blocked = True
++            if blocked: raise AssertionError('CHECKOUT_CHILD_ISOLATION')
++        sys.addaudithook(audit)
++        def forbidden_smtp(*args, **kwargs): raise AssertionError('CHECKOUT_CHILD_ISOLATION')
++        smtplib.SMTP = smtplib.SMTP_SSL = forbidden_smtp
++        from app import create_app
++        import app.config as app_config
++        app_config.PROJECT_ROOT = checkout / 'empty-config-root'
++        app = create_app({settings!r})
++        assert not app.config['SMTP_CONFIGURED'] and 'SMTP_APP_PASSWORD' not in app.config
++        assert app.config['DB_BUSY_TIMEOUT_MS'] == 5000 and not app.config['SESSION_COOKIE_SECURE']
++        response = app.test_client().get('/api/system/status')
++        assert response.status_code == 200
++        print(response.get_json()['data']['schema_version'])
++    """)
++    return subprocess.run([sys.executable, "-s", "-B", "-c", code], cwd=checkout, env=env,
+                           capture_output=True, text=True, encoding="utf-8", timeout=20)
+ 
+ 
+@@ -144,16 +193,21 @@
+ def test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database(tmp_path):
+     database = tmp_path / "existing.sqlite3"
+     upgrade(database)
+-    original = metadata(database)[0]
++    original = metadata(database)
+     probe = b"-- fictional test only\r\nCREATE TABLE checkout_probe(value TEXT);\r\n"
+     checkout, details = git_checkout(tmp_path, "true", extra_sql=probe)
+     print(json.dumps(details, ensure_ascii=False))
+-    assert (checkout / "backend/migrations/0006_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
++    assert (checkout / next_probe_path()).read_bytes() == probe.replace(b"\r\n", b"\n")
+     result = upgrade(database, directory=checkout / "backend/migrations")
+     assert result["version"] == len(scripts()) + 1 and result["applied"] == 1
+-    assert metadata(database)[0] == original
++    assert metadata(database)[:-1] == original
++    assert metadata(result['backup']) == original
+     with opened(result["backup"]) as backup:
+         assert validate(backup) == len(scripts())
+-        assert tuple(backup.execute("SELECT * FROM schema_migrations").fetchone()) == original
++        assert backup.execute("SELECT name FROM sqlite_master WHERE name='checkout_probe'").fetchone() is None
+     with opened(database) as db:
+         assert validate(db, checkout / "backend/migrations") == len(scripts()) + 1
++        assert db.execute("SELECT count(*) FROM checkout_probe").fetchone()[0] == 0
++    started = start_checked_out_app(checkout, database)
++    assert started.returncode == 0, started.stderr
++    assert started.stdout.strip() == str(len(scripts()) + 1)
+diff --git a/backend/tests/test_git_checkout_isolation.py b/backend/tests/test_git_checkout_isolation.py
+new file mode 100644
+--- /dev/null
++++ b/backend/tests/test_git_checkout_isolation.py
+@@ -0,0 +1,95 @@
++"""Git启动子进程使用虚构污染配置与环境，不能依赖父pytest钩子。"""
++import json
++import os
++from pathlib import Path
++import shutil
++from urllib.parse import unquote, urlsplit
++
++import pytest
++
++from app.data.migrations import upgrade
++import test_git_checkout as checkout_tests
++
++
++def test_checked_out_app_ignores_fictional_config_and_environment(tmp_path, monkeypatch):
++    checkout = tmp_path / 'checkout'
++    backend = checkout / 'backend'
++    backend.mkdir(parents=True)
++    shutil.copytree(checkout_tests.MIGRATIONS, backend / 'migrations')
++    private = checkout / 'instance'
++    private.mkdir()
++    sentinel = private / 'fictional-personal.sqlite3'
++    sentinel.write_bytes(b'FICTIONAL_DATABASE_MUST_REMAIN_UNOPENED')
++    (private / 'config.toml').write_text(
++        'SMTP_HOST="mail.example.invalid"\nSMTP_PORT=465\nSMTP_TLS_MODE="ssl"\n'
++        'SMTP_USERNAME="fictional@example.org"\nSMTP_FROM="fictional@example.org"\n'
++        'SMTP_APP_PASSWORD="FICTIONAL_FILE_MARKER"\nCOOKIE_SECURE=true\n', encoding='utf-8')
++    witness = tmp_path / 'witness.json'
++    # 观察器只记录虚构配置/库访问；最后一层网络拒绝是安全兜底，不能冒充提交防护。
++    (backend / 'sitecustomize.py').write_text(
++        'import atexit,json,os,sys\nfrom pathlib import Path\n'
++        f'private=Path({str(private)!r}).resolve()\nresult={{"private_reads":[],"database_connections":[],"network_attempts":[]}}\n'
++        'def audit(event,args):\n'
++        '    if event=="open" and isinstance(args[0],(str,bytes,os.PathLike)):\n'
++        '        p=Path(os.fsdecode(args[0])).resolve()\n'
++        '        if p.is_relative_to(private):result["private_reads"].append(p.name)\n'
++        '    elif event=="sqlite3.connect":result["database_connections"].append(str(args[0]))\n'
++        '    elif event in {"socket.connect","smtplib.connect"}:\n'
++        '        result["network_attempts"].append(event)\n'
++        '        raise AssertionError("WITNESS_NETWORK_FALLBACK")\n'
++        'sys.addaudithook(audit)\n'
++        f'atexit.register(lambda:Path({str(witness)!r}).write_text(json.dumps(result),encoding="utf-8"))\n', encoding='utf-8')
++    database = tmp_path / 'expected.sqlite3'
++    upgrade(database)
++    before = database.read_bytes()
++    for key,value in {
++        'APP_MODE':'demo', 'DATABASE_PATH':str(sentinel), 'COOKIE_SECURE':'true',
++        'DB_BUSY_TIMEOUT_MS':'-1', 'SMTP_HOST':'mail.example.invalid',
++        'SMTP_APP_PASSWORD':'FICTIONAL_ENV_MARKER', 'SECRET_KEY':'FICTIONAL_COOKIE'*4,
++        'OTP_HMAC_KEY':'FICTIONAL_OTP'*5,
++    }.items(): monkeypatch.setenv(key,value)
++    started = checkout_tests.start_checked_out_app(checkout, database)
++    observed = json.loads(witness.read_text(encoding='utf-8'))
++    print(json.dumps(dict(witness=observed, sentinel_unchanged=sentinel.read_bytes()==b'FICTIONAL_DATABASE_MUST_REMAIN_UNOPENED'), ensure_ascii=True))
++    assert started.returncode == 0, started.stderr
++    connected = []
++    for value in observed['database_connections']:
++        if value.startswith('file:'):
++            value = unquote(urlsplit(value).path)
++            if os.name == 'nt' and len(value)>2 and value[0]=='/' and value[2]==':': value=value[1:]
++        connected.append(Path(value).resolve())
++    assert observed['private_reads'] == [] and observed['network_attempts'] == []
++    assert connected == [database.resolve()]
++    assert sentinel.read_bytes() == b'FICTIONAL_DATABASE_MUST_REMAIN_UNOPENED'
++    assert database.read_bytes() == before
++
++
++@pytest.mark.parametrize('method', ['file', 'sqlite_uri', 'smtp', 'smtp_ssl'])
++def test_checked_out_child_blocks_private_material_and_smtp_before_side_effects(tmp_path, monkeypatch, method):
++    checkout = tmp_path / 'checkout'
++    backend = checkout / 'backend'
++    backend.mkdir(parents=True)
++    private = checkout / 'instance'
++    private.mkdir()
++    sentinel = private / 'fictional-private.txt'
++    sentinel.write_bytes(b'FICTIONAL_PRIVATE_MUST_NOT_BE_OPENED')
++    source = tmp_path / 'fictional-source'
++    app = source / 'backend/app'
++    app.mkdir(parents=True)
++    probes = {
++        'file': f'from pathlib import Path; Path({str(sentinel)!r}).read_bytes()',
++        'sqlite_uri': f'import sqlite3; sqlite3.connect({sentinel.as_uri() + "?mode=ro"!r}, uri=True)',
++        'smtp': 'import smtplib; smtplib.SMTP("mail.example.invalid")',
++        'smtp_ssl': 'import smtplib; smtplib.SMTP_SSL("mail.example.invalid")',
++    }
++    (app / '__init__.py').write_text(probes[method] + '\n', encoding='utf-8')
++    # 如果提交防护失效，观察器仍在任何真实网络调用前拒绝；此英文异常不能满足下方断言。
++    (backend / 'sitecustomize.py').write_text(
++        'import sys\ndef guard(event,args):\n'
++        '    if event in {"socket.connect","smtplib.connect"}: raise AssertionError("WITNESS_NETWORK_FALLBACK")\n'
++        'sys.addaudithook(guard)\n', encoding='utf-8')
++    monkeypatch.setattr(checkout_tests, 'ROOT', source)
++    result = checkout_tests.start_checked_out_app(checkout, tmp_path / 'expected.sqlite3')
++    assert result.returncode != 0 and 'CHECKOUT_CHILD_ISOLATION' in result.stderr
++    assert 'WITNESS_NETWORK_FALLBACK' not in result.stderr
++    assert sentinel.read_bytes() == b'FICTIONAL_PRIVATE_MUST_NOT_BE_OPENED'

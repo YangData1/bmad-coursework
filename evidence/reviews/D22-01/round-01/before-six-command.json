@@ -1,0 +1,60 @@
+{
+  "started_at": "2026-12-05T00:25:01.490258+08:00",
+  "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\d22-review-20261205-75d46e681f72\\before-six\\fictional-source",
+  "command": [
+    "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-vv",
+    "-s",
+    "--basetemp",
+    "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\d22-review-20261205-75d46e681f72\\before-six\\pytest",
+    "--junitxml",
+    "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\reviews\\D22-01\\round-01\\before-six.xml",
+    "backend/tests/test_git_checkout.py"
+  ],
+  "temporary_root_verified": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\d22-review-20261205-75d46e681f72\\before-six",
+  "outer_guard": false,
+  "source_fingerprints": {
+    "backend\\tests\\conftest.py": "9b5837824201610987efc6f4e5b21c84bcda9d4ff776a6668deec2a8b39e8720",
+    "backend\\tests\\test_git_checkout.py": "987a201ac05133b1f27e39bbb5690b0e19ef9e6522abd8497a5177b5deb6d3ea",
+    "backend\\tests\\test_git_checkout_isolation.py": "f235ae7382e923b44543d87b78ced758515bed4ab607884a7465424aa7442ccf"
+  },
+  "finished_at": "2026-12-05T00:25:08.848150+08:00",
+  "returncode": 1,
+  "cases": [
+    {
+      "module": "backend.tests.test_git_checkout",
+      "name": "test_existing_database_survives_real_git_checkout[true]",
+      "result": "passed"
+    },
+    {
+      "module": "backend.tests.test_git_checkout",
+      "name": "test_existing_database_survives_real_git_checkout[input]",
+      "result": "passed"
+    },
+    {
+      "module": "backend.tests.test_git_checkout",
+      "name": "test_existing_database_survives_real_git_checkout[false]",
+      "result": "passed"
+    },
+    {
+      "module": "backend.tests.test_git_checkout",
+      "name": "test_unprotected_checkout_reproduces_mismatch",
+      "result": "passed"
+    },
+    {
+      "module": "backend.tests.test_git_checkout",
+      "name": "test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected",
+      "result": "passed"
+    },
+    {
+      "module": "backend.tests.test_git_checkout",
+      "name": "test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database",
+      "result": "failed"
+    }
+  ]
+}

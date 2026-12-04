@@ -1,0 +1,120 @@
+{
+  "schema_sha256": "71ec879a2b40693c2fb9c806da9230c65313c6afb2c08bd5bfb7df960bd2a35c",
+  "tables": {
+    "accounts": {
+      "rows": 6,
+      "sha256": "921646ec0d1c288800a8e83942e4356540d8301a6383b81523b7b5bec5cec521"
+    },
+    "administration_head": {
+      "rows": 1,
+      "sha256": "5ffc342cd6a41339a95667a816b19dc20132414c7e096965ece743d57e96e3ae"
+    },
+    "email_challenges": {
+      "rows": 8,
+      "sha256": "572cc5d5e7fc76ecc800c620969b5c8f656eb18173500c9ed4cc0ca67bdd4e60"
+    },
+    "email_flows": {
+      "rows": 8,
+      "sha256": "a29ff70e4c2f00fccad9dd58ec88f2a9f12d02a0e8a2aa108bce1baedb7ac818"
+    },
+    "membership_applications": {
+      "rows": 5,
+      "sha256": "719ea3d319373be92e22820b0016c94f5b87750cfd885f81ab8d6753ca4c49ce"
+    },
+    "registrations": {
+      "rows": 8,
+      "sha256": "3255a4c035ee013c139b57e2df3dcdd8b2b303f73e9544d36fee21258003d2ea"
+    },
+    "reset_grants": {
+      "rows": 1,
+      "sha256": "2aeb757aab882820e3fd1e51fdea790a14c7ef5c7bae608ac8da11e3dbb6b227"
+    },
+    "schema_migrations": {
+      "rows": 8,
+      "sha256": "a8f49d0946e9eb321bdc9d01b6d91f0ab24d46a8c99e6f58ffdf865f8e758019"
+    },
+    "servers": {
+      "rows": 2,
+      "sha256": "23534232ae62bc000b1488e593e29f19f0bc3fa17a4aa6165025fcb0fe9397de"
+    },
+    "verified_profiles": {
+      "rows": 4,
+      "sha256": "f3fb1e9f462ecb5a39ca4279e90833e49143db5fa097030496b1f2e0b5ae7311"
+    }
+  },
+  "head": [
+    {
+      "slot": 1,
+      "account_id": 2,
+      "version": 4
+    }
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "membership_status": "active",
+      "management_role": "member",
+      "auth_version": 1,
+      "revocation_seq": 1,
+      "demotion_seq": 1
+    },
+    {
+      "id": 2,
+      "membership_status": "active",
+      "management_role": "admin",
+      "auth_version": 1,
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 3,
+      "membership_status": "revoked",
+      "management_role": "member",
+      "auth_version": 1,
+      "revocation_seq": 1,
+      "demotion_seq": 0
+    },
+    {
+      "id": 4,
+      "membership_status": "active",
+      "management_role": "member",
+      "auth_version": 2,
+      "revocation_seq": 0,
+      "demotion_seq": 1
+    },
+    {
+      "id": 5,
+      "membership_status": "none",
+      "management_role": "member",
+      "auth_version": 1,
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    },
+    {
+      "id": 6,
+      "membership_status": "none",
+      "management_role": "member",
+      "auth_version": 1,
+      "revocation_seq": 0,
+      "demotion_seq": 0
+    }
+  ],
+  "registration_kinds": [
+    [
+      null,
+      4
+    ],
+    [
+      "self",
+      2
+    ],
+    [
+      "server_disabled",
+      2
+    ]
+  ],
+  "user_version": 8,
+  "integrity": "ok",
+  "foreign_key_violations": 0,
+  "open_unique_index": "CREATE UNIQUE INDEX uq_registration_open_account_server\nON registrations(account_id, server_id)\nWHERE ended_at IS NULL"
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="6" time="6.359" timestamp="2026-12-05T00:02:55.047058+08:00" hostname="DESKTOP-DCHUEDR"><testcase classname="backend.tests.test_git_checkout" name="test_existing_database_survives_real_git_checkout[true]" time="0.951" /><testcase classname="backend.tests.test_git_checkout" name="test_existing_database_survives_real_git_checkout[input]" time="1.211" /><testcase classname="backend.tests.test_git_checkout" name="test_existing_database_survives_real_git_checkout[false]" time="1.191" /><testcase classname="backend.tests.test_git_checkout" name="test_unprotected_checkout_reproduces_mismatch" time="0.658" /><testcase classname="backend.tests.test_git_checkout" name="test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected" time="1.258" /><testcase classname="backend.tests.test_git_checkout" name="test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database" time="0.799"><failure message="app.data.migrations.MigrationError: 迁移编号必须从0001连续递增且文件名有效。">tmp_path = WindowsPath('D:/UserData/Documents/ChatGPT/_codex-isolated-validation/d22-20261205-4d48bf0c19c7/git-before-01/pytest/test_future_crlf_migration_che0')
+
+    def test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database(tmp_path):
+        database = tmp_path / "existing.sqlite3"
+        upgrade(database)
+        original = metadata(database)[0]
+        probe = b"-- fictional test only\r\nCREATE TABLE checkout_probe(value TEXT);\r\n"
+        checkout, details = git_checkout(tmp_path, "true", extra_sql=probe)
+        print(json.dumps(details, ensure_ascii=False))
+        assert (checkout / "backend/migrations/0006_probe.sql").read_bytes() == probe.replace(b"\r\n", b"\n")
+&gt;       result = upgrade(database, directory=checkout / "backend/migrations")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_git_checkout.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\app\data\migrations.py:80: in upgrade
+    chain = scripts(directory)
+            ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+directory = WindowsPath('D:/UserData/Documents/ChatGPT/_codex-isolated-validation/d22-20261205-4d48bf0c19c7/git-before-01/pytest/test_future_crlf_migration_che0/checkout/backend/migrations')
+
+    def scripts(directory=MIGRATIONS):
+        files = sorted(Path(directory).glob("*.sql"))
+        result = []
+        for version, path in enumerate(files, 1):
+            if not re.fullmatch(rf"{version:04d}_[a-z0-9_]+\.sql", path.name):
+&gt;               raise MigrationError("迁移编号必须从0001连续递增且文件名有效。")
+E               app.data.migrations.MigrationError: 迁移编号必须从0001连续递增且文件名有效。
+
+backend\app\data\migrations.py:24: MigrationError</failure></testcase></testsuite></testsuites>

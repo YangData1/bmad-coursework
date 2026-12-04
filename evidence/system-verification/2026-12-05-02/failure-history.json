@@ -1,0 +1,20 @@
+{
+  "records": [
+    {
+      "id": "SYS-CHECKOUT-LONGPATH-01",
+      "kind": "真实完整检出的Windows路径边界",
+      "failed_command": "checkout-head-01-command.json",
+      "raw_log": "checkout-head-01.log",
+      "actual": "Git checkout退出128，历史实验嵌套证据路径Filename too long；此轮未叠加D22、未安装依赖，不能计为干净检出通过",
+      "correction": "保存重试前状态摘要，在同一尚未叠补丁的可丢弃副本，以单次core.longpaths=true强制完成同HEAD检出；不修改主项目、仓库或全局配置，不删库",
+      "retest": "checkout-head-02-command.json / checkout-head-02.log / checkout-clean-baseline.json",
+      "result": "真实检出后Git无差异，再重放已评审补丁并完成后续验证"
+    }
+  ],
+  "earlier_failures_preserved": [
+    "evidence/system-verification/2026-12-05-01/failure-history.json",
+    "evidence/reviews/D22-01/round-01/report.md"
+  ],
+  "D22_01": "closed/verified by independent reviewer",
+  "O26_01": "open/root-cause-unknown"
+}

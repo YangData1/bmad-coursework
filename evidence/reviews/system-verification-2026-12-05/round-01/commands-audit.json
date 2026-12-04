@@ -1,0 +1,644 @@
+[
+  {
+    "file": "checkout-clone-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:42:54.147318+08:00",
+    "finished_at": "2026-12-05T00:42:55.172518+08:00",
+    "command": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "clone",
+      "--no-hardlinks",
+      "--no-checkout",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02"
+  },
+  {
+    "file": "checkout-head-01-command.json",
+    "expected": 0,
+    "returncode": 128,
+    "started_at": "2026-12-05T00:42:55.173373+08:00",
+    "finished_at": "2026-12-05T00:43:04.315527+08:00",
+    "command": [
+      "git",
+      "-C",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout",
+      "-c",
+      "core.autocrlf=false",
+      "checkout",
+      "--detach",
+      "bb6ef6a6c1e20128467847f933f063ac08599a96"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02"
+  },
+  {
+    "file": "checkout-head-02-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:45:15.716096+08:00",
+    "finished_at": "2026-12-05T00:45:40.003610+08:00",
+    "command": [
+      "git",
+      "-C",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "core.longpaths=true",
+      "checkout",
+      "--force",
+      "--detach",
+      "bb6ef6a6c1e20128467847f933f063ac08599a96"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02"
+  },
+  {
+    "file": "checkout-patch-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:45:40.865886+08:00",
+    "finished_at": "2026-12-05T00:45:40.977430+08:00",
+    "command": [
+      "git",
+      "-C",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout",
+      "apply",
+      "--whitespace=nowarn",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-01\\d22-source.patch"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "checkout-patch-check-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:45:40.730320+08:00",
+    "finished_at": "2026-12-05T00:45:40.864883+08:00",
+    "command": [
+      "git",
+      "-C",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout",
+      "apply",
+      "--check",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-01\\d22-source.patch"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-bootstrap-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:25.387186+08:00",
+    "finished_at": "2026-12-05T00:46:26.008545+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "backend/manage.py",
+      "bootstrap-head",
+      "--mode",
+      "bootstrap",
+      "--login",
+      "System_Head"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-build-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:45:55.367465+08:00",
+    "finished_at": "2026-12-05T00:45:56.871249+08:00",
+    "command": [
+      "D:\\nodejs\\npm.cmd",
+      "--prefix",
+      "frontend",
+      "run",
+      "build"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-configure-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:21.846367+08:00",
+    "finished_at": "2026-12-05T00:46:22.430831+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "backend/manage.py",
+      "configure-local"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-environment-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:58:40.263493+08:00",
+    "finished_at": "2026-12-05T00:58:40.984818+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\record_environment.py"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-init-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:22.431797+08:00",
+    "finished_at": "2026-12-05T00:46:23.033128+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "backend/manage.py",
+      "init-db"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-lifecycle-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:26.009503+08:00",
+    "finished_at": "2026-12-05T00:46:27.494913+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "lifecycle",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-lifecycle.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-no-head-refused-01-command.json",
+    "expected": 1,
+    "returncode": 1,
+    "started_at": "2026-12-05T00:46:23.033963+08:00",
+    "finished_at": "2026-12-05T00:46:23.637348+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "backend/manage.py",
+      "serve",
+      "--mode",
+      "demo",
+      "--port",
+      "8048"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-register-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:23.638379+08:00",
+    "finished_at": "2026-12-05T00:46:25.386143+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "register",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-register.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-runtime-demo-fingerprint-before-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:27.500158+08:00",
+    "finished_at": "2026-12-05T00:46:27.702558+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "fingerprint",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\instance\\app.sqlite3",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-runtime-demo-before.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-runtime-demo-restart-edge-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:35.675112+08:00",
+    "finished_at": "2026-12-05T00:46:39.175977+08:00",
+    "command": [
+      "D:\\nodejs\\node.EXE",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_edge.mjs",
+      "http://127.0.0.1:55950",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-runtime-demo-restart",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-lifecycle.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-runtime-demo-restart-fingerprint-after-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:40.833348+08:00",
+    "finished_at": "2026-12-05T00:46:41.047263+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "fingerprint",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\instance\\app.sqlite3",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-runtime-demo-restart-after.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-runtime-demo-start-edge-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:28.813939+08:00",
+    "finished_at": "2026-12-05T00:46:31.957980+08:00",
+    "command": [
+      "D:\\nodejs\\node.EXE",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_edge.mjs",
+      "http://127.0.0.1:55950",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-runtime-demo-start",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-lifecycle.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-runtime-demo-start-fingerprint-after-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:33.835504+08:00",
+    "finished_at": "2026-12-05T00:46:34.377241+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "fingerprint",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\instance\\app.sqlite3",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-runtime-demo-start-after.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-runtime-development-fingerprint-before-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:41.051049+08:00",
+    "finished_at": "2026-12-05T00:46:41.368200+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "fingerprint",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\instance\\app.sqlite3",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-runtime-development-before.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-runtime-development-restart-edge-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:54.286206+08:00",
+    "finished_at": "2026-12-05T00:46:57.415738+08:00",
+    "command": [
+      "D:\\nodejs\\node.EXE",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_edge.mjs",
+      "http://127.0.0.1:57387",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-runtime-development-restart",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-lifecycle.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-runtime-development-restart-fingerprint-after-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:47:00.656408+08:00",
+    "finished_at": "2026-12-05T00:47:00.996320+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "fingerprint",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\instance\\app.sqlite3",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-runtime-development-restart-after.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-runtime-development-start-edge-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:44.336537+08:00",
+    "finished_at": "2026-12-05T00:46:48.291762+08:00",
+    "command": [
+      "D:\\nodejs\\node.EXE",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_edge.mjs",
+      "http://127.0.0.1:57523",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-runtime-development-start",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-lifecycle.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-runtime-development-start-fingerprint-after-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:46:51.726091+08:00",
+    "finished_at": "2026-12-05T00:46:52.009007+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "fingerprint",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\instance\\app.sqlite3",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-runtime-development-start-after.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "cold-test-facilities-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:45:56.874889+08:00",
+    "finished_at": "2026-12-05T00:46:21.845079+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-vv",
+      "-s",
+      "--basetemp",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\cold-pytest",
+      "--junitxml",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\cold-test-facilities.xml",
+      "backend/tests/test_git_checkout.py",
+      "backend/tests/test_git_checkout_isolation.py",
+      "backend/tests/test_migrations.py",
+      "backend/tests/test_test_isolation.py"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "install-node-lock-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:45:43.700240+08:00",
+    "finished_at": "2026-12-05T00:45:55.364123+08:00",
+    "command": [
+      "D:\\nodejs\\npm.cmd",
+      "--prefix",
+      "frontend",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "install-python-lock-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:45:41.598156+08:00",
+    "finished_at": "2026-12-05T00:45:43.696771+08:00",
+    "command": [
+      "C:\\Users\\A\\.local\\bin\\uv.EXE",
+      "--no-config",
+      "sync",
+      "--frozen",
+      "--group",
+      "dev",
+      "--python",
+      "D:\\experiments\\python3145\\python.exe",
+      "--no-python-downloads"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout"
+  },
+  {
+    "file": "manual-final-restored-fingerprint-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T01:00:50.540243+08:00",
+    "finished_at": "2026-12-05T01:00:50.752236+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\delivery-checkout\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "fingerprint",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source-restored.sqlite3",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\manual-preflight-final-state.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  },
+  {
+    "file": "restore-bootstrap-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:40:09.645491+08:00",
+    "finished_at": "2026-12-05T00:40:10.055439+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+      "-B",
+      "backend/manage.py",
+      "bootstrap-head",
+      "--mode",
+      "bootstrap",
+      "--login",
+      "System_Head"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  },
+  {
+    "file": "restore-bootstrap-refused-01-command.json",
+    "expected": 1,
+    "returncode": 1,
+    "started_at": "2026-12-05T00:40:11.727471+08:00",
+    "finished_at": "2026-12-05T00:40:12.252925+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+      "-B",
+      "backend/manage.py",
+      "bootstrap-head",
+      "--mode",
+      "bootstrap",
+      "--login",
+      "System_Head"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  },
+  {
+    "file": "restore-configure-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:40:07.456902+08:00",
+    "finished_at": "2026-12-05T00:40:07.824098+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+      "-B",
+      "backend/manage.py",
+      "configure-local"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  },
+  {
+    "file": "restore-full-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:40:11.342369+08:00",
+    "finished_at": "2026-12-05T00:40:11.725461+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "restore",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\restore-full.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  },
+  {
+    "file": "restore-init-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:40:07.824838+08:00",
+    "finished_at": "2026-12-05T00:40:08.201107+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+      "-B",
+      "backend/manage.py",
+      "init-db"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  },
+  {
+    "file": "restore-lifecycle-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:40:10.056486+08:00",
+    "finished_at": "2026-12-05T00:40:11.341016+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "lifecycle",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\restore-lifecycle.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  },
+  {
+    "file": "restore-register-01-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:40:08.201698+08:00",
+    "finished_at": "2026-12-05T00:40:09.644829+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "register",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\restore-register.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  },
+  {
+    "file": "restore-runtime-demo-fingerprint-before-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:41:26.016108+08:00",
+    "finished_at": "2026-12-05T00:41:26.218863+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "fingerprint",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source-restored.sqlite3",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\restore-runtime-demo-before.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  },
+  {
+    "file": "restore-runtime-demo-restart-edge-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:41:33.081613+08:00",
+    "finished_at": "2026-12-05T00:41:37.195249+08:00",
+    "command": [
+      "D:\\nodejs\\node.EXE",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_edge.mjs",
+      "http://127.0.0.1:63039",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\restore-runtime-demo-restart",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\restore-lifecycle.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  },
+  {
+    "file": "restore-runtime-demo-restart-fingerprint-after-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:41:39.104436+08:00",
+    "finished_at": "2026-12-05T00:41:39.335456+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "fingerprint",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source-restored.sqlite3",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\restore-runtime-demo-restart-after.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  },
+  {
+    "file": "restore-runtime-demo-start-edge-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:41:26.798482+08:00",
+    "finished_at": "2026-12-05T00:41:30.339668+08:00",
+    "command": [
+      "D:\\nodejs\\node.EXE",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_edge.mjs",
+      "http://127.0.0.1:63039",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\restore-runtime-demo-start",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\restore-lifecycle.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  },
+  {
+    "file": "restore-runtime-demo-start-fingerprint-after-command.json",
+    "expected": 0,
+    "returncode": 0,
+    "started_at": "2026-12-05T00:41:32.017965+08:00",
+    "finished_at": "2026-12-05T00:41:32.386177+08:00",
+    "command": [
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+      "-B",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\system_worker.py",
+      "fingerprint",
+      "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source-restored.sqlite3",
+      "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\evidence\\system-verification\\2026-12-05-02\\restore-runtime-demo-start-after.json"
+    ],
+    "cwd": "D:\\UserData\\Documents\\ChatGPT\\_codex-isolated-validation\\system-20261205-02\\restore-source"
+  }
+]

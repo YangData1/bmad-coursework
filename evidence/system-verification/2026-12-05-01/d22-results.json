@@ -1,0 +1,429 @@
+{
+  "git-before-01": [
+    {
+      "name": "test_existing_database_survives_real_git_checkout[true]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_existing_database_survives_real_git_checkout[input]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_existing_database_survives_real_git_checkout[false]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_unprotected_checkout_reproduces_mismatch",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database",
+      "module": "backend.tests.test_git_checkout",
+      "result": "failed"
+    }
+  ],
+  "isolation-before-01": [
+    {
+      "name": "test_checked_out_app_ignores_fictional_config_and_environment",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "failed"
+    }
+  ],
+  "git-after-01": [
+    {
+      "name": "test_existing_database_survives_real_git_checkout[true]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_existing_database_survives_real_git_checkout[input]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_existing_database_survives_real_git_checkout[false]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_unprotected_checkout_reproduces_mismatch",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_app_ignores_fictional_config_and_environment",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "failed"
+    }
+  ],
+  "git-after-02": [
+    {
+      "name": "test_existing_database_survives_real_git_checkout[true]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_existing_database_survives_real_git_checkout[input]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_existing_database_survives_real_git_checkout[false]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_unprotected_checkout_reproduces_mismatch",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_app_ignores_fictional_config_and_environment",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_child_blocks_private_material_and_smtp_before_side_effects[file]",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_child_blocks_private_material_and_smtp_before_side_effects[sqlite_uri]",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_child_blocks_private_material_and_smtp_before_side_effects[smtp]",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_child_blocks_private_material_and_smtp_before_side_effects[smtp_ssl]",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_empty_initialization_is_idempotent",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_upgrade_backs_up_and_preserves_existing_data",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_migration_failure_rolls_back_schema_and_version",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_changed_applied_script_and_bad_version_refuse",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_startup_refuses_bad_hash",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_foreign_key_violation_and_nested_transaction",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id); COMMIT;]",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id)]",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_unknown_database_and_number_gap_refuse",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[all]",
+      "module": "backend.tests.test_test_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[single]",
+      "module": "backend.tests.test_test_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[guards]",
+      "module": "backend.tests.test_test_isolation",
+      "result": "passed"
+    }
+  ],
+  "ordinary-after-01": [
+    {
+      "name": "test_existing_database_survives_real_git_checkout[true]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_existing_database_survives_real_git_checkout[input]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_existing_database_survives_real_git_checkout[false]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_unprotected_checkout_reproduces_mismatch",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_app_ignores_fictional_config_and_environment",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_child_blocks_private_material_and_smtp_before_side_effects[file]",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_child_blocks_private_material_and_smtp_before_side_effects[sqlite_uri]",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_child_blocks_private_material_and_smtp_before_side_effects[smtp]",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_child_blocks_private_material_and_smtp_before_side_effects[smtp_ssl]",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_empty_initialization_is_idempotent",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_upgrade_backs_up_and_preserves_existing_data",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_migration_failure_rolls_back_schema_and_version",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_changed_applied_script_and_bad_version_refuse",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_startup_refuses_bad_hash",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_foreign_key_violation_and_nested_transaction",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id); COMMIT;]",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id)]",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_unknown_database_and_number_gap_refuse",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[all]",
+      "module": "backend.tests.test_test_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[single]",
+      "module": "backend.tests.test_test_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[guards]",
+      "module": "backend.tests.test_test_isolation",
+      "result": "passed"
+    }
+  ],
+  "ordinary-after-02": [
+    {
+      "name": "test_existing_database_survives_real_git_checkout[true]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_existing_database_survives_real_git_checkout[input]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_existing_database_survives_real_git_checkout[false]",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_unprotected_checkout_reproduces_mismatch",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_new_crlf_sql_is_normalized_by_git_and_real_content_change_is_rejected",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_future_crlf_migration_checks_out_lf_and_upgrades_existing_database",
+      "module": "backend.tests.test_git_checkout",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_app_ignores_fictional_config_and_environment",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_child_blocks_private_material_and_smtp_before_side_effects[file]",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_child_blocks_private_material_and_smtp_before_side_effects[sqlite_uri]",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_child_blocks_private_material_and_smtp_before_side_effects[smtp]",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_checked_out_child_blocks_private_material_and_smtp_before_side_effects[smtp_ssl]",
+      "module": "backend.tests.test_git_checkout_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_empty_initialization_is_idempotent",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_upgrade_backs_up_and_preserves_existing_data",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_migration_failure_rolls_back_schema_and_version",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_changed_applied_script_and_bad_version_refuse",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_startup_refuses_bad_hash",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_foreign_key_violation_and_nested_transaction",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id); COMMIT;]",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_unsafe_or_incomplete_script_rolls_back[CREATE TABLE partial(id)]",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_unknown_database_and_number_gap_refuse",
+      "module": "backend.tests.test_migrations",
+      "result": "passed"
+    },
+    {
+      "name": "test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[all]",
+      "module": "backend.tests.test_test_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[single]",
+      "module": "backend.tests.test_test_isolation",
+      "result": "passed"
+    },
+    {
+      "name": "test_ordinary_pytest_entry_ignores_fictional_personal_config_and_environment[guards]",
+      "module": "backend.tests.test_test_isolation",
+      "result": "passed"
+    }
+  ]
+}
