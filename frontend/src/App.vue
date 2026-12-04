@@ -2,14 +2,23 @@
 import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { auth } from './auth.js'
+import { clearHeadTransferResult } from './head-transfer-result.js'
 const router = useRouter()
 const { state } = auth
 let noticeRouting = false
 async function routeNotice() {
-  if (noticeRouting || !state.identityNotice || router.currentRoute.value.path === '/login') return
+  if (noticeRouting) return
+  const destination = state.identityNotice && router.currentRoute.value.path !== '/login' ? '/login'
+    : !state.identityNotice && state.status === 'authenticated' && router.currentRoute.value.meta.head && !state.permissions?.head
+      ? (state.permissions?.management ? '/management' : '/account') : null
+  if (!destination) return
   noticeRouting = true
-  try { await router.replace('/login') }
-  finally { noticeRouting = false }
+  try { await router.replace(destination) }
+  finally {
+    noticeRouting = false
+    // 导航自己的身份核实期间若又降级/撤销，接续最新去向，不能丢掉提醒。
+    if (state.status !== 'checking') void routeNotice()
+  }
 }
 function suspend() {
   // 同步隐藏以覆盖浏览器保存旧页面快照的时点，Vue随后移除旧内容。
@@ -26,6 +35,7 @@ async function verify() {
 }
 function visibility() { if (document.hidden) suspend(); else void verify() }
 watch(() => state.status, async status => {
+  if (status === 'anonymous') clearHeadTransferResult()
   // 返回标签时若提交仍在处理中，后续核实结束也必须解除旧页遮挡。
   if (status !== 'checking' && !document.hidden) {
     await nextTick()

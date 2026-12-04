@@ -1,0 +1,257 @@
+HEAD_TRANSFER AC02/05: only slot1 owner/version changed; original sessions admin/head; no notices; read no write.
+.....................HEAD_TRANSFER_NFR1 {"identity": "anonymous", "unauthorized_shared_items": 0, "valid_shared_positive": true}
+.HEAD_TRANSFER_NFR1 {"identity": "none", "unauthorized_shared_items": 0, "valid_shared_positive": true}
+.HEAD_TRANSFER_NFR1 {"identity": "pending", "unauthorized_shared_items": 0, "valid_shared_positive": true}
+.HEAD_TRANSFER_NFR1 {"identity": "rejected", "unauthorized_shared_items": 0, "valid_shared_positive": true}
+.HEAD_TRANSFER_NFR1 {"identity": "revoked", "unauthorized_shared_items": 0, "valid_shared_positive": true}
+.HEAD_TRANSFER_NFR1 {"identity": "reapply_pending", "unauthorized_shared_items": 0, "valid_shared_positive": true}
+.HEAD_TRANSFER_NFR1 {"identity": "reapply_rejected", "unauthorized_shared_items": 0, "valid_shared_positive": true}
+.HEAD_TRANSFER_NFR1 {"identity": "member", "unauthorized_shared_items": 0, "valid_shared_positive": true}
+.HEAD_TRANSFER_NFR1 {"identity": "admin", "unauthorized_shared_items": 0, "valid_shared_positive": true}
+.HEAD_TRANSFER_NFR1 {"identity": "demoted", "unauthorized_shared_items": 0, "valid_shared_positive": true}
+.HEAD_TRANSFER_NFR1 {"identity": "reset", "unauthorized_shared_items": 0, "valid_shared_positive": true}
+.HEAD_TRANSFER_NFR1 {"identity": "previous_head", "unauthorized_shared_items": 0, "valid_shared_positive": true}
+.FF..FFFFHEAD_TRANSFER_ROLE_ORDER {"kind": "appoint", "first": 0, "trace": [{"index": 0, "connection": 2413686558048, "thread": 286544, "sql": "BEGIN IMMEDIATE", "ns": 785637444445000}, {"index": 1, "connection": 2413686562128, "thread": 262588, "sql": "BEGIN IMMEDIATE", "ns": 785637446184300}, {"index": 0, "connection": 2413686558048, "thread": 286544, "sql": "COMMIT", "ns": 785637446391000}, {"index": 1, "connection": 2413686562128, "thread": 262588, "sql": "COMMIT", "ns": 785637451161800}], "codes": ["ADMINISTRATOR_APPOINTED", "HEAD_TRANSFERRED"], "third_checked": true}
+.HEAD_TRANSFER_ROLE_ORDER {"kind": "demote", "first": 0, "trace": [{"index": 0, "connection": 2413686137104, "thread": 283788, "sql": "BEGIN IMMEDIATE", "ns": 785638602627200}, {"index": 1, "connection": 2413686559968, "thread": 280044, "sql": "BEGIN IMMEDIATE", "ns": 785638604156400}, {"index": 0, "connection": 2413686137104, "thread": 283788, "sql": "COMMIT", "ns": 785638604374800}, {"index": 1, "connection": 2413686559968, "thread": 280044, "sql": "COMMIT", "ns": 785638617257000}], "codes": ["ADMINISTRATOR_DEMOTED", "HEAD_TRANSFERRED"], "third_checked": true}
+.HEAD_TRANSFER_ROLE_ORDER {"kind": "demote_target", "first": 0, "trace": [{"index": 0, "connection": 2413686556608, "thread": 285800, "sql": "BEGIN IMMEDIATE", "ns": 785639673905500}, {"index": 1, "connection": 2413686564048, "thread": 266156, "sql": "BEGIN IMMEDIATE", "ns": 785639675427400}, {"index": 0, "connection": 2413686556608, "thread": 285800, "sql": "COMMIT", "ns": 785639675598200}, {"index": 1, "connection": 2413686564048, "thread": 266156, "sql": "ROLLBACK", "ns": 785639687940600}], "codes": ["ADMINISTRATOR_DEMOTED", "TARGET_STATE_CONFLICT"], "third_checked": true}
+.HEAD_TRANSFER_ROLE_ORDER {"kind": "appoint", "first": 1, "trace": [{"index": 1, "connection": 2413686563088, "thread": 282860, "sql": "BEGIN IMMEDIATE", "ns": 785640778827100}, {"index": 0, "connection": 2413686556848, "thread": 292236, "sql": "BEGIN IMMEDIATE", "ns": 785640780495400}, {"index": 1, "connection": 2413686563088, "thread": 282860, "sql": "COMMIT", "ns": 785640780527300}, {"index": 0, "connection": 2413686556848, "thread": 292236, "sql": "ROLLBACK", "ns": 785640807794600}], "codes": ["FORBIDDEN", "HEAD_TRANSFERRED"], "third_checked": true}
+.HEAD_TRANSFER_ROLE_ORDER {"kind": "demote", "first": 1, "trace": [{"index": 1, "connection": 2413686564048, "thread": 292160, "sql": "BEGIN IMMEDIATE", "ns": 785641860386400}, {"index": 0, "connection": 2413686406208, "thread": 277932, "sql": "BEGIN IMMEDIATE", "ns": 785641861152200}, {"index": 1, "connection": 2413686564048, "thread": 292160, "sql": "COMMIT", "ns": 785641861172600}, {"index": 0, "connection": 2413686406208, "thread": 277932, "sql": "ROLLBACK", "ns": 785641880323400}], "codes": ["FORBIDDEN", "HEAD_TRANSFERRED"], "third_checked": true}
+.HEAD_TRANSFER_ROLE_ORDER {"kind": "demote_target", "first": 1, "trace": [{"index": 1, "connection": 2413686555648, "thread": 287764, "sql": "BEGIN IMMEDIATE", "ns": 785642981876700}, {"index": 0, "connection": 2413686559248, "thread": 286580, "sql": "BEGIN IMMEDIATE", "ns": 785642983315700}, {"index": 1, "connection": 2413686555648, "thread": 287764, "sql": "COMMIT", "ns": 785642983352900}, {"index": 0, "connection": 2413686559248, "thread": 286580, "sql": "ROLLBACK", "ns": 785643000750300}], "codes": ["FORBIDDEN", "HEAD_TRANSFERRED"], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "review", "actor_new": false, "first": 0, "trace": [{"index": 0, "connection": 2413708102288, "thread": 292548, "sql": "BEGIN IMMEDIATE", "ns": 785644071081600}, {"index": 1, "connection": 2413708105168, "thread": 292220, "sql": "BEGIN IMMEDIATE", "ns": 785644072762900}, {"index": 0, "connection": 2413708102288, "thread": 292548, "sql": "COMMIT", "ns": 785644072990600}, {"index": 1, "connection": 2413708105168, "thread": 292220, "sql": "COMMIT", "ns": 785644090149000}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "revoke", "actor_new": false, "first": 0, "trace": [{"index": 0, "connection": 2413708114288, "thread": 263416, "sql": "BEGIN IMMEDIATE", "ns": 785645204428700}, {"index": 1, "connection": 2413708106128, "thread": 270120, "sql": "BEGIN IMMEDIATE", "ns": 785645205870900}, {"index": 0, "connection": 2413708114288, "thread": 263416, "sql": "COMMIT", "ns": 785645206047700}, {"index": 1, "connection": 2413708106128, "thread": 270120, "sql": "COMMIT", "ns": 785645210370600}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "profile", "actor_new": false, "first": 0, "trace": [{"index": 0, "connection": 2413708109728, "thread": 272512, "sql": "BEGIN IMMEDIATE", "ns": 785646203648700}, {"index": 1, "connection": 2413708108768, "thread": 266448, "sql": "BEGIN IMMEDIATE", "ns": 785646205405900}, {"index": 0, "connection": 2413708109728, "thread": 272512, "sql": "COMMIT", "ns": 785646205440200}, {"index": 1, "connection": 2413708108768, "thread": 266448, "sql": "COMMIT", "ns": 785646237083200}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "new", "actor_new": false, "first": 0, "trace": [{"index": 0, "connection": 2413708113088, "thread": 269176, "sql": "BEGIN IMMEDIATE", "ns": 785647335860800}, {"index": 1, "connection": 2413708109248, "thread": 278656, "sql": "BEGIN IMMEDIATE", "ns": 785647337259000}, {"index": 0, "connection": 2413708113088, "thread": 269176, "sql": "COMMIT", "ns": 785647337302400}, {"index": 1, "connection": 2413708109248, "thread": 278656, "sql": "COMMIT", "ns": 785647355806600}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "correct", "actor_new": false, "first": 0, "trace": [{"index": 0, "connection": 2413690928432, "thread": 283316, "sql": "BEGIN IMMEDIATE", "ns": 785648363004000}, {"index": 1, "connection": 2413690926512, "thread": 276768, "sql": "BEGIN IMMEDIATE", "ns": 785648366276400}, {"index": 0, "connection": 2413690928432, "thread": 283316, "sql": "COMMIT", "ns": 785648366339200}, {"index": 1, "connection": 2413690926512, "thread": 276768, "sql": "COMMIT", "ns": 785648397787600}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "disable", "actor_new": false, "first": 0, "trace": [{"index": 0, "connection": 2413690923872, "thread": 282268, "sql": "BEGIN IMMEDIATE", "ns": 785649509025400}, {"index": 1, "connection": 2413709316624, "thread": 282748, "sql": "BEGIN IMMEDIATE", "ns": 785649510612500}, {"index": 0, "connection": 2413690923872, "thread": 282268, "sql": "COMMIT", "ns": 785649510682400}, {"index": 1, "connection": 2413709316624, "thread": 282748, "sql": "COMMIT", "ns": 785649532846200}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "enable", "actor_new": false, "first": 0, "trace": [{"index": 0, "connection": 2413709318544, "thread": 286452, "sql": "BEGIN IMMEDIATE", "ns": 785650619012400}, {"index": 1, "connection": 2413690926512, "thread": 289640, "sql": "BEGIN IMMEDIATE", "ns": 785650619795900}, {"index": 0, "connection": 2413709318544, "thread": 286452, "sql": "COMMIT", "ns": 785650619815100}, {"index": 1, "connection": 2413690926512, "thread": 289640, "sql": "COMMIT", "ns": 785650651092200}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "create", "actor_new": false, "first": 0, "trace": [{"index": 0, "connection": 2413686563328, "thread": 291648, "sql": "BEGIN IMMEDIATE", "ns": 785651754171500}, {"index": 1, "connection": 2413686556368, "thread": 285616, "sql": "BEGIN IMMEDIATE", "ns": 785651755855100}, {"index": 0, "connection": 2413686563328, "thread": 291648, "sql": "COMMIT", "ns": 785651756025400}, {"index": 1, "connection": 2413686556368, "thread": 285616, "sql": "COMMIT", "ns": 785651788362800}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "update", "actor_new": false, "first": 0, "trace": [{"index": 0, "connection": 2413708103488, "thread": 269552, "sql": "BEGIN IMMEDIATE", "ns": 785652866167900}, {"index": 1, "connection": 2413708106128, "thread": 279800, "sql": "BEGIN IMMEDIATE", "ns": 785652868084100}, {"index": 0, "connection": 2413708103488, "thread": 269552, "sql": "COMMIT", "ns": 785652868276900}, {"index": 1, "connection": 2413708106128, "thread": 279800, "sql": "COMMIT", "ns": 785652880500500}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "end", "actor_new": false, "first": 0, "trace": [{"index": 0, "connection": 2413688256880, "thread": 282392, "sql": "BEGIN IMMEDIATE", "ns": 785654009037900}, {"index": 1, "connection": 2413708100608, "thread": 269896, "sql": "BEGIN IMMEDIATE", "ns": 785654010505900}, {"index": 0, "connection": 2413688256880, "thread": 282392, "sql": "COMMIT", "ns": 785654010762000}, {"index": 1, "connection": 2413708100608, "thread": 269896, "sql": "COMMIT", "ns": 785654028667100}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "review", "actor_new": true, "first": 0, "trace": [{"index": 0, "connection": 2413708109008, "thread": 274892, "sql": "BEGIN IMMEDIATE", "ns": 785655094678700}, {"index": 1, "connection": 2413708114048, "thread": 277112, "sql": "BEGIN IMMEDIATE", "ns": 785655096928600}, {"index": 0, "connection": 2413708109008, "thread": 274892, "sql": "COMMIT", "ns": 785655097172200}, {"index": 1, "connection": 2413708114048, "thread": 277112, "sql": "COMMIT", "ns": 785655115410000}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "revoke", "actor_new": true, "first": 0, "trace": [{"index": 0, "connection": 2413708101568, "thread": 277208, "sql": "BEGIN IMMEDIATE", "ns": 785656225157200}, {"index": 1, "connection": 2413688256640, "thread": 268888, "sql": "BEGIN IMMEDIATE", "ns": 785656226772700}, {"index": 0, "connection": 2413708101568, "thread": 277208, "sql": "COMMIT", "ns": 785656226840800}, {"index": 1, "connection": 2413688256640, "thread": 268888, "sql": "COMMIT", "ns": 785656251645300}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "profile", "actor_new": true, "first": 0, "trace": [{"index": 0, "connection": 2413708102288, "thread": 274064, "sql": "BEGIN IMMEDIATE", "ns": 785657294735100}, {"index": 1, "connection": 2413708104448, "thread": 288072, "sql": "BEGIN IMMEDIATE", "ns": 785657296293800}, {"index": 0, "connection": 2413708102288, "thread": 274064, "sql": "COMMIT", "ns": 785657296335200}, {"index": 1, "connection": 2413708104448, "thread": 288072, "sql": "COMMIT", "ns": 785657321417700}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "new", "actor_new": true, "first": 0, "trace": [{"index": 0, "connection": 2413708108768, "thread": 279472, "sql": "BEGIN IMMEDIATE", "ns": 785658419410500}, {"index": 1, "connection": 2413708107568, "thread": 290900, "sql": "BEGIN IMMEDIATE", "ns": 785658420693600}, {"index": 0, "connection": 2413708108768, "thread": 279472, "sql": "COMMIT", "ns": 785658420734800}, {"index": 1, "connection": 2413708107568, "thread": 290900, "sql": "COMMIT", "ns": 785658442503500}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "correct", "actor_new": true, "first": 0, "trace": [{"index": 0, "connection": 2413708104448, "thread": 289764, "sql": "BEGIN IMMEDIATE", "ns": 785659454807900}, {"index": 1, "connection": 2413708103488, "thread": 285800, "sql": "BEGIN IMMEDIATE", "ns": 785659456312500}, {"index": 0, "connection": 2413708104448, "thread": 289764, "sql": "COMMIT", "ns": 785659456851600}, {"index": 1, "connection": 2413708103488, "thread": 285800, "sql": "COMMIT", "ns": 785659469628900}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "disable", "actor_new": true, "first": 0, "trace": [{"index": 0, "connection": 2413708100848, "thread": 274784, "sql": "BEGIN IMMEDIATE", "ns": 785660635980400}, {"index": 1, "connection": 2413686137344, "thread": 279376, "sql": "BEGIN IMMEDIATE", "ns": 785660637470000}, {"index": 0, "connection": 2413708100848, "thread": 274784, "sql": "COMMIT", "ns": 785660637652800}, {"index": 1, "connection": 2413686137344, "thread": 279376, "sql": "COMMIT", "ns": 785660651564700}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "enable", "actor_new": true, "first": 0, "trace": [{"index": 0, "connection": 2413708100608, "thread": 280872, "sql": "BEGIN IMMEDIATE", "ns": 785661673129000}, {"index": 1, "connection": 2413708107568, "thread": 285280, "sql": "BEGIN IMMEDIATE", "ns": 785661674212300}, {"index": 0, "connection": 2413708100608, "thread": 280872, "sql": "COMMIT", "ns": 785661674236900}, {"index": 1, "connection": 2413708107568, "thread": 285280, "sql": "COMMIT", "ns": 785661693471200}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "create", "actor_new": true, "first": 0, "trace": [{"index": 0, "connection": 2413686137824, "thread": 280168, "sql": "BEGIN IMMEDIATE", "ns": 785662793135800}, {"index": 1, "connection": 2413708104928, "thread": 290960, "sql": "BEGIN IMMEDIATE", "ns": 785662794527800}, {"index": 0, "connection": 2413686137824, "thread": 280168, "sql": "COMMIT", "ns": 785662794567100}, {"index": 1, "connection": 2413708104928, "thread": 290960, "sql": "COMMIT", "ns": 785662813800600}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "update", "actor_new": true, "first": 0, "trace": [{"index": 0, "connection": 2413708106128, "thread": 289248, "sql": "BEGIN IMMEDIATE", "ns": 785663872245000}, {"index": 1, "connection": 2413708114288, "thread": 284288, "sql": "BEGIN IMMEDIATE", "ns": 785663873852700}, {"index": 0, "connection": 2413708106128, "thread": 289248, "sql": "COMMIT", "ns": 785663873894700}, {"index": 1, "connection": 2413708114288, "thread": 284288, "sql": "COMMIT", "ns": 785663902663700}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "end", "actor_new": true, "first": 0, "trace": [{"index": 0, "connection": 2413708114288, "thread": 290856, "sql": "BEGIN IMMEDIATE", "ns": 785665031995800}, {"index": 1, "connection": 2413708115488, "thread": 286956, "sql": "BEGIN IMMEDIATE", "ns": 785665034141500}, {"index": 0, "connection": 2413708114288, "thread": 290856, "sql": "COMMIT", "ns": 785665034213700}, {"index": 1, "connection": 2413708115488, "thread": 286956, "sql": "COMMIT", "ns": 785665054320000}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "review", "actor_new": false, "first": 1, "trace": [{"index": 1, "connection": 2413708104208, "thread": 288160, "sql": "BEGIN IMMEDIATE", "ns": 785666041069300}, {"index": 0, "connection": 2413708099648, "thread": 287808, "sql": "BEGIN IMMEDIATE", "ns": 785666042753900}, {"index": 1, "connection": 2413708104208, "thread": 288160, "sql": "COMMIT", "ns": 785666043062300}, {"index": 0, "connection": 2413708099648, "thread": 287808, "sql": "COMMIT", "ns": 785666048599000}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "revoke", "actor_new": false, "first": 1, "trace": [{"index": 1, "connection": 2413708105888, "thread": 284436, "sql": "BEGIN IMMEDIATE", "ns": 785667212539300}, {"index": 0, "connection": 2413708112368, "thread": 289216, "sql": "BEGIN IMMEDIATE", "ns": 785667214737100}, {"index": 1, "connection": 2413708105888, "thread": 284436, "sql": "COMMIT", "ns": 785667214769100}, {"index": 0, "connection": 2413708112368, "thread": 289216, "sql": "COMMIT", "ns": 785667245893400}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "profile", "actor_new": false, "first": 1, "trace": [{"index": 1, "connection": 2413708110688, "thread": 288580, "sql": "BEGIN IMMEDIATE", "ns": 785668340241000}, {"index": 0, "connection": 2413708108768, "thread": 289544, "sql": "BEGIN IMMEDIATE", "ns": 785668341770700}, {"index": 1, "connection": 2413708110688, "thread": 288580, "sql": "COMMIT", "ns": 785668341811000}, {"index": 0, "connection": 2413708108768, "thread": 289544, "sql": "COMMIT", "ns": 785668366180400}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "new", "actor_new": false, "first": 1, "trace": [{"index": 1, "connection": 2413708101088, "thread": 289640, "sql": "BEGIN IMMEDIATE", "ns": 785669518982500}, {"index": 0, "connection": 2413708100368, "thread": 288004, "sql": "BEGIN IMMEDIATE", "ns": 785669520400300}, {"index": 1, "connection": 2413708101088, "thread": 289640, "sql": "COMMIT", "ns": 785669520431100}, {"index": 0, "connection": 2413708100368, "thread": 288004, "sql": "COMMIT", "ns": 785669548287200}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "correct", "actor_new": false, "first": 1, "trace": [{"index": 1, "connection": 2413708108768, "thread": 276232, "sql": "BEGIN IMMEDIATE", "ns": 785670550196200}, {"index": 0, "connection": 2413708099648, "thread": 290376, "sql": "BEGIN IMMEDIATE", "ns": 785670551984500}, {"index": 1, "connection": 2413708108768, "thread": 276232, "sql": "COMMIT", "ns": 785670552159600}, {"index": 0, "connection": 2413708099648, "thread": 290376, "sql": "COMMIT", "ns": 785670558107400}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "disable", "actor_new": false, "first": 1, "trace": [{"index": 1, "connection": 2413708105888, "thread": 274536, "sql": "BEGIN IMMEDIATE", "ns": 785671686578300}, {"index": 0, "connection": 2413708102288, "thread": 264244, "sql": "BEGIN IMMEDIATE", "ns": 785671687987800}, {"index": 1, "connection": 2413708105888, "thread": 274536, "sql": "COMMIT", "ns": 785671688157100}, {"index": 0, "connection": 2413708102288, "thread": 264244, "sql": "COMMIT", "ns": 785671693498900}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "enable", "actor_new": false, "first": 1, "trace": [{"index": 1, "connection": 2413708100368, "thread": 280024, "sql": "BEGIN IMMEDIATE", "ns": 785672802188900}, {"index": 0, "connection": 2413708113088, "thread": 273780, "sql": "BEGIN IMMEDIATE", "ns": 785672803682300}, {"index": 1, "connection": 2413708100368, "thread": 280024, "sql": "COMMIT", "ns": 785672803720700}, {"index": 0, "connection": 2413708113088, "thread": 273780, "sql": "COMMIT", "ns": 785672827126600}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "create", "actor_new": false, "first": 1, "trace": [{"index": 1, "connection": 2413708109008, "thread": 275764, "sql": "BEGIN IMMEDIATE", "ns": 785673963950900}, {"index": 0, "connection": 2413686137584, "thread": 277564, "sql": "BEGIN IMMEDIATE", "ns": 785673965502300}, {"index": 1, "connection": 2413708109008, "thread": 275764, "sql": "COMMIT", "ns": 785673965686100}, {"index": 0, "connection": 2413686137584, "thread": 277564, "sql": "COMMIT", "ns": 785673977613000}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "update", "actor_new": false, "first": 1, "trace": [{"index": 1, "connection": 2413708113328, "thread": 280816, "sql": "BEGIN IMMEDIATE", "ns": 785674933469800}, {"index": 0, "connection": 2413708105888, "thread": 285348, "sql": "BEGIN IMMEDIATE", "ns": 785674935532300}, {"index": 1, "connection": 2413708113328, "thread": 280816, "sql": "COMMIT", "ns": 785674935719700}, {"index": 0, "connection": 2413708105888, "thread": 285348, "sql": "COMMIT", "ns": 785674943293100}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "end", "actor_new": false, "first": 1, "trace": [{"index": 1, "connection": 2413708099888, "thread": 288992, "sql": "BEGIN IMMEDIATE", "ns": 785676052260400}, {"index": 0, "connection": 2413708106128, "thread": 290116, "sql": "BEGIN IMMEDIATE", "ns": 785676053397500}, {"index": 1, "connection": 2413708099888, "thread": 288992, "sql": "COMMIT", "ns": 785676053427900}, {"index": 0, "connection": 2413708106128, "thread": 290116, "sql": "COMMIT", "ns": 785676077839000}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "review", "actor_new": true, "first": 1, "trace": [{"index": 1, "connection": 2413708099648, "thread": 291720, "sql": "BEGIN IMMEDIATE", "ns": 785677133654300}, {"index": 0, "connection": 2413708114288, "thread": 283468, "sql": "BEGIN IMMEDIATE", "ns": 785677135113800}, {"index": 1, "connection": 2413708099648, "thread": 291720, "sql": "COMMIT", "ns": 785677135145900}, {"index": 0, "connection": 2413708114288, "thread": 283468, "sql": "COMMIT", "ns": 785677166280800}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "revoke", "actor_new": true, "first": 1, "trace": [{"index": 1, "connection": 2413708100128, "thread": 291116, "sql": "BEGIN IMMEDIATE", "ns": 785678244987300}, {"index": 0, "connection": 2413708109968, "thread": 284784, "sql": "BEGIN IMMEDIATE", "ns": 785678246441200}, {"index": 1, "connection": 2413708100128, "thread": 291116, "sql": "COMMIT", "ns": 785678246613300}, {"index": 0, "connection": 2413708109968, "thread": 284784, "sql": "COMMIT", "ns": 785678253772200}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "profile", "actor_new": true, "first": 1, "trace": [{"index": 1, "connection": 2413708108768, "thread": 291240, "sql": "BEGIN IMMEDIATE", "ns": 785679344330300}, {"index": 0, "connection": 2413708109488, "thread": 287920, "sql": "BEGIN IMMEDIATE", "ns": 785679346589900}, {"index": 1, "connection": 2413708108768, "thread": 291240, "sql": "COMMIT", "ns": 785679346774100}, {"index": 0, "connection": 2413708109488, "thread": 287920, "sql": "COMMIT", "ns": 785679357196900}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "new", "actor_new": true, "first": 1, "trace": [{"index": 1, "connection": 2413709317344, "thread": 268996, "sql": "BEGIN IMMEDIATE", "ns": 785680483159400}, {"index": 0, "connection": 2413690925792, "thread": 278784, "sql": "BEGIN IMMEDIATE", "ns": 785680484713300}, {"index": 1, "connection": 2413709317344, "thread": 268996, "sql": "COMMIT", "ns": 785680484910000}, {"index": 0, "connection": 2413690925792, "thread": 278784, "sql": "COMMIT", "ns": 785680491322600}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "correct", "actor_new": true, "first": 1, "trace": [{"index": 1, "connection": 2413709318784, "thread": 273392, "sql": "BEGIN IMMEDIATE", "ns": 785681514512300}, {"index": 0, "connection": 2413690926512, "thread": 289556, "sql": "BEGIN IMMEDIATE", "ns": 785681516276100}, {"index": 1, "connection": 2413709318784, "thread": 273392, "sql": "COMMIT", "ns": 785681516310100}, {"index": 0, "connection": 2413690926512, "thread": 289556, "sql": "COMMIT", "ns": 785681549337400}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "disable", "actor_new": true, "first": 1, "trace": [{"index": 1, "connection": 2413690926512, "thread": 286820, "sql": "BEGIN IMMEDIATE", "ns": 785682682616300}, {"index": 0, "connection": 2413690923872, "thread": 268280, "sql": "BEGIN IMMEDIATE", "ns": 785682685041000}, {"index": 1, "connection": 2413690926512, "thread": 286820, "sql": "COMMIT", "ns": 785682685074500}, {"index": 0, "connection": 2413690923872, "thread": 268280, "sql": "COMMIT", "ns": 785682697929600}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "enable", "actor_new": true, "first": 1, "trace": [{"index": 1, "connection": 2413709315184, "thread": 285660, "sql": "BEGIN IMMEDIATE", "ns": 785683651311000}, {"index": 0, "connection": 2413709317344, "thread": 270152, "sql": "BEGIN IMMEDIATE", "ns": 785683652147100}, {"index": 1, "connection": 2413709315184, "thread": 285660, "sql": "COMMIT", "ns": 785683652166600}, {"index": 0, "connection": 2413709317344, "thread": 270152, "sql": "COMMIT", "ns": 785683677102900}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "create", "actor_new": true, "first": 1, "trace": [{"index": 1, "connection": 2413708113328, "thread": 284640, "sql": "BEGIN IMMEDIATE", "ns": 785684820717500}, {"index": 0, "connection": 2413708111408, "thread": 282308, "sql": "BEGIN IMMEDIATE", "ns": 785684822154400}, {"index": 1, "connection": 2413708113328, "thread": 284640, "sql": "COMMIT", "ns": 785684822181100}, {"index": 0, "connection": 2413708111408, "thread": 282308, "sql": "COMMIT", "ns": 785684827797100}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "update", "actor_new": true, "first": 1, "trace": [{"index": 1, "connection": 2413686406448, "thread": 268976, "sql": "BEGIN IMMEDIATE", "ns": 785685796979000}, {"index": 0, "connection": 2413708102288, "thread": 272352, "sql": "BEGIN IMMEDIATE", "ns": 785685798548500}, {"index": 1, "connection": 2413686406448, "thread": 268976, "sql": "COMMIT", "ns": 785685798840400}, {"index": 0, "connection": 2413708102288, "thread": 272352, "sql": "COMMIT", "ns": 785685807886000}], "third_checked": true}
+.HEAD_TRANSFER_ORDINARY_WRITE {"kind": "end", "actor_new": true, "first": 1, "trace": [{"index": 1, "connection": 2413708105888, "thread": 273640, "sql": "BEGIN IMMEDIATE", "ns": 785686919955000}, {"index": 0, "connection": 2413708115488, "thread": 287640, "sql": "BEGIN IMMEDIATE", "ns": 785686921451600}, {"index": 1, "connection": 2413708105888, "thread": 273640, "sql": "COMMIT", "ns": 785686921625700}, {"index": 0, "connection": 2413708115488, "thread": 287640, "sql": "COMMIT", "ns": 785686928012500}], "third_checked": true}
+.HEAD_TRANSFER_RESET_ORDER {"first": 0, "trace": [{"index": 0, "connection": 2413708110208, "thread": 268760, "sql": "BEGIN IMMEDIATE", "ns": 785688043689200}, {"index": 1, "connection": 2413686406208, "thread": 288196, "sql": "BEGIN IMMEDIATE", "ns": 785688044933800}, {"index": 0, "connection": 2413708110208, "thread": 268760, "sql": "COMMIT", "ns": 785688044984700}, {"index": 1, "connection": 2413686406208, "thread": 288196, "sql": "COMMIT", "ns": 785688076537800}], "third_checked": true}
+.HEAD_TRANSFER_RESET_ORDER {"first": 1, "trace": [{"index": 1, "connection": 2413708114048, "thread": 280788, "sql": "BEGIN IMMEDIATE", "ns": 785689294534400}, {"index": 0, "connection": 2413708103488, "thread": 289728, "sql": "BEGIN IMMEDIATE", "ns": 785689296237700}, {"index": 1, "connection": 2413708114048, "thread": 280788, "sql": "COMMIT", "ns": 785689296273000}, {"index": 0, "connection": 2413708103488, "thread": 289728, "sql": "ROLLBACK", "ns": 785689319530700}], "third_checked": true}
+...HEAD_TRANSFER AC05/12/17: real both-party self/disabled/open; old sessions shared/ordinary management/own writes; other ownership denied.
+.FHEAD_TRANSFER_F7 normal_self_finish real transfer/demotion/revoke/reapply/reject/correct/approve; original stable IDs and three states.
+.....
+================================== FAILURES ===================================
+_____ test_injected_failure_before_or_after_update_rolls_back_all[before] _____
+
+transfer_ready = (<FlaskClient <Flask 'app'>>, [<FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>],...ple.org', ...}], 1, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...})
+app = <Flask 'app'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000231FC44CAD0>
+stage = 'before'
+
+    @pytest.mark.parametrize('stage', ['before','after','integrity'])
+    def test_injected_failure_before_or_after_update_rolls_back_all(transfer_ready, app, monkeypatch, stage):
+        head, _, accounts, *_ = transfer_ready; body = payload(head, accounts[0]['id']); before = snapshot(app)
+        original = data.transfer_head
+        def fail(db, target):
+            if stage != 'before': original(db, target)
+            raise sqlite3.IntegrityError('fictional constraint') if stage == 'integrity' else RuntimeError('fictional middle failure')
+        monkeypatch.setattr(data, 'transfer_head', fail)
+        if stage == 'integrity': assert transfer(head, body).status_code == 409
+        else:
+>           with pytest.raises(RuntimeError, match='fictional middle'): transfer(head, body)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE RuntimeError
+
+backend\tests\test_head_transfer.py:144: Failed
+------------------------------ Captured log call ------------------------------
+ERROR    app:responses.py:46 request_id=829f81899d43f8ed5aac859d code=INTERNAL_ERROR
+_____ test_injected_failure_before_or_after_update_rolls_back_all[after] ______
+
+transfer_ready = (<FlaskClient <Flask 'app'>>, [<FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>],...ple.org', ...}], 1, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...})
+app = <Flask 'app'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000231FB2B19B0>
+stage = 'after'
+
+    @pytest.mark.parametrize('stage', ['before','after','integrity'])
+    def test_injected_failure_before_or_after_update_rolls_back_all(transfer_ready, app, monkeypatch, stage):
+        head, _, accounts, *_ = transfer_ready; body = payload(head, accounts[0]['id']); before = snapshot(app)
+        original = data.transfer_head
+        def fail(db, target):
+            if stage != 'before': original(db, target)
+            raise sqlite3.IntegrityError('fictional constraint') if stage == 'integrity' else RuntimeError('fictional middle failure')
+        monkeypatch.setattr(data, 'transfer_head', fail)
+        if stage == 'integrity': assert transfer(head, body).status_code == 409
+        else:
+>           with pytest.raises(RuntimeError, match='fictional middle'): transfer(head, body)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE RuntimeError
+
+backend\tests\test_head_transfer.py:144: Failed
+------------------------------ Captured log call ------------------------------
+ERROR    app:responses.py:46 request_id=dd9f61c0ea31d18372c3d119 code=INTERNAL_ERROR
+________________ test_concurrent_transfers_one_commit[0-False] ________________
+
+transfer_ready = (<FlaskClient <Flask 'app'>>, [<FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>],...ple.org', ...}], 1, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...})
+app = <Flask 'app'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000231FB129860>
+same = False, first = 0
+
+    @pytest.mark.parametrize('same', [False, True])
+    @pytest.mark.parametrize('first', [0, 1])
+    def test_concurrent_transfers_one_commit(transfer_ready, app, monkeypatch, same, first):
+        head, clients, accounts, _, _ = transfer_ready; a, b = [x['id'] for x in accounts[:2]]
+        assert appoint(head, b).status_code == 200
+        second = app.test_client(); assert login(second, 'Review_主管').status_code == 200
+        pa, pb = payload(head, a), payload(head, a if same else b); before = snapshot(app)
+        results, trace, connections = overlap(monkeypatch, [lambda: transfer(head, pa), lambda: transfer(second, pb)], [administration]*2, first)
+        assert results[first].status_code == 200 and results[1-first].status_code == 403
+        winner = (pa, pb)[first]['account_id']; assert_transfer_only(before, snapshot(app), winner)
+>       assert transfer(head, pa).status_code == 403
+E       AssertionError: assert 500 == 403
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+E        +    where <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]> = transfer(<FlaskClient <Flask 'app'>>, {'account_id': 2, 'expected_head_version': 1, 'expected_revocation_seq': 0, 'expected_demotion_seq': 0, ...})
+
+backend\tests\test_head_transfer_concurrency.py:34: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    app:responses.py:46 request_id=430419884161679b33348e3b code=INTERNAL_ERROR
+________________ test_concurrent_transfers_one_commit[0-True] _________________
+
+transfer_ready = (<FlaskClient <Flask 'app'>>, [<FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>],...ple.org', ...}], 1, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...})
+app = <Flask 'app'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000231FC42B000>
+same = True, first = 0
+
+    @pytest.mark.parametrize('same', [False, True])
+    @pytest.mark.parametrize('first', [0, 1])
+    def test_concurrent_transfers_one_commit(transfer_ready, app, monkeypatch, same, first):
+        head, clients, accounts, _, _ = transfer_ready; a, b = [x['id'] for x in accounts[:2]]
+        assert appoint(head, b).status_code == 200
+        second = app.test_client(); assert login(second, 'Review_主管').status_code == 200
+        pa, pb = payload(head, a), payload(head, a if same else b); before = snapshot(app)
+        results, trace, connections = overlap(monkeypatch, [lambda: transfer(head, pa), lambda: transfer(second, pb)], [administration]*2, first)
+        assert results[first].status_code == 200 and results[1-first].status_code == 403
+        winner = (pa, pb)[first]['account_id']; assert_transfer_only(before, snapshot(app), winner)
+>       assert transfer(head, pa).status_code == 403
+E       AssertionError: assert 500 == 403
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+E        +    where <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]> = transfer(<FlaskClient <Flask 'app'>>, {'account_id': 2, 'expected_head_version': 1, 'expected_revocation_seq': 0, 'expected_demotion_seq': 0, ...})
+
+backend\tests\test_head_transfer_concurrency.py:34: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    app:responses.py:46 request_id=c8d7bd4d6e42c8694cf96c84 code=INTERNAL_ERROR
+________________ test_concurrent_transfers_one_commit[1-False] ________________
+
+transfer_ready = (<FlaskClient <Flask 'app'>>, [<FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>],...ple.org', ...}], 1, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...})
+app = <Flask 'app'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000231FB1862E0>
+same = False, first = 1
+
+    @pytest.mark.parametrize('same', [False, True])
+    @pytest.mark.parametrize('first', [0, 1])
+    def test_concurrent_transfers_one_commit(transfer_ready, app, monkeypatch, same, first):
+        head, clients, accounts, _, _ = transfer_ready; a, b = [x['id'] for x in accounts[:2]]
+        assert appoint(head, b).status_code == 200
+        second = app.test_client(); assert login(second, 'Review_主管').status_code == 200
+        pa, pb = payload(head, a), payload(head, a if same else b); before = snapshot(app)
+        results, trace, connections = overlap(monkeypatch, [lambda: transfer(head, pa), lambda: transfer(second, pb)], [administration]*2, first)
+        assert results[first].status_code == 200 and results[1-first].status_code == 403
+        winner = (pa, pb)[first]['account_id']; assert_transfer_only(before, snapshot(app), winner)
+>       assert transfer(head, pa).status_code == 403
+E       AssertionError: assert 500 == 403
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+E        +    where <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]> = transfer(<FlaskClient <Flask 'app'>>, {'account_id': 2, 'expected_head_version': 1, 'expected_revocation_seq': 0, 'expected_demotion_seq': 0, ...})
+
+backend\tests\test_head_transfer_concurrency.py:34: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    app:responses.py:46 request_id=87833581e65ea8e6d0cedb31 code=INTERNAL_ERROR
+________________ test_concurrent_transfers_one_commit[1-True] _________________
+
+transfer_ready = (<FlaskClient <Flask 'app'>>, [<FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>],...ple.org', ...}], 1, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...})
+app = <Flask 'app'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000231FB1C0520>
+same = True, first = 1
+
+    @pytest.mark.parametrize('same', [False, True])
+    @pytest.mark.parametrize('first', [0, 1])
+    def test_concurrent_transfers_one_commit(transfer_ready, app, monkeypatch, same, first):
+        head, clients, accounts, _, _ = transfer_ready; a, b = [x['id'] for x in accounts[:2]]
+        assert appoint(head, b).status_code == 200
+        second = app.test_client(); assert login(second, 'Review_主管').status_code == 200
+        pa, pb = payload(head, a), payload(head, a if same else b); before = snapshot(app)
+        results, trace, connections = overlap(monkeypatch, [lambda: transfer(head, pa), lambda: transfer(second, pb)], [administration]*2, first)
+        assert results[first].status_code == 200 and results[1-first].status_code == 403
+        winner = (pa, pb)[first]['account_id']; assert_transfer_only(before, snapshot(app), winner)
+>       assert transfer(head, pa).status_code == 403
+E       AssertionError: assert 500 == 403
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+E        +    where <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]> = transfer(<FlaskClient <Flask 'app'>>, {'account_id': 2, 'expected_head_version': 1, 'expected_revocation_seq': 0, 'expected_demotion_seq': 0, ...})
+
+backend\tests\test_head_transfer_concurrency.py:34: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    app:responses.py:46 request_id=ed44409dc4fd616b295d6d53 code=INTERNAL_ERROR
+______ test_complete_f7_transfer_then_demote_then_revoke_reapply[False] _______
+
+finish_first = False
+transfer_ready = (<FlaskClient <Flask 'app'>>, [<FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>],...ple.org', ...}], 1, {'id': 1, 'login_name': 'Review_主管', 'login_key': 'review_主管', 'email': 'head14@example.org', ...})
+app = <Flask 'app'>
+
+    @pytest.mark.parametrize('finish_first', [False,True])
+    def test_complete_f7_transfer_then_demote_then_revoke_reapply(finish_first, transfer_ready, app):
+        head, clients, accounts, sid, original = transfer_ready; new = clients[0]; target = accounts[0]['id']; h = original['id']
+        ids = three_states(head, new, sid)
+        assert demote(head, h).status_code == 409 and revoke(head, h).status_code == 403
+        assert transfer(head, payload(head, target)).status_code == 200
+        assert revoke(new, h).status_code == 403
+        if finish_first: assert end(head, ids['old']['open']['id']).status_code == 200
+        before = snapshot(app)
+        assert demote(new, h).status_code == 200
+        notice = head.get('/api/auth/context').json['data']; assert notice['identity_notice'] == 'management_demoted' and notice['permissions']['shared']
+        assert revoke(new, h).status_code == 200
+        ctx = head.get('/api/auth/context').json['data']; assert ctx['identity_notice'] == 'membership_revoked' and not ctx['permissions']['shared']
+        assert head.get(f'/api/servers/{sid}').status_code == 403 and create(head, sid).status_code == 403
+        plans = new.get(f'/api/servers/{sid}').json['data']['plans']
+>       if not finish_first: assert any(p['account_id'] == h and p['membership_status'] == 'revoked' for p in plans)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_head_transfer_continuity.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = <list_iterator object at 0x00000231FB142C20>
+
+>   if not finish_first: assert any(p['account_id'] == h and p['membership_status'] == 'revoked' for p in plans)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'membership_status'
+
+backend\tests\test_head_transfer_continuity.py:74: KeyError
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+=========================== short test summary info ===========================
+FAILED backend/tests/test_head_transfer.py::test_injected_failure_before_or_after_update_rolls_back_all[before]
+FAILED backend/tests/test_head_transfer.py::test_injected_failure_before_or_after_update_rolls_back_all[after]
+FAILED backend/tests/test_head_transfer_concurrency.py::test_concurrent_transfers_one_commit[0-False]
+FAILED backend/tests/test_head_transfer_concurrency.py::test_concurrent_transfers_one_commit[0-True]
+FAILED backend/tests/test_head_transfer_concurrency.py::test_concurrent_transfers_one_commit[1-False]
+FAILED backend/tests/test_head_transfer_concurrency.py::test_concurrent_transfers_one_commit[1-True]
+FAILED backend/tests/test_head_transfer_continuity.py::test_complete_f7_transfer_then_demote_then_revoke_reapply[False]
+7 failed, 91 passed in 104.67s (0:01:44)

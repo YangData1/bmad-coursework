@@ -1,4 +1,4 @@
-"""一次本机引导的数据操作；不提交，不创建或复制账号。"""
+"""主管理员引导、任免和归属数据操作；不提交，不创建或复制账号。"""
 
 
 def has_head(db):
@@ -67,3 +67,8 @@ def demote(db, account_id):
 
 def record_demotion(db, account_id):
     db.execute('UPDATE accounts SET demotion_seq=demotion_seq+1 WHERE id=?', (account_id,))
+
+
+def transfer_head(db, account_id):
+    # 只替换固定归属；不删除、不重新引导、不触碰双方账号或登记。
+    db.execute('UPDATE administration_head SET account_id=?,version=version+1 WHERE slot=1', (account_id,))

@@ -1,4 +1,4 @@
-"""显式bootstrap的一次初始化；最外层唯一事务负责人。"""
+"""首次引导、日常任免和唯一职责交接；最外层唯一事务负责人。"""
 
 import sqlite3
 
@@ -136,3 +136,34 @@ def change_role(account_id, payload, *, has_query=False, demoting):
     except sqlite3.IntegrityError:
         raise RegistrationError('DEMOTION_CONFLICT' if demoting else 'APPOINTMENT_CONFLICT',
                                 '角色调整未保存，相关修改已回滚，请核对目标当前状态。', 409) from None
+
+
+def transfer(payload, *, has_query=False):
+    db = get_db()
+    try:
+        with transaction(db):
+            actor = require_scope(db, 'head')
+            fields = {'account_id', 'expected_head_version', 'expected_revocation_seq', 'expected_demotion_seq',
+                      'expected_membership_status', 'expected_management_role'}
+            if not isinstance(payload, dict) or set(payload) != fields or has_query:
+                raise RegistrationError('VALIDATION_ERROR', '交接只接受原目标账号、当前资格/角色/撤销及降级序号与主管理员归属版本。')
+            for key, minimum in [('account_id', 1), ('expected_head_version', 1),
+                                 ('expected_revocation_seq', 0), ('expected_demotion_seq', 0)]:
+                if type(payload[key]) is not int or payload[key] < minimum:
+                    raise RegistrationError('VALIDATION_ERROR', '请核对完整有效的原目标和交接快照。')
+            head = data.head_snapshot(db)
+            if head['version'] != payload['expected_head_version']:
+                raise RegistrationError('HEAD_VERSION_CONFLICT', '主管理员归属已变化，请刷新核对并重新确认交接。', 409)
+            target = target_snapshot(db, payload['account_id'])
+            if (payload['expected_membership_status'] != 'active' or payload['expected_management_role'] != 'admin'
+                    or target['account_id'] == actor['id'] or target['membership_status'] != 'active'
+                    or target['management_role'] != 'admin' or target['role'] == 'head'
+                    or target['revocation_seq'] != payload['expected_revocation_seq']
+                    or target['demotion_seq'] != payload['expected_demotion_seq']):
+                raise RegistrationError('TARGET_STATE_CONFLICT', '只能向另一现有有效管理员交接；目标状态快照已变化或不适用，请刷新核对并重新确认。', 409)
+            data.transfer_head(db, target['account_id'])
+            result = {'previous_head': target_snapshot(db, actor['id']),
+                      'target': target_snapshot(db, target['account_id']), 'head': data.head_snapshot(db)}
+        return result
+    except sqlite3.IntegrityError:
+        raise RegistrationError('HEAD_TRANSFER_CONFLICT', '交接未保存，归属修改已回滚，请核对当前状态。', 409) from None

@@ -1,0 +1,2050 @@
+{
+  "commands": [
+    {
+      "label": "backend-regression-01",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "backend/tests/test_head_transfer.py",
+        "backend/tests/test_head_transfer_concurrency.py",
+        "backend/tests/test_head_transfer_continuity.py",
+        "backend/tests/test_administration.py",
+        "backend/tests/test_administration_concurrency.py",
+        "backend/tests/test_administration_continuity.py",
+        "backend/tests/test_administration_demotion.py",
+        "backend/tests/test_administration_demotion_concurrency.py",
+        "backend/tests/test_administration_demotion_continuity.py",
+        "backend/tests/test_auth.py",
+        "backend/tests/test_bootstrap_head.py",
+        "backend/tests/test_membership_revocation.py",
+        "backend/tests/test_password_reset.py",
+        "backend/tests/test_boundaries.py",
+        "backend/tests/test_test_isolation.py",
+        "backend/tests/test_usage_registrations_concurrency.py",
+        "backend/tests/test_integration_profiles_servers.py",
+        "-q",
+        "-s"
+      ],
+      "returncode": 0,
+      "groups": {
+        "backend/": {
+          "count": 107,
+          "mismatches": []
+        },
+        "frontend/": {
+          "count": 73,
+          "mismatches": [
+            "frontend/src/App.vue",
+            "frontend/src/head-transfer-result.js",
+            "frontend/src/views/ManagementAdministratorsView.vue",
+            "frontend/src/views/ManagementHomeView.vue"
+          ]
+        },
+        "scripts/": {
+          "count": 116,
+          "mismatches": [
+            "scripts/verify_head_transfer_edge.mjs"
+          ]
+        }
+      },
+      "summary_lines": [
+        "TEST_ISOLATION {\"personal_file_or_database_or_network_attempts_blocked\": [], \"configuration_root\": \"测试收集期临时根及每用例空临时根\", \"caller_wrapper_required\": false}",
+        "390 passed in 307.61s (0:05:07)"
+      ]
+    },
+    {
+      "label": "backend-collect-only-01",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "backend/tests",
+        "--ignore=backend/tests/test_git_checkout.py",
+        "--collect-only",
+        "-q"
+      ],
+      "returncode": 0,
+      "groups": {
+        "backend/": {
+          "count": 107,
+          "mismatches": []
+        },
+        "frontend/": {
+          "count": 74,
+          "mismatches": []
+        },
+        "scripts/": {
+          "count": 120,
+          "mismatches": [
+            "scripts/verify_head_transfer_back_edge.mjs"
+          ]
+        }
+      },
+      "summary_lines": [
+        "TEST_ISOLATION {\"personal_file_or_database_or_network_attempts_blocked\": [], \"configuration_root\": \"测试收集期临时根及每用例空临时根\", \"caller_wrapper_required\": false}",
+        "1099 tests collected in 0.19s"
+      ]
+    },
+    {
+      "label": "frontend-final-03",
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "returncode": 0,
+      "groups": {
+        "backend/": {
+          "count": 107,
+          "mismatches": []
+        },
+        "frontend/": {
+          "count": 74,
+          "mismatches": []
+        },
+        "scripts/": {
+          "count": 118,
+          "mismatches": []
+        }
+      },
+      "summary_lines": [
+        "ℹ tests 619",
+        "ℹ pass 619",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "label": "build-final-03",
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "returncode": 0,
+      "groups": {
+        "backend/": {
+          "count": 107,
+          "mismatches": []
+        },
+        "frontend/": {
+          "count": 74,
+          "mismatches": []
+        },
+        "scripts/": {
+          "count": 118,
+          "mismatches": []
+        }
+      },
+      "summary_lines": [
+        "✓ built in 189ms"
+      ]
+    },
+    {
+      "label": "runtime-final-05",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_head_transfer_runtime.py",
+        "--output",
+        "evidence/acceptance/3.3/runtime-final-05"
+      ],
+      "returncode": 0,
+      "groups": {
+        "backend/": {
+          "count": 107,
+          "mismatches": []
+        },
+        "frontend/": {
+          "count": 74,
+          "mismatches": []
+        },
+        "scripts/": {
+          "count": 118,
+          "mismatches": []
+        }
+      },
+      "summary_lines": []
+    },
+    {
+      "label": "back-shared-final-02",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_head_transfer_back_runtime.py",
+        "--output",
+        "evidence/acceptance/3.3/back-shared-final-02"
+      ],
+      "returncode": 0,
+      "groups": {
+        "backend/": {
+          "count": 107,
+          "mismatches": []
+        },
+        "frontend/": {
+          "count": 74,
+          "mismatches": []
+        },
+        "scripts/": {
+          "count": 120,
+          "mismatches": []
+        }
+      },
+      "summary_lines": []
+    },
+    {
+      "label": "role-focus-regression-01",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_administration_focus_runtime.py",
+        "--output",
+        "evidence/acceptance/3.3/role-focus-regression-01"
+      ],
+      "returncode": 0,
+      "groups": {
+        "backend/": {
+          "count": 107,
+          "mismatches": []
+        },
+        "frontend/": {
+          "count": 74,
+          "mismatches": []
+        },
+        "scripts/": {
+          "count": 118,
+          "mismatches": []
+        }
+      },
+      "summary_lines": []
+    },
+    {
+      "label": "notice-ack-regression-01",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_demotion_notice_ack_runtime.py",
+        "--output",
+        "evidence/acceptance/3.3/notice-ack-regression-01"
+      ],
+      "returncode": 0,
+      "groups": {
+        "backend/": {
+          "count": 107,
+          "mismatches": []
+        },
+        "frontend/": {
+          "count": 74,
+          "mismatches": []
+        },
+        "scripts/": {
+          "count": 118,
+          "mismatches": []
+        }
+      },
+      "summary_lines": []
+    },
+    {
+      "label": "demotion-regression-final-02",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_administration_demotion_runtime.py",
+        "--output",
+        "evidence/acceptance/3.3/demotion-regression-final-02"
+      ],
+      "returncode": 0,
+      "groups": {
+        "backend/": {
+          "count": 107,
+          "mismatches": []
+        },
+        "frontend/": {
+          "count": 74,
+          "mismatches": []
+        },
+        "scripts/": {
+          "count": 118,
+          "mismatches": []
+        }
+      },
+      "summary_lines": []
+    },
+    {
+      "label": "password-regression-01",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_password_reset_runtime.py",
+        "--output",
+        "evidence/acceptance/3.3/password-regression-01"
+      ],
+      "returncode": 0,
+      "groups": {
+        "backend/": {
+          "count": 107,
+          "mismatches": []
+        },
+        "frontend/": {
+          "count": 74,
+          "mismatches": []
+        },
+        "scripts/": {
+          "count": 120,
+          "mismatches": [
+            "scripts/verify_head_transfer_back_edge.mjs"
+          ]
+        }
+      },
+      "summary_lines": []
+    }
+  ],
+  "browser": [
+    {
+      "label": "runtime-final-05",
+      "top_keys": [
+        "observed_at",
+        "baseline",
+        "python",
+        "sqlite",
+        "locks",
+        "modes",
+        "real_mail_attempts",
+        "personal_database_used",
+        "human_acceptance",
+        "independent_review"
+      ],
+      "modes": [
+        {
+          "mode": "demo",
+          "passed": true,
+          "check_count": 19,
+          "checks": [
+            {
+              "name": "普通交接确认四种窗口键盘可达/取消零写",
+              "passed": true
+            },
+            {
+              "name": "当前明确交接关闭后焦点到许可P09结果操作",
+              "passed": true
+            },
+            {
+              "name": "明确交接仅归属及版本改变",
+              "passed": true
+            },
+            {
+              "name": "原H直接到P09仍admin/无P01提醒/保留许可入口",
+              "passed": true
+            },
+            {
+              "name": "旧P12候选晚响应不回填/不夺焦点",
+              "passed": true
+            },
+            {
+              "name": "B原会话取得P12并实际任命降级",
+              "passed": true
+            },
+            {
+              "name": "双方原会话普通管理及本人更新结束新建可用",
+              "passed": true
+            },
+            {
+              "name": "真实H到B到H后旧归属请求拒绝",
+              "passed": true
+            },
+            {
+              "name": "确认前核实失败可重试且无写",
+              "passed": true
+            },
+            {
+              "name": "丢交接响应先context/失head无候选GET/不重放",
+              "passed": true
+            },
+            {
+              "name": "未送达未知只读当前事实且不推断经过",
+              "passed": true
+            },
+            {
+              "name": "交接悬挂晚success不阻塞当前导航或夺焦点",
+              "passed": true
+            },
+            {
+              "name": "交接悬挂晚error不阻塞当前导航或夺焦点",
+              "passed": true
+            },
+            {
+              "name": "未送达交接悬挂可切目标/晚success不串人",
+              "passed": true
+            },
+            {
+              "name": "未送达交接悬挂可切目标/晚error不串人",
+              "passed": true
+            },
+            {
+              "name": "旧ack跨head周期晚success不阻塞新交接/不回登录/不夺焦点",
+              "passed": true
+            },
+            {
+              "name": "旧ack跨head周期晚error不阻塞新交接/不回登录/不夺焦点",
+              "passed": true
+            },
+            {
+              "name": "交接后P09导航悬挂期间再降级撤销仍进入准确P01提醒",
+              "passed": true
+            },
+            {
+              "name": "失head旧P12直入/pageshow均到许可P09",
+              "passed": true
+            }
+          ],
+          "restart_persistent": true,
+          "version": {
+            "protocolVersion": "1.3",
+            "product": "Edg/158.0.4370.45",
+            "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+            "jsVersion": "15.8.13.4"
+          },
+          "details": {}
+        },
+        {
+          "mode": "development",
+          "passed": true,
+          "check_count": 19,
+          "checks": [
+            {
+              "name": "普通交接确认四种窗口键盘可达/取消零写",
+              "passed": true
+            },
+            {
+              "name": "当前明确交接关闭后焦点到许可P09结果操作",
+              "passed": true
+            },
+            {
+              "name": "明确交接仅归属及版本改变",
+              "passed": true
+            },
+            {
+              "name": "原H直接到P09仍admin/无P01提醒/保留许可入口",
+              "passed": true
+            },
+            {
+              "name": "旧P12候选晚响应不回填/不夺焦点",
+              "passed": true
+            },
+            {
+              "name": "B原会话取得P12并实际任命降级",
+              "passed": true
+            },
+            {
+              "name": "双方原会话普通管理及本人更新结束新建可用",
+              "passed": true
+            },
+            {
+              "name": "真实H到B到H后旧归属请求拒绝",
+              "passed": true
+            },
+            {
+              "name": "确认前核实失败可重试且无写",
+              "passed": true
+            },
+            {
+              "name": "丢交接响应先context/失head无候选GET/不重放",
+              "passed": true
+            },
+            {
+              "name": "未送达未知只读当前事实且不推断经过",
+              "passed": true
+            },
+            {
+              "name": "交接悬挂晚success不阻塞当前导航或夺焦点",
+              "passed": true
+            },
+            {
+              "name": "交接悬挂晚error不阻塞当前导航或夺焦点",
+              "passed": true
+            },
+            {
+              "name": "未送达交接悬挂可切目标/晚success不串人",
+              "passed": true
+            },
+            {
+              "name": "未送达交接悬挂可切目标/晚error不串人",
+              "passed": true
+            },
+            {
+              "name": "旧ack跨head周期晚success不阻塞新交接/不回登录/不夺焦点",
+              "passed": true
+            },
+            {
+              "name": "旧ack跨head周期晚error不阻塞新交接/不回登录/不夺焦点",
+              "passed": true
+            },
+            {
+              "name": "交接后P09导航悬挂期间再降级撤销仍进入准确P01提醒",
+              "passed": true
+            },
+            {
+              "name": "失head旧P12直入/pageshow均到许可P09",
+              "passed": true
+            }
+          ],
+          "restart_persistent": true,
+          "version": {
+            "protocolVersion": "1.3",
+            "product": "Edg/158.0.4370.45",
+            "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+            "jsVersion": "15.8.13.4"
+          },
+          "details": {}
+        }
+      ]
+    },
+    {
+      "label": "back-shared-final-02",
+      "top_keys": [
+        "passed",
+        "modes",
+        "human_acceptance",
+        "real_mail_attempts"
+      ],
+      "modes": [
+        {
+          "mode": "demo",
+          "passed": true,
+          "check_count": 4,
+          "checks": [
+            {
+              "name": "实际history后退旧P12重新核实后到P09/无候选/无强制重登",
+              "passed": true
+            },
+            {
+              "name": "实际history前进保留原账号admin权限",
+              "passed": true
+            },
+            {
+              "name": "真实交接后再撤销/旧共享晚响应零回填且保留后续焦点",
+              "passed": true
+            },
+            {
+              "name": "撤销新请求拒绝/no-store/合法head对照/持久存储空",
+              "passed": true
+            }
+          ],
+          "restart_persistent": null,
+          "version": {
+            "protocolVersion": "1.3",
+            "product": "Edg/158.0.4370.45",
+            "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+            "jsVersion": "15.8.13.4"
+          },
+          "details": {}
+        },
+        {
+          "mode": "development",
+          "passed": true,
+          "check_count": 4,
+          "checks": [
+            {
+              "name": "实际history后退旧P12重新核实后到P09/无候选/无强制重登",
+              "passed": true
+            },
+            {
+              "name": "实际history前进保留原账号admin权限",
+              "passed": true
+            },
+            {
+              "name": "真实交接后再撤销/旧共享晚响应零回填且保留后续焦点",
+              "passed": true
+            },
+            {
+              "name": "撤销新请求拒绝/no-store/合法head对照/持久存储空",
+              "passed": true
+            }
+          ],
+          "restart_persistent": null,
+          "version": {
+            "protocolVersion": "1.3",
+            "product": "Edg/158.0.4370.45",
+            "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+            "jsVersion": "15.8.13.4"
+          },
+          "details": {}
+        }
+      ]
+    },
+    {
+      "label": "role-focus-regression-01",
+      "top_keys": [
+        "observed_at",
+        "passed",
+        "probe",
+        "modes",
+        "failures",
+        "human_acceptance",
+        "independent_issue_closure"
+      ],
+      "modes": [
+        {
+          "mode": "demo",
+          "passed": true,
+          "check_count": 17,
+          "checks": [
+            {
+              "scenario": "old-GET-success-focus",
+              "passed": true,
+              "before": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "after": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "event": "focus",
+              "posts": 0,
+              "contexts": 3,
+              "role": "member",
+              "focus_stolen": false
+            },
+            {
+              "scenario": "old-GET-error-pagehide-pageshow",
+              "passed": true,
+              "before": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "after": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "event": "pagehide-pageshow",
+              "posts": 0,
+              "contexts": 3,
+              "role": "member",
+              "focus_stolen": false
+            },
+            {
+              "scenario": "old-POST-success-focus",
+              "passed": true,
+              "before": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "after": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "event": "focus",
+              "posts": 1,
+              "contexts": 3,
+              "role": "admin",
+              "focus_stolen": false
+            },
+            {
+              "scenario": "old-POST-error-pagehide-pageshow",
+              "passed": true,
+              "before": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "after": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "event": "pagehide-pageshow",
+              "posts": 1,
+              "contexts": 3,
+              "role": "admin",
+              "focus_stolen": false
+            },
+            {
+              "scenario": "old-GET-new-read-still-busy",
+              "passed": true
+            },
+            {
+              "scenario": "current-GET-later-keyboard-same-focus",
+              "passed": true,
+              "before": {
+                "id": "",
+                "tag": "BODY",
+                "text": "服务器资源登记当前登录：Review_主管服务器列表账号查找我的账号成员资格管理跨课题组服务器资源使用登记与协调系统角色"
+              },
+              "after": {
+                "id": "",
+                "tag": "BODY",
+                "text": "服务器资源登记当前登录：Review_主管服务器列表账号查找我的账号成员资格管理跨课题组服务器资源使用登记与协调系统角色"
+              },
+              "posts": 0
+            },
+            {
+              "scenario": "current-POST-later-keyboard-same-focus",
+              "passed": true,
+              "before": {
+                "id": "",
+                "tag": "BODY",
+                "text": "服务器资源登记当前登录：Review_主管服务器列表账号查找我的账号成员资格管理跨课题组服务器资源使用登记与协调系统角色"
+              },
+              "after": {
+                "id": "",
+                "tag": "BODY",
+                "text": "服务器资源登记当前登录：Review_主管服务器列表账号查找我的账号成员资格管理跨课题组服务器资源使用登记与协调系统角色"
+              },
+              "posts": 1
+            },
+            {
+              "scenario": "normal-selection-focus",
+              "passed": true
+            },
+            {
+              "scenario": "dialog-initial-focus",
+              "passed": true
+            },
+            {
+              "scenario": "normal-escape-tab-focus",
+              "passed": true
+            },
+            {
+              "scenario": "normal-cancel-focus",
+              "passed": true
+            },
+            {
+              "scenario": "current-selection-error-focus",
+              "passed": true
+            },
+            {
+              "scenario": "normal-read-error-recovery-focus",
+              "passed": true
+            },
+            {
+              "scenario": "current-confirmation-error-focus",
+              "passed": true
+            },
+            {
+              "scenario": "normal-appointment-focus-after-conflict-recovery",
+              "passed": true
+            },
+            {
+              "scenario": "identity-error-recovery-current-focus",
+              "passed": true
+            },
+            {
+              "scenario": "identity-recovery-later-keyboard-keeps-data-and-focus",
+              "passed": true
+            }
+          ],
+          "restart_persistent": null,
+          "version": {
+            "protocolVersion": "1.3",
+            "product": "Edg/158.0.4370.45",
+            "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+            "jsVersion": "15.8.13.4"
+          },
+          "details": {}
+        },
+        {
+          "mode": "development",
+          "passed": true,
+          "check_count": 17,
+          "checks": [
+            {
+              "scenario": "old-GET-success-focus",
+              "passed": true,
+              "before": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "after": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "event": "focus",
+              "posts": 0,
+              "contexts": 3,
+              "role": "member",
+              "focus_stolen": false
+            },
+            {
+              "scenario": "old-GET-error-pagehide-pageshow",
+              "passed": true,
+              "before": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "after": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "event": "pagehide-pageshow",
+              "posts": 0,
+              "contexts": 3,
+              "role": "member",
+              "focus_stolen": false
+            },
+            {
+              "scenario": "old-POST-success-focus",
+              "passed": true,
+              "before": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "after": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "event": "focus",
+              "posts": 1,
+              "contexts": 3,
+              "role": "admin",
+              "focus_stolen": false
+            },
+            {
+              "scenario": "old-POST-error-pagehide-pageshow",
+              "passed": true,
+              "before": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "after": {
+                "id": "refresh-administration",
+                "tag": "BUTTON",
+                "text": "核对当前成员和原账号状态"
+              },
+              "event": "pagehide-pageshow",
+              "posts": 1,
+              "contexts": 3,
+              "role": "admin",
+              "focus_stolen": false
+            },
+            {
+              "scenario": "old-GET-new-read-still-busy",
+              "passed": true
+            },
+            {
+              "scenario": "current-GET-later-keyboard-same-focus",
+              "passed": true,
+              "before": {
+                "id": "",
+                "tag": "BODY",
+                "text": "服务器资源登记当前登录：Review_主管服务器列表账号查找我的账号成员资格管理跨课题组服务器资源使用登记与协调系统角色"
+              },
+              "after": {
+                "id": "",
+                "tag": "BODY",
+                "text": "服务器资源登记当前登录：Review_主管服务器列表账号查找我的账号成员资格管理跨课题组服务器资源使用登记与协调系统角色"
+              },
+              "posts": 0
+            },
+            {
+              "scenario": "current-POST-later-keyboard-same-focus",
+              "passed": true,
+              "before": {
+                "id": "",
+                "tag": "BODY",
+                "text": "服务器资源登记当前登录：Review_主管服务器列表账号查找我的账号成员资格管理跨课题组服务器资源使用登记与协调系统角色"
+              },
+              "after": {
+                "id": "",
+                "tag": "BODY",
+                "text": "服务器资源登记当前登录：Review_主管服务器列表账号查找我的账号成员资格管理跨课题组服务器资源使用登记与协调系统角色"
+              },
+              "posts": 1
+            },
+            {
+              "scenario": "normal-selection-focus",
+              "passed": true
+            },
+            {
+              "scenario": "dialog-initial-focus",
+              "passed": true
+            },
+            {
+              "scenario": "normal-escape-tab-focus",
+              "passed": true
+            },
+            {
+              "scenario": "normal-cancel-focus",
+              "passed": true
+            },
+            {
+              "scenario": "current-selection-error-focus",
+              "passed": true
+            },
+            {
+              "scenario": "normal-read-error-recovery-focus",
+              "passed": true
+            },
+            {
+              "scenario": "current-confirmation-error-focus",
+              "passed": true
+            },
+            {
+              "scenario": "normal-appointment-focus-after-conflict-recovery",
+              "passed": true
+            },
+            {
+              "scenario": "identity-error-recovery-current-focus",
+              "passed": true
+            },
+            {
+              "scenario": "identity-recovery-later-keyboard-keeps-data-and-focus",
+              "passed": true
+            }
+          ],
+          "restart_persistent": null,
+          "version": {
+            "protocolVersion": "1.3",
+            "product": "Edg/158.0.4370.45",
+            "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+            "jsVersion": "15.8.13.4"
+          },
+          "details": {}
+        }
+      ]
+    },
+    {
+      "label": "notice-ack-regression-01",
+      "top_keys": [
+        "modes",
+        "probe",
+        "personal_database_used",
+        "real_mail_attempts",
+        "human_acceptance",
+        "independent_issue_closure"
+      ],
+      "modes": [
+        {
+          "mode": "demo",
+          "passed": true,
+          "check_count": 9,
+          "checks": [
+            {
+              "scenario": "success-old-first-continue",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjF9.qhzeX5aB56J6yqmXHiEiB1Iamsw",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjJ9.TlpLQsNK6mt2hUT0PMQBxazsP8c"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "以普通成员身份继续"
+              },
+              "final": {
+                "path": "/servers",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjF9.qhzeX5aB56J6yqmXHiEiB1Iamsw",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjJ9.TlpLQsNK6mt2hUT0PMQBxazsP8c"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "服务器资源登记当前登录：Review_甲服务器列表账号查找我的账号成员资格跨课题"
+              }
+            },
+            {
+              "scenario": "success-old-first-close",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjN9.RdnLg7I4Sb6G95pwmgMZdQlRsXM",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjR9.qRUMMDUaaIMmRPIw3AIgxygp3Xo"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "关闭提醒"
+              },
+              "final": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjN9.RdnLg7I4Sb6G95pwmgMZdQlRsXM",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjR9.qRUMMDUaaIMmRPIw3AIgxygp3Xo"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "服务器资源登记当前登录：Review_甲服务器列表账号查找我的账号成员资格跨课题"
+              }
+            },
+            {
+              "scenario": "success-fresh-first-continue",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjV9.4nBkAFgAmbxjYKuQxF44Ps7FiMc",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjZ9.3p7TTjgZTE89NG_5bJ1Q1C6GUWA"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "以普通成员身份继续"
+              },
+              "final": {
+                "path": "/servers",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjV9.4nBkAFgAmbxjYKuQxF44Ps7FiMc",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjZ9.3p7TTjgZTE89NG_5bJ1Q1C6GUWA"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "ack-fix-focus"
+              }
+            },
+            {
+              "scenario": "success-fresh-first-close",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjd9.bLOfbBp7p-pnIxHTlW_elU8aZAw",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjh9.OYnLgqenEPeqWi0_xfLlubFymgM"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "关闭提醒"
+              },
+              "final": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjd9.bLOfbBp7p-pnIxHTlW_elU8aZAw",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjh9.OYnLgqenEPeqWi0_xfLlubFymgM"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "ack-fix-focus"
+              }
+            },
+            {
+              "scenario": "failure-old-first-continue",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjl9.Wq8YvdEdhrN0ud67LlymkxXSbpc",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjEwfQ.SD0Z55OtysEE9vqL60ucCPNQVj4"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "以普通成员身份继续"
+              },
+              "final": {
+                "path": "/servers",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjl9.Wq8YvdEdhrN0ud67LlymkxXSbpc",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjEwfQ.SD0Z55OtysEE9vqL60ucCPNQVj4"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "服务器资源登记当前登录：Review_甲服务器列表账号查找我的账号成员资格跨课题"
+              }
+            },
+            {
+              "scenario": "failure-old-first-close",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjExfQ.XtwVaTA11mP_VQNNWow5bl_XG3M",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjEyfQ.jlmQ-PYvjthEduJXdjAQXI1Xic0"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "关闭提醒"
+              },
+              "final": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjExfQ.XtwVaTA11mP_VQNNWow5bl_XG3M",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjEyfQ.jlmQ-PYvjthEduJXdjAQXI1Xic0"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "服务器资源登记当前登录：Review_甲服务器列表账号查找我的账号成员资格跨课题"
+              }
+            },
+            {
+              "scenario": "failure-fresh-first-continue",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjEzfQ.TKtOxbOMrdlNR2FVpTmPcGO5Ovo",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjE0fQ.z6RCYOBiixhJjgByZHP6TXSxYNY"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "以普通成员身份继续"
+              },
+              "final": {
+                "path": "/servers",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjEzfQ.TKtOxbOMrdlNR2FVpTmPcGO5Ovo",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjE0fQ.z6RCYOBiixhJjgByZHP6TXSxYNY"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "ack-fix-focus"
+              }
+            },
+            {
+              "scenario": "failure-fresh-first-close",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjE1fQ.RsMT2WB33uH1oiXi0KsIh9jFwM4",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjE2fQ.eZ1nK4kWmfnGykluJvGLbgZWgRE"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "关闭提醒"
+              },
+              "final": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjE1fQ.RsMT2WB33uH1oiXi0KsIh9jFwM4",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjE2fQ.eZ1nK4kWmfnGykluJvGLbgZWgRE"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "ack-fix-focus"
+              }
+            },
+            {
+              "scenario": "same-snapshot-reverified-old-request-never-arrived",
+              "passed": true
+            }
+          ],
+          "restart_persistent": null,
+          "version": {
+            "protocolVersion": "1.3",
+            "product": "Edg/158.0.4370.45",
+            "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+            "jsVersion": "15.8.13.4"
+          },
+          "details": {}
+        },
+        {
+          "mode": "development",
+          "passed": true,
+          "check_count": 9,
+          "checks": [
+            {
+              "scenario": "success-old-first-continue",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjF9.MDs3h9AfjJsMsDDfcfr_7opP6oo",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjJ9._tg7__JAjAad-JY5O5fEC1-Gfuo"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "以普通成员身份继续"
+              },
+              "final": {
+                "path": "/servers",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjF9.MDs3h9AfjJsMsDDfcfr_7opP6oo",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjJ9._tg7__JAjAad-JY5O5fEC1-Gfuo"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "服务器资源登记当前登录：Review_甲服务器列表账号查找我的账号成员资格跨课题"
+              }
+            },
+            {
+              "scenario": "success-old-first-close",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjN9.TBCPG9rdNhvld2zqVd3ZSjDe_W4",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjR9.HXkBB6MKmS5JZB1tPjqEgHgiFYc"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "关闭提醒"
+              },
+              "final": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjN9.TBCPG9rdNhvld2zqVd3ZSjDe_W4",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjR9.HXkBB6MKmS5JZB1tPjqEgHgiFYc"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "服务器资源登记当前登录：Review_甲服务器列表账号查找我的账号成员资格跨课题"
+              }
+            },
+            {
+              "scenario": "success-fresh-first-continue",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjV9.JkHwizBozCnJRke6HNHPjCK-KsE",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjZ9.XNRQn-YS6itBzsu-N9BQQ0JsFcY"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "以普通成员身份继续"
+              },
+              "final": {
+                "path": "/servers",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjV9.JkHwizBozCnJRke6HNHPjCK-KsE",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjZ9.XNRQn-YS6itBzsu-N9BQQ0JsFcY"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "ack-fix-focus"
+              }
+            },
+            {
+              "scenario": "success-fresh-first-close",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjd9.HVAOPM220dEuCruZkvO8hfJNavg",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjh9.FP4tXqID66b4oYfGJV3VFTpl4ts"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "关闭提醒"
+              },
+              "final": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjd9.HVAOPM220dEuCruZkvO8hfJNavg",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjh9.FP4tXqID66b4oYfGJV3VFTpl4ts"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "ack-fix-focus"
+              }
+            },
+            {
+              "scenario": "failure-old-first-continue",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjl9.kfdFFg8a3IrBEdYxHPkgRJR38hM",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjEwfQ.iCRsCyzx1L6nFy7fm3d1Zsss5aY"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "以普通成员身份继续"
+              },
+              "final": {
+                "path": "/servers",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjl9.kfdFFg8a3IrBEdYxHPkgRJR38hM",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjEwfQ.iCRsCyzx1L6nFy7fm3d1Zsss5aY"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "服务器资源登记当前登录：Review_甲服务器列表账号查找我的账号成员资格跨课题"
+              }
+            },
+            {
+              "scenario": "failure-old-first-close",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjExfQ.A10x7xzg7bv4sgg5kWrjDD8DMvU",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjEyfQ.gBqBgc70J-R0wUkYkcq-syn7n5o"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "关闭提醒"
+              },
+              "final": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjExfQ.A10x7xzg7bv4sgg5kWrjDD8DMvU",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjEyfQ.gBqBgc70J-R0wUkYkcq-syn7n5o"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "服务器资源登记当前登录：Review_甲服务器列表账号查找我的账号成员资格跨课题"
+              }
+            },
+            {
+              "scenario": "failure-fresh-first-continue",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjEzfQ.uKyHlLLAJcC_LCuvk71mSMlJOYg",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjE0fQ.akw1Ek_dVQtJh50GoObtFPJN06U"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "以普通成员身份继续"
+              },
+              "final": {
+                "path": "/servers",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjEzfQ.uKyHlLLAJcC_LCuvk71mSMlJOYg",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjE0fQ.akw1Ek_dVQtJh50GoObtFPJN06U"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "ack-fix-focus"
+              }
+            },
+            {
+              "scenario": "failure-fresh-first-close",
+              "passed": true,
+              "new_action_before_old_settles": true,
+              "same_action_duplicate_blocked": true,
+              "old_finally_isolated": true,
+              "pending": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjE1fQ.WC7PQqptE1kCuixltM70Sdf3Evw",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjE2fQ.0_lJoR6wonGNwO_mPHQtmYP1acE"
+                ],
+                "dialog": true,
+                "error": "",
+                "focus": "关闭提醒"
+              },
+              "final": {
+                "path": "/login",
+                "posts": 2,
+                "snapshots": [
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjE1fQ.WC7PQqptE1kCuixltM70Sdf3Evw",
+                  "eyJhY2NvdW50X2lkIjoyLCJhdXRoX3ZlcnNpb24iOjEsImtpbmQiOiJtYW5hZ2VtZW50X2RlbW90ZWQiLCJzZXEiOjE2fQ.0_lJoR6wonGNwO_mPHQtmYP1acE"
+                ],
+                "dialog": false,
+                "error": "",
+                "focus": "ack-fix-focus"
+              }
+            },
+            {
+              "scenario": "same-snapshot-reverified-old-request-never-arrived",
+              "passed": true
+            }
+          ],
+          "restart_persistent": null,
+          "version": {
+            "protocolVersion": "1.3",
+            "product": "Edg/158.0.4370.45",
+            "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+            "jsVersion": "15.8.13.4"
+          },
+          "details": {}
+        }
+      ]
+    },
+    {
+      "label": "demotion-regression-final-02",
+      "top_keys": [
+        "observed_at",
+        "baseline",
+        "python",
+        "sqlite",
+        "locks",
+        "modes",
+        "real_mail_attempts",
+        "personal_database_used",
+        "human_acceptance",
+        "independent_review"
+      ],
+      "modes": [
+        {
+          "mode": "demo",
+          "passed": true,
+          "check_count": 16,
+          "checks": [
+            {
+              "name": "取消及Escape无写",
+              "passed": true
+            },
+            {
+              "name": "降级仅角色与序号共同保存",
+              "passed": true
+            },
+            {
+              "name": "旧管理内容清除且成员登录保留",
+              "passed": true
+            },
+            {
+              "name": "降级前管理GET晚响应不回填",
+              "passed": true
+            },
+            {
+              "name": "免密码P06及许可共享仍可用",
+              "passed": true
+            },
+            {
+              "name": "降级原会话实际更新结束再创建本人登记",
+              "passed": true
+            },
+            {
+              "name": "真实角色周期与旧ack保护",
+              "passed": true
+            },
+            {
+              "name": "旧GET-success新核实后不抢焦点",
+              "passed": true,
+              "posts": 0
+            },
+            {
+              "name": "旧GET-error新核实后不抢焦点",
+              "passed": true,
+              "posts": 0
+            },
+            {
+              "name": "旧POST-success新核实后不抢焦点",
+              "passed": true,
+              "posts": 1
+            },
+            {
+              "name": "旧POST-error新核实后不抢焦点",
+              "passed": true,
+              "posts": 1
+            },
+            {
+              "name": "未知只查当前事实不重放",
+              "passed": true
+            },
+            {
+              "name": "悬挂降级可核对切目标且晚响应不串目标",
+              "passed": true
+            },
+            {
+              "name": "重新任命使用当前admin而非历史降级",
+              "passed": true
+            },
+            {
+              "name": "旧ack晚响应不吞新提醒且不抢焦点",
+              "passed": true
+            },
+            {
+              "name": "ack后核实失败模态内可重试并恢复许可成员数据",
+              "passed": true
+            }
+          ],
+          "restart_persistent": true,
+          "version": {
+            "protocolVersion": "1.3",
+            "product": "Edg/158.0.4370.45",
+            "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+            "jsVersion": "15.8.13.4"
+          },
+          "details": {}
+        },
+        {
+          "mode": "development",
+          "passed": true,
+          "check_count": 16,
+          "checks": [
+            {
+              "name": "取消及Escape无写",
+              "passed": true
+            },
+            {
+              "name": "降级仅角色与序号共同保存",
+              "passed": true
+            },
+            {
+              "name": "旧管理内容清除且成员登录保留",
+              "passed": true
+            },
+            {
+              "name": "降级前管理GET晚响应不回填",
+              "passed": true
+            },
+            {
+              "name": "免密码P06及许可共享仍可用",
+              "passed": true
+            },
+            {
+              "name": "降级原会话实际更新结束再创建本人登记",
+              "passed": true
+            },
+            {
+              "name": "真实角色周期与旧ack保护",
+              "passed": true
+            },
+            {
+              "name": "旧GET-success新核实后不抢焦点",
+              "passed": true,
+              "posts": 0
+            },
+            {
+              "name": "旧GET-error新核实后不抢焦点",
+              "passed": true,
+              "posts": 0
+            },
+            {
+              "name": "旧POST-success新核实后不抢焦点",
+              "passed": true,
+              "posts": 1
+            },
+            {
+              "name": "旧POST-error新核实后不抢焦点",
+              "passed": true,
+              "posts": 1
+            },
+            {
+              "name": "未知只查当前事实不重放",
+              "passed": true
+            },
+            {
+              "name": "悬挂降级可核对切目标且晚响应不串目标",
+              "passed": true
+            },
+            {
+              "name": "重新任命使用当前admin而非历史降级",
+              "passed": true
+            },
+            {
+              "name": "旧ack晚响应不吞新提醒且不抢焦点",
+              "passed": true
+            },
+            {
+              "name": "ack后核实失败模态内可重试并恢复许可成员数据",
+              "passed": true
+            }
+          ],
+          "restart_persistent": true,
+          "version": {
+            "protocolVersion": "1.3",
+            "product": "Edg/158.0.4370.45",
+            "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+            "jsVersion": "15.8.13.4"
+          },
+          "details": {}
+        }
+      ]
+    },
+    {
+      "label": "password-regression-01",
+      "top_keys": [
+        "observed_at",
+        "baseline_commit",
+        "python",
+        "sqlite",
+        "modes",
+        "locks",
+        "setup",
+        "personal_database_used",
+        "personal_credentials_read",
+        "real_mail_attempts",
+        "independent_review",
+        "human_acceptance"
+      ],
+      "modes": [
+        {
+          "mode": "demo",
+          "passed": null,
+          "check_count": 0,
+          "checks": [],
+          "restart_persistent": true,
+          "version": null,
+          "details": {
+            "version": {
+              "protocolVersion": "1.3",
+              "product": "Edg/158.0.4370.45",
+              "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+              "jsVersion": "15.8.13.4"
+            },
+            "checks": [
+              "两个独立Edge登录原ID2；P08有效共享对照存在；身份核实网络失败隐藏内容并可恢复，不误报密码重置",
+              "公开P01→P03同页两步/错误码/相同密码可纠正→成功回P01不自动登录；双入口旧密码拒绝、新密码同ID；两份旧Cookie各五入口401，切回/pageshow清内容和准确提醒，晚共享响应不回填；他人会话保持",
+              "P05真实换邮箱→P10正式撤销→旧邮箱找回拒绝/新邮箱找回成功→新密码原ID3仍revoked，403共享0；有效成员仍能查当前邮箱及停用提示",
+              "明确发送失败禁验证；unknown当前正确码可提交，1280×720/100%、1440和640窄窗长邮箱/44px/无整页溢出；真实验证响应丢失仅POST一次、不取得第二grant；刷新丢能力，URL/持久存储为空",
+              "head真实改密最终响应丢失→仅一次POST/清密码和能力→前往现有P01新密码核对→原ID/head保持；head旧管理页清内容并重置提醒；其他账号新会话保持，退出后浏览器后退无旧内容"
+            ],
+            "measurements": [
+              {
+                "width": 1280,
+                "height": 720,
+                "ratio": 1,
+                "overflow": false,
+                "controls": [
+                  46,
+                  46,
+                  46,
+                  46
+                ],
+                "email": "long.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@example.org",
+                "background": "rgba(0, 0, 0, 0)",
+                "text": "rgb(241, 245, 252)"
+              },
+              {
+                "width": 1440,
+                "height": 900,
+                "ratio": 1,
+                "overflow": false,
+                "controls": [
+                  46,
+                  46,
+                  46,
+                  46
+                ],
+                "email": "long.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@example.org",
+                "background": "rgba(0, 0, 0, 0)",
+                "text": "rgb(241, 245, 252)"
+              },
+              {
+                "width": 640,
+                "height": 720,
+                "ratio": 1,
+                "overflow": false,
+                "controls": [
+                  46,
+                  46,
+                  46,
+                  46
+                ],
+                "email": "long.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@example.org",
+                "background": "rgba(0, 0, 0, 0)",
+                "text": "rgb(241, 245, 252)"
+              }
+            ],
+            "matrix": [
+              {
+                "identity": "独立旧Cookie1",
+                "results": [
+                  {
+                    "url": "/api/auth/context",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/me/account",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/me/membership-application",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_B",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/management/members",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  }
+                ]
+              },
+              {
+                "identity": "独立旧Cookie2",
+                "results": [
+                  {
+                    "url": "/api/auth/context",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/me/account",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/me/membership-application",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_B",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/management/members",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  }
+                ]
+              },
+              {
+                "identity": "正式换邮箱/撤销后找回",
+                "status": 403,
+                "shared_values": 0
+              }
+            ],
+            "safety": {
+              "storage": 0,
+              "query": "",
+              "hash": ""
+            },
+            "headContext": {
+              "account": {
+                "account_id": 1,
+                "email": "review-fictional-0@example.org",
+                "email_version": 1,
+                "login_name": "Review_主管",
+                "management_role": "admin",
+                "membership_status": "active",
+                "role": "head"
+              },
+              "permissions": {
+                "head": true,
+                "management": true,
+                "own_account": true,
+                "shared": true
+              }
+            },
+            "independent_review": false,
+            "human_acceptance": null,
+            "real_mail_attempts": 0
+          }
+        },
+        {
+          "mode": "development",
+          "passed": null,
+          "check_count": 0,
+          "checks": [],
+          "restart_persistent": true,
+          "version": null,
+          "details": {
+            "version": {
+              "protocolVersion": "1.3",
+              "product": "Edg/158.0.4370.45",
+              "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+              "jsVersion": "15.8.13.4"
+            },
+            "checks": [
+              "两个独立Edge登录原ID2；P08有效共享对照存在；身份核实网络失败隐藏内容并可恢复，不误报密码重置",
+              "公开P01→P03同页两步/错误码/相同密码可纠正→成功回P01不自动登录；双入口旧密码拒绝、新密码同ID；两份旧Cookie各五入口401，切回/pageshow清内容和准确提醒，晚共享响应不回填；他人会话保持",
+              "P05真实换邮箱→P10正式撤销→旧邮箱找回拒绝/新邮箱找回成功→新密码原ID3仍revoked，403共享0；有效成员仍能查当前邮箱及停用提示",
+              "明确发送失败禁验证；unknown当前正确码可提交，1280×720/100%、1440和640窄窗长邮箱/44px/无整页溢出；真实验证响应丢失仅POST一次、不取得第二grant；刷新丢能力，URL/持久存储为空",
+              "head真实改密最终响应丢失→仅一次POST/清密码和能力→前往现有P01新密码核对→原ID/head保持；head旧管理页清内容并重置提醒；其他账号新会话保持，退出后浏览器后退无旧内容"
+            ],
+            "measurements": [
+              {
+                "width": 1280,
+                "height": 720,
+                "ratio": 1,
+                "overflow": false,
+                "controls": [
+                  46,
+                  46,
+                  46,
+                  46
+                ],
+                "email": "long.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@example.org",
+                "background": "rgba(0, 0, 0, 0)",
+                "text": "rgb(241, 245, 252)"
+              },
+              {
+                "width": 1440,
+                "height": 900,
+                "ratio": 1,
+                "overflow": false,
+                "controls": [
+                  46,
+                  46,
+                  46,
+                  46
+                ],
+                "email": "long.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@example.org",
+                "background": "rgba(0, 0, 0, 0)",
+                "text": "rgb(241, 245, 252)"
+              },
+              {
+                "width": 640,
+                "height": 720,
+                "ratio": 1,
+                "overflow": false,
+                "controls": [
+                  46,
+                  46,
+                  46,
+                  46
+                ],
+                "email": "long.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@example.org",
+                "background": "rgba(0, 0, 0, 0)",
+                "text": "rgb(241, 245, 252)"
+              }
+            ],
+            "matrix": [
+              {
+                "identity": "独立旧Cookie1",
+                "results": [
+                  {
+                    "url": "/api/auth/context",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/me/account",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/me/membership-application",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_B",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/management/members",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  }
+                ]
+              },
+              {
+                "identity": "独立旧Cookie2",
+                "results": [
+                  {
+                    "url": "/api/auth/context",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/me/account",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/me/membership-application",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/platform-accounts/lookup?platform_account=ReviewPlatform_B",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  },
+                  {
+                    "url": "/api/management/members",
+                    "status": 401,
+                    "code": "SESSION_RESET",
+                    "shared_values": 0,
+                    "cache": "no-store"
+                  }
+                ]
+              },
+              {
+                "identity": "正式换邮箱/撤销后找回",
+                "status": 403,
+                "shared_values": 0
+              }
+            ],
+            "safety": {
+              "storage": 0,
+              "query": "",
+              "hash": ""
+            },
+            "headContext": {
+              "account": {
+                "account_id": 1,
+                "email": "review-fictional-0@example.org",
+                "email_version": 1,
+                "login_name": "Review_主管",
+                "management_role": "admin",
+                "membership_status": "active",
+                "role": "head"
+              },
+              "permissions": {
+                "head": true,
+                "management": true,
+                "own_account": true,
+                "shared": true
+              }
+            },
+            "independent_review": false,
+            "human_acceptance": null,
+            "real_mail_attempts": 0
+          }
+        }
+      ]
+    }
+  ],
+  "summary_shape": {
+    "observed_at": "2026-12-04T19:47:15.469525+08:00",
+    "baseline": "f67f00e97d501a09cc03d481ede99f36df998a75",
+    "backend": {
+      "actual_latest_run": 390,
+      "new_story_tests": 100,
+      "existing_related_tests": 290,
+      "latest_execution": "backend-regression-01.log",
+      "all_current_collected_only": 1099,
+      "unexecuted_other_current_tests": 709,
+      "git_original_six_not_executed": true,
+      "not_full_suite": true,
+      "prior_target_run": 98,
+      "prior_runs_not_added_to_latest": true,
+      "nfr2": {
+        "A": 10,
+        "B": 10,
+        "C": 10
+      },
+      "final_backend_source_and_tests_match": true,
+      "executed_ids": "list:390"
+    },
+    "frontend": {
+      "actual_final_full_run": 619,
+      "evidence": "frontend-final-03.log",
+      "build": "build-final-03.log",
+      "source_and_tests_match": true,
+      "prior_609_not_added": true
+    },
+    "edge": "list:5",
+    "password_reset_regression": "password-regression-01/results.json",
+    "manual_preflight": "manual-preflight-01/results.json",
+    "manual_checks": "list:0",
+    "human_acceptance": null,
+    "independent_review": null,
+    "real_mail_attempts": 0,
+    "personal_database_used": false,
+    "subagents": false,
+    "tooling_boundary": "tooling-isolation-check.json"
+  }
+}

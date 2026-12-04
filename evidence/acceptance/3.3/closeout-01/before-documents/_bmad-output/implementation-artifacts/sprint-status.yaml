@@ -1,0 +1,197 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+#
+# Plan and sprint membership: sprint-plan.md
+# Approved sprint 2 revision: sprint-2-plan-v1.1.md (D-197); no story started by plan approval.
+# Preparation tasks T-01/T-02 and experiment hold: preparation-tasks.md
+# Source: ../planning-artifacts/epics.md (Chinese headings; native template fallback)
+# Project instructions require sequential work and human acceptance before done.
+
+generated: "11-22-2026 17:51"
+last_updated: "12-04-2026 19:53"
+# 跟踪字段按原生工具使用北京时间；精确结束代理2026-11-30T23:25:25+08:00见首轮closeout。
+project: "软件工程项目"
+project_key: "NOKEY"
+tracking_system: "file-system"
+story_location: "_bmad-output/implementation-artifacts"
+
+development_status:
+  epic-1: in-progress
+  1-1-通过邮箱验证注册本人系统账号: done
+  1-2-使用邮箱或系统登录名登录同一账号-并能退出: done
+  1-3-申请成员资格-查看本人结果并补正: done
+  1-4-管理员核对申请并反馈审核结果: done
+  1-5-按平台占用账号找到课题组和邮箱: done
+  1-6-撤销普通成员资格并保留原账号与遗留记录: done
+  1-7-核对并更新成员的平台账号或课题组关联: done
+  1-8-验证新邮箱后更换本人联系与登录地址: done
+  1-9-通过邮箱验证重设密码并使全部旧登录失效: done
+  epic-1-retrospective: optional
+
+  epic-2: in-progress
+  2-1-新增服务器并让有效成员在清单中找到: done
+  2-2-在目标服务器创建本人使用登记并核对保存结果: done
+  2-3-查看服务器各成员计划与当前联系信息: done
+  2-4-确认结束本人登记并保留原记录: done
+  2-5-更新本人计划并按规则说明延期: done
+  2-6-修正原服务器名称或识别说明并保留登记关联: done
+  2-7-停用服务器清单项并统一管理关闭未结束登记: done
+  2-8-核实后重新启用原服务器并保持旧登记结束: done
+  epic-2-retrospective: optional
+
+  epic-3: in-progress
+  3-1-任命有效成员为管理员并分担管理工作: done
+  3-2-降级管理员并立即收回管理权-保留成员能力: done
+  3-3-向现有有效管理员移交唯一主管理员职责: review
+  epic-3-retrospective: optional
+
+action_items:
+  - id: "sprint-1-R1"
+    epic: 1
+    action: "每批最多三项，明确目录窗口、账号角色、动作命令、预期及不符时反馈；2.4闭环和第二轮回顾检查指引清晰度。"
+    owner: "AI落实，A实际反馈"
+    status: in-progress
+    ref: "evidence/sprints/sprint-1/retrospective.md#第二轮改进及检查"
+  - id: "sprint-1-R2"
+    epic: 1
+    action: "本人验收前核对虚构环境、版本及前置，补查说明原因和影响范围并复用适用证据；每次开始前核对，2.4及第二轮回顾检查重复原因。"
+    owner: "AI落实，A实际反馈"
+    status: in-progress
+    ref: "evidence/sprints/sprint-1/retrospective.md#第二轮改进及检查"
+  - id: "sprint-1-R3"
+    epic: 1
+    action: "每次目录聊天切换明确绝对路径、已有或新聊天、用途参与关系、准确提示和返回位置；保留必要独立评审，2.4及第二轮回顾检查切换负担。"
+    owner: "AI落实，A实际反馈"
+    status: in-progress
+    ref: "evidence/sprints/sprint-1/retrospective.md#第二轮改进及检查"
+
+# 2026-11-29 实验A Y/2.1首次开发交付已封存，review表示等待独立首评，尚未进行评审或人工接受。
+# 产品只在外部实验目录，尚未整合回主线；当前累计58点，X/1.7仍backlog且未获开发授权。
+# 证据：evidence/experiment-a/run-01/Y/first-delivery-01/README.md
+
+# 2026-11-29 X实际开始17:31:32 +08:00（A转贴），本地技能已加载；仅内部规划路径列举后暂停澄清。
+# D-174核对原输入清单后给出继续提示；1.7为外部实验in-progress，尚无业务源码改动/首评/人工接受，58点不变。
+
+# 2026-11-29 X/1.7首交付已封存，review等待新聊天首评。两候选未人工接受/主线整合，58点保持。
+# 证据：evidence/experiment-a/run-01/X/first-delivery-01/README.md；评审副本已准备，不表示首评已开始。
+
+# 2026-11-30 D-190/D-191：A分别明确接受1.7/2.1；43路径主线采用和新虚构回归通过，两个故事done，各5点，累计68点。
+# 原首评/修复/人工差异历史保持。观察截至2026-12-07T19:56:03+08:00（接受后首次工具时钟代理），结果尚空。
+# 10条done、10条backlog；史诗/回顾字段保持，不据此宣布冲刺结束，不启动2.2或其他故事，无Git暂存提交推送。
+# 证据：evidence/acceptance/1.7/closeout.md；evidence/acceptance/2.1/closeout.md；evidence/experiment-a/run-01/integration-01/main-application-01/report.md
+
+# 2026-12-01 D-200：A明确接受2.2，保留Git原六项未执行与D22-01defer。
+# 13点、累计11条81点，第二轮剩9条81点，2.3仍backlog；史诗/回顾字段、R1—R3及实验观察保持。
+# 接受后首次工具观测23:22:29+08:00，成功同步记录时刻见acceptance-decision.json，不推算工时。
+# 无Git写入或新故事开工。证据：evidence/acceptance/2.2/closeout.md
+
+# 2026-12-02 D-201：2.3开发自检后review，11条81点保持；独立评审/本人接受空。
+# 证据：evidence/acceptance/2.3/report.md；Git六项/D22-01保留，实验A未结算，不开始2.4。
+
+# 2026-12-02 D-202：A明确接受2.3，保留Git原六项未执行/D22-01；原生done，累计12条86点。
+# 第二轮2条18点、剩8条76点；人工差异/原评审保留，实验A未结算，不开始2.4。
+# 接受时刻口径及最终证据见evidence/acceptance/2.3/acceptance-decision.json与closeout.md。
+
+# 故事2.4开发自检交付：review仅表示待新聊天独立评审，人工验收/接受为空；累计仍12条86点。
+# Git六项/D22-01及未来联动/实验观察保留；不开始2.5，不标done。
+
+# R24-01首轮需修改；原开发聊天修复自检完成，待原评审复验，不自行关闭。
+# review/in-review、A验收空、12条86点保持；Git六项/D22-01及未来义务保持，不开始2.5。
+
+# 2026-12-03 D-203：2.4经独立复验、本人检查及明确接受后done，累计13条94点。
+# Git六项/D22-01及未来义务保留；闭环/R1—R3检查接续中，不开始2.5。
+# 证据：evidence/acceptance/2.4/acceptance-decision.json与closeout.md；原待接受注释保留历史。
+
+# 2026-12-03 D-205：A明确接受2.5，原生/规格done，累计14条102点；第二轮4条34点、剩6条60点。
+# R25-01由原评审round-02关闭；Git六项未执行/D22-01 open、R1—R3及未来联动保留。
+# 实验A仍观察至2026-12-07T19:56:03+08:00，未结算；不暂存提交推送，不开始2.6，史诗/回顾字段保持。
+# 证据：evidence/acceptance/2.5/acceptance-decision.json及closeout.md；此前review注释保留历史。
+
+# 2026-12-03T12:44:26.074282+08:00 2.6开发自检review，14条102点接受量保持；独立评审/人工空。
+# 证据evidence/acceptance/2.6/report.md；原Git六项/D22-01、未来联动、R1—R3及实验A观察保持，不开始2.7。
+
+# R26-01首轮需修改；原开发修复自检完成待原评审独立复验，不自行关闭。
+# 2.6继续review/in-review，A人工空、14条102点保持；O26-01根因未明。
+# 证据evidence/acceptance/2.6/repair-01/report.md；Git六项/D22-01、未来联动、实验A观察保持，不开始2.7。
+
+# 2026-12-03 D-208：A明确接受2.6，原生/规格done，15条107点；第二轮5条39点，剩5条55点。
+# R26-01由原评审round-02独立关闭；M01—M15实际反馈及原失败/澄清/复查保持。
+# O26-01原因未明、Git六项未执行/D22-01 open、R1—R3及未来联动保持。
+# 实验A观察至2026-12-07T19:56:03+08:00，未结算；不暂存提交推送、不开始2.7，史诗/回顾字段不变。
+# 证据：evidence/acceptance/2.6/acceptance-decision.json、closeout.md；此前review注释保留历史。
+
+# 2026-12-03T19:52:14.213161+08:00 故事2.7开发自检送review，独立评审/人工结果空；15条107点、剩5条55点保持。
+# 证据evidence/acceptance/2.7/report.md；O26-01、Git六项/D22-01、R1—R3及实验A观察保持，不开始2.8。
+
+
+# 2026-12-03 D-210：A明确接受2.7，原生/规格done，累计16条120点；第二轮6条52点，剩4条42点。
+# 独立首评通过有保留项、M01—M15实际反馈齐备；原失败/修复/澄清历史保留。
+# Git六项未执行/D22-01 open、O26-01根因未明、R1—R3及未来义务保持；实验A仍观察至2026-12-07T19:56:03+08:00。
+# 只文档状态收口，无Git暂存提交推送，不开始2.8；史诗/回顾状态保持。
+# 证据：evidence/acceptance/2.7/acceptance-decision.json及closeout.md；此前review注释为历史。
+
+# 2026-12-04 D-212：A在逐AC最终汇总后明确接受2.8，原生/规格done；累计17条128点，第二轮7条60点，剩3条34点。
+# M01—M15/补查及追加M16—M20人工恢复通过，原差异/失败/评审/机器恢复历史保留。
+# Git六项/D22-01、O26-01、R1—R3及未来角色/E1-R4/全系统义务保持，实验A原观察截止不变；史诗2仍in-progress，不开始3.1。
+# 证据：evidence/acceptance/2.8/acceptance-decision.json、closeout.md及manual-session-01/final-acceptance-summary.md。
+
+# 2026-12-04 D-213：3.1开发自检送review，独立评审/人工0/15及接受空；仍17条128点、剩3条34点。
+# 真实任命后原会话管理、D-112快照及三类登记/身份/服务器联动已自检；3.2/3.3仍backlog。
+# Git六项/D22-01、O26-01、R1—R3及实验A原观察截止保持；不自动关闭史诗/冲刺。
+# 证据evidence/acceptance/3.1/report.md、delivery/manifest.json、independent-review-request.md。
+
+
+# 2026-12-04 D-215：A在最终逐AC汇总后明确接受3.1，原生/规格done，累计18条136点；第二轮8条68点，余2条26点。
+# 原评审round-02关闭R31-01，新增待修产品问题0；新版人工15/15及窗口/编号差异和补查历史保持。
+# Git六项/D22-01、O26-01、R1—R3及未来降级/交接/E1-R4/全系统义务保持，实验A原截止不变。
+# 不开始3.2，不暂存提交推送，不自动关闭史诗/冲刺/回顾；原review注释为历史。
+# 证据：evidence/acceptance/3.1/acceptance-decision.json、closeout.md。
+
+# 2026-12-04 D-216：3.2完整规格获批准并顺序实施，自检送review；独立评审/本人0/15/接受空。
+# 后端995全套+最终64专项去重覆盖999（999仅收集，不冒称一次全套）；前端572/构建、两模式Edge各16组/重启及相关焦点/密码回归通过。
+# 接受仍18条136点、余3.2/3.3两条26点；3.3保持backlog，不关闭史诗/冲刺/回顾。
+# Git六项/D22-01、O26-01、R1—R3及实验A原观察截止保持；无个人库/凭据/真实邮件/AutoDL/子agent/Git暂存提交推送。
+# 证据：evidence/acceptance/3.2/report.md、delivery/manifest.json、independent-review-request.md；失败历史保留。
+
+# D-217：R32-01首评需修改，开发修复自检完成待原评审独立复验，不自行关闭。
+# 3.2仍review/in-review、本人0/15/接受空、18条136点保持；3.3仍backlog。
+# 前端583/构建、新ack两模式各9组、原降级各16组/重启及密码回归通过；后端同字节复用首评999，本轮未重跑。
+# 原Git六项/D22-01、O26-01、R1—R3/实验A原截止及后续义务保持；无Git暂存提交推送。
+# 证据evidence/reviews/3.2/fix-001/report.md及recheck-request.md。
+
+# 2026-12-04 D-218：3.2本人15/15及M13补查、原评审关闭R32-01、最终汇总后明确接受，done。
+# 累计19条149点，第二轮9条81点；只剩3.3/13点backlog。史诗/回顾/冲刺未关闭。
+# Git六项/D22-01/O26-01/R1—R3和未来交接/全系统义务保持；实验A至2026-12-07 19:56:03 +08:00继续观察。
+
+# 2026-12-04 D-219：3.3完整规格获批准、顺序无子agent开发自检送review。
+# 后端相关390/新增100、前端619/构建、两模式交接19组及重启/后退共享/焦点提醒改密回归通过；1099仅收集，Git六项未执行。
+# 独立评审/本人0/18/接受空；累计19条149点，R1—R3/D22-01/O26-01及实验A原观察截止保持。
+# 不暂存提交推送，不关闭史诗/冲刺/回顾/项目或执行全系统收尾。证据evidence/acceptance/3.3/report.md。

@@ -1,0 +1,1694 @@
+diff --git a/backend/app/__init__.py b/backend/app/__init__.py
+--- a/backend/app/__init__.py
++++ b/backend/app/__init__.py
+@@ -17,7 +17,7 @@
+ from .api.member_profile import member_profile_api
+ from .api.servers import servers_api
+ from .api.usage_registrations import usage_registrations_api
+-from .api.administration import administration_api
++from .api.administration import administration_api, head_api
+ from .config import ConfigurationError, PROJECT_ROOT, load_config
+ from .data.database import opened, teardown_db
+ from .data.migrations import upgrade, validate
+@@ -65,6 +65,7 @@
+     app.register_blueprint(servers_api)
+     app.register_blueprint(usage_registrations_api)
+     app.register_blueprint(administration_api)
++    app.register_blueprint(head_api)
+     app.teardown_appcontext(teardown_db)
+ 
+     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+diff --git a/backend/app/api/administration.py b/backend/app/api/administration.py
+--- a/backend/app/api/administration.py
++++ b/backend/app/api/administration.py
+@@ -5,9 +5,11 @@
+ from ..services.registration_inputs import RegistrationError
+ 
+ administration_api = Blueprint('administration', __name__, url_prefix='/api/management/administrators')
++head_api = Blueprint('head', __name__, url_prefix='/api/management/head')
+ 
+ 
+ @administration_api.errorhandler(RegistrationError)
++@head_api.errorhandler(RegistrationError)
+ def error(error):
+     return jsonify(ok=False, code=error.code, message=error.message,
+                    field_errors=error.field_errors, request_id=g.request_id), error.status
+@@ -33,3 +35,9 @@
+ def demote(account_id):
+     return success(administration.demote(account_id, request.get_json(), has_query=bool(request.args)),
+                    'ADMINISTRATOR_DEMOTED', '已降为普通成员，管理权限立即收回；成员资格、原登录、资料和本人登记保留。')
++
++
++@head_api.post('/transfer')
++def transfer():
++    return success(administration.transfer(request.get_json(), has_query=bool(request.args)),
++                   'HEAD_TRANSFERRED', '已移交唯一主管理员职责；原主管理员保留普通管理员、成员能力和原登录。')
+diff --git a/backend/app/data/administration.py b/backend/app/data/administration.py
+--- a/backend/app/data/administration.py
++++ b/backend/app/data/administration.py
+@@ -1,4 +1,4 @@
+-"""一次本机引导的数据操作；不提交，不创建或复制账号。"""
++"""主管理员引导、任免和归属数据操作；不提交，不创建或复制账号。"""
+ 
+ 
+ def has_head(db):
+@@ -67,3 +67,8 @@
+ 
+ def record_demotion(db, account_id):
+     db.execute('UPDATE accounts SET demotion_seq=demotion_seq+1 WHERE id=?', (account_id,))
++
++
++def transfer_head(db, account_id):
++    # 只替换固定归属；不删除、不重新引导、不触碰双方账号或登记。
++    db.execute('UPDATE administration_head SET account_id=?,version=version+1 WHERE slot=1', (account_id,))
+diff --git a/backend/app/services/administration.py b/backend/app/services/administration.py
+--- a/backend/app/services/administration.py
++++ b/backend/app/services/administration.py
+@@ -1,4 +1,4 @@
+-"""显式bootstrap的一次初始化；最外层唯一事务负责人。"""
++"""首次引导、日常任免和唯一职责交接；最外层唯一事务负责人。"""
+ 
+ import sqlite3
+ 
+@@ -136,3 +136,34 @@
+     except sqlite3.IntegrityError:
+         raise RegistrationError('DEMOTION_CONFLICT' if demoting else 'APPOINTMENT_CONFLICT',
+                                 '角色调整未保存，相关修改已回滚，请核对目标当前状态。', 409) from None
++
++
++def transfer(payload, *, has_query=False):
++    db = get_db()
++    try:
++        with transaction(db):
++            actor = require_scope(db, 'head')
++            fields = {'account_id', 'expected_head_version', 'expected_revocation_seq', 'expected_demotion_seq',
++                      'expected_membership_status', 'expected_management_role'}
++            if not isinstance(payload, dict) or set(payload) != fields or has_query:
++                raise RegistrationError('VALIDATION_ERROR', '交接只接受原目标账号、当前资格/角色/撤销及降级序号与主管理员归属版本。')
++            for key, minimum in [('account_id', 1), ('expected_head_version', 1),
++                                 ('expected_revocation_seq', 0), ('expected_demotion_seq', 0)]:
++                if type(payload[key]) is not int or payload[key] < minimum:
++                    raise RegistrationError('VALIDATION_ERROR', '请核对完整有效的原目标和交接快照。')
++            head = data.head_snapshot(db)
++            if head['version'] != payload['expected_head_version']:
++                raise RegistrationError('HEAD_VERSION_CONFLICT', '主管理员归属已变化，请刷新核对并重新确认交接。', 409)
++            target = target_snapshot(db, payload['account_id'])
++            if (payload['expected_membership_status'] != 'active' or payload['expected_management_role'] != 'admin'
++                    or target['account_id'] == actor['id'] or target['membership_status'] != 'active'
++                    or target['management_role'] != 'admin' or target['role'] == 'head'
++                    or target['revocation_seq'] != payload['expected_revocation_seq']
++                    or target['demotion_seq'] != payload['expected_demotion_seq']):
++                raise RegistrationError('TARGET_STATE_CONFLICT', '只能向另一现有有效管理员交接；目标状态快照已变化或不适用，请刷新核对并重新确认。', 409)
++            data.transfer_head(db, target['account_id'])
++            result = {'previous_head': target_snapshot(db, actor['id']),
++                      'target': target_snapshot(db, target['account_id']), 'head': data.head_snapshot(db)}
++        return result
++    except sqlite3.IntegrityError:
++        raise RegistrationError('HEAD_TRANSFER_CONFLICT', '交接未保存，归属修改已回滚，请核对当前状态。', 409) from None
+diff --git a/backend/tests/test_administration_demotion_continuity.py b/backend/tests/test_administration_demotion_continuity.py
+--- a/backend/tests/test_administration_demotion_continuity.py
++++ b/backend/tests/test_administration_demotion_continuity.py
+@@ -36,9 +36,9 @@
+     for request in requests:assert request().status_code==403 and snapshot(app)==before
+     for path in [PATH,'/api/management/members/applications','/api/management/members','/api/management/members/profiles','/api/management/servers']:
+         r=own.get(path);assert r.status_code==403 and not r.json.get('data')
+-    # 3.3未交付入口只能404，不将它宣称已实现交接授权。
++    # 3.3现已交付，真实降级后的原Cookie也必须被当前head授权拒绝。
+     token=own.get('/api/auth/csrf').json['data']['csrf_token']
+-    assert own.post('/api/management/head/transfer',json={},headers={'X-CSRFToken':token}).status_code==404
++    assert own.post('/api/management/head/transfer',json={},headers={'X-CSRFToken':token}).status_code==403
+     assert own.get(f'/api/servers/{sid}').json['data']['plans']
+     assert own.get('/api/platform-accounts/lookup?platform_account=Platform14_1').status_code==200
+     assert update(own,current['id'],dict(AT,expected_version=1)).status_code==200
+diff --git a/backend/tests/test_head_transfer.py b/backend/tests/test_head_transfer.py
+--- /dev/null
++++ b/backend/tests/test_head_transfer.py
+@@ -0,0 +1,156 @@
++"""3.3真实任命候选、当前授权/目标快照、唯一归属和失败保护。"""
++import json
++import sqlite3
++import pytest
++from app.data.database import opened
++from app.data import administration as data
++from app.services import administration as service
++from test_auth import login, register
++from test_membership_review import setup, post as review
++from test_usage_registrations import usage, post as create
++from test_administration import appoint, PATH
++from test_administration_demotion import demote, payload as demotion_payload
++from test_server_disabling import snapshot
++from test_membership_revocation import revoke
++from test_membership import post as apply
++
++TRANSFER = '/api/management/head/transfer'
++
++
++def payload(head, target):
++    return {'account_id': target, **demotion_payload(head, target)}
++
++
++def transfer(head, body, *, csrf=True, query=''):
++    headers = {'X-CSRFToken': head.get('/api/auth/csrf').json['data']['csrf_token']} if csrf else {}
++    return head.post(TRANSFER + query, json=body, headers=headers)
++
++
++@pytest.fixture
++def transfer_ready(usage):
++    head, clients, accounts, sid, original = usage
++    assert appoint(head, accounts[0]['id']).status_code == 200
++    return head, clients, accounts, sid, original
++
++
++def assert_transfer_only(before, after, target):
++    for table in before:
++        expected = [r | dict(account_id=target, version=r['version']+1) for r in before[table]] if table == 'administration_head' else before[table]
++        assert after[table] == expected, table
++    assert len(after['administration_head']) == 1
++
++
++def test_transfer_only_head_and_version_old_sessions_and_request_boundary(transfer_ready, app):
++    head, clients, accounts, sid, original = transfer_ready
++    target = accounts[0]['id']; new = clients[0]
++    for c in [head, new, clients[1]]: assert create(c, sid).status_code == 201
++    body = payload(head, target); before = snapshot(app)
++    result = transfer(head, body)
++    assert result.status_code == 200 and result.json['code'] == 'HEAD_TRANSFERRED'
++    assert result.json['data']['previous_head']['role'] == 'admin'
++    assert result.json['data']['previous_head']['account_id'] == original['id']
++    assert result.json['data']['target']['role'] == 'head'
++    after = snapshot(app); assert_transfer_only(before, after, target)
++    for c, role in [(head, 'admin'), (new, 'head')]:
++        ctx = c.get('/api/auth/context').json['data']
++        assert ctx['account']['role'] == role and ctx['permissions']['management'] and ctx['permissions']['shared']
++        assert 'identity_notice' not in ctx
++        assert c.get(f'/api/servers/{sid}').json['data']['plans']
++    for url in [PATH, f'{PATH}/{target}']:
++        assert head.get(url).status_code == 403
++    assert transfer(head, body).status_code == 403 and snapshot(app) == after
++    assert new.get(PATH).status_code == 200
++    assert snapshot(app) == after
++    assert result.headers['Cache-Control'] == 'no-store'
++    assert not any(secret in result.text for secret in ['password_hash', 'auth_version', 'email_key', 'email_flows'])
++    print('HEAD_TRANSFER AC02/05: only slot1 owner/version changed; original sessions admin/head; no notices; read no write.')
++
++
++@pytest.mark.parametrize('kind', ['self','member','none','revoked','missing','head_version','revocation_seq','demotion_seq','expected_member','expected_none'])
++def test_invalid_target_or_snapshot_never_mutates(transfer_ready, app, kind):
++    head, _, accounts, _, original = transfer_ready; target = accounts[0]['id']; body = payload(head, target)
++    if kind == 'self': body['account_id'] = original['id']
++    elif kind == 'member': body['account_id'] = accounts[1]['id']
++    elif kind == 'none': body['account_id'] = accounts[2]['id']
++    elif kind == 'missing': body['account_id'] = 999999
++    elif kind == 'revoked':
++        assert demote(head, target).status_code == 200 and revoke(head, target).status_code == 200
++    elif kind == 'expected_member': body['expected_management_role'] = 'member'
++    elif kind == 'expected_none': body['expected_membership_status'] = 'none'
++    else: body['expected_' + kind] += 1
++    before = snapshot(app); r = transfer(head, body)
++    assert r.status_code == (404 if kind == 'missing' else 409)
++    assert snapshot(app) == before
++
++
++@pytest.mark.parametrize('extra', [dict(role='head'),dict(actor_id=1),dict(membership_status='active'),dict(registrations=[]),
++    dict(account_id=True),dict(account_id=0),dict(account_id='2'),dict(expected_head_version=True),dict(expected_demotion_seq=-1),dict(expected_revocation_seq='0')])
++def test_fields_csrf_and_queries(transfer_ready, app, extra):
++    head, _, accounts, *_ = transfer_ready; body = payload(head, accounts[0]['id']); before = snapshot(app)
++    assert transfer(head, body | extra).status_code == 422
++    assert transfer(head, body, query='?role=head').status_code == 422
++    assert transfer(head, body, csrf=False).json['code'] == 'CSRF_INVALID'
++    assert head.post(TRANSFER, json=body, headers={'X-CSRFToken':'bad'}).json['code'] == 'CSRF_INVALID'
++    assert snapshot(app) == before
++
++
++@pytest.mark.parametrize('kind', ['anonymous','none','pending','rejected','revoked','reapply_pending','reapply_rejected','member','admin','demoted','reset','previous_head'])
++def test_nfr1_current_roles_positive_and_zero_unauthorized_data(transfer_ready, app, kind):
++    from test_password_reset import grant, complete
++    head, clients, accounts, sid, _ = transfer_ready; target = accounts[0]['id']; actor = clients[1]
++    assert create(clients[0], sid).status_code == 201
++    assert clients[1].get(f'/api/servers/{sid}').json['data']['plans']
++    body = payload(head, target)
++    if kind == 'anonymous': actor = app.test_client()
++    elif kind == 'none':
++        actor = app.test_client(); register(app, actor, login_name='TransferNone', email='transfer-none@example.org'); login(actor, 'TransferNone')
++    elif kind in ['pending','rejected']:
++        actor = clients[2]
++        if kind == 'rejected': assert review(head, accounts[2]['id'], 'rejected', reason='私有交接测试原因').status_code == 200
++    elif kind == 'revoked' or kind.startswith('reapply'):
++        assert revoke(head, accounts[1]['id']).status_code == 200
++        if kind.startswith('reapply'):
++            assert apply(actor, dict(platform_account='Platform14_1', research_group='虚构重申', expected_version=2)).status_code == 200
++            if kind.endswith('rejected'): assert review(head, accounts[1]['id'], 'rejected', version=3, reason='仍不符').status_code == 200
++    elif kind in ['admin','demoted']:
++        assert appoint(head, accounts[1]['id']).status_code == 200
++        if kind == 'demoted': assert demote(head, accounts[1]['id']).status_code == 200
++    elif kind == 'reset':
++        actor = head; reset = app.test_client(); _, _, cap = grant(app, reset, 'head14@example.org'); assert complete(reset, cap).status_code == 200
++    elif kind == 'previous_head':
++        actor = head; assert transfer(head, body).status_code == 200
++    before = snapshot(app); status = 401 if kind in ['anonymous','reset'] else 403
++    for url in [PATH, f'{PATH}/{target}', f'{PATH}/999999']:
++        r = actor.get(url); assert r.status_code == status and not r.json.get('data')
++        assert not any(x in r.text for x in ['Platform14_', 'apply14-', '私有交接测试原因'])
++    assert transfer(actor, body).status_code == status and snapshot(app) == before
++    shared_status = 200 if kind in ['member','admin','demoted','previous_head'] else status
++    for url in ['/api/servers', f'/api/servers/{sid}', '/api/platform-accounts/lookup?platform_account=Platform14_0']:
++        r = actor.get(url); assert r.status_code == shared_status
++        if shared_status != 200: assert not r.json.get('data')
++    print('HEAD_TRANSFER_NFR1', json.dumps(dict(identity=kind, unauthorized_shared_items=0, valid_shared_positive=True)))
++
++
++@pytest.mark.parametrize('stage', ['before','after','integrity'])
++def test_injected_failure_before_or_after_update_rolls_back_all(transfer_ready, app, monkeypatch, stage):
++    head, _, accounts, *_ = transfer_ready; body = payload(head, accounts[0]['id']); before = snapshot(app)
++    original = data.transfer_head
++    def fail(db, target):
++        if stage != 'before': original(db, target)
++        raise sqlite3.IntegrityError('fictional constraint') if stage == 'integrity' else RuntimeError('fictional middle failure')
++    monkeypatch.setattr(data, 'transfer_head', fail)
++    if stage == 'integrity': assert transfer(head, body).status_code == 409
++    else:
++        result = transfer(head, body)
++        assert result.status_code == 500 and result.json['code'] == 'INTERNAL_ERROR' and not result.json.get('data')
++    assert snapshot(app) == before
++
++
++def test_busy_is_503_not_conflict_or_saved(transfer_ready, app):
++    head, _, accounts, *_ = transfer_ready; body = payload(head, accounts[0]['id']); before = snapshot(app)
++    app.config['DB_BUSY_TIMEOUT_MS'] = 30
++    with opened(app.config['DATABASE_PATH']) as lock:
++        lock.execute('BEGIN IMMEDIATE')
++        response = transfer(head, body)
++        assert response.status_code == 503 and response.json['code'] == 'DATABASE_BUSY'
++    assert snapshot(app) == before
+diff --git a/backend/tests/test_head_transfer_concurrency.py b/backend/tests/test_head_transfer_concurrency.py
+--- /dev/null
++++ b/backend/tests/test_head_transfer_concurrency.py
+@@ -0,0 +1,144 @@
++"""3.3真实独立连接取锁两序、归属周期和等待目标周期。"""
++import json
++from concurrent.futures import ThreadPoolExecutor
++from threading import Event
++import pytest
++from app.services import administration, servers, usage_registrations, membership_review, membership_revocation, member_profile, password_reset
++from app.data.database import transaction
++from test_head_transfer import transfer_ready, usage, setup, transfer, payload, assert_transfer_only
++from test_administration import appoint, payload as appointment_payload
++from test_administration_demotion import demote, payload as demotion_payload
++from test_server_correction_concurrency import overlap
++from test_server_disabling import snapshot, disable
++from test_server_enabling import enable
++from test_server_correction import patch
++from test_servers import post as new_server
++from test_membership_review import post as review
++from test_membership_revocation import revoke
++from test_member_profile import post as profile
++from test_usage_registrations import post as create
++from test_end_registrations import end
++from test_update_registrations import update, AT
++from test_auth import login
++
++
++@pytest.mark.parametrize('same', [False, True])
++@pytest.mark.parametrize('first', [0, 1])
++def test_concurrent_transfers_one_commit(transfer_ready, app, monkeypatch, same, first):
++    head, clients, accounts, _, _ = transfer_ready; a, b = [x['id'] for x in accounts[:2]]
++    assert appoint(head, b).status_code == 200
++    second = app.test_client(); assert login(second, 'Review_主管').status_code == 200
++    pa, pb = payload(head, a), payload(head, a if same else b); before = snapshot(app)
++    results, trace, connections = overlap(monkeypatch, [lambda: transfer(head, pa), lambda: transfer(second, pb)], [administration]*2, first)
++    assert results[first].status_code == 200 and results[1-first].status_code == 403
++    winner = (pa, pb)[first]['account_id']; assert_transfer_only(before, snapshot(app), winner)
++    monkeypatch.setattr(administration, 'transaction', transaction)
++    assert transfer(head, pa).status_code == 403
++    print('HEAD_TRANSFER_OVERLAP', json.dumps(dict(same_target=same, first=first, trace=trace, connections=connections, third_checked=True, codes=[r.json['code'] for r in results])))
++
++
++@pytest.mark.parametrize('kind', ['appoint','demote','demote_target'])
++@pytest.mark.parametrize('first', [0,1])
++def test_real_role_action_and_transfer_both_lock_orders(transfer_ready, app, monkeypatch, kind, first):
++    head, clients, accounts, _, _ = transfer_ready; b, c = [x['id'] for x in accounts[:2]]
++    if kind == 'demote': assert appoint(head, c).status_code == 200
++    second = app.test_client(); assert login(second, 'Review_主管').status_code == 200
++    target = b if kind == 'demote_target' else c
++    rb = (appointment_payload if kind == 'appoint' else demotion_payload)(head, target); tb = payload(head, b)
++    role = appoint if kind == 'appoint' else demote
++    before = snapshot(app)
++    result, trace, _ = overlap(monkeypatch, [lambda: role(head, target, rb), lambda: transfer(second, tb)], [administration]*2, first)
++    assert result[0].status_code == (200 if first == 0 else 403)
++    assert result[1].status_code == (409 if first == 0 and kind == 'demote_target' else 200)
++    after = snapshot(app)
++    assert after['registrations'] == before['registrations'] and after['verified_profiles'] == before['verified_profiles']
++    assert after['administration_head'][0]['account_id'] == (before['administration_head'][0]['account_id'] if first == 0 and kind == 'demote_target' else b)
++    if first == 1: assert after['accounts'] == before['accounts']
++    print('HEAD_TRANSFER_ROLE_ORDER', json.dumps(dict(kind=kind, first=first, trace=trace, codes=[r.json['code'] for r in result], third_checked=True)))
++
++
++@pytest.mark.parametrize('kind', ['review','revoke','profile','new','correct','disable','enable','create','update','end'])
++@pytest.mark.parametrize('actor_new', [False,True])
++@pytest.mark.parametrize('first', [0,1])
++def test_both_parties_management_and_own_writes_remain_legal(transfer_ready, app, monkeypatch, kind, actor_new, first):
++    head, clients, accounts, sid, original = transfer_ready; own = clients[0] if actor_new else head
++    own_id = accounts[0]['id'] if actor_new else original['id']; target = accounts[0]['id']; other = accounts[1]['id']
++    if kind in ['disable','update','end']: reg = create(own, sid).json['data']['registration']
++    if kind == 'enable': assert disable(head, sid).status_code == 200
++    action, module = {
++        'review': (lambda: review(own, accounts[2]['id']), membership_review),
++        'revoke': (lambda: revoke(own, other), membership_revocation),
++        'profile': (lambda: profile(own, other, 'TransferCurrent33', '真实交接核对组'), member_profile),
++        'new': (lambda: new_server(own, {'name':'真实交接普通管理'}), servers),
++        'correct': (lambda: patch(own, sid), servers),
++        'disable': (lambda: disable(own, sid), servers),
++        'enable': (lambda: enable(own, sid), servers),
++        'create': (lambda: create(own, sid), usage_registrations),
++        'update': (lambda: update(own, reg['id'], dict(AT, expected_version=1)), usage_registrations),
++        'end': (lambda: end(own, reg['id']), usage_registrations),
++    }[kind]
++    second = app.test_client(); assert login(second, 'Review_主管').status_code == 200
++    body = payload(head, target)
++    result, trace, _ = overlap(monkeypatch, [action, lambda: transfer(second, body)], [module, administration], first)
++    assert result[0].status_code == (201 if kind in ['new','create'] else 200) and result[1].status_code == 200
++    after = snapshot(app); assert after['administration_head'][0]['account_id'] == target and after['administration_head'][0]['version'] == 2
++    if kind == 'review': assert next(a for a in after['accounts'] if a['id'] == accounts[2]['id'])['membership_status'] == 'active'
++    elif kind == 'revoke': assert next(a for a in after['accounts'] if a['id'] == other)['membership_status'] == 'revoked'
++    elif kind == 'profile': assert next(p for p in after['verified_profiles'] if p['account_id'] == other)['platform_account'] == 'TransferCurrent33'
++    elif kind == 'new': assert any(s['name'] == '真实交接普通管理' for s in after['servers'])
++    elif kind == 'correct': assert after['servers'][0]['name'] == '修正 A  B'
++    elif kind == 'disable': assert not after['servers'][0]['enabled'] and all(r['end_kind'] == 'server_disabled' for r in after['registrations'])
++    elif kind == 'enable': assert after['servers'][0]['enabled']
++    else:
++        saved = result[0].json['data']['registration']; row = next(r for r in after['registrations'] if r['id'] == saved['id'])
++        assert row['account_id'] == own_id and row['server_id'] == sid
++        if kind == 'update': assert row['version'] == 2 and row['estimate_kind'] == 'at'
++        if kind == 'end': assert row['end_kind'] == 'self'
++    print('HEAD_TRANSFER_ORDINARY_WRITE', json.dumps(dict(kind=kind, actor_new=actor_new, first=first, trace=trace, third_checked=True)))
++
++
++@pytest.mark.parametrize('first',[0,1])
++def test_actor_real_reset_and_transfer_both_lock_orders(transfer_ready, app, monkeypatch, first):
++    from test_password_reset import grant, complete
++    head, _, accounts, *_ = transfer_ready; target = accounts[0]['id']; body = payload(head, target)
++    reset = app.test_client(); _, _, cap = grant(app, reset, 'head14@example.org')
++    result, trace, _ = overlap(monkeypatch, [lambda: transfer(head, body), lambda: complete(reset, cap)], [administration,password_reset], first)
++    assert result[1].status_code == 200 and result[0].status_code == (200 if first == 0 else 401)
++    after = snapshot(app); assert after['administration_head'][0]['account_id'] == (target if first == 0 else 1)
++    assert head.get('/api/auth/context').json['code'] == 'SESSION_RESET'
++    print('HEAD_TRANSFER_RESET_ORDER', json.dumps(dict(first=first, trace=trace, third_checked=True)))
++
++
++def test_returned_head_rejects_all_old_head_requests(transfer_ready, app):
++    head, clients, accounts, _, original = transfer_ready; b, c = [x['id'] for x in accounts[:2]]
++    old_appoint = appointment_payload(head, c); old_demote = demotion_payload(head, b); old_transfer = payload(head, b)
++    assert transfer(head, old_transfer).status_code == 200
++    assert appoint(head, c, old_appoint).status_code == 403 and demote(head, b, old_demote).status_code == 403
++    assert transfer(head, old_transfer).status_code == 403
++    assert transfer(clients[0], payload(clients[0], original['id'])).status_code == 200
++    before = snapshot(app)
++    for result in [appoint(head, c, old_appoint), demote(head, b, old_demote), transfer(head, old_transfer)]:
++        assert result.status_code == 409 and result.json['code'] == 'HEAD_VERSION_CONFLICT'
++    assert snapshot(app) == before and before['administration_head'][0]['version'] == 3
++
++
++def test_waiting_request_rejects_real_target_qualification_cycle(transfer_ready, app, monkeypatch):
++    from test_membership import post as apply
++    head, clients, accounts, *_ = transfer_ready; target = accounts[0]['id']; body = payload(head, target)
++    second = app.test_client(); assert login(second, 'Review_主管').status_code == 200
++    entered, release = Event(), Event(); original = administration.get_db
++    def queued():
++        db = original(); entered.set(); assert release.wait(20); return db
++    monkeypatch.setattr(administration, 'get_db', queued)
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        future = pool.submit(transfer, head, body); assert entered.wait(5)
++        monkeypatch.setattr(administration, 'get_db', original)
++        try:
++            assert demote(second, target).status_code == 200 and revoke(second, target).status_code == 200
++            assert apply(clients[0], dict(platform_account='Platform14_0',research_group='交接重申组',expected_version=2)).status_code == 200
++            assert review(second, target, version=3).status_code == 200 and appoint(second, target).status_code == 200
++            before = snapshot(app)
++        finally: release.set()
++        result = future.result(20)
++    assert result.status_code == 409 and snapshot(app) == before
++    assert transfer(second, payload(second, target)).status_code == 200
+diff --git a/backend/tests/test_head_transfer_continuity.py b/backend/tests/test_head_transfer_continuity.py
+--- /dev/null
++++ b/backend/tests/test_head_transfer_continuity.py
+@@ -0,0 +1,155 @@
++"""完整F7/E1-R4：真实三类登记、身份维护、交接后离组及最新归属启动。"""
++import pytest
++import sqlite3
++from app import create_app
++from app.config import ConfigurationError
++from app.data.database import opened
++from test_head_transfer import transfer_ready, usage, setup, payload, transfer, assert_transfer_only
++from test_administration import appoint, PATH
++from test_administration_demotion import demote
++from test_usage_registrations import post as create
++from test_end_registrations import end
++from test_update_registrations import update, AT
++from test_server_disabling import disable, snapshot
++from test_server_enabling import enable
++from test_servers import post as new_server
++from test_membership_review import post as review
++from test_membership_revocation import revoke
++from test_membership import post as apply
++from test_member_profile import post as profile
++from test_auth import login
++
++
++def three_states(head, new, sid):
++    ids = {}
++    for label, client in [('old',head),('new',new)]:
++        ended = create(client, sid).json['data']['registration']; assert end(client, ended['id']).status_code == 200
++        closed = create(client, sid).json['data']['registration']; ids[label] = {'self':ended,'server_disabled':closed}
++    assert disable(head, sid).status_code == 200 and enable(head, sid).status_code == 200
++    for label, client in [('old',head),('new',new)]: ids[label]['open'] = create(client, sid).json['data']['registration']
++    return ids
++
++
++def test_both_parties_three_states_real_member_and_management_work(transfer_ready, app):
++    head, clients, accounts, sid, original = transfer_ready; new = clients[0]; target = accounts[0]['id']
++    ids = three_states(head, new, sid); assert create(clients[1], sid).status_code == 201
++    body = payload(head, target); before = snapshot(app); assert transfer(head, body).status_code == 200
++    assert_transfer_only(before, snapshot(app), target)
++    for label, client in [('old',head),('new',new)]:
++        for kind, record in ids[label].items():
++            r = client.get(f'/api/registrations/{record["id"]}').json['data']['registration']
++            assert r['end_kind'] == (None if kind == 'open' else kind)
++        mine = ids[label]['open']; other = ids['new' if label == 'old' else 'old']['open']
++        assert create(client, sid).json['code'] == 'REGISTRATION_EXISTS'
++        assert update(client, other['id'], dict(AT,expected_version=1)).status_code == 403
++        assert end(client, other['id']).status_code == 403
++        assert update(client, mine['id'], dict(AT,expected_version=1)).status_code == 200
++        assert end(client, mine['id']).status_code == 200
++        assert create(client, sid).status_code == 201
++        assert new_server(client, {'name':f'交接后{label}普通管理'}).status_code == 201
++    assert review(head, accounts[2]['id']).status_code == 200
++    assert appoint(new, accounts[1]['id']).status_code == 200 and demote(new, accounts[1]['id']).status_code == 200
++    after = snapshot(app)
++    old_ids = {r['id'] for group in ids.values() for kind,r in group.items() if kind != 'open'}
++    assert [r for r in before['registrations'] if r['id'] in old_ids] == [r for r in after['registrations'] if r['id'] in old_ids]
++    assert head.get(PATH).status_code == 403 and new.get(PATH).status_code == 200
++    print('HEAD_TRANSFER AC05/12/17: real both-party self/disabled/open; old sessions shared/ordinary management/own writes; other ownership denied.')
++
++
++@pytest.mark.parametrize('finish_first', [False,True])
++def test_complete_f7_transfer_then_demote_then_revoke_reapply(finish_first, transfer_ready, app):
++    head, clients, accounts, sid, original = transfer_ready; new = clients[0]; target = accounts[0]['id']; h = original['id']
++    ids = three_states(head, new, sid)
++    assert demote(head, h).status_code == 409 and revoke(head, h).status_code == 403
++    assert transfer(head, payload(head, target)).status_code == 200
++    assert revoke(new, h).status_code == 403
++    if finish_first: assert end(head, ids['old']['open']['id']).status_code == 200
++    before = snapshot(app)
++    assert demote(new, h).status_code == 200
++    notice = head.get('/api/auth/context').json['data']; assert notice['identity_notice'] == 'management_demoted' and notice['permissions']['shared']
++    assert revoke(new, h).status_code == 200
++    ctx = head.get('/api/auth/context').json['data']; assert ctx['identity_notice'] == 'membership_revoked' and not ctx['permissions']['shared']
++    assert head.get(f'/api/servers/{sid}').status_code == 403 and create(head, sid).status_code == 403
++    plans = new.get(f'/api/servers/{sid}').json['data']['plans']
++    if not finish_first: assert any(p['account_id'] == h and p['member_disabled'] for p in plans)
++    assert snapshot(app)['registrations'] == before['registrations']
++    assert apply(head, dict(platform_account='Head14',research_group='原主管重新申请',expected_version=2)).status_code == 200
++    assert review(new, h, 'rejected', version=3, reason='需补正').status_code == 200
++    assert head.get(f'/api/servers/{sid}').status_code == 403
++    assert apply(head, dict(platform_account='Head14',research_group='原主管补正',expected_version=4)).status_code == 200
++    assert review(new, h, version=5).status_code == 200
++    restored = head.get('/api/auth/context').json['data']; assert restored['account']['role'] == 'member' and restored['permissions']['shared']
++    assert not restored['permissions']['management'] and not restored['permissions']['head']
++    after = snapshot(app); assert after['registrations'] == before['registrations']
++    assert after['administration_head'][0]['account_id'] == target
++    print('HEAD_TRANSFER_F7', 'normal_self_finish' if finish_first else 'unfinished_does_not_block_revocation', 'real transfer/demotion/revoke/reapply/reject/correct/approve; original stable IDs and three states.')
++
++
++@pytest.mark.parametrize('kind', ['profile','email','password'])
++def test_target_identity_maintenance_does_not_invalidate_role_snapshot(transfer_ready, app, kind):
++    from test_email_change import start as email_start, post as email_post, binding
++    from test_password_reset import grant, complete, NEW_PASSWORD
++    head, clients, accounts, sid, _ = transfer_ready; target = accounts[0]['id']; new = clients[0]
++    ids = three_states(head, new, sid); body = payload(head, target)
++    if kind == 'profile': assert profile(head, target, 'TransferChanged33', '交接前核对关联').status_code == 200
++    elif kind == 'email':
++        flow, code = email_start(app, new, 'transfer-current33@example.org'); assert email_post(new, 'complete', binding(flow, code)).status_code == 200
++    else:
++        reset = app.test_client(); _, _, cap = grant(app, reset, accounts[0]['email']); assert complete(reset, cap).status_code == 200
++        assert new.get('/api/auth/context').json['code'] == 'SESSION_RESET'
++    before = snapshot(app); assert transfer(head, body).status_code == 200
++    assert_transfer_only(before, snapshot(app), target)
++    if kind == 'password': assert login(new, 'Review_申请0', NEW_PASSWORD).status_code == 200
++    assert new.get('/api/auth/context').json['data']['account']['role'] == 'head'
++    assert snapshot(app)['registrations'] == before['registrations']
++
++
++def test_latest_head_guard_bootstrap_restart_and_invalid_fault_copy(transfer_ready, app, tmp_path):
++    head, clients, accounts, _, _ = transfer_ready; target = accounts[0]['id']
++    assert transfer(head, payload(head, target)).status_code == 200
++    new = clients[0]; assert demote(new, target).status_code == 409 and revoke(new, target).status_code == 403
++    before = snapshot(app)
++    with opened(app.config['DATABASE_PATH']) as db:
++        for sql in ['DELETE FROM administration_head', 'UPDATE administration_head SET account_id=NULL',
++                    f"UPDATE accounts SET management_role='member' WHERE id={target}", f'DELETE FROM accounts WHERE id={target}']:
++            with pytest.raises(sqlite3.IntegrityError): db.execute(sql)
++    assert snapshot(app) == before
++
++    app.config['APP_MODE'] = 'bootstrap'
++    result = app.test_cli_runner().invoke(args=['bootstrap-head','--login','Review_主管'])
++    assert result.exit_code != 0 and 'HEAD_EXISTS' in result.output
++    app.config['APP_MODE'] = 'development'
++    config = {k: app.config[k] for k in ['APP_MODE','DATABASE_PATH','SECRET_KEY','OTP_HMAC_KEY']}
++    restarted = create_app(config); again = restarted.test_client(); assert login(again, 'Review_申请0').status_code == 200
++    assert again.get('/api/auth/context').json['data']['account']['role'] == 'head' and snapshot(app) == before
++    # 明确损坏的另一路径故障副本，只验证启动防护，不作为业务交接路径。
++    fault = tmp_path/'fault-head.sqlite3'
++    with opened(app.config['DATABASE_PATH']) as source, sqlite3.connect(fault) as destination: source.backup(destination)
++    with sqlite3.connect(fault) as db:
++        db.execute('DROP TRIGGER head_delete_guard'); db.execute('DELETE FROM administration_head')
++    with pytest.raises(ConfigurationError): create_app(config | {'DATABASE_PATH':fault})
++    assert snapshot(app) == before
++
++def test_target_real_demotion_reappointment_rejects_old_snapshot_without_revocation(transfer_ready, app):
++    head, clients, accounts, *_ = transfer_ready; target = accounts[0]['id']; old = payload(head, target)
++    assert demote(head, target).status_code == 200 and appoint(head, target).status_code == 200
++    fresh = payload(head, target)
++    assert fresh['expected_revocation_seq'] == old['expected_revocation_seq']
++    assert fresh['expected_demotion_seq'] == old['expected_demotion_seq'] + 1
++    before = snapshot(app); assert transfer(head, old).status_code == 409 and snapshot(app) == before
++    assert transfer(head, fresh).status_code == 200
++
++
++def test_actual_old_notice_ack_across_head_period_cannot_swallow_new_demotion(transfer_ready, app):
++    from test_auth import auth_post
++    head, clients, accounts, _, original = transfer_ready; new = clients[0]; target = accounts[0]['id']; old_id = original['id']
++    assert transfer(head, payload(head, target)).status_code == 200
++    assert demote(new, old_id).status_code == 200
++    old_notice = head.get('/api/auth/context').json['data']['identity_notice_snapshot']
++    assert appoint(new, old_id).status_code == 200 and transfer(new, payload(new, old_id)).status_code == 200
++    response = auth_post(head, 'notices/ack', {'notice_snapshot':old_notice})
++    assert response.status_code == 200 and response.json['data']['account']['role'] == 'head' and 'identity_notice' not in response.json['data']
++    assert transfer(head, payload(head, target)).status_code == 200 and demote(new, old_id).status_code == 200
++    response = auth_post(head, 'notices/ack', {'notice_snapshot':old_notice})
++    assert response.status_code == 200 and response.json['data']['identity_notice'] == 'management_demoted'
++    assert response.json['data']['identity_notice_snapshot'] != old_notice
+diff --git a/frontend/src/App.vue b/frontend/src/App.vue
+--- a/frontend/src/App.vue
++++ b/frontend/src/App.vue
+@@ -2,14 +2,23 @@
+ import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
+ import { useRouter } from 'vue-router'
+ import { auth } from './auth.js'
++import { clearHeadTransferResult } from './head-transfer-result.js'
+ const router = useRouter()
+ const { state } = auth
+ let noticeRouting = false
+ async function routeNotice() {
+-  if (noticeRouting || !state.identityNotice || router.currentRoute.value.path === '/login') return
++  if (noticeRouting) return
++  const destination = state.identityNotice && router.currentRoute.value.path !== '/login' ? '/login'
++    : !state.identityNotice && state.status === 'authenticated' && router.currentRoute.value.meta.head && !state.permissions?.head
++      ? (state.permissions?.management ? '/management' : '/account') : null
++  if (!destination) return
+   noticeRouting = true
+-  try { await router.replace('/login') }
+-  finally { noticeRouting = false }
++  try { await router.replace(destination) }
++  finally {
++    noticeRouting = false
++    // 导航自己的身份核实期间若又降级/撤销，接续最新去向，不能丢掉提醒。
++    if (state.status !== 'checking') void routeNotice()
++  }
+ }
+ function suspend() {
+   // 同步隐藏以覆盖浏览器保存旧页面快照的时点，Vue随后移除旧内容。
+@@ -26,6 +35,7 @@
+ }
+ function visibility() { if (document.hidden) suspend(); else void verify() }
+ watch(() => state.status, async status => {
++  if (status === 'anonymous') clearHeadTransferResult()
+   // 返回标签时若提交仍在处理中，后续核实结束也必须解除旧页遮挡。
+   if (status !== 'checking' && !document.hidden) {
+     await nextTick()
+diff --git a/frontend/src/administration.js b/frontend/src/administration.js
+--- a/frontend/src/administration.js
++++ b/frontend/src/administration.js
+@@ -2,16 +2,17 @@
+ import { request } from './api.js'
+ 
+ export const administratorsPath = '/api/management/administrators'
++export const transferPath = '/api/management/head/transfer'
+ const denied = code => ['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID'].includes(code)
+ const definite = code => denied(code) || ['VALIDATION_ERROR', 'CSRF_INVALID', 'MEMBER_NOT_FOUND', 'TARGET_STATE_CONFLICT',
+-  'HEAD_VERSION_CONFLICT', 'APPOINTMENT_CONFLICT', 'DEMOTION_CONFLICT', 'DATABASE_BUSY', 'BAD_REQUEST', 'UNSUPPORTED_MEDIA_TYPE', 'REQUEST_TOO_LARGE'].includes(code)
+-const unknown = kind => `暂未确认${kind === 'demote' ? '降级' : '任命'}结果，请先按原账号核对当前状态；不会自动重放任免。`
++  'HEAD_VERSION_CONFLICT', 'APPOINTMENT_CONFLICT', 'DEMOTION_CONFLICT', 'HEAD_TRANSFER_CONFLICT', 'DATABASE_BUSY', 'BAD_REQUEST', 'UNSUPPORTED_MEDIA_TYPE', 'REQUEST_TOO_LARGE'].includes(code)
++const unknown = kind => `暂未确认${kind === 'transfer' ? '交接' : kind === 'demote' ? '降级' : '任命'}结果，请先核对本人当前身份，再按当前权限核对；不会自动重放写请求。`
+ const integer = n => Number.isSafeInteger(n) && n >= 0
+ const validTarget = (t, id) => t?.account_id === id && typeof t.login_name === 'string' &&
+   ['active', 'none', 'revoked'].includes(t.membership_status) && ['member', 'admin'].includes(t.management_role) &&
+   ['member', 'admin', 'head'].includes(t.role) && integer(t.revocation_seq) && integer(t.demotion_seq)
+ 
+-export function createAdministration(auth, send = request) {
++export function createAdministration(auth, send = request, reportTransfer = () => {}) {
+   const state = reactive({ members: [], targetId: null, target: null, head: null, confirmation: null,
+     status: 'idle', busy: false, verifying: false, needsCheck: true, feedback: '', message: '' })
+   let operation = 0, epoch = 0, verifying = 0, disposed = false, owner = auth.state.account?.account_id
+@@ -21,6 +22,7 @@
+   const same = (run, id, account) => run === operation && id === state.targetId && allowed() && auth.state.account?.account_id === account
+   const appointable = () => !state.needsCheck && state.target?.membership_status === 'active' && state.target?.role === 'member'
+   const demotable = () => !state.needsCheck && state.target?.membership_status === 'active' && state.target?.role === 'admin'
++  const transferable = () => demotable() && state.target.account_id !== owner
+   function conceal(reset = false) {
+     ++operation; state.members = []; state.target = null; state.head = null; state.confirmation = null
+     state.busy = false; state.verifying = false; state.needsCheck = true; state.status = 'idle'
+@@ -34,7 +36,11 @@
+     ++epoch; state.confirmation = null
+     const next = auth.state.account?.account_id
+     if (auth.state.status === 'anonymous' || (next != null && owner != null && next !== owner) ||
+-        (auth.state.status === 'authenticated' && next != null && auth.state.permissions != null && !auth.state.permissions.head)) conceal(true)
++        (auth.state.status === 'authenticated' && next != null && auth.state.permissions != null && !auth.state.permissions.head)) {
++      if (next === owner && auth.state.status === 'authenticated' && auth.state.permissions?.management &&
++          !auth.state.identityNotice && [...pending.values()].includes('transfer')) reportTransfer('unknown', owner)
++      conceal(true)
++    }
+     else if (!verifying) {
+       conceal()
+       if (auth.state.status === 'error') { state.status = 'error'; state.message = '未能核实当前身份，请重试核对；不能据此判断资格或任命结果。' }
+@@ -92,7 +98,7 @@
+         if (!result) state.head = list.head
+         const wasPending = pending.has(id); pending.delete(id)
+         state.status = 'ready'; state.needsCheck = false; state.feedback = 'checked'
+-        state.message = wasPending ? '已核对原账号当前资格、角色及归属。这是当前保存事实，不能据此确定某次未确认请求的经过；新操作须重新明确确认。' : '已核对当前目标及主管理员归属，请选择有效普通成员。'
++        state.message = wasPending ? '已核对原账号当前资格、角色及归属。这是当前保存事实，不能据此确定某次未确认请求的经过；新操作须重新明确确认。' : '已核对当前目标及主管理员归属，请选择适用的有效成员或管理员。'
+         return true
+       } catch (error) {
+         if (!same(run, id, account) || stamp !== epoch) return false
+@@ -121,14 +127,17 @@
+     return load()
+   }
+   function ask(kind = 'appoint') {
+-    if (!['appoint', 'demote'].includes(kind) || !allowed() || state.busy || !(kind === 'demote' ? demotable() : appointable()) || pending.has(state.targetId) || !state.head) return false
+-    state.confirmation = { kind, target: { ...state.target }, head: { ...state.head } }
++    if (!['appoint', 'demote', 'transfer'].includes(kind) || !allowed() || state.busy ||
++        !(kind === 'transfer' ? transferable() : kind === 'demote' ? demotable() : appointable()) || pending.has(state.targetId) || !state.head) return false
++    const actor = state.members.find(t => t.account_id === owner)
++    if (kind === 'transfer' && (!validTarget(actor, owner) || actor.role !== 'head')) return false
++    state.confirmation = { kind, target: { ...state.target }, head: { ...state.head }, actor: actor ? { ...actor } : null }
+     return true
+   }
+   function cancel() { state.confirmation = null }
+   async function confirm() {
+     const base = state.confirmation
+-    if (!base || !allowed() || state.busy || !(base.kind === 'demote' ? demotable() : appointable()) || base.target.account_id !== state.targetId) return false
++    if (!base || !allowed() || state.busy || !(base.kind === 'transfer' ? transferable() : base.kind === 'demote' ? demotable() : appointable()) || base.target.account_id !== state.targetId) return false
+     const run = ++operation, id = state.targetId, account = auth.state.account.account_id
+     state.busy = true; state.confirmation = null; state.message = ''; state.needsCheck = true
+     try {
+@@ -136,18 +145,30 @@
+       const stamp = epoch
+       pending.set(id, base.kind); state.feedback = 'saving'; state.message = unknown(base.kind)
+       try {
+-        const result = await send(`${administratorsPath}/${id}/${base.kind}`, { method: 'POST', body: {
++        const result = await send(base.kind === 'transfer' ? transferPath : `${administratorsPath}/${id}/${base.kind}`, { method: 'POST', body: {
++          ...(base.kind === 'transfer' ? { account_id: id } : {}),
+           expected_head_version: base.head.version, expected_revocation_seq: base.target.revocation_seq,
+           expected_demotion_seq: base.target.demotion_seq, expected_membership_status: base.target.membership_status,
+           expected_management_role: base.target.management_role,
+         } })
+         if (!same(run, id, account) || stamp !== epoch) return false
++        if (base.kind === 'transfer') {
++          if (result?.head?.account_id !== id || result.head.version !== base.head.version + 1 ||
++              !validTarget(result.target, id) || result.target.role !== 'head' || result.target.management_role !== 'admin' || result.target.membership_status !== 'active' ||
++              result.target.revocation_seq !== base.target.revocation_seq || result.target.demotion_seq !== base.target.demotion_seq ||
++              !validTarget(result.previous_head, account) || result.previous_head.role !== 'admin' || result.previous_head.management_role !== 'admin' || result.previous_head.membership_status !== 'active') throw new Error('交接结果无效')
++          pending.delete(id)
++          reportTransfer('saved', account)
++          // 明确提交结果不等于当前权限；只读本人context，不再读失权的候选。
++          await auth.check()
++          return true
++        }
+         if (result?.target?.role !== (base.kind === 'demote' ? 'member' : 'admin') || result.target.membership_status !== 'active' ||
+             result.target.demotion_seq !== base.target.demotion_seq + (base.kind === 'demote' ? 1 : 0) ||
+             result.target.revocation_seq !== base.target.revocation_seq) throw new Error('任免结果无效')
+         accept(result, id); pending.delete(id)
+         state.status = 'ready'; state.feedback = 'saved'; state.needsCheck = false
+-        state.members = [result.target]
++        state.members = [base.actor, result.target].filter(Boolean)
+         state.message = base.kind === 'demote' ? '已降为普通成员，管理权限立即收回。原账号、成员资格、原登录、资料、密码和本人登记保留；目标可经提醒继续普通成员功能。' : '已任命为普通管理员。原账号、成员资格和本人登记保留；可分担成员及服务器管理，未取得任免或交接权。'
+         return true
+       } catch (error) {
+@@ -155,7 +176,10 @@
+         if (definite(error.code)) pending.delete(id)
+         state.target = null; state.head = null; state.status = 'error'
+         state.feedback = definite(error.code) ? 'error' : 'unknown'; state.message = definite(error.code) ? error.message : unknown(base.kind)
+-        if (denied(error.code)) await verify(run, id, account)
++        if (base.kind === 'transfer' && !definite(error.code)) {
++          reportTransfer('unknown', account)
++          await verify(run, id, account)
++        } else if (denied(error.code)) await verify(run, id, account)
+         return false
+       }
+     } finally { if (run === operation) { state.busy = false; state.verifying = false } }
+@@ -165,5 +189,5 @@
+     const run = operation, id = state.targetId, account = owner
+     return () => same(run, id, account) && checkedEpoch === epoch
+   }
+-  return { state, load, select, refresh, ask, cancel, confirm, appointable, demotable, captureOperation, dispose }
++  return { state, load, select, refresh, ask, cancel, confirm, appointable, demotable, transferable, captureOperation, dispose }
+ }
+diff --git a/frontend/src/head-transfer-result.js b/frontend/src/head-transfer-result.js
+--- /dev/null
++++ b/frontend/src/head-transfer-result.js
+@@ -0,0 +1,42 @@
++import { reactive } from 'vue'
++
++// 只在本次页面运行中保留给原操作者的结果文字，不存候选资料或历史。
++export const headTransferResult = reactive({ accountId: null, kind: '', message: '' })
++let destinationFocus = null
++function releaseFocus() {
++  destinationFocus?.cleanup()
++  destinationFocus = null
++}
++export function clearHeadTransferResult() {
++  releaseFocus()
++  Object.assign(headTransferResult, { accountId: null, kind: '', message: '' })
++}
++// 明确确认后的焦点可以交给许可P09；后续用户活动/生命周期变化会取消它。
++export function beginHeadTransferFocus(doc, win, accountId) {
++  releaseFocus()
++  const origin = doc.activeElement
++  const ticket = { doc, accountId, active: true, origin }
++  const events = [[doc,'keydown',true],[doc,'pointerdown',true],[doc,'visibilitychange',false],
++    [win,'focus',false],[win,'pagehide',false],[win,'pageshow',false]]
++  function invalidate() { ticket.active = false; ticket.cleanup() }
++  ticket.cleanup = () => { for (const [target,name,capture] of events) target.removeEventListener(name,invalidate,capture) }
++  for (const [target,name,capture] of events) target.addEventListener(name,invalidate,capture)
++  destinationFocus = ticket
++  return { cancel() { if (destinationFocus === ticket) releaseFocus() } }
++}
++export function focusHeadTransferResult(accountId) {
++  const ticket = destinationFocus
++  releaseFocus()
++  if (!ticket?.active || ticket.accountId !== accountId || headTransferResult.accountId !== accountId) return false
++  const doc = ticket.doc, active = doc.activeElement
++  if (active && active !== ticket.origin && active !== doc.body && active !== doc.documentElement) return false
++  const target = doc.getElementById('head-transfer-result-close')
++  if (!target?.isConnected) return false
++  target.focus()
++  return true
++}
++export function reportHeadTransfer(kind, accountId) {
++  Object.assign(headTransferResult, { accountId, kind, message: kind === 'saved'
++    ? '已移交唯一主管理员职责。你仍是普通管理员，原登录、成员资格、资料和本人登记保留；不能单方撤回。'
++    : '暂未确认交接结果。请核对本人当前身份及许可功能；当前身份不能证明某次未确认请求的经过，不会自动重放交接。' })
++}
+diff --git a/frontend/src/router.js b/frontend/src/router.js
+--- a/frontend/src/router.js
++++ b/frontend/src/router.js
+@@ -36,6 +36,7 @@
+ router.beforeEach(async to => {
+   await auth.check()
+   if (to.meta.protected && auth.state.status === 'anonymous') return '/login'
++  if (auth.state.status === 'authenticated' && !auth.state.identityNotice && to.meta.head && !auth.state.permissions?.head) return auth.state.permissions?.management ? '/management' : '/account'
+   if (to.path === '/login' && auth.state.status === 'authenticated' && !auth.state.identityNotice && !passwordResetNotice.value) return '/account'
+   return true
+ })
+diff --git a/frontend/src/views/ManagementAdministratorsView.vue b/frontend/src/views/ManagementAdministratorsView.vue
+--- a/frontend/src/views/ManagementAdministratorsView.vue
++++ b/frontend/src/views/ManagementAdministratorsView.vue
+@@ -3,8 +3,10 @@
+ import { auth } from '../auth.js'
+ import { createAdministration } from '../administration.js'
+ import { createActionFocus } from '../action-focus.js'
++import { reportHeadTransfer, clearHeadTransferResult, beginHeadTransferFocus, headTransferResult } from '../head-transfer-result.js'
+ import StatusNotice from '../components/StatusNotice.vue'
+-const model = createAdministration(auth), { state } = model
++clearHeadTransferResult()
++const model = createAdministration(auth, undefined, reportHeadTransfer), { state } = model
+ const dialog = ref(null)
+ const roles = { member: '普通成员', admin: '普通管理员', head: '主管理员' }
+ const memberships = { active: '有效成员', none: '尚未获资格', revoked: '资格已撤销' }
+@@ -20,8 +22,16 @@
+   finally { preparingRefresh = false }
+ }
+ const refresh = () => focus.run(model.refresh, feedback, { prepare: prepareRefresh })
+-const cancel = () => focus.run(model.cancel, () => document.getElementById('ask-demotion') || document.getElementById('ask-appointment') || feedback())
+-const confirm = () => focus.run(model.confirm, feedback)
++const cancel = () => {
++  const kind = state.confirmation?.kind
++  return focus.run(model.cancel, () => document.getElementById(kind === 'transfer' ? 'ask-transfer' : kind === 'demote' ? 'ask-demotion' : 'ask-appointment') || feedback())
++}
++const confirm = () => {
++  const ticket = state.confirmation?.kind === 'transfer' ? beginHeadTransferFocus(document, window, auth.state.account.account_id) : null
++  return focus.run(model.confirm, feedback).finally(() => {
++    if (!headTransferResult.message || (auth.state.status === 'authenticated' && auth.state.permissions?.head)) ticket?.cancel()
++  })
++}
+ function trap(event) {
+   if (event.key !== 'Tab') return
+   const controls = [...dialog.value.querySelectorAll('button:not(:disabled)')]
+@@ -34,7 +44,7 @@
+ }, { immediate: true, flush: 'sync' })
+ watch(() => state.confirmation, async value => {
+   await nextTick()
+-  if (value && state.confirmation && canFocus() && !dialog.value?.open) { dialog.value?.showModal(); document.getElementById('cancel-appointment')?.focus() }
++  if (value && value === state.confirmation && canFocus() && !dialog.value?.open) { dialog.value?.showModal(); document.getElementById('cancel-appointment')?.focus() }
+   else if (!state.confirmation && dialog.value?.open) dialog.value.close()
+ })
+ onBeforeUnmount(() => { focus.dispose(); model.dispose() })
+@@ -47,9 +57,9 @@
+     <StatusNotice v-else-if="auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
+     <template v-else-if="auth.state.permissions?.head">
+       <div class="sensitive">
+-        <h2>任命或降级普通管理员</h2><p>选择有效成员，核对原账号和当前角色后任命或降级；当前主管理员不能直接降级。</p>
++        <h2>任命、降级与主管理员交接</h2><p>选择有效成员任命或降级；向另一现有有效管理员移交唯一职责。当前主管理员不能直接降级。</p>
+         <button id="refresh-administration" class="secondary" @click="refresh">核对当前成员和原账号状态</button>
+-        <p v-if="state.busy">正在核对或处理；长时间未返回时可用上方按钮按原账号核对，不会重发任免。</p>
++        <p v-if="state.busy">正在核对或处理；长时间未返回时可用上方按钮核对当前身份和原账号，不会重发任免或交接。</p>
+         <div id="administration-feedback" tabindex="-1" aria-live="polite"><StatusNotice v-if="state.message" :error="state.feedback === 'error' || state.feedback === 'unknown'">{{ state.message }}</StatusNotice></div>
+         <StatusNotice v-if="state.status === 'loading'">正在读取当前资格、角色与归属…</StatusNotice>
+         <p v-else-if="state.status === 'ready' && !state.members.length">暂无可查看的有效或已撤销资格成员。</p>
+@@ -69,19 +79,28 @@
+             <template v-if="state.target.verified_profile"><dt>已核对平台账号</dt><dd>{{ state.target.verified_profile.platform_account }}</dd><dt>课题组</dt><dd>{{ state.target.verified_profile.research_group }}</dd></template>
+           </dl>
+           <button v-if="model.appointable()" id="ask-appointment" :disabled="state.busy" @click="model.ask()">任命为普通管理员</button>
+-          <button v-else-if="model.demotable()" id="ask-demotion" class="danger-button" :disabled="state.busy" @click="model.ask('demote')">降级为普通成员</button>
++          <template v-else-if="model.demotable()">
++            <div class="dialog-actions"><button id="ask-demotion" class="danger-button" :disabled="state.busy" @click="model.ask('demote')">降级为普通成员</button>
++            <button v-if="model.transferable()" id="ask-transfer" :disabled="state.busy" @click="model.ask('transfer')">移交唯一主管理员职责</button></div>
++          </template>
+           <p v-else>目标当前不适用任命或降级。需要时请核对当前状态后重新选择。</p>
+         </template>
+       </div>
+       <dialog ref="dialog" aria-labelledby="appointment-title" @cancel.prevent="cancel" @keydown="trap">
+-        <h2 id="appointment-title">{{ state.confirmation?.kind === 'demote' ? '确认降级普通管理员' : '确认任命普通管理员' }}</h2>
++        <h2 id="appointment-title">{{ state.confirmation?.kind === 'transfer' ? '确认移交唯一主管理员职责' : state.confirmation?.kind === 'demote' ? '确认降级普通管理员' : '确认任命普通管理员' }}</h2>
++        <template v-if="state.confirmation?.kind === 'transfer'">
++          <p>当前主管理员：<strong>{{ state.confirmation.actor.login_name }}（ID {{ state.confirmation.actor.account_id }}）</strong></p>
++          <p>已核对平台账号：{{ state.confirmation.actor.verified_profile?.platform_account }} · {{ state.confirmation.actor.verified_profile?.research_group }}</p>
++          <p><strong>当前主管理员 → 普通管理员</strong>，仍为有效成员。</p>
++        </template>
+         <p>原系统账号：<strong>{{ state.confirmation?.target.login_name }}（ID {{ state.confirmation?.target.account_id }}）</strong></p>
+         <p>已核对平台账号：{{ state.confirmation?.target.verified_profile?.platform_account }}</p>
+         <p>课题组：{{ state.confirmation?.target.verified_profile?.research_group }}</p>
+-        <p><strong>{{ state.confirmation?.kind === 'demote' ? '普通管理员 → 普通成员' : '普通成员 → 普通管理员' }}</strong></p>
++        <p><strong>{{ state.confirmation?.kind === 'transfer' ? '接班人为现有有效管理员：普通管理员 → 唯一主管理员' : state.confirmation?.kind === 'demote' ? '普通管理员 → 普通成员' : '普通成员 → 普通管理员' }}</strong></p>
+         <p v-if="state.confirmation?.kind === 'demote'">立即收回管理权限，保留成员资格、原登录、资料、密码、邮箱和本人登记；经提醒可免重输密码继续普通成员功能。这不是撤销成员资格，不会结束登记，唯一主管理员保持。</p>
++        <p v-else-if="state.confirmation?.kind === 'transfer'">成功后接班人唯一在任，双方原账号、登录、成员资格、资料、密码、邮箱和本人登记保留。你仍可办理成员及服务器管理，但不能单方撤回；只有新主管理员可核对后再次移交。不需要重新登录。</p>
+         <p v-else>可分担成员及服务器管理，保留普通成员和本人登记能力；不取得任免管理员或交接主管理员的权限。原账号、资料、密码、邮箱和登记保持，唯一主管理员不变。</p>
+-        <div class="dialog-actions"><button id="cancel-appointment" class="secondary" @click="cancel">取消</button><button id="confirm-appointment" @click="confirm">{{ state.confirmation?.kind === 'demote' ? '确认降级' : '确认任命' }}</button></div>
++        <div class="dialog-actions"><button id="cancel-appointment" class="secondary" @click="cancel">取消</button><button id="confirm-appointment" @click="confirm">{{ state.confirmation?.kind === 'transfer' ? '确认交接' : state.confirmation?.kind === 'demote' ? '确认降级' : '确认任命' }}</button></div>
+       </dialog>
+     </template>
+     <StatusNotice v-else error>当前只有主管理员可以读取和办理角色管理。请从本人或许可管理入口继续。</StatusNotice>
+diff --git a/frontend/src/views/ManagementHomeView.vue b/frontend/src/views/ManagementHomeView.vue
+--- a/frontend/src/views/ManagementHomeView.vue
++++ b/frontend/src/views/ManagementHomeView.vue
+@@ -1,6 +1,12 @@
+ <script setup>
++import { nextTick, onMounted } from 'vue'
+ import { auth } from '../auth.js'
+ import StatusNotice from '../components/StatusNotice.vue'
++import { headTransferResult, clearHeadTransferResult, focusHeadTransferResult } from '../head-transfer-result.js'
++onMounted(async () => {
++  await nextTick()
++  if (auth.state.status === 'authenticated' && auth.state.permissions?.management && !auth.state.permissions.head && !auth.state.identityNotice) focusHeadTransferResult(auth.state.account.account_id)
++})
+ </script>
+ 
+ <template>
+@@ -12,9 +18,14 @@
+     <StatusNotice v-else-if="auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
+     <template v-else-if="auth.state.permissions?.management">
+       <div class="sensitive"><h2>选择管理事项</h2><p>当前管理者：{{ auth.state.account.login_name }}</p>
++        <p>当前角色：{{ auth.state.permissions.head ? '唯一主管理员' : '普通管理员' }}</p>
++        <div v-if="headTransferResult.accountId === auth.state.account.account_id && !auth.state.permissions.head && !auth.state.identityNotice" id="head-transfer-result" aria-live="polite">
++          <StatusNotice :error="headTransferResult.kind === 'unknown'">{{ headTransferResult.message }}</StatusNotice>
++          <button id="head-transfer-result-close" class="secondary" @click="clearHeadTransferResult">关闭结果提示</button>
++        </div>
+         <RouterLink to="/management/members" class="management-card"><strong>成员管理</strong><span>选择待审核申请，核对申请人、平台账号和课题组，反馈审核结果。</span></RouterLink>
+         <RouterLink to="/management/servers" class="management-card"><strong>服务器管理</strong><span>登记原平台完整名称及可选识别说明，供有效成员查看服务器清单。</span></RouterLink>
+-        <RouterLink v-if="auth.state.permissions?.head" to="/management/administrators" class="management-card"><strong>角色与交接</strong><span>核对有效成员的当前角色，任命或降级普通管理员。</span></RouterLink>
++        <RouterLink v-if="auth.state.permissions?.head" to="/management/administrators" class="management-card"><strong>角色与交接</strong><span>任命或降级普通管理员，向现有有效管理员移交唯一职责。</span></RouterLink>
+       </div>
+     </template>
+     <StatusNotice v-else error>当前无管理权限。请从本人入口继续办理。</StatusNotice>
+diff --git a/frontend/tests/head-transfer-focus.test.js b/frontend/tests/head-transfer-focus.test.js
+--- /dev/null
++++ b/frontend/tests/head-transfer-focus.test.js
+@@ -0,0 +1,33 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { beginHeadTransferFocus, focusHeadTransferResult, reportHeadTransfer, clearHeadTransferResult } from '../src/head-transfer-result.js'
++
++function page() {
++  const doc=new EventTarget(),win=new EventTarget(),origin={id:'confirm-appointment'},body={},target={isConnected:true,focus(){doc.activeElement=target}}
++  Object.assign(doc,{activeElement:origin,body,documentElement:{},getElementById:()=>target})
++  return {doc,win,origin,target,leave(){doc.activeElement=body}}
++}
++test('当前确认关闭后焦点移交许可P09结果控件，消费一次',()=>{
++  clearHeadTransferResult();const p=page();beginHeadTransferFocus(p.doc,p.win,1);reportHeadTransfer('saved',1);p.leave()
++  assert.equal(focusHeadTransferResult(1),true);assert.equal(p.doc.activeElement,p.target);assert.equal(focusHeadTransferResult(1),false);clearHeadTransferResult()
++})
++for(const [owner,name] of [['doc','keydown'],['doc','pointerdown'],['doc','visibilitychange'],['win','focus'],['win','pagehide'],['win','pageshow']])test(`确认等待期间${name}取消目的页自动焦点`,()=>{
++  clearHeadTransferResult();const p=page();beginHeadTransferFocus(p.doc,p.win,1);p[owner].dispatchEvent(new Event(name));reportHeadTransfer('unknown',1);p.leave()
++  assert.equal(focusHeadTransferResult(1),false);assert.notEqual(p.doc.activeElement,p.target);clearHeadTransferResult()
++})
++test('用户已经显式聚焦其他新控件时不移动焦点',()=>{
++  clearHeadTransferResult();const p=page();beginHeadTransferFocus(p.doc,p.win,1);reportHeadTransfer('saved',1);const other={id:'new-action'};p.doc.activeElement=other
++  assert.equal(focusHeadTransferResult(1),false);assert.equal(p.doc.activeElement,other);clearHeadTransferResult()
++})
++test('旧确认finally不能取消新确认的目的页焦点',()=>{
++  clearHeadTransferResult();const p=page(),old=beginHeadTransferFocus(p.doc,p.win,1);beginHeadTransferFocus(p.doc,p.win,1);old.cancel();reportHeadTransfer('saved',1);p.leave()
++  assert.equal(focusHeadTransferResult(1),true);clearHeadTransferResult()
++})
++test('换账号、目标已卸载或清除结果均不聚焦',()=>{
++  for(const kind of ['owner','unmounted','cleared']){
++    clearHeadTransferResult();const p=page();beginHeadTransferFocus(p.doc,p.win,1);reportHeadTransfer('saved',1);p.leave()
++    if(kind==='unmounted')p.target.isConnected=false;if(kind==='cleared')clearHeadTransferResult()
++    assert.equal(focusHeadTransferResult(kind==='owner'?2:1),false)
++  }
++  clearHeadTransferResult()
++})
+diff --git a/frontend/tests/head-transfer-pending.test.js b/frontend/tests/head-transfer-pending.test.js
+--- /dev/null
++++ b/frontend/tests/head-transfer-pending.test.js
+@@ -0,0 +1,60 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { ApiError } from '../src/api.js'
++import { administratorsPath as path, transferPath } from '../src/administration.js'
++import { harness, deferred, tick } from './helpers/head-transfer.js'
++
++for(const error of [false,true])test(`悬挂交接晚${error?'失败':'成功'}不覆盖新目标、不解除新读取busy`,async()=>{
++  const h=harness(),hold=deferred(),fresh=deferred();await h.start();h.model.ask('transfer')
++  h.behavior((u,o)=>o.method==='POST'?hold.promise:undefined);const writing=h.model.confirm();await tick()
++  await h.model.refresh();await h.model.select(3)
++  h.behavior(u=>u===path?fresh.promise:undefined);const reading=h.model.refresh();await tick()
++  if(error)hold.reject(new ApiError('晚失败','NETWORK_UNKNOWN'));else hold.resolve({target:h.target(2),head:{account_id:2,version:2},previous_head:h.target(1)})
++  assert.equal(await writing,false);assert.equal(h.model.state.busy,true);assert.equal(h.model.state.targetId,3);assert.equal(h.reports.length,0)
++  fresh.resolve({members:[1,2,3,4].map(h.target),head:{account_id:1,version:1}});await reading
++  assert.equal(h.model.state.target.account_id,3);assert.equal(h.model.state.busy,false);assert.equal(h.writes().length,1);h.model.dispose()
++})
++
++for(const error of [false,true])test(`已提交交接仍悬挂，独立核实失head后清P12，旧响应${error?'失败':'成功'}不可恢复`,async()=>{
++  const h=harness(),hold=deferred();await h.start();h.model.ask('transfer');let result
++  h.behavior((u,o)=>{if(o.method==='POST'){result=h.commit(2);return hold.promise}})
++  const writing=h.model.confirm();await tick();await h.auth.check()
++  assert.equal(h.model.state.target,null);assert.equal(h.model.state.members.length,0);assert.equal(h.auth.state.account.role,'admin')
++  if(error)hold.reject(new ApiError('晚失败','NETWORK_UNKNOWN'));else hold.resolve(result)
++  assert.equal(await writing,false);assert.ok(h.reports.every(r=>r[0]==='unknown'));assert.equal(h.model.state.head,null);h.model.dispose()
++})
++
++for(const code of ['NETWORK_UNKNOWN','SESSION_RESET'])test(`确认前核实${code}拒绝写入，网络失败可恢复且不假报撤销`,async()=>{
++  const h=harness();await h.start();h.model.ask('transfer');h.contextBehavior(()=>{throw new ApiError('核实失败',code)})
++  assert.equal(await h.model.confirm(),false);assert.equal(h.writes().length,0);assert.equal(h.model.state.target,null)
++  assert.equal(h.auth.state.status,code==='SESSION_RESET'?'anonymous':'error');h.contextBehavior(null)
++  await h.model.refresh();assert.equal(h.model.state.targetId,code==='SESSION_RESET'?null:2);h.model.dispose()
++})
++
++test('旧候选归属版本不能覆盖新的已核实版本',async()=>{
++  const h=harness();await h.start();h.setHead(1,3);await h.model.refresh();assert.equal(h.model.state.head.version,3)
++  h.behavior(u=>u.startsWith(path)?(u===path?{members:[1,2,3,4].map(h.target),head:{account_id:1,version:1}}:null):undefined)
++  assert.equal(await h.model.refresh(),false);assert.equal(h.model.state.head,null);assert.equal(h.model.ask('transfer'),false);h.model.dispose()
++})
++
++for(const outcome of ['success','error'])test(`旧提醒ack悬挂跨新head核实及交接，晚${outcome}不恢复提醒或head`,async()=>{
++  const h=harness(),hold=deferred();let notice=true
++  h.contextBehavior((url,o,current)=>{
++    if(url==='/api/auth/notices/ack')return hold.promise
++    const c=current();return notice?{...c,identity_notice:'management_demoted',identity_notice_snapshot:'fictional-old-seq1'}:c
++  })
++  await h.auth.check();const ack=h.auth.acknowledge();await tick();notice=false
++  await h.model.select(2);h.model.ask('transfer');assert.equal(await h.model.confirm(),true)
++  if(outcome==='success')hold.resolve({});else hold.reject(new ApiError('晚ack失败','NETWORK_UNKNOWN'))
++  assert.equal(await ack,false);assert.equal(h.auth.state.account.role,'admin');assert.equal(h.auth.state.identityNotice,'');assert.equal(h.model.state.head,null)
++  assert.equal(h.writes().filter(([u])=>u===transferPath).length,1);h.model.dispose()
++})
++
++test('卸载或换账号后晚交接结果不生成他人结果提示',async()=>{
++  for(const change of ['dispose','account']){
++    const h=harness(),hold=deferred();await h.start();h.model.ask('transfer');let result
++    h.behavior((u,o)=>{if(o.method==='POST'){result=h.commit(2);return hold.promise}})
++    const writing=h.model.confirm();await tick();if(change==='dispose')h.model.dispose();else{h.setAccount(3);await h.auth.check()}
++    hold.resolve(result);assert.equal(await writing,false);assert.equal(h.reports.length,0);h.model.dispose()
++  }
++})
+diff --git a/frontend/tests/head-transfer.test.js b/frontend/tests/head-transfer.test.js
+--- /dev/null
++++ b/frontend/tests/head-transfer.test.js
+@@ -0,0 +1,53 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { createAuth } from '../src/auth.js'
++import { createAdministration, administratorsPath as path, transferPath } from '../src/administration.js'
++import { ApiError } from '../src/api.js'
++import { headTransferResult, reportHeadTransfer, clearHeadTransferResult } from '../src/head-transfer-result.js'
++
++import { harness } from './helpers/head-transfer.js'
++
++test('交接确认展示双方原账号、取消零写、六字段快照及防重复；原会话成为admin',async()=>{
++  const h=harness();await h.start();assert.equal(h.model.transferable(),true)
++  assert.equal(h.model.ask('transfer'),true);assert.equal(h.model.state.confirmation.actor.account_id,1)
++  assert.equal(h.model.state.confirmation.target.verified_profile.platform_account,'Platform_2')
++  h.model.cancel();assert.equal(h.writes().length,0)
++  h.model.ask('transfer');const writing=h.model.confirm();assert.equal(await h.model.confirm(),false);assert.equal(await writing,true)
++  assert.deepEqual(h.writes()[0],[transferPath,{method:'POST',body:{account_id:2,expected_head_version:1,expected_revocation_seq:0,expected_demotion_seq:0,expected_membership_status:'active',expected_management_role:'admin'}}])
++  assert.equal(h.auth.state.account.role,'admin');assert.equal(h.auth.state.permissions.management,true);assert.equal(h.auth.state.identityNotice,'')
++  assert.equal(h.model.state.target,null);assert.deepEqual(h.reports,[['saved',1]])
++  assert.equal(h.model.ask('transfer'),false);assert.equal(h.writes().length,1);h.model.dispose()
++})
++
++for(const id of [1,4])test(`当前head本人或普通成员${id}不能打开交接确认`,async()=>{
++  const h=harness();await h.start();await h.model.select(id);assert.equal(h.model.ask('transfer'),false);assert.equal(h.writes().length,0);h.model.dispose()
++})
++
++for(const code of ['HEAD_VERSION_CONFLICT','TARGET_STATE_CONFLICT','HEAD_TRANSFER_CONFLICT','DATABASE_BUSY','CSRF_INVALID','VALIDATION_ERROR'])test(`交接明确${code}准确反馈、重新核对后才可新确认`,async()=>{
++  const h=harness();await h.start();h.model.ask('transfer');h.behavior((u,o)=>{if(o.method==='POST')throw new ApiError('本次未保存',code)})
++  assert.equal(await h.model.confirm(),false);assert.equal(h.model.state.feedback,'error');assert.equal(h.model.state.message,'本次未保存')
++  assert.equal(h.model.ask('transfer'),false);await h.model.refresh();assert.equal(h.model.ask('transfer'),true);assert.equal(h.writes().length,1);assert.equal(h.reports.length,0);h.model.dispose()
++})
++
++for(const committed of [false,true])test(`交接响应丢失，提交${committed}：先context再当前有权读取、不重放、不倒推经过`,async()=>{
++  const h=harness();await h.start();h.model.ask('transfer');let readsAfterWrite=0,posted=false
++  h.behavior((u,o)=>{if(o.method==='POST'){posted=true;if(committed)h.commit(2);throw new ApiError('丢响应','NETWORK_UNKNOWN')}if(posted&&u.startsWith(path))readsAfterWrite++})
++  assert.equal(await h.model.confirm(),false);assert.equal(h.writes().length,1);assert.equal(readsAfterWrite,0)
++  assert.ok(h.reports.every(r=>r[0]==='unknown'))
++  if(committed){assert.equal(h.auth.state.permissions.head,false);await h.model.refresh();assert.equal(readsAfterWrite,0)}
++  else{assert.equal(h.model.ask('transfer'),false);await h.model.refresh();assert.equal(h.model.ask('transfer'),true);assert.match(h.model.state.message,/不能据此确定/)}
++  assert.equal(h.writes().length,1);h.model.dispose()
++})
++
++for(const invalid of ['version','target','previous','sequence'])test(`不接受畸形明确响应${invalid}作为成功`,async()=>{
++  const h=harness();await h.start();h.model.ask('transfer');h.behavior((u,o)=>{if(o.method!=='POST')return
++    const r=h.commit(2);if(invalid==='version')r.head.version=99;if(invalid==='target')r.target.role='admin';if(invalid==='previous')r.previous_head.account_id=3;if(invalid==='sequence')r.target.demotion_seq++
++    return r})
++  assert.equal(await h.model.confirm(),false);assert.ok(h.reports.every(r=>r[0]==='unknown'));assert.equal(h.writes().length,1);h.model.dispose()
++})
++
++test('结果提示只含本次原操作者的内存文字，可清除，不保存候选资料',()=>{
++  reportHeadTransfer('saved',1);assert.equal(headTransferResult.accountId,1);assert.match(headTransferResult.message,/普通管理员/)
++  reportHeadTransfer('unknown',1);assert.match(headTransferResult.message,/不能证明/);assert.deepEqual(Object.keys(headTransferResult).sort(),['accountId','kind','message'])
++  clearHeadTransferResult();assert.equal(headTransferResult.message,'')
++})
+diff --git a/frontend/tests/helpers/head-transfer.js b/frontend/tests/helpers/head-transfer.js
+--- /dev/null
++++ b/frontend/tests/helpers/head-transfer.js
+@@ -0,0 +1,22 @@
++import { createAuth } from '../../src/auth.js'
++import { createAdministration, administratorsPath as path, transferPath } from '../../src/administration.js'
++export const deferred = () => { let resolve, reject; const promise = new Promise((a,b) => { resolve=a; reject=b }); return {promise,resolve,reject} }
++export const tick = () => new Promise(r => setImmediate(r))
++export function harness() {
++  let headId = 1, version = 1, behavior, contextBehavior, accountId = 1
++  const rows = new Map([1,2,3,4].map(id => [id, {account_id:id,login_name:`虚构交接${id}`,membership_status:'active',management_role:id===4?'member':'admin',revocation_seq:0,demotion_seq:0,verified_profile:{platform_account:`Platform_${id}`,research_group:'虚构组'}}]))
++  const target = id => ({...rows.get(id),role:headId===id?'head':rows.get(id).management_role})
++  const calls=[],reports=[],context = () => ({account:target(accountId),permissions:{head:headId===accountId,management:rows.get(accountId).management_role==='admin',shared:true}})
++  const auth = createAuth(async(url,o={}) => {calls.push([url,o]);return contextBehavior ? contextBehavior(url,o,context) : context()}, () => {})
++  const result = id => ({target:target(id),head:{account_id:headId,version}})
++  const commit = id => {const old = headId;headId=id;version++;return {...result(id),previous_head:target(old)}}
++  const send = async(url,o={}) => {
++    calls.push([url,o]);if(behavior) {const value=behavior(url,o);if(value!==undefined)return value}
++    if(url===path)return {members:[...rows.keys()].map(target),head:{account_id:headId,version}}
++    if(url===transferPath)return commit(o.body.account_id)
++    return result(Number(url.split('/')[4]))
++  }
++  const model=createAdministration(auth,send,(...r)=>reports.push(r))
++  return {auth,model,rows,calls,reports,commit,target,result,context,setHead(id,v=version+1){headId=id;version=v},setAccount(id){accountId=id},behavior(f){behavior=f},contextBehavior(f){contextBehavior=f},writes:()=>calls.filter(([,o])=>o.method==='POST'),async start(){await auth.check();await model.select(2)}}
++}
++
+diff --git a/scripts/capture_head_transfer_delivery.py b/scripts/capture_head_transfer_delivery.py
+--- /dev/null
++++ b/scripts/capture_head_transfer_delivery.py
+@@ -0,0 +1,60 @@
++"""3.3完整差异含新增源码全文，原字节SHA-256及基线/索引保护；不暂存、不生成ZIP。"""
++from datetime import datetime,timezone,timedelta
++import difflib,hashlib,json,re,sqlite3,subprocess,sys,tempfile
++from pathlib import Path
++from verify_runtime import ROOT
++
++BASELINE='f67f00e97d501a09cc03d481ede99f36df998a75'
++EVIDENCE=ROOT/'evidence/acceptance/3.3'
++OUTPUT=EVIDENCE/'delivery'
++
++
++def git(*args):return subprocess.check_output(['git','-c','core.quotepath=false',*args],cwd=ROOT,stderr=subprocess.PIPE)
++def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
++def text(raw):return raw.decode('utf-8').replace('\r\n','\n').replace('\r','\n')
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');initial=json.loads((EVIDENCE/'before-state.json').read_text(encoding='utf-8'))
++    assert git('rev-parse','HEAD').decode().strip()==BASELINE and git('branch','--show-current').decode().strip()==initial['branch']
++    index=Path(git('rev-parse','--git-path','index').decode().strip());index=index if index.is_absolute() else ROOT/index
++    assert sha(index)==initial['index_sha256'] and not git('diff','--cached','--name-only').strip()
++    for name,digest in (initial['protected_files']|initial['existing_untracked_sha256']).items():assert sha(ROOT/name)==digest,name
++    approval=json.loads((EVIDENCE/'spec-approval.json').read_text(encoding='utf-8'))
++    frozen=re.search(r'<frozen-after-approval[\s\S]*?</frozen-after-approval>',(ROOT/approval['spec']).read_text(encoding='utf-8')).group()
++    assert hashlib.sha256(frozen.encode()).hexdigest()==approval['frozen_block_sha256']
++    tracked=set(text(git('diff','--name-only',BASELINE)).splitlines());untracked=set(text(git('ls-files','--others','--exclude-standard')).splitlines())
++    changed=tracked|untracked
++    sources=sorted(p for p in changed if p.startswith(('backend/','frontend/','scripts/')))
++    documents=sorted(p for p in changed if p in ['README.md','decision-log.md','evidence/sprints/sprint-2/progress.md'] or p.startswith('_bmad-output/implementation-artifacts/'))
++    def patch(paths):
++        result=[]
++        for name in paths:
++            old=text(git('show',BASELINE+':'+name)) if name in tracked else ''
++            current=text((ROOT/name).read_bytes()) if (ROOT/name).exists() else ''
++            result.append('diff --git a/'+name+' b/'+name+'\n')
++            result.extend(difflib.unified_diff(old.splitlines(keepends=True),current.splitlines(keepends=True),fromfile='a/'+name if name in tracked else '/dev/null',tofile='b/'+name,n=3))
++        return ''.join(result)
++    OUTPUT.mkdir(parents=True,exist_ok=True)
++    source_patch,document_patch=patch(sources),patch(documents)
++    (OUTPUT/'source.patch').write_text(source_patch,encoding='utf-8',newline='\n');(OUTPUT/'documents.patch').write_text(document_patch,encoding='utf-8',newline='\n')
++    with tempfile.NamedTemporaryFile(prefix='story-3-3-complete-',suffix='.patch',delete=False) as stream:stream.write((source_patch+document_patch).encode());diff_file=stream.name
++    def entry(name):
++        p=ROOT/name;return dict(path=name,size=p.stat().st_size,sha256=sha(p))
++    all_sources=set(text(git('ls-files','-co','--exclude-standard','--','backend','frontend','scripts','pyproject.toml','uv.lock','.python-version','.gitattributes')).splitlines())
++    manifest=dict(baseline=BASELINE,head=BASELINE,branch=initial['branch'],observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),
++        git_index_sha256=sha(index),git_index_unchanged=True,protected_files=initial['protected_files'],excluded_existing_untracked=initial['exclusions'],
++        source_files=[entry(p) for p in sorted(all_sources) if (ROOT/p).is_file()],
++        build_files=[entry(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT/'frontend/dist').rglob('*')) if p.is_file()],
++        changes=[entry(p)|dict(new=p in untracked) for p in sources+documents],
++        patches={name:sha(OUTPUT/name) for name in ['source.patch','documents.patch']},temp_complete_diff=diff_file,
++        patch_format='完整源码差异含全部新增源码全文；文本LF，SHA-256按原字节；不暂存/ZIP/复制旧证据',
++        python=sys.version,sqlite=sqlite3.sqlite_version,independent_review=None,human_acceptance=None)
++    (OUTPUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    (OUTPUT/'status.txt').write_bytes(git('status','--short','--branch','--untracked-files=normal'))
++    entries=[entry(p.relative_to(ROOT).as_posix()) for p in sorted(EVIDENCE.rglob('*')) if p.is_file() and p!=OUTPUT/'evidence-manifest.json']
++    (OUTPUT/'evidence-manifest.json').write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(json.dumps(dict(baseline=BASELINE,changed_sources=len(sources),new_sources=sum(p in untracked for p in sources),source_lines=len(source_patch.splitlines()),complete_diff=diff_file,evidence_files=len(entries)),ensure_ascii=False))
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/head_transfer_manual.py b/scripts/head_transfer_manual.py
+--- /dev/null
++++ b/scripts/head_transfer_manual.py
+@@ -0,0 +1,79 @@
++"""3.3人工检查专用虚构副本：版本校验、准备及限定PID启停，不复用技术测试后的库。"""
++import argparse
++from datetime import datetime,timezone
++import hashlib,json,socket,subprocess,sys
++from pathlib import Path
++from verify_runtime import ROOT,wait_url,flags
++from verify_bootstrap_runtime import clean_env
++from verify_head_transfer_runtime import prepare,state,serve,checked_workspace
++
++LOCATION=ROOT/'.analysis/head-transfer-manual-location.json'
++
++
++def fingerprint(root,folder):
++    return {p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
++
++
++def workspace(check=True):
++    path=checked_workspace(Path(json.loads(LOCATION.read_text(encoding='utf-8'))['workspace']))
++    if check:
++        for folder in ['backend/app','backend/migrations','frontend/dist']:
++            if fingerprint(ROOT,folder)!=fingerprint(path,folder):raise RuntimeError('副本版本不同，请停止后prepare新副本；旧库保留')
++    return path
++
++
++def own_process(path):
++    record=path/'head-transfer-process.json'
++    if not record.exists():return None
++    value=json.loads(record.read_text(encoding='utf-8'));pid=value['pid']
++    if type(pid)is not int or pid<1:raise RuntimeError('无效PID')
++    r=subprocess.run(['powershell.exe','-NoProfile','-Command',f'[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new(); Get-CimInstance Win32_Process -Filter "ProcessId = {pid}" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress'],capture_output=True,text=True,encoding='utf-8',errors='replace',**flags())
++    if r.returncode:raise RuntimeError('无法核验PID，拒绝操作')
++    if not r.stdout.strip():return None
++    command=json.loads(r.stdout).get('CommandLine') or ''
++    if str(Path(__file__).resolve()) not in command or str(path) not in command or '--worker' not in command:raise RuntimeError('PID不属于本故事副本，拒绝操作')
++    return value
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('action',choices=['prepare','start','stop','status','open-login','open-browser']);p.add_argument('--port',type=int,default=8033)
++    p.add_argument('--profile',choices=['head','head-second','member','viewer','applicant'],default='head');p.add_argument('--worker',action='store_true');p.add_argument('--workspace',type=Path);a=p.parse_args()
++    if a.worker:
++        if a.action!='start' or a.workspace is None:raise RuntimeError('无效worker参数')
++        serve(checked_workspace(a.workspace),'demo',a.port);return
++    if a.action=='prepare':
++        if LOCATION.exists() and own_process(workspace(False)):raise RuntimeError('先stop原副本')
++        stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ');output=ROOT/'.analysis'/('head-transfer-manual-preparation-'+stamp);output.mkdir(parents=True,exist_ok=False)
++        path=ROOT/'.analysis'/('review-isolated-head-transfer-manual-'+stamp);prepare(path,output)
++        LOCATION.write_text(json.dumps(dict(workspace=str(path),preparation_output=str(output)),ensure_ascii=False),encoding='utf-8')
++        (output/'preparation.json').write_text(json.dumps(dict(state=state(path),human_checks=[],human_acceptance=None,real_mail_attempts=0),ensure_ascii=False,indent=2),encoding='utf-8')
++        print('已准备新3.3虚构副本：唯一head、甲/长资料/候选普通成员、乙待审、两服务器及双方三类登记；尚未任命或交接，没有人工结果。');return
++    path=workspace(a.action not in ['stop','status'])
++    if a.action=='start':
++        if not 1024<=a.port<=65535 or own_process(path):raise RuntimeError('端口无效或副本已运行')
++        with socket.socket() as probe:probe.bind(('127.0.0.1',a.port))
++        command=[sys.executable,str(Path(__file__).resolve()),'start','--worker','--workspace',str(path),'--port',str(a.port)]
++        with (path/'manual-server.log').open('a',encoding='utf-8') as stream:process=subprocess.Popen(command,cwd=ROOT,env=clean_env(),stdin=subprocess.DEVNULL,stdout=stream,stderr=subprocess.STDOUT,**flags())
++        (path/'head-transfer-process.json').write_text(json.dumps(dict(pid=process.pid,port=a.port)),encoding='utf-8')
++        wait_url(f'http://127.0.0.1:{a.port}/api/system/status')
++        if process.poll()is not None or own_process(path)is None:raise RuntimeError('虚构副本启动失败，保留现场')
++        print(f'3.3虚构副本已启动：http://127.0.0.1:{a.port}/login；只用本工具stop停止。')
++    elif a.action=='stop':
++        value=own_process(path)
++        if value is None:print('本副本没有运行中的已核对进程。');return
++        r=subprocess.run(['taskkill','/PID',str(value['pid']),'/T','/F'],capture_output=True,**flags())
++        if r.returncode:raise RuntimeError('停止失败，保留现场')
++        print('仅停止3.3已核对PID及其进程树，虚构数据库保留。')
++    elif a.action=='open-login':subprocess.Popen(['notepad.exe',str(path/'private-login.json')],cwd=ROOT)
++    elif a.action=='open-browser':
++        value=own_process(path)
++        if value is None:raise RuntimeError('先start本副本')
++        edge=next((p for p in [Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'),Path('C:/Program Files/Microsoft/Edge/Application/msedge.exe')] if p.is_file()),None)
++        if edge is None:raise RuntimeError('未找到稳定Edge')
++        subprocess.Popen([str(edge),'--no-first-run','--no-default-browser-check',f'--user-data-dir={path/("edge-manual-"+a.profile)}',f'http://127.0.0.1:{value["port"]}/login'],cwd=ROOT)
++    else:
++        print(json.dumps(dict(workspace=str(path),process=own_process(path),state=state(path)),ensure_ascii=False,indent=2))
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/run_head_transfer_check.py b/scripts/run_head_transfer_check.py
+--- /dev/null
++++ b/scripts/run_head_transfer_check.py
+@@ -0,0 +1,30 @@
++"""3.3顺序检查；清除外部配置并保存新日志与源码指纹，不覆盖历史。"""
++import argparse
++from datetime import datetime,timezone,timedelta
++import hashlib,json,shutil,subprocess,sys
++from verify_bootstrap_runtime import clean_env
++from verify_runtime import ROOT,flags
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8')
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('label');p.add_argument('command',nargs=argparse.REMAINDER);a=p.parse_args()
++    command=a.command[1:] if a.command[:1]==['--'] else a.command
++    output=ROOT/'evidence/acceptance/3.3';output.mkdir(parents=True,exist_ok=True)
++    log=output/(a.label+'.log');record=output/(a.label+'-command.json');assert not log.exists() and not record.exists(),'使用新label保留历史'
++    config=ROOT/'.analysis/head-transfer-empty-npm-config';config.mkdir(parents=True,exist_ok=True)
++    for name in ['user.npmrc','global.npmrc']:(config/name).touch(exist_ok=True)
++    env=clean_env();env.update(NPM_CONFIG_USERCONFIG=str(config/'user.npmrc'),NPM_CONFIG_GLOBALCONFIG=str(config/'global.npmrc'),NPM_CONFIG_CACHE=str(config/'cache'))
++    if command[0]=='python':command[0]=sys.executable
++    elif command[0]=='npm':command[0]=shutil.which('npm.cmd')
++    sources=sorted(p for folder in ['backend/app','backend/tests','frontend/src','frontend/tests','scripts'] for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
++    sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
++    before={p.relative_to(ROOT).as_posix():sha(p) for p in sources}
++    now=lambda:datetime.now(timezone(timedelta(hours=8))).isoformat();start=now()
++    with log.open('w',encoding='utf-8') as stream:result=subprocess.run(command,cwd=ROOT,env=env,stdout=stream,stderr=subprocess.STDOUT,**flags())
++    record.write_text(json.dumps(dict(started_at=start,ended_at=now(),cwd=str(ROOT),command=command,returncode=result.returncode,
++        baseline=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),source_fingerprints=before),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(log.read_text(encoding='utf-8')[-5000:]);raise SystemExit(result.returncode)
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/verify_head_transfer_back_edge.mjs b/scripts/verify_head_transfer_back_edge.mjs
+--- /dev/null
++++ b/scripts/verify_head_transfer_back_edge.mjs
+@@ -0,0 +1,51 @@
++// 原生history后退/前进与真实撤销后的旧共享回包；新虚构副本，零业务fixture。
++import { readFile,writeFile,mkdir } from 'node:fs/promises'
++import path from 'node:path'
++import { open,until,expect,pause } from './usage_registration_edge_helpers.mjs'
++const [base,output,workspace]=process.argv.slice(2)
++if(!path.resolve(workspace).startsWith(path.resolve('.analysis/review-isolated-')))throw new Error('只允许虚构副本')
++const privateLogin=JSON.parse(await readFile(path.join(workspace,'private-login.json'),'utf8'))
++const targets=JSON.parse(await readFile(path.join(workspace,'transfer-targets.json'),'utf8'))
++const [H,B]=targets.accounts,sid=targets.servers[0].id,api='/api/management/administrators',browsers=[],checks=[]
++await mkdir(output,{recursive:true})
++const save=(n,v)=>writeFile(path.join(output,n+'.json'),JSON.stringify(v,null,2)+'\n')
++async function browser(n,account){const b=await open(base,path.join(output,n));browsers.push(b);await b.login(account.login_name,privateLogin.password);return b}
++async function body(b,id,role){const r=(await b.api(`${api}/${id}`)).body.data,t=r.target;return {expected_head_version:r.head.version,expected_revocation_seq:t.revocation_seq,expected_demotion_seq:t.demotion_seq,expected_membership_status:'active',expected_management_role:role}}
++async function record(name,passed){checks.push({name,passed});await save('progress',{checks});expect(passed,name)}
++try{
++  const head=await browser('original-H',H),second=await browser('second-H',H),next=await browser('original-B',B)
++  const version=await head.call('Browser.getVersion')
++  expect((await second.api(`${api}/${B.account_id}/appoint`,await body(second,B.account_id,'member'))).status===200,'真实任命B')
++  await head.evaluate("document.querySelector('a.navigation[href=\"/management\"]').click()")
++  await until(()=>head.evaluate("!!document.querySelector('a.management-card[href=\"/management/administrators\"]')"))
++  await head.evaluate("document.querySelector('a.management-card[href=\"/management/administrators\"]').click()")
++  await until(()=>head.evaluate("!!document.querySelector('table')"))
++  await head.navigate('/account')
++  expect((await second.api('/api/management/head/transfer',{account_id:B.account_id,...await body(second,B.account_id,'admin')})).status===200,'真实交接B')
++  await head.evaluate('history.back()')
++  await until(()=>head.evaluate("location.pathname==='/management' && document.querySelector('main').innerText.includes('普通管理员') && !document.querySelector('table')"))
++  await record('实际history后退旧P12重新核实后到P09/无候选/无强制重登',!await head.evaluate("!!document.querySelector('dialog[open]') || !!document.querySelector('a[href=\"/management/administrators\"]')"))
++  await head.evaluate('history.forward()');await until(()=>head.evaluate("location.pathname==='/account' && !!document.querySelector('[data-account=email]')"))
++  await record('实际history前进保留原账号admin权限',(await head.api('/api/auth/context')).body.data.account.role==='admin')
++  // 在同一文档内进入真实共享详情，保留已获授权的原响应，随后真实降级/撤销。
++  await head.evaluate(`window.rawBack33=window.fetch;window.sharedBack33={};window.fetch=async(...a)=>{const r=await window.rawBack33(...a);if(String(a[0])==='/api/servers/${sid}'&&!window.sharedBack33.release)return new Promise(resolve=>{window.sharedBack33.release=()=>resolve(r)});return r}`)
++  await head.evaluate("document.querySelector('a.navigation[href=\"/servers\"]').click()")
++  await until(()=>head.evaluate(`!!document.querySelector('a[href="/servers/${sid}"]')`))
++  await head.evaluate(`document.querySelector('a[href="/servers/${sid}"]').click()`);await until(()=>head.evaluate('!!window.sharedBack33.release'))
++  expect((await next.api(`/api/servers/${sid}`)).body.data.plans.length===2,'实际共享正向数据存在')
++  expect((await next.api(`${api}/${H.account_id}/demote`,await body(next,H.account_id,'admin'))).status===200,'真实降级H')
++  expect((await next.api(`/api/management/members/${H.account_id}/revoke`,{})).status===200,'另行真实撤销H')
++  await head.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>head.evaluate("location.pathname==='/login' && document.querySelector('dialog[open]')?.innerText.includes('成员资格已撤销')"))
++  await head.evaluate("[...document.querySelectorAll('dialog button')].find(e=>e.textContent==='关闭提醒').focus()")
++  await head.key('Shift','ShiftLeft',16);await head.evaluate('window.sharedBack33.release()');await pause(180)
++  await record('真实交接后再撤销/旧共享晚响应零回填且保留后续焦点',await head.evaluate("!document.querySelector('table') && !document.querySelector('a.navigation[href=\"/servers\"]') && document.activeElement.textContent==='关闭提醒' && document.querySelector('dialog[open]').innerText.includes('成员资格已撤销')"))
++  for(const b of [head,next]){
++    const storage=await b.evaluate('({local:localStorage.length,session:sessionStorage.length,query:location.search})')
++    expect(storage.local===0&&storage.session===0&&storage.query==='','新隔离会话无敏感持久存储/URL参数')
++  }
++  const denied=await head.api(`/api/servers/${sid}`),positive=await next.api(`/api/servers/${sid}`)
++  await record('撤销新请求拒绝/no-store/合法head对照/持久存储空',denied.status===403&&!denied.body.data&&positive.status===200&&denied.cache==='no-store'&&positive.cache==='no-store')
++  await head.screenshot('revoked-old-shared');await save('results',{passed:true,version,checks,actual_history_back_forward:true,real_appointment_transfer_demotion_revocation:true,real_mail_attempts:0,human_acceptance:null})
++}catch(error){for(let i=0;i<browsers.length;i++)try{await browsers[i].screenshot('failure');await save('failure-'+i,await browsers[i].evaluate('({url:location.pathname,text:document.body.innerText})'))}catch{}throw error}
++finally{for(const b of browsers.reverse())await b.close()}
+diff --git a/scripts/verify_head_transfer_back_runtime.py b/scripts/verify_head_transfer_back_runtime.py
+--- /dev/null
++++ b/scripts/verify_head_transfer_back_runtime.py
+@@ -0,0 +1,34 @@
++"""3.3最终版额外实际后退/前进及共享晚响应；顺序两模式，新虚构API前置。"""
++import argparse,json,shutil,sys
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from verify_runtime import ROOT,free_port,run,server,wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_head_transfer_runtime import prepare,state
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True,type=Path);a=p.parse_args()
++    output=a.output.resolve();output.mkdir(parents=True,exist_ok=False);results=[]
++    for mode in ['demo','development']:
++        local=output/mode;local.mkdir()
++        with TemporaryDirectory(prefix='review-isolated-transfer-back-',dir=ROOT/'.analysis') as temporary:
++            workspace=Path(temporary)/'review-isolated-app';prepare(workspace,local);env=clean_env();port=free_port()
++            command=[sys.executable,str(ROOT/'scripts/verify_head_transfer_runtime.py'),'--serve','--workspace',str(workspace),'--mode',mode,'--port',str(port)]
++            before=state(workspace)
++            def browser(base):run([shutil.which('node'),str(ROOT/'scripts/verify_head_transfer_back_edge.mjs'),base,str(local/'edge'),str(workspace)],ROOT,env,local,'edge')
++            with server(command,workspace,env,local/'normal.log'):
++                base=f'http://127.0.0.1:{port}';wait_url(base+'/api/system/status')
++                if mode=='development':
++                    vp=free_port();env['BACKEND_PORT']=str(port);base=f'http://127.0.0.1:{vp}'
++                    with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vp)],ROOT,env,local/'vite.log'):
++                        wait_url(base);browser(base)
++                else:browser(base)
++            after=state(workspace);assert before['registrations']==after['registrations'] and before['servers']==after['servers'] and before['profiles']==after['profiles']
++            assert len(after['head'])==1 and after['head'][0]['account_id']==2 and after['accounts'][0]['membership_status']=='revoked'
++            results.append(dict(mode=mode,business_records_unchanged=True,**json.loads((local/'edge/results.json').read_text(encoding='utf-8'))))
++    (output/'results.json').write_text(json.dumps(dict(passed=True,modes=results,human_acceptance=None,real_mail_attempts=0),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('两模式真实history后退/前进、交接降级撤销后的共享晚响应/焦点/no-store/空持久存储通过。')
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/verify_head_transfer_edge.mjs b/scripts/verify_head_transfer_edge.mjs
+--- /dev/null
++++ b/scripts/verify_head_transfer_edge.mjs
+@@ -0,0 +1,194 @@
++// 3.3稳定Edge：真实交接、原会话、旧P12/悬挂/晚响应/旧ack与实际焦点。
++import { readFile,writeFile } from 'node:fs/promises'
++import { spawnSync } from 'node:child_process'
++import path from 'node:path'
++import { open,until,expect,pause } from './usage_registration_edge_helpers.mjs'
++const [base,output,workspace,python,mode]=process.argv.slice(2)
++if(!path.resolve(workspace).startsWith(path.resolve('.analysis/review-isolated-')))throw new Error('只允许虚构副本')
++const privateLogin=JSON.parse(await readFile(path.join(workspace,'private-login.json'),'utf8'))
++const targets=JSON.parse(await readFile(path.join(workspace,'transfer-targets.json'),'utf8'))
++const [H,B,N,L,U]=targets.accounts,sid=targets.servers[0].id,api='/api/management/administrators',transferApi='/api/management/head/transfer',browsers=[],checks=[]
++const save=(name,value)=>writeFile(path.join(output,name+'.json'),JSON.stringify(value,null,2)+'\n')
++async function browser(label){const b=await open(base,path.join(output,label));browsers.push(b);return b}
++async function snapshot(name){
++  const r=spawnSync(python,['scripts/verify_head_transfer_runtime.py','--workspace',workspace,'--snapshot-output',path.join(output,name+'.json')],{cwd:process.cwd(),encoding:'utf8',windowsHide:true})
++  expect(r.status===0,'第三连接失败：'+r.stderr);return JSON.parse(await readFile(path.join(output,name+'.json'),'utf8'))
++}
++const ready=b=>until(()=>b.evaluate("document.getElementById('administration-feedback')?.innerText.includes('已核对')"))
++async function page(b){await b.navigate('/management/administrators');await ready(b)}
++async function spaPage(b){
++  await b.evaluate("window.dispatchEvent(new Event('focus'))")
++  await until(()=>b.evaluate("!!document.querySelector('a.navigation[href=\"/management\"]') && !document.querySelector('dialog[open]')"))
++  await b.evaluate("document.querySelector('a.navigation[href=\"/management\"]').click()")
++  await until(()=>b.evaluate("!!document.querySelector('a.management-card[href=\"/management/administrators\"]')"))
++  await b.evaluate("document.querySelector('a.management-card[href=\"/management/administrators\"]').click()")
++  await ready(b)
++}
++async function refresh(b){
++  await b.evaluate("const e=document.getElementById('refresh-administration') || [...document.querySelectorAll('button')].find(e=>e.textContent==='核对当前身份和原账号状态');e.focus();e.click()")
++  await ready(b)
++}
++async function choose(b,t,wait=true){
++  await until(()=>b.evaluate(`!!document.querySelector('button[aria-label="选择角色目标：${t.login_name}"]')`))
++  await b.evaluate(`(()=>{const e=document.querySelector('button[aria-label="选择角色目标：${t.login_name}"]');e.focus();e.click()})()`)
++  if(wait)await until(()=>b.evaluate(`document.querySelector('[data-administration=target]')?.innerText.includes('ID ${t.account_id}')`))
++}
++async function ask(b,kind='transfer'){
++  await b.clickText(kind==='transfer'?'移交唯一主管理员职责':kind==='appoint'?'任命为普通管理员':'降级为普通成员')
++  await until(()=>b.evaluate("!!document.querySelector('dialog[open]')"))
++}
++async function confirm(b,kind='transfer'){await b.clickText(kind==='transfer'?'确认交接':kind==='appoint'?'确认任命':'确认降级')}
++async function role(b,t,kind){
++  const r=(await b.api(`${api}/${t.account_id}`)).body.data,x=r.target
++  const result=await b.api(`${api}/${t.account_id}/${kind}`,{expected_head_version:r.head.version,expected_revocation_seq:x.revocation_seq,expected_demotion_seq:x.demotion_seq,expected_membership_status:x.membership_status,expected_management_role:x.management_role})
++  expect(result.status===200,'真实任免失败：'+result.body.code);return result.body.data
++}
++async function transferBody(b,t){
++  const r=(await b.api(`${api}/${t.account_id}`)).body.data,x=r.target
++  return {account_id:t.account_id,expected_head_version:r.head.version,expected_revocation_seq:x.revocation_seq,expected_demotion_seq:x.demotion_seq,expected_membership_status:x.membership_status,expected_management_role:x.management_role}
++}
++async function transfer(b,t){const r=await b.api(transferApi,await transferBody(b,t));expect(r.status===200,'真实交接失败：'+r.body.code);return r.body.data}
++async function record(name,value=true,extra={}){checks.push({name,passed:value,...extra});await save('progress',{checks});expect(value,name)}
++async function hold(b,url,{outcome='success',before=false}={}){
++  await b.evaluate(`window.raw33 ||= window.fetch;window.case33={posts:0,hits:0};window.fetch=async(...a)=>{
++    const u=String(a[0]);if(u===${JSON.stringify(transferApi)}&&a[1]?.method==='POST')window.case33.posts++;
++    const matched=u===${JSON.stringify(url)}&&++window.case33.hits===1;
++    ${before?`if(matched)return new Promise((resolve,reject)=>{window.case33.release=async()=>{const r=await window.raw33(...a);${outcome==='error'?"reject(new TypeError('fictional late failure'))":'resolve(r)'}}});return window.raw33(...a);`:
++    `const r=await window.raw33(...a);if(matched)return new Promise((resolve,reject)=>{window.case33.release=()=>${outcome==='error'?"reject(new TypeError('fictional late failure'))":'resolve(r)'}});return r;`}}`)
++}
++const restore=b=>b.evaluate('window.fetch=window.raw33')
++async function focusLink(b){await b.evaluate("document.querySelector('a[href=\"/management/servers\"]').focus()");await b.key('Shift','ShiftLeft',16)}
++const home=b=>until(()=>b.evaluate("location.pathname==='/management' && document.querySelector('main').innerText.includes('普通管理员')"))
++try{
++  const head=await browser('head-original');const version=await head.call('Browser.getVersion');await head.login(H.login_name,privateLogin.password)
++  const next=await browser('target-original');await next.login(B.login_name,privateLogin.password)
++  if(mode==='--preflight'){
++    await page(head);expect((await next.api('/api/auth/context')).body.data.account.role==='member','本人副本尚未任命')
++    const s=await snapshot('preflight-state');expect(s.head[0].account_id===H.account_id&&s.head[0].version===1,'初始唯一head')
++    for(const label of ['head','target'])for(const kind of ['self','server_disabled','open']){
++      const r=s.registrations.find(r=>r.id===targets.records[label][kind].id);expect(r.end_kind===(kind==='open'?null:kind),'双方三类记录前置')
++    }
++    await save('preflight',{passed:true,version,unappointed:true,untransferred:true,human_checks:[],human_acceptance:null})
++  }else if(mode==='--restart'){
++    expect(JSON.stringify(await snapshot('restart-state'))===JSON.stringify(JSON.parse(await readFile(path.join(output,'final-state.json'),'utf8'))),'重启完整保存事实保持')
++    expect((await head.api('/api/auth/context')).body.data.account.role==='admin','重启原H仍admin')
++    expect((await next.api('/api/auth/context')).body.data.account.role==='head','重启B最新唯一head')
++    await head.navigate('/management/administrators');await home(head);await page(next)
++    expect((await head.api(api)).status===403&&(await head.api('/api/management/servers')).status===200,'重启原H边界')
++    await save('restart',{passed:true,version,latest_head_persistent:true})
++  }else{
++    const second=await browser('head-old-page');await second.login(H.login_name,privateLogin.password)
++    await role(head,L,'appoint');await head.navigate('/management');await head.evaluate("document.querySelector('a[href=\"/management/administrators\"]').click()");await ready(head)
++    await choose(head,L)
++    await head.evaluate("window.raw33=window.fetch;window.cancelPosts33=0;window.fetch=(...a)=>{if(String(a[0])==='/api/management/head/transfer'&&a[1]?.method==='POST')window.cancelPosts33++;return window.raw33(...a)}")
++    for(const width of [1280,1440,900,640]){
++      await head.call('Emulation.setDeviceMetricsOverride',{width,height:720,deviceScaleFactor:1,mobile:false});await ask(head)
++      expect(await head.evaluate("document.activeElement.id==='cancel-appointment' && document.querySelector('dialog[open]').innerText.includes('LongPlatform_') && document.querySelector('dialog[open]').innerText.includes('不能单方撤回') && document.querySelector('dialog[open]').innerText.includes('Review_主管') && !document.querySelector('dialog[open] input') && document.documentElement.scrollWidth<=innerWidth"),'双方长资料/新旧角色/焦点与局部滚动')
++      await head.screenshot('confirmation-'+width);await head.key('Tab','Tab',9);expect(await head.evaluate("document.activeElement.id==='confirm-appointment'"),'Tab到确认')
++      await head.key('Tab','Tab',9);expect(await head.evaluate("document.activeElement.id==='cancel-appointment'"),'Tab限制在dialog')
++      await head.key('Escape','Escape',27);await until(()=>head.evaluate("!document.querySelector('dialog[open]') && document.activeElement.id==='ask-transfer'"))
++    }
++    await record('普通交接确认四种窗口键盘可达/取消零写',await head.evaluate('window.cancelPosts33===0'));await restore(head)
++    await head.call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++    await refresh(head);await choose(head,B);await ask(head,'appoint');await confirm(head,'appoint')
++    await until(()=>head.evaluate("document.getElementById('administration-feedback')?.innerText.includes('已任命为普通管理员')"))
++    await next.navigate('/management/servers');expect((await next.api('/api/auth/context')).body.data.account.role==='admin','真实任命B原会话admin')
++    const oldBody=await transferBody(head,B)
++    await page(second);await hold(second,`${api}/${L.account_id}`);await choose(second,L,false);await until(()=>second.evaluate('!!window.case33.release'))
++    const before=await snapshot('before-transfer');await ask(head);await confirm(head);await home(head)
++    await until(()=>head.evaluate("document.getElementById('head-transfer-result')?.innerText.includes('已移交唯一主管理员职责')"))
++    await record('当前明确交接关闭后焦点到许可P09结果操作',await head.evaluate("document.activeElement.id==='head-transfer-result-close'"))
++    const after=await snapshot('after-transfer'),expected=structuredClone(before);expected.head[0].account_id=B.account_id;expected.head[0].version++
++    await record('明确交接仅归属及版本改变',JSON.stringify(after)===JSON.stringify(expected))
++    await record('原H直接到P09仍admin/无P01提醒/保留许可入口',await head.evaluate("!document.querySelector('dialog[open]') && !document.querySelector('a[href=\"/management/administrators\"]') && !!document.querySelector('a[href=\"/management/members\"]') && !!document.querySelector('a[href=\"/management/servers\"]')"))
++    await second.evaluate("window.dispatchEvent(new Event('focus'))");await home(second);await focusLink(second);await second.evaluate('window.case33.release()');await pause(160)
++    await record('旧P12候选晚响应不回填/不夺焦点',await second.evaluate("!document.querySelector('table') && document.activeElement.getAttribute('href')==='/management/servers'"));await restore(second)
++    await next.evaluate("window.dispatchEvent(new Event('focus'))");await page(next);await role(next,U,'appoint');await role(next,U,'demote')
++    await record('B原会话取得P12并实际任命降级',(await next.api('/api/auth/context')).body.data.permissions.head)
++    expect((await head.api(transferApi,oldBody)).status===403,'原H不能单方撤回或重放')
++    for(const b of [head,next]){
++      expect((await b.api('/api/management/servers',{name:'交接后原会话普通管理'+(b===head?'H':'B')})).status===201,'原会话普通管理可用')
++      await b.navigate(`/servers/${sid}`);await until(()=>b.evaluate("!!document.getElementById('save-update') && !document.getElementById('save-update').disabled"))
++      await b.evaluate("document.getElementById('update-at').click()");await until(()=>b.evaluate("!!document.getElementById('update-date')"))
++      await b.evaluate("const e=document.getElementById('update-date');e.value='2090-01-02T20:00';e.dispatchEvent(new Event('input',{bubbles:true}))")
++      await b.clickText('保存本人计划更新');await until(async()=>(await b.api(`/api/servers/${sid}`)).body.data.registration?.estimate_kind==='at')
++      await b.clickText('结束本人登记');await until(()=>b.evaluate("!!document.querySelector('dialog[open]')"));expect(await b.evaluate("document.querySelector('dialog[open]').innerText.includes('释放本人占用')"),'收尾提示不因交接改变')
++      await b.clickText('确认结束本人登记');await until(()=>b.evaluate("!document.getElementById('ask-end') && !document.querySelector('dialog[open]')"))
++      await until(()=>b.evaluate("!!document.querySelector('input[value=unknown]')"));await b.evaluate("document.querySelector('input[value=unknown]').click()")
++      await b.clickText('保存本人使用登记');await until(()=>b.evaluate("!!document.getElementById('ask-end') && !document.getElementById('ask-end').disabled"))
++      expect((await b.api(`/api/servers/${sid}`)).body.data.plans.length===2,'多人同台保留')
++    }
++    await record('双方原会话普通管理及本人更新结束新建可用')
++    await transfer(next,H);await page(head)
++    const conflict=await head.api(transferApi,oldBody);expect(conflict.status===409&&conflict.body.code==='HEAD_VERSION_CONFLICT','回任不能重放旧归属版本')
++    await record('真实H到B到H后旧归属请求拒绝')
++    // 仅核实失败不伪报失权、不发送POST；恢复后可继续当前原目标。
++    await choose(head,B);await ask(head)
++    await head.evaluate("window.raw33=window.fetch;window.failedContext33=0;window.checkPosts33=0;window.fetch=(...a)=>{if(String(a[0])==='/api/management/head/transfer')window.checkPosts33++;if(String(a[0])==='/api/auth/context'&&window.failedContext33++===0)return Promise.reject(new TypeError('fictional context failure'));return window.raw33(...a)}")
++    await confirm(head);await until(()=>head.evaluate("document.querySelector('main').innerText.includes('未能核实当前身份')"))
++    await record('确认前核实失败可重试且无写',await head.evaluate('window.checkPosts33===0'));await restore(head);await refresh(head)
++    // 已提交但响应丢失：核实已是admin后，不得为了核对继续读取P12。
++    await choose(head,B);await ask(head)
++    await head.evaluate("window.raw33=window.fetch;window.lost33={posts:0,reads:0,written:false};window.fetch=async(...a)=>{const u=String(a[0]);if(u==='/api/management/head/transfer'&&a[1]?.method==='POST'){window.lost33.posts++;await window.raw33(...a);window.lost33.written=true;throw new TypeError('fictional response lost')}if(window.lost33.written&&u.startsWith('/api/management/administrators'))window.lost33.reads++;return window.raw33(...a)}")
++    await confirm(head);await home(head);await until(()=>head.evaluate("document.getElementById('head-transfer-result')?.innerText.includes('暂未确认交接结果')"))
++    await record('丢交接响应先context/失head无候选GET/不重放',await head.evaluate('window.lost33.posts===1 && window.lost33.reads===0'));await restore(head)
++    await transfer(next,H);await page(head)
++    // 未送达的未知请求：当前仍head；原ID手动核对后才能重新确认，不自动重放。
++    await choose(head,B);await ask(head)
++    await head.evaluate("window.raw33=window.fetch;window.notSentPosts33=0;window.fetch=(...a)=>{if(String(a[0])==='/api/management/head/transfer'&&a[1]?.method==='POST'){window.notSentPosts33++;return Promise.reject(new TypeError('fictional not sent'))}return window.raw33(...a)}")
++    await confirm(head);await until(()=>head.evaluate("document.getElementById('administration-feedback')?.innerText.includes('暂未确认交接结果')"));await restore(head);await refresh(head)
++    await record('未送达未知只读当前事实且不推断经过',await head.evaluate("window.notSentPosts33===1 && document.getElementById('administration-feedback').innerText.includes('不能据此确定')"))
++    // 写响应悬挂，独立身份核实及新导航先完成；晚成功/失败不得回填或夺焦点。
++    for(const outcome of ['success','error']){
++      await choose(head,B);await ask(head);await hold(head,transferApi,{outcome});await confirm(head);await until(()=>head.evaluate('!!window.case33.release'))
++      await head.evaluate("window.dispatchEvent(new Event('focus'))");await home(head);await focusLink(head)
++      await head.evaluate('window.case33.release()');await pause(150)
++      await record(`交接悬挂晚${outcome}不阻塞当前导航或夺焦点`,await head.evaluate("location.pathname==='/management' && document.activeElement.getAttribute('href')==='/management/servers' && !document.querySelector('table') && !document.querySelector('dialog[open]')"))
++      await restore(head);await transfer(next,H);await page(head)
++    }
++    // 请求尚未到服务器时可核对并切新目标；旧请求晚到也不能把B的响应回填C。
++    for(const outcome of ['success','error']){
++      await choose(head,B);await ask(head);await hold(head,transferApi,{outcome,before:true});await confirm(head);await until(()=>head.evaluate('!!window.case33.release'))
++      await refresh(head);await choose(head,L);await head.evaluate("document.getElementById('refresh-administration').focus()");await head.key('Shift','ShiftLeft',16)
++      await head.evaluate('window.case33.release()');await pause(180)
++      await record(`未送达交接悬挂可切目标/晚${outcome}不串人`,await head.evaluate(`document.querySelector('[data-administration=target]')?.innerText.includes('ID ${L.account_id}') && document.activeElement.id==='refresh-administration' && !document.querySelector('dialog[open]') && window.case33.posts===1`))
++      await restore(head);await head.evaluate("window.dispatchEvent(new Event('focus'))");await home(head);await transfer(next,H);await page(head)
++    }
++    // 实际降级后的旧ack跨再任命/取得head/再交接；旧Promise不干扰新身份或焦点。
++    for(const outcome of ['success','error']){
++      await transfer(head,B);await role(next,H,'demote');await head.evaluate("window.dispatchEvent(new Event('focus'))")
++      await until(()=>head.evaluate("location.pathname==='/login' && !!document.querySelector('dialog[open]')"))
++      await hold(head,'/api/auth/notices/ack',{outcome,before:true});await head.clickText('以普通成员身份继续');await until(()=>head.evaluate('!!window.case33.release'))
++      await role(next,H,'appoint');await transfer(next,H);await spaPage(head);await choose(head,B);await ask(head);await confirm(head);await home(head);await focusLink(head)
++      await head.evaluate('window.case33.release()');await pause(180)
++      await record(`旧ack跨head周期晚${outcome}不阻塞新交接/不回登录/不夺焦点`,await head.evaluate("location.pathname==='/management' && document.activeElement.getAttribute('href')==='/management/servers' && !document.querySelector('dialog[open]') && document.querySelector('main').innerText.includes('普通管理员')"))
++      await restore(head);await transfer(next,H);await page(head)
++    }
++    // P12转P09的导航核实仍悬挂时又真正降级/撤销：最新提醒不能被旧导航吞掉。
++    await choose(head,B);await ask(head)
++    await head.evaluate("window.raw33=window.fetch;window.routeRace33={written:false,contexts:0};window.fetch=async(...a)=>{const u=String(a[0]);const r=await window.raw33(...a);if(u==='/api/management/head/transfer'&&a[1]?.method==='POST')window.routeRace33.written=true;if(u==='/api/auth/context'&&window.routeRace33.written&&++window.routeRace33.contexts===2)return new Promise(resolve=>{window.routeRace33.release=()=>resolve(r)});return r}")
++    await confirm(head);await until(()=>head.evaluate('!!window.routeRace33.release'))
++    await role(next,H,'demote')
++    expect((await next.api(`/api/management/members/${H.account_id}/revoke`,{})).status===200,'真实撤销原H')
++    await head.evaluate("window.dispatchEvent(new Event('focus'))")
++    await until(()=>head.evaluate("!document.querySelector('a.navigation[href=\"/servers\"]')"))
++    // 上述无导航也可能是checking，待最新context确已返回后再释放旧guard。
++    await until(()=>head.evaluate('window.routeRace33.contexts>=3'));await pause(120)
++    await head.evaluate('window.routeRace33.release()')
++    await until(()=>head.evaluate("location.pathname==='/login' && document.querySelector('dialog[open]')?.innerText.includes('成员资格已撤销')"))
++    await record('交接后P09导航悬挂期间再降级撤销仍进入准确P01提醒',await head.evaluate("!document.querySelector('a.navigation[href=\"/management\"]') && !document.querySelector('table')"))
++    await restore(head)
++    const application=(await head.api('/api/me/membership-application')).body.data.application
++    expect((await head.api('/api/me/membership-application',{platform_account:'Head14',research_group:'虚构交接导航重审',expected_version:application.version})).status===200,'原H真实重申')
++    expect((await next.api(`/api/management/members/applications/${H.account_id}/review`,{decision:'approved',expected_version:application.version+1,reason:''})).status===200,'原H真实重审')
++    await role(next,H,'appoint');await transfer(next,H);await page(head)
++    // 最终由UI明确交接；旧页直入及pageshow仍只到许可P09；最新B用于重启。
++    await choose(head,B);await ask(head);await confirm(head);await home(head)
++    await head.navigate('/management/administrators');await home(head);await head.evaluate("window.dispatchEvent(new Event('pageshow'))");await home(head)
++    await record('失head旧P12直入/pageshow均到许可P09',!await head.evaluate("!!document.querySelector('table') || !!document.querySelector('dialog[open]')"))
++    await page(next);await next.screenshot('new-head-current');await head.screenshot('old-head-admin-current')
++    await save('final-state',await snapshot('final-third-connection'))
++    await save('results',{passed:true,version,viewport:'1280x720 CSS/100%;1440/900/640',checks,real_appointment_demotion_transfer:true,original_sessions:true,real_mail_attempts:0,human_acceptance:null})
++  }
++}catch(error){for(let i=0;i<browsers.length;i++){try{await browsers[i].screenshot('failure');await save('failure-page-'+i,await browsers[i].evaluate('({url:location.pathname,text:document.body.innerText})'))}catch{}}throw error}
++finally{for(const b of browsers.reverse())await b.close()}
+diff --git a/scripts/verify_head_transfer_manual_preflight.py b/scripts/verify_head_transfer_manual_preflight.py
+--- /dev/null
++++ b/scripts/verify_head_transfer_manual_preflight.py
+@@ -0,0 +1,28 @@
++"""只读预检新人工副本：版本、初始身份、真实终态和Edge入口；不任命、不代填人工。"""
++import argparse
++import json,shutil,subprocess,sys
++from pathlib import Path
++from head_transfer_manual import workspace,own_process,fingerprint
++from verify_head_transfer_runtime import state
++from verify_bootstrap_runtime import clean_env
++from verify_runtime import ROOT,flags
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True,type=Path);a=p.parse_args()
++    output=a.output.resolve();output.mkdir(parents=True,exist_ok=False)
++    path=workspace();process=own_process(path)
++    if not process:raise RuntimeError('先启动已核对的3.3人工副本')
++    before=state(path)
++    assert before['accounts'][1]['management_role']=='member' and len(before['head'])==1
++    command=[shutil.which('node'),'scripts/verify_head_transfer_edge.mjs',f'http://127.0.0.1:{process["port"]}',str(output/'edge'),str(path),sys.executable,'--preflight']
++    with (output/'command.log').open('w',encoding='utf-8') as stream:r=subprocess.run(command,cwd=ROOT,env=clean_env(),stdout=stream,stderr=subprocess.STDOUT,**flags())
++    assert r.returncode==0,'详见独立command.log'
++    assert state(path)==before
++    (output/'results.json').write_text(json.dumps(dict(passed=True,workspace=str(path),business_unchanged=True,unappointed=True,
++        fingerprints={folder:fingerprint(path,folder) for folder in ['backend/app','backend/migrations','frontend/dist']},
++        human_checks=[],human_acceptance=None,real_mail_attempts=0),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('人工副本机器预检通过，版本一致，仍未任命/交接、乙待审、双方三类登记保持；本人检查结果空。')
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/verify_head_transfer_runtime.py b/scripts/verify_head_transfer_runtime.py
+--- /dev/null
++++ b/scripts/verify_head_transfer_runtime.py
+@@ -0,0 +1,71 @@
++"""3.3新虚构副本：真实CLI/API、双方三类登记、两模式稳定Edge和最新head重启。"""
++import argparse
++from datetime import datetime,timezone,timedelta
++import hashlib,json,shutil,sqlite3,subprocess,sys
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from verify_runtime import ROOT,free_port,run,server,wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_review_runtime import clone,isolated_app,checked_workspace,NAMES
++from verify_shared_server_plans_runtime import actor
++from verify_usage_registration_runtime import serve
++from verify_administration_demotion_runtime import state
++
++
++def setup_extra(workspace):
++    app=isolated_app(workspace,'development');private=json.loads((workspace/'private-login.json').read_text(encoding='utf-8'))
++    head,post=actor(app,NAMES[0],private['password'])
++    for i in [1,3,4]:post(f'management/members/applications/{private["accounts"][i]["account_id"]}/review',dict(decision='approved',expected_version=1,reason=''))
++    servers=[post('management/servers',dict(name=name,description='3.3明确虚构，不连接AutoDL'))['server'] for name in ['虚构3.3交接服务器','虚构3.3其他服务器']]
++    sid=servers[0]['id'];_,own=actor(app,NAMES[1],private['password']);records={}
++    for label,write in [('head',post),('target',own)]:
++        ended=write(f'servers/{sid}/registrations',dict(estimate_kind='unknown',expected_end_at=None))['registration'];write(f'registrations/{ended["id"]}/end',{})
++        closed=write(f'servers/{sid}/registrations',dict(estimate_kind='unknown',expected_end_at=None))['registration'];records[label]={'self':ended,'server_disabled':closed}
++    post(f'management/servers/{sid}/disable',dict(expected_version=1));post(f'management/servers/{sid}/enable',dict(expected_version=2))
++    for label,write in [('head',post),('target',own)]:records[label]['open']=write(f'servers/{sid}/registrations',dict(estimate_kind='unknown',expected_end_at=None))['registration']
++    (workspace/'transfer-targets.json').write_text(json.dumps(dict(accounts=private['accounts'],servers=servers,records=records),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('3.3新虚构前置：真实注册/申请、CLI唯一head、审核/清单/双方三类登记；尚未任命或交接。')
++
++
++def prepare(workspace,output):
++    clone(workspace,output)
++    run([sys.executable,str(Path(__file__).resolve()),'--setup-extra','--workspace',str(workspace)],workspace,clean_env(),output,'transfer-extra-apis')
++
++
++def verify(output):
++    output.mkdir(parents=True,exist_ok=False);results=[]
++    for mode in ['demo','development']:
++        local=output/mode;local.mkdir()
++        with TemporaryDirectory(prefix='review-isolated-transfer-',dir=ROOT/'.analysis') as temporary:
++            workspace=Path(temporary)/'review-isolated-app';prepare(workspace,local)
++            env=clean_env();port=free_port();command=[sys.executable,str(Path(__file__).resolve()),'--serve','--workspace',str(workspace),'--mode',mode,'--port',str(port)]
++            before=state(workspace);edge=[shutil.which('node'),str(ROOT/'scripts/verify_head_transfer_edge.mjs')]
++            for restarting in [False,True]:
++                if restarting:after=state(workspace)
++                with server(command,workspace,env,local/('restart.log' if restarting else 'normal.log')):
++                    base=f'http://127.0.0.1:{port}';wait_url(base+'/api/system/status')
++                    def browser_round(url):
++                        run(edge+[url,str(local/'edge'),str(workspace),sys.executable]+(['--restart'] if restarting else []),ROOT,env,local,'edge-restart' if restarting else 'edge')
++                    if mode=='development':
++                        vite_port=free_port();env['BACKEND_PORT']=str(port)
++                        with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,local/('vite-restart.log' if restarting else 'vite.log')):
++                            base=f'http://127.0.0.1:{vite_port}';wait_url(base);browser_round(base)
++                    else:browser_round(base)
++                if restarting:assert state(workspace)==after
++            results.append(dict(mode=mode,before=before,after=after,restart_persistent=True,edge=json.loads((local/'edge/results.json').read_text(encoding='utf-8'))))
++    result=dict(observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),baseline=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),python=sys.version,sqlite=sqlite3.sqlite_version,
++        locks={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in ['uv.lock','frontend/package-lock.json']},modes=results,real_mail_attempts=0,personal_database_used=False,human_acceptance=None,independent_review=None)
++    (output/'results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('3.3两模式真实交接/归属周期/原会话/旧响应及焦点、最新head同库重启通过。')
++
++
++if __name__=='__main__':
++    sys.stdout.reconfigure(encoding='utf-8');p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--output',type=Path);p.add_argument('--workspace',type=Path);p.add_argument('--setup-extra',action='store_true');p.add_argument('--serve',action='store_true')
++    p.add_argument('--mode',choices=['demo','development'],default='demo');p.add_argument('--port',type=int);p.add_argument('--snapshot-output',type=Path)
++    a=p.parse_args()
++    if a.setup_extra:setup_extra(checked_workspace(a.workspace))
++    elif a.serve:serve(checked_workspace(a.workspace),a.mode,a.port)
++    elif a.snapshot_output:a.snapshot_output.write_text(json.dumps(state(checked_workspace(a.workspace)),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    elif a.output:verify(a.output.resolve())
++    else:p.error('指定新输出或隔离worker参数')

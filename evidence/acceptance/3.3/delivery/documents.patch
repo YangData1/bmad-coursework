@@ -1,0 +1,226 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,13 @@
++# 当前：故事3.3开发自检交付review，待独立评审及本人验收
++
++当前head可向另一现有有效admin普通确认交接；D-112目标快照/head版本及当前登录在锁后复核，只更新固定slot1归属及version+1。成功新B唯一在任，原H仍admin，双方原登录/资格/资料/登记保留；失败原人留任。P12/原会话导航、未知有权核对、悬挂晚响应/旧ack及焦点、真实角色/资格/归属周期与完整F7接续完成。无迁移/规则/锁/依赖改变。
++
++后端相关390通过（含新增100及NFR-2三类30轮）；全后端1099仅收集，709本轮未重跑、Git六项未执行。前端619/最终构建、两模式交接各19组/各自重启、实际后退共享各4组、原角色焦点34总组/旧ack各9组/降级各16组/改密及重启回归通过。原失败、工具修正及导航提醒遗漏的修前bundle/修后证据完整保留。
++
++[逐AC报告](evidence/acceptance/3.3/report.md)、[准确执行范围](evidence/acceptance/3.3/verification-summary.json)、[完整差异与新增源码/指纹](evidence/acceptance/3.3/delivery/manifest.json)、[新空白聊天独立评审请求](evidence/acceptance/3.3/independent-review-request.md)、[三项一批本人指南](evidence/acceptance/3.3/manual-check-guide.md)、[后续全系统清单](evidence/acceptance/3.3/system-verification-checklist.md)。新人工副本版本及角色/双方三类登记预检通过，未任命/交接且已停止；本人0/18、接受空，原生review/规格in-review，累计仍19条149点。
++
++Git六项/D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及全系统后续继续；实验A观察至北京时间2026-12-07 19:56:03，不提前结算。无子agent/个人库或凭据/真实邮件/AutoDL/Git暂存提交推送，不关闭史诗/冲刺/回顾/项目，不自动执行全系统收尾。以下原记录保留其历史时点。
++
+ # 当前：故事3.2已明确接受并done，累计19条149点
+ 
+ A在逐AC最终验收汇总后明确“接受故事3.2”（D-218）。M01—M15及M13分段补查完成，原评审round-02已独立关闭R32-01，新增待修产品问题0项；首评需修改/open及全部失败、澄清、补查原件保留。原生/规格done，本故事13点，累计19条149点；第二轮接受9条81点，剩3.3一条13点，仍backlog且未开始。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及真实交接/归属周期/E1-R4余段/完整F7/最终全系统义务继续。实验A仍观察至北京时间2026-12-07 19:56:03，不提前结算。当前甲ID2 active/member、auth_version1、demotion_seq2，登记5/version1未结束；长资料ID4在补查明确任命后取消降级，仍admin/demotion_seq0，唯一head ID1/version1保持。虚构副本已停服、数据库保留；仅文档状态收口，源码/构建/规则/迁移/锁/Git索引保持。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不自动关闭史诗/冲刺/回顾。
+diff --git a/_bmad-output/implementation-artifacts/epic-3-context.md b/_bmad-output/implementation-artifacts/epic-3-context.md
+--- a/_bmad-output/implementation-artifacts/epic-3-context.md
++++ b/_bmad-output/implementation-artifacts/epic-3-context.md
+@@ -55,3 +55,12 @@
+ E1-R4任命和降级真实联动已完成适用验收；真实head交接及归属周期仍留3.3，本次接受不自动授权3.3。
+ 
+ [接受收口](../../evidence/acceptance/3.2/closeout.md)、[接受决定](../../evidence/acceptance/3.2/acceptance-decision.json)。
++
++
++## 当前开发状态（2026-12-04，D-219）
++
++3.3完整实施规格已由A明确批准并继续，本次仅3.3。原子交接/失败留任/原H仍admin、真实角色/资格/归属周期、双方原会话/三类登记/完整F7/E1-R4及并发/回滚/旧页未知焦点/最新head重启开发自检完成。相关后端390/前端619/最终构建、两模式及相关回归通过；1099仅收集，不冒称全量。
++
++3.3原生review/规格in-review；独立评审、本人0/18及接受空，累计接受19条149点保持，3.3的13点未接受。新人工副本最终版本预检一致、未任命/交接且已停止，旧失败/修前修后证据保留。Git六项/D22-01、O26-01、R1—R3、实验A至北京时间2026-12-07 19:56:03及全系统后续保持；不关闭史诗/冲刺/项目，不执行Git暂存提交推送或全系统收尾。以上先前backlog/只授权3.1等为历史时点。
++
++[3.3逐AC报告](../../evidence/acceptance/3.3/report.md)、[后续全系统清单](../../evidence/acceptance/3.3/system-verification-checklist.md)、[独立评审交接](../../evidence/acceptance/3.3/independent-review-request.md)。
+diff --git a/_bmad-output/implementation-artifacts/spec-3-3-transfer-head.md b/_bmad-output/implementation-artifacts/spec-3-3-transfer-head.md
+--- /dev/null
++++ b/_bmad-output/implementation-artifacts/spec-3-3-transfer-head.md
+@@ -0,0 +1,127 @@
++---
++title: '3.3 向现有有效管理员移交唯一主管理员职责'
++type: 'feature'
++created: '2026-12-04'
++status: 'in-review'
++route: 'dispatch'
++review_loop_iteration: 0
++story_key: '3-3-向现有有效管理员移交唯一主管理员职责'
++baseline_commit: 'f67f00e97d501a09cc03d481ede99f36df998a75'
++baseline_branch: 'main'
++context:
++  - 'AGENTS.md'
++  - '_bmad-output/project-context.md'
++  - '_bmad-output/planning-artifacts/epics.md'
++  - '_bmad-output/implementation-artifacts/sprint-2-plan-v1.1.md'
++---
++
++<frozen-after-approval reason="用户批准后锁定意图">
++
++## Intent
++
++实施正式故事3.3全部17项AC：当前唯一主管理员H在P12选择另一现有有效管理员B，核对双方后普通确认交接。成功B唯一在任，H仍为admin；失败H留任，双方原账号、会话、成员能力、资料和登记保持。
++
++## Boundaries & Constraints
++
++沿D-112快照及既有表。短BEGIN IMMEDIATE后核验当前操作者auth_version/active/admin、slot=1确指本人、head.version及目标原ID/非本人/active/admin/revocation_seq/demotion_seq；只UPDATE唯一归属account_id及version+1，同事务一次提交或回滚。无权先401/403；有权但旧快照409，不存在404，输入422，忙碌503。双方management_role仍admin，其他业务数据不变。
++
++P09→P12同页处理；弹窗展示双方原账号/已核对关联、目标资格、前后角色、保留影响和无单方撤回权；取消无写。成功后H更新身份导航并移至P09，原会话仍可P10/P11及本人业务；B核实取得P12。交接不触发降级/撤销/改密提醒，不强制重登。
++
++未知提交先核实本人context；仍head才能读P12，已admin只核对许可事实，不从当前状态倒推超时经过。不重放POST、不补套新快照；旧响应/旧finally不得回填、倒退权限、锁住新操作或夺走后续焦点。接续R31-01/R32-01及旧提醒ack保护。
++
++仅3.3，顺序无子agent，虚构隔离库/MockSMTP，不读个人库/凭据、不真实发信或操作AutoDL。不增迁移、版本体系、审批、邮件、历史/撤回页；不改规则或Git索引、不提交推送。自检后review，独立评审及人工接受留空，接受量19条149点不变。Git六项/D22-01/O26-01/R1—R3继续，实验A至北京时间2026-12-07 19:56:03，不提前结算。
++
++## I/O & Edge-Case Matrix
++
++| 场景 | 输入/状态 | 结果与错误处理 |
++| --- | --- | --- |
++| 确认/取消 | H当前在任、B现有active/admin、旧页原快照 | 取消无POST；合法确认仅归属/version改变，响应只含本次授权的明确结果 |
++| 无效/失权/周期 | 自交接、非admin、旧head版本或目标序号、旧登录 | 401/403/409/404/422分别反馈，零业务写入及无权数据 |
++| 竞争/中断 | 两交接、交接与任免/改密、替换前后故障、锁超时 | 锁后重验；最多一次转移、共同回滚或503，不撤回已合法提交结果 |
++| 旧页/未知 | 丢响应、目标切换、悬挂GET/POST/ack及晚回包 | 先context再有权读取，旧内容清理/当前操作不阻塞、不重放、不抢焦点 |
++
++</frozen-after-approval>
++
++## Code Map
++
++- `backend/app/{api,services,data}/administration.py`：现有任命/降级已核验五项快照；复用target_snapshot、head_snapshot、require_scope、transaction，增加交接服务和单次UPDATE数据操作。API使用独立head blueprint并在`backend/app/__init__.py`注册。
++- `frontend/src/administration.js`、`views/ManagementAdministratorsView.vue`：复用目标快照、operation/epoch/owner/pending及普通dialog。现accept要求head仍为owner，不能直接用它接收交接成功；单独校验交接结果并核实当前身份。
++- `frontend/src/App.vue`、`router.js`、`views/ManagementHomeView.vue`：现生命周期会核实身份，但只自动处理匿名/三类提醒；补已失head旧P12去P09及准确成功/未知反馈。更新角色摘要和交接入口说明，不损害许可普通管理。
++- `frontend/src/auth.js`、`api.js`、`action-focus.js`：沿已接受身份代次/所见签名ack、operation归属及用户活动保护；必要变更须验证全部受影响路径，不能新增权限版本或取消旧安全断言。
++- `backend/tests/test_administration*.py`、`test_server_correction_concurrency.py::overlap`：复用真实任命/降级helper及独立连接真实取锁等待、trace与第三连接核对；`test_administration_demotion_continuity.py`的交接未交付404断言须随新入口更新为当前权限拒绝。
++- `scripts/verify_administration_demotion_runtime.py`、`administration_demotion_manual.py`及现有Edge/CDP工具：借用隔离克隆、真实CLI/API、版本预检及限定PID启停机制；新3.3入口/输出，不复制旧故事结果、不操作旧人工库。
++
++## Tasks & Acceptance
++
++**Execution:**
++
++- [x] `backend/app/{api,services,data}/administration.py`、`backend/app/__init__.py`：新增`POST /api/management/head/transfer`；JSON仅目标account_id及现有五项expected快照，拒绝多余字段/query；授权、业务、参数化UPDATE分层，结果在提交后返回。
++- [x] `frontend/src/administration.js`、`views/ManagementAdministratorsView.vue`：增加有效admin交接入口、双方确认/取消、校验提交结果及未知核对；保留任命/降级及悬挂/晚响应/焦点隔离。
++- [x] `frontend/src/App.vue`、`router.js`、`views/ManagementHomeView.vue`及必要身份共用入口：当前角色摘要、原H安全去P09、B原会话取得P12；成功/未知提示不携带后续无权读取的数据。
++- [x] 新`backend/tests/test_head_transfer.py`、`test_head_transfer_concurrency.py`、`test_head_transfer_continuity.py`：逐AC权限/NFR、快照、真实取锁竞争/两序/回滚、归属与资格周期、三类登记/身份维护/F7/重启；同步受影响原测试。
++- [x] 新`frontend/tests/head-transfer.test.js`、`head-transfer-pending.test.js`及适用原测试：确认/取消、真实auth模型、目标切换、核实恢复、丢响应/悬挂/晚成功失败、权限不倒退、旧ack及焦点。
++- [x] 新`scripts/verify_head_transfer_runtime.py`、`verify_head_transfer_edge.mjs`、`head_transfer_manual.py`：独立虚构环境及真实前序API，两模式Edge/各自重启、长文本/键盘/窄窗、旧P12/共享/提醒在途和真实管理/本人业务；新人工副本预检后限定停服。
++- [x] 新`scripts/run_head_transfer_check.py`、`capture_head_transfer_delivery.py`：日志/命令/源码指纹、失败修复重测历史，真实基线完整差异含新增全文；17份既有排除项/规则/锁/迁移/索引保护，不递归ZIP或重复大封存。
++- [x] `evidence/acceptance/3.3/`、本规格、`README.md`、`sprint-status.yaml`、`epic-3-context.md`、`evidence/sprints/sprint-2/progress.md`：逐AC证据、执行/仅收集/复用分列、后续全系统清单、三项一批人工指南及新独立评审请求；仅自检就绪后in-review/review。
++
++下表为执行索引，全部细节仍以`epics.md:3909`正式3.3原文为准，不缩减AC。
++
++| AC | Given / When / Then |
++| --- | --- |
++| 01 | Given H在任及真实任命B；When同页选B/打开/取消/确认；Then双方可识别、影响明确，取消无写、不串目标。 |
++| 02 | Given当前前置匹配；When交接提交；Then slot=1恰一行指B/version+1，全量账号/资料/服务器/登记及双方序号凭据不变，GET不写。 |
++| 03 | Given本人/非active/admin/缺失/旧前置；When直请求或旧页提交；Then准确拒绝、H留任、零写，新动作需刷新明确确认。 |
++| 04 | Given敏感数据及head正对照/各无权身份；When直读写、伪造或缺错CSRF；Then当前授权/白名单有效、拒绝零泄露，原H合法admin读取保留。 |
++| 05 | Given真实交接及双方原会话；When核实并实际任免/普通管理；ThenB取得head/P12、H无head权但P10/P11/成员可用，去P09、不强制重登或假降级提醒。 |
++| 06 | Given B当前head；When直接降级/撤销/删除归属、bootstrap或重启；Then唯一合法指向受保护，启动不覆盖回H，缺失/无效归属拒正常服务。 |
++| 07 | Given独立客户端连接同库同head版本；When向同/异目标同时交接；Then仅一次提交、后者403、版本只+1，第三连接核对角色/登记，无BUSY假通过。 |
++| 08 | Given真实H→B→H及旧任免/交接；When任免与交接两序重叠及回任后重放；Then先合法结果保留、失权403、回任旧版本409，不能单方撤回。 |
++| 09 | Given真实降级B与向B交接；When两序取锁提交；Then降级先使交接409且H留任，交接先使旧降级403且B受保护，提醒仅实际降级分支。 |
++| 10 | Given B降级→撤销→重申/重审→再任命，另只维护资料/邮箱/密码；When旧/新快照交接；Then周期旧请求409、新明确确认可成，仅身份维护不剥夺资格角色/改稳定ID。 |
++| 11 | Given H真实改密及双方普通管理/本人写入；When各与交接两序等待；Then旧登录401且未交接或先合法交接保持；普通管理/本人前置有效仍可保存，不依赖head版本。 |
++| 12 | Given双方真实未结束/self/server_disabled及他人数据；When交接后读取/本人创建更新结束/越权；Then原三类全字段保持、本人合法变化/唯一规则有效，他人拒绝、终态不重开。 |
++| 13 | Given H离组；When先直接降级/撤销、再交接→降级→另行撤销及重审；Then越步拒绝、B保持head，H逐步失对应权限且资料登记保留，重审仅member。 |
++| 14 | Given替换前/替换后提交前故障及真实持锁超时；When交接失败；Then原归属/version与所有业务完整回滚，503区别未知，不自动重试或bootstrap掩盖。 |
++| 15 | Given丢响应/切目标/旧P12角色共享晚响应；When先context再当前有权核对；Then不倒推经过/不重放、不越权读候选、不回填倒退或阻塞新操作，失败可重试。 |
++| 16 | Given记录版本稳定Edge、1280×720/100%、1440和窄窗及长资料；When键盘/Tab/Escape确认取消及角色更新；Then焦点/背景隔离/完整文字/可达性符合UX，旧收尾不夺焦点，no-store及无敏感持久存储。 |
++| 17 | Given真实前序业务；When两模式完整F7及重启、全部竞争异常联动；Then最新唯一head持久、双方保留边界和第三连接结果对应，E1-R4交接补齐；全系统仍另验。 |
++
++## Implementation Notes
++
++2026-12-04用户明确批准并继续、保留完整规格；批准前重读与规划指纹一致，冻结意图保持。顺序直接实施，用户禁止子agent/Git暂存优先于技能默认派发及暂存步骤。
++
++## Spec Change Log
++
++## Review Triage Log
++
++## Design Notes
++
++无待用户裁决的需求空白；使用完整dispatch规格覆盖单一交接目标的跨层影响。现有结构足够，无迁移、删除、部署或外部副作用。具体接口稳定code及安全结果提示在实现中一致细化；不增加用户步骤。
++
++成功响应与后续当前身份核实须分开：只有本次明确提交结果能展示双方变更；当前context只证明当前权限。原H已无head时不得通过重读候选补全未知结果。公共路由/身份调整须覆盖原ack、降级/撤销/改密及普通管理旧页。
++
++## Verification
++
++- 根目录`.venv/Scripts/python.exe -m pytest -v -s --ignore=backend/tests/test_git_checkout.py`：先专项再按影响完成必要后端回归；保留Git六项/D22-01未执行，不把收集数或分批重复相加称一次全量。NFR-2三类30轮按登记/共用授权影响选择复用或重测，交接竞争不能替代。
++- 空npm配置/独立缓存执行`npm.cmd --prefix frontend test`及`npm.cmd --prefix frontend run build`；先新增模型及适用旧集，公共身份/路由改动覆盖原降级/ack、撤销/改密/登录退出及管理/共享旧页；每次记录实际版本与指纹。
++- 独立请求/连接、屏障/取锁trace、第三连接核对并发交接、任免/降级/改密及普通管理七类/本人三类两序；资格和归属周期全部走真实API，故障注入只制造异常不伪造业务联动。
++- 两模式真实Edge及各自重启，实际DOM/键盘/焦点、后退切回、悬挂/晚成功失败、结果不明、新身份/新操作不受旧请求阻塞；R31-01和R32-01适用边界接续，失败/修复/重测各留新标签。
++- R1每批最多三项且写目录/窗口/账号角色/动作/预期/差异反馈；R2新人工副本核对源码构建/角色/三类登记/启停、补查说明影响及复用；R3新空白独立评审聊天给绝对目录/参与关系/完整提示和返回本聊天位置。人工/独立结论不预填。
++- 汇总FR-1—15、NFR-1/2、E1-R1—R4、F1—F7、运行/恢复/复现和外部价值义务，逐项链接已执行、可复用、待补验、未决证据，形成后续全系统验证清单；本故事通过不自动关闭全系统/史诗/冲刺。
++
++## 规划核对记录
++
++完整读取根AGENTS.md/规则主文、正式epics故事3.3/D-112/113及E1-R4、PRD、架构/技术/验证/运行、DESIGN/EXPERIENCE，第二轮计划/R1—R3、3.2规格/接受及R32-01独立复验；原始契约优先于旧缓存。用户禁止子agent、Git写入及个人环境操作优先于技能默认步骤。
++
++HEAD与本地origin/main均为f67f00e97d501a09cc03d481ede99f36df998a75/main，标题feat: demote administrators while retaining member access；未联网核验远端服务。开始时跟踪/暂存无差异，17份未跟踪文件均在用户指定四组排除内。索引、298份现有源码、181份保护文件及排除项原字节摘要见`evidence/acceptance/3.3/before-state.json`。本阶段只新增规格/核对记录，产品未改、产品测试未执行、原生3.3仍backlog；等待规格检查点。
++
++
++## 开发自检交接（2026-12-04）
++
++已按完整规格顺序实现；新增head-transfer-result.js只保存本次原操作者的内存文字，并把当前确认焦点交给许可P09，后续用户活动/生命周期/换账号取消焦点意图。无新角色/登录版本或持久记录。
++
++最终后端相关390通过（新增100＋既有290），NFR-2三类30轮在同次执行内；1099仅收集，其他709本轮未重跑，Git六项未执行。前端619/最终构建、最终两模式各19组及各自重启、真实后退/共享晚响应各4组、原角色焦点34总组/旧ack各9组/降级各16组及重启/改密两模式及重启通过。计数/执行谱系见[验证汇总](../../evidence/acceptance/3.3/verification-summary.json)。
++
++保留首轮91通过/7工具断言失败、两轮Edge工具失败及已复现的导航最新提醒遗漏；修前旧bundle与修后最终两模式均留证。没有把顺序自检写成独立评审。新人工副本最终版本预检匹配、未任命/交接、双方三类登记保持，已限定停服；本人0/18/接受空。
++
++按用户明确要求止于review/in-review，不执行技能默认评审子agent、自动done或Git暂存。新空白聊天独立评审及三项一批指南已交接；19条149点、R1—R3、Git六项/D22-01/O26-01和实验A原截止保持，后续全系统清单不触发全系统收尾。
+diff --git a/_bmad-output/implementation-artifacts/sprint-status.yaml b/_bmad-output/implementation-artifacts/sprint-status.yaml
+--- a/_bmad-output/implementation-artifacts/sprint-status.yaml
++++ b/_bmad-output/implementation-artifacts/sprint-status.yaml
+@@ -36,7 +36,7 @@
+ # Project instructions require sequential work and human acceptance before done.
+ 
+ generated: "11-22-2026 17:51"
+-last_updated: "12-04-2026 18:22"
++last_updated: "12-04-2026 19:53"
+ # 跟踪字段按原生工具使用北京时间；精确结束代理2026-11-30T23:25:25+08:00见首轮closeout。
+ project: "软件工程项目"
+ project_key: "NOKEY"
+@@ -70,7 +70,7 @@
+   epic-3: in-progress
+   3-1-任命有效成员为管理员并分担管理工作: done
+   3-2-降级管理员并立即收回管理权-保留成员能力: done
+-  3-3-向现有有效管理员移交唯一主管理员职责: backlog
++  3-3-向现有有效管理员移交唯一主管理员职责: review
+   epic-3-retrospective: optional
+ 
+ action_items:
+@@ -190,3 +190,8 @@
+ # 2026-12-04 D-218：3.2本人15/15及M13补查、原评审关闭R32-01、最终汇总后明确接受，done。
+ # 累计19条149点，第二轮9条81点；只剩3.3/13点backlog。史诗/回顾/冲刺未关闭。
+ # Git六项/D22-01/O26-01/R1—R3和未来交接/全系统义务保持；实验A至2026-12-07 19:56:03 +08:00继续观察。
++
++# 2026-12-04 D-219：3.3完整规格获批准、顺序无子agent开发自检送review。
++# 后端相关390/新增100、前端619/构建、两模式交接19组及重启/后退共享/焦点提醒改密回归通过；1099仅收集，Git六项未执行。
++# 独立评审/本人0/18/接受空；累计19条149点，R1—R3/D22-01/O26-01及实验A原观察截止保持。
++# 不暂存提交推送，不关闭史诗/冲刺/回顾/项目或执行全系统收尾。证据evidence/acceptance/3.3/report.md。
+diff --git a/decision-log.md b/decision-log.md
+--- a/decision-log.md
++++ b/decision-log.md
+@@ -1972,3 +1972,12 @@
+ - **结果及边界**：A在逐AC最终验收汇总后明确“接受故事3.2”（D-218）。M01—M15及M13分段补查完成，原评审round-02已独立关闭R32-01，新增待修产品问题0项；首评需修改/open及全部失败、澄清、补查原件保留。原生/规格done，本故事13点，累计19条149点；第二轮接受9条81点，剩3.3一条13点，仍backlog且未开始。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及真实交接/归属周期/E1-R4余段/完整F7/最终全系统义务继续。实验A仍观察至北京时间2026-12-07 19:56:03，不提前结算。当前甲ID2 active/member、auth_version1、demotion_seq2，登记5/version1未结束；长资料ID4在补查明确任命后取消降级，仍admin/demotion_seq0，唯一head ID1/version1保持。虚构副本已停服、数据库保留；仅文档状态收口，源码/构建/规则/迁移/锁/Git索引保持。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不自动关闭史诗/冲刺/回顾。
+ - **证据**：[接受决定](evidence/acceptance/3.2/acceptance-decision.json)、[接受收口](evidence/acceptance/3.2/closeout.md)、[逐AC原汇总](evidence/acceptance/3.2/manual-session-01/final-acceptance-summary.md)、[本人结果及差异](evidence/acceptance/3.2/manual-session-01/manual-results.md)、[原评审独立复验](evidence/reviews/3.2/round-02/report.md)。等待接受/null及原失败记录不回填，本次决定另存。
+ - **真实性**：本次仅文档状态收口及指纹/停服核对，不重跑同字节测试。开发995全套/64专项/去重999与最终999仅收集、首评实际999全量、第二轮同字节复用分别保留。复验前端583/构建、两模式Edge/重启及精确悬挂/改密证据沿原报告；普通人工点击不冒称时序竞争，缺测CSS尺寸/工时不补造；接受不等同全系统、教师门禁或外部价值。
++
++
++## D-219 2026-12-04 批准3.3完整实施规格并开发自检交付review
++
++- **用户原话**：“1. 批准并继续，保留完整规格”；未另述理由。批准前重读磁盘规格与规划指纹一致，冻结意图原字节保持。
++- **时刻**：批准后工具观测2026-12-04T18:56:20.729127+08:00，仅记录代理，不是消息精确时刻或个人工时；交接观测2026-12-04T19:53:03.238241+08:00。
++- **实施与验证事实**：基线f67f00e97d501a09cc03d481ede99f36df998a75/main，顺序无子agent，仅3.3。真实唯一交接/目标与归属快照、原H仍admin/双方保留、完整F7与周期/竞争/回滚/旧页/未知/焦点接续；后端相关390、前端619/构建、最终两模式各19组及各自重启和相关回归通过。1099仅收集，不改称全量；Git六项未执行。原工具失败及开发自检导航提醒遗漏的修前/修后证据保留。
++- **交接边界**：原生review/规格in-review，独立评审/本人0/18/接受空，累计19条149点保持；新人工副本匹配最终版本，未任命/交接、预检业务不变且限定停服。R1—R3/D22-01/O26-01及实验A原观察截止继续；全系统清单不等于全系统通过或收尾授权。
++- **证据**：[逐AC报告](evidence/acceptance/3.3/report.md)、[验证计数](evidence/acceptance/3.3/verification-summary.json)、[完整差异及指纹](evidence/acceptance/3.3/delivery/manifest.json)、[失败历史](evidence/acceptance/3.3/failure-history.json)、[独立评审请求](evidence/acceptance/3.3/independent-review-request.md)。无规则/规划/迁移/锁修改、个人库或凭据读取、真实SMTP/AutoDL或Git暂存提交推送，不自动关闭史诗/冲刺/项目。
+diff --git a/evidence/sprints/sprint-2/progress.md b/evidence/sprints/sprint-2/progress.md
+--- a/evidence/sprints/sprint-2/progress.md
++++ b/evidence/sprints/sprint-2/progress.md
+@@ -214,3 +214,12 @@
+ 第二轮10条94点已接受9条81点；累计19/20条149/162点，剩3.3/13点。首轮10条68点不重算，不据点数推工时/容量或自动开始交接。R1—R3按三项一批、版本/角色前置、独立复验和返回落实；M13确有澄清补查，不代评满意度/零重复或关闭改进行动。
+ 
+ 接受后首次显式时钟观测`2026-12-04T18:18:32+08:00`，非消息精确时刻。[接受决定](../../acceptance/3.2/acceptance-decision.json)、[收口](../../acceptance/3.2/closeout.md)、[逐AC原汇总](../../acceptance/3.2/manual-session-01/final-acceptance-summary.md)。原开发995/64/仅收集999、首评实际999全量及复验同字节复用不改写；本次不重跑产品套件。
++
++
++## 2026-12-04 故事3.3开发自检送review（D-219）
++
++A明确批准并继续、保留完整规格，基线f67f00e97d501a09cc03d481ede99f36df998a75/main。唯一交接只改slot1及version；真实任命/降级/撤销/交接与归属/资格周期、双方原会话/三类登记/普通管理与本人写入、完整F7/E1-R4、并发/回滚/旧页/未知/晚响应/焦点及最新head重启已自检。后端相关390（新增100、既有290，含NFR-2三类30轮）、前端619/最终构建、最终两模式各19组/重启及相关回归通过；1099仅收集，709未重跑，不冒称全量。原失败/工具修正和导航提醒遗漏修前bundle/修后证据保持。
++
++原生review/规格in-review、独立评审/本人0/18/接受空，累计19条149点、第二轮仍9条81点已接受，3.3的13点未接受。新人工副本最终版本/角色/双方三类登记预检通过，未任命/交接且已停止；指南三项一批及新空白聊天独立评审/返回位置明确。R1—R3效果不代评，仍in-progress。
++
++Git六项未执行/D22-01 medium/defer/open、O26-01 root-cause-unknown和全系统后续保持；实验A仍观察至北京时间2026-12-07 19:56:03。无子agent/个人库或凭据/真实邮件/AutoDL/规则改动/Git暂存提交推送，不自动关闭史诗/冲刺/回顾/项目或执行全系统收尾。入口：[逐AC报告](../../acceptance/3.3/report.md)、[全系统后续清单](../../acceptance/3.3/system-verification-checklist.md)、[完整差异](../../acceptance/3.3/delivery/manifest.json)。

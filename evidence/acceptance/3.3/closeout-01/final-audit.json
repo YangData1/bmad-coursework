@@ -1,0 +1,539 @@
+{
+  "observed_at": "2026-12-04T23:28:55.346110+08:00",
+  "scope": "3.3 explicit acceptance documentation and read-only audit; no product tests rerun",
+  "decision": "D-220",
+  "user_quote": "接受故事3.3",
+  "accepted": true,
+  "checks": {
+    "source_files": {
+      "checked": 318,
+      "unchanged": true,
+      "mismatches": []
+    },
+    "build_files": {
+      "checked": 3,
+      "unchanged": true,
+      "mismatches": []
+    },
+    "review_evidence": {
+      "checked": 149,
+      "unchanged": true,
+      "mismatches": []
+    },
+    "protected_files": {
+      "checked": 181,
+      "unchanged": true,
+      "mismatches": []
+    },
+    "existing_exclusions": {
+      "checked": 17,
+      "unchanged": true,
+      "mismatches": []
+    },
+    "original_acceptance_evidence": {
+      "checked": 528,
+      "unchanged": true,
+      "mismatches": []
+    },
+    "accepted_documents_and_original_summary": {
+      "checked": 12,
+      "unchanged": true,
+      "mismatches": []
+    },
+    "source_patch": {
+      "checked": 1,
+      "unchanged": true,
+      "mismatches": []
+    },
+    "baseline_document_patch": {
+      "checked": 1,
+      "unchanged": true,
+      "mismatches": []
+    },
+    "closeout_document_increment": {
+      "checked": 1,
+      "unchanged": true,
+      "mismatches": []
+    },
+    "git_identity": {
+      "head": "f67f00e97d501a09cc03d481ede99f36df998a75",
+      "branch": "main",
+      "index_sha256": "c6277c9f78824e0816a204345cc7b2f0942ff06cfb8c8ae396cad3354712349b",
+      "staged_empty": true
+    },
+    "diff_check": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "warning: in the working copy of '_bmad-output/implementation-artifacts/epic-3-context.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/__init__.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/api/administration.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/data/administration.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/services/administration.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_administration_demotion_continuity.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/App.vue', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/administration.js', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/router.js', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/views/ManagementAdministratorsView.vue', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/views/ManagementHomeView.vue', LF will be replaced by CRLF the next time Git touches it\n"
+    },
+    "increment_reverse_check": {
+      "command": [
+        "git",
+        "apply",
+        "--reverse",
+        "--check",
+        "evidence/acceptance/3.3/closeout-01/documents-increment.patch"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "document_increments": [
+      {
+        "path": "README.md",
+        "before_sha256": "3444628c1ec82c0d0628ad3e2aeb26701fd2f6fb0fff8a84c8a673b080d12ae9",
+        "after_sha256": "8f1fc70244c572b143a69ee909357013660ac55b63c7a51875b7ce17ed93ff6d",
+        "changed": true,
+        "append_only": false,
+        "prepend_only": true,
+        "contains_D220": true
+      },
+      {
+        "path": "_bmad-output/implementation-artifacts/spec-3-3-transfer-head.md",
+        "before_sha256": "217d22155bcb1f095d206be4c35e3ca8e39131ac7533e652a4abfa1f7673a931",
+        "after_sha256": "b6e7ebc207f73b2240a5a491902041d863562fdfdf9da418f49048eb8956f992",
+        "changed": true,
+        "append_only": false,
+        "prepend_only": false,
+        "contains_D220": true
+      },
+      {
+        "path": "_bmad-output/implementation-artifacts/sprint-status.yaml",
+        "before_sha256": "8fad784eb13c4dba6ea5a7e33028077018f52a23c8170dd43b509fd578983033",
+        "after_sha256": "9cd45c37c9fee610a304a43594216b420b4c319bbcdcada7553f8b4c15a5fc43",
+        "changed": true,
+        "append_only": false,
+        "prepend_only": false,
+        "contains_D220": true
+      },
+      {
+        "path": "_bmad-output/implementation-artifacts/epic-3-context.md",
+        "before_sha256": "52892b2be5640a2d8c59a66aaaeda723540a76bfa10e40fbb77ce5f442fd668f",
+        "after_sha256": "755cd1c3ca4780028989cd6f80add1ca3ecbf3488485348c148ce71fbb655d9e",
+        "changed": true,
+        "append_only": true,
+        "prepend_only": false,
+        "contains_D220": true
+      },
+      {
+        "path": "decision-log.md",
+        "before_sha256": "62c59a43c0e8d1176275a62b0822e3f7800e86c9d486ed125359e09341a69cb6",
+        "after_sha256": "505522cceeee8dff05fb1b94b5c5ee59a864ea24f65947cfaf0a7153dddf9ddb",
+        "changed": true,
+        "append_only": true,
+        "prepend_only": false,
+        "contains_D220": true
+      },
+      {
+        "path": "evidence/sprints/sprint-2/progress.md",
+        "before_sha256": "b97910f23e45b0f5fab5f71a2a10405deac21bd3c17a780664795ea08e974c94",
+        "after_sha256": "d26319842759cb5f583425110004fbbccbf04b95882d21f9710cc676ecdadbfc",
+        "changed": true,
+        "append_only": true,
+        "prepend_only": false,
+        "contains_D220": true
+      },
+      {
+        "path": "evidence/acceptance/3.3/manual-acceptance.md",
+        "before_sha256": "a389d39f070a7b170a257e7b295263f866594720733c84ffbc61697adbbdf8c8",
+        "after_sha256": "4b261646844486268dd4f24440365899ba3bede0b8ec75e6398ff49cce572a31",
+        "changed": true,
+        "append_only": true,
+        "prepend_only": false,
+        "contains_D220": true
+      },
+      {
+        "path": "evidence/acceptance/3.3/manual-session-01/PROGRESS.md",
+        "before_sha256": "5f043d8a55318857fbad88e1f107c69cd21c206ec3adabe134db3f0b6f4024a0",
+        "after_sha256": "6b02ffba43b2c7f48de11c0440e9fc5db2d97de6433d249b8817c30da6149808",
+        "changed": true,
+        "append_only": true,
+        "prepend_only": false,
+        "contains_D220": true
+      }
+    ],
+    "frozen_spec": {
+      "sha256": "b77356480b0cd1aeebc0681ff715ca3067034b847719a1710f1810f3ff3f630d",
+      "unchanged": true,
+      "status_done": true
+    },
+    "story_and_parent_status": {
+      "stories": 20,
+      "done": 20,
+      "epics_and_retrospectives": {
+        "epic-1": "in-progress",
+        "epic-1-retrospective": "optional",
+        "epic-2": "in-progress",
+        "epic-2-retrospective": "optional",
+        "epic-3": "in-progress",
+        "epic-3-retrospective": "optional"
+      },
+      "actions": [
+        "in-progress",
+        "in-progress",
+        "in-progress"
+      ],
+      "accepted_points": 162
+    },
+    "manual_environment": {
+      "workspace": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-head-transfer-manual-20261204T114420047567Z",
+      "source_build_match": true,
+      "business_snapshot_matches_batch06": true,
+      "business_snapshot_matches_before": true,
+      "process": null,
+      "port8033_not_listening": true,
+      "business_snapshot": {
+        "accounts": [
+          {
+            "id": 1,
+            "login_name": "Review_主管",
+            "login_key": "review_主管",
+            "email": "review-fictional-0@example.org",
+            "email_key": "review-fictional-0@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "member",
+            "revocation_seq": 1,
+            "demotion_seq": 1,
+            "created_at": 1796384661353,
+            "password_fingerprint": "86ed1f4ab873600fbcc5c0e51474339b0f09d6d5697e88afebf47fbfdcfce684"
+          },
+          {
+            "id": 2,
+            "login_name": "Review_甲",
+            "login_key": "review_甲",
+            "email": "review-fictional-1@example.org",
+            "email_key": "review-fictional-1@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "admin",
+            "revocation_seq": 0,
+            "demotion_seq": 0,
+            "created_at": 1796384661510,
+            "password_fingerprint": "55ba92e980199fbcadc7567e05a7d25a62aa22618faefb3aa66283c04b247dbe"
+          },
+          {
+            "id": 3,
+            "login_name": "Review_乙",
+            "login_key": "review_乙",
+            "email": "review-fictional-2@example.org",
+            "email_key": "review-fictional-2@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "none",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0,
+            "created_at": 1796384661680,
+            "password_fingerprint": "06a904e4643f125e3910fcbf3b3be7123ea6202ccb30aee59966a770457d41e5"
+          },
+          {
+            "id": 4,
+            "login_name": "Review_长资料",
+            "login_key": "review_长资料",
+            "email": "review-fictional-3@example.org",
+            "email_key": "review-fictional-3@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "admin",
+            "revocation_seq": 0,
+            "demotion_seq": 0,
+            "created_at": 1796384661833,
+            "password_fingerprint": "724346710b1727c5403e8a5c31391e00915b2ca18d27670b1b38fe3cd6ea8b0d"
+          },
+          {
+            "id": 5,
+            "login_name": "Review_普通管理员",
+            "login_key": "review_普通管理员",
+            "email": "review-fictional-4@example.org",
+            "email_key": "review-fictional-4@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 1,
+            "created_at": 1796384661987,
+            "password_fingerprint": "c01541891e61264cb3d3fa5e3d05da78c55b5a78262f82ddfceee6ac9525810e"
+          }
+        ],
+        "profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "Head14",
+            "platform_key": "Head14",
+            "research_group": "虚构管理组",
+            "version": 2,
+            "verified_by": 2,
+            "verified_at": 1796397436786
+          },
+          {
+            "account_id": 2,
+            "platform_account": "ReviewPlatform_A",
+            "platform_key": "ReviewPlatform_A",
+            "research_group": "虚构课题组甲",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796384662893
+          },
+          {
+            "account_id": 4,
+            "platform_account": "LongPlatform_长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号",
+            "platform_key": "LongPlatform_长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号",
+            "research_group": "明确虚构课题组完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796384662897
+          },
+          {
+            "account_id": 5,
+            "platform_account": "ReviewAdmin14",
+            "platform_key": "ReviewAdmin14",
+            "research_group": "虚构普通管理组",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796384662900
+          }
+        ],
+        "applications": [
+          {
+            "account_id": 1,
+            "proposed_platform_account": "Head14",
+            "proposed_research_group": "虚构管理组",
+            "status": "approved",
+            "reason": null,
+            "version": 6,
+            "reviewer_id": 2,
+            "submitted_at": 1796397427538,
+            "reviewed_at": 1796397436786
+          },
+          {
+            "account_id": 2,
+            "proposed_platform_account": "ReviewPlatform_A",
+            "proposed_research_group": "虚构课题组甲",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796384661603,
+            "reviewed_at": 1796384662893
+          },
+          {
+            "account_id": 3,
+            "proposed_platform_account": "ReviewPlatform_B",
+            "proposed_research_group": "虚构课题组乙",
+            "status": "pending",
+            "reason": null,
+            "version": 1,
+            "reviewer_id": null,
+            "submitted_at": 1796384661756,
+            "reviewed_at": null
+          },
+          {
+            "account_id": 4,
+            "proposed_platform_account": "LongPlatform_长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号",
+            "proposed_research_group": "明确虚构课题组完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796384661910,
+            "reviewed_at": 1796384662897
+          },
+          {
+            "account_id": 5,
+            "proposed_platform_account": "ReviewAdmin14",
+            "proposed_research_group": "虚构普通管理组",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796384662063,
+            "reviewed_at": 1796384662900
+          }
+        ],
+        "head": [
+          {
+            "slot": 1,
+            "account_id": 2,
+            "version": 4
+          }
+        ],
+        "servers": [
+          {
+            "id": 1,
+            "name": "虚构3.3交接服务器",
+            "description": "3.3明确虚构，不连接AutoDL",
+            "created_by": 1,
+            "created_at": 1796384662904,
+            "enabled": 1,
+            "version": 3,
+            "updated_at": 1796384663006
+          },
+          {
+            "id": 2,
+            "name": "虚构3.3其他服务器",
+            "description": "3.3明确虚构，不连接AutoDL",
+            "created_by": 1,
+            "created_at": 1796384662907,
+            "enabled": 1,
+            "version": 1,
+            "updated_at": 1796384662907
+          },
+          {
+            "id": 3,
+            "name": "虚构3.3 H交接后管理验证",
+            "description": "虚构人工验收，不连接AutoDL",
+            "created_by": 1,
+            "created_at": 1796396723457,
+            "enabled": 1,
+            "version": 1,
+            "updated_at": 1796396723457
+          }
+        ],
+        "registrations": [
+          {
+            "id": 1,
+            "account_id": 1,
+            "server_id": 1,
+            "estimate_kind": "unknown",
+            "expected_end_at": null,
+            "change_note": "",
+            "version": 2,
+            "created_at": 1796384662980,
+            "updated_at": 1796384662985,
+            "ended_at": 1796384662985,
+            "end_kind": "self",
+            "end_reason": "本人结束",
+            "ended_by": 1
+          },
+          {
+            "id": 2,
+            "account_id": 1,
+            "server_id": 1,
+            "estimate_kind": "unknown",
+            "expected_end_at": null,
+            "change_note": "",
+            "version": 2,
+            "created_at": 1796384662988,
+            "updated_at": 1796384663003,
+            "ended_at": 1796384663003,
+            "end_kind": "server_disabled",
+            "end_reason": "服务器停用",
+            "ended_by": 1
+          },
+          {
+            "id": 3,
+            "account_id": 2,
+            "server_id": 1,
+            "estimate_kind": "unknown",
+            "expected_end_at": null,
+            "change_note": "",
+            "version": 2,
+            "created_at": 1796384662992,
+            "updated_at": 1796384662996,
+            "ended_at": 1796384662996,
+            "end_kind": "self",
+            "end_reason": "本人结束",
+            "ended_by": 2
+          },
+          {
+            "id": 4,
+            "account_id": 2,
+            "server_id": 1,
+            "estimate_kind": "unknown",
+            "expected_end_at": null,
+            "change_note": "",
+            "version": 2,
+            "created_at": 1796384662999,
+            "updated_at": 1796384663003,
+            "ended_at": 1796384663003,
+            "end_kind": "server_disabled",
+            "end_reason": "服务器停用",
+            "ended_by": 1
+          },
+          {
+            "id": 5,
+            "account_id": 1,
+            "server_id": 1,
+            "estimate_kind": "at",
+            "expected_end_at": 3787041600000,
+            "change_note": "",
+            "version": 3,
+            "created_at": 1796384663010,
+            "updated_at": 1796396927598,
+            "ended_at": 1796396927598,
+            "end_kind": "self",
+            "end_reason": "本人结束",
+            "ended_by": 1
+          },
+          {
+            "id": 6,
+            "account_id": 2,
+            "server_id": 1,
+            "estimate_kind": "at",
+            "expected_end_at": 3787045200000,
+            "change_note": "",
+            "version": 3,
+            "created_at": 1796384663014,
+            "updated_at": 1796396992110,
+            "ended_at": 1796396992110,
+            "end_kind": "self",
+            "end_reason": "本人结束",
+            "ended_by": 2
+          },
+          {
+            "id": 7,
+            "account_id": 1,
+            "server_id": 1,
+            "estimate_kind": "unknown",
+            "expected_end_at": null,
+            "change_note": "",
+            "version": 2,
+            "created_at": 1796396932097,
+            "updated_at": 1796397236344,
+            "ended_at": 1796397236344,
+            "end_kind": "self",
+            "end_reason": "本人结束",
+            "ended_by": 1
+          },
+          {
+            "id": 8,
+            "account_id": 2,
+            "server_id": 1,
+            "estimate_kind": "unknown",
+            "expected_end_at": null,
+            "change_note": "",
+            "version": 1,
+            "created_at": 1796396995969,
+            "updated_at": 1796396995969,
+            "ended_at": null,
+            "end_kind": null,
+            "end_reason": null,
+            "ended_by": null
+          }
+        ]
+      }
+    },
+    "markdown_links": {
+      "checked": 25,
+      "all_resolve": true,
+      "failures": []
+    }
+  },
+  "failures": [],
+  "passed": true,
+  "product_tests_rerun": false,
+  "git_staged_committed_or_pushed": false,
+  "epic_sprint_or_project_closed": false,
+  "experiment_A_settled": false,
+  "experiment_A_observe_until": "2026-12-07T19:56:03+08:00"
+}

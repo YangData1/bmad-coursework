@@ -36,9 +36,9 @@ def test_real_demotion_all_management_denied_own_three_states_identity_and_resta
     for request in requests:assert request().status_code==403 and snapshot(app)==before
     for path in [PATH,'/api/management/members/applications','/api/management/members','/api/management/members/profiles','/api/management/servers']:
         r=own.get(path);assert r.status_code==403 and not r.json.get('data')
-    # 3.3未交付入口只能404，不将它宣称已实现交接授权。
+    # 3.3现已交付，真实降级后的原Cookie也必须被当前head授权拒绝。
     token=own.get('/api/auth/csrf').json['data']['csrf_token']
-    assert own.post('/api/management/head/transfer',json={},headers={'X-CSRFToken':token}).status_code==404
+    assert own.post('/api/management/head/transfer',json={},headers={'X-CSRFToken':token}).status_code==403
     assert own.get(f'/api/servers/{sid}').json['data']['plans']
     assert own.get('/api/platform-accounts/lookup?platform_account=Platform14_1').status_code==200
     assert update(own,current['id'],dict(AT,expected_version=1)).status_code==200

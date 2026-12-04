@@ -17,7 +17,7 @@ from .api.password_reset import password_reset_api
 from .api.member_profile import member_profile_api
 from .api.servers import servers_api
 from .api.usage_registrations import usage_registrations_api
-from .api.administration import administration_api
+from .api.administration import administration_api, head_api
 from .config import ConfigurationError, PROJECT_ROOT, load_config
 from .data.database import opened, teardown_db
 from .data.migrations import upgrade, validate
@@ -65,6 +65,7 @@ def create_app(overrides=None):
     app.register_blueprint(servers_api)
     app.register_blueprint(usage_registrations_api)
     app.register_blueprint(administration_api)
+    app.register_blueprint(head_api)
     app.teardown_appcontext(teardown_db)
 
     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])

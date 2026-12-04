@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_head_transfer_runtime.py", line 70, in <module>
+    elif a.output:verify(a.output.resolve())
+                  ~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_head_transfer_runtime.py", line 53, in verify
+    else:browser_round(base)
+         ~~~~~~~~~~~~~^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_head_transfer_runtime.py", line 48, in browser_round
+    run(edge+[url,str(local/'edge'),str(workspace),sys.executable]+(['--restart'] if restarting else []),ROOT,env,local,'edge-restart' if restarting else 'edge')
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\软件工程项目\scripts\verify_runtime.py", line 78, in run
+    raise RuntimeError(f"{name}退出码{result.returncode}，详见单独日志")
+RuntimeError: edge退出码1，详见单独日志

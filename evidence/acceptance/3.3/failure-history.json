@@ -1,0 +1,61 @@
+{
+  "preserved": true,
+  "events": [
+    {
+      "id": "F33-01",
+      "kind": "test_harness",
+      "evidence": "backend-target-01.log",
+      "actual": "91 passed / 7 failed",
+      "causes": [
+        "Flask handled injected RuntimeError as 500",
+        "overlap transaction wrapper not restored before ordinary replay",
+        "public plan field is member_disabled"
+      ],
+      "correction": "assert real 500 plus full rollback; restore wrapper; assert contract public field",
+      "retest": [
+        "backend-target-02.log",
+        "backend-regression-01.log"
+      ]
+    },
+    {
+      "id": "F33-02",
+      "kind": "edge_harness",
+      "evidence": "runtime-01/demo/edge.log",
+      "cause": "wrong refresh control after identity network failure",
+      "correction": "choose actual error retry button or normal refresh id",
+      "retest": "runtime-final-05/results.json"
+    },
+    {
+      "id": "F33-03",
+      "kind": "edge_harness",
+      "evidence": "runtime-02/demo/edge.log",
+      "cause": "full document navigation destroyed deliberately suspended old ack Promise",
+      "correction": "use actual SPA links while preserving suspended Promise",
+      "retest": "runtime-final-05/results.json"
+    },
+    {
+      "id": "S33-NAV-01",
+      "kind": "development_product_finding",
+      "evidence": "navigation-before-fix-01/demo/edge/failure-page-0.json",
+      "build_lineage": "navigation-before-fix-artifact.json",
+      "actual": "H was demoted/revoked during pending P09 guard; stopped at permission-denied P09 without P01 notice",
+      "correction": "after navigation releases its guard, process latest current identity destination",
+      "retest": [
+        "runtime-final-04/results.json",
+        "runtime-final-05/results.json"
+      ],
+      "status": "development_retest_passed_independent_review_pending"
+    },
+    {
+      "id": "F33-04",
+      "kind": "delivery_format_check",
+      "evidence": "delivery-check-before-fix.json",
+      "cause": "changed YAML status line inherited a CRLF carriage return treated as trailing whitespace",
+      "correction": "normalize only the changed story-status line, preserving other baseline bytes",
+      "retest": "final-audit.json"
+    }
+  ],
+  "not_claimed_as_failure": "P09 confirmation focus was added per formal acceptance and passed 10 new tests; no invented red test or manual incident",
+  "human_acceptance": null,
+  "independent_review": null
+}

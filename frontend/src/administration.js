@@ -2,16 +2,17 @@ import { reactive, watch } from 'vue'
 import { request } from './api.js'
 
 export const administratorsPath = '/api/management/administrators'
+export const transferPath = '/api/management/head/transfer'
 const denied = code => ['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID'].includes(code)
 const definite = code => denied(code) || ['VALIDATION_ERROR', 'CSRF_INVALID', 'MEMBER_NOT_FOUND', 'TARGET_STATE_CONFLICT',
-  'HEAD_VERSION_CONFLICT', 'APPOINTMENT_CONFLICT', 'DEMOTION_CONFLICT', 'DATABASE_BUSY', 'BAD_REQUEST', 'UNSUPPORTED_MEDIA_TYPE', 'REQUEST_TOO_LARGE'].includes(code)
-const unknown = kind => `暂未确认${kind === 'demote' ? '降级' : '任命'}结果，请先按原账号核对当前状态；不会自动重放任免。`
+  'HEAD_VERSION_CONFLICT', 'APPOINTMENT_CONFLICT', 'DEMOTION_CONFLICT', 'HEAD_TRANSFER_CONFLICT', 'DATABASE_BUSY', 'BAD_REQUEST', 'UNSUPPORTED_MEDIA_TYPE', 'REQUEST_TOO_LARGE'].includes(code)
+const unknown = kind => `暂未确认${kind === 'transfer' ? '交接' : kind === 'demote' ? '降级' : '任命'}结果，请先核对本人当前身份，再按当前权限核对；不会自动重放写请求。`
 const integer = n => Number.isSafeInteger(n) && n >= 0
 const validTarget = (t, id) => t?.account_id === id && typeof t.login_name === 'string' &&
   ['active', 'none', 'revoked'].includes(t.membership_status) && ['member', 'admin'].includes(t.management_role) &&
   ['member', 'admin', 'head'].includes(t.role) && integer(t.revocation_seq) && integer(t.demotion_seq)
 
-export function createAdministration(auth, send = request) {
+export function createAdministration(auth, send = request, reportTransfer = () => {}) {
   const state = reactive({ members: [], targetId: null, target: null, head: null, confirmation: null,
     status: 'idle', busy: false, verifying: false, needsCheck: true, feedback: '', message: '' })
   let operation = 0, epoch = 0, verifying = 0, disposed = false, owner = auth.state.account?.account_id
@@ -21,6 +22,7 @@ export function createAdministration(auth, send = request) {
   const same = (run, id, account) => run === operation && id === state.targetId && allowed() && auth.state.account?.account_id === account
   const appointable = () => !state.needsCheck && state.target?.membership_status === 'active' && state.target?.role === 'member'
   const demotable = () => !state.needsCheck && state.target?.membership_status === 'active' && state.target?.role === 'admin'
+  const transferable = () => demotable() && state.target.account_id !== owner
   function conceal(reset = false) {
     ++operation; state.members = []; state.target = null; state.head = null; state.confirmation = null
     state.busy = false; state.verifying = false; state.needsCheck = true; state.status = 'idle'
@@ -34,7 +36,11 @@ export function createAdministration(auth, send = request) {
     ++epoch; state.confirmation = null
     const next = auth.state.account?.account_id
     if (auth.state.status === 'anonymous' || (next != null && owner != null && next !== owner) ||
-        (auth.state.status === 'authenticated' && next != null && auth.state.permissions != null && !auth.state.permissions.head)) conceal(true)
+        (auth.state.status === 'authenticated' && next != null && auth.state.permissions != null && !auth.state.permissions.head)) {
+      if (next === owner && auth.state.status === 'authenticated' && auth.state.permissions?.management &&
+          !auth.state.identityNotice && [...pending.values()].includes('transfer')) reportTransfer('unknown', owner)
+      conceal(true)
+    }
     else if (!verifying) {
       conceal()
       if (auth.state.status === 'error') { state.status = 'error'; state.message = '未能核实当前身份，请重试核对；不能据此判断资格或任命结果。' }
@@ -92,7 +98,7 @@ export function createAdministration(auth, send = request) {
         if (!result) state.head = list.head
         const wasPending = pending.has(id); pending.delete(id)
         state.status = 'ready'; state.needsCheck = false; state.feedback = 'checked'
-        state.message = wasPending ? '已核对原账号当前资格、角色及归属。这是当前保存事实，不能据此确定某次未确认请求的经过；新操作须重新明确确认。' : '已核对当前目标及主管理员归属，请选择有效普通成员。'
+        state.message = wasPending ? '已核对原账号当前资格、角色及归属。这是当前保存事实，不能据此确定某次未确认请求的经过；新操作须重新明确确认。' : '已核对当前目标及主管理员归属，请选择适用的有效成员或管理员。'
         return true
       } catch (error) {
         if (!same(run, id, account) || stamp !== epoch) return false
@@ -121,14 +127,17 @@ export function createAdministration(auth, send = request) {
     return load()
   }
   function ask(kind = 'appoint') {
-    if (!['appoint', 'demote'].includes(kind) || !allowed() || state.busy || !(kind === 'demote' ? demotable() : appointable()) || pending.has(state.targetId) || !state.head) return false
-    state.confirmation = { kind, target: { ...state.target }, head: { ...state.head } }
+    if (!['appoint', 'demote', 'transfer'].includes(kind) || !allowed() || state.busy ||
+        !(kind === 'transfer' ? transferable() : kind === 'demote' ? demotable() : appointable()) || pending.has(state.targetId) || !state.head) return false
+    const actor = state.members.find(t => t.account_id === owner)
+    if (kind === 'transfer' && (!validTarget(actor, owner) || actor.role !== 'head')) return false
+    state.confirmation = { kind, target: { ...state.target }, head: { ...state.head }, actor: actor ? { ...actor } : null }
     return true
   }
   function cancel() { state.confirmation = null }
   async function confirm() {
     const base = state.confirmation
-    if (!base || !allowed() || state.busy || !(base.kind === 'demote' ? demotable() : appointable()) || base.target.account_id !== state.targetId) return false
+    if (!base || !allowed() || state.busy || !(base.kind === 'transfer' ? transferable() : base.kind === 'demote' ? demotable() : appointable()) || base.target.account_id !== state.targetId) return false
     const run = ++operation, id = state.targetId, account = auth.state.account.account_id
     state.busy = true; state.confirmation = null; state.message = ''; state.needsCheck = true
     try {
@@ -136,18 +145,30 @@ export function createAdministration(auth, send = request) {
       const stamp = epoch
       pending.set(id, base.kind); state.feedback = 'saving'; state.message = unknown(base.kind)
       try {
-        const result = await send(`${administratorsPath}/${id}/${base.kind}`, { method: 'POST', body: {
+        const result = await send(base.kind === 'transfer' ? transferPath : `${administratorsPath}/${id}/${base.kind}`, { method: 'POST', body: {
+          ...(base.kind === 'transfer' ? { account_id: id } : {}),
           expected_head_version: base.head.version, expected_revocation_seq: base.target.revocation_seq,
           expected_demotion_seq: base.target.demotion_seq, expected_membership_status: base.target.membership_status,
           expected_management_role: base.target.management_role,
         } })
         if (!same(run, id, account) || stamp !== epoch) return false
+        if (base.kind === 'transfer') {
+          if (result?.head?.account_id !== id || result.head.version !== base.head.version + 1 ||
+              !validTarget(result.target, id) || result.target.role !== 'head' || result.target.management_role !== 'admin' || result.target.membership_status !== 'active' ||
+              result.target.revocation_seq !== base.target.revocation_seq || result.target.demotion_seq !== base.target.demotion_seq ||
+              !validTarget(result.previous_head, account) || result.previous_head.role !== 'admin' || result.previous_head.management_role !== 'admin' || result.previous_head.membership_status !== 'active') throw new Error('交接结果无效')
+          pending.delete(id)
+          reportTransfer('saved', account)
+          // 明确提交结果不等于当前权限；只读本人context，不再读失权的候选。
+          await auth.check()
+          return true
+        }
         if (result?.target?.role !== (base.kind === 'demote' ? 'member' : 'admin') || result.target.membership_status !== 'active' ||
             result.target.demotion_seq !== base.target.demotion_seq + (base.kind === 'demote' ? 1 : 0) ||
             result.target.revocation_seq !== base.target.revocation_seq) throw new Error('任免结果无效')
         accept(result, id); pending.delete(id)
         state.status = 'ready'; state.feedback = 'saved'; state.needsCheck = false
-        state.members = [result.target]
+        state.members = [base.actor, result.target].filter(Boolean)
         state.message = base.kind === 'demote' ? '已降为普通成员，管理权限立即收回。原账号、成员资格、原登录、资料、密码和本人登记保留；目标可经提醒继续普通成员功能。' : '已任命为普通管理员。原账号、成员资格和本人登记保留；可分担成员及服务器管理，未取得任免或交接权。'
         return true
       } catch (error) {
@@ -155,7 +176,10 @@ export function createAdministration(auth, send = request) {
         if (definite(error.code)) pending.delete(id)
         state.target = null; state.head = null; state.status = 'error'
         state.feedback = definite(error.code) ? 'error' : 'unknown'; state.message = definite(error.code) ? error.message : unknown(base.kind)
-        if (denied(error.code)) await verify(run, id, account)
+        if (base.kind === 'transfer' && !definite(error.code)) {
+          reportTransfer('unknown', account)
+          await verify(run, id, account)
+        } else if (denied(error.code)) await verify(run, id, account)
         return false
       }
     } finally { if (run === operation) { state.busy = false; state.verifying = false } }
@@ -165,5 +189,5 @@ export function createAdministration(auth, send = request) {
     const run = operation, id = state.targetId, account = owner
     return () => same(run, id, account) && checkedEpoch === epoch
   }
-  return { state, load, select, refresh, ask, cancel, confirm, appointable, demotable, captureOperation, dispose }
+  return { state, load, select, refresh, ask, cancel, confirm, appointable, demotable, transferable, captureOperation, dispose }
 }

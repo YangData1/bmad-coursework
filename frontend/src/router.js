@@ -36,6 +36,7 @@ const router = createRouter({
 router.beforeEach(async to => {
   await auth.check()
   if (to.meta.protected && auth.state.status === 'anonymous') return '/login'
+  if (auth.state.status === 'authenticated' && !auth.state.identityNotice && to.meta.head && !auth.state.permissions?.head) return auth.state.permissions?.management ? '/management' : '/account'
   if (to.path === '/login' && auth.state.status === 'authenticated' && !auth.state.identityNotice && !passwordResetNotice.value) return '/account'
   return true
 })
