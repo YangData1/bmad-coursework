@@ -39,3 +39,21 @@ def approve(db, account_id, now):
 
 def establish(db, account_id):
     db.execute('INSERT INTO administration_head(slot,account_id,version) VALUES(1,?,1)', (account_id,))
+
+
+def head_snapshot(db):
+    return dict(db.execute('SELECT account_id,version FROM administration_head WHERE slot=1').fetchone())
+
+
+def members(db):
+    return db.execute("SELECT id FROM accounts WHERE membership_status IN ('active','revoked') ORDER BY id").fetchall()
+
+
+def profile(db, account_id):
+    return db.execute('SELECT platform_account,research_group FROM verified_profiles WHERE account_id=?',
+                      (account_id,)).fetchone()
+
+
+def appoint(db, account_id):
+    # 前置由同一写事务内的服务核验；不改凭据、资格、提醒计数或head。
+    db.execute("UPDATE accounts SET management_role='admin' WHERE id=?", (account_id,))

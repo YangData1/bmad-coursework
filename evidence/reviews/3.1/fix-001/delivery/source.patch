@@ -1,0 +1,1837 @@
+diff --git a/backend/app/__init__.py b/backend/app/__init__.py
+--- a/backend/app/__init__.py
++++ b/backend/app/__init__.py
+@@ -17,6 +17,7 @@
+ from .api.member_profile import member_profile_api
+ from .api.servers import servers_api
+ from .api.usage_registrations import usage_registrations_api
++from .api.administration import administration_api
+ from .config import ConfigurationError, PROJECT_ROOT, load_config
+ from .data.database import opened, teardown_db
+ from .data.migrations import upgrade, validate
+@@ -63,6 +64,7 @@
+     app.register_blueprint(member_profile_api)
+     app.register_blueprint(servers_api)
+     app.register_blueprint(usage_registrations_api)
++    app.register_blueprint(administration_api)
+     app.teardown_appcontext(teardown_db)
+ 
+     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+@@ -85,7 +87,7 @@
+             abort(404)
+         segments = path.split('/')
+         server_detail = len(segments) == 2 and segments[0] == 'servers' and segments[1].isascii() and segments[1].isdecimal()
+-        if server_detail or path in {"", "setup", "register", "login", "password-reset", "account", "membership", "management", "management/members", "platform-accounts", "servers", "management/servers"}:
++        if server_detail or path in {"", "setup", "register", "login", "password-reset", "account", "membership", "management", "management/members", "platform-accounts", "servers", "management/servers", "management/administrators"}:
+             if not (dist / "index.html").is_file():
+                 abort(503)
+             return send_from_directory(dist, "index.html")
+diff --git a/backend/app/api/administration.py b/backend/app/api/administration.py
+--- /dev/null
++++ b/backend/app/api/administration.py
+@@ -0,0 +1,29 @@
++from flask import Blueprint, g, jsonify, request
++
++from ..responses import success
++from ..services import administration
++from ..services.registration_inputs import RegistrationError
++
++administration_api = Blueprint('administration', __name__, url_prefix='/api/management/administrators')
++
++
++@administration_api.errorhandler(RegistrationError)
++def error(error):
++    return jsonify(ok=False, code=error.code, message=error.message,
++                   field_errors=error.field_errors, request_id=g.request_id), error.status
++
++
++@administration_api.get('')
++def listing():
++    return success(administration.read(has_query=bool(request.args)))
++
++
++@administration_api.get('/<int:account_id>')
++def read(account_id):
++    return success(administration.read(account_id, has_query=bool(request.args)))
++
++
++@administration_api.post('/<int:account_id>/appoint')
++def appoint(account_id):
++    return success(administration.appoint(account_id, request.get_json(), has_query=bool(request.args)),
++                   'ADMINISTRATOR_APPOINTED', '已任命为普通管理员，原账号和成员能力保留。')
+diff --git a/backend/app/data/administration.py b/backend/app/data/administration.py
+--- a/backend/app/data/administration.py
++++ b/backend/app/data/administration.py
+@@ -39,3 +39,21 @@
+ 
+ def establish(db, account_id):
+     db.execute('INSERT INTO administration_head(slot,account_id,version) VALUES(1,?,1)', (account_id,))
++
++
++def head_snapshot(db):
++    return dict(db.execute('SELECT account_id,version FROM administration_head WHERE slot=1').fetchone())
++
++
++def members(db):
++    return db.execute("SELECT id FROM accounts WHERE membership_status IN ('active','revoked') ORDER BY id").fetchall()
++
++
++def profile(db, account_id):
++    return db.execute('SELECT platform_account,research_group FROM verified_profiles WHERE account_id=?',
++                      (account_id,)).fetchone()
++
++
++def appoint(db, account_id):
++    # 前置由同一写事务内的服务核验；不改凭据、资格、提醒计数或head。
++    db.execute("UPDATE accounts SET management_role='admin' WHERE id=?", (account_id,))
+diff --git a/backend/app/services/administration.py b/backend/app/services/administration.py
+--- a/backend/app/services/administration.py
++++ b/backend/app/services/administration.py
+@@ -3,7 +3,9 @@
+ import sqlite3
+ 
+ from ..data import administration as data, auth, membership
+-from ..data.database import transaction
++from ..data.database import get_db, transaction
++from .auth import require_scope
++from .registration_inputs import RegistrationError
+ from .registration import now_ms
+ from .registration_inputs import login_name
+ from .runtime import require_head
+@@ -73,3 +75,54 @@
+         return result
+     except sqlite3.IntegrityError:
+         raise BootstrapError('INITIALIZATION_CONFLICT', '初始化约束冲突，所有相关修改已回滚；请重新核对。') from None
++
++
++def target_snapshot(db, account_id):
++    account = auth.by_id(db, account_id)
++    if account is None:
++        raise RegistrationError('MEMBER_NOT_FOUND', '未找到该系统账号，请重新选择。', 404)
++    profile = data.profile(db, account_id)
++    return {key: account[key] for key in ('login_name', 'membership_status', 'management_role', 'revocation_seq', 'demotion_seq')} | {
++        'account_id': account_id, 'role': 'head' if auth.head_id(db) == account_id else account['management_role'],
++        'verified_profile': dict(profile) if profile else None,
++    }
++
++
++def read(account_id=None, *, has_query=False):
++    db = get_db()
++    with transaction(db, write=False):
++        require_scope(db, 'head')
++        if has_query:
++            raise RegistrationError('VALIDATION_ERROR', '角色管理读取不接受额外查询字段。')
++        head = data.head_snapshot(db)
++        if account_id is not None:
++            return {'target': target_snapshot(db, account_id), 'head': head}
++        return {'members': [target_snapshot(db, row['id']) for row in data.members(db)], 'head': head}
++
++
++def appoint(account_id, payload, *, has_query=False):
++    db = get_db()
++    try:
++        with transaction(db):
++            require_scope(db, 'head')
++            fields = {'expected_head_version', 'expected_revocation_seq', 'expected_demotion_seq',
++                      'expected_membership_status', 'expected_management_role'}
++            if not isinstance(payload, dict) or set(payload) != fields or has_query:
++                raise RegistrationError('VALIDATION_ERROR', '任命只接受当前目标资格、角色、撤销/降级序号及主管理员归属版本。')
++            for key, minimum in [('expected_head_version', 1), ('expected_revocation_seq', 0), ('expected_demotion_seq', 0)]:
++                if type(payload[key]) is not int or payload[key] < minimum:
++                    raise RegistrationError('VALIDATION_ERROR', '请核对完整有效的目标快照和主管理员归属版本。')
++            if payload['expected_membership_status'] != 'active' or payload['expected_management_role'] != 'member':
++                raise RegistrationError('TARGET_STATE_CONFLICT', '只能任命当前有效普通成员，请重新核对目标。', 409)
++            head = data.head_snapshot(db)
++            target = target_snapshot(db, account_id)
++            if head['version'] != payload['expected_head_version']:
++                raise RegistrationError('HEAD_VERSION_CONFLICT', '主管理员归属已变化，请刷新核对并重新确认。', 409)
++            if (target['membership_status'] != 'active' or target['management_role'] != 'member'
++                    or target['role'] == 'head' or target['revocation_seq'] != payload['expected_revocation_seq']
++                    or target['demotion_seq'] != payload['expected_demotion_seq']):
++                raise RegistrationError('TARGET_STATE_CONFLICT', '目标资格、角色或状态快照已变化，请刷新核对并重新确认；本次未任命。', 409)
++            data.appoint(db, account_id)
++            return {'target': target_snapshot(db, account_id), 'head': head}
++    except sqlite3.IntegrityError:
++        raise RegistrationError('APPOINTMENT_CONFLICT', '任命未保存，相关修改已回滚，请核对目标当前状态。', 409) from None
+diff --git a/backend/tests/test_administration.py b/backend/tests/test_administration.py
+--- /dev/null
++++ b/backend/tests/test_administration.py
+@@ -0,0 +1,127 @@
++"""3.1：真实注册/CLI/审核→任命；新入口白名单及原会话权限，不借fixture冒充任命。"""
++import json
++import pytest
++from app.data.database import opened, transaction
++from app.services import administration as service
++from test_auth import login, register
++from test_membership_review import setup, post as review
++from test_membership import post as apply
++from test_membership_revocation import revoke
++from test_usage_registrations import usage, post as create
++from test_servers import post as new_server
++from test_server_disabling import snapshot
++
++PATH = '/api/management/administrators'
++
++
++def payload(head, target):
++    result = head.get(f'{PATH}/{target}').json['data']; t = result['target']
++    return dict(expected_head_version=result['head']['version'], expected_revocation_seq=t['revocation_seq'],
++                expected_demotion_seq=t['demotion_seq'], expected_membership_status='active', expected_management_role='member')
++
++
++def appoint(head, target, body=None, *, query='', csrf=True):
++    if body is None: body = payload(head, target)
++    headers = {'X-CSRFToken': head.get('/api/auth/csrf').json['data']['csrf_token']} if csrf else {}
++    return head.post(f'{PATH}/{target}/appoint{query}', json=body, headers=headers)
++
++
++def test_only_role_changes_original_session_management_and_readonly(usage, app):
++    head, clients, accounts, sid, actor = usage; target = accounts[0]['id']
++    assert create(clients[0], sid).status_code == 201
++    before = snapshot(app)
++    result = appoint(head, target)
++    assert result.status_code == 200 and result.json['code'] == 'ADMINISTRATOR_APPOINTED'
++    after = snapshot(app)
++    for name in before:
++        expected = [a | {'management_role': 'admin'} if a['id'] == target else a for a in before[name]] if name == 'accounts' else before[name]
++        assert after[name] == expected, name
++    ctx = clients[0].get('/api/auth/context').json['data']
++    assert ctx['account']['account_id'] == target and ctx['account']['role'] == 'admin'
++    assert ctx['permissions']['management'] and ctx['permissions']['shared'] and not ctx['permissions']['head']
++    assert review(clients[0], accounts[2]['id']).status_code == 200
++    assert new_server(clients[0], {'name':'真实新任admin新增'}).status_code == 201
++    assert head.get(PATH).status_code == 200 and head.get(f'{PATH}/{target}').status_code == 200
++    assert head.get('/management/administrators').status_code == 200
++    assert head.get('/management/administrators/unknown').status_code == 404
++    frozen = snapshot(app)
++    assert appoint(head, target).json['code'] == 'TARGET_STATE_CONFLICT'
++    assert snapshot(app) == frozen
++    assert result.headers['Cache-Control'] == 'no-store'
++    assert not any(key in result.text for key in ['password_hash','email_key','proposed_','auth_version'])
++
++
++@pytest.mark.parametrize('kind', ['none','pending','rejected','revoked','reapply_pending','reapply_rejected','member','admin','reset','anonymous'])
++def test_nfr1_roles_current_permissions_and_no_details(usage, app, kind):
++    from test_password_reset import grant, complete
++    head, clients, accounts, sid, _ = usage; target = accounts[0]['id']; actor=clients[1]
++    assert create(clients[0], sid).status_code == 201
++    assert clients[1].get(f'/api/servers/{sid}').json['data']['plans']
++    body=payload(head,target)
++    if kind == 'anonymous': actor=app.test_client()
++    elif kind == 'none':
++        actor=app.test_client();register(app,actor,login_name='AppointNone',email='appoint-none@example.org');login(actor,'AppointNone')
++    elif kind in ['pending','rejected']:
++        actor=clients[2]
++        if kind=='rejected':assert review(head,accounts[2]['id'],'rejected',reason='虚构私有原因').status_code==200
++    elif kind.startswith('reapply') or kind=='revoked':
++        assert revoke(head,accounts[1]['id']).status_code==200
++        if kind.startswith('reapply'):
++            assert apply(actor,dict(platform_account='Platform14_1',research_group='虚构重申',expected_version=2)).status_code==200
++            if kind.endswith('rejected'):assert review(head,accounts[1]['id'],'rejected',version=3,reason='仍不符').status_code==200
++    elif kind=='admin':assert appoint(head,accounts[1]['id']).status_code==200
++    elif kind=='reset':
++        actor=head;reset=app.test_client();_,_,cap=grant(app,reset,'head14@example.org');assert complete(reset,cap).status_code==200
++    before=snapshot(app);status=401 if kind in ['anonymous','reset'] else 403
++    for url in [PATH,f'{PATH}/{target}',f'{PATH}/999999']:
++        r=actor.get(url);assert r.status_code==status and not r.json.get('data')
++        assert all(marker not in r.text for marker in ['Platform14_','虚构申请组','apply14-','虚构私有原因'])
++    assert appoint(actor,target,body).status_code==status and snapshot(app)==before
++    if kind in ['member','admin']:assert actor.get(f'/api/servers/{sid}').status_code==200
++    print('APPOINT NFR1 '+json.dumps(dict(identity=kind,expected=status,shared_positive=True,role_details_leaked=0),ensure_ascii=False))
++
++
++@pytest.mark.parametrize('change', [dict(role='head'),dict(account_id=1),dict(password='forged'),dict(membership_status='active'),dict(head={}),dict(expected_head_version=True),dict(expected_revocation_seq=-1),dict(expected_demotion_seq='0')])
++def test_strict_fields_no_write(usage,app,change):
++    head,_,accounts,*_=usage;target=accounts[0]['id'];body=payload(head,target)|change;before=snapshot(app)
++    assert appoint(head,target,body).status_code==422 and snapshot(app)==before
++
++
++@pytest.mark.parametrize('target_kind',['none','revoked','admin','head','missing','head_version','revocation_seq','demotion_seq'])
++def test_invalid_target_old_snapshot_and_missing(usage,app,target_kind):
++    head,_,accounts,_,actor=usage;target=accounts[0]['id'];body=payload(head,target)
++    if target_kind=='none':target=accounts[2]['id']
++    elif target_kind=='revoked':assert revoke(head,target).status_code==200
++    elif target_kind=='admin':assert appoint(head,target,body).status_code==200
++    elif target_kind=='head':target=actor['id']
++    elif target_kind=='missing':target=999999
++    elif target_kind=='head_version':body['expected_head_version']+=1
++    else:body['expected_'+target_kind]+=1
++    before=snapshot(app);r=appoint(head,target,body)
++    assert r.status_code==(404 if target_kind=='missing' else 409) and snapshot(app)==before
++
++
++def test_csrf_query_busy_fault_rollback_and_retest(usage,app,monkeypatch):
++    head,_,accounts,*_=usage;target=accounts[0]['id'];body=payload(head,target);before=snapshot(app)
++    assert appoint(head,target,body,csrf=False).json['code']=='CSRF_INVALID'
++    assert head.post(f'{PATH}/{target}/appoint',json=body,headers={'X-CSRFToken':'bad'}).json['code']=='CSRF_INVALID'
++    assert appoint(head,target,body,query='?role=head').status_code==422
++    assert head.get(PATH+'?role=head').status_code==422
++    app.config['DB_BUSY_TIMEOUT_MS']=5
++    with opened(app.config['DATABASE_PATH']) as blocker,transaction(blocker):
++        assert appoint(head,target,body).json['code']=='DATABASE_BUSY'
++    original=service.data.appoint
++    def fail(*args):original(*args);raise RuntimeError('fictional fault after role update')
++    monkeypatch.setattr(service.data,'appoint',fail)
++    assert appoint(head,target,body).status_code==500 and snapshot(app)==before
++    monkeypatch.setattr(service.data,'appoint',original)
++    assert appoint(head,target,body).status_code==200
++
++
++def test_real_revoke_reapply_reapprove_rejects_old_appointment(usage,app):
++    head,clients,accounts,*_=usage;target=accounts[0]['id'];old=payload(head,target)
++    assert revoke(head,target).status_code==200
++    assert apply(clients[0],dict(platform_account='Platform14_0',research_group='新周期',expected_version=2)).status_code==200
++    assert review(head,target,version=3).status_code==200
++    before=snapshot(app);assert appoint(head,target,old).status_code==409 and snapshot(app)==before
++    assert appoint(head,target).status_code==200
+diff --git a/backend/tests/test_administration_concurrency.py b/backend/tests/test_administration_concurrency.py
+--- /dev/null
++++ b/backend/tests/test_administration_concurrency.py
+@@ -0,0 +1,92 @@
++"""真实重叠任命/撤销请求，锁等待及隔离角色/head周期防护；不实现3.2/3.3。"""
++from concurrent.futures import ThreadPoolExecutor
++from threading import Event
++import json
++import pytest
++from app.data.database import opened, transaction
++from app.services import administration as service, membership_revocation
++from test_auth import login
++from test_membership_review import setup, post as review
++from test_usage_registrations import usage
++from test_membership_revocation import revoke
++from test_server_disabling import snapshot
++from test_server_correction_concurrency import overlap
++from test_administration import PATH, appoint, payload
++
++
++@pytest.mark.parametrize('kind',['same','different','revoke'])
++@pytest.mark.parametrize('first',[0,1])
++def test_real_overlapping_requests_both_orders(usage,app,monkeypatch,kind,first):
++    head,clients,accounts,*_=usage;a,b=[x['id'] for x in accounts[:2]]
++    second=app.test_client();assert login(second,'Review_主管').status_code==200
++    body=payload(head,a);other=payload(head,b);before=snapshot(app)
++    action=lambda:revoke(second,a) if kind=='revoke' else appoint(second,a if kind=='same' else b,body if kind=='same' else other)
++    results,trace,connections=overlap(monkeypatch,[lambda:appoint(head,a,body),action],
++        [service,membership_revocation if kind=='revoke' else service],first)
++    monkeypatch.setattr(service,'transaction',transaction)
++    after=snapshot(app);assert after['administration_head']==before['administration_head']
++    if kind=='same':assert sorted(r.status_code for r in results)==[200,409]
++    elif kind=='different':assert [r.status_code for r in results]==[200,200]
++    else:
++        assert [r.status_code for r in results]==([200,403] if first==0 else [409,200])
++    with opened(app.config['DATABASE_PATH']) as third:
++        assert id(third) not in connections
++        t=third.execute('SELECT * FROM accounts WHERE id=?',(a,)).fetchone()
++        assert (t['membership_status'],t['management_role'])==(('revoked','member') if kind=='revoke' and first==1 else ('active','admin'))
++        assert not third.execute('PRAGMA foreign_key_check').fetchall()
++    print('APPOINT_CONCURRENCY '+json.dumps(dict(kind=kind,first=first,codes=[r.json['code'] for r in results],trace=trace,third_checked=True),ensure_ascii=False))
++
++
++@pytest.mark.parametrize('change',['reset','head','head_cycle','demotion_cycle','revocation_cycle'])
++def test_waiting_rechecks_snapshot_and_real_password_reset(usage,app,monkeypatch,change):
++    from test_password_reset import grant, complete
++    head,_,accounts,_,actor=usage;target=accounts[0]['id'];body=payload(head,target)
++    # 归属与降级周期仅隔离合法状态前置，不算正式交接/降级业务。
++    entered,release=Event(),Event();original=service.get_db
++    def queued():
++        db=original();entered.set();assert release.wait(10);return db
++    monkeypatch.setattr(service,'get_db',queued)
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        future=pool.submit(appoint,head,target,body);assert entered.wait(5)
++        try:
++            if change=='reset':
++                reset=app.test_client();_,_,cap=grant(app,reset,'head14@example.org');assert complete(reset,cap).status_code==200
++            else:
++                with opened(app.config['DATABASE_PATH']) as db,transaction(db):
++                    if change.startswith('head'):
++                        db.execute("UPDATE accounts SET management_role='admin' WHERE id=?",(accounts[1]['id'],))
++                        db.execute('UPDATE administration_head SET account_id=?,version=version+1',(accounts[1]['id'],))
++                        if change=='head_cycle':db.execute('UPDATE administration_head SET account_id=?,version=version+1',(actor['id'],))
++                    elif change=='demotion_cycle':
++                        db.execute("UPDATE accounts SET management_role='admin' WHERE id=?",(target,))
++                        db.execute("UPDATE accounts SET management_role='member',demotion_seq=demotion_seq+1 WHERE id=?",(target,))
++                    else:db.execute('UPDATE accounts SET revocation_seq=revocation_seq+1 WHERE id=?',(target,))
++            before=snapshot(app)
++        finally:release.set()
++        result=future.result(15)
++    assert result.json['code']==dict(reset='SESSION_RESET',head='FORBIDDEN',head_cycle='HEAD_VERSION_CONFLICT',demotion_cycle='TARGET_STATE_CONFLICT',revocation_cycle='TARGET_STATE_CONFLICT')[change]
++    assert snapshot(app)==before
++
++
++def test_committed_appointment_not_undone_by_later_real_password_reset(usage,app):
++    from test_password_reset import grant,complete
++    head,_,accounts,*_=usage
++    assert appoint(head,accounts[0]['id']).status_code==200
++    reset=app.test_client();_,_,cap=grant(app,reset,'head14@example.org');assert complete(reset,cap).status_code==200
++    assert head.get(PATH).status_code==401
++    assert snapshot(app)['accounts'][1]['management_role']=='admin'
++
++
++@pytest.mark.parametrize('first',[0,1])
++def test_real_reset_and_appointment_overlap_at_write_lock(usage,app,monkeypatch,first):
++    from app.services import password_reset
++    from test_password_reset import grant,complete
++    head,_,accounts,*_=usage;target=accounts[0]['id'];body=payload(head,target)
++    reset=app.test_client();_,_,cap=grant(app,reset,'head14@example.org')
++    results,trace,connections=overlap(monkeypatch,[lambda:appoint(head,target,body),lambda:complete(reset,cap)],
++                                      [service,password_reset],first)
++    assert [r.status_code for r in results]==([200,200] if first==0 else [401,200])
++    after=snapshot(app)
++    assert after['accounts'][1]['management_role']==('admin' if first==0 else 'member')
++    assert after['accounts'][0]['auth_version']==2
++    print('APPOINT_REAL_RESET '+json.dumps(dict(first=first,trace=trace,codes=[r.json['code'] for r in results],third_checked=True)))
+diff --git a/backend/tests/test_administration_continuity.py b/backend/tests/test_administration_continuity.py
+--- /dev/null
++++ b/backend/tests/test_administration_continuity.py
+@@ -0,0 +1,77 @@
++"""真实任命后的三类登记、身份维护、成员和管理边界、持久化。"""
++from app import create_app
++from test_auth import login
++from test_membership_review import setup, post as review
++from test_usage_registrations import usage, post as create
++from test_server_correction import correction, patch
++from test_server_disabling import disable,snapshot
++from test_server_enabling import enable
++from test_end_registrations import end
++from test_update_registrations import update, AT
++from test_member_profile import post as profile
++from test_email_change import start as email_start, post as email_post,binding
++from test_password_reset import grant,complete,NEW_PASSWORD
++from test_membership import post as apply
++from test_membership_revocation import revoke
++from test_administration import appoint,payload,PATH
++
++
++def test_true_appointment_three_states_identity_own_boundary_and_restart(correction,app):
++    head,clients,accounts,sid,other,old,own,actor=correction;member=clients[0];target=accounts[0]['id']
++    assert disable(head,sid).status_code==200
++    assert enable(head,sid,{'expected_version':2}).status_code==200
++    active=create(member,sid).json['data']['registration'];other_active=create(clients[1],sid).json['data']['registration']
++    before=snapshot(app);assert appoint(head,target).status_code==200
++    after=snapshot(app)
++    for name in before:
++        assert after[name]==([a|{'management_role':'admin'} if a['id']==target else a for a in before[name]] if name=='accounts' else before[name])
++    assert member.get('/api/auth/context').json['data']['account']['role']=='admin'
++    assert review(member,accounts[2]['id']).status_code==200
++    assert patch(member,other['id'],dict(name='真实新任管理者修正',description='保留原关联',expected_version=1)).status_code==200
++    for protected in [actor['id'],target,accounts[1]['id']]:
++        if protected==accounts[1]['id']:assert appoint(head,protected).status_code==200
++        frozen=snapshot(app);assert revoke(member,protected).status_code==403;assert snapshot(app)==frozen
++    assert appoint(member,accounts[2]['id'],payload(head,accounts[2]['id'])).status_code==403
++    assert apply(member,dict(platform_account='forged',research_group='forged',expected_version=2)).status_code==403
++    assert review(member,target,extra={'role':'member'}).status_code==422
++    assert profile(member,target,'Forged','组',version=1,extra={'role':'admin'}).status_code==422
++    # 本人更新/结束/再创建、他人ID拒绝；随后冻结三类真实终态。
++    assert update(member,other_active['id'],dict(AT,expected_version=1)).status_code==403
++    assert end(member,other_active['id']).status_code==403
++    assert update(member,active['id'],dict(AT,expected_version=1)).status_code==200
++    assert end(member,active['id']).status_code==200
++    current=create(member,sid).json['data']['registration']
++    assert create(member,sid).status_code==409
++    frozen=snapshot(app)
++    assert profile(member,target,'AppointCurrent31','虚构当前组31',version=1).status_code==200
++    flow,code=email_start(app,member,'appoint31-current@example.org')
++    assert email_post(member,'complete',binding(flow,code)).status_code==200
++    reset=app.test_client();_,_,cap=grant(app,reset,'appoint31-current@example.org');assert complete(reset,cap).status_code==200
++    assert member.get(PATH).json['code']=='SESSION_RESET'
++    assert login(member,'appoint31-current@example.org',NEW_PASSWORD).status_code==200
++    assert member.get('/api/auth/context').json['data']['account']['role']=='admin'
++    after=snapshot(app);assert after['registrations']==frozen['registrations'] and after['administration_head']==before['administration_head']
++    detail=member.get(f'/api/servers/{sid}').json['data'];row=next(r for r in detail['plans'] if r['account_id']==target)
++    assert row['email']=='appoint31-current@example.org' and row['research_group']=='虚构当前组31'
++    for rid,kind in [(old['id'],'self'),(own['id'],'server_disabled'),(current['id'],None)]:assert member.get(f'/api/registrations/{rid}').json['data']['registration']['end_kind']==kind
++    restarted=create_app({k:app.config[k] for k in ['APP_MODE','DATABASE_PATH','SECRET_KEY','OTP_HMAC_KEY']})
++    again=restarted.test_client();assert login(again,'appoint31-current@example.org',NEW_PASSWORD).status_code==200
++    assert again.get('/api/auth/context').json['data']['account']['role']=='admin' and again.get('/api/management/servers').status_code==200
++    assert snapshot(app)==after
++    print('APPOINT AC04/09/10/11/15 E1-R4：真实任命/原会话审核修正、三类登记、本人边界、关联/Mock邮箱找回/重启，唯一head和登记完整保持。')
++
++
++def test_real_admin_revokes_ordinary_member_and_manages_server_lifecycle(usage,app):
++    head,clients,accounts,sid,_=usage;member=clients[0]
++    assert create(clients[1],sid).status_code==201
++    assert appoint(head,accounts[0]['id']).status_code==200
++    before=snapshot(app)
++    assert revoke(member,accounts[1]['id']).status_code==200
++    # 普通资格维护不结束遗留；随后由许可的整台停用实际共同关闭。
++    assert snapshot(app)['registrations']==before['registrations']
++    assert disable(member,sid).status_code==200
++    assert snapshot(app)['registrations'][0]['end_kind']=='server_disabled'
++    assert enable(member,sid,{'expected_version':2}).status_code==200
++    assert snapshot(app)['administration_head']==before['administration_head']
++    assert create(member,sid).status_code==201
++    print('APPOINT E1-R4：真实新任admin许可撤销普通成员/停用含遗留共同关闭/启用原对象/本人新登记。')
+diff --git a/backend/tests/test_boundaries.py b/backend/tests/test_boundaries.py
+--- a/backend/tests/test_boundaries.py
++++ b/backend/tests/test_boundaries.py
+@@ -34,7 +34,9 @@
+     assert client.get("/api/system/status").json["data"]["mail_message"] == "邮件依赖未配置"
+     assert client.get('/api/management/members').status_code == 401
+     assert client.get('/api/servers').status_code == 401
+-    for path in ("/api/auth/register", "/api/management/administrators"):
++    # 3.1已引入角色管理读取，但bootstrap/匿名仍不能取得数据。
++    assert client.get('/api/management/administrators').status_code == 401
++    for path in ("/api/auth/register", "/api/management/head/transfer"):
+         assert client.get(path).status_code == 404
+     # 1.2正式引入POST登录；GET必须拒绝，不回退成页面。
+     response = client.get('/api/auth/login')
+diff --git a/frontend/src/App.vue b/frontend/src/App.vue
+--- a/frontend/src/App.vue
++++ b/frontend/src/App.vue
+@@ -57,7 +57,7 @@
+         <RouterLink v-if="state.permissions?.shared" to="/platform-accounts" class="navigation" active-class="selected">账号查找</RouterLink>
+         <RouterLink to="/account" class="navigation" active-class="selected">我的账号</RouterLink>
+         <RouterLink to="/membership" class="navigation" active-class="selected">成员资格</RouterLink>
+-        <RouterLink v-if="state.permissions?.management" to="/management" class="navigation" :class="{ selected: $route.meta.management }" active-class="selected">管理</RouterLink>
++        <RouterLink v-if="state.permissions?.management" to="/management" class="navigation" :class="{ selected: $route.meta.management || $route.meta.head }" active-class="selected">管理</RouterLink>
+       </template>
+       <template v-else>
+         <RouterLink to="/" class="navigation" exact-active-class="selected">运行准备</RouterLink>
+diff --git a/frontend/src/action-focus.js b/frontend/src/action-focus.js
+--- /dev/null
++++ b/frontend/src/action-focus.js
+@@ -0,0 +1,38 @@
++// 页面异步收尾只定位仍属于当前操作、身份上下文和用户意图的反馈。
++export function createActionFocus({ document: doc, window: win, afterRender, allowed, captureContext }) {
++  let operation = 0, lifecycle = 0, activity = 0, disposed = false
++  const invalidate = () => { lifecycle++ }
++  const userActivity = () => { activity++ }
++  const lifecycleEvents = ['focus', 'pagehide', 'pageshow']
++  for (const name of lifecycleEvents) win.addEventListener(name, invalidate)
++  doc.addEventListener('visibilitychange', invalidate)
++  for (const name of ['keydown', 'pointerdown']) doc.addEventListener(name, userActivity, true)
++
++  async function run(action, findTarget, { prepare } = {}) {
++    const run = ++operation, generation = lifecycle, intent = activity, origin = doc.activeElement
++    const currentIntent = () => !disposed && run === operation && generation === lifecycle && intent === activity
++    // 恢复身份也属于这次用户动作；等待期间的新活动不能被恢复后的动作吞掉。
++    if (prepare && !(await prepare())) return false
++    // 用户只移动焦点时仍完成许可的读取；只取消过时页面/操作，不用焦点保护阻断数据恢复。
++    if (disposed || run !== operation || generation !== lifecycle) return false
++    const pending = action()
++    // action同步启动模型操作及其身份核对后再捕获；不能把自己的核对当成外部切回。
++    const currentContext = captureContext()
++    await pending
++    await afterRender()
++    if (!currentIntent() || !currentContext() || !allowed()) return false
++    const target = findTarget(), active = doc.activeElement
++    if (!target?.isConnected) return false
++    // 即便没有键盘/指针事件，后续显式.focus()到其他控件也表达新的定位意图。
++    if (active && active !== origin && active !== target && active !== doc.body && active !== doc.documentElement) return false
++    target.focus()
++    return true
++  }
++  function dispose() {
++    disposed = true; ++operation
++    for (const name of lifecycleEvents) win.removeEventListener(name, invalidate)
++    doc.removeEventListener('visibilitychange', invalidate)
++    for (const name of ['keydown', 'pointerdown']) doc.removeEventListener(name, userActivity, true)
++  }
++  return { run, dispose }
++}
+diff --git a/frontend/src/administration.js b/frontend/src/administration.js
+--- /dev/null
++++ b/frontend/src/administration.js
+@@ -0,0 +1,166 @@
++import { reactive, watch } from 'vue'
++import { request } from './api.js'
++
++export const administratorsPath = '/api/management/administrators'
++const denied = code => ['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID'].includes(code)
++const definite = code => denied(code) || ['VALIDATION_ERROR', 'CSRF_INVALID', 'MEMBER_NOT_FOUND', 'TARGET_STATE_CONFLICT',
++  'HEAD_VERSION_CONFLICT', 'APPOINTMENT_CONFLICT', 'DATABASE_BUSY', 'BAD_REQUEST', 'UNSUPPORTED_MEDIA_TYPE', 'REQUEST_TOO_LARGE'].includes(code)
++const unknown = '暂未确认任命结果，请先按原账号核对当前状态；不会自动重放任命。'
++const integer = n => Number.isSafeInteger(n) && n >= 0
++const validTarget = (t, id) => t?.account_id === id && typeof t.login_name === 'string' &&
++  ['active', 'none', 'revoked'].includes(t.membership_status) && ['member', 'admin'].includes(t.management_role) &&
++  ['member', 'admin', 'head'].includes(t.role) && integer(t.revocation_seq) && integer(t.demotion_seq)
++
++export function createAdministration(auth, send = request) {
++  const state = reactive({ members: [], targetId: null, target: null, head: null, confirmation: null,
++    status: 'idle', busy: false, verifying: false, needsCheck: true, feedback: '', message: '' })
++  let operation = 0, epoch = 0, verifying = 0, disposed = false, owner = auth.state.account?.account_id
++  let knownHead = 0, checkedEpoch = -1
++  const known = new Map(), pending = new Set()
++  const allowed = () => !disposed && auth.state.status === 'authenticated' && auth.state.permissions?.head === true
++  const same = (run, id, account) => run === operation && id === state.targetId && allowed() && auth.state.account?.account_id === account
++  const appointable = () => !state.needsCheck && state.target?.membership_status === 'active' && state.target?.role === 'member'
++  function conceal(reset = false) {
++    ++operation; state.members = []; state.target = null; state.head = null; state.confirmation = null
++    state.busy = false; state.verifying = false; state.needsCheck = true; state.status = 'idle'
++    state.feedback = pending.has(state.targetId) ? 'unknown' : ''
++    state.message = pending.has(state.targetId) ? unknown : ''
++    if (reset) {
++      state.targetId = null; pending.clear(); known.clear(); knownHead = 0; state.message = ''; state.feedback = ''
++    }
++  }
++  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.head], () => {
++    ++epoch; state.confirmation = null
++    const next = auth.state.account?.account_id
++    if (auth.state.status === 'anonymous' || (next != null && owner != null && next !== owner) ||
++        (auth.state.status === 'authenticated' && next != null && auth.state.permissions != null && !auth.state.permissions.head)) conceal(true)
++    else if (!verifying) {
++      conceal()
++      if (auth.state.status === 'error') { state.status = 'error'; state.message = '未能核实当前身份，请重试核对；不能据此判断资格或任命结果。' }
++    }
++    if (next != null) owner = next
++  }, { flush: 'sync' })
++  async function verify(run, id, account) {
++    ++verifying; state.verifying = true
++    // 身份核实期间也清敏感对象；仅保留原数字ID和未明标记。
++    state.members = []; state.target = null; state.head = null
++    try {
++      const current = await auth.check() && same(run, id, account)
++      if (current) checkedEpoch = epoch
++      return current
++    }
++    finally { --verifying; if (run === operation) state.verifying = false }
++  }
++  function accept(result, id) {
++    if (!result?.head || result.head.account_id !== owner || !integer(result.head.version) || result.head.version < 1 ||
++        result.head.version < knownHead || !validTarget(result.target, id)) throw new Error('目标或归属核对响应无效')
++    const t = result.target, previous = known.get(id)
++    if (previous && (t.revocation_seq < previous.revocation_seq || t.demotion_seq < previous.demotion_seq ||
++        (t.revocation_seq === previous.revocation_seq && t.demotion_seq === previous.demotion_seq &&
++         previous.management_role === 'admin' && t.management_role === 'member'))) throw new Error('旧目标响应已忽略')
++    known.set(id, { ...t }); knownHead = result.head.version
++    state.target = t; state.head = result.head
++  }
++  async function load() {
++    if (disposed || !auth.state.account || auth.state.permissions?.head !== true) return false
++    const run = ++operation, id = state.targetId, account = auth.state.account.account_id
++    state.busy = true; state.confirmation = null; state.needsCheck = true; state.status = 'loading'; state.message = ''
++    try {
++      if (!(await verify(run, id, account))) return false
++      const stamp = epoch
++      try {
++        const list = await send(administratorsPath)
++        if (!same(run, id, account) || stamp !== epoch) return false
++        if (!Array.isArray(list?.members) || !list.members.every(t => validTarget(t, t.account_id)) ||
++            list.head?.account_id !== account || !integer(list.head.version) || list.head.version < Math.max(1, knownHead)) throw new Error('列表核对响应无效')
++        let result
++        if (id !== null) {
++          result = await send(`${administratorsPath}/${id}`)
++          if (!same(run, id, account) || stamp !== epoch) return false
++          accept(result, id)
++        }
++        // 目标读取后的更晚快照优先，列表不能再显示同目标的旧角色。
++        state.members = list.members.map(t => {
++          if (t.account_id === id && result) return result.target
++          const previous = known.get(t.account_id)
++          return previous && (t.revocation_seq < previous.revocation_seq || t.demotion_seq < previous.demotion_seq ||
++            (t.revocation_seq === previous.revocation_seq && t.demotion_seq === previous.demotion_seq &&
++             previous.management_role === 'admin' && t.management_role === 'member')) ? previous : t
++        })
++        knownHead = Math.max(knownHead, list.head.version)
++        if (!result) state.head = list.head
++        const wasPending = pending.has(id); pending.delete(id)
++        state.status = 'ready'; state.needsCheck = false; state.feedback = 'checked'
++        state.message = wasPending ? '已核对原账号当前资格、角色及归属。这是当前保存事实，不能据此确定某次未确认请求的经过；新操作须重新明确确认。' : '已核对当前目标及主管理员归属，请选择有效普通成员。'
++        return true
++      } catch (error) {
++        if (!same(run, id, account) || stamp !== epoch) return false
++        state.members = []; state.target = null; state.head = null; state.status = 'error'
++        state.feedback = pending.has(id) ? 'unknown' : 'error'; state.message = pending.has(id) ? unknown : '未能读取并核对当前成员，请重试；不能据此判断没有成员。'
++        if (denied(error.code)) await verify(run, id, account)
++        return false
++      }
++    } finally {
++      if (run === operation) {
++        state.busy = false; state.verifying = false
++        if (state.status === 'loading') { state.status = 'error'; state.message = '身份核对未完成，请重试核对当前身份和原账号状态。' }
++      }
++    }
++  }
++  async function select(id) {
++    if (!allowed() || !integer(id) || id < 1) return false
++    state.targetId = id
++    return load()
++  }
++  async function refresh() {
++    // 外部身份核实失败时没有account，先恢复身份再按原ID读；绝不重放POST。
++    if (!auth.state.account) {
++      if (!(await auth.check())) return false
++    }
++    return load()
++  }
++  function ask() {
++    if (!allowed() || state.busy || !appointable() || pending.has(state.targetId) || !state.head) return false
++    state.confirmation = { target: { ...state.target }, head: { ...state.head } }
++    return true
++  }
++  function cancel() { state.confirmation = null }
++  async function confirm() {
++    const base = state.confirmation
++    if (!base || !allowed() || state.busy || !appointable() || base.target.account_id !== state.targetId) return false
++    const run = ++operation, id = state.targetId, account = auth.state.account.account_id
++    state.busy = true; state.confirmation = null; state.message = ''; state.needsCheck = true
++    try {
++      if (!(await verify(run, id, account))) return false
++      const stamp = epoch
++      pending.add(id); state.feedback = 'saving'; state.message = unknown
++      try {
++        const result = await send(`${administratorsPath}/${id}/appoint`, { method: 'POST', body: {
++          expected_head_version: base.head.version, expected_revocation_seq: base.target.revocation_seq,
++          expected_demotion_seq: base.target.demotion_seq, expected_membership_status: base.target.membership_status,
++          expected_management_role: base.target.management_role,
++        } })
++        if (!same(run, id, account) || stamp !== epoch) return false
++        if (result?.target?.role !== 'admin' || result.target.membership_status !== 'active') throw new Error('任命结果无效')
++        accept(result, id); pending.delete(id)
++        state.status = 'ready'; state.feedback = 'saved'; state.needsCheck = false
++        state.members = [result.target]
++        state.message = '已任命为普通管理员。原账号、成员资格和本人登记保留；可分担成员及服务器管理，未取得任免或交接权。'
++        return true
++      } catch (error) {
++        if (!same(run, id, account) || stamp !== epoch) return false
++        if (definite(error.code)) pending.delete(id)
++        state.target = null; state.head = null; state.status = 'error'
++        state.feedback = definite(error.code) ? 'error' : 'unknown'; state.message = definite(error.code) ? error.message : unknown
++        if (denied(error.code)) await verify(run, id, account)
++        return false
++      }
++    } finally { if (run === operation) { state.busy = false; state.verifying = false } }
++  }
++  function dispose() { disposed = true; stop(); conceal(true) }
++  function captureOperation() {
++    const run = operation, id = state.targetId, account = owner
++    return () => same(run, id, account) && checkedEpoch === epoch
++  }
++  return { state, load, select, refresh, ask, cancel, confirm, appointable, captureOperation, dispose }
++}
+diff --git a/frontend/src/router.js b/frontend/src/router.js
+--- a/frontend/src/router.js
++++ b/frontend/src/router.js
+@@ -6,6 +6,7 @@
+ import MembershipView from './views/MembershipView.vue'
+ import ManagementHomeView from './views/ManagementHomeView.vue'
+ import ManagementMembersView from './views/ManagementMembersView.vue'
++import ManagementAdministratorsView from './views/ManagementAdministratorsView.vue'
+ import PlatformLookupView from './views/PlatformLookupView.vue'
+ import PasswordResetView from './views/PasswordResetView.vue'
+ import ServersView from './views/ServersView.vue'
+@@ -28,6 +29,7 @@
+     { path: '/management/servers', component: ServersView, props: { managing: true }, meta: { protected: true, management: true } },
+     { path: '/management', component: ManagementHomeView, meta: { protected: true, management: true } },
+     { path: '/management/members', component: ManagementMembersView, meta: { protected: true, management: true } },
++    { path: '/management/administrators', component: ManagementAdministratorsView, meta: { protected: true, head: true } },
+   ],
+ })
+ 
+diff --git a/frontend/src/views/ManagementAdministratorsView.vue b/frontend/src/views/ManagementAdministratorsView.vue
+--- /dev/null
++++ b/frontend/src/views/ManagementAdministratorsView.vue
+@@ -0,0 +1,87 @@
++<script setup>
++import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
++import { auth } from '../auth.js'
++import { createAdministration } from '../administration.js'
++import { createActionFocus } from '../action-focus.js'
++import StatusNotice from '../components/StatusNotice.vue'
++const model = createAdministration(auth), { state } = model
++const dialog = ref(null)
++const roles = { member: '普通成员', admin: '普通管理员', head: '主管理员' }
++const memberships = { active: '有效成员', none: '尚未获资格', revoked: '资格已撤销' }
++const canFocus = () => auth.state.status === 'authenticated' && auth.state.permissions?.head
++const focus = createActionFocus({ document, window, afterRender: nextTick, allowed: canFocus,
++  captureContext: model.captureOperation })
++const feedback = () => document.getElementById('administration-feedback')
++const choose = id => focus.run(() => model.select(id), feedback)
++let preparingRefresh = false
++async function prepareRefresh() {
++  preparingRefresh = true
++  try { return auth.state.account || await auth.check() }
++  finally { preparingRefresh = false }
++}
++const refresh = () => focus.run(model.refresh, feedback, { prepare: prepareRefresh })
++const cancel = () => focus.run(model.cancel, () => document.getElementById('ask-appointment') || feedback())
++const confirm = () => focus.run(model.confirm, feedback)
++function trap(event) {
++  if (event.key !== 'Tab') return
++  const controls = [...dialog.value.querySelectorAll('button:not(:disabled)')]
++  const first = controls[0], last = controls.at(-1)
++  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
++  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
++}
++watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.head], () => {
++  if (canFocus() && !preparingRefresh && !state.busy && !state.verifying) void model.load()
++}, { immediate: true, flush: 'sync' })
++watch(() => state.confirmation, async value => {
++  await nextTick()
++  if (value && state.confirmation && canFocus() && !dialog.value?.open) { dialog.value?.showModal(); document.getElementById('cancel-appointment')?.focus() }
++  else if (!state.confirmation && dialog.value?.open) dialog.value.close()
++})
++onBeforeUnmount(() => { focus.dispose(); model.dispose() })
++</script>
++
++<template>
++  <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><h1>角色与交接</h1></header>
++  <section class="panel">
++    <template v-if="auth.state.status === 'error'"><StatusNotice error>未能核实当前身份，请重试核对。</StatusNotice><button @click="refresh">核对当前身份和原账号状态</button></template>
++    <StatusNotice v-else-if="auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
++    <template v-else-if="auth.state.permissions?.head">
++      <div class="sensitive">
++        <h2>任命普通管理员</h2><p>选择已审核有效的普通成员，核对原账号和管理职责后任命。</p>
++        <button id="refresh-administration" class="secondary" @click="refresh">核对当前成员和原账号状态</button>
++        <p v-if="state.busy">正在核对或处理；长时间未返回时可用上方按钮按原账号核对，不会重发任命。</p>
++        <div id="administration-feedback" tabindex="-1" aria-live="polite"><StatusNotice v-if="state.message" :error="state.feedback === 'error' || state.feedback === 'unknown'">{{ state.message }}</StatusNotice></div>
++        <StatusNotice v-if="state.status === 'loading'">正在读取当前资格、角色与归属…</StatusNotice>
++        <p v-else-if="state.status === 'ready' && !state.members.length">暂无可查看的有效或已撤销资格成员。</p>
++        <div v-if="state.members.length" class="table-scroll" tabindex="0" aria-label="角色管理成员列表">
++          <table><thead><tr><th>系统账号与已核对平台关联</th><th>资格与角色</th><th>选择</th></tr></thead><tbody>
++            <tr v-for="row in state.members" :key="row.account_id" :aria-selected="row.account_id === state.targetId">
++              <td>{{ row.login_name }}（ID {{ row.account_id }}）<span v-if="row.verified_profile" class="table-detail">{{ row.verified_profile.platform_account }} · {{ row.verified_profile.research_group }}</span></td>
++              <td>{{ memberships[row.membership_status] }} · {{ roles[row.role] }}</td>
++              <td><button class="secondary" :aria-label="`选择角色目标：${row.login_name}`" @click="choose(row.account_id)">选择成员</button></td>
++            </tr>
++          </tbody></table>
++        </div>
++        <template v-if="state.target">
++          <h2>当前所选成员</h2><dl class="identity">
++            <dt>原系统账号</dt><dd data-administration="target">{{ state.target.login_name }}（ID {{ state.target.account_id }}）</dd>
++            <dt>当前资格与角色</dt><dd>{{ memberships[state.target.membership_status] }} · {{ roles[state.target.role] }}</dd>
++            <template v-if="state.target.verified_profile"><dt>已核对平台账号</dt><dd>{{ state.target.verified_profile.platform_account }}</dd><dt>课题组</dt><dd>{{ state.target.verified_profile.research_group }}</dd></template>
++          </dl>
++          <button v-if="model.appointable()" id="ask-appointment" :disabled="state.busy" @click="model.ask">任命为普通管理员</button>
++          <p v-else>目标当前不适用任命。需要时请核对当前状态后重新选择。</p>
++        </template>
++      </div>
++      <dialog ref="dialog" aria-labelledby="appointment-title" @cancel.prevent="cancel" @keydown="trap">
++        <h2 id="appointment-title">确认任命普通管理员</h2>
++        <p>原系统账号：<strong>{{ state.confirmation?.target.login_name }}（ID {{ state.confirmation?.target.account_id }}）</strong></p>
++        <p>已核对平台账号：{{ state.confirmation?.target.verified_profile?.platform_account }}</p>
++        <p><strong>普通成员 → 普通管理员</strong></p>
++        <p>可分担成员及服务器管理，保留普通成员和本人登记能力；不取得任免管理员或交接主管理员的权限。原账号、资料、密码、邮箱和登记保持，唯一主管理员不变。</p>
++        <div class="dialog-actions"><button id="cancel-appointment" class="secondary" @click="cancel">取消</button><button id="confirm-appointment" @click="confirm">确认任命</button></div>
++      </dialog>
++    </template>
++    <StatusNotice v-else error>当前只有主管理员可以读取和办理角色管理。请从本人或许可管理入口继续。</StatusNotice>
++    <RouterLink to="/management" class="text-link">返回管理</RouterLink>
++  </section>
++</template>
+diff --git a/frontend/src/views/ManagementHomeView.vue b/frontend/src/views/ManagementHomeView.vue
+--- a/frontend/src/views/ManagementHomeView.vue
++++ b/frontend/src/views/ManagementHomeView.vue
+@@ -14,6 +14,7 @@
+       <div class="sensitive"><h2>选择管理事项</h2><p>当前管理者：{{ auth.state.account.login_name }}</p>
+         <RouterLink to="/management/members" class="management-card"><strong>成员管理</strong><span>选择待审核申请，核对申请人、平台账号和课题组，反馈审核结果。</span></RouterLink>
+         <RouterLink to="/management/servers" class="management-card"><strong>服务器管理</strong><span>登记原平台完整名称及可选识别说明，供有效成员查看服务器清单。</span></RouterLink>
++        <RouterLink v-if="auth.state.permissions?.head" to="/management/administrators" class="management-card"><strong>角色与交接</strong><span>核对有效普通成员并任命为普通管理员，分担管理职责。</span></RouterLink>
+       </div>
+     </template>
+     <StatusNotice v-else error>当前无管理权限。请从本人入口继续办理。</StatusNotice>
+diff --git a/frontend/tests/administration-focus.test.js b/frontend/tests/administration-focus.test.js
+--- /dev/null
++++ b/frontend/tests/administration-focus.test.js
+@@ -0,0 +1,88 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { createActionFocus } from '../src/action-focus.js'
++import { createAdministration, administratorsPath } from '../src/administration.js'
++import { createAuth } from '../src/auth.js'
++
++const gate = () => { let resolve; const promise = new Promise(r => { resolve = r }); return { promise, resolve } }
++function environment(options = {}) {
++  const doc = new EventTarget(), win = new EventTarget()
++  const element = id => ({ id, isConnected: true, calls: 0, focus() { doc.activeElement = this; this.calls++ } })
++  doc.body = element('body'); doc.documentElement = element('html')
++  const origin = element('origin'), feedback = element('feedback'), other = element('other')
++  doc.activeElement = origin
++  const focus = createActionFocus({ document: doc, window: win, afterRender: async () => {}, allowed: () => true,
++    captureContext: () => () => true, ...options })
++  return { doc, win, origin, feedback, other, focus }
++}
++
++for (const result of [true, false]) {
++  test(`当前操作结果${result}仍可定位；不能用返回布尔值屏蔽当前错误`, async () => {
++    const e = environment(); assert.equal(await e.focus.run(async () => result, () => e.feedback), true)
++    assert.equal(e.doc.activeElement, e.feedback); e.focus.dispose()
++  })
++}
++for (const name of ['focus', 'pageshow', 'pagehide', 'visibilitychange']) {
++  test(`等待期间${name}生命周期使旧收尾失效`, async () => {
++    const e = environment(), pending = gate(), run = e.focus.run(() => pending.promise, () => e.feedback)
++    ;(name === 'visibilitychange' ? e.doc : e.win).dispatchEvent(new Event(name))
++    e.other.focus(); pending.resolve(false)
++    assert.equal(await run, false); assert.equal(e.doc.activeElement, e.other); assert.equal(e.feedback.calls, 0); e.focus.dispose()
++  })
++}
++for (const name of ['keydown', 'pointerdown']) {
++  test(`后续${name}即使未移动焦点也禁止旧收尾`, async () => {
++    const e = environment(), pending = gate(), run = e.focus.run(() => pending.promise, () => e.feedback)
++    e.doc.dispatchEvent(new Event(name)); pending.resolve(true)
++    assert.equal(await run, false); assert.equal(e.doc.activeElement, e.origin); e.focus.dispose()
++  })
++}
++test('后续显式.focus到其他控件，无事件计数也不抢焦点', async () => {
++  const e = environment(), pending = gate(), run = e.focus.run(() => pending.promise, () => e.feedback)
++  e.other.focus(); pending.resolve(true); assert.equal(await run, false); assert.equal(e.doc.activeElement, e.other); e.focus.dispose()
++})
++test('模型当前操作/已核对身份代次任一无效，都不能定位', async () => {
++  let current = true
++  const e = environment({ captureContext: () => () => current }), pending = gate()
++  const run = e.focus.run(() => pending.promise, () => e.feedback); current = false; pending.resolve(false)
++  assert.equal(await run, false); assert.equal(e.feedback.calls, 0); e.focus.dispose()
++})
++test('检查必须在DOM渲染后重新执行，渲染间隙用户活动不能漏过', async () => {
++  const render = gate(), e = environment({ afterRender: () => render.promise })
++  const run = e.focus.run(async () => true, () => e.feedback); await Promise.resolve()
++  e.doc.dispatchEvent(new Event('keydown')); render.resolve()
++  assert.equal(await run, false); assert.equal(e.feedback.calls, 0); e.focus.dispose()
++})
++test('身份恢复等待期间新意图不被吞掉，许可读取继续但不移动焦点', async () => {
++  const e = environment(), check = gate(); let actions = 0
++  const run = e.focus.run(() => { actions++; return true }, () => e.feedback, { prepare: () => check.promise })
++  e.doc.dispatchEvent(new Event('pointerdown')); check.resolve(true)
++  assert.equal(await run, false); assert.equal(actions, 1); assert.equal(e.feedback.calls, 0); e.focus.dispose()
++})
++test('当前身份恢复与body失焦可定位当前反馈；取消已恢复到触发控件也保持', async () => {
++  const e = environment()
++  assert.equal(await e.focus.run(() => { e.doc.activeElement = e.doc.body; return false }, () => e.feedback,
++    { prepare: async () => true }), true)
++  assert.equal(e.doc.activeElement, e.feedback)
++  assert.equal(await e.focus.run(() => { e.origin.focus() }, () => e.origin), true)
++  assert.equal(e.doc.activeElement, e.origin); e.focus.dispose()
++})
++test('旧finally不干扰新操作；卸载后不定位', async () => {
++  const e = environment(), pending = gate(), old = e.focus.run(() => pending.promise, () => e.other)
++  await e.focus.run(async () => true, () => e.feedback); pending.resolve(true)
++  assert.equal(await old, false); assert.equal(e.doc.activeElement, e.feedback)
++  const next = gate(), unloaded = e.focus.run(() => next.promise, () => e.other)
++  e.focus.dispose(); next.resolve(true); assert.equal(await unloaded, false)
++})
++
++test('真实createAuth自身预核对允许当前焦点，外部重核和新模型操作拒绝旧上下文', async () => {
++  const identity = { account: { account_id: 1 }, permissions: { head: true } }
++  const auth = createAuth(async () => identity, () => {}); await auth.check()
++  const target = { account_id: 2, login_name: '虚构', membership_status: 'active', management_role: 'member', role: 'member', revocation_seq: 0, demotion_seq: 0 }
++  const model = createAdministration(auth, async path => path === administratorsPath ? { members: [target], head: { account_id: 1, version: 1 } } : { target, head: { account_id: 1, version: 1 } })
++  const selecting = model.select(2), current = model.captureOperation()
++  assert.equal(await selecting, true); assert.equal(current(), true)
++  await auth.check(); assert.equal(current(), false)
++  await model.load(); const latest = model.captureOperation(); assert.equal(latest(), true)
++  model.dispose(); assert.equal(latest(), false)
++})
+diff --git a/frontend/tests/administration.test.js b/frontend/tests/administration.test.js
+--- /dev/null
++++ b/frontend/tests/administration.test.js
+@@ -0,0 +1,151 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { reactive, watch } from 'vue'
++import { createAuth } from '../src/auth.js'
++import { createAdministration, administratorsPath as path } from '../src/administration.js'
++import { ApiError } from '../src/api.js'
++
++const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b }); return { promise, resolve, reject } }
++const tick = () => new Promise(resolve => setImmediate(resolve))
++const target = (id = 2, role = 'member', seq = 0) => ({ account_id: id, login_name: `虚构${id}`, membership_status: 'active',
++  management_role: role, role, revocation_seq: seq, demotion_seq: 0, verified_profile: { platform_account: `平台${id}`, research_group: '虚构组' } })
++const result = t => ({ target: t, head: { account_id: 1, version: 1 } })
++function harness() {
++  const account = { account_id: 1, role: 'head' }, permissions = { head: true, management: true, shared: true }
++  const auth = { state: reactive({ status: 'authenticated', account, permissions }), async check() {
++    auth.state.status = 'checking'; auth.state.account = null; auth.state.permissions = null
++    await Promise.resolve()
++    auth.state.account = { ...account }; auth.state.permissions = { ...permissions }; auth.state.status = 'authenticated'; return true
++  } }
++  const calls = [], rows = new Map([[2, target(2)], [3, target(3)]])
++  let behavior = null
++  const send = async (url, options = {}) => {
++    calls.push({ url, ...options })
++    if (behavior) { const r = behavior(url, options); if (r !== undefined) return r }
++    if (url === path) return { members: [...rows.values()].map(t => ({ ...t })), head: { account_id: 1, version: 1 } }
++    const id = Number(url.split('/')[4])
++    if (options.method === 'POST') { rows.set(id, target(id, 'admin')); return result(rows.get(id)) }
++    return result({ ...rows.get(id) })
++  }
++  const model = createAdministration(auth, send)
++  return { auth, model, calls, rows, behavior(fn) { behavior = fn }, writes: () => calls.filter(c => c.method === 'POST') }
++}
++
++test('选择、确认取消无写；原快照精确提交一次，防双击；未知不冒称成功', async () => {
++  const h = harness(), m = h.model
++  assert.equal(await m.select(2), true); assert.equal(m.ask(), true); m.cancel(); assert.equal(h.writes().length, 0)
++  m.ask(); const pending = m.confirm(); assert.equal(await m.confirm(), false); assert.equal(await pending, true)
++  assert.deepEqual(h.writes()[0].body, { expected_head_version: 1, expected_revocation_seq: 0, expected_demotion_seq: 0,
++    expected_membership_status: 'active', expected_management_role: 'member' })
++  assert.equal(m.state.target.role, 'admin'); assert.equal(m.state.feedback, 'saved'); assert.equal(m.ask(), false)
++  m.dispose()
++})
++
++for (const code of ['TARGET_STATE_CONFLICT','HEAD_VERSION_CONFLICT','DATABASE_BUSY','CSRF_INVALID','MEMBER_NOT_FOUND','APPOINTMENT_CONFLICT','VALIDATION_ERROR']) {
++  test(`确定拒绝${code}不自动重放，刷新后须重新确认`, async () => {
++    const h = harness(), m = h.model; await m.select(2); m.ask()
++    h.behavior((url, options) => { if (options.method === 'POST') throw new ApiError('明确拒绝', code) })
++    assert.equal(await m.confirm(), false); assert.equal(m.state.feedback, 'error'); assert.equal(m.state.needsCheck, true)
++    assert.equal(m.ask(), false); assert.equal(await m.refresh(), true); assert.equal(h.writes().length, 1)
++    m.dispose()
++  })
++}
++
++for (const code of ['NETWORK_UNKNOWN','INVALID_RESPONSE','INTERNAL_ERROR','STALE_RESPONSE']) {
++  test(`提交结果不明${code}按原ID核对当前事实，无写重放`, async () => {
++    const h = harness(), m = h.model; await m.select(2); m.ask()
++    h.behavior((url, options) => { if (options.method === 'POST') { h.rows.set(2, target(2, 'admin')); throw new ApiError('未知', code) } })
++    assert.equal(await m.confirm(), false); assert.equal(m.state.feedback, 'unknown'); assert.equal(m.ask(), false)
++    assert.equal(await m.refresh(), true); assert.equal(m.state.target.role, 'admin'); assert.match(m.state.message, /不能据此确定/)
++    assert.equal(h.writes().length, 1); m.dispose()
++  })
++}
++
++test('悬挂写入可主动GET恢复，晚成功/失败均不能覆盖更晚目标', async () => {
++  for (const fail of [false, true]) {
++    const h = harness(), m = h.model, hold = deferred(); await m.select(2); m.ask()
++    h.behavior((url, options) => options.method === 'POST' ? hold.promise : undefined)
++    const writing = m.confirm(); await tick(); assert.equal(m.state.busy, true)
++    h.rows.set(2, target(2, 'admin')); assert.equal(await m.refresh(), true)
++    assert.equal(m.state.busy, false); assert.equal(m.state.target.role, 'admin'); assert.match(m.state.message, /当前保存事实/)
++    await m.select(3)
++    if (fail) hold.reject(new ApiError('旧失败', 'NETWORK_UNKNOWN')); else hold.resolve(result(target(2, 'admin')))
++    assert.equal(await writing, false); assert.equal(m.state.target.account_id, 3); assert.equal(h.writes().length, 1); m.dispose()
++  }
++})
++
++test('目标切换时旧读取成功/失败不覆盖新目标，列表中更旧角色不倒退目标', async () => {
++  for (const fail of [false, true]) {
++    const h = harness(), m = h.model, hold = deferred()
++    h.behavior(url => url === `${path}/2` ? hold.promise : undefined)
++    const loading = m.select(2); await tick(); assert.equal(await m.select(3), true)
++    if (fail) hold.reject(new Error('旧错误')); else hold.resolve(result(target(2)))
++    assert.equal(await loading, false); assert.equal(m.state.target.account_id, 3); assert.equal(m.state.status, 'ready'); m.dispose()
++  }
++})
++
++test('已核实admin及更高目标序号后，旧member或旧序号读取拒绝', async () => {
++  const h = harness(), m = h.model; h.rows.set(2, target(2, 'admin', 1)); await m.select(2)
++  h.rows.set(2, target(2, 'member', 1)); assert.equal(await m.refresh(), false); assert.equal(m.state.target, null)
++  h.rows.set(2, target(2, 'member', 0)); assert.equal(await m.refresh(), false)
++  // 实际降级的已有计数变化才允许当前member，不自创role版本。
++  h.rows.set(2, { ...target(2, 'member', 1), demotion_seq: 1 }); assert.equal(await m.refresh(), true); m.dispose()
++})
++
++test('读取失败或目标错配不假报空表，未核实不放行任命', async () => {
++  for (const bad of ['list','target','mismatch','head']) {
++    const h = harness(), m = h.model
++    h.behavior(url => {
++      if (bad === 'list' && url === path) throw new Error('读取失败')
++      if (url === `${path}/2`) {
++        if (bad === 'target') throw new Error('目标失败')
++        if (bad === 'mismatch') return result(target(3))
++        if (bad === 'head') return { target: target(2), head: { account_id: 7, version: 1 } }
++      }
++    })
++    assert.equal(await m.select(2), false); assert.equal(m.state.status, 'error'); assert.equal(m.ask(), false); assert.equal(h.writes().length, 0); m.dispose()
++  }
++})
++
++for (const change of ['anonymous','member','other','error']) {
++  test(`在途写请求后身份${change}先清内容，晚响应不回填`, async () => {
++    const h = harness(), m = h.model, hold = deferred(); await m.select(2); m.ask()
++    h.behavior((url, options) => options.method === 'POST' ? hold.promise : undefined)
++    const writing = m.confirm(); await tick()
++    h.auth.state.status = 'checking'; h.auth.state.account = null; h.auth.state.permissions = null
++    if (change === 'anonymous' || change === 'error') h.auth.state.status = change
++    else {
++      h.auth.state.account = { account_id: change === 'other' ? 9 : 1, role: change === 'member' ? 'member' : 'head' }
++      h.auth.state.permissions = { head: change !== 'member' }; h.auth.state.status = 'authenticated'
++    }
++    assert.equal(m.state.target, null); assert.deepEqual(m.state.members, []); assert.equal(m.state.confirmation, null)
++    hold.resolve(result(target(2, 'admin'))); assert.equal(await writing, false); assert.equal(m.state.target, null)
++    if (change === 'error') { assert.equal(await m.refresh(), true); assert.equal(h.writes().length, 1) }
++    m.dispose()
++  })
++}
++
++test('外部context核实打断提交前核实，不发送写请求；能再次手动核对', async () => {
++  const h = harness(), m = h.model; await m.select(2); m.ask()
++  h.auth.check = async () => { h.auth.state.status = 'error'; h.auth.state.account = null; h.auth.state.permissions = null; return false }
++  assert.equal(await m.confirm(), false); assert.equal(h.writes().length, 0); assert.equal(m.state.busy, false); m.dispose()
++})
++
++test('真实createAuth清账号/权限的过渡不误判失权；页面同步监听不重复核实', async () => {
++  let contexts = 0
++  const auth = createAuth(async () => { contexts++; return { account: { account_id: 1 }, permissions: { head: true } } }, () => {})
++  await auth.check()
++  const model = createAdministration(auth, async url => url === path ? { members: [target(2)], head: { account_id: 1, version: 1 } } : result(target(2)))
++  const stop = watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.head], () => {
++    if (auth.state.status === 'authenticated' && auth.state.permissions?.head && !model.state.busy && !model.state.verifying) void model.load()
++  }, { flush: 'sync' })
++  assert.equal(await model.select(2), true); assert.equal(contexts, 2); assert.equal(model.state.target.account_id, 2)
++  stop(); model.dispose()
++})
++
++test('列表旧角色不覆盖其他已核实admin目标', async () => {
++  const h = harness(), m = h.model
++  h.rows.set(2, target(2, 'admin')); await m.select(2)
++  h.rows.set(2, target(2)); await m.select(3)
++  assert.equal(m.state.members.find(t => t.account_id === 2).role, 'admin'); m.dispose()
++})
+diff --git a/scripts/administration_manual.py b/scripts/administration_manual.py
+--- /dev/null
++++ b/scripts/administration_manual.py
+@@ -0,0 +1,79 @@
++"""3.1人工检查专用虚构副本：版本校验、准备及限定PID启停，不复用技术测试后的库。"""
++import argparse
++from datetime import datetime,timezone
++import hashlib,json,socket,subprocess,sys
++from pathlib import Path
++from verify_runtime import ROOT,wait_url,flags
++from verify_bootstrap_runtime import clean_env
++from verify_administration_runtime import prepare,state,serve,checked_workspace
++
++LOCATION=ROOT/'.analysis/administration-manual-location.json'
++
++
++def fingerprint(root,folder):
++    return {p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
++
++
++def workspace(check=True):
++    path=checked_workspace(Path(json.loads(LOCATION.read_text(encoding='utf-8'))['workspace']))
++    if check:
++        for folder in ['backend/app','backend/migrations','frontend/dist']:
++            if fingerprint(ROOT,folder)!=fingerprint(path,folder):raise RuntimeError('副本版本不同，请停止后prepare新副本；旧库保留')
++    return path
++
++
++def own_process(path):
++    record=path/'administration-process.json'
++    if not record.exists():return None
++    value=json.loads(record.read_text(encoding='utf-8'));pid=value['pid']
++    if type(pid)is not int or pid<1:raise RuntimeError('无效PID')
++    r=subprocess.run(['powershell.exe','-NoProfile','-Command',f'[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new(); Get-CimInstance Win32_Process -Filter "ProcessId = {pid}" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress'],capture_output=True,text=True,encoding='utf-8',errors='replace',**flags())
++    if r.returncode:raise RuntimeError('无法核验PID，拒绝操作')
++    if not r.stdout.strip():return None
++    command=json.loads(r.stdout).get('CommandLine') or ''
++    if str(Path(__file__).resolve()) not in command or str(path) not in command or '--worker' not in command:raise RuntimeError('PID不属于本故事副本，拒绝操作')
++    return value
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('action',choices=['prepare','start','stop','status','open-login','open-browser']);p.add_argument('--port',type=int,default=8031)
++    p.add_argument('--profile',choices=['head','head-second','member','viewer','applicant'],default='head');p.add_argument('--worker',action='store_true');p.add_argument('--workspace',type=Path);a=p.parse_args()
++    if a.worker:
++        if a.action!='start' or a.workspace is None:raise RuntimeError('无效worker参数')
++        serve(checked_workspace(a.workspace),'demo',a.port);return
++    if a.action=='prepare':
++        if LOCATION.exists() and own_process(workspace(False)):raise RuntimeError('先stop原副本')
++        stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ');output=ROOT/'.analysis'/('administration-manual-preparation-'+stamp);output.mkdir(parents=True,exist_ok=False)
++        path=ROOT/'.analysis'/('review-isolated-administration-manual-'+stamp);prepare(path,output)
++        LOCATION.write_text(json.dumps(dict(workspace=str(path),preparation_output=str(output)),ensure_ascii=False),encoding='utf-8')
++        (output/'preparation.json').write_text(json.dumps(dict(state=state(path),human_checks=[],human_acceptance=None,real_mail_attempts=0),ensure_ascii=False,indent=2),encoding='utf-8')
++        print('已准备新3.1虚构副本：唯一head、甲/长资料/候选普通成员、乙待审、两服务器及三类登记；没有任命，没有人工结果。');return
++    path=workspace(a.action not in ['stop','status'])
++    if a.action=='start':
++        if not 1024<=a.port<=65535 or own_process(path):raise RuntimeError('端口无效或副本已运行')
++        with socket.socket() as probe:probe.bind(('127.0.0.1',a.port))
++        command=[sys.executable,str(Path(__file__).resolve()),'start','--worker','--workspace',str(path),'--port',str(a.port)]
++        with (path/'manual-server.log').open('a',encoding='utf-8') as stream:process=subprocess.Popen(command,cwd=ROOT,env=clean_env(),stdin=subprocess.DEVNULL,stdout=stream,stderr=subprocess.STDOUT,**flags())
++        (path/'administration-process.json').write_text(json.dumps(dict(pid=process.pid,port=a.port)),encoding='utf-8')
++        wait_url(f'http://127.0.0.1:{a.port}/api/system/status')
++        if process.poll()is not None or own_process(path)is None:raise RuntimeError('虚构副本启动失败，保留现场')
++        print(f'3.1虚构副本已启动：http://127.0.0.1:{a.port}/login；只用本工具stop停止。')
++    elif a.action=='stop':
++        value=own_process(path)
++        if value is None:print('本副本没有运行中的已核对进程。');return
++        r=subprocess.run(['taskkill','/PID',str(value['pid']),'/T','/F'],capture_output=True,**flags())
++        if r.returncode:raise RuntimeError('停止失败，保留现场')
++        print('仅停止3.1已核对PID及其进程树，虚构数据库保留。')
++    elif a.action=='open-login':subprocess.Popen(['notepad.exe',str(path/'private-login.json')],cwd=ROOT)
++    elif a.action=='open-browser':
++        value=own_process(path)
++        if value is None:raise RuntimeError('先start本副本')
++        edge=next((p for p in [Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'),Path('C:/Program Files/Microsoft/Edge/Application/msedge.exe')] if p.is_file()),None)
++        if edge is None:raise RuntimeError('未找到稳定Edge')
++        subprocess.Popen([str(edge),'--no-first-run','--no-default-browser-check',f'--user-data-dir={path/("edge-manual-"+a.profile)}',f'http://127.0.0.1:{value["port"]}/login'],cwd=ROOT)
++    else:
++        print(json.dumps(dict(workspace=str(path),process=own_process(path),state=state(path)),ensure_ascii=False,indent=2))
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/capture_administration_delivery.py b/scripts/capture_administration_delivery.py
+--- /dev/null
++++ b/scripts/capture_administration_delivery.py
+@@ -0,0 +1,60 @@
++"""3.1完整差异含新增源码全文，原字节SHA-256及基线/索引保护；不暂存、不生成ZIP。"""
++from datetime import datetime,timezone,timedelta
++import difflib,hashlib,json,re,sqlite3,subprocess,sys,tempfile
++from pathlib import Path
++from verify_runtime import ROOT
++
++BASELINE='158e915b3b7ca58f1384b9f9aef3e52a13867cf2'
++EVIDENCE=ROOT/'evidence/acceptance/3.1'
++OUTPUT=EVIDENCE/'delivery'
++
++
++def git(*args):return subprocess.check_output(['git','-c','core.quotepath=false',*args],cwd=ROOT,stderr=subprocess.PIPE)
++def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
++def text(raw):return raw.decode('utf-8').replace('\r\n','\n').replace('\r','\n')
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');initial=json.loads((EVIDENCE/'baseline.json').read_text(encoding='utf-8'))
++    assert git('rev-parse','HEAD').decode().strip()==BASELINE and git('branch','--show-current').decode().strip()==initial['branch']
++    index=Path(git('rev-parse','--git-path','index').decode().strip());index=index if index.is_absolute() else ROOT/index
++    assert sha(index)==initial['git_index_sha256'] and not git('diff','--cached','--name-only').strip()
++    for name,digest in (initial['protected_files']|initial['existing_untracked_sha256']).items():assert sha(ROOT/name)==digest,name
++    approval=json.loads((EVIDENCE/'spec-approval.json').read_text(encoding='utf-8'))
++    frozen=re.search(r'<frozen-after-approval[\s\S]*?</frozen-after-approval>',(ROOT/approval['spec']).read_text(encoding='utf-8')).group()
++    assert hashlib.sha256(frozen.encode()).hexdigest()==approval['frozen_block_sha256']
++    tracked=set(text(git('diff','--name-only',BASELINE)).splitlines());untracked=set(text(git('ls-files','--others','--exclude-standard')).splitlines())
++    changed=tracked|untracked
++    sources=sorted(p for p in changed if p.startswith(('backend/','frontend/','scripts/')))
++    documents=sorted(p for p in changed if p in ['README.md','decision-log.md','evidence/sprints/sprint-2/progress.md'] or p.startswith('_bmad-output/implementation-artifacts/'))
++    def patch(paths):
++        result=[]
++        for name in paths:
++            old=text(git('show',BASELINE+':'+name)) if name in tracked else ''
++            current=text((ROOT/name).read_bytes()) if (ROOT/name).exists() else ''
++            result.append('diff --git a/'+name+' b/'+name+'\n')
++            result.extend(difflib.unified_diff(old.splitlines(keepends=True),current.splitlines(keepends=True),fromfile='a/'+name if name in tracked else '/dev/null',tofile='b/'+name,n=3))
++        return ''.join(result)
++    OUTPUT.mkdir(parents=True,exist_ok=True)
++    source_patch,document_patch=patch(sources),patch(documents)
++    (OUTPUT/'source.patch').write_text(source_patch,encoding='utf-8',newline='\n');(OUTPUT/'documents.patch').write_text(document_patch,encoding='utf-8',newline='\n')
++    with tempfile.NamedTemporaryFile(prefix='story-3-1-complete-',suffix='.patch',delete=False) as stream:stream.write((source_patch+document_patch).encode());diff_file=stream.name
++    def entry(name):
++        p=ROOT/name;return dict(path=name,size=p.stat().st_size,sha256=sha(p))
++    all_sources=set(text(git('ls-files','-co','--exclude-standard','--','backend','frontend','scripts','pyproject.toml','uv.lock','.python-version','.gitattributes')).splitlines())
++    manifest=dict(baseline=BASELINE,head=BASELINE,branch=initial['branch'],observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),
++        git_index_sha256=sha(index),git_index_unchanged=True,protected_files=initial['protected_files'],excluded_existing_untracked=initial['exclusions'],
++        source_files=[entry(p) for p in sorted(all_sources) if (ROOT/p).is_file()],
++        build_files=[entry(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT/'frontend/dist').rglob('*')) if p.is_file()],
++        changes=[entry(p)|dict(new=p in untracked) for p in sources+documents],
++        patches={name:sha(OUTPUT/name) for name in ['source.patch','documents.patch']},temp_complete_diff=diff_file,
++        patch_format='完整源码差异含全部新增源码全文；文本LF，SHA-256按原字节；不暂存/ZIP/复制旧证据',
++        python=sys.version,sqlite=sqlite3.sqlite_version,independent_review=None,human_acceptance=None)
++    (OUTPUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    (OUTPUT/'status.txt').write_bytes(git('status','--short','--branch','--untracked-files=normal'))
++    entries=[entry(p.relative_to(ROOT).as_posix()) for p in sorted(EVIDENCE.rglob('*')) if p.is_file() and p!=OUTPUT/'evidence-manifest.json']
++    (OUTPUT/'evidence-manifest.json').write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(json.dumps(dict(baseline=BASELINE,changed_sources=len(sources),new_sources=sum(p in untracked for p in sources),source_lines=len(source_patch.splitlines()),complete_diff=diff_file,evidence_files=len(entries)),ensure_ascii=False))
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/capture_administration_focus_delivery.py b/scripts/capture_administration_focus_delivery.py
+--- /dev/null
++++ b/scripts/capture_administration_focus_delivery.py
+@@ -0,0 +1,75 @@
++"""R31-01：保留原交付/首评，生成真实基线完整差异、修复增量及原字节指纹。"""
++from datetime import datetime,timezone,timedelta
++import difflib,hashlib,json,re,subprocess,sys,tempfile
++from pathlib import Path
++from verify_runtime import ROOT
++
++FIX=ROOT/'evidence/reviews/3.1/fix-001'
++OUT=FIX/'delivery'
++
++
++def git(*args):return subprocess.check_output(['git','-c','core.quotepath=false',*args],cwd=ROOT)
++def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
++def text(raw):return raw.decode('utf-8').replace('\r\n','\n').replace('\r','\n')
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');before=json.loads((FIX/'before-state.json').read_text(encoding='utf-8'))
++    assert git('rev-parse','HEAD').decode().strip()==before['head']
++    assert git('branch','--show-current').decode().strip()==before['branch']
++    index=Path(git('rev-parse','--git-path','index').decode().strip());index=index if index.is_absolute() else ROOT/index
++    assert sha(index)==before['git_index_sha256'] and not git('diff','--cached','--name-only').strip()
++    for name,digest in before['protected_files'].items():assert sha(ROOT/name)==digest,name
++    approval=json.loads((ROOT/'evidence/acceptance/3.1/spec-approval.json').read_text(encoding='utf-8'))
++    frozen=re.search(r'<frozen-after-approval[\s\S]*?</frozen-after-approval>',(ROOT/approval['spec']).read_text(encoding='utf-8')).group()
++    assert hashlib.sha256(frozen.encode()).hexdigest()==approval['frozen_block_sha256']
++    tracked=set(text(git('diff','--name-only',before['head'])).splitlines())
++    untracked=set(text(git('ls-files','--others','--exclude-standard')).splitlines());changed=tracked|untracked
++    sources=sorted(p for p in changed if p.startswith(('backend/','frontend/','scripts/')))
++    documents=sorted(p for p in changed if p in ['README.md','decision-log.md','evidence/sprints/sprint-2/progress.md'] or p.startswith('_bmad-output/implementation-artifacts/'))
++    fix_sources=[p for p in sources if sha(ROOT/p)!=before['source_fingerprints'].get(p)]
++    fix_documents=[p for p in documents if sha(ROOT/p)!=before['source_fingerprints'].get(p)]
++    document_prefixes=json.loads((FIX/'before-document-prefixes.json').read_text(encoding='utf-8'))
++    def patch(paths,fix_only=False):
++        parts=[]
++        for name in paths:
++            if fix_only:
++                original=FIX/'before-source'/name
++                if name in before['source_fingerprints']:
++                    if original.is_file():raw=original.read_bytes()
++                    else:raw=(ROOT/name).read_bytes()[:document_prefixes[name]['size']]
++                    assert hashlib.sha256(raw).hexdigest()==before['source_fingerprints'][name],name
++                    old=text(raw);exists=True
++                else:old='';exists=False
++            else:old=text(git('show',before['head']+':'+name)) if name in tracked else '';exists=name in tracked
++            parts.append('diff --git a/'+name+' b/'+name+'\n')
++            parts.extend(difflib.unified_diff(old.splitlines(keepends=True),text((ROOT/name).read_bytes()).splitlines(keepends=True),
++                         fromfile='a/'+name if exists else '/dev/null',tofile='b/'+name,n=3))
++        return ''.join(parts)
++    OUT.mkdir(exist_ok=True)
++    outputs={'source.patch':patch(sources),'documents.patch':patch(documents),
++             'fix-only.patch':patch(fix_sources,True),'fix-documents.patch':patch(fix_documents,True)}
++    for name,value in outputs.items():(OUT/name).write_text(value,encoding='utf-8',newline='\n')
++    with tempfile.NamedTemporaryFile(prefix='story-3-1-r31-fix-',suffix='.patch',delete=False) as stream:
++        stream.write((outputs['source.patch']+outputs['documents.patch']).encode());diff_file=stream.name
++    def entry(name):
++        p=ROOT/name;return dict(path=name,size=p.stat().st_size,sha256=sha(p))
++    all_sources=set(text(git('ls-files','-co','--exclude-standard','--','backend','frontend','scripts','pyproject.toml','uv.lock','.python-version','.gitattributes')).splitlines())
++    baseline=json.loads((ROOT/'evidence/acceptance/3.1/baseline.json').read_text(encoding='utf-8'))
++    for name,digest in baseline['existing_untracked_sha256'].items():assert sha(ROOT/name)==digest,name
++    manifest=dict(observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),baseline=before['head'],head=before['head'],branch=before['branch'],
++        before_state_sha256=sha(FIX/'before-state.json'),git_index_sha256=sha(index),git_index_unchanged=True,
++        source_files=[entry(p) for p in sorted(all_sources) if (ROOT/p).is_file()],
++        build_files=[entry(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT/'frontend/dist').rglob('*')) if p.is_file()],
++        changes=[entry(p)|dict(new=p in untracked) for p in sources+documents],fix_sources=[entry(p) for p in fix_sources],fix_documents=[entry(p) for p in fix_documents],
++        patches={name:sha(OUT/name) for name in outputs},temp_complete_diff=diff_file,
++        preserved_prior_evidence=before['protected_files'],excluded_existing_untracked=baseline['exclusions'],
++        first_review='需修改',issue='R31-01',issue_status='open，开发修复待原评审复验',independent_issue_closure=False,human_acceptance=None,
++        format='完整源码含新增全文；fix-only相对修前工作区；文本LF/指纹原字节；无Git暂存/ZIP或旧交付复制')
++    (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
++    evidence=[entry(p.relative_to(ROOT).as_posix()) for p in sorted(FIX.rglob('*')) if p.is_file() and p!=OUT/'evidence-manifest.json']
++    (OUT/'evidence-manifest.json').write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
++    print(json.dumps(dict(source_files=len(sources),fix_sources=len(fix_sources),fix_documents=len(fix_documents),complete_diff=diff_file,evidence_files=len(evidence)),ensure_ascii=False))
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/run_administration_check.py b/scripts/run_administration_check.py
+--- /dev/null
++++ b/scripts/run_administration_check.py
+@@ -0,0 +1,30 @@
++"""3.1顺序检查；清除外部配置并保存新日志与源码指纹，不覆盖历史。"""
++import argparse
++from datetime import datetime,timezone,timedelta
++import hashlib,json,shutil,subprocess,sys
++from verify_bootstrap_runtime import clean_env
++from verify_runtime import ROOT,flags
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8')
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('label');p.add_argument('command',nargs=argparse.REMAINDER);a=p.parse_args()
++    command=a.command[1:] if a.command[:1]==['--'] else a.command
++    output=ROOT/'evidence/acceptance/3.1';output.mkdir(parents=True,exist_ok=True)
++    log=output/(a.label+'.log');record=output/(a.label+'-command.json');assert not log.exists() and not record.exists(),'使用新label保留历史'
++    config=ROOT/'.analysis/administration-empty-npm-config';config.mkdir(parents=True,exist_ok=True)
++    for name in ['user.npmrc','global.npmrc']:(config/name).touch(exist_ok=True)
++    env=clean_env();env.update(NPM_CONFIG_USERCONFIG=str(config/'user.npmrc'),NPM_CONFIG_GLOBALCONFIG=str(config/'global.npmrc'),NPM_CONFIG_CACHE=str(config/'cache'))
++    if command[0]=='python':command[0]=sys.executable
++    elif command[0]=='npm':command[0]=shutil.which('npm.cmd')
++    sources=sorted(p for folder in ['backend/app','backend/tests','frontend/src','frontend/tests','scripts'] for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
++    sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
++    before={p.relative_to(ROOT).as_posix():sha(p) for p in sources}
++    now=lambda:datetime.now(timezone(timedelta(hours=8))).isoformat();start=now()
++    with log.open('w',encoding='utf-8') as stream:result=subprocess.run(command,cwd=ROOT,env=env,stdout=stream,stderr=subprocess.STDOUT,**flags())
++    record.write_text(json.dumps(dict(started_at=start,ended_at=now(),cwd=str(ROOT),command=command,returncode=result.returncode,
++        baseline=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),source_fingerprints=before),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(log.read_text(encoding='utf-8')[-5000:]);raise SystemExit(result.returncode)
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/run_administration_focus_check.py b/scripts/run_administration_focus_check.py
+--- /dev/null
++++ b/scripts/run_administration_focus_check.py
+@@ -0,0 +1,31 @@
++"""R31-01修复独立日志；清外部配置，不覆写首评/原开发材料。"""
++import argparse
++from datetime import datetime,timezone,timedelta
++import hashlib,json,shutil,subprocess,sys
++from verify_bootstrap_runtime import clean_env
++from verify_runtime import ROOT,flags
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('label');p.add_argument('command',nargs=argparse.REMAINDER);a=p.parse_args()
++    command=a.command[1:] if a.command[:1]==['--'] else a.command
++    output=ROOT/'evidence/reviews/3.1/fix-001';output.mkdir(parents=True,exist_ok=True)
++    log=output/(a.label+'.log');record=output/(a.label+'-command.json')
++    assert not log.exists() and not record.exists(),'使用新标签保留失败'
++    config=ROOT/'.analysis/administration-focus-empty-npm-config';config.mkdir(parents=True,exist_ok=True)
++    for name in ['user.npmrc','global.npmrc']:(config/name).touch(exist_ok=True)
++    env=clean_env();env.update(NPM_CONFIG_USERCONFIG=str(config/'user.npmrc'),NPM_CONFIG_GLOBALCONFIG=str(config/'global.npmrc'),NPM_CONFIG_CACHE=str(config/'cache'))
++    if command[0]=='python':command[0]=sys.executable
++    elif command[0]=='npm':command[0]=shutil.which('npm.cmd')
++    sources={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
++        for folder in ['backend/app','frontend/src','backend/tests','frontend/tests','scripts']
++        for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
++    now=lambda:datetime.now(timezone(timedelta(hours=8))).isoformat();start=now()
++    with log.open('w',encoding='utf-8') as stream:r=subprocess.run(command,cwd=ROOT,env=env,stdout=stream,stderr=subprocess.STDOUT,**flags())
++    record.write_text(json.dumps(dict(started_at=start,ended_at=now(),cwd=str(ROOT),command=command,returncode=r.returncode,
++        head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),source_fingerprints=sources),ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
++    print(log.read_text(encoding='utf-8')[-3500:]);raise SystemExit(r.returncode)
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/verify_administration_edge.mjs b/scripts/verify_administration_edge.mjs
+--- /dev/null
++++ b/scripts/verify_administration_edge.mjs
+@@ -0,0 +1,163 @@
++// 3.1实际稳定Edge、独立会话、真实任命；异常只拦传输，不写角色fixture。
++import { readFile, writeFile } from 'node:fs/promises'
++import { spawnSync } from 'node:child_process'
++import path from 'node:path'
++import { open, until, expect, pause } from './usage_registration_edge_helpers.mjs'
++const [base, output, workspace, python, restart] = process.argv.slice(2)
++if (!path.resolve(workspace).startsWith(path.resolve('.analysis/review-isolated-'))) throw new Error('只允许虚构副本')
++const privateLogin = JSON.parse(await readFile(path.join(workspace, 'private-login.json'), 'utf8'))
++const targets = JSON.parse(await readFile(path.join(workspace, 'administration-targets.json'), 'utf8'))
++const [H, M, N, L, U] = targets.accounts, sid = targets.servers[0].id, browsers = [], checks = []
++const rolePath = '/api/management/administrators'
++const save = (name, value) => writeFile(path.join(output, name + '.json'), JSON.stringify(value, null, 2) + '\n')
++async function browser(label) { const b = await open(base, path.join(output, label)); browsers.push(b); return b }
++function worker(args) {
++  const r = spawnSync(python, ['scripts/verify_administration_runtime.py', '--workspace', workspace, ...args], { cwd: process.cwd(), encoding: 'utf8', windowsHide: true })
++  expect(r.status === 0, '隔离worker失败：' + r.stdout + r.stderr)
++}
++async function snapshot(name) { worker(['--snapshot-output', path.join(output, name + '.json')]); return JSON.parse(await readFile(path.join(output, name + '.json'), 'utf8')) }
++async function management(b) {
++  await b.navigate('/management'); await until(() => b.evaluate("!!document.querySelector('a[href=\"/management/administrators\"]')"))
++  await b.clickText('角色与交接核对有效普通成员并任命为普通管理员，分担管理职责。', 'a')
++  await ready(b)
++}
++async function ready(b) { await until(() => b.evaluate("!!document.getElementById('refresh-administration') && document.getElementById('administration-feedback')?.innerText.includes('已核对')")) }
++async function select(b, account, appointable = true) {
++  await until(() => b.evaluate(`!!document.querySelector('button[aria-label="选择角色目标：${account.login_name}"]')`))
++  await b.evaluate(`document.querySelector('button[aria-label="选择角色目标：${account.login_name}"]').focus()`); await b.key('Enter','Enter',13)
++  await until(() => b.evaluate(`document.querySelector('[data-administration=target]')?.innerText.includes('ID ${account.account_id}') ${appointable ? "&& !!document.getElementById('ask-appointment')" : ''}`))
++}
++async function ask(b) { await b.clickText('任命为普通管理员'); await until(() => b.evaluate("!!document.querySelector('dialog[open]')")) }
++async function confirm(b) { await b.clickText('确认任命') }
++async function saved(b) { await until(() => b.evaluate("document.getElementById('administration-feedback')?.innerText.includes('已任命为普通管理员')")) }
++async function refresh(b) { await b.clickText('核对当前成员和原账号状态'); await ready(b) }
++async function inject(b, code) { await b.evaluate(`window.raw31 ||= window.fetch; ${code}`) }
++async function restore(b) { await b.evaluate('window.fetch=window.raw31') }
++try {
++  const head = await browser('head'), version = await head.call('Browser.getVersion')
++  await head.login(H.login_name, privateLogin.head_password || privateLogin.password)
++  if (restart === '--preflight') {
++    await management(head)
++    const member = await browser('member-preflight');await member.login(M.login_name,privateLogin.password)
++    expect((await member.api('/api/auth/context')).body.data.account.role==='member','人工副本尚未任命')
++    expect((await member.api(rolePath)).status===403,'人工初始member无角色管理')
++    expect((await head.api('/api/management/members/applications')).body.data.applications.some(a=>a.account_id===N.account_id),'乙仍待审核')
++    expect((await member.api(`/api/servers/${sid}`)).body.data.registration.id===targets.current.id,'人工原登记已准备')
++    await save('preflight',{passed:true,version,unappointed:true,human_checks:[],human_acceptance:null})
++  } else if (restart) {
++    const original = JSON.parse(await readFile(path.join(output, 'final-state.json'), 'utf8'))
++    expect(JSON.stringify(await snapshot('restart-state')) === JSON.stringify(original), '同库重启状态完整保持')
++    const member = await browser('member-restart'); await member.login(M.login_name, privateLogin.password)
++    expect((await member.api('/api/auth/context')).body.data.account.role === 'admin', '重启仍admin')
++    expect((await member.api('/api/management/servers')).status === 200, '重启管理能力')
++    for (const [item, kind] of [[targets.old,'self'],[targets.closed,'server_disabled']]) expect((await member.api(`/api/registrations/${item.id}`)).body.data.registration.end_kind === kind, '重启三类旧终态保持')
++    await save('restart', { passed: true, version, persistent: true })
++  } else {
++    const member = await browser('member-original'), second = await browser('head-second')
++    await member.login(M.login_name, privateLogin.password); await second.login(H.login_name, privateLogin.password)
++    expect((await member.api(rolePath)).status === 403, '任命前member不能读角色管理')
++    const before = await snapshot('before-appointment'), oldMember = (await head.api(`${rolePath}/${M.account_id}`)).body.data
++    await management(head); await select(head, L)
++    await inject(head, "window.writes31=0;window.fetch=(...a)=>{if(String(a[0]).endsWith('/appoint')&&a[1]?.method==='POST')window.writes31++;return window.raw31(...a)}")
++    await ask(head); expect(await head.evaluate("document.activeElement.id==='cancel-appointment'"), '焦点进取消')
++    await head.key('Tab','Tab',9); expect(await head.evaluate("document.activeElement.id==='confirm-appointment'"), 'Tab到确认')
++    await head.key('Tab','Tab',9); expect(await head.evaluate("document.activeElement.id==='cancel-appointment'"), 'Tab留窗口')
++    await head.key('Escape','Escape',27); await until(() => head.evaluate("!document.querySelector('dialog[open]') && document.activeElement.id==='ask-appointment'"))
++    await ask(head); await head.clickText('取消'); expect(await head.evaluate('window.writes31===0'), '取消/Escape无写')
++    for (const width of [1280,1440,900,640]) {
++      await head.call('Emulation.setDeviceMetricsOverride',{width,height:720,deviceScaleFactor:1,mobile:false});await ask(head)
++      expect(await head.evaluate("document.documentElement.scrollWidth<=innerWidth && devicePixelRatio===1 && document.querySelector('dialog[open]').innerText.includes('LongPlatform_') && document.querySelector('dialog[open]').innerText.includes('普通成员 → 普通管理员') && !document.querySelector('dialog[open] input')"), '长目标/布局/影响/无额外输入')
++      await head.screenshot('confirmation-'+width);await head.key('Escape','Escape',27)
++    }
++    await head.call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
++    await select(head,M);await ask(head);await confirm(head);await saved(head)
++    expect(await head.evaluate("document.activeElement.id==='administration-feedback'"),'成功反馈焦点')
++    const after = await snapshot('after-appointment')
++    expect(JSON.stringify(after.registrations)===JSON.stringify(before.registrations) && JSON.stringify(after.profiles)===JSON.stringify(before.profiles) && JSON.stringify(after.head)===JSON.stringify(before.head),'任命不改登记/profile/head')
++    expect(after.accounts.find(a=>a.id===M.account_id).management_role==='admin','原ID角色admin')
++    // 沿任命前原Cookie，在原页面切回核实，免重输密码取得管理能力。
++    await member.evaluate("window.dispatchEvent(new Event('focus'))")
++    await until(() => member.evaluate("!!document.querySelector('a.navigation[href=\"/management\"]')"))
++    await member.navigate('/management');await until(() => member.evaluate("!!document.querySelector('a[href=\"/management/members\"]')"))
++    expect(!await member.evaluate("!!document.querySelector('a[href=\"/management/administrators\"]')"),'新admin无P12入口')
++    await member.navigate('/management/members');await until(()=>member.evaluate(`!!document.querySelector('button[aria-label="核对申请：${N.login_name}"]')`))
++    await member.evaluate(`document.querySelector('button[aria-label="核对申请：${N.login_name}"]').click()`)
++    await until(()=>member.evaluate("!!document.getElementById('decision') && !document.querySelector('fieldset').disabled"))
++    await member.evaluate("const decision=document.getElementById('decision');decision.value='approved';decision.dispatchEvent(new Event('change',{bubbles:true}))")
++    await member.clickText('保存审核结果');await until(()=>member.evaluate("document.getElementById('review-feedback')?.innerText.includes('审核已保存：通过')"))
++    expect((await member.api(`/api/management/members/${N.account_id}`)).body.data.membership_status==='active','原会话实际审核')
++    expect((await member.api('/api/management/servers',{name:'虚构新任admin真实清单',description:'不连接AutoDL'})).status===201,'原会话真实新增')
++    expect((await member.api(rolePath)).status===403 && (await member.api(`/api/management/members/${H.account_id}/revoke`,{})).status===403,'新admin角色/资格边界')
++    await member.navigate(`/servers/${sid}`);await until(()=>member.evaluate("!!document.getElementById('save-update')"))
++    expect((await member.api(`/api/servers/${sid}`)).body.data.registration.account_id===M.account_id,'admin保留本人登记')
++    checks.push('真实P09/P12任命及原Cookie核实、实际审核/新增、本人登记和权限边界')
++    // 旧页重复提交409；不当成撤销本人资格。
++    await management(second);await select(second,U);await ask(second)
++    const original=(await head.api(`${rolePath}/${U.account_id}`)).body.data
++    const body={expected_head_version:original.head.version,expected_revocation_seq:original.target.revocation_seq,expected_demotion_seq:original.target.demotion_seq,expected_membership_status:'active',expected_management_role:'member'}
++    expect((await head.api(`${rolePath}/${U.account_id}/appoint`,body)).status===200,'另会话真实任命')
++    await confirm(second);await until(()=>second.evaluate("document.getElementById('administration-feedback')?.innerText.includes('目标资格、角色或状态快照已变化')"))
++    expect((await second.api('/api/auth/context')).body.data.account.role==='head','普通冲突不误报失权')
++    await refresh(second)
++    // 响应丢失，真实POST已提交；GET只表达当前事实，不能编造本次请求经过。
++    await refresh(head);await select(head,N);await ask(head)
++    await inject(head,"window.fetch=async(...a)=>{if(String(a[0]).endsWith('/appoint')&&a[1]?.method==='POST'){await window.raw31(...a);throw new TypeError('fictional response lost')}return window.raw31(...a)}")
++    await confirm(head);await until(()=>head.evaluate("document.getElementById('administration-feedback')?.innerText.includes('暂未确认任命结果')"))
++    await restore(head);await refresh(head)
++    expect(await head.evaluate("document.getElementById('administration-feedback').innerText.includes('不能据此确定') && !document.getElementById('ask-appointment')"),'未知先GET核对，不伪报经过')
++    checks.push('旧页重复409/响应丢失后原ID核对，不自动重放')
++    // 真正悬挂写响应，继续核对GET，旧响应晚到不能回填。
++    await refresh(head);await select(head,L);await ask(head)
++    await inject(head,"window.fetch=async(...a)=>{if(String(a[0]).endsWith('/appoint')&&a[1]?.method==='POST'){const r=await window.raw31(...a);window.held31=()=>window.release31(r);return new Promise(resolve=>window.release31=resolve)}return window.raw31(...a)}")
++    await confirm(head);await until(()=>head.evaluate('!!window.held31'))
++    await refresh(head);expect(await head.evaluate("!document.getElementById('ask-appointment') && document.getElementById('administration-feedback').innerText.includes('当前保存事实')"),'悬挂可核对恢复')
++    await head.evaluate('window.held31()');await restore(head);await pause(120)
++    expect(!await head.evaluate("!!document.getElementById('ask-appointment')"),'晚写响应不倒退已核实admin')
++    checks.push('悬挂写响应恢复与晚响应隔离')
++    // 读取错误及身份核实失败不得当成空表或撤销；恢复后原ID继续核对。
++    await inject(head,"window.fetch=(...a)=>String(a[0])==='/api/management/administrators'?Promise.reject(new TypeError('fictional read failed')):window.raw31(...a)")
++    await head.clickText('核对当前成员和原账号状态');await until(()=>head.evaluate("document.getElementById('administration-feedback')?.innerText.includes('未能读取并核对')"))
++    expect(!await head.evaluate("document.querySelector('main').innerText.includes('暂无可查看')"),'失败不伪空')
++    await restore(head);await refresh(head)
++    await inject(head,"window.fetch=(...a)=>String(a[0])==='/api/auth/context'?Promise.reject(new TypeError('fictional context failed')):window.raw31(...a)")
++    await head.evaluate("window.dispatchEvent(new Event('focus'))");await until(()=>head.evaluate("document.querySelector('main').innerText.includes('未能核实当前身份')"))
++    expect(!await head.evaluate("!!document.querySelector('[data-administration=target]') || !!document.querySelector('table')"),'身份核实失败先清敏感内容')
++    await restore(head);await head.clickText('核对当前身份和原账号状态');await ready(head)
++    checks.push('读取/context失败明确反馈、清敏感内容、恢复原ID核对')
++    // 旧member快照不得倒退已核实admin；不能给旧请求套新序号。
++    await inject(head,`window.fetch=(...a)=>String(a[0])==='${rolePath}/${M.account_id}'?Promise.resolve(new Response(JSON.stringify({ok:true,data:${JSON.stringify(oldMember)}}),{headers:{'Content-Type':'application/json'}})):window.raw31(...a)`)
++    await selectClick(head,M)
++    await until(()=>head.evaluate("document.getElementById('administration-feedback')?.innerText.includes('未能读取并核对')"))
++    expect(!await head.evaluate("!!document.getElementById('ask-appointment')"),'旧member读取不能恢复任命按钮')
++    await restore(head);await refresh(head)
++    // 读取悬挂后显式重读，再选择其他人；旧响应不能覆盖或抢焦点。
++    await inject(head,`window.fetch=async(...a)=>{const r=await window.raw31(...a);if(String(a[0])==='${rolePath}/${M.account_id}'&&!window.readHeld31){window.readHeld31=()=>window.releaseRead31(r);return new Promise(resolve=>window.releaseRead31=resolve)}return r}`)
++    await selectClick(head,M);await until(()=>head.evaluate('!!window.readHeld31'))
++    await refresh(head);await select(head,L,false)
++    await head.evaluate("document.getElementById('refresh-administration').focus();window.readHeld31()")
++    await pause(160)
++    expect(await head.evaluate(`document.querySelector('[data-administration=target]').innerText.includes('ID ${L.account_id}') && document.activeElement.id==='refresh-administration'`),'旧读取不覆盖其他目标/抢焦点')
++    await restore(head)
++    checks.push('旧member快照防倒退、悬挂GET恢复、切目标晚响应与焦点保护')
++    await head.screenshot('final-role-state')
++    // 真正找回重置head，使旧P12在切回/后退/直请求时清除内容，非撤销/降级提醒。
++    await inject(head,`window.fetch=async(...a)=>{const r=await window.raw31(...a);if(String(a[0])==='${rolePath}/${U.account_id}'){window.identityHeld31=()=>window.releaseIdentity31(r);return new Promise(resolve=>window.releaseIdentity31=resolve)}return r}`)
++    await selectClick(head,U);await until(()=>head.evaluate('!!window.identityHeld31'))
++    worker(['--reset-head']);await head.evaluate("window.dispatchEvent(new Event('focus'))")
++    await until(()=>head.evaluate("location.pathname==='/login' && document.querySelector('dialog[open]')?.innerText.includes('新密码')"))
++    expect((await head.api(rolePath)).status===401,'真实改密旧会话401')
++    await head.evaluate('window.identityHeld31()');await pause(120)
++    expect(!await head.evaluate("!!document.querySelector('[data-administration=target]') || !!document.querySelector('table')"),'改密清无权内容')
++    checks.push('真实Mock找回后旧P12清除、SESSION_RESET准确提醒')
++    await save('final-state',await snapshot('final-third-connection'))
++    await save('results',{passed:true,version,viewport:'1280x720 CSS/100%;1440/900/640',checks,real_appointment:true,original_cookie:true,real_mail_attempts:0,human_acceptance:null})
++  }
++} catch(error) {
++  for(let i=0;i<browsers.length;i++){try{await browsers[i].screenshot('failure');await save('failure-page-'+i,await browsers[i].evaluate("({url:location.pathname,text:document.body.innerText})"))}catch{}}
++  throw error
++} finally {for(const b of browsers.reverse())await b.close()}
++
++async function selectClick(b, account) {
++  await until(()=>b.evaluate(`!!document.querySelector('button[aria-label="选择角色目标：${account.login_name}"]')`))
++  await b.evaluate(`document.querySelector('button[aria-label="选择角色目标：${account.login_name}"]').click()`)
++}
+diff --git a/scripts/verify_administration_focus_edge.mjs b/scripts/verify_administration_focus_edge.mjs
+--- /dev/null
++++ b/scripts/verify_administration_focus_edge.mjs
+@@ -0,0 +1,144 @@
++// R31-01：真实Vue/DOM焦点；仅延迟/丢失传输，不改角色或个人数据。
++import { readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++import { open, until, expect, pause } from './usage_registration_edge_helpers.mjs'
++const [base, workspace, output] = process.argv.slice(2)
++const login = JSON.parse(await readFile(path.join(workspace, 'private-login.json'), 'utf8'))
++const targets = JSON.parse(await readFile(path.join(workspace, 'administration-targets.json'), 'utf8'))
++const [H, M, N, L, U] = targets.accounts, api = '/api/management/administrators'
++const b = await open(base, output), checks = []
++const focus = () => b.evaluate("({id:document.activeElement.id,tag:document.activeElement.tagName,text:document.activeElement.textContent?.trim().slice(0,60)})")
++const ready = () => until(() => b.evaluate("document.getElementById('administration-feedback')?.innerText.includes('已核对')"))
++const feedbackFocus = () => until(() => b.evaluate("document.activeElement.id==='administration-feedback'"), '当前正常/错误反馈未取得焦点')
++async function record(scenario, passed, data = {}) { checks.push({ scenario, passed, ...data }); expect(passed, scenario) }
++async function page() { await b.navigate('/management/administrators'); await ready(); await b.evaluate('window.focusRaw=window.fetch') }
++async function choose(account, normal = true) {
++  await until(() => b.evaluate(`!!document.querySelector('button[aria-label="选择角色目标：${account.login_name}"]')`))
++  await b.evaluate(`(()=>{const el=document.querySelector('button[aria-label="选择角色目标：${account.login_name}"]');el.focus();el.click()})()`)
++  if (normal) { await ready(); await feedbackFocus() }
++}
++async function ask() { await b.clickText('任命为普通管理员'); await until(() => b.evaluate("!!document.querySelector('dialog[open]')")) }
++async function restore() { await b.evaluate('window.fetch=window.focusRaw') }
++async function transport(account, kind, outcome) {
++  await b.evaluate(`window.focusRaw ||= window.fetch;window.focusCase={kind:${JSON.stringify(kind)},outcome:${JSON.stringify(outcome)},hits:0,posts:0,contexts:0};window.fetch=async(...a)=>{
++    const url=String(a[0]),c=window.focusCase;
++    if(url==='/api/auth/context')c.contexts++;
++    if(url.endsWith('/appoint')&&a[1]?.method==='POST')c.posts++;
++    const r=await window.focusRaw(...a);
++    if(url===${JSON.stringify(api + '/' + account.account_id + (kind === 'POST' ? '/appoint' : ''))}&&++c.hits===1){
++      c.status=r.status;c.release=()=>c.outcome==='error'?c.reject(new TypeError('fictional late response lost')):c.resolve(r);
++      return new Promise((resolve,reject)=>{c.resolve=resolve;c.reject=reject})}
++    return r}`)
++}
++async function lifecycle(name) {
++  if (name === 'focus') await b.evaluate("window.dispatchEvent(new Event('focus'))")
++  else await b.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'))")
++}
++try {
++  await b.login(H.login_name, login.password)
++  const version = await b.call('Browser.getVersion')
++  for (const kind of ['GET', 'POST']) {
++    for (const outcome of ['success', 'error']) {
++      const account = kind === 'GET' ? M : outcome === 'success' ? M : L
++      await page()
++      if (kind === 'POST') { await choose(account); await ask() }
++      await transport(account, kind, outcome)
++      if (kind === 'GET') await choose(account, false)
++      else await b.clickText('确认任命')
++      await until(() => b.evaluate('!!window.focusCase.release'))
++      const event = outcome === 'success' ? 'focus' : 'pagehide-pageshow'
++      await lifecycle(event); await ready()
++      expect(await b.evaluate('window.focusCase.contexts>=1'), '必须执行新一轮真实context请求')
++      await b.evaluate("document.getElementById('refresh-administration').focus()")
++      const before = await focus()
++      await b.evaluate('window.focusCase.release()'); await pause(180)
++      const after = await focus(), state = await b.api(`${api}/${account.account_id}`)
++      const counts = await b.evaluate('({posts:window.focusCase.posts,contexts:window.focusCase.contexts})')
++      await record(`old-${kind}-${outcome}-${event}`, before.id === after.id && after.id === 'refresh-administration' &&
++        (kind !== 'POST' || counts.posts === 1 && state.body.data.target.role === 'admin'),
++        { before, after, event, ...counts, role: state.body.data.target.role, focus_stolen: before.id !== after.id })
++      await b.screenshot(`old-${kind}-${outcome}`); await restore()
++    }
++  }
++  // 自动重读仍在途时，旧选择的结束不能清掉忙碌/恢复旧目标或抢焦点。
++  await page()
++  await b.evaluate(`window.busyCase={hits:0};window.fetch=async(...a)=>{const r=await window.focusRaw(...a);if(String(a[0])==='${api}/${M.account_id}'){
++    const c=window.busyCase,n=++c.hits;if(n<=2)return new Promise(resolve=>c['release'+n]=()=>resolve(r))}return r}`)
++  await choose(M, false); await until(() => b.evaluate('!!window.busyCase.release1'))
++  await lifecycle('focus'); await until(() => b.evaluate('!!window.busyCase.release2'))
++  await b.evaluate("document.getElementById('refresh-administration').focus();window.busyCase.release1()")
++  await pause(160)
++  await record('old-GET-new-read-still-busy', await b.evaluate("document.activeElement.id==='refresh-administration' && !document.querySelector('[data-administration=target]') && document.querySelector('main').innerText.includes('正在读取当前资格')"))
++  await b.evaluate('window.busyCase.release2()'); await ready(); await restore()
++
++  // 后续真实键盘活动即使焦点仍在body，也不得被当前异步收尾吞掉。
++  for (const kind of ['GET', 'POST']) {
++    await page()
++    if (kind === 'POST') {
++      expect((await b.api(`/api/management/members/applications/${N.account_id}/review`, { decision: 'approved', expected_version: 1, reason: '' })).status === 200, '真实审核新目标N')
++      await b.clickText('核对当前成员和原账号状态'); await ready(); await choose(N); await ask()
++    }
++    await transport(kind === 'GET' ? M : N, kind, 'success')
++    if (kind === 'GET') await choose(M, false)
++    else await b.clickText('确认任命')
++    await until(() => b.evaluate('!!window.focusCase.release'))
++    await b.evaluate("document.body.setAttribute('tabindex','-1');document.body.focus()")
++    await b.key('Shift', 'ShiftLeft', 16)
++    const before = await focus(); await b.evaluate('window.focusCase.release()'); await pause(180)
++    const after = await focus(), posts = await b.evaluate('window.focusCase.posts')
++    await record(`current-${kind}-later-keyboard-same-focus`, before.tag === 'BODY' && after.tag === 'BODY' &&
++      (kind !== 'POST' || posts === 1), { before, after, posts })
++    await b.evaluate("document.body.removeAttribute('tabindex')"); await restore()
++  }
++
++  // 正常选择、取消、确定拒绝和恢复都必须保留DOM焦点定位。
++  await page(); await choose(U)
++  await record('normal-selection-focus', (await focus()).id === 'administration-feedback')
++  await ask(); await record('dialog-initial-focus', (await focus()).id === 'cancel-appointment')
++  await b.key('Tab', 'Tab', 9); expect((await focus()).id === 'confirm-appointment', 'Tab到确认')
++  await b.key('Tab', 'Tab', 9); expect((await focus()).id === 'cancel-appointment', 'Tab留弹窗')
++  await b.key('Escape', 'Escape', 27); await until(() => b.evaluate("document.activeElement.id==='ask-appointment' && !document.querySelector('dialog[open]')"))
++  await record('normal-escape-tab-focus', true)
++  await ask(); await b.clickText('取消'); await until(() => b.evaluate("document.activeElement.id==='ask-appointment' && !document.querySelector('dialog[open]')"))
++  await record('normal-cancel-focus', true)
++
++  await b.evaluate(`window.fetch=(...a)=>String(a[0])==='${api}/${M.account_id}'?Promise.reject(new TypeError('fictional current read failed')):window.focusRaw(...a)`)
++  await choose(M, false); await until(() => b.evaluate("document.getElementById('administration-feedback')?.innerText.includes('未能读取并核对')")); await feedbackFocus()
++  await record('current-selection-error-focus', true); await restore()
++  await b.clickText('核对当前成员和原账号状态'); await ready(); await feedbackFocus()
++  await record('normal-read-error-recovery-focus', true)
++
++  await choose(U); await ask()
++  await b.evaluate("window.rejectedWrites=0;window.fetch=(...a)=>{if(String(a[0]).endsWith('/appoint')&&a[1]?.method==='POST'){window.rejectedWrites++;return Promise.resolve(new Response(JSON.stringify({ok:false,code:'TARGET_STATE_CONFLICT',message:'虚构当前目标冲突，请核对'}),{status:409,headers:{'Content-Type':'application/json'}}))}return window.focusRaw(...a)}")
++  await b.clickText('确认任命'); await until(() => b.evaluate("document.getElementById('administration-feedback')?.innerText.includes('虚构当前目标冲突')")); await feedbackFocus()
++  await record('current-confirmation-error-focus', await b.evaluate('window.rejectedWrites===1'))
++  await restore(); await b.clickText('核对当前成员和原账号状态'); await ready(); await feedbackFocus()
++  await ask(); await b.clickText('确认任命')
++  await until(() => b.evaluate("document.getElementById('administration-feedback')?.innerText.includes('已任命为普通管理员')")); await feedbackFocus()
++  await record('normal-appointment-focus-after-conflict-recovery', (await b.api(`${api}/${U.account_id}`)).body.data.target.role === 'admin')
++
++  // 当前身份读取失败后恢复：不是直接把false返回值全部屏蔽。
++  await b.evaluate("window.fetch=(...a)=>String(a[0])==='/api/auth/context'?Promise.reject(new TypeError('fictional context failed')):window.focusRaw(...a)")
++  await lifecycle('focus'); await until(() => b.evaluate("document.querySelector('main').innerText.includes('未能核实当前身份')"))
++  expect(!await b.evaluate("!!document.querySelector('[data-administration=target]')"), '身份核实失败不展示目标')
++  await restore(); await b.clickText('核对当前身份和原账号状态'); await ready(); await feedbackFocus()
++  await record('identity-error-recovery-current-focus', true)
++  // 恢复身份期间用户继续键盘操作：读取仍完成，焦点不被收尾夺走。
++  await b.evaluate("window.fetch=(...a)=>String(a[0])==='/api/auth/context'?Promise.reject(new TypeError('fictional context failed again')):window.focusRaw(...a)")
++  await lifecycle('focus'); await until(() => b.evaluate("document.querySelector('main').innerText.includes('未能核实当前身份')"))
++  await b.evaluate("window.restoreCase={};window.fetch=async(...a)=>{const r=await window.focusRaw(...a);if(String(a[0])==='/api/auth/context'&&!window.restoreCase.release)return new Promise(resolve=>window.restoreCase.release=()=>resolve(r));return r}")
++  await b.clickText('核对当前身份和原账号状态'); await until(() => b.evaluate('!!window.restoreCase.release'))
++  await b.evaluate("document.body.setAttribute('tabindex','-1');document.body.focus()")
++  await b.key('Shift', 'ShiftLeft', 16); await b.evaluate('window.restoreCase.release()'); await ready(); await pause(100)
++  await record('identity-recovery-later-keyboard-keeps-data-and-focus', await b.evaluate("document.activeElement===document.body && !!document.querySelector('[data-administration=target]')"))
++  await b.evaluate("document.body.removeAttribute('tabindex')"); await restore()
++  await b.screenshot('final-current-focus')
++  await writeFile(path.join(output, 'results.json'), JSON.stringify({ version, passed: true, checks, actual_dom_focus: true,
++    identity_checks: '真实/api/auth/context；App focus及pagehide/pageshow处理', real_role_fixture: false,
++    human_acceptance: null, independent_issue_closure: false }, null, 2) + '\n')
++  console.log(JSON.stringify({ checks: checks.length, passed: true }))
++} catch (error) {
++  try { await b.screenshot('failure'); await writeFile(path.join(output, 'failure-page.json'), JSON.stringify(await b.evaluate("({url:location.pathname,text:document.body.innerText,focus:document.activeElement.id})"), null, 2)) } catch {}
++  await writeFile(path.join(output, 'results.json'), JSON.stringify({ passed: false, checks, error: error.message }, null, 2) + '\n')
++  throw error
++} finally { await b.close() }
+diff --git a/scripts/verify_administration_focus_runtime.py b/scripts/verify_administration_focus_runtime.py
+--- /dev/null
++++ b/scripts/verify_administration_focus_runtime.py
+@@ -0,0 +1,39 @@
++"""R31-01真实页面焦点：新虚构库，顺序demo/development，保持原首评探针只读。"""
++import argparse
++from datetime import datetime,timezone,timedelta
++import json,shutil,sys
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from verify_runtime import ROOT,free_port,run,server,wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_administration_runtime import prepare
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--output',required=True,type=Path)
++    p.add_argument('--probe',type=Path,default=ROOT/'scripts/verify_administration_focus_edge.mjs')
++    a=p.parse_args();output=a.output.resolve();output.mkdir(parents=True,exist_ok=False);results=[]
++    for mode in ['demo','development']:
++        local=output/mode;local.mkdir()
++        with TemporaryDirectory(prefix='review-isolated-r31-focus-',dir=ROOT/'.analysis') as temporary:
++            workspace=Path(temporary)/'review-isolated-app';prepare(workspace,local)
++            env=clean_env();port=free_port()
++            command=[sys.executable,str(ROOT/'scripts/verify_administration_runtime.py'),'--serve','--workspace',str(workspace),'--mode',mode,'--port',str(port)]
++            probe=[shutil.which('node'),str(a.probe.resolve())]
++            with server(command,workspace,env,local/'normal.log'):
++                base=f'http://127.0.0.1:{port}';wait_url(base+'/api/system/status')
++                if mode=='development':
++                    vite_port=free_port();env['BACKEND_PORT']=str(port);base=f'http://127.0.0.1:{vite_port}'
++                    with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,local/'vite.log'):
++                        wait_url(base);run(probe+[base,str(workspace),str(local/'edge')],ROOT,env,local,'focus-edge')
++                else:run(probe+[base,str(workspace),str(local/'edge')],ROOT,env,local,'focus-edge')
++            value=json.loads((local/'edge/results.json').read_text(encoding='utf-8'));results.append(dict(mode=mode,**value))
++    failures=[dict(mode=r['mode'],scenario=c['scenario']) for r in results for c in r['checks'] if c.get('focus_stolen') or c.get('passed') is False]
++    (output/'results.json').write_text(json.dumps(dict(observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),passed=not failures,
++        probe=str(a.probe),modes=results,failures=failures,human_acceptance=None,independent_issue_closure=False),ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
++    print(json.dumps(dict(passed=not failures,failures=failures,checks=sum(len(r['checks']) for r in results)),ensure_ascii=False))
++    raise SystemExit(1 if failures else 0)
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/verify_administration_manual_preflight.py b/scripts/verify_administration_manual_preflight.py
+--- /dev/null
++++ b/scripts/verify_administration_manual_preflight.py
+@@ -0,0 +1,28 @@
++"""只读预检新人工副本：版本、初始身份、真实终态和Edge入口；不任命、不代填人工。"""
++import argparse
++import json,shutil,subprocess,sys
++from pathlib import Path
++from administration_manual import workspace,own_process,fingerprint
++from verify_administration_runtime import state
++from verify_bootstrap_runtime import clean_env
++from verify_runtime import ROOT,flags
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True,type=Path);a=p.parse_args()
++    output=a.output.resolve();output.mkdir(parents=True,exist_ok=False)
++    path=workspace();process=own_process(path)
++    if not process:raise RuntimeError('先启动已核对的3.1人工副本')
++    before=state(path)
++    assert before['accounts'][1]['management_role']=='member' and len(before['head'])==1
++    command=[shutil.which('node'),'scripts/verify_administration_edge.mjs',f'http://127.0.0.1:{process["port"]}',str(output/'edge'),str(path),sys.executable,'--preflight']
++    with (output/'command.log').open('w',encoding='utf-8') as stream:r=subprocess.run(command,cwd=ROOT,env=clean_env(),stdout=stream,stderr=subprocess.STDOUT,**flags())
++    assert r.returncode==0,'详见独立command.log'
++    assert state(path)==before
++    (output/'results.json').write_text(json.dumps(dict(passed=True,workspace=str(path),business_unchanged=True,unappointed=True,
++        fingerprints={folder:fingerprint(path,folder) for folder in ['backend/app','backend/migrations','frontend/dist']},
++        human_checks=[],human_acceptance=None,real_mail_attempts=0),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('人工副本机器预检通过，版本一致，仍未任命、乙待审、三类登记保持；本人检查结果空。')
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/verify_administration_runtime.py b/scripts/verify_administration_runtime.py
+--- /dev/null
++++ b/scripts/verify_administration_runtime.py
+@@ -0,0 +1,79 @@
++"""3.1：新虚构API/CLI前置、真实Edge任命/原会话管理、两模式与同库重启。"""
++import argparse
++from datetime import datetime,timezone,timedelta
++import hashlib,json,shutil,sqlite3,subprocess,sys
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from verify_runtime import ROOT,free_port,run,server,wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_review_runtime import clone,isolated_app,checked_workspace,NAMES
++from verify_shared_server_plans_runtime import actor
++from verify_server_correction_runtime import state,reset_head
++from verify_usage_registration_runtime import serve
++
++
++def setup_extra(workspace):
++    app=isolated_app(workspace,'development');private=json.loads((workspace/'private-login.json').read_text(encoding='utf-8'))
++    head,post=actor(app,NAMES[0],private['password'])
++    # 甲、长资料、另一候选获批；乙保留pending供甲真实任命后审核。
++    for i in [1,3,4]:post(f'management/members/applications/{private["accounts"][i]["account_id"]}/review',dict(decision='approved',expected_version=1,reason=''))
++    servers=[post('management/servers',dict(name=name,description='3.1明确虚构，不连接AutoDL'))['server'] for name in ['虚构3.1原服务器','虚构3.1其他服务器']]
++    sid=servers[0]['id'];_,own=actor(app,NAMES[1],private['password'])
++    old=own(f'servers/{sid}/registrations',dict(estimate_kind='unknown',expected_end_at=None))['registration'];own(f'registrations/{old["id"]}/end',{})
++    closed=own(f'servers/{sid}/registrations',dict(estimate_kind='unknown',expected_end_at=None))['registration']
++    post(f'management/servers/{sid}/disable',dict(expected_version=1));post(f'management/servers/{sid}/enable',dict(expected_version=2))
++    current=own(f'servers/{sid}/registrations',dict(estimate_kind='unknown',expected_end_at=None))['registration']
++    _,other=actor(app,NAMES[3],private['password']);other(f'servers/{sid}/registrations',dict(estimate_kind='unknown',expected_end_at=None))
++    (workspace/'administration-targets.json').write_text(json.dumps(dict(accounts=private['accounts'],servers=servers,old=old,closed=closed,current=current),ensure_ascii=False,indent=2),encoding='utf-8')
++    print('3.1虚构前置：原API五账号/真实CLI唯一head；三人获批、乙pending；真实self/停用关闭/启用后新登记/多人共享，尚无任命。')
++
++
++def prepare(workspace,output):
++    clone(workspace,output)
++    run([sys.executable,str(Path(__file__).resolve()),'--setup-extra','--workspace',str(workspace)],workspace,clean_env(),output,'administration-extra-apis')
++
++
++def verify(output):
++    output.mkdir(parents=True,exist_ok=False);results=[]
++    for mode in ['demo','development']:
++        with TemporaryDirectory(prefix='review-isolated-administration-',dir=ROOT/'.analysis') as temporary:
++            workspace=Path(temporary)/'review-isolated-app';local=output/mode;local.mkdir();prepare(workspace,local)
++            env=clean_env();port=free_port();command=[sys.executable,str(Path(__file__).resolve()),'--serve','--workspace',str(workspace),'--mode',mode,'--port',str(port)]
++            before=state(workspace);edge=[shutil.which('node'),'scripts/verify_administration_edge.mjs'];args=[str(local/'edge'),str(workspace),sys.executable]
++            def browser_round(base,restart=False):run(edge+[base]+args+(['--restart'] if restart else []),ROOT,env,local,'edge-restart' if restart else 'edge')
++            with server(command,workspace,env,local/'normal.log'):
++                base=f'http://127.0.0.1:{port}';wait_url(base+'/api/system/status')
++                if mode=='development':
++                    vite_port=free_port();env['BACKEND_PORT']=str(port)
++                    with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,local/'vite.log'):
++                        vite=f'http://127.0.0.1:{vite_port}';wait_url(vite);browser_round(vite)
++                else:browser_round(base)
++            after=state(workspace)
++            assert before['head']==after['head'] and after['accounts'][1]['management_role']=='admin'
++            with server(command,workspace,env,local/'restart.log'):
++                base=f'http://127.0.0.1:{port}';wait_url(base+'/api/system/status')
++                if mode=='development':
++                    with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,local/'vite-restart.log'):
++                        wait_url(vite);browser_round(vite,True)
++                else:browser_round(base,True)
++            assert state(workspace)==after
++            results.append(dict(mode=mode,head_unchanged=True,real_appointment=True,original_member_session=True,restart_persistent=True,before=before,after=after))
++    sha=lambda p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()
++    (output/'results.json').write_text(json.dumps(dict(observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),
++        baseline=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),python=sys.version,sqlite=sqlite3.sqlite_version,
++        locks={p:sha(p) for p in ['uv.lock','frontend/package-lock.json']},modes=results,personal_database_used=False,real_mail_attempts=0,
++        normal_role_setup='真实P12确认任命；不使用角色fixture',independent_review=None,human_acceptance=None),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print('3.1两模式Edge/原会话分担管理/在途异常/重启完成；人工结果留空。')
++
++
++if __name__=='__main__':
++    sys.stdout.reconfigure(encoding='utf-8');p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--output',type=Path);p.add_argument('--workspace',type=Path);p.add_argument('--setup-extra',action='store_true');p.add_argument('--serve',action='store_true')
++    p.add_argument('--mode',choices=['demo','development'],default='demo');p.add_argument('--port',type=int);p.add_argument('--reset-head',action='store_true');p.add_argument('--snapshot-output',type=Path)
++    a=p.parse_args()
++    if a.setup_extra:setup_extra(checked_workspace(a.workspace))
++    elif a.serve:serve(checked_workspace(a.workspace),a.mode,a.port)
++    elif a.reset_head:reset_head(checked_workspace(a.workspace))
++    elif a.snapshot_output:a.snapshot_output.write_text(json.dumps(state(checked_workspace(a.workspace)),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    elif a.output:verify(a.output.resolve())
++    else:p.error('指定新--output或明确隔离worker参数')

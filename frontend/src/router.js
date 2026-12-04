@@ -6,6 +6,7 @@ import AccountView from './views/AccountView.vue'
 import MembershipView from './views/MembershipView.vue'
 import ManagementHomeView from './views/ManagementHomeView.vue'
 import ManagementMembersView from './views/ManagementMembersView.vue'
+import ManagementAdministratorsView from './views/ManagementAdministratorsView.vue'
 import PlatformLookupView from './views/PlatformLookupView.vue'
 import PasswordResetView from './views/PasswordResetView.vue'
 import ServersView from './views/ServersView.vue'
@@ -28,6 +29,7 @@ const router = createRouter({
     { path: '/management/servers', component: ServersView, props: { managing: true }, meta: { protected: true, management: true } },
     { path: '/management', component: ManagementHomeView, meta: { protected: true, management: true } },
     { path: '/management/members', component: ManagementMembersView, meta: { protected: true, management: true } },
+    { path: '/management/administrators', component: ManagementAdministratorsView, meta: { protected: true, head: true } },
   ],
 })
 

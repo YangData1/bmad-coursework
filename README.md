@@ -1,3 +1,9 @@
+# 当前：故事3.1已明确接受并done，累计18条136点
+
+A在逐AC最终验收汇总后明确“接受故事3.1”（D-215）。原首评“需修改”保持，R31-01已由原评审round-02独立关闭，新增待修产品问题0项；新版虚构隔离环境M01—M15及必要澄清/补查实际反馈齐备。原生/规格done，本故事8点，累计18条136点；第二轮已接受8条68点，剩3.2/3.3两条26点。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及正式降级/交接/E1-R4余段/完整F7/最终全系统义务继续。实验A仍观察至2026-12-07T19:56:03+08:00，不提前结算。原误用主管窗口、登记编号归属差异和证据断言失败/重新核对历史保留。甲ID2当前登记7、主管ID1当前登记6，副本已停止、数据库保留；只同步文档状态，源码/构建/规则/迁移/锁/Git索引保持。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不开始3.2，不自动关闭史诗/冲刺/回顾。
+
+[接受收口](evidence/acceptance/3.1/closeout.md)、[接受决定](evidence/acceptance/3.1/acceptance-decision.json)、[最终逐AC汇总原件](evidence/acceptance/3.1/manual-session-01/final-acceptance-summary.md)、[本人过程/差异/补查](evidence/acceptance/3.1/manual-session-01/manual-results.md)、[原评审独立复验](evidence/reviews/3.1/round-02/report.md)、[完整源码差异及修复增量](evidence/reviews/3.1/fix-001/delivery/manifest.json)、[接受材料指纹](evidence/acceptance/3.1/accepted-manifest.json)。本轮收口未执行后端935全量；原932+3分批覆盖、最终/首评90子集及复验前端555/两模式Edge沿原口径，不重复累加。下方旧“当前”、review/待复验/等待接受与旧点数均为阶段历史，不覆盖本次明确接受；原人工汇总及human_acceptance=null原件不回写。
+
 # 当前：故事2.8已接受并同步done，累计17条128点
 
 A在最终验收汇总后明确“接受故事2.8”（D-212）。独立首轮技术评审通过、有保留项，新增待修产品缺陷0项；M01—M15及M11/M12分步补查、追加M16—M20人工备份/另路径恢复检查反馈齐备。原生/规格done，本故事8点，累计17条128点；第二轮已接受7条60点，剩3条34点。Git六项未执行、D22-01 medium/defer/open、O26-01 root-cause-unknown、R1—R3 in-progress及未来史诗3/E1-R4/全系统义务保持。实验A继续观察至2026-12-07T19:56:03+08:00，不提前结算。首次已停用/version6且未新建的差异、澄清及分步补查历史保留，不推定首次具体操作经过或产品故障。原8028与恢复8038均停止，原库/备份/恢复副本保持；仅同步文档状态，源码/构建/规则/迁移/锁/Git索引保持，不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送、不关闭史诗2、不开始3.1。
@@ -528,3 +534,23 @@ uv run --frozen python scripts/verify_runtime.py --clean --output .analysis/clea
 A在最终验收汇总后明确“接受故事2.7”（D-210）。独立首轮评审通过、有保留项，新增待修产品缺陷0项；M01—M15实际反馈齐备。原生/规格done，本故事13点，累计16条120点；第二轮接受6条52点，剩4条42点。Git原六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及未来启用/角色/E1-R4/全系统义务继续。实验A仍观察至2026-12-07T19:56:03+08:00，未结算。原失败/修复/重测、评审及人工澄清/定位历史保持。本次只同步文档状态，源码/构建/规则/迁移/锁及索引保持，虚构服务已停止。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不开始2.8；史诗/回顾状态不变。
 
 [接受收口](evidence/acceptance/2.7/closeout.md)、[接受决定](evidence/acceptance/2.7/acceptance-decision.json)、[逐AC人工/技术汇总原件](evidence/acceptance/2.7/manual-session-01/final-acceptance-summary.md)、[已接受材料指纹](evidence/acceptance/2.7/accepted-manifest.json)。此前review及未验收描述保留为阶段历史，当前状态以本次决定及原生跟踪为准。系统只维护清单和人工登记，不控制AutoDL、不宣称已释放真实资源。
+
+
+## 故事3.1开发自检送review（2026-12-04，D-213）
+
+当前head可从管理→角色与交接，在独立P12同页核对有效普通成员并确认任命；被任命者沿原会话核实后取得普通管理能力及原成员能力。任命只改原账号管理身份，目标revocation_seq/demotion_seq及head版本按D-112核对；旧身份/旧目标/未知结果/悬挂请求不自动重放。没有开放降级或交接。
+
+[逐AC自检报告](evidence/acceptance/3.1/report.md)、[失败与重测](evidence/acceptance/3.1/failure-history.md)、[完整差异/新增全文/指纹](evidence/acceptance/3.1/delivery/manifest.json)、[新聊天独立评审请求](evidence/acceptance/3.1/independent-review-request.md)、[每批最多三项人工指南](evidence/acceptance/3.1/manual-check-guide.md)。当前review/in-review只表示开发自检交付，独立评审及A人工0/15、接受空；累计仍17条128点，余3条34点，不标done。
+
+最终后端收集935项：当时全套932通过，新增三项以竞争/联动专项通过，未最后重跑全套935；前端540/最终构建、最终后端任命/bootstrap90项、最终runtime-04两模式Edge及重启通过，具体范围见报告。Git六项未执行、D22-01、O26-01、未来正式降级/交接/最终全系统义务及R1—R3保持，实验A继续至北京时间2026-12-07 19:56:03，不提前结算。
+
+本人副本已新建并预检、仍未任命且已停止。评审通过后在项目根PowerShell运行`.\.venv\Scripts\python.exe scripts/administration_manual.py status`再`start`，用`open-login`仅本机查看新虚构口令，用`open-browser --profile member`先保留甲原member会话，再用`open-browser --profile head`打开独立head窗口。限定本工具`stop`/`status`，不换个人数据库。再次prepare会新建副本，原人工操作开始后不要重复prepare。
+
+自动复验：`.\.venv\Scripts\python.exe scripts/run_administration_check.py 新标签 -- python -m pytest backend/tests --ignore=backend/tests/test_git_checkout.py -q`，空npm配置前端测试/构建同runner；两模式入口`python scripts/verify_administration_runtime.py --output 新证据目录`（使用项目.venv）。标签/输出目录须新建以保留失败。没有Git暂存/提交/推送或规则修改。
+
+
+## 故事3.1首评R31-01开发修复，等待原评审复验
+
+独立首轮结论“需修改”保持，R31-01为P2/open。当前操作有效性、已核实身份代次、页面生命周期及后续键盘/指针/当前DOM焦点共同约束异步定位，旧选择/任命不抢焦点；当前错误反馈和恢复仍定位，焦点保护不取消许可读取或自动重放写入。
+
+[修复报告及执行范围](evidence/reviews/3.1/fix-001/report.md)、[完整故事差异/修复增量/指纹](evidence/reviews/3.1/fix-001/delivery/manifest.json)、[发给原评审聊天的复验请求](evidence/reviews/3.1/fix-001/recheck-request.md)。原开发交付和首评材料原字节保留；当前继续review，不代表问题已独立关闭。原人工副本未操作，但构建已变化，不应按旧指南直接开始；待原评审通过后再重新准备、预检并逐批本人检查。

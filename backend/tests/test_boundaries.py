@@ -34,7 +34,9 @@ def test_bootstrap_only_current_identity_tables_and_no_future_routes(tmp_path, m
     assert client.get("/api/system/status").json["data"]["mail_message"] == "邮件依赖未配置"
     assert client.get('/api/management/members').status_code == 401
     assert client.get('/api/servers').status_code == 401
-    for path in ("/api/auth/register", "/api/management/administrators"):
+    # 3.1已引入角色管理读取，但bootstrap/匿名仍不能取得数据。
+    assert client.get('/api/management/administrators').status_code == 401
+    for path in ("/api/auth/register", "/api/management/head/transfer"):
         assert client.get(path).status_code == 404
     # 1.2正式引入POST登录；GET必须拒绝，不回退成页面。
     response = client.get('/api/auth/login')

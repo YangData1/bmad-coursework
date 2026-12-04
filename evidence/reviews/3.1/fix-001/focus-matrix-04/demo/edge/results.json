@@ -1,0 +1,163 @@
+{
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.45",
+    "revision": "@b68f961247905cbca598f78f879145c09aacc1cf",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.4"
+  },
+  "passed": true,
+  "checks": [
+    {
+      "scenario": "old-GET-success-focus",
+      "passed": true,
+      "before": {
+        "id": "refresh-administration",
+        "tag": "BUTTON",
+        "text": "核对当前成员和原账号状态"
+      },
+      "after": {
+        "id": "refresh-administration",
+        "tag": "BUTTON",
+        "text": "核对当前成员和原账号状态"
+      },
+      "event": "focus",
+      "posts": 0,
+      "contexts": 3,
+      "role": "member",
+      "focus_stolen": false
+    },
+    {
+      "scenario": "old-GET-error-pagehide-pageshow",
+      "passed": true,
+      "before": {
+        "id": "refresh-administration",
+        "tag": "BUTTON",
+        "text": "核对当前成员和原账号状态"
+      },
+      "after": {
+        "id": "refresh-administration",
+        "tag": "BUTTON",
+        "text": "核对当前成员和原账号状态"
+      },
+      "event": "pagehide-pageshow",
+      "posts": 0,
+      "contexts": 3,
+      "role": "member",
+      "focus_stolen": false
+    },
+    {
+      "scenario": "old-POST-success-focus",
+      "passed": true,
+      "before": {
+        "id": "refresh-administration",
+        "tag": "BUTTON",
+        "text": "核对当前成员和原账号状态"
+      },
+      "after": {
+        "id": "refresh-administration",
+        "tag": "BUTTON",
+        "text": "核对当前成员和原账号状态"
+      },
+      "event": "focus",
+      "posts": 1,
+      "contexts": 3,
+      "role": "admin",
+      "focus_stolen": false
+    },
+    {
+      "scenario": "old-POST-error-pagehide-pageshow",
+      "passed": true,
+      "before": {
+        "id": "refresh-administration",
+        "tag": "BUTTON",
+        "text": "核对当前成员和原账号状态"
+      },
+      "after": {
+        "id": "refresh-administration",
+        "tag": "BUTTON",
+        "text": "核对当前成员和原账号状态"
+      },
+      "event": "pagehide-pageshow",
+      "posts": 1,
+      "contexts": 3,
+      "role": "admin",
+      "focus_stolen": false
+    },
+    {
+      "scenario": "old-GET-new-read-still-busy",
+      "passed": true
+    },
+    {
+      "scenario": "current-GET-later-keyboard-same-focus",
+      "passed": true,
+      "before": {
+        "id": "",
+        "tag": "BODY",
+        "text": "服务器资源登记当前登录：Review_主管服务器列表账号查找我的账号成员资格管理跨课题组服务器资源使用登记与协调系统角色"
+      },
+      "after": {
+        "id": "",
+        "tag": "BODY",
+        "text": "服务器资源登记当前登录：Review_主管服务器列表账号查找我的账号成员资格管理跨课题组服务器资源使用登记与协调系统角色"
+      },
+      "posts": 0
+    },
+    {
+      "scenario": "current-POST-later-keyboard-same-focus",
+      "passed": true,
+      "before": {
+        "id": "",
+        "tag": "BODY",
+        "text": "服务器资源登记当前登录：Review_主管服务器列表账号查找我的账号成员资格管理跨课题组服务器资源使用登记与协调系统角色"
+      },
+      "after": {
+        "id": "",
+        "tag": "BODY",
+        "text": "服务器资源登记当前登录：Review_主管服务器列表账号查找我的账号成员资格管理跨课题组服务器资源使用登记与协调系统角色"
+      },
+      "posts": 1
+    },
+    {
+      "scenario": "normal-selection-focus",
+      "passed": true
+    },
+    {
+      "scenario": "dialog-initial-focus",
+      "passed": true
+    },
+    {
+      "scenario": "normal-escape-tab-focus",
+      "passed": true
+    },
+    {
+      "scenario": "normal-cancel-focus",
+      "passed": true
+    },
+    {
+      "scenario": "current-selection-error-focus",
+      "passed": true
+    },
+    {
+      "scenario": "normal-read-error-recovery-focus",
+      "passed": true
+    },
+    {
+      "scenario": "current-confirmation-error-focus",
+      "passed": true
+    },
+    {
+      "scenario": "normal-appointment-focus-after-conflict-recovery",
+      "passed": true
+    },
+    {
+      "scenario": "identity-error-recovery-current-focus",
+      "passed": true
+    }
+  ],
+  "actual_dom_focus": true,
+  "identity_checks": "真实/api/auth/context；App focus及pagehide/pageshow处理",
+  "real_role_fixture": false,
+  "human_acceptance": null,
+  "independent_issue_closure": false
+}

@@ -3,7 +3,9 @@
 import sqlite3
 
 from ..data import administration as data, auth, membership
-from ..data.database import transaction
+from ..data.database import get_db, transaction
+from .auth import require_scope
+from .registration_inputs import RegistrationError
 from .registration import now_ms
 from .registration_inputs import login_name
 from .runtime import require_head
@@ -73,3 +75,54 @@ def initialize(db, mode, login, *, application_version, platform_account, resear
         return result
     except sqlite3.IntegrityError:
         raise BootstrapError('INITIALIZATION_CONFLICT', '初始化约束冲突，所有相关修改已回滚；请重新核对。') from None
+
+
+def target_snapshot(db, account_id):
+    account = auth.by_id(db, account_id)
+    if account is None:
+        raise RegistrationError('MEMBER_NOT_FOUND', '未找到该系统账号，请重新选择。', 404)
+    profile = data.profile(db, account_id)
+    return {key: account[key] for key in ('login_name', 'membership_status', 'management_role', 'revocation_seq', 'demotion_seq')} | {
+        'account_id': account_id, 'role': 'head' if auth.head_id(db) == account_id else account['management_role'],
+        'verified_profile': dict(profile) if profile else None,
+    }
+
+
+def read(account_id=None, *, has_query=False):
+    db = get_db()
+    with transaction(db, write=False):
+        require_scope(db, 'head')
+        if has_query:
+            raise RegistrationError('VALIDATION_ERROR', '角色管理读取不接受额外查询字段。')
+        head = data.head_snapshot(db)
+        if account_id is not None:
+            return {'target': target_snapshot(db, account_id), 'head': head}
+        return {'members': [target_snapshot(db, row['id']) for row in data.members(db)], 'head': head}
+
+
+def appoint(account_id, payload, *, has_query=False):
+    db = get_db()
+    try:
+        with transaction(db):
+            require_scope(db, 'head')
+            fields = {'expected_head_version', 'expected_revocation_seq', 'expected_demotion_seq',
+                      'expected_membership_status', 'expected_management_role'}
+            if not isinstance(payload, dict) or set(payload) != fields or has_query:
+                raise RegistrationError('VALIDATION_ERROR', '任命只接受当前目标资格、角色、撤销/降级序号及主管理员归属版本。')
+            for key, minimum in [('expected_head_version', 1), ('expected_revocation_seq', 0), ('expected_demotion_seq', 0)]:
+                if type(payload[key]) is not int or payload[key] < minimum:
+                    raise RegistrationError('VALIDATION_ERROR', '请核对完整有效的目标快照和主管理员归属版本。')
+            if payload['expected_membership_status'] != 'active' or payload['expected_management_role'] != 'member':
+                raise RegistrationError('TARGET_STATE_CONFLICT', '只能任命当前有效普通成员，请重新核对目标。', 409)
+            head = data.head_snapshot(db)
+            target = target_snapshot(db, account_id)
+            if head['version'] != payload['expected_head_version']:
+                raise RegistrationError('HEAD_VERSION_CONFLICT', '主管理员归属已变化，请刷新核对并重新确认。', 409)
+            if (target['membership_status'] != 'active' or target['management_role'] != 'member'
+                    or target['role'] == 'head' or target['revocation_seq'] != payload['expected_revocation_seq']
+                    or target['demotion_seq'] != payload['expected_demotion_seq']):
+                raise RegistrationError('TARGET_STATE_CONFLICT', '目标资格、角色或状态快照已变化，请刷新核对并重新确认；本次未任命。', 409)
+            data.appoint(db, account_id)
+            return {'target': target_snapshot(db, account_id), 'head': head}
+    except sqlite3.IntegrityError:
+        raise RegistrationError('APPOINTMENT_CONFLICT', '任命未保存，相关修改已回滚，请核对目标当前状态。', 409) from None

@@ -57,7 +57,7 @@ onBeforeUnmount(() => {
         <RouterLink v-if="state.permissions?.shared" to="/platform-accounts" class="navigation" active-class="selected">账号查找</RouterLink>
         <RouterLink to="/account" class="navigation" active-class="selected">我的账号</RouterLink>
         <RouterLink to="/membership" class="navigation" active-class="selected">成员资格</RouterLink>
-        <RouterLink v-if="state.permissions?.management" to="/management" class="navigation" :class="{ selected: $route.meta.management }" active-class="selected">管理</RouterLink>
+        <RouterLink v-if="state.permissions?.management" to="/management" class="navigation" :class="{ selected: $route.meta.management || $route.meta.head }" active-class="selected">管理</RouterLink>
       </template>
       <template v-else>
         <RouterLink to="/" class="navigation" exact-active-class="selected">运行准备</RouterLink>

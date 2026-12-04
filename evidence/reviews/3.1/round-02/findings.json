@@ -1,0 +1,87 @@
+{
+  "review_mode": "full",
+  "observed_at": "2026-12-04T12:14:40.984597+08:00",
+  "verdict": "pass-with-reservations",
+  "baseline": "158e915b3b7ca58f1384b9f9aef3e52a13867cf2",
+  "branch": "main",
+  "sequential": true,
+  "subagents_started": 0,
+  "findings": [
+    {
+      "id": "R31-01",
+      "severity": "medium",
+      "priority": 2,
+      "previous_status": "open",
+      "status": "closed",
+      "closed_by": "original independent reviewer, round-02",
+      "closure_scope": "P12 asynchronous focus after lifecycle revalidation and later user activity; current normal/error/cancel focus retained",
+      "closure_evidence": [
+        "original-probe/results.json",
+        "focus-matrix/results.json",
+        "frontend-command.json",
+        "runtime-01/results.json"
+      ],
+      "original_report_preserved": true
+    }
+  ],
+  "new_product_findings": [],
+  "remaining_open": [
+    {
+      "id": "D22-01",
+      "severity": "medium",
+      "disposition": "defer",
+      "status": "open"
+    },
+    {
+      "id": "O26-01",
+      "status": "open",
+      "root_cause": "unknown"
+    }
+  ],
+  "executions": {
+    "frontend": {
+      "returncode": 0,
+      "changed_during_execution": [],
+      "started_at": "2026-12-04T12:09:19.868376+08:00",
+      "ended_at": "2026-12-04T12:09:24.279954+08:00"
+    },
+    "build": {
+      "returncode": 0,
+      "changed_during_execution": [],
+      "started_at": "2026-12-04T12:09:25.232667+08:00",
+      "ended_at": "2026-12-04T12:09:27.365680+08:00"
+    },
+    "original-probe": {
+      "returncode": 0,
+      "changed_during_execution": [],
+      "started_at": "2026-12-04T12:09:39.201562+08:00",
+      "ended_at": "2026-12-04T12:10:02.002827+08:00"
+    },
+    "focus-matrix": {
+      "returncode": 0,
+      "changed_during_execution": [],
+      "started_at": "2026-12-04T12:10:24.185469+08:00",
+      "ended_at": "2026-12-04T12:10:54.490205+08:00"
+    },
+    "runtime": {
+      "returncode": 0,
+      "changed_during_execution": [],
+      "started_at": "2026-12-04T12:11:12.882266+08:00",
+      "ended_at": "2026-12-04T12:12:07.152906+08:00"
+    }
+  },
+  "backend_pytest_executed": false,
+  "backend_935_collected_this_round": false,
+  "frontend_passed": 555,
+  "original_probe_scenarios": 4,
+  "expanded_dom_scenarios": 34,
+  "scenario_counts_overlap": true,
+  "human_checks": 0,
+  "human_total": 15,
+  "human_acceptance": null,
+  "story_status": "review",
+  "spec_status": "in-review",
+  "accepted_stories": 17,
+  "accepted_points": 128,
+  "experiment_A_observe_until": "2026-12-07T19:56:03+08:00"
+}

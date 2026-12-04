@@ -1,0 +1,58 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -885,3 +885,10 @@
+ 本人副本已新建并预检、仍未任命且已停止。评审通过后在项目根PowerShell运行`.\.venv\Scripts\python.exe scripts/administration_manual.py status`再`start`，用`open-login`仅本机查看新虚构口令，用`open-browser --profile member`先保留甲原member会话，再用`open-browser --profile head`打开独立head窗口。限定本工具`stop`/`status`，不换个人数据库。再次prepare会新建副本，原人工操作开始后不要重复prepare。
+ 
+ 自动复验：`.\.venv\Scripts\python.exe scripts/run_administration_check.py 新标签 -- python -m pytest backend/tests --ignore=backend/tests/test_git_checkout.py -q`，空npm配置前端测试/构建同runner；两模式入口`python scripts/verify_administration_runtime.py --output 新证据目录`（使用项目.venv）。标签/输出目录须新建以保留失败。没有Git暂存/提交/推送或规则修改。
++
++
++## 故事3.1首评R31-01开发修复，等待原评审复验
++
++独立首轮结论“需修改”保持，R31-01为P2/open。当前操作有效性、已核实身份代次、页面生命周期及后续键盘/指针/当前DOM焦点共同约束异步定位，旧选择/任命不抢焦点；当前错误反馈和恢复仍定位，焦点保护不取消许可读取或自动重放写入。
++
++[修复报告及执行范围](evidence/reviews/3.1/fix-001/report.md)、[完整故事差异/修复增量/指纹](evidence/reviews/3.1/fix-001/delivery/manifest.json)、[发给原评审聊天的复验请求](evidence/reviews/3.1/fix-001/recheck-request.md)。原开发交付和首评材料原字节保留；当前继续review，不代表问题已独立关闭。原人工副本未操作，但构建已变化，不应按旧指南直接开始；待原评审通过后再重新准备、预检并逐批本人检查。
+diff --git a/_bmad-output/implementation-artifacts/spec-3-1-appoint-administrator.md b/_bmad-output/implementation-artifacts/spec-3-1-appoint-administrator.md
+--- a/_bmad-output/implementation-artifacts/spec-3-1-appoint-administrator.md
++++ b/_bmad-output/implementation-artifacts/spec-3-1-appoint-administrator.md
+@@ -86,3 +86,10 @@
+ - 空npm配置运行前端测试及build；改变身份共用模块时扩展相应回归。
+ - 真实稳定Edge记录版本，开发代理/演示同源、1280×720/100%、1440及窄窗；覆盖确认取消、原会话授权、焦点、旧页/在途/悬挂/未知结果，逐模式重启核对。
+ - 任命竞争不替代NFR-2三类30轮；根据实际变更选择复用或重测，保持正式断言。NFR-1用真实共享数据及有效成员对照。
++
++
++## R31-01开发修复接续（D-214）
++
++首轮独立评审需修改，R31-01 P2/open；本轮只修页面异步焦点收尾，不改变冻结意图、接口、数据库、当前授权或任命快照。焦点收尾须同时通过模型操作及已核实epoch、页面生命周期、后续用户活动及DOM当前焦点检查；正常错误返回false仍可定位，身份恢复不与自动加载竞争，活动后保留许可读取而不强移焦点。
++
++修前原探针两模式四项失败保留；开发修复和实际DOM回归见[修复报告](../../evidence/reviews/3.1/fix-001/report.md)，等待[原评审复验](../../evidence/reviews/3.1/fix-001/recheck-request.md)，不自行关闭。保持in-review，人工与接受空；原932/935/90口径及其原证据不回写，后端本轮未全量重跑。
+diff --git a/decision-log.md b/decision-log.md
+--- a/decision-log.md
++++ b/decision-log.md
+@@ -1929,3 +1929,12 @@
+ - **理由**：A未另述；不把AI建议写为个人理由。
+ - **状态与边界**：批准后先ready-for-dev再in-progress；已接受17条128点保持。自检止于review，独立评审/人工验收接受留空；Git六项/D22-01、O26-01、R1—R3和实验A原观察截止保持。不改规则、不暂存提交推送、不操作个人库/凭据/真实邮件/AutoDL。
+ - **证据**：evidence/acceptance/3.1/spec-approval.json及规格；工具观测非消息精确时刻，不推算工时。
++
++
++## D-214 2026-12-04 委托修复故事3.1独立首评R31-01
++
++- **触发及真实授权**：A转贴首评“需修改”，确认P2 R31-01，明确委托复现并修复生命周期重新核实后旧选择/任命响应抢当前焦点。
++- **范围**：焦点收尾同时核对当前操作、身份核对代次及后续用户活动；保留正常选择/任命/取消/错误恢复及权限/数据/忙碌/不重复写保护。补真实DOM及两模式Edge，保留修前失败，交原评审复验。
++- **理由**：A未另述个人理由，不把AI分析写为用户理由。
++- **边界**：顺序无子agent；不自行关闭R31-01，首评需修改保持；review/in-review、人工0/15/接受空、17条128点保持。Git六项/D22-01、O26-01、未来联动及实验A原观察截止保留；不个人库/个人凭据/真实邮件/AutoDL，不暂存提交推送、不开始3.2。
++- **接续证据**：evidence/reviews/3.1/fix-001/report.md及recheck-request.md；开发修复自检不代替原评审独立关闭。
+diff --git a/evidence/sprints/sprint-2/progress.md b/evidence/sprints/sprint-2/progress.md
+--- a/evidence/sprints/sprint-2/progress.md
++++ b/evidence/sprints/sprint-2/progress.md
+@@ -169,3 +169,10 @@
+ A明确“批准并继续，保留完整规格”，顺序无子agent实施3.1。真实基线158e915b3b7ca58f1384b9f9aef3e52a13867cf2/main；P09→P12任命、D-112既有目标两序号/head版本锁内核验、真实任命后原member会话分担管理、本人边界及三类登记/身份维护保持完成。后端适用全套当时932通过，后增三项专项已通过、最终收集935去重覆盖；前端540/构建、最终后端任命/bootstrap90项、最终runtime-04两模式Edge/各自重启及新人工副本预检通过。原测试预期失败、Edge身份核实停滞/修复及stdin工具导入失败均保留；详见../../acceptance/3.1/report.md。
+ 
+ 3.1原生review/规格in-review，独立新聊天评审和A人工0/15、接受空；仍17条128点，第二轮7条60点，剩3条34点。史诗3因本条开工为in-progress，不自动关闭任何史诗/冲刺/回顾，3.2/3.3仍backlog。R1具体三项一批指南、R2版本/前置及必要复验、R3同目录新空白评审请求和返回开发聊天已落实，不代填效果或关闭行动。Git六项未执行/D22-01 medium/defer/open、O26-01根因未知及真实降级/交接/E1-R4余段/最终全系统义务继续；实验A观察至2026-12-07T19:56:03+08:00，不提前结算。人工新虚构副本仍未任命，服务已限定停止；无个人库/个人凭据/真实邮件/AutoDL或Git写入，规则/迁移/锁保持。个人有效分钟及等待缺测不推算。
++
++
++## 2026-12-04 故事3.1首评需修改后的R31-01开发修复（D-214）
++
++独立首评确认P2 R31-01：生命周期重新核实后，旧选择/任命的页面包装仍抢焦点。A委托本开发聊天修复；本轮开发自检及修前/修后真实两模式DOM证据另存../../reviews/3.1/fix-001/report.md。原首评需修改/R31-01 open保持，只有原评审聊天独立复验可决定关闭；不以本次自检称独立通过。
++
++继续review/in-review、人工0/15/接受空，已接受17条128点、第二轮7条60点及剩3条34点保持。不关闭史诗/冲刺，不开始3.2。R1—R3、Git六项未执行/D22-01 medium/defer/open、O26-01根因未知、未来正式降级/交接/E1-R4及最终全系统义务保持；实验A仍观察至2026-12-07T19:56:03+08:00，未结算。原人工副本未操作，本轮新构建需在评审通过后重新准备人工副本，不代填本人。

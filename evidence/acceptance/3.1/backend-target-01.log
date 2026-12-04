@@ -1,0 +1,50 @@
+.APPOINT NFR1 {"identity": "none", "expected": 403, "shared_positive": true, "role_details_leaked": 0}
+.APPOINT NFR1 {"identity": "pending", "expected": 403, "shared_positive": true, "role_details_leaked": 0}
+.APPOINT NFR1 {"identity": "rejected", "expected": 403, "shared_positive": true, "role_details_leaked": 0}
+.APPOINT NFR1 {"identity": "revoked", "expected": 403, "shared_positive": true, "role_details_leaked": 0}
+.APPOINT NFR1 {"identity": "reapply_pending", "expected": 403, "shared_positive": true, "role_details_leaked": 0}
+.APPOINT NFR1 {"identity": "reapply_rejected", "expected": 403, "shared_positive": true, "role_details_leaked": 0}
+.APPOINT NFR1 {"identity": "member", "expected": 403, "shared_positive": true, "role_details_leaked": 0}
+.APPOINT NFR1 {"identity": "admin", "expected": 403, "shared_positive": true, "role_details_leaked": 0}
+.APPOINT NFR1 {"identity": "reset", "expected": 401, "shared_positive": true, "role_details_leaked": 0}
+.APPOINT NFR1 {"identity": "anonymous", "expected": 401, "shared_positive": true, "role_details_leaked": 0}
+...................APPOINT_CONCURRENCY {"kind": "same", "first": 0, "codes": ["ADMINISTRATOR_APPOINTED", "TARGET_STATE_CONFLICT"], "trace": [{"index": 0, "connection": 2589019797872, "thread": 281780, "sql": "BEGIN IMMEDIATE", "ns": 755178291211400}, {"index": 1, "connection": 2589019783232, "thread": 286380, "sql": "BEGIN IMMEDIATE", "ns": 755178292129200}, {"index": 0, "connection": 2589019797872, "thread": 281780, "sql": "COMMIT", "ns": 755178292150400}, {"index": 1, "connection": 2589019783232, "thread": 286380, "sql": "ROLLBACK", "ns": 755178320219500}], "third_checked": true}
+.APPOINT_CONCURRENCY {"kind": "different", "first": 0, "codes": ["ADMINISTRATOR_APPOINTED", "ADMINISTRATOR_APPOINTED"], "trace": [{"index": 0, "connection": 2589019546352, "thread": 266180, "sql": "BEGIN IMMEDIATE", "ns": 755179139003600}, {"index": 1, "connection": 2589019797872, "thread": 288036, "sql": "BEGIN IMMEDIATE", "ns": 755179139940900}, {"index": 0, "connection": 2589019546352, "thread": 266180, "sql": "COMMIT", "ns": 755179139969400}, {"index": 1, "connection": 2589019797872, "thread": 288036, "sql": "COMMIT", "ns": 755179170551700}], "third_checked": true}
+.APPOINT_CONCURRENCY {"kind": "revoke", "first": 0, "codes": ["ADMINISTRATOR_APPOINTED", "MANAGEMENT_TARGET_PROTECTED"], "trace": [{"index": 0, "connection": 2589019785152, "thread": 270272, "sql": "BEGIN IMMEDIATE", "ns": 755179990489100}, {"index": 1, "connection": 2589019784432, "thread": 283156, "sql": "BEGIN IMMEDIATE", "ns": 755179991412200}, {"index": 0, "connection": 2589019785152, "thread": 270272, "sql": "COMMIT", "ns": 755179991437400}, {"index": 1, "connection": 2589019784432, "thread": 283156, "sql": "ROLLBACK", "ns": 755180021628600}], "third_checked": true}
+.APPOINT_CONCURRENCY {"kind": "same", "first": 1, "codes": ["TARGET_STATE_CONFLICT", "ADMINISTRATOR_APPOINTED"], "trace": [{"index": 1, "connection": 2589019544672, "thread": 271268, "sql": "BEGIN IMMEDIATE", "ns": 755180851609700}, {"index": 0, "connection": 2589021627120, "thread": 280008, "sql": "BEGIN IMMEDIATE", "ns": 755180852921100}, {"index": 1, "connection": 2589019544672, "thread": 271268, "sql": "COMMIT", "ns": 755180852946600}, {"index": 0, "connection": 2589021627120, "thread": 280008, "sql": "ROLLBACK", "ns": 755180871613000}], "third_checked": true}
+.APPOINT_CONCURRENCY {"kind": "different", "first": 1, "codes": ["ADMINISTRATOR_APPOINTED", "ADMINISTRATOR_APPOINTED"], "trace": [{"index": 1, "connection": 2589019796192, "thread": 288664, "sql": "BEGIN IMMEDIATE", "ns": 755181687510900}, {"index": 0, "connection": 2589019789232, "thread": 264408, "sql": "BEGIN IMMEDIATE", "ns": 755181688945700}, {"index": 1, "connection": 2589019796192, "thread": 288664, "sql": "COMMIT", "ns": 755181688986800}, {"index": 0, "connection": 2589019789232, "thread": 264408, "sql": "COMMIT", "ns": 755181707544100}], "third_checked": true}
+.APPOINT_CONCURRENCY {"kind": "revoke", "first": 1, "codes": ["TARGET_STATE_CONFLICT", "MEMBERSHIP_REVOKED"], "trace": [{"index": 1, "connection": 2589019788512, "thread": 267792, "sql": "BEGIN IMMEDIATE", "ns": 755182523354200}, {"index": 0, "connection": 2589019792592, "thread": 260548, "sql": "BEGIN IMMEDIATE", "ns": 755182524648300}, {"index": 1, "connection": 2589019788512, "thread": 267792, "sql": "COMMIT", "ns": 755182524725600}, {"index": 0, "connection": 2589019792592, "thread": 260548, "sql": "ROLLBACK", "ns": 755182527534700}], "third_checked": true}
+.......F
+================================== FAILURES ===================================
+____ test_true_appointment_three_states_identity_own_boundary_and_restart _____
+
+correction = (<FlaskClient <Flask 'app'>>, [<FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>, <FlaskClient <Flask 'app'>>],...整名称', ...}, {'account_id': 2, 'change_note': '', 'created_at': '2026-12-04T02:36:39.630Z', 'end_kind': None, ...}, ...)
+app = <Flask 'app'>
+
+    def test_true_appointment_three_states_identity_own_boundary_and_restart(correction,app):
+        head,clients,accounts,sid,other,old,own,actor=correction;member=clients[0];target=accounts[0]['id']
+        assert disable(head,sid).status_code==200
+        assert enable(head,sid,{'expected_version':2}).status_code==200
+        active=create(member,sid).json['data']['registration'];other_active=create(clients[1],sid).json['data']['registration']
+        before=snapshot(app);assert appoint(head,target).status_code==200
+        after=snapshot(app)
+        for name in before:
+            assert after[name]==([a|{'management_role':'admin'} if a['id']==target else a for a in before[name]] if name=='accounts' else before[name])
+        assert member.get('/api/auth/context').json['data']['account']['role']=='admin'
+        assert review(member,accounts[2]['id']).status_code==200
+        assert patch(member,other['id'],dict(name='真实新任管理者修正',description='保留原关联',expected_version=1)).status_code==200
+        for protected in [actor['id'],target,accounts[1]['id']]:
+            if protected==accounts[1]['id']:assert appoint(head,protected).status_code==200
+            frozen=snapshot(app);assert revoke(member,protected).status_code==403;assert snapshot(app)==frozen
+        assert appoint(member,accounts[2]['id'],payload(head,accounts[2]['id'])).status_code==403
+>       assert apply(member,dict(platform_account='forged',research_group='forged',expected_version=2)).status_code==409
+E       AssertionError: assert 403 == 409
+E        +  where 403 = <WrapperTestResponse streamed [403 FORBIDDEN]>.status_code
+E        +    where <WrapperTestResponse streamed [403 FORBIDDEN]> = apply(<FlaskClient <Flask 'app'>>, {'platform_account': 'forged', 'research_group': 'forged', 'expected_version': 2})
+E        +      where {'platform_account': 'forged', 'research_group': 'forged', 'expected_version': 2} = dict(platform_account='forged', research_group='forged', expected_version=2)
+
+backend\tests\test_administration_continuity.py:35: AssertionError
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+=========================== short test summary info ===========================
+FAILED backend/tests/test_administration_continuity.py::test_true_appointment_three_states_identity_own_boundary_and_restart
+1 failed, 41 passed in 33.36s

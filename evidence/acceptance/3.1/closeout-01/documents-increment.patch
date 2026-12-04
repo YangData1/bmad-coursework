@@ -1,0 +1,112 @@
+--- before-closeout/README.md
++++ after-closeout/README.md
+@@ -1,3 +1,9 @@
++# 当前：故事3.1已明确接受并done，累计18条136点
++
++A在逐AC最终验收汇总后明确“接受故事3.1”（D-215）。原首评“需修改”保持，R31-01已由原评审round-02独立关闭，新增待修产品问题0项；新版虚构隔离环境M01—M15及必要澄清/补查实际反馈齐备。原生/规格done，本故事8点，累计18条136点；第二轮已接受8条68点，剩3.2/3.3两条26点。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及正式降级/交接/E1-R4余段/完整F7/最终全系统义务继续。实验A仍观察至2026-12-07T19:56:03+08:00，不提前结算。原误用主管窗口、登记编号归属差异和证据断言失败/重新核对历史保留。甲ID2当前登记7、主管ID1当前登记6，副本已停止、数据库保留；只同步文档状态，源码/构建/规则/迁移/锁/Git索引保持。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不开始3.2，不自动关闭史诗/冲刺/回顾。
++
++[接受收口](evidence/acceptance/3.1/closeout.md)、[接受决定](evidence/acceptance/3.1/acceptance-decision.json)、[最终逐AC汇总原件](evidence/acceptance/3.1/manual-session-01/final-acceptance-summary.md)、[本人过程/差异/补查](evidence/acceptance/3.1/manual-session-01/manual-results.md)、[原评审独立复验](evidence/reviews/3.1/round-02/report.md)、[完整源码差异及修复增量](evidence/reviews/3.1/fix-001/delivery/manifest.json)、[接受材料指纹](evidence/acceptance/3.1/accepted-manifest.json)。本轮收口未执行后端935全量；原932+3分批覆盖、最终/首评90子集及复验前端555/两模式Edge沿原口径，不重复累加。下方旧“当前”、review/待复验/等待接受与旧点数均为阶段历史，不覆盖本次明确接受；原人工汇总及human_acceptance=null原件不回写。
++
+ # 当前：故事2.8已接受并同步done，累计17条128点
+ 
+ A在最终验收汇总后明确“接受故事2.8”（D-212）。独立首轮技术评审通过、有保留项，新增待修产品缺陷0项；M01—M15及M11/M12分步补查、追加M16—M20人工备份/另路径恢复检查反馈齐备。原生/规格done，本故事8点，累计17条128点；第二轮已接受7条60点，剩3条34点。Git六项未执行、D22-01 medium/defer/open、O26-01 root-cause-unknown、R1—R3 in-progress及未来史诗3/E1-R4/全系统义务保持。实验A继续观察至2026-12-07T19:56:03+08:00，不提前结算。首次已停用/version6且未新建的差异、澄清及分步补查历史保留，不推定首次具体操作经过或产品故障。原8028与恢复8038均停止，原库/备份/恢复副本保持；仅同步文档状态，源码/构建/规则/迁移/锁/Git索引保持，不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送、不关闭史诗2、不开始3.1。
+--- before-closeout/_bmad-output/implementation-artifacts/spec-3-1-appoint-administrator.md
++++ after-closeout/_bmad-output/implementation-artifacts/spec-3-1-appoint-administrator.md
+@@ -2,7 +2,7 @@
+ title: '3.1 任命有效成员为管理员并分担管理工作'
+ type: 'feature'
+ created: '2026-12-04'
+-status: 'in-review'
++status: 'done'
+ route: 'dispatch'
+ review_loop_iteration: 0
+ story_key: '3-1-任命有效成员为管理员并分担管理工作'
+@@ -93,3 +93,12 @@
+ 首轮独立评审需修改，R31-01 P2/open；本轮只修页面异步焦点收尾，不改变冻结意图、接口、数据库、当前授权或任命快照。焦点收尾须同时通过模型操作及已核实epoch、页面生命周期、后续用户活动及DOM当前焦点检查；正常错误返回false仍可定位，身份恢复不与自动加载竞争，活动后保留许可读取而不强移焦点。
+ 
+ 修前原探针两模式四项失败保留；开发修复和实际DOM回归见[修复报告](../../evidence/reviews/3.1/fix-001/report.md)，等待[原评审复验](../../evidence/reviews/3.1/fix-001/recheck-request.md)，不自行关闭。保持in-review，人工与接受空；原932/935/90口径及其原证据不回写，后端本轮未全量重跑。
++
++
++## 2026-12-04正式接受接续（D-215）
++
++在完整冻结规格不变的前提下，原评审round-02已独立关闭R31-01、无新增待修产品问题；A在新版虚构隔离副本完成15项本人检查及必要补查，并在最终逐AC汇总后明确“接受故事3.1”。本规格与原生状态同步done，累计18条136点，余3.2/3.3两条26点；先前review/open/人工空的段落是原阶段历史，不回改原失败或等待接受汇总。
++
++接受依据：[接受决定](../../evidence/acceptance/3.1/acceptance-decision.json)、[收口](../../evidence/acceptance/3.1/closeout.md)、[逐AC汇总](../../evidence/acceptance/3.1/manual-session-01/final-acceptance-summary.md)、[本人差异及补查](../../evidence/acceptance/3.1/manual-session-01/manual-results.md)、[独立复验](../../evidence/reviews/3.1/round-02/report.md)。正常选择/任命/取消/纠错焦点由本人操作，精确晚响应与焦点竞争引独立实际DOM证据。源码/构建不变，不重新跑同字节产品测试，不把935收集写为全量通过。
++
++Git六项未执行、D22-01 medium/defer/open、O26-01 root-cause-unknown、R1—R3及未来正式降级/交接/E1-R4/F7/全系统义务保持。实验A观察至2026-12-07T19:56:03+08:00不提前结算；不开始3.2或Git暂存提交推送，不自动关闭史诗/冲刺。
+--- before-closeout/_bmad-output/implementation-artifacts/sprint-status.yaml
++++ after-closeout/_bmad-output/implementation-artifacts/sprint-status.yaml
+@@ -36,7 +36,7 @@
+ # Project instructions require sequential work and human acceptance before done.
+ 
+ generated: "11-22-2026 17:51"
+-last_updated: "12-04-2026 10:59"
++last_updated: "12-04-2026 15:02"
+ # 跟踪字段按原生工具使用北京时间；精确结束代理2026-11-30T23:25:25+08:00见首轮closeout。
+ project: "软件工程项目"
+ project_key: "NOKEY"
+@@ -68,7 +68,7 @@
+   epic-2-retrospective: optional
+ 
+   epic-3: in-progress
+-  3-1-任命有效成员为管理员并分担管理工作: review
++  3-1-任命有效成员为管理员并分担管理工作: done
+   3-2-降级管理员并立即收回管理权-保留成员能力: backlog
+   3-3-向现有有效管理员移交唯一主管理员职责: backlog
+   epic-3-retrospective: optional
+@@ -167,3 +167,10 @@
+ # 真实任命后原会话管理、D-112快照及三类登记/身份/服务器联动已自检；3.2/3.3仍backlog。
+ # Git六项/D22-01、O26-01、R1—R3及实验A原观察截止保持；不自动关闭史诗/冲刺。
+ # 证据evidence/acceptance/3.1/report.md、delivery/manifest.json、independent-review-request.md。
++
++
++# 2026-12-04 D-215：A在最终逐AC汇总后明确接受3.1，原生/规格done，累计18条136点；第二轮8条68点，余2条26点。
++# 原评审round-02关闭R31-01，新增待修产品问题0；新版人工15/15及窗口/编号差异和补查历史保持。
++# Git六项/D22-01、O26-01、R1—R3及未来降级/交接/E1-R4/全系统义务保持，实验A原截止不变。
++# 不开始3.2，不暂存提交推送，不自动关闭史诗/冲刺/回顾；原review注释为历史。
++# 证据：evidence/acceptance/3.1/acceptance-decision.json、closeout.md。
+--- before-closeout/_bmad-output/implementation-artifacts/epic-3-context.md
++++ after-closeout/_bmad-output/implementation-artifacts/epic-3-context.md
+@@ -37,3 +37,12 @@
+ 史诗1及T-02提供真实登录、审核有效成员、合法初始head、身份维护和当前授权；3.2依赖真实3.1，3.3依赖真实3.1/3.2。史诗2不是任命的核心硬前置，但现已交付，3.1必须接续真实服务器管理、本人登记及未结束/self/server_disabled三类记录回归，fixture不能冒充任命业务。
+ 
+ 3.1接E1-R4任命段；真实降级/角色周期、真实交接/归属周期分别留3.2/3.3，不提前实现。隔离临时库、MockSMTP、真实迁移/外键/CSRF；并发共用文件库、独立请求连接、屏障及第三连接核对。Edge开发代理/演示同源、重启和按影响回归须留证。开发自检止于review，独立评审和A人工接受分开；不自动关闭史诗/冲刺。R1—R3持续落实，Git六项/D22-01、O26-01及实验A原观察截止继续跟踪。
++
++
++## 当前接受状态（2026-12-04，D-215）
++
++3.1已在原评审round-02关闭R31-01、新版本人15项及补查完成、A明确“接受故事3.1”后同步done。本故事8点，累计18条136点，余3.2/3.3两条26点；本史诗仍in-progress，后两条backlog，没有开始3.2。原Goal进入史诗前的17条128点及“本次只授权3.1”为历史起点，不覆盖当前接受。
++
++真实任命段完成：甲原member会话取得admin并实际审核/清单管理、保留本人登记边界；head仍原唯一ID1/version1。人工误用主管窗口/全局登记编号口述反向及补查原样保留，最终甲登记7、主管登记6，虚构副本停止。正式降级/交接、真实角色/归属周期、E1-R4余段及完整F7/全系统义务仍后续；Git六项/D22-01、O26-01、R1—R3和实验A原观察截止保持。
++
++当前入口：[接受收口](../../evidence/acceptance/3.1/closeout.md)、[接受决定](../../evidence/acceptance/3.1/acceptance-decision.json)、[原最终汇总](../../evidence/acceptance/3.1/manual-session-01/final-acceptance-summary.md)。
+--- before-closeout/decision-log.md
++++ after-closeout/decision-log.md
+@@ -1938,3 +1938,12 @@
+ - **理由**：A未另述个人理由，不把AI分析写为用户理由。
+ - **边界**：顺序无子agent；不自行关闭R31-01，首评需修改保持；review/in-review、人工0/15/接受空、17条128点保持。Git六项/D22-01、O26-01、未来联动及实验A原观察截止保留；不个人库/个人凭据/真实邮件/AutoDL，不暂存提交推送、不开始3.2。
+ - **接续证据**：evidence/reviews/3.1/fix-001/report.md及recheck-request.md；开发修复自检不代替原评审独立关闭。
++
++
++## D-215 2026-12-04 A明确接受故事3.1
++
++- **用户原话**：“接受故事3.1”；在15项本人检查及必要补查、逐AC最终验收汇总后明确接受，未另述理由。
++- **时刻**：接受后首次显式工具时钟观测`2026-12-04T14:59:40+08:00`，为接受记录代理，不是准确消息/点击时刻或个人工时。
++- **结果及边界**：A在逐AC最终验收汇总后明确“接受故事3.1”（D-215）。原首评“需修改”保持，R31-01已由原评审round-02独立关闭，新增待修产品问题0项；新版虚构隔离环境M01—M15及必要澄清/补查实际反馈齐备。原生/规格done，本故事8点，累计18条136点；第二轮已接受8条68点，剩3.2/3.3两条26点。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及正式降级/交接/E1-R4余段/完整F7/最终全系统义务继续。实验A仍观察至2026-12-07T19:56:03+08:00，不提前结算。原误用主管窗口、登记编号归属差异和证据断言失败/重新核对历史保留。甲ID2当前登记7、主管ID1当前登记6，副本已停止、数据库保留；只同步文档状态，源码/构建/规则/迁移/锁/Git索引保持。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不开始3.2，不自动关闭史诗/冲刺/回顾。
++- **证据**：[接受决定](evidence/acceptance/3.1/acceptance-decision.json)、[接受收口](evidence/acceptance/3.1/closeout.md)、[逐AC最终汇总原件](evidence/acceptance/3.1/manual-session-01/final-acceptance-summary.md)、[本人结果及差异](evidence/acceptance/3.1/manual-session-01/manual-results.md)、[原评审独立复验](evidence/reviews/3.1/round-02/report.md)。原首评需修改/open、修前/中间失败、等待接受/human_acceptance=null及人工差异原件保持，当前决定另存。
++- **真实性**：本次仅文档收口和指纹/状态核对，未重跑后端935全量或前端套件；原932+3分批覆盖与最终/首评90重跑子集不累加，复验555/两模式Edge沿原独立证据。本人实际正常交互与精确并发/晚响应技术证据分开，未提供的CSS尺寸/缩放/工时不补造；接受不等同全系统、教师门禁或现实外部价值。
+--- before-closeout/evidence/sprints/sprint-2/progress.md
++++ after-closeout/evidence/sprints/sprint-2/progress.md
+@@ -176,3 +176,12 @@
+ 独立首评确认P2 R31-01：生命周期重新核实后，旧选择/任命的页面包装仍抢焦点。A委托本开发聊天修复；本轮开发自检及修前/修后真实两模式DOM证据另存../../reviews/3.1/fix-001/report.md。原首评需修改/R31-01 open保持，只有原评审聊天独立复验可决定关闭；不以本次自检称独立通过。
+ 
+ 继续review/in-review、人工0/15/接受空，已接受17条128点、第二轮7条60点及剩3条34点保持。不关闭史诗/冲刺，不开始3.2。R1—R3、Git六项未执行/D22-01 medium/defer/open、O26-01根因未知、未来正式降级/交接/E1-R4及最终全系统义务保持；实验A仍观察至2026-12-07T19:56:03+08:00，未结算。原人工副本未操作，本轮新构建需在评审通过后重新准备人工副本，不代填本人。
++
++
++## 2026-12-04 故事3.1明确接受并done（D-215）
++
++A在逐AC最终验收汇总后明确“接受故事3.1”（D-215）。原首评“需修改”保持，R31-01已由原评审round-02独立关闭，新增待修产品问题0项；新版虚构隔离环境M01—M15及必要澄清/补查实际反馈齐备。原生/规格done，本故事8点，累计18条136点；第二轮已接受8条68点，剩3.2/3.3两条26点。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及正式降级/交接/E1-R4余段/完整F7/最终全系统义务继续。实验A仍观察至2026-12-07T19:56:03+08:00，不提前结算。原误用主管窗口、登记编号归属差异和证据断言失败/重新核对历史保留。甲ID2当前登记7、主管ID1当前登记6，副本已停止、数据库保留；只同步文档状态，源码/构建/规则/迁移/锁/Git索引保持。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不开始3.2，不自动关闭史诗/冲刺/回顾。
++
++第二轮10条94点中已接受8条68点，剩3.2（13点）和3.3（13点），共2条26点；首轮十条68点不重算。不据点数推个人工时或容量保证；史诗/冲刺/回顾不自动关闭。R1—R3具体三项一批指导、版本/角色预检和必要补查、独立复验及返回当前聊天落实，确有窗口/编号澄清补查，不伪报零重复或代填满意度，行动仍in-progress。
++
++接受后首次工具观测`2026-12-04T14:59:40+08:00`，非准确消息时刻；[接受决定](../../acceptance/3.1/acceptance-decision.json)、[收口](../../acceptance/3.1/closeout.md)、[原最终汇总](../../acceptance/3.1/manual-session-01/final-acceptance-summary.md)。本次不重跑后端935/前端全套，不把仅收集935写为通过。精确晚响应/焦点竞争引用原评审独立DOM证据，正常选择/任命/取消/纠错及重启由本人实际反馈；个人缺测时间/窗口参数保持空。

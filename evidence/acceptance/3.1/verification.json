@@ -1,0 +1,47 @@
+{
+  "stage": "开发自检完成，独立评审/人工待执行",
+  "backend_full": {
+    "passed": 932,
+    "log": "backend-all-01.log"
+  },
+  "backend_final_collected": 935,
+  "backend_added_after_full": 3,
+  "backend_deduplicated_covered": 935,
+  "backend_additional_logs": [
+    "backend-real-reset-03.log",
+    "backend-continuity-04.log"
+  ],
+  "frontend": {
+    "passed": 540,
+    "log": "frontend-all-02.log"
+  },
+  "build": "build-02.log",
+  "edge_runtime": "runtime-04/results.json",
+  "edge_version": "158.0.4370.45",
+  "manual_preflight": "manual-preflight-03/results.json",
+  "git_checkout_cases_excluded": 6,
+  "independent_review": null,
+  "human_acceptance": null,
+  "human_checks": [],
+  "accepted_stories": 17,
+  "accepted_points": 128,
+  "remaining_stories": 3,
+  "remaining_points": 34,
+  "experiment_observation_end": "2026-12-07T19:56:03+08:00",
+  "matrix_test_audit": {
+    "任命": "test_only_role_changes_original_session_management_and_readonly + frontend取消/快照测试 + runtime-03",
+    "取消/重复": "frontend选择/取消测试 + backend only_role_changes + runtime-03重复409",
+    "无效/旧目标": "test_invalid_target_old_snapshot_and_missing + real_revoke_reapply + waiting_rechecks",
+    "无权/伪造": "test_nfr1_roles_current_permissions_and_no_details + strict_fields + csrf_query_busy",
+    "竞争/故障": "real_overlapping_requests_both_orders + real_reset_and_appointment_overlap + csrf_query_busy_fault",
+    "旧页/未知": "frontend-all-02中本故事23项 + runtime-03两模式六组实际检查"
+  },
+  "personal_database_used": false,
+  "real_mail_attempts": 0,
+  "product_rules_changed": false,
+  "backend_final_targeted": {
+    "passed": 90,
+    "log": "backend-final-05.log",
+    "reason": "profile SQL归数据层，全部3.1及bootstrap按影响复验"
+  }
+}

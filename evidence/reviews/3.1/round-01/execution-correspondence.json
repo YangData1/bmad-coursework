@@ -1,0 +1,148 @@
+{
+  "runs": {
+    "backend-all-01": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "backend/tests",
+        "--ignore=backend/tests/test_git_checkout.py",
+        "-q"
+      ],
+      "returncode": 0,
+      "started_at": "2026-12-04T10:39:03.343996+08:00",
+      "ended_at": "2026-12-04T10:48:09.027055+08:00",
+      "paths_changed_since_run": [
+        "backend/app/data/administration.py",
+        "backend/app/services/administration.py",
+        "backend/tests/test_administration_concurrency.py",
+        "backend/tests/test_administration_continuity.py",
+        "frontend/src/administration.js",
+        "frontend/src/App.vue",
+        "frontend/src/views/ManagementAdministratorsView.vue",
+        "frontend/tests/administration.test.js"
+      ]
+    },
+    "backend-real-reset-03": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "backend/tests/test_administration_concurrency.py",
+        "-q",
+        "-s"
+      ],
+      "returncode": 0,
+      "started_at": "2026-12-04T10:45:52.611184+08:00",
+      "ended_at": "2026-12-04T10:46:05.602605+08:00",
+      "paths_changed_since_run": [
+        "backend/app/data/administration.py",
+        "backend/app/services/administration.py",
+        "backend/tests/test_administration_continuity.py"
+      ]
+    },
+    "backend-continuity-04": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "backend/tests/test_administration_continuity.py",
+        "-q",
+        "-s"
+      ],
+      "returncode": 0,
+      "started_at": "2026-12-04T10:49:45.586613+08:00",
+      "ended_at": "2026-12-04T10:49:48.652918+08:00",
+      "paths_changed_since_run": [
+        "backend/app/data/administration.py",
+        "backend/app/services/administration.py"
+      ]
+    },
+    "backend-final-05": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "backend/tests/test_administration.py",
+        "backend/tests/test_administration_concurrency.py",
+        "backend/tests/test_administration_continuity.py",
+        "backend/tests/test_bootstrap_head.py",
+        "-q"
+      ],
+      "returncode": 0,
+      "started_at": "2026-12-04T10:56:45.253434+08:00",
+      "ended_at": "2026-12-04T10:57:36.729678+08:00",
+      "paths_changed_since_run": []
+    },
+    "backend-collect-final": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "backend/tests",
+        "--ignore=backend/tests/test_git_checkout.py",
+        "--collect-only",
+        "-q"
+      ],
+      "returncode": 0,
+      "started_at": "2026-12-04T10:50:14.502353+08:00",
+      "ended_at": "2026-12-04T10:50:15.413234+08:00",
+      "paths_changed_since_run": [
+        "backend/app/data/administration.py",
+        "backend/app/services/administration.py"
+      ]
+    },
+    "frontend-all-02": {
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "test",
+        "--prefix",
+        "frontend"
+      ],
+      "returncode": 0,
+      "started_at": "2026-12-04T10:43:03.845448+08:00",
+      "ended_at": "2026-12-04T10:43:05.954941+08:00",
+      "paths_changed_since_run": [
+        "backend/app/data/administration.py",
+        "backend/app/services/administration.py",
+        "backend/tests/test_administration_concurrency.py",
+        "backend/tests/test_administration_continuity.py",
+        "scripts/verify_administration_edge.mjs"
+      ]
+    },
+    "build-02": {
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "returncode": 0,
+      "started_at": "2026-12-04T10:43:16.332566+08:00",
+      "ended_at": "2026-12-04T10:43:17.529163+08:00",
+      "paths_changed_since_run": [
+        "backend/app/data/administration.py",
+        "backend/app/services/administration.py",
+        "backend/tests/test_administration_concurrency.py",
+        "backend/tests/test_administration_continuity.py",
+        "scripts/verify_administration_edge.mjs"
+      ]
+    },
+    "runtime-04": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_administration_runtime.py",
+        "--output",
+        "evidence/acceptance/3.1/runtime-04"
+      ],
+      "returncode": 0,
+      "started_at": "2026-12-04T10:57:15.419601+08:00",
+      "ended_at": "2026-12-04T10:58:03.223236+08:00",
+      "paths_changed_since_run": []
+    }
+  },
+  "counting_rule": "932 old full-suite cases plus 2 new reset overlap cases plus 1 new continuity case = 935 unique; 90 final reruns are a subset, never added",
+  "final_backend_refactor": "profile SELECT moved from service into data.profile; current final 90 and runtime-04 cover changed layers; no claim of final whole-suite 935 execution",
+  "independent_whole_backend_suite_executed": false
+}

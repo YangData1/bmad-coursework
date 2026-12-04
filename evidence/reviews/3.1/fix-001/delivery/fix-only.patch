@@ -1,0 +1,528 @@
+diff --git a/frontend/src/action-focus.js b/frontend/src/action-focus.js
+--- /dev/null
++++ b/frontend/src/action-focus.js
+@@ -0,0 +1,38 @@
++// 页面异步收尾只定位仍属于当前操作、身份上下文和用户意图的反馈。
++export function createActionFocus({ document: doc, window: win, afterRender, allowed, captureContext }) {
++  let operation = 0, lifecycle = 0, activity = 0, disposed = false
++  const invalidate = () => { lifecycle++ }
++  const userActivity = () => { activity++ }
++  const lifecycleEvents = ['focus', 'pagehide', 'pageshow']
++  for (const name of lifecycleEvents) win.addEventListener(name, invalidate)
++  doc.addEventListener('visibilitychange', invalidate)
++  for (const name of ['keydown', 'pointerdown']) doc.addEventListener(name, userActivity, true)
++
++  async function run(action, findTarget, { prepare } = {}) {
++    const run = ++operation, generation = lifecycle, intent = activity, origin = doc.activeElement
++    const currentIntent = () => !disposed && run === operation && generation === lifecycle && intent === activity
++    // 恢复身份也属于这次用户动作；等待期间的新活动不能被恢复后的动作吞掉。
++    if (prepare && !(await prepare())) return false
++    // 用户只移动焦点时仍完成许可的读取；只取消过时页面/操作，不用焦点保护阻断数据恢复。
++    if (disposed || run !== operation || generation !== lifecycle) return false
++    const pending = action()
++    // action同步启动模型操作及其身份核对后再捕获；不能把自己的核对当成外部切回。
++    const currentContext = captureContext()
++    await pending
++    await afterRender()
++    if (!currentIntent() || !currentContext() || !allowed()) return false
++    const target = findTarget(), active = doc.activeElement
++    if (!target?.isConnected) return false
++    // 即便没有键盘/指针事件，后续显式.focus()到其他控件也表达新的定位意图。
++    if (active && active !== origin && active !== target && active !== doc.body && active !== doc.documentElement) return false
++    target.focus()
++    return true
++  }
++  function dispose() {
++    disposed = true; ++operation
++    for (const name of lifecycleEvents) win.removeEventListener(name, invalidate)
++    doc.removeEventListener('visibilitychange', invalidate)
++    for (const name of ['keydown', 'pointerdown']) doc.removeEventListener(name, userActivity, true)
++  }
++  return { run, dispose }
++}
+diff --git a/frontend/src/administration.js b/frontend/src/administration.js
+--- a/frontend/src/administration.js
++++ b/frontend/src/administration.js
+@@ -15,7 +15,7 @@
+   const state = reactive({ members: [], targetId: null, target: null, head: null, confirmation: null,
+     status: 'idle', busy: false, verifying: false, needsCheck: true, feedback: '', message: '' })
+   let operation = 0, epoch = 0, verifying = 0, disposed = false, owner = auth.state.account?.account_id
+-  let knownHead = 0
++  let knownHead = 0, checkedEpoch = -1
+   const known = new Map(), pending = new Set()
+   const allowed = () => !disposed && auth.state.status === 'authenticated' && auth.state.permissions?.head === true
+   const same = (run, id, account) => run === operation && id === state.targetId && allowed() && auth.state.account?.account_id === account
+@@ -44,7 +44,11 @@
+     ++verifying; state.verifying = true
+     // 身份核实期间也清敏感对象；仅保留原数字ID和未明标记。
+     state.members = []; state.target = null; state.head = null
+-    try { return await auth.check() && same(run, id, account) }
++    try {
++      const current = await auth.check() && same(run, id, account)
++      if (current) checkedEpoch = epoch
++      return current
++    }
+     finally { --verifying; if (run === operation) state.verifying = false }
+   }
+   function accept(result, id) {
+@@ -154,5 +158,9 @@
+     } finally { if (run === operation) { state.busy = false; state.verifying = false } }
+   }
+   function dispose() { disposed = true; stop(); conceal(true) }
+-  return { state, load, select, refresh, ask, cancel, confirm, appointable, dispose }
++  function captureOperation() {
++    const run = operation, id = state.targetId, account = owner
++    return () => same(run, id, account) && checkedEpoch === epoch
++  }
++  return { state, load, select, refresh, ask, cancel, confirm, appointable, captureOperation, dispose }
+ }
+diff --git a/frontend/src/views/ManagementAdministratorsView.vue b/frontend/src/views/ManagementAdministratorsView.vue
+--- a/frontend/src/views/ManagementAdministratorsView.vue
++++ b/frontend/src/views/ManagementAdministratorsView.vue
+@@ -2,18 +2,26 @@
+ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+ import { auth } from '../auth.js'
+ import { createAdministration } from '../administration.js'
++import { createActionFocus } from '../action-focus.js'
+ import StatusNotice from '../components/StatusNotice.vue'
+ const model = createAdministration(auth), { state } = model
+ const dialog = ref(null)
+ const roles = { member: '普通成员', admin: '普通管理员', head: '主管理员' }
+ const memberships = { active: '有效成员', none: '尚未获资格', revoked: '资格已撤销' }
+ const canFocus = () => auth.state.status === 'authenticated' && auth.state.permissions?.head
+-async function focusResult() { await nextTick(); if (canFocus()) document.getElementById('administration-feedback')?.focus() }
+-let interaction = 0
+-async function choose(id) { const run = ++interaction; await model.select(id); if (run === interaction) await focusResult() }
+-async function refresh() { const run = ++interaction; await model.refresh(); if (run === interaction) await focusResult() }
+-async function cancel() { model.cancel(); await nextTick(); if (canFocus()) (document.getElementById('ask-appointment') || document.getElementById('administration-feedback'))?.focus() }
+-async function confirm() { const run = ++interaction; await model.confirm(); if (run === interaction) await focusResult() }
++const focus = createActionFocus({ document, window, afterRender: nextTick, allowed: canFocus,
++  captureContext: model.captureOperation })
++const feedback = () => document.getElementById('administration-feedback')
++const choose = id => focus.run(() => model.select(id), feedback)
++let preparingRefresh = false
++async function prepareRefresh() {
++  preparingRefresh = true
++  try { return auth.state.account || await auth.check() }
++  finally { preparingRefresh = false }
++}
++const refresh = () => focus.run(model.refresh, feedback, { prepare: prepareRefresh })
++const cancel = () => focus.run(model.cancel, () => document.getElementById('ask-appointment') || feedback())
++const confirm = () => focus.run(model.confirm, feedback)
+ function trap(event) {
+   if (event.key !== 'Tab') return
+   const controls = [...dialog.value.querySelectorAll('button:not(:disabled)')]
+@@ -22,14 +30,14 @@
+   else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
+ }
+ watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.head], () => {
+-  if (canFocus() && !state.busy && !state.verifying) void model.load()
++  if (canFocus() && !preparingRefresh && !state.busy && !state.verifying) void model.load()
+ }, { immediate: true, flush: 'sync' })
+ watch(() => state.confirmation, async value => {
+   await nextTick()
+   if (value && state.confirmation && canFocus() && !dialog.value?.open) { dialog.value?.showModal(); document.getElementById('cancel-appointment')?.focus() }
+   else if (!state.confirmation && dialog.value?.open) dialog.value.close()
+ })
+-onBeforeUnmount(model.dispose)
++onBeforeUnmount(() => { focus.dispose(); model.dispose() })
+ </script>
+ 
+ <template>
+diff --git a/frontend/tests/administration-focus.test.js b/frontend/tests/administration-focus.test.js
+--- /dev/null
++++ b/frontend/tests/administration-focus.test.js
+@@ -0,0 +1,88 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { createActionFocus } from '../src/action-focus.js'
++import { createAdministration, administratorsPath } from '../src/administration.js'
++import { createAuth } from '../src/auth.js'
++
++const gate = () => { let resolve; const promise = new Promise(r => { resolve = r }); return { promise, resolve } }
++function environment(options = {}) {
++  const doc = new EventTarget(), win = new EventTarget()
++  const element = id => ({ id, isConnected: true, calls: 0, focus() { doc.activeElement = this; this.calls++ } })
++  doc.body = element('body'); doc.documentElement = element('html')
++  const origin = element('origin'), feedback = element('feedback'), other = element('other')
++  doc.activeElement = origin
++  const focus = createActionFocus({ document: doc, window: win, afterRender: async () => {}, allowed: () => true,
++    captureContext: () => () => true, ...options })
++  return { doc, win, origin, feedback, other, focus }
++}
++
++for (const result of [true, false]) {
++  test(`当前操作结果${result}仍可定位；不能用返回布尔值屏蔽当前错误`, async () => {
++    const e = environment(); assert.equal(await e.focus.run(async () => result, () => e.feedback), true)
++    assert.equal(e.doc.activeElement, e.feedback); e.focus.dispose()
++  })
++}
++for (const name of ['focus', 'pageshow', 'pagehide', 'visibilitychange']) {
++  test(`等待期间${name}生命周期使旧收尾失效`, async () => {
++    const e = environment(), pending = gate(), run = e.focus.run(() => pending.promise, () => e.feedback)
++    ;(name === 'visibilitychange' ? e.doc : e.win).dispatchEvent(new Event(name))
++    e.other.focus(); pending.resolve(false)
++    assert.equal(await run, false); assert.equal(e.doc.activeElement, e.other); assert.equal(e.feedback.calls, 0); e.focus.dispose()
++  })
++}
++for (const name of ['keydown', 'pointerdown']) {
++  test(`后续${name}即使未移动焦点也禁止旧收尾`, async () => {
++    const e = environment(), pending = gate(), run = e.focus.run(() => pending.promise, () => e.feedback)
++    e.doc.dispatchEvent(new Event(name)); pending.resolve(true)
++    assert.equal(await run, false); assert.equal(e.doc.activeElement, e.origin); e.focus.dispose()
++  })
++}
++test('后续显式.focus到其他控件，无事件计数也不抢焦点', async () => {
++  const e = environment(), pending = gate(), run = e.focus.run(() => pending.promise, () => e.feedback)
++  e.other.focus(); pending.resolve(true); assert.equal(await run, false); assert.equal(e.doc.activeElement, e.other); e.focus.dispose()
++})
++test('模型当前操作/已核对身份代次任一无效，都不能定位', async () => {
++  let current = true
++  const e = environment({ captureContext: () => () => current }), pending = gate()
++  const run = e.focus.run(() => pending.promise, () => e.feedback); current = false; pending.resolve(false)
++  assert.equal(await run, false); assert.equal(e.feedback.calls, 0); e.focus.dispose()
++})
++test('检查必须在DOM渲染后重新执行，渲染间隙用户活动不能漏过', async () => {
++  const render = gate(), e = environment({ afterRender: () => render.promise })
++  const run = e.focus.run(async () => true, () => e.feedback); await Promise.resolve()
++  e.doc.dispatchEvent(new Event('keydown')); render.resolve()
++  assert.equal(await run, false); assert.equal(e.feedback.calls, 0); e.focus.dispose()
++})
++test('身份恢复等待期间新意图不被吞掉，许可读取继续但不移动焦点', async () => {
++  const e = environment(), check = gate(); let actions = 0
++  const run = e.focus.run(() => { actions++; return true }, () => e.feedback, { prepare: () => check.promise })
++  e.doc.dispatchEvent(new Event('pointerdown')); check.resolve(true)
++  assert.equal(await run, false); assert.equal(actions, 1); assert.equal(e.feedback.calls, 0); e.focus.dispose()
++})
++test('当前身份恢复与body失焦可定位当前反馈；取消已恢复到触发控件也保持', async () => {
++  const e = environment()
++  assert.equal(await e.focus.run(() => { e.doc.activeElement = e.doc.body; return false }, () => e.feedback,
++    { prepare: async () => true }), true)
++  assert.equal(e.doc.activeElement, e.feedback)
++  assert.equal(await e.focus.run(() => { e.origin.focus() }, () => e.origin), true)
++  assert.equal(e.doc.activeElement, e.origin); e.focus.dispose()
++})
++test('旧finally不干扰新操作；卸载后不定位', async () => {
++  const e = environment(), pending = gate(), old = e.focus.run(() => pending.promise, () => e.other)
++  await e.focus.run(async () => true, () => e.feedback); pending.resolve(true)
++  assert.equal(await old, false); assert.equal(e.doc.activeElement, e.feedback)
++  const next = gate(), unloaded = e.focus.run(() => next.promise, () => e.other)
++  e.focus.dispose(); next.resolve(true); assert.equal(await unloaded, false)
++})
++
++test('真实createAuth自身预核对允许当前焦点，外部重核和新模型操作拒绝旧上下文', async () => {
++  const identity = { account: { account_id: 1 }, permissions: { head: true } }
++  const auth = createAuth(async () => identity, () => {}); await auth.check()
++  const target = { account_id: 2, login_name: '虚构', membership_status: 'active', management_role: 'member', role: 'member', revocation_seq: 0, demotion_seq: 0 }
++  const model = createAdministration(auth, async path => path === administratorsPath ? { members: [target], head: { account_id: 1, version: 1 } } : { target, head: { account_id: 1, version: 1 } })
++  const selecting = model.select(2), current = model.captureOperation()
++  assert.equal(await selecting, true); assert.equal(current(), true)
++  await auth.check(); assert.equal(current(), false)
++  await model.load(); const latest = model.captureOperation(); assert.equal(latest(), true)
++  model.dispose(); assert.equal(latest(), false)
++})
+diff --git a/scripts/capture_administration_focus_delivery.py b/scripts/capture_administration_focus_delivery.py
+--- /dev/null
++++ b/scripts/capture_administration_focus_delivery.py
+@@ -0,0 +1,75 @@
++"""R31-01：保留原交付/首评，生成真实基线完整差异、修复增量及原字节指纹。"""
++from datetime import datetime,timezone,timedelta
++import difflib,hashlib,json,re,subprocess,sys,tempfile
++from pathlib import Path
++from verify_runtime import ROOT
++
++FIX=ROOT/'evidence/reviews/3.1/fix-001'
++OUT=FIX/'delivery'
++
++
++def git(*args):return subprocess.check_output(['git','-c','core.quotepath=false',*args],cwd=ROOT)
++def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
++def text(raw):return raw.decode('utf-8').replace('\r\n','\n').replace('\r','\n')
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');before=json.loads((FIX/'before-state.json').read_text(encoding='utf-8'))
++    assert git('rev-parse','HEAD').decode().strip()==before['head']
++    assert git('branch','--show-current').decode().strip()==before['branch']
++    index=Path(git('rev-parse','--git-path','index').decode().strip());index=index if index.is_absolute() else ROOT/index
++    assert sha(index)==before['git_index_sha256'] and not git('diff','--cached','--name-only').strip()
++    for name,digest in before['protected_files'].items():assert sha(ROOT/name)==digest,name
++    approval=json.loads((ROOT/'evidence/acceptance/3.1/spec-approval.json').read_text(encoding='utf-8'))
++    frozen=re.search(r'<frozen-after-approval[\s\S]*?</frozen-after-approval>',(ROOT/approval['spec']).read_text(encoding='utf-8')).group()
++    assert hashlib.sha256(frozen.encode()).hexdigest()==approval['frozen_block_sha256']
++    tracked=set(text(git('diff','--name-only',before['head'])).splitlines())
++    untracked=set(text(git('ls-files','--others','--exclude-standard')).splitlines());changed=tracked|untracked
++    sources=sorted(p for p in changed if p.startswith(('backend/','frontend/','scripts/')))
++    documents=sorted(p for p in changed if p in ['README.md','decision-log.md','evidence/sprints/sprint-2/progress.md'] or p.startswith('_bmad-output/implementation-artifacts/'))
++    fix_sources=[p for p in sources if sha(ROOT/p)!=before['source_fingerprints'].get(p)]
++    fix_documents=[p for p in documents if sha(ROOT/p)!=before['source_fingerprints'].get(p)]
++    document_prefixes=json.loads((FIX/'before-document-prefixes.json').read_text(encoding='utf-8'))
++    def patch(paths,fix_only=False):
++        parts=[]
++        for name in paths:
++            if fix_only:
++                original=FIX/'before-source'/name
++                if name in before['source_fingerprints']:
++                    if original.is_file():raw=original.read_bytes()
++                    else:raw=(ROOT/name).read_bytes()[:document_prefixes[name]['size']]
++                    assert hashlib.sha256(raw).hexdigest()==before['source_fingerprints'][name],name
++                    old=text(raw);exists=True
++                else:old='';exists=False
++            else:old=text(git('show',before['head']+':'+name)) if name in tracked else '';exists=name in tracked
++            parts.append('diff --git a/'+name+' b/'+name+'\n')
++            parts.extend(difflib.unified_diff(old.splitlines(keepends=True),text((ROOT/name).read_bytes()).splitlines(keepends=True),
++                         fromfile='a/'+name if exists else '/dev/null',tofile='b/'+name,n=3))
++        return ''.join(parts)
++    OUT.mkdir(exist_ok=True)
++    outputs={'source.patch':patch(sources),'documents.patch':patch(documents),
++             'fix-only.patch':patch(fix_sources,True),'fix-documents.patch':patch(fix_documents,True)}
++    for name,value in outputs.items():(OUT/name).write_text(value,encoding='utf-8',newline='\n')
++    with tempfile.NamedTemporaryFile(prefix='story-3-1-r31-fix-',suffix='.patch',delete=False) as stream:
++        stream.write((outputs['source.patch']+outputs['documents.patch']).encode());diff_file=stream.name
++    def entry(name):
++        p=ROOT/name;return dict(path=name,size=p.stat().st_size,sha256=sha(p))
++    all_sources=set(text(git('ls-files','-co','--exclude-standard','--','backend','frontend','scripts','pyproject.toml','uv.lock','.python-version','.gitattributes')).splitlines())
++    baseline=json.loads((ROOT/'evidence/acceptance/3.1/baseline.json').read_text(encoding='utf-8'))
++    for name,digest in baseline['existing_untracked_sha256'].items():assert sha(ROOT/name)==digest,name
++    manifest=dict(observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),baseline=before['head'],head=before['head'],branch=before['branch'],
++        before_state_sha256=sha(FIX/'before-state.json'),git_index_sha256=sha(index),git_index_unchanged=True,
++        source_files=[entry(p) for p in sorted(all_sources) if (ROOT/p).is_file()],
++        build_files=[entry(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT/'frontend/dist').rglob('*')) if p.is_file()],
++        changes=[entry(p)|dict(new=p in untracked) for p in sources+documents],fix_sources=[entry(p) for p in fix_sources],fix_documents=[entry(p) for p in fix_documents],
++        patches={name:sha(OUT/name) for name in outputs},temp_complete_diff=diff_file,
++        preserved_prior_evidence=before['protected_files'],excluded_existing_untracked=baseline['exclusions'],
++        first_review='需修改',issue='R31-01',issue_status='open，开发修复待原评审复验',independent_issue_closure=False,human_acceptance=None,
++        format='完整源码含新增全文；fix-only相对修前工作区；文本LF/指纹原字节；无Git暂存/ZIP或旧交付复制')
++    (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
++    evidence=[entry(p.relative_to(ROOT).as_posix()) for p in sorted(FIX.rglob('*')) if p.is_file() and p!=OUT/'evidence-manifest.json']
++    (OUT/'evidence-manifest.json').write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
++    print(json.dumps(dict(source_files=len(sources),fix_sources=len(fix_sources),fix_documents=len(fix_documents),complete_diff=diff_file,evidence_files=len(evidence)),ensure_ascii=False))
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/run_administration_focus_check.py b/scripts/run_administration_focus_check.py
+--- /dev/null
++++ b/scripts/run_administration_focus_check.py
+@@ -0,0 +1,31 @@
++"""R31-01修复独立日志；清外部配置，不覆写首评/原开发材料。"""
++import argparse
++from datetime import datetime,timezone,timedelta
++import hashlib,json,shutil,subprocess,sys
++from verify_bootstrap_runtime import clean_env
++from verify_runtime import ROOT,flags
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('label');p.add_argument('command',nargs=argparse.REMAINDER);a=p.parse_args()
++    command=a.command[1:] if a.command[:1]==['--'] else a.command
++    output=ROOT/'evidence/reviews/3.1/fix-001';output.mkdir(parents=True,exist_ok=True)
++    log=output/(a.label+'.log');record=output/(a.label+'-command.json')
++    assert not log.exists() and not record.exists(),'使用新标签保留失败'
++    config=ROOT/'.analysis/administration-focus-empty-npm-config';config.mkdir(parents=True,exist_ok=True)
++    for name in ['user.npmrc','global.npmrc']:(config/name).touch(exist_ok=True)
++    env=clean_env();env.update(NPM_CONFIG_USERCONFIG=str(config/'user.npmrc'),NPM_CONFIG_GLOBALCONFIG=str(config/'global.npmrc'),NPM_CONFIG_CACHE=str(config/'cache'))
++    if command[0]=='python':command[0]=sys.executable
++    elif command[0]=='npm':command[0]=shutil.which('npm.cmd')
++    sources={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
++        for folder in ['backend/app','frontend/src','backend/tests','frontend/tests','scripts']
++        for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
++    now=lambda:datetime.now(timezone(timedelta(hours=8))).isoformat();start=now()
++    with log.open('w',encoding='utf-8') as stream:r=subprocess.run(command,cwd=ROOT,env=env,stdout=stream,stderr=subprocess.STDOUT,**flags())
++    record.write_text(json.dumps(dict(started_at=start,ended_at=now(),cwd=str(ROOT),command=command,returncode=r.returncode,
++        head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),source_fingerprints=sources),ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
++    print(log.read_text(encoding='utf-8')[-3500:]);raise SystemExit(r.returncode)
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/verify_administration_focus_edge.mjs b/scripts/verify_administration_focus_edge.mjs
+--- /dev/null
++++ b/scripts/verify_administration_focus_edge.mjs
+@@ -0,0 +1,144 @@
++// R31-01：真实Vue/DOM焦点；仅延迟/丢失传输，不改角色或个人数据。
++import { readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++import { open, until, expect, pause } from './usage_registration_edge_helpers.mjs'
++const [base, workspace, output] = process.argv.slice(2)
++const login = JSON.parse(await readFile(path.join(workspace, 'private-login.json'), 'utf8'))
++const targets = JSON.parse(await readFile(path.join(workspace, 'administration-targets.json'), 'utf8'))
++const [H, M, N, L, U] = targets.accounts, api = '/api/management/administrators'
++const b = await open(base, output), checks = []
++const focus = () => b.evaluate("({id:document.activeElement.id,tag:document.activeElement.tagName,text:document.activeElement.textContent?.trim().slice(0,60)})")
++const ready = () => until(() => b.evaluate("document.getElementById('administration-feedback')?.innerText.includes('已核对')"))
++const feedbackFocus = () => until(() => b.evaluate("document.activeElement.id==='administration-feedback'"), '当前正常/错误反馈未取得焦点')
++async function record(scenario, passed, data = {}) { checks.push({ scenario, passed, ...data }); expect(passed, scenario) }
++async function page() { await b.navigate('/management/administrators'); await ready(); await b.evaluate('window.focusRaw=window.fetch') }
++async function choose(account, normal = true) {
++  await until(() => b.evaluate(`!!document.querySelector('button[aria-label="选择角色目标：${account.login_name}"]')`))
++  await b.evaluate(`(()=>{const el=document.querySelector('button[aria-label="选择角色目标：${account.login_name}"]');el.focus();el.click()})()`)
++  if (normal) { await ready(); await feedbackFocus() }
++}
++async function ask() { await b.clickText('任命为普通管理员'); await until(() => b.evaluate("!!document.querySelector('dialog[open]')")) }
++async function restore() { await b.evaluate('window.fetch=window.focusRaw') }
++async function transport(account, kind, outcome) {
++  await b.evaluate(`window.focusRaw ||= window.fetch;window.focusCase={kind:${JSON.stringify(kind)},outcome:${JSON.stringify(outcome)},hits:0,posts:0,contexts:0};window.fetch=async(...a)=>{
++    const url=String(a[0]),c=window.focusCase;
++    if(url==='/api/auth/context')c.contexts++;
++    if(url.endsWith('/appoint')&&a[1]?.method==='POST')c.posts++;
++    const r=await window.focusRaw(...a);
++    if(url===${JSON.stringify(api + '/' + account.account_id + (kind === 'POST' ? '/appoint' : ''))}&&++c.hits===1){
++      c.status=r.status;c.release=()=>c.outcome==='error'?c.reject(new TypeError('fictional late response lost')):c.resolve(r);
++      return new Promise((resolve,reject)=>{c.resolve=resolve;c.reject=reject})}
++    return r}`)
++}
++async function lifecycle(name) {
++  if (name === 'focus') await b.evaluate("window.dispatchEvent(new Event('focus'))")
++  else await b.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'))")
++}
++try {
++  await b.login(H.login_name, login.password)
++  const version = await b.call('Browser.getVersion')
++  for (const kind of ['GET', 'POST']) {
++    for (const outcome of ['success', 'error']) {
++      const account = kind === 'GET' ? M : outcome === 'success' ? M : L
++      await page()
++      if (kind === 'POST') { await choose(account); await ask() }
++      await transport(account, kind, outcome)
++      if (kind === 'GET') await choose(account, false)
++      else await b.clickText('确认任命')
++      await until(() => b.evaluate('!!window.focusCase.release'))
++      const event = outcome === 'success' ? 'focus' : 'pagehide-pageshow'
++      await lifecycle(event); await ready()
++      expect(await b.evaluate('window.focusCase.contexts>=1'), '必须执行新一轮真实context请求')
++      await b.evaluate("document.getElementById('refresh-administration').focus()")
++      const before = await focus()
++      await b.evaluate('window.focusCase.release()'); await pause(180)
++      const after = await focus(), state = await b.api(`${api}/${account.account_id}`)
++      const counts = await b.evaluate('({posts:window.focusCase.posts,contexts:window.focusCase.contexts})')
++      await record(`old-${kind}-${outcome}-${event}`, before.id === after.id && after.id === 'refresh-administration' &&
++        (kind !== 'POST' || counts.posts === 1 && state.body.data.target.role === 'admin'),
++        { before, after, event, ...counts, role: state.body.data.target.role, focus_stolen: before.id !== after.id })
++      await b.screenshot(`old-${kind}-${outcome}`); await restore()
++    }
++  }
++  // 自动重读仍在途时，旧选择的结束不能清掉忙碌/恢复旧目标或抢焦点。
++  await page()
++  await b.evaluate(`window.busyCase={hits:0};window.fetch=async(...a)=>{const r=await window.focusRaw(...a);if(String(a[0])==='${api}/${M.account_id}'){
++    const c=window.busyCase,n=++c.hits;if(n<=2)return new Promise(resolve=>c['release'+n]=()=>resolve(r))}return r}`)
++  await choose(M, false); await until(() => b.evaluate('!!window.busyCase.release1'))
++  await lifecycle('focus'); await until(() => b.evaluate('!!window.busyCase.release2'))
++  await b.evaluate("document.getElementById('refresh-administration').focus();window.busyCase.release1()")
++  await pause(160)
++  await record('old-GET-new-read-still-busy', await b.evaluate("document.activeElement.id==='refresh-administration' && !document.querySelector('[data-administration=target]') && document.querySelector('main').innerText.includes('正在读取当前资格')"))
++  await b.evaluate('window.busyCase.release2()'); await ready(); await restore()
++
++  // 后续真实键盘活动即使焦点仍在body，也不得被当前异步收尾吞掉。
++  for (const kind of ['GET', 'POST']) {
++    await page()
++    if (kind === 'POST') {
++      expect((await b.api(`/api/management/members/applications/${N.account_id}/review`, { decision: 'approved', expected_version: 1, reason: '' })).status === 200, '真实审核新目标N')
++      await b.clickText('核对当前成员和原账号状态'); await ready(); await choose(N); await ask()
++    }
++    await transport(kind === 'GET' ? M : N, kind, 'success')
++    if (kind === 'GET') await choose(M, false)
++    else await b.clickText('确认任命')
++    await until(() => b.evaluate('!!window.focusCase.release'))
++    await b.evaluate("document.body.setAttribute('tabindex','-1');document.body.focus()")
++    await b.key('Shift', 'ShiftLeft', 16)
++    const before = await focus(); await b.evaluate('window.focusCase.release()'); await pause(180)
++    const after = await focus(), posts = await b.evaluate('window.focusCase.posts')
++    await record(`current-${kind}-later-keyboard-same-focus`, before.tag === 'BODY' && after.tag === 'BODY' &&
++      (kind !== 'POST' || posts === 1), { before, after, posts })
++    await b.evaluate("document.body.removeAttribute('tabindex')"); await restore()
++  }
++
++  // 正常选择、取消、确定拒绝和恢复都必须保留DOM焦点定位。
++  await page(); await choose(U)
++  await record('normal-selection-focus', (await focus()).id === 'administration-feedback')
++  await ask(); await record('dialog-initial-focus', (await focus()).id === 'cancel-appointment')
++  await b.key('Tab', 'Tab', 9); expect((await focus()).id === 'confirm-appointment', 'Tab到确认')
++  await b.key('Tab', 'Tab', 9); expect((await focus()).id === 'cancel-appointment', 'Tab留弹窗')
++  await b.key('Escape', 'Escape', 27); await until(() => b.evaluate("document.activeElement.id==='ask-appointment' && !document.querySelector('dialog[open]')"))
++  await record('normal-escape-tab-focus', true)
++  await ask(); await b.clickText('取消'); await until(() => b.evaluate("document.activeElement.id==='ask-appointment' && !document.querySelector('dialog[open]')"))
++  await record('normal-cancel-focus', true)
++
++  await b.evaluate(`window.fetch=(...a)=>String(a[0])==='${api}/${M.account_id}'?Promise.reject(new TypeError('fictional current read failed')):window.focusRaw(...a)`)
++  await choose(M, false); await until(() => b.evaluate("document.getElementById('administration-feedback')?.innerText.includes('未能读取并核对')")); await feedbackFocus()
++  await record('current-selection-error-focus', true); await restore()
++  await b.clickText('核对当前成员和原账号状态'); await ready(); await feedbackFocus()
++  await record('normal-read-error-recovery-focus', true)
++
++  await choose(U); await ask()
++  await b.evaluate("window.rejectedWrites=0;window.fetch=(...a)=>{if(String(a[0]).endsWith('/appoint')&&a[1]?.method==='POST'){window.rejectedWrites++;return Promise.resolve(new Response(JSON.stringify({ok:false,code:'TARGET_STATE_CONFLICT',message:'虚构当前目标冲突，请核对'}),{status:409,headers:{'Content-Type':'application/json'}}))}return window.focusRaw(...a)}")
++  await b.clickText('确认任命'); await until(() => b.evaluate("document.getElementById('administration-feedback')?.innerText.includes('虚构当前目标冲突')")); await feedbackFocus()
++  await record('current-confirmation-error-focus', await b.evaluate('window.rejectedWrites===1'))
++  await restore(); await b.clickText('核对当前成员和原账号状态'); await ready(); await feedbackFocus()
++  await ask(); await b.clickText('确认任命')
++  await until(() => b.evaluate("document.getElementById('administration-feedback')?.innerText.includes('已任命为普通管理员')")); await feedbackFocus()
++  await record('normal-appointment-focus-after-conflict-recovery', (await b.api(`${api}/${U.account_id}`)).body.data.target.role === 'admin')
++
++  // 当前身份读取失败后恢复：不是直接把false返回值全部屏蔽。
++  await b.evaluate("window.fetch=(...a)=>String(a[0])==='/api/auth/context'?Promise.reject(new TypeError('fictional context failed')):window.focusRaw(...a)")
++  await lifecycle('focus'); await until(() => b.evaluate("document.querySelector('main').innerText.includes('未能核实当前身份')"))
++  expect(!await b.evaluate("!!document.querySelector('[data-administration=target]')"), '身份核实失败不展示目标')
++  await restore(); await b.clickText('核对当前身份和原账号状态'); await ready(); await feedbackFocus()
++  await record('identity-error-recovery-current-focus', true)
++  // 恢复身份期间用户继续键盘操作：读取仍完成，焦点不被收尾夺走。
++  await b.evaluate("window.fetch=(...a)=>String(a[0])==='/api/auth/context'?Promise.reject(new TypeError('fictional context failed again')):window.focusRaw(...a)")
++  await lifecycle('focus'); await until(() => b.evaluate("document.querySelector('main').innerText.includes('未能核实当前身份')"))
++  await b.evaluate("window.restoreCase={};window.fetch=async(...a)=>{const r=await window.focusRaw(...a);if(String(a[0])==='/api/auth/context'&&!window.restoreCase.release)return new Promise(resolve=>window.restoreCase.release=()=>resolve(r));return r}")
++  await b.clickText('核对当前身份和原账号状态'); await until(() => b.evaluate('!!window.restoreCase.release'))
++  await b.evaluate("document.body.setAttribute('tabindex','-1');document.body.focus()")
++  await b.key('Shift', 'ShiftLeft', 16); await b.evaluate('window.restoreCase.release()'); await ready(); await pause(100)
++  await record('identity-recovery-later-keyboard-keeps-data-and-focus', await b.evaluate("document.activeElement===document.body && !!document.querySelector('[data-administration=target]')"))
++  await b.evaluate("document.body.removeAttribute('tabindex')"); await restore()
++  await b.screenshot('final-current-focus')
++  await writeFile(path.join(output, 'results.json'), JSON.stringify({ version, passed: true, checks, actual_dom_focus: true,
++    identity_checks: '真实/api/auth/context；App focus及pagehide/pageshow处理', real_role_fixture: false,
++    human_acceptance: null, independent_issue_closure: false }, null, 2) + '\n')
++  console.log(JSON.stringify({ checks: checks.length, passed: true }))
++} catch (error) {
++  try { await b.screenshot('failure'); await writeFile(path.join(output, 'failure-page.json'), JSON.stringify(await b.evaluate("({url:location.pathname,text:document.body.innerText,focus:document.activeElement.id})"), null, 2)) } catch {}
++  await writeFile(path.join(output, 'results.json'), JSON.stringify({ passed: false, checks, error: error.message }, null, 2) + '\n')
++  throw error
++} finally { await b.close() }
+diff --git a/scripts/verify_administration_focus_runtime.py b/scripts/verify_administration_focus_runtime.py
+--- /dev/null
++++ b/scripts/verify_administration_focus_runtime.py
+@@ -0,0 +1,39 @@
++"""R31-01真实页面焦点：新虚构库，顺序demo/development，保持原首评探针只读。"""
++import argparse
++from datetime import datetime,timezone,timedelta
++import json,shutil,sys
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from verify_runtime import ROOT,free_port,run,server,wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_administration_runtime import prepare
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--output',required=True,type=Path)
++    p.add_argument('--probe',type=Path,default=ROOT/'scripts/verify_administration_focus_edge.mjs')
++    a=p.parse_args();output=a.output.resolve();output.mkdir(parents=True,exist_ok=False);results=[]
++    for mode in ['demo','development']:
++        local=output/mode;local.mkdir()
++        with TemporaryDirectory(prefix='review-isolated-r31-focus-',dir=ROOT/'.analysis') as temporary:
++            workspace=Path(temporary)/'review-isolated-app';prepare(workspace,local)
++            env=clean_env();port=free_port()
++            command=[sys.executable,str(ROOT/'scripts/verify_administration_runtime.py'),'--serve','--workspace',str(workspace),'--mode',mode,'--port',str(port)]
++            probe=[shutil.which('node'),str(a.probe.resolve())]
++            with server(command,workspace,env,local/'normal.log'):
++                base=f'http://127.0.0.1:{port}';wait_url(base+'/api/system/status')
++                if mode=='development':
++                    vite_port=free_port();env['BACKEND_PORT']=str(port);base=f'http://127.0.0.1:{vite_port}'
++                    with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vite_port)],ROOT,env,local/'vite.log'):
++                        wait_url(base);run(probe+[base,str(workspace),str(local/'edge')],ROOT,env,local,'focus-edge')
++                else:run(probe+[base,str(workspace),str(local/'edge')],ROOT,env,local,'focus-edge')
++            value=json.loads((local/'edge/results.json').read_text(encoding='utf-8'));results.append(dict(mode=mode,**value))
++    failures=[dict(mode=r['mode'],scenario=c['scenario']) for r in results for c in r['checks'] if c.get('focus_stolen') or c.get('passed') is False]
++    (output/'results.json').write_text(json.dumps(dict(observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),passed=not failures,
++        probe=str(a.probe),modes=results,failures=failures,human_acceptance=None,independent_issue_closure=False),ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
++    print(json.dumps(dict(passed=not failures,failures=failures,checks=sum(len(r['checks']) for r in results)),ensure_ascii=False))
++    raise SystemExit(1 if failures else 0)
++
++
++if __name__=='__main__':main()

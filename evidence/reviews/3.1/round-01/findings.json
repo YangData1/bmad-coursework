@@ -1,0 +1,62 @@
+{
+  "verdict": "needs-changes",
+  "date": "2026-12-04",
+  "review_mode": "full",
+  "sequential": true,
+  "subagents_started": 0,
+  "findings": [
+    {
+      "id": "R31-01",
+      "priority": 2,
+      "severity": "medium",
+      "bucket": "patch",
+      "status": "open",
+      "file": "frontend/src/views/ManagementAdministratorsView.vue",
+      "start": 13,
+      "end": 16,
+      "title": "Lifecycle revalidation leaves obsolete page focus callbacks live",
+      "evidence": [
+        "focus-probe/demo/edge/results.json",
+        "focus-probe/development/edge/results.json"
+      ],
+      "product_fixed": false
+    }
+  ],
+  "existing_deferred": [
+    {
+      "id": "D22-01",
+      "severity": "medium",
+      "bucket": "defer",
+      "status": "open"
+    }
+  ],
+  "observations": [
+    {
+      "id": "O26-01",
+      "status": "open",
+      "root_cause": "unknown"
+    }
+  ],
+  "human_checks": 0,
+  "human_total": 15,
+  "human_acceptance": null,
+  "story_status": "review",
+  "spec_status": "in-review",
+  "accepted_stories": 17,
+  "accepted_points": 128,
+  "full_backend_935_executed": false,
+  "backend_collected": 935,
+  "backend_executed_passed": 90,
+  "frontend_child_passed": 540,
+  "frontend_wrapper_initial_exit": 1,
+  "build_passed": true,
+  "original_edge_matrix_modes_passed": [
+    "demo",
+    "development"
+  ],
+  "focus_defect_reproduced_modes": [
+    "demo",
+    "development"
+  ],
+  "experiment_A_observe_until": "2026-12-07T19:56:03+08:00"
+}

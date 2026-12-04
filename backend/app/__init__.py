@@ -17,6 +17,7 @@ from .api.password_reset import password_reset_api
 from .api.member_profile import member_profile_api
 from .api.servers import servers_api
 from .api.usage_registrations import usage_registrations_api
+from .api.administration import administration_api
 from .config import ConfigurationError, PROJECT_ROOT, load_config
 from .data.database import opened, teardown_db
 from .data.migrations import upgrade, validate
@@ -63,6 +64,7 @@ def create_app(overrides=None):
     app.register_blueprint(member_profile_api)
     app.register_blueprint(servers_api)
     app.register_blueprint(usage_registrations_api)
+    app.register_blueprint(administration_api)
     app.teardown_appcontext(teardown_db)
 
     @app.route("/api", defaults={"unknown": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
@@ -85,7 +87,7 @@ def create_app(overrides=None):
             abort(404)
         segments = path.split('/')
         server_detail = len(segments) == 2 and segments[0] == 'servers' and segments[1].isascii() and segments[1].isdecimal()
-        if server_detail or path in {"", "setup", "register", "login", "password-reset", "account", "membership", "management", "management/members", "platform-accounts", "servers", "management/servers"}:
+        if server_detail or path in {"", "setup", "register", "login", "password-reset", "account", "membership", "management", "management/members", "platform-accounts", "servers", "management/servers", "management/administrators"}:
             if not (dist / "index.html").is_file():
                 abort(503)
             return send_from_directory(dist, "index.html")
