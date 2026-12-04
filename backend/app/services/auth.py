@@ -2,6 +2,7 @@
 
 from flask import current_app, session
 from werkzeug.security import check_password_hash
+from itsdangerous import BadSignature, URLSafeSerializer
 
 from ..config import ConfigurationError
 from ..data import auth as data
@@ -51,22 +52,48 @@ def context():
     db = get_db()
     with transaction(db, write=False):
         account = current_account(db)
-        result = identity(db, account)
-        if account['membership_status'] == 'revoked' and account['revocation_seq'] > session.get('seen_revocation_seq', 0):
-            result['identity_notice'] = 'membership_revoked'
-        elif account['membership_status'] == 'active' and account['management_role'] == 'member' and account['demotion_seq'] > session.get('seen_demotion_seq', 0):
-            result['identity_notice'] = 'management_demoted'
-        return result
+        return notice_context(db, account)
+
+
+def notice_signer():
+    return URLSafeSerializer(current_app.secret_key, salt='identity-notice-snapshot')
+
+
+def notice_context(db, account):
+    result = identity(db, account)
+    kind, field = None, None
+    if account['membership_status'] == 'revoked' and account['revocation_seq'] > session.get('seen_revocation_seq', 0):
+        kind, field = 'membership_revoked', 'revocation_seq'
+    elif account['membership_status'] == 'active' and account['management_role'] == 'member' and account['demotion_seq'] > session.get('seen_demotion_seq', 0):
+        kind, field = 'management_demoted', 'demotion_seq'
+    if kind:
+        result['identity_notice'] = kind
+        # 签名只绑定已有计数与本人登录，不增加数据库字段或权限版本。
+        result['identity_notice_snapshot'] = notice_signer().dumps(dict(
+            account_id=account['id'], auth_version=account['auth_version'], kind=kind, seq=account[field]))
+    return result
 
 
 def acknowledge_notice(payload):
     db = get_db()
     with transaction(db, write=False):
         account = current_account(db)
-        if payload != {}:
-            raise RegistrationError('VALIDATION_ERROR', '身份提醒确认不接受权限或账号字段。')
-        session.update(seen_revocation_seq=account['revocation_seq'], seen_demotion_seq=account['demotion_seq'])
-        return identity(db, account)
+        if not isinstance(payload, dict) or set(payload) != {'notice_snapshot'} or not isinstance(payload['notice_snapshot'], str):
+            raise RegistrationError('VALIDATION_ERROR', '请提交实际展示的身份提醒快照，不接受权限或账号字段。')
+        try:
+            snapshot = notice_signer().loads(payload['notice_snapshot'])
+        except BadSignature:
+            raise RegistrationError('VALIDATION_ERROR', '身份提醒快照无效，请重新核实当前身份。') from None
+        if (not isinstance(snapshot, dict) or set(snapshot) != {'account_id', 'auth_version', 'kind', 'seq'}
+                or snapshot['account_id'] != account['id'] or snapshot['auth_version'] != account['auth_version']
+                or snapshot['kind'] not in {'membership_revoked', 'management_demoted'}
+                or type(snapshot['seq']) is not int or snapshot['seq'] < 1):
+            raise RegistrationError('VALIDATION_ERROR', '身份提醒快照不属于当前本人登录，请重新核实。')
+        field = 'revocation_seq' if snapshot['kind'] == 'membership_revoked' else 'demotion_seq'
+        if snapshot['seq'] > account[field]:
+            raise RegistrationError('VALIDATION_ERROR', '身份提醒快照不适用，请重新核实。')
+        session['seen_' + field] = max(session.get('seen_' + field, 0), snapshot['seq'])
+        return notice_context(db, account)
 
 
 def login(payload):

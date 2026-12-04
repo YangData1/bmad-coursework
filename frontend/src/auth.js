@@ -13,8 +13,10 @@ const knownRejection = code => ['VALIDATION_ERROR', 'INVALID_CREDENTIALS', 'LOGI
 
 export function createAuth(send = request, invalidate = advanceIdentity) {
   const state = reactive({ status: 'idle', account: null, permissions: null, error: '',
-    notice: '', fields: {}, busy: false, uncertain: false, identityNotice: '' })
+    notice: '', fields: {}, busy: false, uncertain: false, identityNotice: '', noticeSnapshot: '' })
   let operation = 0
+  let acknowledging = null
+  let acknowledgedFrom = -1, acknowledgedAt = -1
   let pendingVerification = false
   function clear() { state.account = null; state.permissions = null }
   async function readContext() {
@@ -30,6 +32,7 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
       state.account = result.account
       state.permissions = result.permissions
       state.identityNotice = result.identity_notice || ''
+      state.noticeSnapshot = result.identity_notice_snapshot || ''
       state.status = 'authenticated'
       state.uncertain = false
       return true
@@ -111,7 +114,12 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
     ++operation; invalidate(); clear(); state.status = 'checking'
   }
   async function acknowledge() {
-    if (state.busy) return false
+    if (state.busy || acknowledging?.operation === operation) return false
+    const action = operation
+    if (state.status === 'checking' || state.status === 'error') {
+      state.error = '未能核实当前身份，请先核对后再确认提醒。'
+      return false
+    }
     if (state.identityNotice === 'session_reset' && state.status !== 'authenticated') {
       // 关闭此旧事件前清理当前浏览器的失效Cookie，公共找回切回不应再次受它打断。
       // 复用退出的CSRF、在途响应隔离及结果核对；不改变账号版本或其他浏览器。
@@ -123,9 +131,24 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
       }
     }
     if (state.status === 'authenticated') {
-      try { await send('/api/auth/notices/ack', { method: 'POST', body: {} }) }
+      const run = operation, snapshot = state.noticeSnapshot, notice = state.identityNotice
+      if (!snapshot || !notice) return false
+      // 只阻止本次已核实身份下的重复确认；新核实不等待旧网络Promise结束。
+      const acknowledgement = { operation: run }
+      acknowledging = acknowledgement
+      try {
+        await send('/api/auth/notices/ack', { method: 'POST', body: { notice_snapshot: snapshot } })
+        if (run !== operation) return false
+        // ack返回可能早于另一角色周期；只以新的context决定当前身份/提醒。
+        const checking = readContext()
+        acknowledgement.operation = operation
+        if (!(await checking)) return false
+        if (state.identityNotice) return false
+        acknowledgedFrom = run; acknowledgedAt = operation
+        return true
+      }
       catch (error) {
-        const notice = state.identityNotice
+        if (run !== operation) return false
         if (unauthenticated(error.code)) {
           await readContext()
           // 已明确观察到撤销，但本人Cookie又失效时保留原账号入口。
@@ -134,11 +157,17 @@ export function createAuth(send = request, invalidate = advanceIdentity) {
         state.error = '未能确认身份提醒，请核对当前登录状态后重试。'
         return false
       }
+      finally { if (acknowledging === acknowledgement) acknowledging = null }
     }
     state.identityNotice = ''
+    acknowledgedFrom = action; acknowledgedAt = operation
     return true
   }
-  return { state, check, suspend, acknowledge, login: body => submit('login', body), logout: () => submit('logout', {}) }
+  function captureNoticeAction() {
+    const run = operation
+    return () => acknowledgedFrom === run && acknowledgedAt === operation && ['authenticated', 'anonymous'].includes(state.status) && !state.identityNotice
+  }
+  return { state, check, suspend, acknowledge, captureNoticeAction, login: body => submit('login', body), logout: () => submit('logout', {}) }
 }
 
 export const auth = createAuth()

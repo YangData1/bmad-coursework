@@ -57,3 +57,13 @@ def profile(db, account_id):
 def appoint(db, account_id):
     # 前置由同一写事务内的服务核验；不改凭据、资格、提醒计数或head。
     db.execute("UPDATE accounts SET management_role='admin' WHERE id=?", (account_id,))
+
+
+def demote(db, account_id):
+    # 两次更新由同一外层事务共同提交；分步便于验证中段失败完整回滚。
+    db.execute("UPDATE accounts SET management_role='member' WHERE id=?", (account_id,))
+    record_demotion(db, account_id)
+
+
+def record_demotion(db, account_id):
+    db.execute('UPDATE accounts SET demotion_seq=demotion_seq+1 WHERE id=?', (account_id,))

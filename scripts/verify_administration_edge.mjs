@@ -18,7 +18,7 @@ function worker(args) {
 async function snapshot(name) { worker(['--snapshot-output', path.join(output, name + '.json')]); return JSON.parse(await readFile(path.join(output, name + '.json'), 'utf8')) }
 async function management(b) {
   await b.navigate('/management'); await until(() => b.evaluate("!!document.querySelector('a[href=\"/management/administrators\"]')"))
-  await b.clickText('角色与交接核对有效普通成员并任命为普通管理员，分担管理职责。', 'a')
+  await b.evaluate("document.querySelector('a[href=\"/management/administrators\"]').click()")
   await ready(b)
 }
 async function ready(b) { await until(() => b.evaluate("!!document.getElementById('refresh-administration') && document.getElementById('administration-feedback')?.innerText.includes('已核对')")) }

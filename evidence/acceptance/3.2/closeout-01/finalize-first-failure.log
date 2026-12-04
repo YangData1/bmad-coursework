@@ -1,0 +1,9 @@
+2026-12-04（北京时间），项目根目录执行：
+.\.venv\Scripts\python.exe evidence/acceptance/3.2/closeout-01/finalize.py
+退出码：1
+Traceback (most recent call last):
+  File "evidence/acceptance/3.2/closeout-01/finalize.py", line 84, in <module>
+    assert [k for k in old if old[k]!=new[k]]==[key] and new[key]=='done'
+AssertionError
+
+原因：状态比较正则未正规化CRLF。修正仅在比较输入上将CRLF转为LF，产品/状态文件不变。

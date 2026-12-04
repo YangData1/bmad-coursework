@@ -1,0 +1,119 @@
+{
+  "observed_at": "2026-12-04T17:36:19.419316+08:00",
+  "head": "323820e704002d5b372215d0295cd0c61606a21c",
+  "branch": "main",
+  "index_sha256": "d4ac459df101a3643aa1b6964df42234109727f66fb314059a39c86779315564",
+  "groups": {
+    "sources": {
+      "count": 302,
+      "mismatches": []
+    },
+    "build": {
+      "count": 3,
+      "mismatches": []
+    },
+    "changes": {
+      "count": 32,
+      "mismatches": []
+    },
+    "fix_sources": {
+      "count": 6,
+      "mismatches": []
+    },
+    "fix_documents": {
+      "count": 5,
+      "mismatches": []
+    },
+    "fix_evidence": {
+      "count": 263,
+      "mismatches": []
+    },
+    "before_protected": {
+      "count": 600,
+      "mismatches": []
+    },
+    "preserved_prior": {
+      "count": 600,
+      "mismatches": []
+    }
+  },
+  "patches": {
+    "source.patch": {
+      "sha256": "9df0619111f1c1eb55d9632a9c2c068d22752c2e3fb3ec524dc4cedc31d6b25a",
+      "rebuilt_equal": true,
+      "lines": 1739
+    },
+    "documents.patch": {
+      "sha256": "aea8581eed4b8c98ae14805823cb40b56c93464e79d40b87ad88dc764ded04c1",
+      "rebuilt_equal": true,
+      "lines": 247
+    },
+    "fix-only.patch": {
+      "sha256": "12dc400cdb1ac17a41cb9f0d7f0ee2d805b9c8dec450f2758f27238bfaaa4aae",
+      "rebuilt_equal": true,
+      "lines": 348
+    },
+    "fix-documents.patch": {
+      "sha256": "2cdcd1906d57a465327a0526e3665869ab25019ce5eb6e2afef91b8f8722131b",
+      "rebuilt_equal": true,
+      "lines": 75
+    }
+  },
+  "source_changes_since_first_review": [
+    "frontend/src/auth.js"
+  ],
+  "backend_files_reused": 113,
+  "backend_reused": "round-01/backend-all-01: actual 999 full execution; no backend rerun this round",
+  "source_files_changed": [
+    "backend/app/api/administration.py",
+    "backend/app/data/administration.py",
+    "backend/app/services/administration.py",
+    "backend/app/services/auth.py",
+    "backend/tests/test_administration_demotion.py",
+    "backend/tests/test_administration_demotion_concurrency.py",
+    "backend/tests/test_administration_demotion_continuity.py",
+    "backend/tests/test_auth.py",
+    "frontend/src/administration.js",
+    "frontend/src/auth.js",
+    "frontend/src/views/LoginView.vue",
+    "frontend/src/views/ManagementAdministratorsView.vue",
+    "frontend/src/views/ManagementHomeView.vue",
+    "frontend/tests/administration-demotion.test.js",
+    "frontend/tests/auth-notice-pending.test.js",
+    "frontend/tests/auth-notice-snapshot.test.js",
+    "frontend/tests/auth.test.js",
+    "scripts/administration_demotion_manual.py",
+    "scripts/capture_administration_demotion_delivery.py",
+    "scripts/capture_demotion_notice_ack_delivery.py",
+    "scripts/run_administration_demotion_check.py",
+    "scripts/run_demotion_notice_ack_check.py",
+    "scripts/verify_administration_demotion_edge.mjs",
+    "scripts/verify_administration_demotion_runtime.py",
+    "scripts/verify_administration_edge.mjs",
+    "scripts/verify_demotion_notice_ack_edge.mjs",
+    "scripts/verify_demotion_notice_ack_runtime.py"
+  ],
+  "fix_sources": [
+    "frontend/src/auth.js",
+    "frontend/tests/auth-notice-pending.test.js",
+    "scripts/capture_demotion_notice_ack_delivery.py",
+    "scripts/run_demotion_notice_ack_check.py",
+    "scripts/verify_demotion_notice_ack_edge.mjs",
+    "scripts/verify_demotion_notice_ack_runtime.py"
+  ],
+  "fix_documents": [
+    "README.md",
+    "_bmad-output/implementation-artifacts/spec-3-2-demote-administrator.md",
+    "_bmad-output/implementation-artifacts/sprint-status.yaml",
+    "decision-log.md",
+    "evidence/sprints/sprint-2/progress.md"
+  ],
+  "frozen_intent_matches": true,
+  "story": "review",
+  "spec": "in-review",
+  "next_story": "backlog",
+  "staged_diff_empty": true,
+  "existing_exclusions_unchanged": 17,
+  "other_changes": [],
+  "passed": true
+}

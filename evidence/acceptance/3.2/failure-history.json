@@ -1,0 +1,127 @@
+{
+  "failures": [
+    {
+      "id": "DEV32-01",
+      "kind": "测试前置加载错误",
+      "first": {
+        "command": [
+          "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "backend/tests/test_administration_demotion.py",
+          "-q",
+          "-s"
+        ],
+        "returncode": 1,
+        "started_at": "2026-12-04T15:31:39.187583+08:00",
+        "ended_at": "2026-12-04T15:31:40.815050+08:00",
+        "baseline": "323820e704002d5b372215d0295cd0c61606a21c",
+        "log": "backend-target-01.log"
+      },
+      "actual": "32项setup error，缺setup fixture；正文未执行，不计32通过。",
+      "correction": "新测试显式导入依赖setup fixture；不改变产品断言。",
+      "retests": [
+        "backend-target-02.log:60通过",
+        "backend-final-03.log:64通过"
+      ]
+    },
+    {
+      "id": "DEV32-02",
+      "kind": "提醒焦点边界回归",
+      "first": {
+        "command": [
+          "D:\\nodejs\\npm.cmd",
+          "--prefix",
+          "frontend",
+          "test"
+        ],
+        "returncode": 1,
+        "started_at": "2026-12-04T16:03:05.001550+08:00",
+        "ended_at": "2026-12-04T16:03:07.739197+08:00",
+        "baseline": "323820e704002d5b372215d0295cd0c61606a21c",
+        "log": "frontend-final-03.log"
+      },
+      "actual": "572项中571通过/1失败，新增密码重置安全焦点探针暴露捕获操作代次过晚。",
+      "correction": "中间曾移除探针并得到frontend-final-04的571通过，该中间状态不作完整修复结论；随后恢复同一安全焦点期望，将页面close动作的上下文捕获移到ack调用前。",
+      "retests": [
+        "frontend-final-05.log:恢复该断言后572通过",
+        "build-final-05.log",
+        "runtime-final-07/results.json",
+        "password-reset-regression-01/results.json"
+      ]
+    },
+    {
+      "id": "DEV32-03",
+      "kind": "浏览器探针输入方式错误",
+      "first": {
+        "command": [
+          "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+          "scripts/verify_administration_demotion_runtime.py",
+          "--output",
+          "evidence/acceptance/3.2/runtime-final-05"
+        ],
+        "returncode": 1,
+        "started_at": "2026-12-04T16:12:52.779313+08:00",
+        "ended_at": "2026-12-04T16:13:24.643869+08:00",
+        "baseline": "323820e704002d5b372215d0295cd0c61606a21c",
+        "log": "runtime-final-05.log"
+      },
+      "actual": "新增本人更新UI步骤使用通用CDP文本输入填写datetime-local，页面按原规则报日期不完整并拒绝，脚本等待保存超时。",
+      "correction": "改为原登记Edge脚本已采用的datetime-local.value与input事件方式；未修改产品/校验或放宽预期。",
+      "retests": [
+        "runtime-final-07/results.json:两模式实际本人更新/结束/新建通过"
+      ]
+    },
+    {
+      "id": "DEV32-05",
+      "kind": "浏览器探针异步等待遗漏",
+      "first": {
+        "command": [
+          "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+          "scripts/verify_administration_demotion_runtime.py",
+          "--output",
+          "evidence/acceptance/3.2/runtime-final-06"
+        ],
+        "returncode": 1,
+        "started_at": "2026-12-04T16:14:01.887624+08:00",
+        "ended_at": "2026-12-04T16:14:20.803235+08:00",
+        "baseline": "323820e704002d5b372215d0295cd0c61606a21c",
+        "log": "runtime-final-06.log"
+      },
+      "actual": "本人更新和结束均成功；脚本在结束按钮消失后立刻读取新建单选框，未等待表单刷新完成，得到null.click。",
+      "correction": "明确等待新建表单的unknown单选框出现再选择；产品无变更，保留实际结束成功状态与失败页面。",
+      "retests": [
+        "runtime-final-07/results.json"
+      ]
+    },
+    {
+      "id": "DEV32-04",
+      "kind": "证据汇总工具计数解析错误",
+      "actual": "首次seal-verification.py只识别行首NFR2，漏掉pytest点号前缀的首轮，30轮数量断言失败；原日志有完整30轮。",
+      "correction": "按NFR2标记分割，逐条JSON核对三类各10轮及passed，不修改原日志或结果。",
+      "retests": [
+        "verification-summary.json:30轮实际逐条核对"
+      ]
+    },
+    {
+      "id": "DEV32-06",
+      "kind": "新增文档换行检查",
+      "actual": "首次git diff --check发现decision-log新增结尾空行和progress新增段落CR换行，未涉及源码/旧业务证据。",
+      "correction": "保留两文件基线原字节为前缀，只规范化本次新增段落换行并去除新增结尾空行。",
+      "retests": [
+        "final-audit.json:git diff --check退出0"
+      ]
+    }
+  ],
+  "deleted_failures": false,
+  "intermediate_successes": [
+    "frontend-01.log:569",
+    "frontend-02.log:571",
+    "frontend-final-04.log:571（缺恢复探针，不作最终）",
+    "runtime-01/results.json:两模式各12组",
+    "runtime-02/results.json:两模式各14组",
+    "runtime-final-03/results.json:运行期间页面/探针有补充，非最终一致状态"
+  ],
+  "final_evidence": "verification-summary.json",
+  "notes": "所有旧日志保留；最终结论仅引用核对过的源码/构建。无独立评审缺陷结论或人工结果。"
+}

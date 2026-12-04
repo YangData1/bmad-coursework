@@ -4,12 +4,16 @@ import { useRouter } from 'vue-router'
 import { auth, validateLogin } from '../auth.js'
 import { registrationNotice } from '../registration.js'
 import { passwordResetNotice } from '../password-reset.js'
+import { createActionFocus } from '../action-focus.js'
 import FormField from '../components/FormField.vue'
 import StatusNotice from '../components/StatusNotice.vue'
 const router = useRouter()
 const identifier = ref(''), password = ref(''), fields = ref({})
 const { state } = auth
 const dialog = ref(null)
+let noticeFocusCurrent = () => false
+const focus = createActionFocus({ document, window, afterRender: nextTick,
+  allowed: () => !state.identityNotice, captureContext: () => noticeFocusCurrent })
 function trapDialogFocus(event) {
   if (event.key !== 'Tab') return
   const controls = [...dialog.value.querySelectorAll('button:not(:disabled)')]
@@ -19,16 +23,18 @@ function trapDialogFocus(event) {
 }
 watch(() => state.identityNotice, async notice => {
   await nextTick()
+  if (notice !== state.identityNotice) return
   if (notice && !dialog.value?.open) dialog.value?.showModal()
   if (!notice && dialog.value?.open) dialog.value?.close()
 }, { immediate: true })
 async function continueOwn() {
-  const destination = state.identityNotice === 'membership_revoked' ? '/membership' : '/account'
+  const destination = state.identityNotice === 'membership_revoked' ? '/membership' : state.identityNotice === 'management_demoted' ? '/servers' : '/account'
   if (await auth.acknowledge()) await router.replace(destination)
 }
-async function closeNotice() {
-  if (await auth.acknowledge()) { dialog.value?.close(); await nextTick(); document.getElementById('identifier')?.focus() }
-}
+const closeNotice = () => focus.run(async () => {
+  noticeFocusCurrent = auth.captureNoticeAction()
+  if (await auth.acknowledge()) dialog.value?.close()
+}, () => document.getElementById('identifier'))
 async function submit() {
   if (state.busy) return
   fields.value = validateLogin(identifier.value, password.value)
@@ -46,7 +52,7 @@ async function submit() {
   document.getElementById(Object.keys(fields.value)[0] || 'password')?.focus()
 }
 async function retry() { if (await auth.check()) await router.replace('/account') }
-onBeforeUnmount(() => { password.value = ''; registrationNotice.value = ''; passwordResetNotice.value = '' })
+onBeforeUnmount(() => { focus.dispose(); password.value = ''; registrationNotice.value = ''; passwordResetNotice.value = '' })
 </script>
 
 <template>
@@ -58,7 +64,8 @@ onBeforeUnmount(() => { password.value = ''; registrationNotice.value = ''; pass
       <p v-else-if="state.identityNotice === 'membership_revoked'">成员资格已撤销，当前没有共享及登记权限。原账号和本人资料保留，可以查看本人成员资格。</p>
       <p v-else>密码已重置，原登录已失效，请使用新密码重新登录。</p>
       <StatusNotice v-if="state.error" error>{{ state.error }}</StatusNotice>
-      <button v-if="state.status === 'authenticated'" @click="continueOwn">{{ state.identityNotice === 'membership_revoked' ? '查看成员资格' : '继续普通成员功能' }}</button>
+      <button v-if="state.status === 'authenticated'" @click="continueOwn">{{ state.identityNotice === 'membership_revoked' ? '查看成员资格' : '以普通成员身份继续' }}</button>
+      <button v-else-if="state.status === 'error' || state.status === 'checking'" :disabled="state.status === 'checking'" @click="auth.check">核对当前身份并重试</button>
       <button v-else @click="closeNotice">{{ state.identityNotice === 'membership_revoked' ? '登录原账号' : '使用当前密码登录' }}</button>
       <button class="secondary" @click="closeNotice">关闭提醒</button>
     </dialog>

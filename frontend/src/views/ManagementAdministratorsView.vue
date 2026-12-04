@@ -20,7 +20,7 @@ async function prepareRefresh() {
   finally { preparingRefresh = false }
 }
 const refresh = () => focus.run(model.refresh, feedback, { prepare: prepareRefresh })
-const cancel = () => focus.run(model.cancel, () => document.getElementById('ask-appointment') || feedback())
+const cancel = () => focus.run(model.cancel, () => document.getElementById('ask-demotion') || document.getElementById('ask-appointment') || feedback())
 const confirm = () => focus.run(model.confirm, feedback)
 function trap(event) {
   if (event.key !== 'Tab') return
@@ -47,9 +47,9 @@ onBeforeUnmount(() => { focus.dispose(); model.dispose() })
     <StatusNotice v-else-if="auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
     <template v-else-if="auth.state.permissions?.head">
       <div class="sensitive">
-        <h2>任命普通管理员</h2><p>选择已审核有效的普通成员，核对原账号和管理职责后任命。</p>
+        <h2>任命或降级普通管理员</h2><p>选择有效成员，核对原账号和当前角色后任命或降级；当前主管理员不能直接降级。</p>
         <button id="refresh-administration" class="secondary" @click="refresh">核对当前成员和原账号状态</button>
-        <p v-if="state.busy">正在核对或处理；长时间未返回时可用上方按钮按原账号核对，不会重发任命。</p>
+        <p v-if="state.busy">正在核对或处理；长时间未返回时可用上方按钮按原账号核对，不会重发任免。</p>
         <div id="administration-feedback" tabindex="-1" aria-live="polite"><StatusNotice v-if="state.message" :error="state.feedback === 'error' || state.feedback === 'unknown'">{{ state.message }}</StatusNotice></div>
         <StatusNotice v-if="state.status === 'loading'">正在读取当前资格、角色与归属…</StatusNotice>
         <p v-else-if="state.status === 'ready' && !state.members.length">暂无可查看的有效或已撤销资格成员。</p>
@@ -68,17 +68,20 @@ onBeforeUnmount(() => { focus.dispose(); model.dispose() })
             <dt>当前资格与角色</dt><dd>{{ memberships[state.target.membership_status] }} · {{ roles[state.target.role] }}</dd>
             <template v-if="state.target.verified_profile"><dt>已核对平台账号</dt><dd>{{ state.target.verified_profile.platform_account }}</dd><dt>课题组</dt><dd>{{ state.target.verified_profile.research_group }}</dd></template>
           </dl>
-          <button v-if="model.appointable()" id="ask-appointment" :disabled="state.busy" @click="model.ask">任命为普通管理员</button>
-          <p v-else>目标当前不适用任命。需要时请核对当前状态后重新选择。</p>
+          <button v-if="model.appointable()" id="ask-appointment" :disabled="state.busy" @click="model.ask()">任命为普通管理员</button>
+          <button v-else-if="model.demotable()" id="ask-demotion" class="danger-button" :disabled="state.busy" @click="model.ask('demote')">降级为普通成员</button>
+          <p v-else>目标当前不适用任命或降级。需要时请核对当前状态后重新选择。</p>
         </template>
       </div>
       <dialog ref="dialog" aria-labelledby="appointment-title" @cancel.prevent="cancel" @keydown="trap">
-        <h2 id="appointment-title">确认任命普通管理员</h2>
+        <h2 id="appointment-title">{{ state.confirmation?.kind === 'demote' ? '确认降级普通管理员' : '确认任命普通管理员' }}</h2>
         <p>原系统账号：<strong>{{ state.confirmation?.target.login_name }}（ID {{ state.confirmation?.target.account_id }}）</strong></p>
         <p>已核对平台账号：{{ state.confirmation?.target.verified_profile?.platform_account }}</p>
-        <p><strong>普通成员 → 普通管理员</strong></p>
-        <p>可分担成员及服务器管理，保留普通成员和本人登记能力；不取得任免管理员或交接主管理员的权限。原账号、资料、密码、邮箱和登记保持，唯一主管理员不变。</p>
-        <div class="dialog-actions"><button id="cancel-appointment" class="secondary" @click="cancel">取消</button><button id="confirm-appointment" @click="confirm">确认任命</button></div>
+        <p>课题组：{{ state.confirmation?.target.verified_profile?.research_group }}</p>
+        <p><strong>{{ state.confirmation?.kind === 'demote' ? '普通管理员 → 普通成员' : '普通成员 → 普通管理员' }}</strong></p>
+        <p v-if="state.confirmation?.kind === 'demote'">立即收回管理权限，保留成员资格、原登录、资料、密码、邮箱和本人登记；经提醒可免重输密码继续普通成员功能。这不是撤销成员资格，不会结束登记，唯一主管理员保持。</p>
+        <p v-else>可分担成员及服务器管理，保留普通成员和本人登记能力；不取得任免管理员或交接主管理员的权限。原账号、资料、密码、邮箱和登记保持，唯一主管理员不变。</p>
+        <div class="dialog-actions"><button id="cancel-appointment" class="secondary" @click="cancel">取消</button><button id="confirm-appointment" @click="confirm">{{ state.confirmation?.kind === 'demote' ? '确认降级' : '确认任命' }}</button></div>
       </dialog>
     </template>
     <StatusNotice v-else error>当前只有主管理员可以读取和办理角色管理。请从本人或许可管理入口继续。</StatusNotice>

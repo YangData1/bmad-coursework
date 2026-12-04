@@ -4,8 +4,8 @@ import { request } from './api.js'
 export const administratorsPath = '/api/management/administrators'
 const denied = code => ['LOGIN_REQUIRED', 'SESSION_RESET', 'FORBIDDEN', 'HEAD_INVALID'].includes(code)
 const definite = code => denied(code) || ['VALIDATION_ERROR', 'CSRF_INVALID', 'MEMBER_NOT_FOUND', 'TARGET_STATE_CONFLICT',
-  'HEAD_VERSION_CONFLICT', 'APPOINTMENT_CONFLICT', 'DATABASE_BUSY', 'BAD_REQUEST', 'UNSUPPORTED_MEDIA_TYPE', 'REQUEST_TOO_LARGE'].includes(code)
-const unknown = '暂未确认任命结果，请先按原账号核对当前状态；不会自动重放任命。'
+  'HEAD_VERSION_CONFLICT', 'APPOINTMENT_CONFLICT', 'DEMOTION_CONFLICT', 'DATABASE_BUSY', 'BAD_REQUEST', 'UNSUPPORTED_MEDIA_TYPE', 'REQUEST_TOO_LARGE'].includes(code)
+const unknown = kind => `暂未确认${kind === 'demote' ? '降级' : '任命'}结果，请先按原账号核对当前状态；不会自动重放任免。`
 const integer = n => Number.isSafeInteger(n) && n >= 0
 const validTarget = (t, id) => t?.account_id === id && typeof t.login_name === 'string' &&
   ['active', 'none', 'revoked'].includes(t.membership_status) && ['member', 'admin'].includes(t.management_role) &&
@@ -16,15 +16,16 @@ export function createAdministration(auth, send = request) {
     status: 'idle', busy: false, verifying: false, needsCheck: true, feedback: '', message: '' })
   let operation = 0, epoch = 0, verifying = 0, disposed = false, owner = auth.state.account?.account_id
   let knownHead = 0, checkedEpoch = -1
-  const known = new Map(), pending = new Set()
+  const known = new Map(), pending = new Map()
   const allowed = () => !disposed && auth.state.status === 'authenticated' && auth.state.permissions?.head === true
   const same = (run, id, account) => run === operation && id === state.targetId && allowed() && auth.state.account?.account_id === account
   const appointable = () => !state.needsCheck && state.target?.membership_status === 'active' && state.target?.role === 'member'
+  const demotable = () => !state.needsCheck && state.target?.membership_status === 'active' && state.target?.role === 'admin'
   function conceal(reset = false) {
     ++operation; state.members = []; state.target = null; state.head = null; state.confirmation = null
     state.busy = false; state.verifying = false; state.needsCheck = true; state.status = 'idle'
     state.feedback = pending.has(state.targetId) ? 'unknown' : ''
-    state.message = pending.has(state.targetId) ? unknown : ''
+    state.message = pending.has(state.targetId) ? unknown(pending.get(state.targetId)) : ''
     if (reset) {
       state.targetId = null; pending.clear(); known.clear(); knownHead = 0; state.message = ''; state.feedback = ''
     }
@@ -96,7 +97,7 @@ export function createAdministration(auth, send = request) {
       } catch (error) {
         if (!same(run, id, account) || stamp !== epoch) return false
         state.members = []; state.target = null; state.head = null; state.status = 'error'
-        state.feedback = pending.has(id) ? 'unknown' : 'error'; state.message = pending.has(id) ? unknown : '未能读取并核对当前成员，请重试；不能据此判断没有成员。'
+        state.feedback = pending.has(id) ? 'unknown' : 'error'; state.message = pending.has(id) ? unknown(pending.get(id)) : '未能读取并核对当前成员，请重试；不能据此判断没有成员。'
         if (denied(error.code)) await verify(run, id, account)
         return false
       }
@@ -119,39 +120,41 @@ export function createAdministration(auth, send = request) {
     }
     return load()
   }
-  function ask() {
-    if (!allowed() || state.busy || !appointable() || pending.has(state.targetId) || !state.head) return false
-    state.confirmation = { target: { ...state.target }, head: { ...state.head } }
+  function ask(kind = 'appoint') {
+    if (!['appoint', 'demote'].includes(kind) || !allowed() || state.busy || !(kind === 'demote' ? demotable() : appointable()) || pending.has(state.targetId) || !state.head) return false
+    state.confirmation = { kind, target: { ...state.target }, head: { ...state.head } }
     return true
   }
   function cancel() { state.confirmation = null }
   async function confirm() {
     const base = state.confirmation
-    if (!base || !allowed() || state.busy || !appointable() || base.target.account_id !== state.targetId) return false
+    if (!base || !allowed() || state.busy || !(base.kind === 'demote' ? demotable() : appointable()) || base.target.account_id !== state.targetId) return false
     const run = ++operation, id = state.targetId, account = auth.state.account.account_id
     state.busy = true; state.confirmation = null; state.message = ''; state.needsCheck = true
     try {
       if (!(await verify(run, id, account))) return false
       const stamp = epoch
-      pending.add(id); state.feedback = 'saving'; state.message = unknown
+      pending.set(id, base.kind); state.feedback = 'saving'; state.message = unknown(base.kind)
       try {
-        const result = await send(`${administratorsPath}/${id}/appoint`, { method: 'POST', body: {
+        const result = await send(`${administratorsPath}/${id}/${base.kind}`, { method: 'POST', body: {
           expected_head_version: base.head.version, expected_revocation_seq: base.target.revocation_seq,
           expected_demotion_seq: base.target.demotion_seq, expected_membership_status: base.target.membership_status,
           expected_management_role: base.target.management_role,
         } })
         if (!same(run, id, account) || stamp !== epoch) return false
-        if (result?.target?.role !== 'admin' || result.target.membership_status !== 'active') throw new Error('任命结果无效')
+        if (result?.target?.role !== (base.kind === 'demote' ? 'member' : 'admin') || result.target.membership_status !== 'active' ||
+            result.target.demotion_seq !== base.target.demotion_seq + (base.kind === 'demote' ? 1 : 0) ||
+            result.target.revocation_seq !== base.target.revocation_seq) throw new Error('任免结果无效')
         accept(result, id); pending.delete(id)
         state.status = 'ready'; state.feedback = 'saved'; state.needsCheck = false
         state.members = [result.target]
-        state.message = '已任命为普通管理员。原账号、成员资格和本人登记保留；可分担成员及服务器管理，未取得任免或交接权。'
+        state.message = base.kind === 'demote' ? '已降为普通成员，管理权限立即收回。原账号、成员资格、原登录、资料、密码和本人登记保留；目标可经提醒继续普通成员功能。' : '已任命为普通管理员。原账号、成员资格和本人登记保留；可分担成员及服务器管理，未取得任免或交接权。'
         return true
       } catch (error) {
         if (!same(run, id, account) || stamp !== epoch) return false
         if (definite(error.code)) pending.delete(id)
         state.target = null; state.head = null; state.status = 'error'
-        state.feedback = definite(error.code) ? 'error' : 'unknown'; state.message = definite(error.code) ? error.message : unknown
+        state.feedback = definite(error.code) ? 'error' : 'unknown'; state.message = definite(error.code) ? error.message : unknown(base.kind)
         if (denied(error.code)) await verify(run, id, account)
         return false
       }
@@ -162,5 +165,5 @@ export function createAdministration(auth, send = request) {
     const run = operation, id = state.targetId, account = owner
     return () => same(run, id, account) && checkedEpoch === epoch
   }
-  return { state, load, select, refresh, ask, cancel, confirm, appointable, captureOperation, dispose }
+  return { state, load, select, refresh, ask, cancel, confirm, appointable, demotable, captureOperation, dispose }
 }

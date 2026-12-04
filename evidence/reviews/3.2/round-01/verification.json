@@ -1,0 +1,148 @@
+{
+  "independent_backend_full": {
+    "passed": 999,
+    "excluded_git_tests": 6,
+    "log": "backend-all-01.log",
+    "single_full_run": true
+  },
+  "independent_frontend_full": {
+    "passed": 572,
+    "failed": 0,
+    "skipped": 0,
+    "log": "frontend-all-01.log"
+  },
+  "build": {
+    "passed": true,
+    "log": "build-01.log"
+  },
+  "runtime": [
+    {
+      "mode": "demo",
+      "checks": 16,
+      "all_checks_passed": true,
+      "restart_persistent": true
+    },
+    {
+      "mode": "development",
+      "checks": 16,
+      "all_checks_passed": true,
+      "restart_persistent": true
+    }
+  ],
+  "focus": {
+    "passed": true,
+    "checks": 34
+  },
+  "password_reset": {
+    "modes": 2,
+    "log": "password-reset-regression-01.log"
+  },
+  "new_defect_probes": {
+    "model_reproduced": true,
+    "edge_modes_reproduced": {
+      "demo": true,
+      "development": true
+    },
+    "product_acceptance_pass": false
+  },
+  "commands": {
+    "backend-all-01": {
+      "started_at": "2026-12-04T16:32:37.974386+08:00",
+      "ended_at": "2026-12-04T16:47:20.968683+08:00",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "backend/tests",
+        "--ignore=backend/tests/test_git_checkout.py",
+        "-q"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0
+    },
+    "build-01": {
+      "started_at": "2026-12-04T16:48:36.448509+08:00",
+      "ended_at": "2026-12-04T16:48:38.320513+08:00",
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0
+    },
+    "focus-regression-01": {
+      "started_at": "2026-12-04T16:51:41.602546+08:00",
+      "ended_at": "2026-12-04T16:52:12.995276+08:00",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_administration_focus_runtime.py",
+        "--output",
+        "evidence/reviews/3.2/round-01/focus-regression-01"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0
+    },
+    "frontend-all-01": {
+      "started_at": "2026-12-04T16:48:19.507289+08:00",
+      "ended_at": "2026-12-04T16:48:22.517636+08:00",
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0
+    },
+    "notice-pending-edge-01": {
+      "started_at": "2026-12-04T16:50:36.772130+08:00",
+      "ended_at": "2026-12-04T16:51:01.542568+08:00",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "evidence/reviews/3.2/round-01/notice-pending-runtime.py"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0
+    },
+    "notice-pending-model-01": {
+      "started_at": "2026-12-04T16:48:39.295195+08:00",
+      "ended_at": "2026-12-04T16:48:39.488645+08:00",
+      "command": [
+        "node",
+        "evidence/reviews/3.2/round-01/notice-pending-probe.mjs"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0
+    },
+    "password-reset-regression-01": {
+      "started_at": "2026-12-04T16:52:45.840257+08:00",
+      "ended_at": "2026-12-04T16:53:41.343127+08:00",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_password_reset_runtime.py",
+        "--output",
+        "evidence/reviews/3.2/round-01/password-reset-regression-01"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0
+    },
+    "runtime-01": {
+      "started_at": "2026-12-04T16:48:40.522256+08:00",
+      "ended_at": "2026-12-04T16:50:01.785729+08:00",
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_administration_demotion_runtime.py",
+        "--output",
+        "evidence/reviews/3.2/round-01/runtime-01"
+      ],
+      "cwd": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+      "returncode": 0
+    }
+  },
+  "test_counts_are_separate": true,
+  "human_acceptance": null,
+  "git_six_executed": false
+}

@@ -1,0 +1,789 @@
+{
+  "story": "3.2",
+  "verdict": "需修改",
+  "findings": [
+    "R32-01"
+  ],
+  "files": [
+    {
+      "path": "evidence/reviews/3.2/round-01/audit.py",
+      "size": 5127,
+      "sha256": "11aee284c3317c2e7a96641f3b829152a88fc266cc4db6cbe7b68102661991fb"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/backend-all-01-command.json",
+      "size": 34207,
+      "sha256": "2610488565d08cea57bcfac0fd750af47870c65b1b3b03d0d533c38d9ca021e2"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/backend-all-01.log",
+      "size": 1353,
+      "sha256": "b4d8c66100859af0b1eabc2edd011d2114011b89aaa70a7230ddc4e5965f089e"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/build-01-command.json",
+      "size": 34095,
+      "sha256": "f11a0223c2eb1433bad17519b1702620a600f49d089c6bdcbbdd05d95692541f"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/build-01.log",
+      "size": 409,
+      "sha256": "ae16c8d39a9a67d68729b5f3341593783e4cceb725f4677ba7e8079e76e3e66e"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/count-audit.json",
+      "size": 5454,
+      "sha256": "0fbf45fd91c03b4b68da9f1083ab8cda538bc2c4741fa3daf1d291b4e3a46d0d"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/count-audit.py",
+      "size": 3371,
+      "sha256": "90d422cd6e0295d8b08fb43702d80db7d68ea1080c16977d3df7a0e96cb6b164"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/development-version-audit.json",
+      "size": 1949,
+      "sha256": "0bdd4f5c0dadbae11b76901bf68d9747c9476d0a3df7c0b25f1973f135b84dc4"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/empty-npm-config/global.npmrc",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/empty-npm-config/user.npmrc",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/final-scope-audit.json",
+      "size": 2458,
+      "sha256": "0f8048cc933580d09e205f021e96ef9c553d2310b58a38b505073560163808d5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/findings.json",
+      "size": 3153,
+      "sha256": "405d42707e6f8ffe2044809e75679c7117b6f9777b0179b049f6c1d65aae4b4a"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/administration-extra-apis.log",
+      "size": 572,
+      "sha256": "e4ef38777185dd90214aa4794891fe3dde4e1c4bee954bea9eb589fb6bc846f9"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/bootstrap-head.log",
+      "size": 1108,
+      "sha256": "4287fab2dfbebafefab174cc48ea2b342adc2ad839e81515def0480ecb9c4f8f"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/edge/final-current-focus.png",
+      "size": 100102,
+      "sha256": "52df153143ec5d104a0fef49b16defc076d02bd58c63d29d56daa05cfeb464db"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/edge/old-GET-error.png",
+      "size": 93403,
+      "sha256": "143cc3b6ab4ba8f8f1e279dd5cdcb58b8ee9a75e69a84f1e647da98f10a89593"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/edge/old-GET-success.png",
+      "size": 93403,
+      "sha256": "143cc3b6ab4ba8f8f1e279dd5cdcb58b8ee9a75e69a84f1e647da98f10a89593"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/edge/old-POST-error.png",
+      "size": 105146,
+      "sha256": "d6299ebc6d5fa64a494460c140ec36f3b71927fe56c6d2789cdf50f1471a1632"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/edge/old-POST-success.png",
+      "size": 97825,
+      "sha256": "d147990e7a36786e0044f62ed48d5c79c372961ef1c7da05dac4201604c3b12f"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/edge/results.json",
+      "size": 4758,
+      "sha256": "dcb8a64db23a285ece27801b127b9235aa68808ef1fe88ec5719b00d81659978"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/focus-edge.log",
+      "size": 413,
+      "sha256": "81d9c3bf301eca6c940da94b28442bb1ec722e5dbea41f959c51132073f4238d"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/normal.log",
+      "size": 84,
+      "sha256": "7970868f7f4334faa6bd3ad42771da34a3e46608fbcb24a6bf780c9804be8764"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/demo/seed-original-apis.log",
+      "size": 504,
+      "sha256": "fea5f7e243895da09c25f7b4cf26228dee7af6f97642b0fc9569e02ac7e8b228"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/administration-extra-apis.log",
+      "size": 572,
+      "sha256": "34cc52a6198287ad6ef53d5cc091c523b33fd05b2c8cd47949c0eabddc30fd13"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/bootstrap-head.log",
+      "size": 1108,
+      "sha256": "1974ab96abbb87943abf26b8484044321cbd9814dd3280a73520cd2726a0201e"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/edge/final-current-focus.png",
+      "size": 100102,
+      "sha256": "52df153143ec5d104a0fef49b16defc076d02bd58c63d29d56daa05cfeb464db"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/edge/old-GET-error.png",
+      "size": 93403,
+      "sha256": "143cc3b6ab4ba8f8f1e279dd5cdcb58b8ee9a75e69a84f1e647da98f10a89593"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/edge/old-GET-success.png",
+      "size": 93403,
+      "sha256": "143cc3b6ab4ba8f8f1e279dd5cdcb58b8ee9a75e69a84f1e647da98f10a89593"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/edge/old-POST-error.png",
+      "size": 105146,
+      "sha256": "d6299ebc6d5fa64a494460c140ec36f3b71927fe56c6d2789cdf50f1471a1632"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/edge/old-POST-success.png",
+      "size": 97825,
+      "sha256": "d147990e7a36786e0044f62ed48d5c79c372961ef1c7da05dac4201604c3b12f"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/edge/results.json",
+      "size": 4758,
+      "sha256": "dcb8a64db23a285ece27801b127b9235aa68808ef1fe88ec5719b00d81659978"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/focus-edge.log",
+      "size": 420,
+      "sha256": "fd1e828607f489ac13910d7fb61cf0512d9d6ec0e3c101e8ee2b9b00baaac14e"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/normal.log",
+      "size": 84,
+      "sha256": "829177fd7f90ba5d1a6503fcd934884f0406322acc3e947ad7e48a546163b99e"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/seed-original-apis.log",
+      "size": 504,
+      "sha256": "2df90988482f488fdbd88373c0c71717f8f7c5a2073c506f0340878ced801d0c"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/development/vite.log",
+      "size": 139,
+      "sha256": "7de78cc2ccb363ecd7993894794ae55b08db584ca49884126eb9cb4d21eebfd5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01/results.json",
+      "size": 11194,
+      "sha256": "40dabca160bedd8c54e319be55021ccac49f204c8fc44c8518f8d72520c1a3bd"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01-command.json",
+      "size": 34226,
+      "sha256": "1ae40d9bc1d284f375cc385c6a1f36bd0221e56bd75b48d2a9f8343e1431d9ef"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/focus-regression-01.log",
+      "size": 48,
+      "sha256": "36d08622e7f984d3d34f47f66f3a6a7737f9b2c44b4552daa4049f0b45c91237"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/frontend-all-01-command.json",
+      "size": 34082,
+      "sha256": "00ba395eda7badd648261fd7f52edf51880b4b15d9b864ec5a0af50f9e8f0cc1"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/frontend-all-01.log",
+      "size": 49610,
+      "sha256": "555da480d25e78c4862d6c34c7ac9014cc8c1031f63523819445fef86407819d"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/handoff.md",
+      "size": 1987,
+      "sha256": "0206166f5bc1c9a75dac47eb50869cd6b84c5049027d10fac6f8229afe803835"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/demo/bootstrap-head.log",
+      "size": 1113,
+      "sha256": "f938854d87eb1d6a9477f3c2d47a170ef3ddae7c0f9c88164b87975e2a6fae12"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/demo/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/demo/demotion-extra-apis.log",
+      "size": 540,
+      "sha256": "d41c8f734dc5decf4dfde55ee6b8a623186cc47aae3326d0088a3ba7b8d85f4d"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/demo/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/demo/normal.log",
+      "size": 84,
+      "sha256": "dd83e5122b860b4e556240e4e3e28016b1630e80c1712c62d7883fe93883030a"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/demo/own/new-notice-blocked.png",
+      "size": 59891,
+      "sha256": "288ee9cc6031d221e34f3e7033451027247f4c41ab77273096f05760661be0af"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/demo/probe.log",
+      "size": 1189,
+      "sha256": "e93089d56126211cce199f5483c6ef3faef7b9fd231e65917a9b0af147255306"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/demo/results.json",
+      "size": 766,
+      "sha256": "95d4d930652f86b68d98f38df15e4e9eb433ca2ae3ba966c9852d079c73dc6d4"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/demo/seed-original-apis.log",
+      "size": 509,
+      "sha256": "a7ad52f328aa1cee9ef2b0c102f1233f5fc5f956bd11c5e72023bce86555e9e7"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/development/bootstrap-head.log",
+      "size": 1113,
+      "sha256": "016efc86aea27901e9bac2016270b9a1a231f6a40ba852f9e6858974405d60b7"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/development/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/development/demotion-extra-apis.log",
+      "size": 540,
+      "sha256": "16cf421aee3abe0dc3ee4938217106e77b1e7885133a553492c0a19cc4bff558"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/development/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/development/normal.log",
+      "size": 84,
+      "sha256": "513cedd245790e7a91dedfd47916574f4e82e22533511696a4e0961f9e4a8c89"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/development/own/new-notice-blocked.png",
+      "size": 59891,
+      "sha256": "288ee9cc6031d221e34f3e7033451027247f4c41ab77273096f05760661be0af"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/development/probe.log",
+      "size": 1196,
+      "sha256": "c277590257f7cab261c69af9038010bb07b463cad0b8f5d76e9da508229d6db6"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/development/results.json",
+      "size": 766,
+      "sha256": "95d4d930652f86b68d98f38df15e4e9eb433ca2ae3ba966c9852d079c73dc6d4"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/development/seed-original-apis.log",
+      "size": 509,
+      "sha256": "915d8de3fc5980ced65ca0f62fa9610e173f9edd707b153200853246f87e7c7c"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01/development/vite.log",
+      "size": 139,
+      "sha256": "8bb85b880be73d0df5926d8a16bb2c8c1233a629e7d5300ecd68aaf065a77e46"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01-command.json",
+      "size": 34160,
+      "sha256": "6d2b2afa550c8eb0011352a64ae9c7dda70b2cf9792c3427f66fee37decfca13"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge-01.log",
+      "size": 85,
+      "sha256": "d3f0c21abf4737e542e5fd5d88fb1b755807d832d06e23a8cc01c881a51d5027"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-edge.mjs",
+      "size": 4141,
+      "sha256": "374733dbaa7bc72bd22bd0650f9c0057c0a04f6656b6169e9e8e59cf1b33886e"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-model-01-command.json",
+      "size": 34083,
+      "sha256": "c36d5437508e082e08f7e66427a06b77e8d76af1d991cd2317b93138ed9a1e61"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-model-01.log",
+      "size": 307,
+      "sha256": "3186e780fca47bcd73432ac8e1c73be7a7959af69ec5923bd28e7326794a8ea1"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-probe.mjs",
+      "size": 1530,
+      "sha256": "ebb8a780c81cd40da5d512edf643efc9fcce9e43d5bdc50dc75aab2e7cbb5bc9"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/notice-pending-runtime.py",
+      "size": 1752,
+      "sha256": "fb27ff81c6e8d6ff2e33ece2dc22ab1415c6159be141a3d6d9a639151e057ff7"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/approve-original-api.log",
+      "size": 503,
+      "sha256": "4801a6039c535cebe1a5b55fd838164e84f30b6f7f739f5cfb8062a164b89286"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/bootstrap-head.log",
+      "size": 1113,
+      "sha256": "2f8206355ea3cc03a1a1ae6f8efbb53684838b17237f56cf4c983523e8102c92"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/edge/reset-code-1280.png",
+      "size": 51403,
+      "sha256": "38e36b94b20320a7bb59b6692875f78f913fa93e9f7363cdb0c5c4426d71af77"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/edge/reset-code-1440.png",
+      "size": 64356,
+      "sha256": "29a0f4cc5a35484d3afac45eafe4e3ba6142e0e5b4935cd4da944256d74be7fc"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/edge/reset-code-640.png",
+      "size": 37139,
+      "sha256": "539a42b618a68c5d570bf737b8db77b2a91f340995cd77a05b470a044dd229aa"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/edge/reset-result-unknown.png",
+      "size": 43716,
+      "sha256": "be9256312a76768cdd609489dad96ef9911bef19f41bb972c3892ea9315ab103"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/edge/results.json",
+      "size": 5211,
+      "sha256": "5c3a7fa3e2adfa388ccd9f236ce9b0d3ae7cca8134cbeb3c9a32914639add3de"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/edge.log",
+      "size": 5227,
+      "sha256": "164ad61978697a70f338f37b3fc8e3fa74edbacd13ebad2245818ae99fc509fa"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/restart.log",
+      "size": 84,
+      "sha256": "df6aabca86796799a383dc67bc0473857356b7c023a34eb7dc149466a340d718"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/seed-original-apis.log",
+      "size": 509,
+      "sha256": "c2ab45193aba92481e93fddf04f0ddbdd10e5b0071ca3a7ce92e0ec4336fcd9f"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/demo/server.log",
+      "size": 176,
+      "sha256": "bd499ece5aecb6ee049881d38927f5ac71a651cdd2f14dd74fce9f49a194818c"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/approve-original-api.log",
+      "size": 503,
+      "sha256": "e77aef44d70fbde155d4524acd89d5902716b72248ad26214bfc721db9dc1288"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/bootstrap-head.log",
+      "size": 1113,
+      "sha256": "99079cf81a02998b43bc9612ae31b9e00acf606462fc5f7cc1181548835325aa"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/edge/reset-code-1280.png",
+      "size": 51403,
+      "sha256": "38e36b94b20320a7bb59b6692875f78f913fa93e9f7363cdb0c5c4426d71af77"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/edge/reset-code-1440.png",
+      "size": 64356,
+      "sha256": "29a0f4cc5a35484d3afac45eafe4e3ba6142e0e5b4935cd4da944256d74be7fc"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/edge/reset-code-640.png",
+      "size": 37139,
+      "sha256": "539a42b618a68c5d570bf737b8db77b2a91f340995cd77a05b470a044dd229aa"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/edge/reset-result-unknown.png",
+      "size": 43716,
+      "sha256": "be9256312a76768cdd609489dad96ef9911bef19f41bb972c3892ea9315ab103"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/edge/results.json",
+      "size": 5211,
+      "sha256": "5c3a7fa3e2adfa388ccd9f236ce9b0d3ae7cca8134cbeb3c9a32914639add3de"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/edge.log",
+      "size": 5234,
+      "sha256": "94faa1d7f226a7d4b4789cd82a5392dfd8087407e0ce143478bd10024a03ddc5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/restart.log",
+      "size": 84,
+      "sha256": "693270e242347ba56e567dd28e3fb4ba3b660c90085771b32f15389ab8f315bb"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/seed-original-apis.log",
+      "size": 509,
+      "sha256": "2853bffc252d3974f26837bae1eac047ac4f8e7703b52a691800a4e4220c0591"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/server.log",
+      "size": 176,
+      "sha256": "58933b9f1eb3d437f0d37d6f3b6ee7dedf0642860fbb711d6c4b9370b10cd010"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/development/vite.log",
+      "size": 139,
+      "sha256": "4f339e4adf29e083385991603bc92ef6ce661c4c7aad4c7a92689dec68e454d6"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01/results.json",
+      "size": 46264,
+      "sha256": "a330e40cd2dd533dff8d3f3f6d6750ed6f1430cefd23cabae0018d4ad3b0805c"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01-command.json",
+      "size": 34229,
+      "sha256": "498dcde5ddf1ff53d2721e5413a05e12de23b2cdb7d0771c70e6ce5d1c0a0e10"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/password-reset-regression-01.log",
+      "size": 110,
+      "sha256": "f6affe62f30057a1f4a558dc41e43d36d2685c95e7019de6ec217e3ab00dbc5b"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/report.md",
+      "size": 18483,
+      "sha256": "24b30c234a4e858c4deffc7c7e70727a83833908ce3b4358dde8cdc57a6471f0"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/run_check.py",
+      "size": 1989,
+      "sha256": "d27118cb26370ac44cedcdb589089ab9a13f1369f86e88071d433e61a63f579e"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/bootstrap-head.log",
+      "size": 1107,
+      "sha256": "dc911cd8b50e84a81c66df51028fdf55608fdc839a7b782709fd891b4c11ae9b"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/demotion-extra-apis.log",
+      "size": 534,
+      "sha256": "ac605ad1932d73fb2fd1c998c17b65467239cf34553f9b77661b17e3d4fef313"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/after-demotion.json",
+      "size": 9595,
+      "sha256": "70a9c45b5510245b4099e39495ecd9b54ebb536e068c4fa28d6fe62b769e79ca"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/before-demotion.json",
+      "size": 9594,
+      "sha256": "6dbd743d4ed4ff2c6a04c35add4e824a1f41001b851271fd5dc08c584c2567b5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/final-state.json",
+      "size": 9693,
+      "sha256": "a2fdbe443ea8fb6a7135010072f493d9fb1a7f742727afa59d4604cdc5ecc943"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/final-third-connection.json",
+      "size": 9983,
+      "sha256": "5ab581fd7bf01437fb3d64e0a013924db88d0c3f94f90fdceb280f529dba4af8"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/head/confirmation-1280.png",
+      "size": 156553,
+      "sha256": "e0534b20cfce4f68171d740ee7d44388d709dbadb144eb2c1cadc75979c91543"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/head/confirmation-1440.png",
+      "size": 159171,
+      "sha256": "7ace5fb9f4e9b2eb46b4fa0c03f4359191557feeeb0258af27a88acbea65625f"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/head/confirmation-640.png",
+      "size": 110657,
+      "sha256": "6977163e04158b45474010eb8848131b123a21f52d555b0710303831543b91cc"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/head/confirmation-900.png",
+      "size": 128458,
+      "sha256": "b93b137bf176c811cdeada66c724541bc9eaaeda6e43b7294aebaeaa3780e38e"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/head/final-current-focus.png",
+      "size": 92458,
+      "sha256": "332f704f4ea9cb95f13a042ba73bc0349fdc196baf1507c272e7c9288e24d793"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/member-original/member-continued.png",
+      "size": 68567,
+      "sha256": "d07e1f805ffeeb1e13f289596a671d17edc306037d09ec4fed8537a02c16197d"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/restart-state.json",
+      "size": 9983,
+      "sha256": "5ab581fd7bf01437fb3d64e0a013924db88d0c3f94f90fdceb280f529dba4af8"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/restart.json",
+      "size": 351,
+      "sha256": "94f0497542b88b6de143e6106d7b180bd09952428ecb029b2c68c4be6d85c43a"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge/results.json",
+      "size": 2094,
+      "sha256": "948b43abeef224f1a2ce36595d9d7d6cf4a19a85190824db36d0da69d4022c6f"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge-restart.log",
+      "size": 461,
+      "sha256": "d36f94573baa9adc53d19275c5cae951b74854d26c329d04a85aa572baffb64c"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/edge.log",
+      "size": 451,
+      "sha256": "3fc5df27deac337070e2434f3ddbf55e3d6120f66c743f1de1b46f85736654ef"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/normal.log",
+      "size": 84,
+      "sha256": "58c7e377b0371f2cbd73d4a87579564c34b28d08b3203f4a6800f606569da090"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/restart.log",
+      "size": 84,
+      "sha256": "6d361bebf9bdf11e572244aa32574398b5ae1d32b9518726f05a15fd2dd684b5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/demo/seed-original-apis.log",
+      "size": 503,
+      "sha256": "b43646e86b3386baaba67f80f3706b1776996ab1d1ed7d1cb2ff069460fb5f54"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/bootstrap-head.log",
+      "size": 1107,
+      "sha256": "efc903b5aaf3783ad40b190a7b1dc0cd68b24e35e55cff7997e81acff28d071a"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/configure-local.log",
+      "size": 215,
+      "sha256": "ff403342617fc0589205d895142fb11296aa3b986110669d4a14b0277117dcb5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/demotion-extra-apis.log",
+      "size": 534,
+      "sha256": "94389d36de579451fefd4f24cb4594584a1cee4e2c536724dc0a5e2e187d7b11"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/after-demotion.json",
+      "size": 9595,
+      "sha256": "e946e7d1942335179ed8b1759f7fb7877eacafee86447b3c18888e78056d41f6"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/before-demotion.json",
+      "size": 9594,
+      "sha256": "315f0b8875379d539a1cbe9764ebb917afb0e5885edd5bb0f07e1923dc334c32"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/final-state.json",
+      "size": 9693,
+      "sha256": "6983d1f1d34361b6deae2fd34648d1f680d55716bc8d35945c5780bc918fd795"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/final-third-connection.json",
+      "size": 9983,
+      "sha256": "dcf2e1947ae50fdd71abf5726dac4d47e676a723f4ae6641c8b12a0990dc2539"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/head/confirmation-1280.png",
+      "size": 156553,
+      "sha256": "e0534b20cfce4f68171d740ee7d44388d709dbadb144eb2c1cadc75979c91543"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/head/confirmation-1440.png",
+      "size": 159171,
+      "sha256": "7ace5fb9f4e9b2eb46b4fa0c03f4359191557feeeb0258af27a88acbea65625f"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/head/confirmation-640.png",
+      "size": 110657,
+      "sha256": "6977163e04158b45474010eb8848131b123a21f52d555b0710303831543b91cc"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/head/confirmation-900.png",
+      "size": 128458,
+      "sha256": "b93b137bf176c811cdeada66c724541bc9eaaeda6e43b7294aebaeaa3780e38e"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/head/final-current-focus.png",
+      "size": 92458,
+      "sha256": "332f704f4ea9cb95f13a042ba73bc0349fdc196baf1507c272e7c9288e24d793"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/member-original/member-continued.png",
+      "size": 68443,
+      "sha256": "4173a4ebea1c6b384152cb45cd394022039259c1ceec39feefa26572a8f19577"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/restart-state.json",
+      "size": 9983,
+      "sha256": "dcf2e1947ae50fdd71abf5726dac4d47e676a723f4ae6641c8b12a0990dc2539"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/restart.json",
+      "size": 351,
+      "sha256": "94f0497542b88b6de143e6106d7b180bd09952428ecb029b2c68c4be6d85c43a"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge/results.json",
+      "size": 2094,
+      "sha256": "948b43abeef224f1a2ce36595d9d7d6cf4a19a85190824db36d0da69d4022c6f"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge-restart.log",
+      "size": 468,
+      "sha256": "9f7d5352614eb0d1b02850c5a91b2e5d79313a973e90c8bbe0c906f4e733e5c9"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/edge.log",
+      "size": 458,
+      "sha256": "44d0d56c8ab0cb92bb5346d32d279a8a8d3cb600bba851990a12dfa51460fc4f"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/init-db.log",
+      "size": 218,
+      "sha256": "a383cd72aa628ab88654b64f1c6e204d41f2d3ec664a646b563f731f2f19c1f5"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/normal.log",
+      "size": 84,
+      "sha256": "71a2eb70bc41e5a63365b8af478d1781cf3e2e0458e5012ebe0623207f68fabc"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/restart.log",
+      "size": 84,
+      "sha256": "7a16e2bb323a279ed9a8f873896c2b064fca102215c5cfa558336bb08928a66d"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/seed-original-apis.log",
+      "size": 503,
+      "sha256": "6ad40b802df7b4b46e6de1be187b1f8f2ef6d11e72b821b19229cc100b7cf31d"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/vite-restart.log",
+      "size": 139,
+      "sha256": "6e3d3099c09f9298520eaadaeebb503b5a76abab340c9d5b21afb6b89ee673dc"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/development/vite.log",
+      "size": 139,
+      "sha256": "f89de1985a6ed40debb61a5c2d132a67b0ec1c598b21c7ac7a0c02e52a627c8c"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01/results.json",
+      "size": 51468,
+      "sha256": "ad7b5dc65b147820f680ca2326a3af59da924ef038cadc94122b75d8db7d4d52"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01-command.json",
+      "size": 34220,
+      "sha256": "66229d7a17e4b614ea2f1216b0376b6c2a1dcea2a859e5908232070cb2f8b212"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/runtime-01.log",
+      "size": 98,
+      "sha256": "92dd7442b72228c462140ef818f89f8a49e053f81c0768c45d537e42d4d2a7ef"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/scope-audit.json",
+      "size": 2458,
+      "sha256": "e7d5f1e526811cd544c6a68dd0050c96077db95f7a77abef1ec8b61fca5aa338"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/tool-failures.md",
+      "size": 1444,
+      "sha256": "3881a546a0f4e7e2fdd49e0a8770b4572c31610e1f13c96a0c4339377e5579b3"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/verification.json",
+      "size": 4630,
+      "sha256": "2a8f468190978d52e99583f86297a985bf1aa213e344d89f63bcd1dc2730b608"
+    },
+    {
+      "path": "evidence/reviews/3.2/round-01/versions.json",
+      "size": 273,
+      "sha256": "e79f97ef3f431b2b1b62ece9f092aa2e22aac57bcb25108fe0971f78916db61f"
+    }
+  ]
+}

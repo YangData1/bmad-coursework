@@ -10,12 +10,12 @@ const originalFetch = globalThis.fetch
 afterEach(() => { globalThis.fetch = originalFetch; clearCsrf() })
 
 test('管理身份提醒保留当前成员登录；确认只提交ack，失败可重试且不恢复管理权', async () => {
-  let broken = true
+  let broken = true, acknowledged = false
   const calls=[]
   const auth=createAuth(async(path,options)=>{
     calls.push([path,options])
-    if(options){if(broken)throw new ApiError('受控错误','NETWORK_UNKNOWN');return {}}
-    return {...identity,permissions:{own_account:true,shared:true,management:false},identity_notice:'management_demoted'}
+    if(options){if(broken)throw new ApiError('受控错误','NETWORK_UNKNOWN');acknowledged=true;return {}}
+    return {...identity,permissions:{own_account:true,shared:true,management:false},...(acknowledged?{}:{identity_notice:'management_demoted',identity_notice_snapshot:'signed-1'})}
   },()=>{})
   assert.equal(await auth.check(),true)
   assert.equal(auth.state.identityNotice,'management_demoted')
@@ -27,7 +27,7 @@ test('管理身份提醒保留当前成员登录；确认只提交ack，失败�
   assert.equal(auth.state.identityNotice,'')
   assert.equal(auth.state.status,'authenticated')
   assert.equal(auth.state.permissions.management,false)
-  assert.deepEqual(calls.filter(([,o])=>o).map(([p,o])=>[p,o.body]),[['/api/auth/notices/ack',{}],['/api/auth/notices/ack',{}]])
+  assert.deepEqual(calls.filter(([,o])=>o).map(([p,o])=>[p,o.body]),[['/api/auth/notices/ack',{notice_snapshot:'signed-1'}],['/api/auth/notices/ack',{notice_snapshot:'signed-1'}]])
 })
 
 test('登录沿注册IDNA和码点规则，不修改密码原值', () => {
@@ -212,7 +212,7 @@ test('撤销提醒打开后本人Cookie另已失效，ack失败重验为匿名�
   let expired=false
   const auth=createAuth(async(url)=>{
     if(expired)throw new ApiError('请登录原账号','LOGIN_REQUIRED')
-    return {...identity,identity_notice:'membership_revoked'}
+    return {...identity,identity_notice:'membership_revoked',identity_notice_snapshot:'signed-revocation'}
   },()=>{})
   await auth.check();expired=true
   assert.equal(await auth.acknowledge(),false)

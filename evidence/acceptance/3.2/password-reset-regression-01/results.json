@@ -1,0 +1,1378 @@
+{
+  "observed_at": "2026-12-04T08:09:02.252903+00:00",
+  "baseline_commit": "323820e704002d5b372215d0295cd0c61606a21c",
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "sqlite": "3.50.4",
+  "modes": [
+    {
+      "mode": "demo",
+      "before": {
+        "accounts": [
+          {
+            "id": 1,
+            "login_name": "Review_主管",
+            "email": "review-fictional-0@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "admin",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 2,
+            "login_name": "Review_甲",
+            "email": "review-fictional-1@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 3,
+            "login_name": "Review_乙",
+            "email": "review-fictional-2@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 4,
+            "login_name": "Review_长资料",
+            "email": "review-fictional-3@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "none",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 5,
+            "login_name": "Review_普通管理员",
+            "email": "review-fictional-4@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "none",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          }
+        ],
+        "profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "Head14",
+            "platform_key": "Head14",
+            "research_group": "虚构管理组",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796371686034
+          },
+          {
+            "account_id": 2,
+            "platform_account": "ReviewPlatform_A",
+            "platform_key": "ReviewPlatform_A",
+            "research_group": "虚构课题组甲",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796371686678
+          },
+          {
+            "account_id": 3,
+            "platform_account": "ReviewPlatform_B",
+            "platform_key": "ReviewPlatform_B",
+            "research_group": "虚构课题组乙",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796371686683
+          }
+        ],
+        "applications": [
+          {
+            "account_id": 1,
+            "proposed_platform_account": "Head14",
+            "proposed_research_group": "虚构管理组",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796371684672,
+            "reviewed_at": 1796371686034
+          },
+          {
+            "account_id": 2,
+            "proposed_platform_account": "ReviewPlatform_A",
+            "proposed_research_group": "虚构课题组甲",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796371684848,
+            "reviewed_at": 1796371686678
+          },
+          {
+            "account_id": 3,
+            "proposed_platform_account": "ReviewPlatform_B",
+            "proposed_research_group": "虚构课题组乙",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796371685027,
+            "reviewed_at": 1796371686683
+          },
+          {
+            "account_id": 4,
+            "proposed_platform_account": "LongPlatform_长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号",
+            "proposed_research_group": "明确虚构课题组完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本",
+            "status": "pending",
+            "reason": null,
+            "version": 1,
+            "reviewer_id": null,
+            "submitted_at": 1796371685206,
+            "reviewed_at": null
+          },
+          {
+            "account_id": 5,
+            "proposed_platform_account": "ReviewAdmin14",
+            "proposed_research_group": "虚构普通管理组",
+            "status": "pending",
+            "reason": null,
+            "version": 1,
+            "reviewer_id": null,
+            "submitted_at": 1796371685394,
+            "reviewed_at": null
+          }
+        ],
+        "head": [
+          {
+            "slot": 1,
+            "account_id": 1,
+            "version": 1
+          }
+        ],
+        "flows": [
+          {
+            "id": 1,
+            "purpose": "register",
+            "account_id": 1,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371684583
+          },
+          {
+            "id": 2,
+            "purpose": "register",
+            "account_id": 2,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371684765
+          },
+          {
+            "id": 3,
+            "purpose": "register",
+            "account_id": 3,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371684937
+          },
+          {
+            "id": 4,
+            "purpose": "register",
+            "account_id": 4,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371685122
+          },
+          {
+            "id": 5,
+            "purpose": "register",
+            "account_id": 5,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371685304
+          }
+        ],
+        "challenges": [
+          {
+            "id": 1,
+            "flow_id": 1,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371684583,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 2,
+            "flow_id": 2,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371684765,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 3,
+            "flow_id": 3,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371684937,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 4,
+            "flow_id": 4,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371685122,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 5,
+            "flow_id": 5,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371685304,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          }
+        ],
+        "grants": [],
+        "password_fingerprints": {
+          "1": "fb34d3fbb157ede30beb11d2392c12b1b87ff821c5f1f374acce8ae5baba7c5c",
+          "2": "e9a5a61fef8dfd8f601562d55f029e12ce81c9e6d6af39f0f21281fc4a35ff29",
+          "3": "1a1e0263a8c0fd9975ade892d1f70e74bad72c8ee7ee2fc1550244a50600136c",
+          "4": "7924eda1b51ee1bf06cc6cd6257d0dd389ea10ac913b829cfb6745a0178c1ef0",
+          "5": "6cb2baf0d934e3b0b06f5e7d1f6778109667c4234bc70d34bae50dd7ddd0dccc"
+        }
+      },
+      "after": {
+        "accounts": [
+          {
+            "id": 1,
+            "login_name": "Review_主管",
+            "email": "review-fictional-0@example.org",
+            "email_version": 1,
+            "auth_version": 2,
+            "membership_status": "active",
+            "management_role": "admin",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 2,
+            "login_name": "Review_甲",
+            "email": "review-fictional-1@example.org",
+            "email_version": 1,
+            "auth_version": 2,
+            "membership_status": "active",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 3,
+            "login_name": "Review_乙",
+            "email": "revoked-current19@example.org",
+            "email_version": 2,
+            "auth_version": 2,
+            "membership_status": "revoked",
+            "management_role": "member",
+            "revocation_seq": 1,
+            "demotion_seq": 0
+          },
+          {
+            "id": 4,
+            "login_name": "Review_长资料",
+            "email": "long.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@example.org",
+            "email_version": 2,
+            "auth_version": 1,
+            "membership_status": "none",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 5,
+            "login_name": "Review_普通管理员",
+            "email": "review-fictional-4@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "none",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          }
+        ],
+        "profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "Head14",
+            "platform_key": "Head14",
+            "research_group": "虚构管理组",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796371686034
+          },
+          {
+            "account_id": 2,
+            "platform_account": "ReviewPlatform_A",
+            "platform_key": "ReviewPlatform_A",
+            "research_group": "虚构课题组甲",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796371686678
+          },
+          {
+            "account_id": 3,
+            "platform_account": "ReviewPlatform_B",
+            "platform_key": "ReviewPlatform_B",
+            "research_group": "虚构课题组乙",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796371686683
+          }
+        ],
+        "applications": [
+          {
+            "account_id": 1,
+            "proposed_platform_account": "Head14",
+            "proposed_research_group": "虚构管理组",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796371684672,
+            "reviewed_at": 1796371686034
+          },
+          {
+            "account_id": 2,
+            "proposed_platform_account": "ReviewPlatform_A",
+            "proposed_research_group": "虚构课题组甲",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796371684848,
+            "reviewed_at": 1796371686678
+          },
+          {
+            "account_id": 3,
+            "proposed_platform_account": "ReviewPlatform_B",
+            "proposed_research_group": "虚构课题组乙",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796371685027,
+            "reviewed_at": 1796371686683
+          },
+          {
+            "account_id": 4,
+            "proposed_platform_account": "LongPlatform_长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号",
+            "proposed_research_group": "明确虚构课题组完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本",
+            "status": "pending",
+            "reason": null,
+            "version": 1,
+            "reviewer_id": null,
+            "submitted_at": 1796371685206,
+            "reviewed_at": null
+          },
+          {
+            "account_id": 5,
+            "proposed_platform_account": "ReviewAdmin14",
+            "proposed_research_group": "虚构普通管理组",
+            "status": "pending",
+            "reason": null,
+            "version": 1,
+            "reviewer_id": null,
+            "submitted_at": 1796371685394,
+            "reviewed_at": null
+          }
+        ],
+        "head": [
+          {
+            "slot": 1,
+            "account_id": 1,
+            "version": 1
+          }
+        ],
+        "flows": [
+          {
+            "id": 1,
+            "purpose": "register",
+            "account_id": 1,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371684583
+          },
+          {
+            "id": 2,
+            "purpose": "register",
+            "account_id": 2,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371684765
+          },
+          {
+            "id": 3,
+            "purpose": "register",
+            "account_id": 3,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371684937
+          },
+          {
+            "id": 4,
+            "purpose": "register",
+            "account_id": 4,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371685122
+          },
+          {
+            "id": 5,
+            "purpose": "register",
+            "account_id": 5,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371685304
+          },
+          {
+            "id": 6,
+            "purpose": "reset_password",
+            "account_id": 2,
+            "current_generation": 1,
+            "email_version": 1,
+            "auth_version": 1,
+            "closed_at": 1796371696668
+          },
+          {
+            "id": 7,
+            "purpose": "change_email",
+            "account_id": 3,
+            "current_generation": 1,
+            "email_version": 1,
+            "auth_version": 1,
+            "closed_at": 1796371699155
+          },
+          {
+            "id": 8,
+            "purpose": "reset_password",
+            "account_id": 3,
+            "current_generation": 1,
+            "email_version": 2,
+            "auth_version": 1,
+            "closed_at": 1796371700657
+          },
+          {
+            "id": 9,
+            "purpose": "reset_password",
+            "account_id": 5,
+            "current_generation": 1,
+            "email_version": 1,
+            "auth_version": 1,
+            "closed_at": null
+          },
+          {
+            "id": 10,
+            "purpose": "change_email",
+            "account_id": 4,
+            "current_generation": 1,
+            "email_version": 1,
+            "auth_version": 1,
+            "closed_at": 1796371702466
+          },
+          {
+            "id": 11,
+            "purpose": "reset_password",
+            "account_id": 4,
+            "current_generation": 1,
+            "email_version": 2,
+            "auth_version": 1,
+            "closed_at": null
+          },
+          {
+            "id": 12,
+            "purpose": "reset_password",
+            "account_id": 1,
+            "current_generation": 1,
+            "email_version": 1,
+            "auth_version": 1,
+            "closed_at": 1796371703989
+          }
+        ],
+        "challenges": [
+          {
+            "id": 1,
+            "flow_id": 1,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371684583,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 2,
+            "flow_id": 2,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371684765,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 3,
+            "flow_id": 3,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371684937,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 4,
+            "flow_id": 4,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371685122,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 5,
+            "flow_id": 5,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371685304,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 6,
+            "flow_id": 6,
+            "generation": 1,
+            "failed_attempts": 1,
+            "consumed_at": 1796371695807,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 7,
+            "flow_id": 7,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371699155,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 8,
+            "flow_id": 8,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371700265,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 9,
+            "flow_id": 9,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": null,
+            "invalidated_at": null,
+            "send_state": "failed"
+          },
+          {
+            "id": 10,
+            "flow_id": 10,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371702466,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 11,
+            "flow_id": 11,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371703027,
+            "invalidated_at": null,
+            "send_state": "unknown"
+          },
+          {
+            "id": 12,
+            "flow_id": 12,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371703601,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          }
+        ],
+        "grants": [
+          {
+            "id": 1,
+            "account_id": 2,
+            "email_version": 1,
+            "auth_version": 1,
+            "challenge_id": 6,
+            "expires_at": 1796372295564,
+            "consumed_at": 1796371696668,
+            "invalidated_at": null
+          },
+          {
+            "id": 2,
+            "account_id": 3,
+            "email_version": 2,
+            "auth_version": 1,
+            "challenge_id": 8,
+            "expires_at": 1796372300128,
+            "consumed_at": 1796371700657,
+            "invalidated_at": null
+          },
+          {
+            "id": 3,
+            "account_id": 4,
+            "email_version": 2,
+            "auth_version": 1,
+            "challenge_id": 11,
+            "expires_at": 1796372302748,
+            "consumed_at": null,
+            "invalidated_at": null
+          },
+          {
+            "id": 4,
+            "account_id": 1,
+            "email_version": 1,
+            "auth_version": 1,
+            "challenge_id": 12,
+            "expires_at": 1796372303483,
+            "consumed_at": 1796371703989,
+            "invalidated_at": null
+          }
+        ],
+        "password_fingerprints": {
+          "1": "d102b79b28441b5e3d600483fbe08d443891bae17343996a280cc8b5323a8a24",
+          "2": "05d72380ec79cba534db3f9b39337392125dc8f8f8dc2d76a4c4f85315f030a3",
+          "3": "22f864161a5b61302662c8eb8d7caa3cc1f0d06cf72efc7f6265faf3b6c7ed15",
+          "4": "7924eda1b51ee1bf06cc6cd6257d0dd389ea10ac913b829cfb6745a0178c1ef0",
+          "5": "6cb2baf0d934e3b0b06f5e7d1f6778109667c4234bc70d34bae50dd7ddd0dccc"
+        }
+      },
+      "restart_persistent": true,
+      "mock_deliveries": 7
+    },
+    {
+      "mode": "development",
+      "before": {
+        "accounts": [
+          {
+            "id": 1,
+            "login_name": "Review_主管",
+            "email": "review-fictional-0@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "admin",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 2,
+            "login_name": "Review_甲",
+            "email": "review-fictional-1@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 3,
+            "login_name": "Review_乙",
+            "email": "review-fictional-2@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "active",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 4,
+            "login_name": "Review_长资料",
+            "email": "review-fictional-3@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "none",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 5,
+            "login_name": "Review_普通管理员",
+            "email": "review-fictional-4@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "none",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          }
+        ],
+        "profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "Head14",
+            "platform_key": "Head14",
+            "research_group": "虚构管理组",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796371713281
+          },
+          {
+            "account_id": 2,
+            "platform_account": "ReviewPlatform_A",
+            "platform_key": "ReviewPlatform_A",
+            "research_group": "虚构课题组甲",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796371713902
+          },
+          {
+            "account_id": 3,
+            "platform_account": "ReviewPlatform_B",
+            "platform_key": "ReviewPlatform_B",
+            "research_group": "虚构课题组乙",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796371713910
+          }
+        ],
+        "applications": [
+          {
+            "account_id": 1,
+            "proposed_platform_account": "Head14",
+            "proposed_research_group": "虚构管理组",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796371711848,
+            "reviewed_at": 1796371713281
+          },
+          {
+            "account_id": 2,
+            "proposed_platform_account": "ReviewPlatform_A",
+            "proposed_research_group": "虚构课题组甲",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796371712060,
+            "reviewed_at": 1796371713902
+          },
+          {
+            "account_id": 3,
+            "proposed_platform_account": "ReviewPlatform_B",
+            "proposed_research_group": "虚构课题组乙",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796371712253,
+            "reviewed_at": 1796371713910
+          },
+          {
+            "account_id": 4,
+            "proposed_platform_account": "LongPlatform_长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号",
+            "proposed_research_group": "明确虚构课题组完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本",
+            "status": "pending",
+            "reason": null,
+            "version": 1,
+            "reviewer_id": null,
+            "submitted_at": 1796371712444,
+            "reviewed_at": null
+          },
+          {
+            "account_id": 5,
+            "proposed_platform_account": "ReviewAdmin14",
+            "proposed_research_group": "虚构普通管理组",
+            "status": "pending",
+            "reason": null,
+            "version": 1,
+            "reviewer_id": null,
+            "submitted_at": 1796371712636,
+            "reviewed_at": null
+          }
+        ],
+        "head": [
+          {
+            "slot": 1,
+            "account_id": 1,
+            "version": 1
+          }
+        ],
+        "flows": [
+          {
+            "id": 1,
+            "purpose": "register",
+            "account_id": 1,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371711754
+          },
+          {
+            "id": 2,
+            "purpose": "register",
+            "account_id": 2,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371711948
+          },
+          {
+            "id": 3,
+            "purpose": "register",
+            "account_id": 3,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371712160
+          },
+          {
+            "id": 4,
+            "purpose": "register",
+            "account_id": 4,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371712351
+          },
+          {
+            "id": 5,
+            "purpose": "register",
+            "account_id": 5,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371712541
+          }
+        ],
+        "challenges": [
+          {
+            "id": 1,
+            "flow_id": 1,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371711754,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 2,
+            "flow_id": 2,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371711948,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 3,
+            "flow_id": 3,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371712160,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 4,
+            "flow_id": 4,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371712351,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 5,
+            "flow_id": 5,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371712541,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          }
+        ],
+        "grants": [],
+        "password_fingerprints": {
+          "1": "ac3960ee885aa842e04ef7837d7b533f76ec84eb10cb6125934cee7642bcb258",
+          "2": "77853db5289c369892bfe158b9eb0da3dda16a6a62fd038175bb577aed633989",
+          "3": "073cb4c826aecbfe27a6a953fa3ea5f31c64ddfec06bf65450f44e817d8f0bd6",
+          "4": "34dda0905ce21896015e07c05fa1e8a02fdc45f7217a8157acc9b578766b38a2",
+          "5": "b09c5f1bb9e164b2cff19b15d854b6189447f042fe33b344fecd1b1f52babafd"
+        }
+      },
+      "after": {
+        "accounts": [
+          {
+            "id": 1,
+            "login_name": "Review_主管",
+            "email": "review-fictional-0@example.org",
+            "email_version": 1,
+            "auth_version": 2,
+            "membership_status": "active",
+            "management_role": "admin",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 2,
+            "login_name": "Review_甲",
+            "email": "review-fictional-1@example.org",
+            "email_version": 1,
+            "auth_version": 2,
+            "membership_status": "active",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 3,
+            "login_name": "Review_乙",
+            "email": "revoked-current19@example.org",
+            "email_version": 2,
+            "auth_version": 2,
+            "membership_status": "revoked",
+            "management_role": "member",
+            "revocation_seq": 1,
+            "demotion_seq": 0
+          },
+          {
+            "id": 4,
+            "login_name": "Review_长资料",
+            "email": "long.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@example.org",
+            "email_version": 2,
+            "auth_version": 1,
+            "membership_status": "none",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          },
+          {
+            "id": 5,
+            "login_name": "Review_普通管理员",
+            "email": "review-fictional-4@example.org",
+            "email_version": 1,
+            "auth_version": 1,
+            "membership_status": "none",
+            "management_role": "member",
+            "revocation_seq": 0,
+            "demotion_seq": 0
+          }
+        ],
+        "profiles": [
+          {
+            "account_id": 1,
+            "platform_account": "Head14",
+            "platform_key": "Head14",
+            "research_group": "虚构管理组",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796371713281
+          },
+          {
+            "account_id": 2,
+            "platform_account": "ReviewPlatform_A",
+            "platform_key": "ReviewPlatform_A",
+            "research_group": "虚构课题组甲",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796371713902
+          },
+          {
+            "account_id": 3,
+            "platform_account": "ReviewPlatform_B",
+            "platform_key": "ReviewPlatform_B",
+            "research_group": "虚构课题组乙",
+            "version": 1,
+            "verified_by": 1,
+            "verified_at": 1796371713910
+          }
+        ],
+        "applications": [
+          {
+            "account_id": 1,
+            "proposed_platform_account": "Head14",
+            "proposed_research_group": "虚构管理组",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796371711848,
+            "reviewed_at": 1796371713281
+          },
+          {
+            "account_id": 2,
+            "proposed_platform_account": "ReviewPlatform_A",
+            "proposed_research_group": "虚构课题组甲",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796371712060,
+            "reviewed_at": 1796371713902
+          },
+          {
+            "account_id": 3,
+            "proposed_platform_account": "ReviewPlatform_B",
+            "proposed_research_group": "虚构课题组乙",
+            "status": "approved",
+            "reason": null,
+            "version": 2,
+            "reviewer_id": 1,
+            "submitted_at": 1796371712253,
+            "reviewed_at": 1796371713910
+          },
+          {
+            "account_id": 4,
+            "proposed_platform_account": "LongPlatform_长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号长账号",
+            "proposed_research_group": "明确虚构课题组完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本完整长文本",
+            "status": "pending",
+            "reason": null,
+            "version": 1,
+            "reviewer_id": null,
+            "submitted_at": 1796371712444,
+            "reviewed_at": null
+          },
+          {
+            "account_id": 5,
+            "proposed_platform_account": "ReviewAdmin14",
+            "proposed_research_group": "虚构普通管理组",
+            "status": "pending",
+            "reason": null,
+            "version": 1,
+            "reviewer_id": null,
+            "submitted_at": 1796371712636,
+            "reviewed_at": null
+          }
+        ],
+        "head": [
+          {
+            "slot": 1,
+            "account_id": 1,
+            "version": 1
+          }
+        ],
+        "flows": [
+          {
+            "id": 1,
+            "purpose": "register",
+            "account_id": 1,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371711754
+          },
+          {
+            "id": 2,
+            "purpose": "register",
+            "account_id": 2,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371711948
+          },
+          {
+            "id": 3,
+            "purpose": "register",
+            "account_id": 3,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371712160
+          },
+          {
+            "id": 4,
+            "purpose": "register",
+            "account_id": 4,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371712351
+          },
+          {
+            "id": 5,
+            "purpose": "register",
+            "account_id": 5,
+            "current_generation": 1,
+            "email_version": null,
+            "auth_version": null,
+            "closed_at": 1796371712541
+          },
+          {
+            "id": 6,
+            "purpose": "reset_password",
+            "account_id": 2,
+            "current_generation": 1,
+            "email_version": 1,
+            "auth_version": 1,
+            "closed_at": 1796371725878
+          },
+          {
+            "id": 7,
+            "purpose": "change_email",
+            "account_id": 3,
+            "current_generation": 1,
+            "email_version": 1,
+            "auth_version": 1,
+            "closed_at": 1796371729118
+          },
+          {
+            "id": 8,
+            "purpose": "reset_password",
+            "account_id": 3,
+            "current_generation": 1,
+            "email_version": 2,
+            "auth_version": 1,
+            "closed_at": 1796371731071
+          },
+          {
+            "id": 9,
+            "purpose": "reset_password",
+            "account_id": 5,
+            "current_generation": 1,
+            "email_version": 1,
+            "auth_version": 1,
+            "closed_at": null
+          },
+          {
+            "id": 10,
+            "purpose": "change_email",
+            "account_id": 4,
+            "current_generation": 1,
+            "email_version": 1,
+            "auth_version": 1,
+            "closed_at": 1796371733373
+          },
+          {
+            "id": 11,
+            "purpose": "reset_password",
+            "account_id": 4,
+            "current_generation": 1,
+            "email_version": 2,
+            "auth_version": 1,
+            "closed_at": null
+          },
+          {
+            "id": 12,
+            "purpose": "reset_password",
+            "account_id": 1,
+            "current_generation": 1,
+            "email_version": 1,
+            "auth_version": 1,
+            "closed_at": 1796371735011
+          }
+        ],
+        "challenges": [
+          {
+            "id": 1,
+            "flow_id": 1,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371711754,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 2,
+            "flow_id": 2,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371711948,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 3,
+            "flow_id": 3,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371712160,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 4,
+            "flow_id": 4,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371712351,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 5,
+            "flow_id": 5,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371712541,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 6,
+            "flow_id": 6,
+            "generation": 1,
+            "failed_attempts": 1,
+            "consumed_at": 1796371725022,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 7,
+            "flow_id": 7,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371729118,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 8,
+            "flow_id": 8,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371730639,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 9,
+            "flow_id": 9,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": null,
+            "invalidated_at": null,
+            "send_state": "failed"
+          },
+          {
+            "id": 10,
+            "flow_id": 10,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371733373,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          },
+          {
+            "id": 11,
+            "flow_id": 11,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371733964,
+            "invalidated_at": null,
+            "send_state": "unknown"
+          },
+          {
+            "id": 12,
+            "flow_id": 12,
+            "generation": 1,
+            "failed_attempts": 0,
+            "consumed_at": 1796371734579,
+            "invalidated_at": null,
+            "send_state": "accepted"
+          }
+        ],
+        "grants": [
+          {
+            "id": 1,
+            "account_id": 2,
+            "email_version": 1,
+            "auth_version": 1,
+            "challenge_id": 6,
+            "expires_at": 1796372324668,
+            "consumed_at": 1796371725878,
+            "invalidated_at": null
+          },
+          {
+            "id": 2,
+            "account_id": 3,
+            "email_version": 2,
+            "auth_version": 1,
+            "challenge_id": 8,
+            "expires_at": 1796372330488,
+            "consumed_at": 1796371731071,
+            "invalidated_at": null
+          },
+          {
+            "id": 3,
+            "account_id": 4,
+            "email_version": 2,
+            "auth_version": 1,
+            "challenge_id": 11,
+            "expires_at": 1796372333664,
+            "consumed_at": null,
+            "invalidated_at": null
+          },
+          {
+            "id": 4,
+            "account_id": 1,
+            "email_version": 1,
+            "auth_version": 1,
+            "challenge_id": 12,
+            "expires_at": 1796372334453,
+            "consumed_at": 1796371735011,
+            "invalidated_at": null
+          }
+        ],
+        "password_fingerprints": {
+          "1": "174c857a65cc6da7bf7b5375772df2a520fd4e2b159e74536c3aa833eeeb3a7a",
+          "2": "e608e39d2627223f32e290ba5b24301d1c5548409a75919fbec1d01da2966619",
+          "3": "12f9dbbc06a5f74248cfe0feb7dd74f4693daba3af0ad1b458f30ee50b7793a0",
+          "4": "34dda0905ce21896015e07c05fa1e8a02fdc45f7217a8157acc9b578766b38a2",
+          "5": "b09c5f1bb9e164b2cff19b15d854b6189447f042fe33b344fecd1b1f52babafd"
+        }
+      },
+      "restart_persistent": true,
+      "mock_deliveries": 7
+    }
+  ],
+  "locks": {
+    "uv.lock": "b30e42ca95b55f962108b175149385aa1549dacd5ebc70bb27db908da97d81eb",
+    "frontend/package-lock.json": "8c407b7fbd108d7cf584ad5ceef69b3cfef85a218146cff4aa682537e4c17b88"
+  },
+  "setup": "虚构原API注册/登录/申请→T-02真实CLI→正式审核→Edge找回/撤销/换邮箱及旧会话",
+  "personal_database_used": false,
+  "personal_credentials_read": false,
+  "real_mail_attempts": 0,
+  "independent_review": false,
+  "human_acceptance": null
+}

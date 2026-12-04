@@ -101,6 +101,14 @@ def read(account_id=None, *, has_query=False):
 
 
 def appoint(account_id, payload, *, has_query=False):
+    return change_role(account_id, payload, has_query=has_query, demoting=False)
+
+
+def demote(account_id, payload, *, has_query=False):
+    return change_role(account_id, payload, has_query=has_query, demoting=True)
+
+
+def change_role(account_id, payload, *, has_query=False, demoting):
     db = get_db()
     try:
         with transaction(db):
@@ -108,21 +116,23 @@ def appoint(account_id, payload, *, has_query=False):
             fields = {'expected_head_version', 'expected_revocation_seq', 'expected_demotion_seq',
                       'expected_membership_status', 'expected_management_role'}
             if not isinstance(payload, dict) or set(payload) != fields or has_query:
-                raise RegistrationError('VALIDATION_ERROR', '任命只接受当前目标资格、角色、撤销/降级序号及主管理员归属版本。')
+                raise RegistrationError('VALIDATION_ERROR', '任免只接受当前目标资格、角色、撤销/降级序号及主管理员归属版本。')
             for key, minimum in [('expected_head_version', 1), ('expected_revocation_seq', 0), ('expected_demotion_seq', 0)]:
                 if type(payload[key]) is not int or payload[key] < minimum:
                     raise RegistrationError('VALIDATION_ERROR', '请核对完整有效的目标快照和主管理员归属版本。')
-            if payload['expected_membership_status'] != 'active' or payload['expected_management_role'] != 'member':
-                raise RegistrationError('TARGET_STATE_CONFLICT', '只能任命当前有效普通成员，请重新核对目标。', 409)
+            expected_role = 'admin' if demoting else 'member'
+            if payload['expected_membership_status'] != 'active' or payload['expected_management_role'] != expected_role:
+                raise RegistrationError('TARGET_STATE_CONFLICT', '目标不适用本次角色调整，请重新核对当前资格和角色。', 409)
             head = data.head_snapshot(db)
             target = target_snapshot(db, account_id)
             if head['version'] != payload['expected_head_version']:
                 raise RegistrationError('HEAD_VERSION_CONFLICT', '主管理员归属已变化，请刷新核对并重新确认。', 409)
-            if (target['membership_status'] != 'active' or target['management_role'] != 'member'
+            if (target['membership_status'] != 'active' or target['management_role'] != expected_role
                     or target['role'] == 'head' or target['revocation_seq'] != payload['expected_revocation_seq']
                     or target['demotion_seq'] != payload['expected_demotion_seq']):
-                raise RegistrationError('TARGET_STATE_CONFLICT', '目标资格、角色或状态快照已变化，请刷新核对并重新确认；本次未任命。', 409)
-            data.appoint(db, account_id)
+                raise RegistrationError('TARGET_STATE_CONFLICT', '目标资格、角色或状态快照已变化，请刷新核对并重新确认；本次未保存角色调整。', 409)
+            (data.demote if demoting else data.appoint)(db, account_id)
             return {'target': target_snapshot(db, account_id), 'head': head}
     except sqlite3.IntegrityError:
-        raise RegistrationError('APPOINTMENT_CONFLICT', '任命未保存，相关修改已回滚，请核对目标当前状态。', 409) from None
+        raise RegistrationError('DEMOTION_CONFLICT' if demoting else 'APPOINTMENT_CONFLICT',
+                                '角色调整未保存，相关修改已回滚，请核对目标当前状态。', 409) from None

@@ -15,6 +15,8 @@ from test_registration import start, binding, post, rows, DETAILS
 
 
 def auth_post(client, path, body=None, token=None):
+    if path == 'notices/ack' and body is None:
+        body = {'notice_snapshot': client.get('/api/auth/context').json['data']['identity_notice_snapshot']}
     token = token or client.get('/api/auth/csrf').json['data']['csrf_token']
     return client.post('/api/auth/' + path, json=body or {}, headers={'X-CSRFToken': token})
 

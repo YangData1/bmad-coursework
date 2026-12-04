@@ -1,0 +1,46 @@
+{
+  "story": "3.2",
+  "baseline": "323820e704002d5b372215d0295cd0c61606a21c",
+  "reviewer": "本新评审聊天，未参与本故事开发；同一评审者顺序检查，无子agent",
+  "verdict": "需修改",
+  "findings": [
+    {
+      "id": "R32-01",
+      "title": "旧提醒ack悬挂会阻塞新核实后的提醒确认和成员继续",
+      "priority": 2,
+      "severity": "medium",
+      "triage": "patch",
+      "status": "open",
+      "source": "edge-case-hunter+verification-gap+acceptance-auditor（同一评审者顺序视角）",
+      "file": "frontend/src/auth.js",
+      "line": 117,
+      "related_lines": [136, 138, 156],
+      "consumer": "frontend/src/views/LoginView.vue:30，continueOwn；closeNotice也调用同一acknowledge入口",
+      "contracts": ["AC-3.2-06", "AC-3.2-14", "AC-3.2-15", "AC-3.2-16", "UE State/Interaction", "PC-08", "PC-13"],
+      "trigger": "第一次降级提醒ack的响应持续悬挂；经真实再任命/再降级，新的context已核实第二次提醒；在旧ack尚未结束时点击新提醒的继续按钮。",
+      "actual": "全局acknowledging仍为true，第117行直接返回false；新快照无POST，原会话虽有效，模态窗口仍阻挡进入成员功能。新check/suspend不会释放这个旧标记，它只在旧Promise的finally中释放。",
+      "reproduction": {
+        "model_log": "notice-pending-model-01.log",
+        "browser_modes": ["demo", "development"],
+        "browser_version": "Edg/158.0.4370.45",
+        "browser_results": ["notice-pending-edge-01/demo/results.json", "notice-pending-edge-01/development/results.json"],
+        "observed_before_old_settles": {"path": "/login", "posts": 1, "dialog": true, "button_enabled": true},
+        "observed_after_old_settles_and_new_click": {"path": "/servers", "posts": 2}
+      },
+      "verification_gap": "现有auth-notice-snapshot.test.js首个用例和verify_administration_demotion_edge.mjs旧ack场景均先释放旧响应，再确认新提醒；没有在旧Promise尚未结束时验证新核实后的操作可恢复。已搜索全部前端测试和scripts中的acknowledge/notices/ack/noticeSnapshot引用。",
+      "requested_change": "由原开发聊天处理旧ack的在途状态与当前身份/提醒操作生命周期，使已重新核实的新操作不依赖旧Promise结束，并保留同次防重复、所见快照及旧响应/旧finally隔离；不能自动重放旧ack或角色POST。补模型及真实DOM回归，旧请求继续悬挂时即验证新提醒确认/关闭与成员继续；还要覆盖旧响应最终晚成功/晚失败不污染新操作及焦点。",
+      "fixed_in_this_review": false,
+      "independently_closed": false
+    }
+  ],
+  "decision_needed": [],
+  "existing_deferred": [
+    {"id": "D22-01", "severity": "medium", "triage": "defer", "status": "open", "reason": "既有0006_probe.sql重号及Git原六项未执行，未修、未关闭"}
+  ],
+  "existing_observations": [
+    {"id": "O26-01", "status": "open", "root_cause": "unknown", "closed_by_this_review": false}
+  ],
+  "human_acceptance": null,
+  "product_changes": false,
+  "story_status_changed": false
+}

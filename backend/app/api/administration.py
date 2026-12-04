@@ -27,3 +27,9 @@ def read(account_id):
 def appoint(account_id):
     return success(administration.appoint(account_id, request.get_json(), has_query=bool(request.args)),
                    'ADMINISTRATOR_APPOINTED', '已任命为普通管理员，原账号和成员能力保留。')
+
+
+@administration_api.post('/<int:account_id>/demote')
+def demote(account_id):
+    return success(administration.demote(account_id, request.get_json(), has_query=bool(request.args)),
+                   'ADMINISTRATOR_DEMOTED', '已降为普通成员，管理权限立即收回；成员资格、原登录、资料和本人登记保留。')

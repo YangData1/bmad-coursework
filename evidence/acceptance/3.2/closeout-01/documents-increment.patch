@@ -1,0 +1,107 @@
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,9 @@
++# 当前：故事3.2已明确接受并done，累计19条149点
++
++A在逐AC最终验收汇总后明确“接受故事3.2”（D-218）。M01—M15及M13分段补查完成，原评审round-02已独立关闭R32-01，新增待修产品问题0项；首评需修改/open及全部失败、澄清、补查原件保留。原生/规格done，本故事13点，累计19条149点；第二轮接受9条81点，剩3.3一条13点，仍backlog且未开始。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及真实交接/归属周期/E1-R4余段/完整F7/最终全系统义务继续。实验A仍观察至北京时间2026-12-07 19:56:03，不提前结算。当前甲ID2 active/member、auth_version1、demotion_seq2，登记5/version1未结束；长资料ID4在补查明确任命后取消降级，仍admin/demotion_seq0，唯一head ID1/version1保持。虚构副本已停服、数据库保留；仅文档状态收口，源码/构建/规则/迁移/锁/Git索引保持。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不自动关闭史诗/冲刺/回顾。
++
++[接受决定](evidence/acceptance/3.2/acceptance-decision.json)、[接受收口](evidence/acceptance/3.2/closeout.md)、[逐AC原汇总](evidence/acceptance/3.2/manual-session-01/final-acceptance-summary.md)、[本人结果及差异](evidence/acceptance/3.2/manual-session-01/manual-results.md)、[原评审独立复验](evidence/reviews/3.2/round-02/report.md)。以下旧阶段段落及原交付材料保留历史，以本段和当前接受记录为准。
++
+ # 故事3.2首评R32-01修复自检（待原评审独立复验）
+ 
+ 首评“需修改”及R32-01 open保持。本次仅修复旧提醒ack持续悬挂阻塞新核实后确认/关闭和免密码继续：在途ack绑定既有身份operation及本次对象，同次防重复，旧响应/旧finally隔离；不自动重放。后端/协议/数据库/角色与登录版本/规则/锁不变，产品仅改auth.js。
+--- a/_bmad-output/implementation-artifacts/epic-3-context.md
++++ b/_bmad-output/implementation-artifacts/epic-3-context.md
+@@ -46,3 +46,12 @@
+ 真实任命段完成：甲原member会话取得admin并实际审核/清单管理、保留本人登记边界；head仍原唯一ID1/version1。人工误用主管窗口/全局登记编号口述反向及补查原样保留，最终甲登记7、主管登记6，虚构副本停止。正式降级/交接、真实角色/归属周期、E1-R4余段及完整F7/全系统义务仍后续；Git六项/D22-01、O26-01、R1—R3和实验A原观察截止保持。
+ 
+ 当前入口：[接受收口](../../evidence/acceptance/3.1/closeout.md)、[接受决定](../../evidence/acceptance/3.1/acceptance-decision.json)、[原最终汇总](../../evidence/acceptance/3.1/manual-session-01/final-acceptance-summary.md)。
++
++
++## 当前接受状态（2026-12-04，D-218；接续前述历史）
++
++A在逐AC最终验收汇总后明确“接受故事3.2”（D-218）。M01—M15及M13分段补查完成，原评审round-02已独立关闭R32-01，新增待修产品问题0项；首评需修改/open及全部失败、澄清、补查原件保留。原生/规格done，本故事13点，累计19条149点；第二轮接受9条81点，剩3.3一条13点，仍backlog且未开始。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及真实交接/归属周期/E1-R4余段/完整F7/最终全系统义务继续。实验A仍观察至北京时间2026-12-07 19:56:03，不提前结算。当前甲ID2 active/member、auth_version1、demotion_seq2，登记5/version1未结束；长资料ID4在补查明确任命后取消降级，仍admin/demotion_seq0，唯一head ID1/version1保持。虚构副本已停服、数据库保留；仅文档状态收口，源码/构建/规则/迁移/锁/Git索引保持。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不自动关闭史诗/冲刺/回顾。
++
++E1-R4任命和降级真实联动已完成适用验收；真实head交接及归属周期仍留3.3，本次接受不自动授权3.3。
++
++[接受收口](../../evidence/acceptance/3.2/closeout.md)、[接受决定](../../evidence/acceptance/3.2/acceptance-decision.json)。
+--- a/_bmad-output/implementation-artifacts/spec-3-2-demote-administrator.md
++++ b/_bmad-output/implementation-artifacts/spec-3-2-demote-administrator.md
+@@ -2,7 +2,7 @@
+ title: '3.2 降级管理员并立即收回管理权，保留成员能力'
+ type: 'feature'
+ created: '2026-12-04'
+-status: 'in-review'
++status: 'done'
+ route: 'dispatch'
+ review_loop_iteration: 0
+ story_key: '3-2-降级管理员并立即收回管理权-保留成员能力'
+@@ -127,3 +127,10 @@
+ 修前原模型和两模式Edge复现，新增10项红测保留；首修后补核实防双击另有10通过/1失败并修正，最终原572+新增11共583前端/构建通过。最终两模式新DOM各9组证明旧Promise仍悬挂即可完成新确认/关闭，覆盖晚成功/失败、新旧先后、防重复/旧finally及焦点；原降级流程各16组/重启和密码重置两模式/重启通过。后端同字节复用原首评真实999全量，本次未重跑，不改写原开发995/64/去重999口径。
+ 
+ 修复只做开发自检，不自行关闭R32-01；原首评需修改/open和原410开发证据均原字节保持。最新完整故事/修复增量/原字节指纹见[修复交付](../../evidence/reviews/3.2/fix-001/delivery/manifest.json)，[修复报告](../../evidence/reviews/3.2/fix-001/report.md)与[交回原评审复验](../../evidence/reviews/3.2/fix-001/recheck-request.md)。新人工副本匹配最终构建/源码、未任命降级、预检不改库且已停服；人工0/15/接受空。继续review/in-review、18条136点、3.3 backlog，Git六项/D22-01/O26-01/R1—R3和实验A原截止保持；无Git暂存提交推送、子agent、个人库/凭据/真实邮件/AutoDL操作。
++
++
++## 正式接受收口（2026-12-04，D-218）
++
++A在逐AC最终验收汇总后明确“接受故事3.2”（D-218）。M01—M15及M13分段补查完成，原评审round-02已独立关闭R32-01，新增待修产品问题0项；首评需修改/open及全部失败、澄清、补查原件保留。原生/规格done，本故事13点，累计19条149点；第二轮接受9条81点，剩3.3一条13点，仍backlog且未开始。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及真实交接/归属周期/E1-R4余段/完整F7/最终全系统义务继续。实验A仍观察至北京时间2026-12-07 19:56:03，不提前结算。当前甲ID2 active/member、auth_version1、demotion_seq2，登记5/version1未结束；长资料ID4在补查明确任命后取消降级，仍admin/demotion_seq0，唯一head ID1/version1保持。虚构副本已停服、数据库保留；仅文档状态收口，源码/构建/规则/迁移/锁/Git索引保持。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不自动关闭史诗/冲刺/回顾。
++
++[接受决定](../../evidence/acceptance/3.2/acceptance-decision.json)、[收口](../../evidence/acceptance/3.2/closeout.md)、[完整逐AC汇总](../../evidence/acceptance/3.2/manual-session-01/final-acceptance-summary.md)。冻结规格意图保持原字节；以上开发/修复阶段review、人工空及问题open为当时历史，不回写。
+--- a/_bmad-output/implementation-artifacts/sprint-status.yaml
++++ b/_bmad-output/implementation-artifacts/sprint-status.yaml
+@@ -36,7 +36,7 @@
+ # Project instructions require sequential work and human acceptance before done.
+ 
+ generated: "11-22-2026 17:51"
+-last_updated: "12-04-2026 16:18"
++last_updated: "12-04-2026 18:22"
+ # 跟踪字段按原生工具使用北京时间；精确结束代理2026-11-30T23:25:25+08:00见首轮closeout。
+ project: "软件工程项目"
+ project_key: "NOKEY"
+@@ -69,7 +69,7 @@
+ 
+   epic-3: in-progress
+   3-1-任命有效成员为管理员并分担管理工作: done
+-  3-2-降级管理员并立即收回管理权-保留成员能力: review
++  3-2-降级管理员并立即收回管理权-保留成员能力: done
+   3-3-向现有有效管理员移交唯一主管理员职责: backlog
+   epic-3-retrospective: optional
+ 
+@@ -186,3 +186,7 @@
+ # 前端583/构建、新ack两模式各9组、原降级各16组/重启及密码回归通过；后端同字节复用首评999，本轮未重跑。
+ # 原Git六项/D22-01、O26-01、R1—R3/实验A原截止及后续义务保持；无Git暂存提交推送。
+ # 证据evidence/reviews/3.2/fix-001/report.md及recheck-request.md。
++
++# 2026-12-04 D-218：3.2本人15/15及M13补查、原评审关闭R32-01、最终汇总后明确接受，done。
++# 累计19条149点，第二轮9条81点；只剩3.3/13点backlog。史诗/回顾/冲刺未关闭。
++# Git六项/D22-01/O26-01/R1—R3和未来交接/全系统义务保持；实验A至2026-12-07 19:56:03 +08:00继续观察。
+--- a/decision-log.md
++++ b/decision-log.md
+@@ -1963,3 +1963,12 @@
+ - **结果边界**：修前模型/两模式真实Edge复现和10项红测保留；补核实防双击另一次10通过/1失败修正后，最终前端583/构建、两模式新DOM各9组、原降级各16组/重启及密码重置两模式/重启通过。仅开发修复自检，R32-01仍open待原评审决定，不回改首评需修改。首评实际后端999全量同字节复用，本次未重跑，开发995/64/去重999/仅收集原口径保持。
+ - **状态与义务**：review/in-review、本人0/15/接受空，累计18条136点；新人工副本机器预检后停服，未任命/降级，原副本保留。Git六项/D22-01、O26-01原因未明、R1—R3及后续交接/全系统义务继续，实验A至2026-12-07T19:56:03+08:00不提前结算。无规则/迁移/锁或Git索引变化，不暂存提交推送，不启动子agent，不读写个人库/凭据/真实邮件/AutoDL，不开始3.3。
+ - **证据**：evidence/reviews/3.2/fix-001/report.md、delivery/manifest.json与recheck-request.md；原round-01和原acceptance/3.2全部失败/结果原字节保持。
++
++
++## D-218 2026-12-04 A明确接受故事3.2
++
++- **用户原话**：“接受故事3.2”；在15项本人操作及M13必要补查、逐AC最终验收汇总展示后明确接受，未另述理由。
++- **时刻**：接受后首次显式时钟工具观测`2026-12-04T18:18:32+08:00`，仅为接受记录代理；不是消息/点击精确时刻或工时。
++- **结果及边界**：A在逐AC最终验收汇总后明确“接受故事3.2”（D-218）。M01—M15及M13分段补查完成，原评审round-02已独立关闭R32-01，新增待修产品问题0项；首评需修改/open及全部失败、澄清、补查原件保留。原生/规格done，本故事13点，累计19条149点；第二轮接受9条81点，剩3.3一条13点，仍backlog且未开始。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及真实交接/归属周期/E1-R4余段/完整F7/最终全系统义务继续。实验A仍观察至北京时间2026-12-07 19:56:03，不提前结算。当前甲ID2 active/member、auth_version1、demotion_seq2，登记5/version1未结束；长资料ID4在补查明确任命后取消降级，仍admin/demotion_seq0，唯一head ID1/version1保持。虚构副本已停服、数据库保留；仅文档状态收口，源码/构建/规则/迁移/锁/Git索引保持。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不自动关闭史诗/冲刺/回顾。
++- **证据**：[接受决定](evidence/acceptance/3.2/acceptance-decision.json)、[接受收口](evidence/acceptance/3.2/closeout.md)、[逐AC原汇总](evidence/acceptance/3.2/manual-session-01/final-acceptance-summary.md)、[本人结果及差异](evidence/acceptance/3.2/manual-session-01/manual-results.md)、[原评审独立复验](evidence/reviews/3.2/round-02/report.md)。等待接受/null及原失败记录不回填，本次决定另存。
++- **真实性**：本次仅文档状态收口及指纹/停服核对，不重跑同字节测试。开发995全套/64专项/去重999与最终999仅收集、首评实际999全量、第二轮同字节复用分别保留。复验前端583/构建、两模式Edge/重启及精确悬挂/改密证据沿原报告；普通人工点击不冒称时序竞争，缺测CSS尺寸/工时不补造；接受不等同全系统、教师门禁或外部价值。
+--- a/evidence/sprints/sprint-2/progress.md
++++ b/evidence/sprints/sprint-2/progress.md
+@@ -205,3 +205,12 @@
+ 继续review/in-review、原问题open待原评审独立复验，A本人0/15/接受空，累计18条136点；第二轮已接受8条68点、余3.2/3.3两条26点不变。新人工副本源码/构建及前置匹配，预检无业务变化、未任命/降级且已停服，旧库保留。R1—R3按三项一批、验收前版本/角色准备、同目录回原评审聊天独立复验再返回开发落实，效果不代填。
+ 
+ Git六项/D22-01、O26-01 root-cause-unknown和未来交接/E1-R4/全系统义务保持；实验A至北京时间2026-12-07 19:56:03不提前结算，无子agent/Git暂存提交推送/个人库或凭据/真实邮件/AutoDL，不开始3.3或关闭史诗/冲刺。最新入口[修复报告](../../reviews/3.2/fix-001/report.md)、[复验请求](../../reviews/3.2/fix-001/recheck-request.md)。
++
++
++## 2026-12-04 故事3.2明确接受并done（D-218）
++
++A在逐AC最终验收汇总后明确“接受故事3.2”（D-218）。M01—M15及M13分段补查完成，原评审round-02已独立关闭R32-01，新增待修产品问题0项；首评需修改/open及全部失败、澄清、补查原件保留。原生/规格done，本故事13点，累计19条149点；第二轮接受9条81点，剩3.3一条13点，仍backlog且未开始。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及真实交接/归属周期/E1-R4余段/完整F7/最终全系统义务继续。实验A仍观察至北京时间2026-12-07 19:56:03，不提前结算。当前甲ID2 active/member、auth_version1、demotion_seq2，登记5/version1未结束；长资料ID4在补查明确任命后取消降级，仍admin/demotion_seq0，唯一head ID1/version1保持。虚构副本已停服、数据库保留；仅文档状态收口，源码/构建/规则/迁移/锁/Git索引保持。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不自动关闭史诗/冲刺/回顾。
++
++第二轮10条94点已接受9条81点；累计19/20条149/162点，剩3.3/13点。首轮10条68点不重算，不据点数推工时/容量或自动开始交接。R1—R3按三项一批、版本/角色前置、独立复验和返回落实；M13确有澄清补查，不代评满意度/零重复或关闭改进行动。
++
++接受后首次显式时钟观测`2026-12-04T18:18:32+08:00`，非消息精确时刻。[接受决定](../../acceptance/3.2/acceptance-decision.json)、[收口](../../acceptance/3.2/closeout.md)、[逐AC原汇总](../../acceptance/3.2/manual-session-01/final-acceptance-summary.md)。原开发995/64/仅收集999、首评实际999全量及复验同字节复用不改写；本次不重跑产品套件。

@@ -46,3 +46,12 @@
 真实任命段完成：甲原member会话取得admin并实际审核/清单管理、保留本人登记边界；head仍原唯一ID1/version1。人工误用主管窗口/全局登记编号口述反向及补查原样保留，最终甲登记7、主管登记6，虚构副本停止。正式降级/交接、真实角色/归属周期、E1-R4余段及完整F7/全系统义务仍后续；Git六项/D22-01、O26-01、R1—R3和实验A原观察截止保持。
 
 当前入口：[接受收口](../../evidence/acceptance/3.1/closeout.md)、[接受决定](../../evidence/acceptance/3.1/acceptance-decision.json)、[原最终汇总](../../evidence/acceptance/3.1/manual-session-01/final-acceptance-summary.md)。
+
+
+## 当前接受状态（2026-12-04，D-218；接续前述历史）
+
+A在逐AC最终验收汇总后明确“接受故事3.2”（D-218）。M01—M15及M13分段补查完成，原评审round-02已独立关闭R32-01，新增待修产品问题0项；首评需修改/open及全部失败、澄清、补查原件保留。原生/规格done，本故事13点，累计19条149点；第二轮接受9条81点，剩3.3一条13点，仍backlog且未开始。Git六项未执行、D22-01 medium/defer/open、O26-01 open/root-cause-unknown、R1—R3 in-progress及真实交接/归属周期/E1-R4余段/完整F7/最终全系统义务继续。实验A仍观察至北京时间2026-12-07 19:56:03，不提前结算。当前甲ID2 active/member、auth_version1、demotion_seq2，登记5/version1未结束；长资料ID4在补查明确任命后取消降级，仍admin/demotion_seq0，唯一head ID1/version1保持。虚构副本已停服、数据库保留；仅文档状态收口，源码/构建/规则/迁移/锁/Git索引保持。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不自动关闭史诗/冲刺/回顾。
+
+E1-R4任命和降级真实联动已完成适用验收；真实head交接及归属周期仍留3.3，本次接受不自动授权3.3。
+
+[接受收口](../../evidence/acceptance/3.2/closeout.md)、[接受决定](../../evidence/acceptance/3.2/acceptance-decision.json)。

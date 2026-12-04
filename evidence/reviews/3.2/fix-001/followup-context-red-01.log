@@ -1,0 +1,40 @@
+✔ R32-01 management_demoted旧ack晚success/old-first：悬挂时新核实可确认，同次防重复且旧finally不解新忙碌 (1.9988ms)
+✔ R32-01 membership_revoked旧ack晚success/old-first：悬挂时新核实可确认，同次防重复且旧finally不解新忙碌 (0.256ms)
+✔ R32-01 management_demoted旧ack晚success/fresh-first：悬挂时新核实可确认，同次防重复且旧finally不解新忙碌 (0.2068ms)
+✔ R32-01 membership_revoked旧ack晚success/fresh-first：悬挂时新核实可确认，同次防重复且旧finally不解新忙碌 (0.1778ms)
+✔ R32-01 management_demoted旧ack晚failure/old-first：悬挂时新核实可确认，同次防重复且旧finally不解新忙碌 (0.2515ms)
+✔ R32-01 membership_revoked旧ack晚failure/old-first：悬挂时新核实可确认，同次防重复且旧finally不解新忙碌 (0.1501ms)
+✔ R32-01 management_demoted旧ack晚failure/fresh-first：悬挂时新核实可确认，同次防重复且旧finally不解新忙碌 (0.2734ms)
+✔ R32-01 membership_revoked旧ack晚failure/fresh-first：悬挂时新核实可确认，同次防重复且旧finally不解新忙碌 (0.135ms)
+✔ R32-01同一提醒快照重新核实也可手动确认，旧请求不依赖网络结束 (0.1764ms)
+✔ R32-01旧ack跨身份核实失败与恢复不阻塞；新失败只解除自己的标记可人工再试 (0.3545ms)
+✖ R32-01本次ack自己的补核实仍防重复，不把双击写成身份错误 (3.9896ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.3899
+
+✖ failing tests:
+
+test at frontend\tests\auth-notice-pending.test.js:60:1
+✖ R32-01本次ack自己的补核实仍防重复，不把双击写成身份错误 (3.9896ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '未能核实当前身份，请先核对后再确认提醒。'
+  - ''
+  
+      at TestContext.<anonymous> (file:///D:/UserData/Documents/ChatGPT/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE/frontend/tests/auth-notice-pending.test.js:65:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '未能核实当前身份，请先核对后再确认提醒。',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

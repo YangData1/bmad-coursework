@@ -1,0 +1,191 @@
+{
+  "observed_at": "2026-12-04T17:23:44.053435+08:00",
+  "passed": true,
+  "baseline": "323820e704002d5b372215d0295cd0c61606a21c",
+  "branch": "main",
+  "issue": "R32-01",
+  "issue_status": "open，开发修复自检通过待原评审独立复验",
+  "independently_closed": false,
+  "first_review_preserved": true,
+  "protected_files": 600,
+  "protected_unchanged": true,
+  "index_unchanged": true,
+  "index_sha256": "d4ac459df101a3643aa1b6964df42234109727f66fb314059a39c86779315564",
+  "staged_files": [],
+  "frozen_intent_unchanged": true,
+  "complete_story_source_files": 27,
+  "fix_source_files": 6,
+  "fix_document_files": 5,
+  "all_four_patches_rebuilt": true,
+  "frontend_actual_passed": 583,
+  "frontend_new_tests": 11,
+  "backend_executed_this_fix": false,
+  "backend_reused_independent_run": 999,
+  "git_tests_unexecuted": 6,
+  "original_development_counts_preserved": "995全套+64专项去重999，999最终仅收集；首评另实际999全量",
+  "before_model_and_two_modes_reproduced": true,
+  "before_new_tests_failed": 10,
+  "intermediate_red": "10通过/1失败；自己的补核实防双击边界",
+  "actual_edge_modes": 2,
+  "ack_edge_checks_per_mode": 9,
+  "original_demotion_checks_per_mode": 16,
+  "original_restart_modes": 2,
+  "password_reset_regression_modes": 2,
+  "manual_stopped": true,
+  "manual_current_source_and_build": true,
+  "human_checks": 0,
+  "human_checks_total": 15,
+  "human_acceptance": null,
+  "story": "review",
+  "spec": "in-review",
+  "next_story": "backlog",
+  "accepted_stories": 18,
+  "accepted_points": 136,
+  "experiment_observation_deadline": "2026-12-07T19:56:03+08:00",
+  "diff_check_exit": 0,
+  "commands": {
+    "before-model-01": {
+      "command": [
+        "node",
+        "evidence/reviews/3.2/round-01/notice-pending-probe.mjs"
+      ],
+      "started_at": "2026-12-04T17:09:15.707282+08:00",
+      "ended_at": "2026-12-04T17:09:15.844436+08:00",
+      "returncode": 0,
+      "baseline": "323820e704002d5b372215d0295cd0c61606a21c"
+    },
+    "before-edge-01": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_demotion_notice_ack_runtime.py",
+        "--probe",
+        "evidence/reviews/3.2/round-01/notice-pending-edge.mjs",
+        "--output",
+        "evidence/reviews/3.2/fix-001/before-edge-01"
+      ],
+      "started_at": "2026-12-04T17:09:16.580479+08:00",
+      "ended_at": "2026-12-04T17:09:35.433873+08:00",
+      "returncode": 0,
+      "baseline": "323820e704002d5b372215d0295cd0c61606a21c"
+    },
+    "before-tests-01": {
+      "command": [
+        "node",
+        "--test",
+        "frontend/tests/auth-notice-pending.test.js"
+      ],
+      "started_at": "2026-12-04T17:10:40.050907+08:00",
+      "ended_at": "2026-12-04T17:10:40.244506+08:00",
+      "returncode": 1,
+      "baseline": "323820e704002d5b372215d0295cd0c61606a21c"
+    },
+    "followup-context-red-01": {
+      "command": [
+        "node",
+        "--test",
+        "frontend/tests/auth-notice-pending.test.js"
+      ],
+      "started_at": "2026-12-04T17:13:47.634541+08:00",
+      "ended_at": "2026-12-04T17:13:47.878484+08:00",
+      "returncode": 1,
+      "baseline": "323820e704002d5b372215d0295cd0c61606a21c"
+    },
+    "frontend-final-02": {
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "test"
+      ],
+      "started_at": "2026-12-04T17:13:48.584540+08:00",
+      "ended_at": "2026-12-04T17:13:50.466024+08:00",
+      "returncode": 0,
+      "baseline": "323820e704002d5b372215d0295cd0c61606a21c"
+    },
+    "build-final-02": {
+      "command": [
+        "D:\\nodejs\\npm.cmd",
+        "--prefix",
+        "frontend",
+        "run",
+        "build"
+      ],
+      "started_at": "2026-12-04T17:13:51.116627+08:00",
+      "ended_at": "2026-12-04T17:13:52.163030+08:00",
+      "returncode": 0,
+      "baseline": "323820e704002d5b372215d0295cd0c61606a21c"
+    },
+    "ack-edge-final-02": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_demotion_notice_ack_runtime.py",
+        "--output",
+        "evidence/reviews/3.2/fix-001/ack-edge-final-02"
+      ],
+      "started_at": "2026-12-04T17:14:27.762341+08:00",
+      "ended_at": "2026-12-04T17:15:02.134041+08:00",
+      "returncode": 0,
+      "baseline": "323820e704002d5b372215d0295cd0c61606a21c"
+    },
+    "runtime-final-02": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_administration_demotion_runtime.py",
+        "--output",
+        "evidence/reviews/3.2/fix-001/runtime-final-02"
+      ],
+      "started_at": "2026-12-04T17:15:31.879569+08:00",
+      "ended_at": "2026-12-04T17:16:20.872128+08:00",
+      "returncode": 0,
+      "baseline": "323820e704002d5b372215d0295cd0c61606a21c"
+    },
+    "password-regression-01": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/verify_password_reset_runtime.py",
+        "--output",
+        "evidence/reviews/3.2/fix-001/password-regression-01"
+      ],
+      "started_at": "2026-12-04T17:16:24.913036+08:00",
+      "ended_at": "2026-12-04T17:17:03.135816+08:00",
+      "returncode": 0,
+      "baseline": "323820e704002d5b372215d0295cd0c61606a21c"
+    },
+    "manual-prepare-01": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/administration_demotion_manual.py",
+        "prepare"
+      ],
+      "started_at": "2026-12-04T17:18:37.164046+08:00",
+      "ended_at": "2026-12-04T17:18:40.834806+08:00",
+      "returncode": 0,
+      "baseline": "323820e704002d5b372215d0295cd0c61606a21c"
+    },
+    "manual-start-01": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/administration_demotion_manual.py",
+        "start"
+      ],
+      "started_at": "2026-12-04T17:18:41.562650+08:00",
+      "ended_at": "2026-12-04T17:18:42.858249+08:00",
+      "returncode": 0,
+      "baseline": "323820e704002d5b372215d0295cd0c61606a21c"
+    },
+    "manual-stop-01": {
+      "command": [
+        "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+        "scripts/administration_demotion_manual.py",
+        "stop"
+      ],
+      "started_at": "2026-12-04T17:18:47.838285+08:00",
+      "ended_at": "2026-12-04T17:18:49.331510+08:00",
+      "returncode": 0,
+      "baseline": "323820e704002d5b372215d0295cd0c61606a21c"
+    }
+  },
+  "source_patch_sha256": "9df0619111f1c1eb55d9632a9c2c068d22752c2e3fb3ec524dc4cedc31d6b25a",
+  "documents_patch_sha256": "aea8581eed4b8c98ae14805823cb40b56c93464e79d40b87ad88dc764ded04c1",
+  "fix_patch_sha256": "12dc400cdb1ac17a41cb9f0d7f0ee2d805b9c8dec450f2758f27238bfaaa4aae"
+}

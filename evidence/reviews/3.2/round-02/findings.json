@@ -1,0 +1,57 @@
+{
+  "story": "3.2",
+  "baseline": "323820e704002d5b372215d0295cd0c61606a21c",
+  "branch": "main",
+  "review_type": "原首评聊天独立复验，顺序执行，无子agent，未参与修复",
+  "verdict": "通过，有保留项",
+  "first_review_verdict": "需修改，原件保持",
+  "findings": [
+    {
+      "id": "R32-01",
+      "priority": 2,
+      "severity": "medium",
+      "triage": "patch",
+      "previous_status": "open",
+      "status": "closed",
+      "independently_closed": true,
+      "fixed_by_this_review": false,
+      "file": "frontend/src/auth.js",
+      "line": 117,
+      "closure_basis": [
+        "修复仅改变前端ack在途标记；操作代次约束同次防重复，新核实后可确认；旧finally按对象身份清理，不解除新ack。自己的补核实仍属于本次确认。",
+        "原模型及原两模式DOM场景重跑，新确认在旧ack尚未释放时完成；旧响应晚回不倒退。原探针保留，仅新副本按修后预期调整断言，并保存该调整差异。",
+        "最终前端583通过，含11项新增悬挂回归；两模式各9组实际DOM，确认/关闭、同次防重复、晚成功/失败、新旧完成两序、同快照重核实及旧请求未送达路径通过。",
+        "独立新增8项模型边界覆盖改密/撤销/再任admin/换本人身份及旧响应成功失败；两模式实际改密时旧降级ack仍悬挂，正确留新密码登录，不允许免密码继续或恢复共享导航。",
+        "两模式原降级各16组及各自重启、密码重置两模式及重启均通过；成员共享/本人登记保持，管理收权与焦点保护保持。"
+      ],
+      "evidence": [
+        "scope-audit.json",
+        "final-scope-audit.json",
+        "original-model-01.log",
+        "original-edge-01/results.json",
+        "frontend-01.log",
+        "ack-matrix-01/results.json",
+        "identity-boundary-01.log",
+        "reset-pending-edge-01/results.json",
+        "demotion-runtime-01/results.json",
+        "password-regression-01/results.json"
+      ]
+    }
+  ],
+  "new_findings": [],
+  "existing_deferred": [
+    {"id": "D22-01", "severity": "medium", "triage": "defer", "status": "open", "git_six_executed": false}
+  ],
+  "existing_observations": [
+    {"id": "O26-01", "status": "open", "root_cause": "unknown", "closed_by_this_review": false}
+  ],
+  "backend_executed_this_round": false,
+  "backend_evidence_reused": "../round-01/backend-all-01.log: 999 passed，核对113份后端文件及执行前指纹保持",
+  "human_acceptance": null,
+  "story": "review",
+  "spec": "in-review",
+  "next_story": "backlog",
+  "accepted_stories": 18,
+  "accepted_points": 136,
+  "experiment_observation_deadline": "2026-12-07T19:56:03+08:00"
+}

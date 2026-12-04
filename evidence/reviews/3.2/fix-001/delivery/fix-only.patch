@@ -1,0 +1,348 @@
+diff --git a/frontend/src/auth.js b/frontend/src/auth.js
+--- a/frontend/src/auth.js
++++ b/frontend/src/auth.js
+@@ -15,7 +15,7 @@
+   const state = reactive({ status: 'idle', account: null, permissions: null, error: '',
+     notice: '', fields: {}, busy: false, uncertain: false, identityNotice: '', noticeSnapshot: '' })
+   let operation = 0
+-  let acknowledging = false
++  let acknowledging = null
+   let acknowledgedFrom = -1, acknowledgedAt = -1
+   let pendingVerification = false
+   function clear() { state.account = null; state.permissions = null }
+@@ -114,7 +114,7 @@
+     ++operation; invalidate(); clear(); state.status = 'checking'
+   }
+   async function acknowledge() {
+-    if (state.busy || acknowledging) return false
++    if (state.busy || acknowledging?.operation === operation) return false
+     const action = operation
+     if (state.status === 'checking' || state.status === 'error') {
+       state.error = '未能核实当前身份，请先核对后再确认提醒。'
+@@ -133,12 +133,16 @@
+     if (state.status === 'authenticated') {
+       const run = operation, snapshot = state.noticeSnapshot, notice = state.identityNotice
+       if (!snapshot || !notice) return false
+-      acknowledging = true
++      // 只阻止本次已核实身份下的重复确认；新核实不等待旧网络Promise结束。
++      const acknowledgement = { operation: run }
++      acknowledging = acknowledgement
+       try {
+         await send('/api/auth/notices/ack', { method: 'POST', body: { notice_snapshot: snapshot } })
+         if (run !== operation) return false
+         // ack返回可能早于另一角色周期；只以新的context决定当前身份/提醒。
+-        if (!(await readContext())) return false
++        const checking = readContext()
++        acknowledgement.operation = operation
++        if (!(await checking)) return false
+         if (state.identityNotice) return false
+         acknowledgedFrom = run; acknowledgedAt = operation
+         return true
+@@ -153,7 +157,7 @@
+         state.error = '未能确认身份提醒，请核对当前登录状态后重试。'
+         return false
+       }
+-      finally { acknowledging = false }
++      finally { if (acknowledging === acknowledgement) acknowledging = null }
+     }
+     state.identityNotice = ''
+     acknowledgedFrom = action; acknowledgedAt = operation
+diff --git a/frontend/tests/auth-notice-pending.test.js b/frontend/tests/auth-notice-pending.test.js
+--- /dev/null
++++ b/frontend/tests/auth-notice-pending.test.js
+@@ -0,0 +1,67 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { createAuth } from '../src/auth.js'
++import { ApiError } from '../src/api.js'
++const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {resolve,reject,promise}}
++const identity=(snapshot='signed-1',kind='management_demoted')=>({account:{account_id:2,role:'member'},permissions:{own_account:true,shared:kind!=='membership_revoked',management:false},identity_notice:snapshot?kind:'',identity_notice_snapshot:snapshot})
++function harness(){
++  const old=deferred(),fresh=deferred(),writes=[];let current=identity()
++  const auth=createAuth(async(url,o)=>{if(!o)return current;writes.push(o.body.notice_snapshot);return writes.length===1?old.promise:fresh.promise},()=>{})
++  return {auth,old,fresh,writes,set(value){current=value}}
++}
++
++for(const outcome of ['success','failure'])for(const order of ['old-first','fresh-first'])for(const kind of ['management_demoted','membership_revoked']){
++  test(`R32-01 ${kind}旧ack晚${outcome}/${order}：悬挂时新核实可确认，同次防重复且旧finally不解新忙碌`,async()=>{
++    const h=harness();h.set(identity('signed-1',kind));await h.auth.check()
++    const old=h.auth.acknowledge(),oldFocus=h.auth.captureNoticeAction()
++    assert.equal(await h.auth.acknowledge(),false);assert.deepEqual(h.writes,['signed-1'])
++    h.set(identity('signed-2',kind));h.auth.suspend();await h.auth.check()
++    assert.deepEqual(h.writes,['signed-1'],'新核实不能自动重放ack')
++    const fresh=h.auth.acknowledge(),freshFocus=h.auth.captureNoticeAction()
++    assert.deepEqual(h.writes,['signed-1','signed-2'],'旧Promise仍悬挂时已发送新快照')
++    const settleOld=async()=>{
++      if(outcome==='success')h.old.resolve(identity('',kind));else h.old.reject(new ApiError('旧结果未明','NETWORK_UNKNOWN'))
++      assert.equal(await old,false);assert.equal(oldFocus(),false)
++    }
++    if(order==='old-first'){
++      await settleOld();assert.equal(h.auth.state.noticeSnapshot,'signed-2')
++      assert.equal(await h.auth.acknowledge(),false,'旧finally不得解除新ack防重复')
++      assert.equal(h.writes.length,2)
++    }
++    h.set(identity('',kind));h.fresh.resolve(identity('',kind));assert.equal(await fresh,true)
++    assert.equal(freshFocus(),true);assert.equal(h.auth.state.identityNotice,'');assert.equal(h.auth.state.error,'')
++    if(order==='fresh-first')await settleOld()
++    assert.equal(freshFocus(),true);assert.equal(h.auth.state.identityNotice,'');assert.equal(h.auth.state.status,'authenticated')
++    assert.equal(h.auth.state.error,'');assert.equal(h.writes.length,2)
++  })
++}
++
++test('R32-01同一提醒快照重新核实也可手动确认，旧请求不依赖网络结束',async()=>{
++  const h=harness();await h.auth.check();const old=h.auth.acknowledge()
++  await h.auth.check();const fresh=h.auth.acknowledge();assert.deepEqual(h.writes,['signed-1','signed-1'])
++  h.set(identity(''));h.fresh.resolve(identity(''));assert.equal(await fresh,true)
++  h.old.resolve(identity(''));assert.equal(await old,false)
++})
++
++test('R32-01旧ack跨身份核实失败与恢复不阻塞；新失败只解除自己的标记可人工再试',async()=>{
++  const old=deferred(),calls=[];let current=identity(),network=false,fail=true
++  const a=createAuth(async(url,o)=>{
++    if(!o){if(network)throw new ApiError('核实失败','NETWORK_UNKNOWN');return current}
++    calls.push(o.body.notice_snapshot);if(calls.length===1)return old.promise
++    if(fail)throw new ApiError('新确认失败','NETWORK_UNKNOWN');current=identity('');return current
++  },()=>{})
++  await a.check();const original=a.acknowledge();network=true;await a.check()
++  assert.equal(await a.acknowledge(),false);assert.equal(calls.length,1)
++  network=false;current=identity('signed-2');await a.check();assert.equal(await a.acknowledge(),false)
++  assert.deepEqual(calls,['signed-1','signed-2']);fail=false;assert.equal(await a.acknowledge(),true)
++  old.reject(new ApiError('旧确认晚失败','NETWORK_UNKNOWN'));assert.equal(await original,false);assert.equal(a.state.error,'')
++})
++
++test('R32-01本次ack自己的补核实仍防重复，不把双击写成身份错误',async()=>{
++  const context=deferred();let reads=0,writes=0
++  const a=createAuth(async(url,o)=>{if(o){writes++;return identity('')};return ++reads===1?identity():context.promise},()=>{})
++  await a.check();const ack=a.acknowledge();await new Promise(r=>setImmediate(r))
++  assert.equal(a.state.status,'checking');assert.equal(await a.acknowledge(),false)
++  assert.equal(a.state.error,'');assert.equal(writes,1)
++  context.resolve(identity(''));assert.equal(await ack,true);assert.equal(a.state.error,'')
++})
+diff --git a/scripts/capture_demotion_notice_ack_delivery.py b/scripts/capture_demotion_notice_ack_delivery.py
+--- /dev/null
++++ b/scripts/capture_demotion_notice_ack_delivery.py
+@@ -0,0 +1,63 @@
++"""R32-01修复：原证据原字节保护、完整3.2差异和修前增量；无Git写入或ZIP。"""
++from datetime import datetime,timezone,timedelta
++import difflib,hashlib,json,re,subprocess,sys,tempfile
++from pathlib import Path
++from verify_runtime import ROOT
++FIX=ROOT/'evidence/reviews/3.2/fix-001';OUT=FIX/'delivery'
++def git(*a):return subprocess.check_output(['git','-c','core.quotepath=false',*a],cwd=ROOT,stderr=subprocess.PIPE)
++def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
++def text(raw):return raw.decode('utf-8').replace('\r\n','\n').replace('\r','\n')
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');before=json.loads((FIX/'before-state.json').read_text(encoding='utf-8'))
++    assert git('rev-parse','HEAD').decode().strip()==before['head']
++    assert git('branch','--show-current').decode().strip()==before['branch']
++    index=Path(git('rev-parse','--git-path','index').decode().strip());index=index if index.is_absolute() else ROOT/index
++    assert sha(index)==before['git_index_sha256'] and not git('diff','--cached','--name-only').strip()
++    for name,digest in before['protected_files'].items():assert sha(ROOT/name)==digest,name
++    approval=json.loads((ROOT/'evidence/acceptance/3.2/spec-approval.json').read_text(encoding='utf-8'))
++    frozen=re.search(r'<frozen-after-approval[\s\S]*?</frozen-after-approval>',(ROOT/approval['spec']).read_text(encoding='utf-8')).group()
++    assert hashlib.sha256(frozen.encode()).hexdigest()==approval['frozen_block_sha256']
++    tracked=set(text(git('diff','--name-only',before['head'])).splitlines())
++    untracked=set(text(git('ls-files','--others','--exclude-standard')).splitlines());changed=tracked|untracked
++    sources=sorted(p for p in changed if p.startswith(('backend/','frontend/','scripts/')))
++    documents=sorted(p for p in changed if p in ['README.md','decision-log.md','evidence/sprints/sprint-2/progress.md'] or p.startswith('_bmad-output/implementation-artifacts/'))
++    fix_sources=[p for p in sources if sha(ROOT/p)!=before['source_fingerprints'].get(p)]
++    fix_documents=[p for p in documents if sha(ROOT/p)!=before['source_fingerprints'].get(p)]
++    def patch(paths,fix=False):
++        chunks=[]
++        for name in paths:
++            exists=name in (before['source_fingerprints'] if fix else tracked)
++            if fix and exists:
++                raw=(FIX/'before-source'/name).read_bytes();assert hashlib.sha256(raw).hexdigest()==before['source_fingerprints'][name]
++                old=text(raw)
++            else:old=text(git('show',before['head']+':'+name)) if exists else ''
++            chunks.append('diff --git a/'+name+' b/'+name+'\n')
++            chunks.extend(difflib.unified_diff(old.splitlines(keepends=True),text((ROOT/name).read_bytes()).splitlines(keepends=True),fromfile='a/'+name if exists else '/dev/null',tofile='b/'+name,n=3))
++        return ''.join(chunks)
++    OUT.mkdir(exist_ok=True)
++    outputs={'source.patch':patch(sources),'documents.patch':patch(documents),'fix-only.patch':patch(fix_sources,True),'fix-documents.patch':patch(fix_documents,True)}
++    for name,value in outputs.items():(OUT/name).write_text(value,encoding='utf-8',newline='\n')
++    with tempfile.NamedTemporaryFile(prefix='story-3-2-r32-fix-',suffix='.patch',delete=False) as stream:
++        stream.write((outputs['source.patch']+outputs['documents.patch']).encode());diff=stream.name
++    def entry(name):
++        p=ROOT/name;return dict(path=name,size=p.stat().st_size,sha256=sha(p))
++    all_sources=set(text(git('ls-files','-co','--exclude-standard','--','backend','frontend','scripts','pyproject.toml','uv.lock','.python-version','.gitattributes')).splitlines())
++    baseline=json.loads((ROOT/'evidence/acceptance/3.2/before-state.json').read_text(encoding='utf-8'))
++    manifest=dict(observed_at=datetime.now(timezone(timedelta(hours=8))).isoformat(),baseline=before['head'],head=before['head'],branch=before['branch'],
++        git_index_sha256=sha(index),git_index_unchanged=True,before_state_sha256=sha(FIX/'before-state.json'),
++        source_files=[entry(p) for p in sorted(all_sources) if (ROOT/p).is_file()],
++        build_files=[entry(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT/'frontend/dist').rglob('*')) if p.is_file()],
++        changes=[entry(p)|dict(new=p in untracked) for p in sources+documents],fix_sources=[entry(p) for p in fix_sources],fix_documents=[entry(p) for p in fix_documents],
++        patches={name:sha(OUT/name) for name in outputs},temp_complete_diff=diff,
++        preserved_prior_files=before['protected_files'],excluded_existing_untracked=baseline['exclusions'],
++        first_review='需修改',issue='R32-01',issue_status='open，开发修复待原评审独立复验',independent_issue_closure=False,human_acceptance=None,
++        format='完整差异含全部新增源码全文；修复增量相对已核对修前工作区；指纹按原字节；无Git暂存/ZIP或复制旧证据')
++    (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    entries=[entry(p.relative_to(ROOT).as_posix()) for p in sorted(FIX.rglob('*')) if p.is_file() and p!=OUT/'evidence-manifest.json']
++    (OUT/'evidence-manifest.json').write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(json.dumps(dict(sources=len(sources),fix_sources=len(fix_sources),fix_documents=len(fix_documents),complete_diff=diff,evidence_files=len(entries)),ensure_ascii=False))
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/run_demotion_notice_ack_check.py b/scripts/run_demotion_notice_ack_check.py
+--- /dev/null
++++ b/scripts/run_demotion_notice_ack_check.py
+@@ -0,0 +1,30 @@
++"""3.2顺序检查；清除外部配置并保存新日志与源码指纹，不覆盖历史。"""
++import argparse
++from datetime import datetime,timezone,timedelta
++import hashlib,json,shutil,subprocess,sys
++from verify_bootstrap_runtime import clean_env
++from verify_runtime import ROOT,flags
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8')
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('label');p.add_argument('command',nargs=argparse.REMAINDER);a=p.parse_args()
++    command=a.command[1:] if a.command[:1]==['--'] else a.command
++    output=ROOT/'evidence/reviews/3.2/fix-001';output.mkdir(parents=True,exist_ok=True)
++    log=output/(a.label+'.log');record=output/(a.label+'-command.json');assert not log.exists() and not record.exists(),'使用新label保留历史'
++    config=ROOT/'.analysis/demotion-notice-ack-fix-empty-npm-config';config.mkdir(parents=True,exist_ok=True)
++    for name in ['user.npmrc','global.npmrc']:(config/name).touch(exist_ok=True)
++    env=clean_env();env.update(NPM_CONFIG_USERCONFIG=str(config/'user.npmrc'),NPM_CONFIG_GLOBALCONFIG=str(config/'global.npmrc'),NPM_CONFIG_CACHE=str(config/'cache'))
++    if command[0]=='python':command[0]=sys.executable
++    elif command[0]=='npm':command[0]=shutil.which('npm.cmd')
++    sources=sorted(p for folder in ['backend/app','backend/tests','frontend/src','frontend/tests','scripts'] for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
++    sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
++    before={p.relative_to(ROOT).as_posix():sha(p) for p in sources}
++    now=lambda:datetime.now(timezone(timedelta(hours=8))).isoformat();start=now()
++    with log.open('w',encoding='utf-8') as stream:result=subprocess.run(command,cwd=ROOT,env=env,stdout=stream,stderr=subprocess.STDOUT,**flags())
++    record.write_text(json.dumps(dict(started_at=start,ended_at=now(),cwd=str(ROOT),command=command,returncode=result.returncode,
++        baseline=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),source_fingerprints=before),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(log.read_text(encoding='utf-8')[-5000:]);raise SystemExit(result.returncode)
++
++
++if __name__=='__main__':main()
+diff --git a/scripts/verify_demotion_notice_ack_edge.mjs b/scripts/verify_demotion_notice_ack_edge.mjs
+--- /dev/null
++++ b/scripts/verify_demotion_notice_ack_edge.mjs
+@@ -0,0 +1,82 @@
++// R32-01：旧ack继续悬挂时新提醒必须可操作，真实业务周期及真实DOM焦点。
++import {readFile,writeFile} from 'node:fs/promises'
++import path from 'node:path'
++import {open,until,expect,pause} from './usage_registration_edge_helpers.mjs'
++const [base,output,workspace]=process.argv.slice(2)
++expect(path.resolve(workspace).startsWith(path.resolve('.analysis/review-isolated-')),'只允许虚构副本')
++const login=JSON.parse(await readFile(path.join(workspace,'private-login.json'),'utf8'))
++const targets=JSON.parse(await readFile(path.join(workspace,'demotion-targets.json'),'utf8'))
++const [H,M]=targets.accounts,api='/api/management/administrators',checks=[]
++const head=await open(base,path.join(output,'head')),own=await open(base,path.join(output,'own'))
++async function role(kind){
++  const {target:t,head:h}=(await head.api(`${api}/${M.account_id}`)).body.data
++  const r=await head.api(`${api}/${M.account_id}/${kind}`,{expected_head_version:h.version,expected_revocation_seq:t.revocation_seq,expected_demotion_seq:t.demotion_seq,expected_membership_status:t.membership_status,expected_management_role:t.management_role})
++  expect(r.status===200,'真实角色操作：'+kind)
++}
++async function demotion(){await role('appoint');await role('demote')}
++const notice=()=>until(()=>own.evaluate("location.pathname==='/login' && !!document.querySelector('dialog[open]') && !!document.querySelector('a.navigation[href=\"/servers\"]')"))
++const click=action=>own.clickText(action==='continue'?'以普通成员身份继续':'关闭提醒')
++const metrics=()=>own.evaluate(`({path:location.pathname,posts:window.ackFix.posts,snapshots:window.ackFix.snapshots,dialog:!!document.querySelector('dialog[open]'),error:document.querySelector('dialog[open] [role=alert]')?.textContent||'',focus:document.activeElement.id||document.activeElement.textContent?.trim().slice(0,40)})`)
++async function install(outcome){
++  await own.evaluate(`window.ackRaw=window.fetch;window.ackFix={posts:0,snapshots:[],release:{},released:{}};window.fetch=async(...a)=>{
++    if(String(a[0])==='/api/auth/notices/ack'&&a[1]?.method==='POST'){
++      const c=window.ackFix,n=++c.posts;c.snapshots.push(JSON.parse(a[1].body).notice_snapshot);
++      const r=await window.ackRaw(...a);if(n<=2)return new Promise((resolve,reject)=>{c.release[n]=()=>{c.released[n]=true;if(n===1&&${JSON.stringify(outcome)}==='failure')reject(new TypeError('fictional old ack late failure'));else resolve(r)}});return r;
++    }return window.ackRaw(...a)}`)
++}
++async function settleFresh(action){
++  await own.evaluate('window.ackFix.release[2]()')
++  await until(()=>own.evaluate(action==='continue'?"location.pathname==='/servers' && !document.querySelector('dialog[open]')":"location.pathname==='/login' && !document.querySelector('dialog[open]')"))
++  expect((await own.api('/api/auth/context')).body.data.identity_notice===undefined,'当前所见提醒已确认')
++  expect((await own.api('/api/management/servers')).status===403,'仍无管理权')
++  expect((await own.api(`/api/servers/${targets.servers[0].id}`)).status===200,'成员读取仍许可')
++}
++try{
++  await head.login(H.login_name,login.password);await own.login(M.login_name,login.password)
++  const version=await head.call('Browser.getVersion')
++  for(const outcome of ['success','failure'])for(const order of ['old-first','fresh-first'])for(const action of ['continue','close']){
++    await demotion();await own.navigate('/servers');await notice();await install(outcome)
++    await click(action==='continue'?'close':'continue');await until(()=>own.evaluate('!!window.ackFix.release[1]'))
++    await demotion();await own.evaluate("window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'))")
++    await notice();await pause(80)
++    expect((await metrics()).posts===1,'核实不自动重放ack')
++    await click(action);await until(()=>own.evaluate('!!window.ackFix.release[2]'),'旧ack未结束时新ack未发出')
++    const pending=await metrics();expect(pending.posts===2&&pending.snapshots[0]!==pending.snapshots[1],'新核实快照立即发出且不同')
++    expect(!await own.evaluate('!!window.ackFix.released[1]'),'旧ack此时仍悬挂')
++    await click(action);await pause(80);expect((await metrics()).posts===2,'同次防重复')
++    if(order==='old-first'){
++      await own.evaluate("[...document.querySelectorAll('dialog button')].find(b=>b.textContent==='关闭提醒').focus()")
++      await own.key('Shift','ShiftLeft',16);const before=await metrics()
++      await own.evaluate('window.ackFix.release[1]()');await pause(140);const after=await metrics()
++      expect(after.focus===before.focus&&after.dialog&&after.posts===2,'旧响应不夺焦点、不清新提醒')
++      await click(action);await pause(80);expect((await metrics()).posts===2,'旧finally不得解除新ack忙碌')
++      await settleFresh(action)
++    }else{
++      await settleFresh(action)
++      await own.evaluate("const a=document.querySelector('a.navigation[href=\"/servers\"]');a.id='ack-fix-focus';a.focus()")
++      await own.key('Shift','ShiftLeft',16);const before=await metrics()
++      await own.evaluate('window.ackFix.release[1]()');await pause(140);const after=await metrics()
++      expect(after.path===before.path&&after.focus==='ack-fix-focus'&&!after.dialog&&after.posts===2,'晚旧收尾不影响已完成新操作/导航/焦点')
++    }
++    const final=await metrics();expect(final.posts===2,'只两次明确用户确认，无自动重放')
++    await own.evaluate('window.fetch=window.ackRaw')
++    checks.push({scenario:`${outcome}-${order}-${action}`,passed:true,new_action_before_old_settles:true,same_action_duplicate_blocked:true,old_finally_isolated:true,pending,final})
++    await own.screenshot(`ack-${outcome}-${order}-${action}`)
++  }
++  // 同次提醒再核实：第一次ack未发到服务器/结果不明，手动新确认仍可办理。
++  await demotion();await own.navigate('/servers');await notice()
++  await own.evaluate(`window.ackRaw=window.fetch;window.sameAck={posts:0};window.fetch=async(...a)=>{
++    if(String(a[0])==='/api/auth/notices/ack'&&a[1]?.method==='POST'&&++window.sameAck.posts===1)return new Promise((resolve,reject)=>window.sameAck.reject=()=>reject(new TypeError('fictional request never arrived')));
++    return window.ackRaw(...a)}`)
++  await click('continue');await until(()=>own.evaluate('!!window.sameAck.reject'))
++  await own.evaluate("window.dispatchEvent(new Event('focus'))");await notice();await pause(80)
++  await click('continue');await until(()=>own.evaluate("location.pathname==='/servers'"))
++  await own.evaluate('window.sameAck.reject()');await pause(100)
++  expect(await own.evaluate("window.sameAck.posts===2&&location.pathname==='/servers'&&!document.querySelector('dialog[open]')"),'同提醒重核实后可确认，未到达旧请求晚失败不倒退')
++  await own.evaluate('window.fetch=window.ackRaw')
++  checks.push({scenario:'same-snapshot-reverified-old-request-never-arrived',passed:true})
++  await writeFile(path.join(output,'results.json'),JSON.stringify({passed:true,version,checks,real_appointment_demotion:true,real_mail_attempts:0,human_acceptance:null},null,2)+'\n')
++  console.log(JSON.stringify({passed:true,checks:checks.length}))
++}catch(error){
++  await own.screenshot('failure');await writeFile(path.join(output,'failure.json'),JSON.stringify(await own.evaluate('({path:location.pathname,text:document.body.innerText})'),null,2));throw error
++}finally{await own.close();await head.close()}
+diff --git a/scripts/verify_demotion_notice_ack_runtime.py b/scripts/verify_demotion_notice_ack_runtime.py
+--- /dev/null
++++ b/scripts/verify_demotion_notice_ack_runtime.py
+@@ -0,0 +1,37 @@
++"""R32-01：新虚构副本，两模式真实Edge；原探针修前复现或修后矩阵。"""
++import argparse,json,shutil,sys
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from verify_runtime import ROOT,free_port,run,server,wait_url
++from verify_bootstrap_runtime import clean_env
++from verify_administration_demotion_runtime import prepare,state
++
++
++def main():
++    sys.stdout.reconfigure(encoding='utf-8');p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--output',required=True,type=Path)
++    p.add_argument('--probe',type=Path,default=ROOT/'scripts/verify_demotion_notice_ack_edge.mjs')
++    a=p.parse_args();out=a.output.resolve();out.mkdir(parents=True,exist_ok=False);results=[]
++    for mode in ['demo','development']:
++        local=out/mode;local.mkdir()
++        with TemporaryDirectory(prefix='review-isolated-notice-ack-fix-',dir=ROOT/'.analysis') as directory:
++            workspace=Path(directory)/'review-isolated-app';prepare(workspace,local);before=state(workspace)
++            env=clean_env();port=free_port()
++            cmd=[sys.executable,str(ROOT/'scripts/verify_administration_demotion_runtime.py'),'--serve','--workspace',str(workspace),'--mode',mode,'--port',str(port)]
++            def browser(base):run([shutil.which('node'),str(a.probe.resolve()),base,str(local),str(workspace)],ROOT,env,local,'edge')
++            with server(cmd,workspace,env,local/'normal.log'):
++                base=f'http://127.0.0.1:{port}';wait_url(base+'/api/system/status')
++                if mode=='development':
++                    vp=free_port();env['BACKEND_PORT']=str(port);base=f'http://127.0.0.1:{vp}'
++                    with server([shutil.which('npm.cmd'),'--prefix','frontend','run','dev','--','--port',str(vp)],ROOT,env,local/'vite.log'):
++                        wait_url(base);browser(base)
++                else:browser(base)
++            after=state(workspace)
++            for key in ['profiles','applications','head','servers','registrations']:assert after[key]==before[key],key
++            result=json.loads((local/'results.json').read_text(encoding='utf-8'))
++            results.append(dict(mode=mode,**result,head_and_business_unchanged=True))
++    (out/'results.json').write_text(json.dumps(dict(modes=results,probe=str(a.probe),personal_database_used=False,real_mail_attempts=0,human_acceptance=None,independent_issue_closure=False),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    print(json.dumps(dict(modes=len(results),checks=sum(len(r.get('checks',[])) for r in results),reproduced=all(r.get('reproduced') for r in results)),ensure_ascii=False))
++
++
++if __name__=='__main__':main()

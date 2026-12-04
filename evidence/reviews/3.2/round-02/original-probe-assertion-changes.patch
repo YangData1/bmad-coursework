@@ -1,0 +1,49 @@
+--- round-01/notice-pending-probe.mjs
++++ round-02/original-model-fixed.mjs
+@@ -19,12 +19,13 @@
+ const freshResult = await auth.acknowledge()
+ const observed = { fresh_check_succeeded: auth.state.status === 'authenticated', current_snapshot: auth.state.noticeSnapshot,
+   fresh_ack_result: freshResult, writes_before_old_settles: [...writes], still_has_notice: auth.state.identityNotice }
+-assert.equal(freshResult, false)
+-assert.deepEqual(writes, ['signed-1'])
+-assert.equal(auth.state.noticeSnapshot, 'signed-2')
++assert.equal(freshResult, true)
++assert.deepEqual(writes, ['signed-1', 'signed-2'])
++assert.equal(auth.state.identityNotice, '')
+ pending.resolve(identity(1, false))
+ assert.equal(await old, false)
+-assert.equal(await auth.acknowledge(), true)
++assert.equal(auth.state.status, 'authenticated')
++assert.equal(auth.state.identityNotice, '')
+ observed.writes_after_old_settles = writes
+-observed.recovery_only_after_old_settles = true
++observed.recovery_only_after_old_settles = false
+ console.log(JSON.stringify(observed, null, 2))
+--- round-01/notice-pending-edge.mjs
++++ round-02/original-edge-fixed.mjs
+@@ -32,17 +32,17 @@
+   expect(freshContext.identity_notice === 'management_demoted', 'second actual demotion notice')
+   await own.evaluate("window.dispatchEvent(new Event('focus'))")
+   await until(() => own.evaluate("window.pendingProbe.contexts>=2 && !!document.querySelector('a.navigation[href=\"/servers\"]') && Array.from(document.querySelectorAll('dialog[open] button')).some(b=>b.textContent==='以普通成员身份继续')"))
+-  await own.clickText('以普通成员身份继续'); await pause(250)
++  await own.clickText('以普通成员身份继续')
++  await until(() => own.evaluate("location.pathname==='/servers' && window.pendingProbe.posts===2 && !document.querySelector('dialog[open]')"))
+   const blocked = await own.evaluate(`({path:location.pathname,posts:window.pendingProbe.posts,dialog:!!document.querySelector('dialog[open]'),button_enabled:!Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='以普通成员身份继续')?.disabled})`)
+-  expect(blocked.path === '/login' && blocked.posts === 1 && blocked.dialog && blocked.button_enabled, 'reproduce new ack blocked by old promise')
+-  await own.screenshot('new-notice-blocked')
++  expect(blocked.path === '/servers' && blocked.posts === 2 && !blocked.dialog, 'new action must complete while old ack remains pending')
++  await own.screenshot('new-notice-continued-before-old-release')
+   await own.evaluate('window.pendingProbe.release()'); await pause(150)
+-  await own.clickText('以普通成员身份继续')
+-  await until(() => own.evaluate("location.pathname==='/servers'"))
++  await until(() => own.evaluate("location.pathname==='/servers' && !document.querySelector('dialog[open]')"))
+   const recovered = await own.evaluate('({path:location.pathname,posts:window.pendingProbe.posts})')
+-  expect(recovered.posts === 2, 'recovery only after old response settles')
+-  const result = { reproduced: true, version: await head.call('Browser.getVersion'), real_role_path: ['appoint','demote','appoint','demote'],
+-    blocked, recovered, statement: 'A newer verified notice cannot acknowledge while an older acknowledgement remains pending; releasing the old response restores the new action.' }
++  expect(recovered.posts === 2, 'old response must not change completed action')
++  const result = { reproduced: false, fixed: true, completed_before_old_release: true, version: await head.call('Browser.getVersion'), real_role_path: ['appoint','demote','appoint','demote'],
++    blocked, recovered, statement: 'The original scenario now completes the new action before releasing the old response; late old response leaves it intact.' }
+   await writeFile(path.join(output, 'results.json'), JSON.stringify(result,null,2)+'\n')
+   console.log(JSON.stringify(result,null,2))
+ } finally { await own.close(); await head.close() }

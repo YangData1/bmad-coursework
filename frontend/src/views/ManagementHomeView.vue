@@ -14,7 +14,7 @@ import StatusNotice from '../components/StatusNotice.vue'
       <div class="sensitive"><h2>选择管理事项</h2><p>当前管理者：{{ auth.state.account.login_name }}</p>
         <RouterLink to="/management/members" class="management-card"><strong>成员管理</strong><span>选择待审核申请，核对申请人、平台账号和课题组，反馈审核结果。</span></RouterLink>
         <RouterLink to="/management/servers" class="management-card"><strong>服务器管理</strong><span>登记原平台完整名称及可选识别说明，供有效成员查看服务器清单。</span></RouterLink>
-        <RouterLink v-if="auth.state.permissions?.head" to="/management/administrators" class="management-card"><strong>角色与交接</strong><span>核对有效普通成员并任命为普通管理员，分担管理职责。</span></RouterLink>
+        <RouterLink v-if="auth.state.permissions?.head" to="/management/administrators" class="management-card"><strong>角色与交接</strong><span>核对有效成员的当前角色，任命或降级普通管理员。</span></RouterLink>
       </div>
     </template>
     <StatusNotice v-else error>当前无管理权限。请从本人入口继续办理。</StatusNotice>

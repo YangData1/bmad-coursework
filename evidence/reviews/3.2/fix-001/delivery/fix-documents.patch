@@ -1,0 +1,75 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,11 @@
++# 故事3.2首评R32-01修复自检（待原评审独立复验）
++
++首评“需修改”及R32-01 open保持。本次仅修复旧提醒ack持续悬挂阻塞新核实后确认/关闭和免密码继续：在途ack绑定既有身份operation及本次对象，同次防重复，旧响应/旧finally隔离；不自动重放。后端/协议/数据库/角色与登录版本/规则/锁不变，产品仅改auth.js。
++
++修前原评审探针模型/两模式复现及新模型红测保留；最终前端583/构建、两模式新DOM各9组、原3.2各16组/各自重启及密码重置两模式/重启通过。首评后端999全量同字节复用，本次未重跑，不改写开发995/64/去重999与仅收集口径。新人工副本预检匹配修后源码/构建，未任命降级且已停服，A仍0/15/接受空。
++
++[修复报告](evidence/reviews/3.2/fix-001/report.md)、[最新完整差异/修复增量/指纹](evidence/reviews/3.2/fix-001/delivery/manifest.json)、[回原评审聊天复验请求](evidence/reviews/3.2/fix-001/recheck-request.md)。保持review/in-review，不由开发自检关闭R32-01；累计接受18条136点，不开始3.3或Git暂存提交推送，Git六项/D22-01/O26-01/R1—R3与实验A原观察截止继续。以下原交付段落/原证据保留历史。
++
+ # 故事3.2开发自检交付（2026-12-04）
+ 
+ 本次在真实基线`323820e704002d5b372215d0295cd0c61606a21c`/main上实施3.2，开发自检后停在review/in-review，等待新空白聊天独立评审及本人验收，不标done。接受量仍18条136点、3.2/3.3余26点；不开始3.3，不关闭史诗/冲刺。以下旧阶段标题和结果保留历史，以本段及当前送审报告为入口。
+diff --git a/_bmad-output/implementation-artifacts/spec-3-2-demote-administrator.md b/_bmad-output/implementation-artifacts/spec-3-2-demote-administrator.md
+--- a/_bmad-output/implementation-artifacts/spec-3-2-demote-administrator.md
++++ b/_bmad-output/implementation-artifacts/spec-3-2-demote-administrator.md
+@@ -119,3 +119,11 @@
+ 已完整读取根AGENTS.md及项目规则主文，顺序加载bmad-build渲染工作流；用户禁止子agent优先。原始epics 3.2/D-112、相关PRD/架构/技术/UX、验证/运行合同、第二轮计划及R1—R3、3.1规格与接受/独立焦点修复已核对；缓存不代替原文。
+ 
+ 当前HEAD及本地origin/main均为完整基线323820e704002d5b372215d0295cd0c61606a21c，标题feat: appoint active members as administrators；未联网核验远端服务。开始时已跟踪差异/暂存为空，17份未跟踪项全部在用户指定四组排除内；初始索引、270份源码和规则/迁移/锁及排除项摘要见`evidence/acceptance/3.2/before-state.json`。此时只新增规划材料，未实施或执行产品测试，3.2仍backlog；当前规格待检查点批准。
++
++## R32-01原开发修复接续（D-217）
++
++首评发现P2 R32-01并判“需修改”：旧ack悬挂时，全局布尔标记挡住新核实后的合法确认/关闭及免密码继续。A转交原开发聊天处理，冻结规格意图不变。本次只把在途ack绑定既有operation及本次对象，自己的补核实阶段仍防重复，旧finally不解除新ack；未加角色/登录版本、未改后端或所见签名快照，不自动重放。
++
++修前原模型和两模式Edge复现，新增10项红测保留；首修后补核实防双击另有10通过/1失败并修正，最终原572+新增11共583前端/构建通过。最终两模式新DOM各9组证明旧Promise仍悬挂即可完成新确认/关闭，覆盖晚成功/失败、新旧先后、防重复/旧finally及焦点；原降级流程各16组/重启和密码重置两模式/重启通过。后端同字节复用原首评真实999全量，本次未重跑，不改写原开发995/64/去重999口径。
++
++修复只做开发自检，不自行关闭R32-01；原首评需修改/open和原410开发证据均原字节保持。最新完整故事/修复增量/原字节指纹见[修复交付](../../evidence/reviews/3.2/fix-001/delivery/manifest.json)，[修复报告](../../evidence/reviews/3.2/fix-001/report.md)与[交回原评审复验](../../evidence/reviews/3.2/fix-001/recheck-request.md)。新人工副本匹配最终构建/源码、未任命降级、预检不改库且已停服；人工0/15/接受空。继续review/in-review、18条136点、3.3 backlog，Git六项/D22-01/O26-01/R1—R3和实验A原截止保持；无Git暂存提交推送、子agent、个人库/凭据/真实邮件/AutoDL操作。
+diff --git a/_bmad-output/implementation-artifacts/sprint-status.yaml b/_bmad-output/implementation-artifacts/sprint-status.yaml
+--- a/_bmad-output/implementation-artifacts/sprint-status.yaml
++++ b/_bmad-output/implementation-artifacts/sprint-status.yaml
+@@ -180,3 +180,9 @@
+ # 接受仍18条136点、余3.2/3.3两条26点；3.3保持backlog，不关闭史诗/冲刺/回顾。
+ # Git六项/D22-01、O26-01、R1—R3及实验A原观察截止保持；无个人库/凭据/真实邮件/AutoDL/子agent/Git暂存提交推送。
+ # 证据：evidence/acceptance/3.2/report.md、delivery/manifest.json、independent-review-request.md；失败历史保留。
++
++# D-217：R32-01首评需修改，开发修复自检完成待原评审独立复验，不自行关闭。
++# 3.2仍review/in-review、本人0/15/接受空、18条136点保持；3.3仍backlog。
++# 前端583/构建、新ack两模式各9组、原降级各16组/重启及密码回归通过；后端同字节复用首评999，本轮未重跑。
++# 原Git六项/D22-01、O26-01、R1—R3/实验A原截止及后续义务保持；无Git暂存提交推送。
++# 证据evidence/reviews/3.2/fix-001/report.md及recheck-request.md。
+diff --git a/decision-log.md b/decision-log.md
+--- a/decision-log.md
++++ b/decision-log.md
+@@ -1955,3 +1955,11 @@
+ - **授权范围**：只实施3.2，顺序无子agent，虚构隔离库/MockSMTP；真实3.1任命后正式降级、立即收管理权而保留原登录/资格/资料/登记、所见提醒快照、角色周期/竞争/回滚/旧页焦点及必要回归。当前head保护，3.3交接不开始；不改规则或Git暂存提交推送。
+ - **代码与状态口径**：真实基线323820e704002d5b372215d0295cd0c61606a21c/main，标题feat: appoint active members as administrators；实施是未提交工作区，开发自检送review不等于独立评审或人工接受。接受量仍18条136点，3.2/3.3余26点，人工结果/接受留空。
+ - **继续义务**：Git六项未执行/D22-01 medium/defer/open、O26-01根因未知、R1—R3及真实交接/E1-R4余段/最终全系统义务保持；实验A观察至2026-12-07T19:56:03+08:00不提前结算。批准后记录观测时刻见evidence/acceptance/3.2/spec-approval.json，非用户消息精确时刻或工时。
++
++## D-217 2026-12-04 委托修复故事3.2独立首评R32-01
++
++- **触发及真实选择**：A转贴独立评审“需修改，发现1项R32-01（P2）”及报告/问题清单/交回摘要，明确请原开发聊天处理，修后回原评审聊天独立复验。用户未另述理由，不把AI实现分析记为用户理由。
++- **处理范围**：修前核对规则/正式3.2和D-112/技术UX/原首评探针，复现旧ack悬挂阻塞新核实后确认及免密码继续；产品仅修auth.js中的ack操作归属及旧finally隔离，保持同次防重复、所见快照/权限/焦点、不自动重放，无新版本机制或后端改动。
++- **结果边界**：修前模型/两模式真实Edge复现和10项红测保留；补核实防双击另一次10通过/1失败修正后，最终前端583/构建、两模式新DOM各9组、原降级各16组/重启及密码重置两模式/重启通过。仅开发修复自检，R32-01仍open待原评审决定，不回改首评需修改。首评实际后端999全量同字节复用，本次未重跑，开发995/64/去重999/仅收集原口径保持。
++- **状态与义务**：review/in-review、本人0/15/接受空，累计18条136点；新人工副本机器预检后停服，未任命/降级，原副本保留。Git六项/D22-01、O26-01原因未明、R1—R3及后续交接/全系统义务继续，实验A至2026-12-07T19:56:03+08:00不提前结算。无规则/迁移/锁或Git索引变化，不暂存提交推送，不启动子agent，不读写个人库/凭据/真实邮件/AutoDL，不开始3.3。
++- **证据**：evidence/reviews/3.2/fix-001/report.md、delivery/manifest.json与recheck-request.md；原round-01和原acceptance/3.2全部失败/结果原字节保持。
+diff --git a/evidence/sprints/sprint-2/progress.md b/evidence/sprints/sprint-2/progress.md
+--- a/evidence/sprints/sprint-2/progress.md
++++ b/evidence/sprints/sprint-2/progress.md
+@@ -195,3 +195,13 @@
+ 原生review/规格in-review，独立新聊天评审/本人0/15/接受空，累计接受18条136点；第二轮8条68点，剩3.2/3.3两条26点。新人工副本匹配最终源码/构建，唯一head/有效成员和三类登记前置，尚未任命或降级，预检业务数据不变且已限定停服、数据库保留。按R1每批最多三项明确窗口/角色/动作/预期，R2版本和前置核对/按影响复测，R3同目录新独立聊天与准确返回位置继续落实，不代填满意度、效果或关闭行动。
+ 
+ Git六项未执行/D22-01 medium/defer/open、O26-01 root-cause-unknown、真实交接/E1-R4余段/完整F7及最终全系统义务保持；实验A仍观察至北京时间2026-12-07 19:56:03，不提前结算。17份既有日志/缓存排除保持，无Git暂存提交推送/个人库或凭据/真实邮件/AutoDL，3.3仍backlog，不关闭史诗/冲刺/回顾。交付含真实基线完整源码差异/新增全文/原字节指纹，不递归ZIP；[新聊天评审请求](../../acceptance/3.2/independent-review-request.md)。
++
++## 2026-12-04 故事3.2首评R32-01开发修复自检（D-217）
++
++原首评“需修改”，R32-01 P2/open；A转交原开发聊天处理。旧ack悬挂时新核实后的确认/关闭不再等待旧Promise，在途ack复用operation归属、同次防重复/旧finally及所见快照和焦点保护保持，不自动重放；仅auth.js产品变化，无后端/迁移/协议/版本字段/锁/规则变化。
++
++修前原探针模型/两模式复现、新模型10红测及中间补核实双击10通过/1失败保留；最终583前端/构建、新DOM两模式各9组、原降级各16组/各自重启及密码重置两模式/重启通过。首评999后端全量同字节复用，本轮未重跑，不倒写原开发995/64/去重999/仅收集历史；新ack矩阵实际核对焦点。
++
++继续review/in-review、原问题open待原评审独立复验，A本人0/15/接受空，累计18条136点；第二轮已接受8条68点、余3.2/3.3两条26点不变。新人工副本源码/构建及前置匹配，预检无业务变化、未任命/降级且已停服，旧库保留。R1—R3按三项一批、验收前版本/角色准备、同目录回原评审聊天独立复验再返回开发落实，效果不代填。
++
++Git六项/D22-01、O26-01 root-cause-unknown和未来交接/E1-R4/全系统义务保持；实验A至北京时间2026-12-07 19:56:03不提前结算，无子agent/Git暂存提交推送/个人库或凭据/真实邮件/AutoDL，不开始3.3或关闭史诗/冲刺。最新入口[修复报告](../../reviews/3.2/fix-001/report.md)、[复验请求](../../reviews/3.2/fix-001/recheck-request.md)。
