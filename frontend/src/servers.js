@@ -21,6 +21,14 @@ export function createServers(auth, send = request, { managing = false } = {}) {
     saving: false, verifying: false, saveStatus: 'idle', saveMessage: '', fields: {} })
   let epoch = 0, command = 0, reads = 0, disposed = false, postPending = false
   let owner = auth.state.account?.account_id
+  const knownServers = new Map()
+  function observeServer(row) {
+    const old = knownServers.get(row.id)
+    const current = old && old.version > row.version ? old : row
+    knownServers.set(row.id, current)
+    state.servers = state.servers.map(item => item.id === row.id ? current : item)
+    return current
+  }
   const managementPage = () => typeof managing === 'function' ? managing() : managing
   const allowed = () => !disposed && auth.state.status === 'authenticated' &&
     auth.state.account != null && auth.state.permissions?.shared === true &&
@@ -44,6 +52,7 @@ export function createServers(auth, send = request, { managing = false } = {}) {
     if ((nextOwner != null && nextOwner !== owner) || ['anonymous', 'error'].includes(auth.state.status) ||
       (auth.state.status === 'authenticated' && auth.state.account && auth.state.permissions?.management === false)) {
       clearDraft(); state.saveStatus = 'idle'; state.saveMessage = ''
+      knownServers.clear()
     }
     if (nextOwner != null) owner = nextOwner
   }, { flush: 'sync' })
@@ -65,7 +74,12 @@ export function createServers(auth, send = request, { managing = false } = {}) {
       const result = await send(managementPage() ? '/api/management/servers' : '/api/servers')
       if (!current(run, generation, account) || id !== reads) return false
       if (!Array.isArray(result.servers)) throw new Error('清单响应无效')
-      state.servers = result.servers
+      state.servers = result.servers.map(row => {
+        const old = knownServers.get(row.id)
+        const current = old && old.version > row.version ? old : row
+        knownServers.set(row.id, current)
+        return current
+      })
       state.listStatus = result.servers.length ? 'ready' : 'empty'
       return true
     } catch (error) {
@@ -121,7 +135,7 @@ export function createServers(auth, send = request, { managing = false } = {}) {
   }
   function dispose() {
     disposed = true; ++command; ++epoch; stop(); clearDraft(); clearList()
-    state.saveMessage = ''; state.saveStatus = 'idle'
+    state.saveMessage = ''; state.saveStatus = 'idle'; knownServers.clear()
   }
-  return { state, load, loadVerified, save, dispose }
+  return { state, load, loadVerified, save, dispose, observeServer, latestServer: id => knownServers.get(id) }
 }

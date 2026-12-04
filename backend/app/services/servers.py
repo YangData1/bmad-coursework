@@ -141,3 +141,26 @@ def disable(server_id, payload, *, has_query=False):
         saved = data.disable(db, original['id'], now)
         registrations.close_for_disabled_server(db, original['id'], actor['id'], now)
         return {'server': serialize(saved), 'open_count': registrations.open_count(db, original['id'])}, False
+
+
+def enable(server_id, payload, *, has_query=False):
+    """锁内核当前管理身份/原ID；重复仅现状，实际变更核管理版本。"""
+    db = get_db()
+    with transaction(db):
+        require_scope(db, 'management')
+        original = target(db, server_id)
+        if isinstance(payload, dict) and set(payload) & {
+                'id', 'server_id', 'enabled', 'account_id', 'role', 'registrations',
+                'ended_at', 'end_kind', 'end_reason', 'ended_by', 'membership_status',
+                'management_role', 'restore'}:
+            raise RegistrationError('FORBIDDEN', '只能启用原服务器清单项，不能恢复登记、资格、角色或实验。', 403)
+        if has_query or not isinstance(payload, dict) or set(payload) != {'expected_version'}:
+            raise RegistrationError('VALIDATION_ERROR', '启用只接受已核对的服务器原版本。')
+        version = payload['expected_version']
+        if type(version) is not int or version < 1:
+            raise RegistrationError('VALIDATION_ERROR', '原版本无效，请重新读取核对服务器。')
+        if original['enabled']:
+            return {'server': serialize(original)}, True
+        if version != original['version']:
+            raise RegistrationError('VERSION_CONFLICT', '本次未启用，请重新读取当前服务器并核实后手动确认。', 409)
+        return {'server': serialize(data.enable(db, original['id'], now_ms()))}, False

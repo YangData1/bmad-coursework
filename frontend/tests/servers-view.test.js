@@ -16,12 +16,14 @@ const render = renderFile('../src/views/ServersView.vue')
 const notice = renderFile('../src/components/StatusNotice.vue')
 const field = renderFile('../src/components/FormField.vue')
 const member = { status: 'authenticated', account: { account_id: 2 }, permissions: { shared: true, management: false } }
-async function page({ identity = member, managing = false, values = {}, editing = {}, disablingState = {} } = {}) {
+async function page({ identity = member, managing = false, values = {}, editing = {}, disablingState = {}, enablingState = {} } = {}) {
   const state = { servers: [], listStatus: 'empty', listError: '', saving: false, saveStatus: 'idle',
     saveMessage: '', name: '', description: '', fields: {}, ...values }
   const app = Vue.createSSRApp({ render, setup: () => ({ auth: { state: identity, check() {} }, managing,
     state, edit: { verifying: false, busy: false, targetId: null, fields: {}, ...editing }, correction: { select() {}, load() {} },
     disabled: { verifying: false, busy: false, targetId: null, confirmation: null, ...disablingState }, disabling: { load() {}, ask() {} },
+    enabled: { verifying: false, busy: false, targetId: null, confirmation: null, ...enablingState }, enabling: { load() {}, ask() {} },
+    selectEnabling() {}, cancelEnabling() {}, confirmEnabling() {}, trapEnable() {},
     selectDisabling() {}, cancelDisabling() {}, confirmDisabling() {}, trapDisable() {},
     model: { load() {} }, save() {}, saveCorrection() {}, selectCorrection() {}, serverUpdatedAt }) })
   app.component('StatusNotice', { props: ['error'], render: notice })
@@ -76,4 +78,17 @@ test('2.6实际P11模板同页目标/保存值/普通草稿/字段关联/未知�
   assert.match(html,/重新读取原服务器 \/ 核对已保存结果/);assert.match(html,/<fieldset disabled/);assert.doesNotMatch(html,/<script>/)
   const hidden=await page({identity:{...identity,status:'checking'},managing:true,editing})
   assert.doesNotMatch(hidden,/原S|未保存草稿|correction-name/)
+})
+
+test('2.8实际模板完整原目标/核实责任/旧记录不恢复；普通确认无勾选证明', async () => {
+  const identity = { ...member, permissions: { shared: true, management: true } }
+  const saved = { id: 7, name: '<script>原停用S</script>', description: '完整说明', enabled: false, version: 2, updated_at: '2026-12-03T00:00:00Z' }
+  const html = await page({ identity, managing: true, enablingState: { targetId: 7, saved, confirmation: saved, needsCheck: false } })
+  assert.match(html, /确认重新启用原服务器清单项/); assert.match(html, /&lt;script&gt;原停用S/)
+  assert.match(html, /AutoDL 核实/); assert.match(html, /旧结束及管理关闭登记不恢复/)
+  assert.match(html, /真实实验需本人另行处理/); assert.match(html, /cancel-enable/)
+  assert.doesNotMatch(html, /type="checkbox"|type="file"|<script>/)
+  const hidden = await page({ identity: { ...identity, permissions: { shared: true, management: false } }, managing: true,
+    enablingState: { targetId: 7, saved, confirmation: saved } })
+  assert.doesNotMatch(hidden, /原停用S|确认重新启用原服务器/)
 })

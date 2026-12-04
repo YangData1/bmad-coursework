@@ -1,0 +1,56 @@
+{
+  "observed_at": "2026-12-04T09:42:19.768018+08:00",
+  "action": "A调用辅助命令恢复至另路径，实际人工反馈另记",
+  "restored": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-enabling-manual-20261203T160103202874Z\\instance\\manual28-restored.sqlite3",
+  "full_restored": {
+    "schema_sha256": "92213a70d37efe653db88b0f2d8fce3f15fac52e5927dd0b056aa162f85c4c6e",
+    "tables": {
+      "accounts": {
+        "rows": 5,
+        "sha256": "e55db224da3ddc6475ffba86a740a69396f78cdd5dbbe2b09aada7b5004c9a68"
+      },
+      "administration_head": {
+        "rows": 1,
+        "sha256": "693897180985b98b9374f47e754bf66e4bfb65ce547668a046fcdfefbca1f748"
+      },
+      "email_challenges": {
+        "rows": 5,
+        "sha256": "b57f17d5e262a89d0a87dd93c76545af418869fe3bcb296ad2cd3bb1316f0ab1"
+      },
+      "email_flows": {
+        "rows": 5,
+        "sha256": "59aad2ece183ef41a74dd8dec653de8a5202acbe563409cdb17a1f8b2ef00257"
+      },
+      "membership_applications": {
+        "rows": 5,
+        "sha256": "fbd469dfe3fa8bd80c5170e9c74b9745e4d370836b0f351382a11941526b6c48"
+      },
+      "registrations": {
+        "rows": 9,
+        "sha256": "9cb0e7d892f1e7aefcd45b912d470c200239be68be635e9ee24573902e29a733"
+      },
+      "reset_grants": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "schema_migrations": {
+        "rows": 8,
+        "sha256": "75b1e6943949d905f39ac71b8dcb194d51497326e23450d9ace1dca15f7a78f6"
+      },
+      "servers": {
+        "rows": 4,
+        "sha256": "45f16e080fd4d9b08a44bef524f8a91cbc360054bddc3c34af260ceb4fe32a2c"
+      },
+      "verified_profiles": {
+        "rows": 5,
+        "sha256": "e8d1128f89a1c2612ed7b4ed6d989256cde5b5c24165935eb457d085e18d0e0f"
+      }
+    },
+    "foreign_keys": true,
+    "integrity": "ok",
+    "partial_index": "CREATE UNIQUE INDEX uq_registration_open_account_server\nON registrations(account_id, server_id)\nWHERE ended_at IS NULL"
+  },
+  "original_unchanged": true,
+  "all_tables_and_schema_match": true,
+  "human_acceptance": null
+}

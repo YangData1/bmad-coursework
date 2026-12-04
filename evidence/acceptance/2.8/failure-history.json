@@ -1,0 +1,51 @@
+{
+  "story": "2.8",
+  "baseline": "f0019481dfc9ce5ebce3a5e920138982357058c4",
+  "history_is_preserved": true,
+  "events": [
+    {
+      "id": "DEV28-T01",
+      "kind": "测试设施错误",
+      "first_evidence": "backend-target-01.log",
+      "actual": "48 passed, 1 failed；创建先看到停用会拒绝，原复用的overlap helper在正常yield返回后才放行另一请求，导致屏障等待且仅一个线程留下BEGIN轨迹。",
+      "change": "本故事并发helper改为取得首个真实写锁后、执行业务之前建立两请求重叠；仍检查不同线程/连接、BEGIN早于首提交或回滚及请求连接关闭；未修改产品规则。",
+      "retest": "backend-target-02.log：49 passed，包括创建拒绝分支的真实重叠及第三连接核对。",
+      "status": "开发自检已修复复测；待独立评审"
+    },
+    {
+      "id": "DEV28-F01",
+      "kind": "模板当前权限保护缺口",
+      "first_evidence": "frontend-01.log",
+      "actual": "514 passed, 1 failed；实际P11模板在给定已失管理权而残留确认状态时，外层清单已隐藏，dialog内容仍能渲染目标。",
+      "change": "启用及同页停用dialog内容增加当前authenticated/management及非核实中条件，配合模型同步清理；未放宽断言。",
+      "retest": "frontend-02.log：515 passed；随后实际两模式Edge失权清管理内容和旧响应通过。",
+      "status": "开发自检已修复复测；待独立评审"
+    },
+    {
+      "id": "DEV28-F02",
+      "kind": "本轮跨操作通知回归",
+      "first_evidence": "correction-regression-01/demo/edge/failure.json",
+      "actual": "实际Edge旧2.6脚本在second旧管理页切回后无法Tab到识别说明；diagnostics显示清单刷新触发observeServer，提前更换已保存摘要版本并锁住旧草稿，破坏已接受的旧版提交冲突路径。",
+      "change": "移除清单每次读取时对三个操作模型的全量通知，改为同页操作核对/保存时通知；清单仍记最高版本拦截旧响应，修正保留原草稿和expected_version走服务端409；启用/停用确认在提交前发现更高版本只要求重读，不发POST、不套新版本。",
+      "retest": "frontend-03：517 passed；correction-regression-03两模式真实原草稿/版本冲突、旧响应、权限及重启通过。",
+      "status": "开发自检修复复测通过；待独立评审；不冒称O26-01根因已解"
+    },
+    {
+      "id": "DEV28-T02",
+      "kind": "既有浏览器回归脚本前置错误",
+      "first_evidence": "correction-regression-02/demo/edge/failure.json",
+      "actual": "原2.6主流程/旧页409/成员更新结束新建/未知及四类悬挂均通过，随后原脚本对已登录的member再次调用login；路由按原契约将/login送回/account，helper等待登录框超时。诊断4明确显示当前账号已登录且为管理员。",
+      "change": "既有verify_server_correction_edge.mjs仅删除该处重复login，保留原Cookie，经管理路由重新核对当前角色；不修改产品/路由/授权，不降低后续失权或旧Cookie断言。",
+      "retest": "correction-regression-03两模式主流程及重启全部通过；保留原两轮失败。",
+      "status": "测试工具修正及重测通过"
+    }
+  ],
+  "planning_tool_notes": [
+    "调查期间误读猜测的两个迁移文件名及一个前端测试文件名，随后用rg/真实目录核对正确文件；不据文件不存在推断功能缺失。",
+    "一次rg对Windows字面路径使用通配文件名导致路径语法错误，未据该命令推断搜索无结果。",
+    "首次后端编辑与批准/实施状态记录在同一执行批次，工具调用先完成编辑后同步in-progress，未把该顺序描述为已提前同步；真实基线和冻结意图均保持。",
+    "git diff --check曾标记本次修改的README恢复段及2.8状态行尾CR；基线本身有混合CRLF/CRCRLF。仅规范本次修改行至LF，其他历史字节保留；没有改迁移或规则。"
+  ],
+  "human_acceptance": null,
+  "independent_review": null
+}

@@ -145,7 +145,7 @@ try{
     }
     checks.push('旧PATCH/GET×晚成功/失败四场景：旧请求持续悬挂时新T真实可保存，旧finally不解锁新PATCH')
     // 当前管理权限旧页：合法角色前置仅隔离fixture，不计史诗3真实任免交付。
-    worker(['--role','promote']);await member.login('Review_普通管理员',password);await management(member);await select(member,S.id)
+    worker(['--role','promote']);await management(member);await select(member,S.id)
     worker(['--role','demote']);await member.evaluate("window.dispatchEvent(new Event('focus'))")
     await until(()=>member.evaluate("location.pathname==='/login' && !!document.querySelector('dialog[open]')"))
     expect(!await member.evaluate("!!document.getElementById('correction-name') || !!document.querySelector('[data-correct-server]')"),'失权清管理内容')

@@ -42,3 +42,10 @@ def disable(db, server_id, now):
     db.execute('UPDATE servers SET enabled=0, version=version+1, updated_at=? WHERE id=?',
                (now, server_id))
     return by_id(db, server_id)
+
+
+def enable(db, server_id, now):
+    """仅修改原清单行；不写任何登记。事务由最外层服务负责。"""
+    db.execute('UPDATE servers SET enabled=1, version=version+1, updated_at=? WHERE id=?',
+               (now, server_id))
+    return by_id(db, server_id)

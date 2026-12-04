@@ -1,0 +1,18 @@
+{
+  "observed_at": "2026-12-04T09:35:09.151745+08:00",
+  "helper": "evidence/acceptance/2.8/manual-session-01/restore_check.py",
+  "helper_sha256": "647cb8b9bf155fe54dd8659c1fcb4fc195a10930633136cf9baa751ad0d9adae",
+  "probe": "另建一次性明确虚构副本，运行同辅助backup/restore及拒绝覆盖检查",
+  "backup_restore_full_match": true,
+  "refuse_existing_restore": true,
+  "original_manual_database_unchanged": true,
+  "reviewed_product_sources_and_build_unchanged": true,
+  "tool_failure_history": [
+    {
+      "first_probe": "redirect_stdout(StringIO)与被测脚本stdout.reconfigure不兼容，动作执行前AttributeError",
+      "fix": "仅修改一次性验证包装输出对象，辅助脚本未改，实际backup/restore后续验证通过"
+    }
+  ],
+  "human_steps_executed": false,
+  "human_acceptance": null
+}

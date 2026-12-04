@@ -10,7 +10,7 @@ const valid = (result, id) => result?.server?.id === id && typeof result.server.
   Number.isSafeInteger(result.server.version) && result.server.version > 0 &&
   Number.isFinite(Date.parse(result.server.updated_at)) && Number.isSafeInteger(result.open_count) && result.open_count >= 0
 
-export function createServerDisabling(auth, send = request, { onSaved = () => {}, refreshList = async () => {} } = {}) {
+export function createServerDisabling(auth, send = request, { onSaved = () => {}, refreshList = async () => {}, latestServer = () => null } = {}) {
   const state = reactive({ targetId: null, saved: null, openCount: null, confirmation: null,
     busy: false, verifying: false, status: 'idle', feedback: 'idle', message: '', needsCheck: true })
   let operation = 0, epoch = 0, verifying = 0, disposed = false, owner = auth.state.account?.account_id
@@ -59,6 +59,7 @@ export function createServerDisabling(auth, send = request, { onSaved = () => {}
         const result = await send(`/api/management/servers/${id}/disable-result`)
         if (!same(run, id, account) || stamp !== epoch) return false
         if (!valid(result, id)) throw new Error('原服务器核对响应无效')
+        if ((latestServer(id)?.version || 0) > result.server.version) throw new Error('旧服务器版本响应已忽略')
         const wasPending = pending.has(id); pending.delete(id)
         state.saved = result.server; state.openCount = result.open_count; state.status = 'ready'; state.needsCheck = false
         state.feedback = 'checked'
@@ -88,6 +89,8 @@ export function createServerDisabling(auth, send = request, { onSaved = () => {}
     return load()
   }
   function ask() {
+    const latest = latestServer(state.targetId)
+    if (latest && state.saved && latest.version > state.saved.version) { observeServer(latest); return false }
     if (!allowed() || state.busy || state.needsCheck || !state.saved?.enabled || pending.has(state.targetId)) return false
     state.confirmation = { ...state.saved, account_id: auth.state.account.account_id }
     return true
@@ -104,11 +107,14 @@ export function createServerDisabling(auth, send = request, { onSaved = () => {}
       const stamp = epoch
       await refreshList()
       if (!same(run, id, account) || stamp !== epoch) return false
+      const latest = latestServer(id)
+      if (latest && latest.version > base.version) { observeServer(latest); return false }
       pending.add(id); state.needsCheck = true; state.feedback = 'saving'; state.message = unknown
       try {
         const result = await send(`/api/management/servers/${id}/disable`, { method: 'POST', body: { expected_version: base.version } })
         if (!same(run, id, account) || stamp !== epoch) return false
         if (!valid(result, id) || result.server.enabled || result.open_count !== 0 || result.server.version < base.version) throw new Error('停用响应未确认完整结果')
+        if ((latestServer(id)?.version || 0) > result.server.version) throw new Error('旧服务器版本响应已忽略')
         pending.delete(id); state.saved = result.server; state.openCount = 0; state.status = 'ready'; state.needsCheck = false
         state.feedback = 'saved'; state.message = '当前清单已停用，该台全部未结束登记已管理关闭；已本人结束及其他服务器保持。实际停用由管理员在 AutoDL 处理。'
         onSaved(result.server)
@@ -127,10 +133,18 @@ export function createServerDisabling(auth, send = request, { onSaved = () => {}
       return false
     } finally { if (run === operation) { state.busy = false; state.verifying = false } }
   }
+  function observeServer(row) {
+    if (!allowed() || row.id !== state.targetId || row.version <= (state.saved?.version ?? latestServer(row.id)?.version ?? 0)) return
+    ++operation; state.busy = false; state.verifying = false; state.confirmation = null
+    state.saved = row; state.status = 'ready'; state.needsCheck = true
+    state.openCount = null
+    state.feedback = pending.has(row.id) ? 'unknown' : 'checked'
+    state.message = '已核实到其他操作的新管理版本，请按原ID重新核对后明确确认；旧请求不自动重放。'
+  }
   function captureOperation() {
     const run = operation, id = state.targetId, account = owner
     return () => same(run, id, account)
   }
   function dispose() { disposed = true; stop(); clear() }
-  return { state, select, load, ask, cancel, confirm, captureOperation, dispose }
+  return { state, select, load, ask, cancel, confirm, captureOperation, dispose, observeServer }
 }

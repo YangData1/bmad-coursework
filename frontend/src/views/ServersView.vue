@@ -4,6 +4,7 @@ import { auth } from '../auth.js'
 import { createServers, serverUpdatedAt } from '../servers.js'
 import { createServerCorrection } from '../server-correction.js'
 import { createServerDisabling } from '../server-disabling.js'
+import { createServerEnabling } from '../server-enabling.js'
 import FormField from '../components/FormField.vue'
 import StatusNotice from '../components/StatusNotice.vue'
 
@@ -13,17 +14,31 @@ const { state } = model
 const correction = createServerCorrection(auth, undefined, {
   refreshList: model.loadVerified,
   onSaved: updateListedServer,
+  latestServer: model.latestServer,
 })
 const edit = correction.state
 const disabling = createServerDisabling(auth, undefined, {
   refreshList: model.loadVerified,
   onSaved: updateListedServer,
+  latestServer: model.latestServer,
 })
 const disabled = disabling.state
+const enabling = createServerEnabling(auth, undefined, {
+  refreshList: model.loadVerified, onSaved: updateListedServer, latestServer: model.latestServer,
+})
+const enabled = enabling.state
+const enableDialog = ref(null)
 const disableDialog = ref(null)
 function updateListedServer(row) {
-  state.servers = state.servers.map(server => server.id === row.id && row.version >= server.version ? row : server)
+  const current = model.observeServer(row)
+  correction.observeServer(current); disabling.observeServer(current); enabling.observeServer(current)
 }
+watch(() => enabled.confirmation, async value => {
+  await nextTick()
+  if (value && enabled.confirmation === value && !enableDialog.value?.open) {
+    enableDialog.value?.showModal(); document.getElementById('cancel-enable')?.focus()
+  } else if (!enabled.confirmation && enableDialog.value?.open) enableDialog.value.close()
+})
 watch(() => disabled.confirmation, async value => {
   await nextTick()
   if (value && disabled.confirmation === value && !disableDialog.value?.open) {
@@ -32,7 +47,7 @@ watch(() => disabled.confirmation, async value => {
 })
 watch(() => [auth.state.status, auth.state.account?.account_id, auth.state.permissions?.shared,
   auth.state.permissions?.management, props.managing], () => {
-  if (!state.verifying && !state.saving && !edit.verifying && !edit.busy && !disabled.verifying && !disabled.busy && auth.state.status === 'authenticated' && auth.state.account && auth.state.permissions?.shared &&
+  if (!state.verifying && !state.saving && !edit.verifying && !edit.busy && !disabled.verifying && !disabled.busy && !enabled.verifying && !enabled.busy && auth.state.status === 'authenticated' && auth.state.account && auth.state.permissions?.shared &&
     (!props.managing || auth.state.permissions?.management)) void model.load()
 }, { immediate: true, flush: 'sync' })
 let focusActivity = 0
@@ -43,7 +58,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   for (const event of focusEvents) document.removeEventListener(event, noteFocusActivity, true)
-  model.dispose(); correction.dispose(); disabling.dispose()
+  model.dispose(); correction.dispose(); disabling.dispose(); enabling.dispose()
 })
 async function save() {
   await model.save(); await nextTick()
@@ -93,12 +108,38 @@ function trapDisable(event) {
   if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons.at(-1)?.focus() }
   else if (!event.shiftKey && document.activeElement === buttons.at(-1)) { event.preventDefault(); buttons[0]?.focus() }
 }
+async function completeEnabling(action, destination) {
+  const activity = focusActivity, pending = action(), ownsOperation = enabling.captureOperation()
+  const result = await pending
+  await nextTick()
+  if (ownsOperation() && activity === focusActivity) destination(result)?.focus()
+}
+async function selectEnabling(id) {
+  await completeEnabling(() => enabling.select(id), () => document.getElementById('enable-feedback'))
+}
+async function cancelEnabling() {
+  const id = enabled.targetId
+  enabling.cancel(); await nextTick()
+  if (enabled.targetId === id && auth.state.permissions?.management) document.getElementById('ask-enable')?.focus()
+}
+async function confirmEnabling() {
+  const confirmation = enabled.confirmation
+  enableDialog.value?.close(); await nextTick()
+  if (!confirmation || enabled.confirmation !== confirmation) return
+  await completeEnabling(() => enabling.confirm(), () => document.getElementById('enable-feedback'))
+}
+function trapEnable(event) {
+  if (event.key !== 'Tab') return
+  const buttons = [...enableDialog.value.querySelectorAll('button:not(:disabled)')]
+  if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons.at(-1)?.focus() }
+  else if (!event.shiftKey && document.activeElement === buttons.at(-1)) { event.preventDefault(); buttons[0]?.focus() }
+}
 </script>
 
 <template>
   <header><p class="eyebrow">跨课题组服务器资源使用登记与协调系统</p><h1>{{ managing ? '服务器管理' : '服务器列表' }}</h1></header>
   <section v-if="auth.state.status === 'error'" class="panel"><StatusNotice error>{{ auth.state.error }}</StatusNotice><button @click="auth.check">核对当前登录状态</button></section>
-  <StatusNotice v-else-if="state.verifying || edit.verifying || disabled.verifying || auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
+  <StatusNotice v-else-if="state.verifying || edit.verifying || disabled.verifying || enabled.verifying || auth.state.status !== 'authenticated'">正在核实当前身份…</StatusNotice>
   <StatusNotice v-else-if="!auth.state.permissions?.shared || (managing && !auth.state.permissions?.management)" error>当前无权访问此清单页面，请前往“成员资格”查看本人状态。</StatusNotice>
   <div v-else class="sensitive">
     <section v-if="managing" class="panel server-panel">
@@ -171,6 +212,24 @@ function trapDisable(event) {
         </div>
       </template>
     </section>
+    <section v-if="managing" class="panel server-panel" :aria-busy="enabled.busy" aria-labelledby="enable-heading">
+      <h2 id="enable-heading">重新启用原服务器清单项</h2>
+      <p v-if="enabled.targetId == null">请在下方选择原停用服务器，核对原ID、完整名称及当前状态。</p>
+      <template v-else>
+        <p>当前原服务器 ID：{{ enabled.targetId }}</p>
+        <div v-if="enabled.saved" class="server-text">
+          <h3>{{ enabled.saved.name }}</h3><p>{{ enabled.saved.description || '未填写识别说明' }}</p>
+          <p>清单状态：{{ enabled.saved.enabled ? '已启用' : '已停用' }} · 版本：{{ enabled.saved.version }} · 更新时间：{{ serverUpdatedAt(enabled.saved.updated_at) }}</p>
+        </div>
+        <p>请先由管理员在 AutoDL 核实原服务器可重新提供使用。本操作只启用原清单项，允许符合资格者需要时新登记；旧结束及管理关闭登记不恢复，真实实验由本人另行处理。</p>
+        <button class="secondary" :disabled="enabled.busy" @click="enabling.load">按原服务器核对启用的当前结果</button>
+        <button id="ask-enable" :disabled="enabled.busy || enabled.needsCheck || !enabled.saved || enabled.saved.enabled" @click="enabling.ask">重新启用已核对的原服务器</button>
+        <div id="enable-feedback" tabindex="-1" aria-live="polite">
+          <StatusNotice v-if="enabled.busy">正在核对或处理原服务器，请勿重复提交…</StatusNotice>
+          <StatusNotice v-else-if="enabled.message" :error="['error', 'unknown'].includes(enabled.feedback)">{{ enabled.message }}</StatusNotice>
+        </div>
+      </template>
+    </section>
     <section class="panel server-panel" :aria-busy="state.listStatus === 'loading'">
       <h2>已登记服务器</h2>
       <p class="muted">这里只登记清单，实际使用情况请另行核实。</p>
@@ -188,18 +247,29 @@ function trapDisable(event) {
             <p class="muted">版本：{{ server.version }} · 更新时间：{{ serverUpdatedAt(server.updated_at) }}</p>
             <button v-if="managing" class="secondary" :data-correct-server="server.id" @click="selectCorrection(server.id)">修正此服务器</button>
             <button v-if="managing" class="secondary" :data-disable-server="server.id" @click="selectDisabling(server.id)">核对停用此服务器</button>
+            <button v-if="managing" class="secondary" :data-enable-server="server.id" @click="selectEnabling(server.id)">核对重新启用此服务器</button>
           </li>
         </ul>
       </div>
     </section>
   </div>
   <dialog ref="disableDialog" aria-labelledby="disable-title" @cancel.prevent="cancelDisabling" @keydown="trapDisable">
-    <template v-if="disabled.confirmation">
+    <template v-if="disabled.confirmation && auth.state.status === 'authenticated' && auth.state.permissions?.management && !disabled.verifying">
       <h2 id="disable-title">确认停用服务器清单项</h2>
       <p class="server-text">{{ disabled.confirmation.name }}</p>
       <p>该台不再提供使用，禁止新登记和更新计划；以“服务器停用”为原因关闭该台当时全部未结束登记，包括成员资格已撤销者的遗留登记。</p>
       <p>已本人结束的登记及其他服务器不改。本操作仅处理清单和人工登记；实际停用由管理员在 AutoDL 处理，不表示真实任务已停止或资源已释放。</p>
       <div class="dialog-actions"><button id="cancel-disable" class="secondary" @click="cancelDisabling">取消</button><button id="confirm-disable" class="danger-button" @click="confirmDisabling">确认停用并管理关闭</button></div>
+    </template>
+  </dialog>
+  <dialog ref="enableDialog" aria-labelledby="enable-title" @cancel.prevent="cancelEnabling" @keydown="trapEnable">
+    <template v-if="enabled.confirmation && auth.state.status === 'authenticated' && auth.state.permissions?.management && !enabled.verifying">
+      <h2 id="enable-title">确认重新启用原服务器清单项</h2>
+      <p class="server-text">{{ enabled.confirmation.name }}</p>
+      <p>原服务器 ID：{{ enabled.confirmation.id }} · 已核对管理版本：{{ enabled.confirmation.version }}</p>
+      <p>请先由管理员在 AutoDL 核实原服务器可重新提供使用。只启用原清单项，允许符合资格的成员需要时新登记。</p>
+      <p>旧结束及管理关闭登记不恢复，不恢复成员资格或角色。本系统不控制 AutoDL、不启动或恢复真实实验，也不证明资源空闲；真实实验需本人另行处理。</p>
+      <div class="dialog-actions"><button id="cancel-enable" class="secondary" @click="cancelEnabling">取消</button><button id="confirm-enable" @click="confirmEnabling">确认重新启用原服务器</button></div>
     </template>
   </dialog>
 </template>

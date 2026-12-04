@@ -1,3 +1,21 @@
+# 当前：故事2.8已接受并同步done，累计17条128点
+
+A在最终验收汇总后明确“接受故事2.8”（D-212）。独立首轮技术评审通过、有保留项，新增待修产品缺陷0项；M01—M15及M11/M12分步补查、追加M16—M20人工备份/另路径恢复检查反馈齐备。原生/规格done，本故事8点，累计17条128点；第二轮已接受7条60点，剩3条34点。Git六项未执行、D22-01 medium/defer/open、O26-01 root-cause-unknown、R1—R3 in-progress及未来史诗3/E1-R4/全系统义务保持。实验A继续观察至2026-12-07T19:56:03+08:00，不提前结算。首次已停用/version6且未新建的差异、澄清及分步补查历史保留，不推定首次具体操作经过或产品故障。原8028与恢复8038均停止，原库/备份/恢复副本保持；仅同步文档状态，源码/构建/规则/迁移/锁/Git索引保持，不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送、不关闭史诗2、不开始3.1。
+
+[接受收口](evidence/acceptance/2.8/closeout.md)、[明确接受决定](evidence/acceptance/2.8/acceptance-decision.json)、[逐AC原最终汇总](evidence/acceptance/2.8/manual-session-01/final-acceptance-summary.md)、[人工批次与差异记录](evidence/acceptance/2.8/manual-session-01/PROGRESS.md)、[独立评审](evidence/reviews/2.8/round-01/report.md)、[接受源码/构建与材料指纹](evidence/acceptance/2.8/accepted-manifest.json)。下方review/待评审/待接受及旧累计数为当时历史原件，不覆盖本次接受决定；不回改原失败或人工差异。
+
+# 当前：故事2.8开发自检完成，停在review
+
+本故事启用原服务器清单项，锁内核验当前管理权限和版本；旧登记全部字段保持，有效成员需要时新登记。P11同页普通确认/取消，未知先按原ID核对，不自动重放；清单启用不控制AutoDL或恢复实验。
+
+后端适用全套888通过、另补重申权限2项通过（不声称最后重新全套890）；前端517/构建、最终2.8两模式Edge/重启/完整库备份另路径恢复、受影响修正/焦点/停用回归及8028本人环境启停预检通过。原失败/修复/重测保持；独立评审与A人工均未执行，不标done，接受量仍16条120点、剩4条42点。
+
+- [逐AC报告](evidence/acceptance/2.8/report.md)、[失败历史](evidence/acceptance/2.8/failure-history.json)、[完整源码差异/新增全文/指纹](evidence/acceptance/2.8/delivery/manifest.json)。真实基线f0019481dfc9ce5ebce3a5e920138982357058c4/main，未提交工作区。
+- [新聊天独立评审请求](evidence/acceptance/2.8/independent-review-request.md)：同一项目目录新开空白评审聊天，完成后带报告回本开发聊天。按明确要求无子agent、不自动评审或done。
+- [三项一批本人指南](evidence/acceptance/2.8/manual-check-guide.md)、[预检及当前副本指纹](evidence/acceptance/2.8/manual-preflight/result.json)、[空白人工记录](evidence/acceptance/2.8/manual-acceptance.md)。已准备本故事新虚构副本，当前停止；独立评审通过后在项目根运行 `.\.venv\Scripts\python.exe scripts/server_enabling_manual.py start`，只用本工具stop停止，地址`http://127.0.0.1:8028/login`，不要重复prepare或使用旧8027。
+
+Git六项/D22-01、O26-01原因未明、R1—R3及史诗3/全系统义务保持；实验A观察至2026-12-07T19:56:03+08:00不提前结算。没有规则/迁移/依赖/索引变更、个人库/凭据/真实邮件/AutoDL操作、Git暂存提交推送，不关闭史诗2，不开始3.1。以下为前序历史记录，其旧“当前”标题不覆盖本段。
+
 # 当前：故事2.6已接受并同步done，累计15条107点
 
 A在最终验收汇总后明确“接受故事2.6”（D-208）。M01—M15当前适用本人检查反馈齐备，R26-01由原评审round-02独立关闭，无新增待修产品问题；首轮“需修改”、修前复现、全部失败及人工澄清/复查历史保留。原生/规格done，本故事5点，累计15条107点；第二轮接受5条39点，剩5条55点。O26-01仍open/root-cause-unknown，人工首次焦点现象原因未定、明确加载后复查符合，两者不混同、不宣称根因解决。Git六项未执行、D22-01 medium/defer/open及未来真实停用/启用/管理关闭、角色/E1-R4与全系统义务继续。R1—R3仍in-progress；实验A观察至2026-12-07T19:56:03+08:00，未结算。本次仅文档状态收口，源码/构建/规则/迁移/锁及索引保持，虚构服务已停止。不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送，不开始2.7，不宣布第二轮或史诗结束。
@@ -358,7 +376,7 @@ SMTP_TIMEOUT_SECONDS = 15
 
 停掉所有应用进程后，**单个终端串行**执行`uv run python backend/manage.py init-db`。迁移按连续编号校验SHA-256，校验已有脚本与SQLite user_version；后续旧库升级先用SQLite backup写同目录带UTC时刻的`.bak`，整批DDL/版本元数据在显式事务中共同提交或回滚。不要改已应用脚本、手工改版本或删库来“修好启动”。当前迁移链为0001/0002/0003/0004/0005；测试里的0006未来迁移探针只在临时目录，不属于应用迁移。
 
-结构不一致、脚本失败或库损坏时，保存原库/备份和错误，停止正常服务并核对迁移。恢复须在停服后先备份当前状态，将已有备份恢复到另一本机路径，用该路径运行校验并核对当期业务关系后再切换DATABASE_PATH。T-02另验证了隔离账号/申请/profile/head的backup与另路径恢复；个人库及未来登记完整恢复仍待对应范围验收，尚无全业务恢复命令。
+结构不一致、脚本失败或库损坏时，保存原库/备份和错误，停止正常服务并核对迁移。恢复须在停服后先备份当前状态，将已有备份恢复到另一本机路径，用该路径运行校验并核对当期业务关系后再切换DATABASE_PATH。T-02原有账号/申请/profile/head验证保留；故事2.8新增完整虚构业务库SQLite backup、另路径恢复及正常启动/登记规则验证，证据见evidence/acceptance/2.8/report.md。个人库未操作，不提供个人库自动恢复命令。
 
 编号迁移由根`.gitattributes`的`/backend/migrations/*.sql text eol=lf`固定Git提交规范化与后续检出为LF，覆盖后续同目录SQL，不改全局`core.autocrlf`。迁移仍严格计算原始字节SHA-256，SQL内容、空白或注释被改动也会拒绝。请编辑器保存SQL为UTF-8/LF；属性不会立即改写已存在的CRLF工作区文件，`.gitattributes`必须与源码一起交付。当前0001本来就是LF，现有本机库保存相同摘要，无需改SQL或库。将来如遇已有CRLF工作区，先保存本地改动并核对原始LF文件/库摘要，再重新检出对应的已核验版本；不要直接批量转换历史脚本、运行`git add --renormalize .`或改库摘要掩盖异常。仅凭本属性不能保证兼容历史上用CRLF摘要初始化的数据库；本次未发现该类库，也未自动转换任何库。
 

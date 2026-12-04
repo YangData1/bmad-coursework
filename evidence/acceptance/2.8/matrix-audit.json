@@ -1,0 +1,51 @@
+{
+  "matrix_rows": [
+    {
+      "row": "确认/取消",
+      "tests": [
+        "确认原ID/当前版本才POST，取消零写请求、处理中防重复及保存准确"
+      ],
+      "evidence": "frontend-03.log",
+      "ran_and_passed": true
+    },
+    {
+      "row": "重复/跨周期旧版本",
+      "tests": [
+        "test_original_only_old_fields_repeat_new_plan_and_old_requests",
+        "test_cross_cycles_and_correction_version_chain"
+      ],
+      "evidence": "backend-full-01.log",
+      "ran_and_passed": true
+    },
+    {
+      "row": "失权/旧登录/CSRF",
+      "tests": [
+        "test_current_auth_and_enabled_member_boundaries",
+        "test_target_query_csrf"
+      ],
+      "evidence": "backend-full-01.log及backend-extra-01.log",
+      "ran_and_passed": true
+    },
+    {
+      "row": "故障/锁忙",
+      "tests": [
+        "test_fault_rollback_connection_closed",
+        "test_busy_503_no_write"
+      ],
+      "evidence": "backend-full-01.log",
+      "ran_and_passed": true
+    },
+    {
+      "row": "未知/悬挂/晚响应",
+      "tests": [
+        "真正auth核实打断/网络失败保留数字原ID，恢复仅核对当前事实",
+        "清单读取晚于已核实的新管理版本时不得倒退，权限变化清知识"
+      ],
+      "evidence": "frontend-03.log及runtime-02各模式edge/late-*.json",
+      "ran_and_passed": true
+    }
+  ],
+  "all_covered_by_executed_passed_tests": true,
+  "independent_review": false,
+  "human_acceptance": null
+}

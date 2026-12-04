@@ -49,3 +49,11 @@ def disable(server_id):
     result, repeated = servers.disable(server_id, request.get_json(), has_query=bool(request.args))
     return success(result, 'ALREADY_DISABLED' if repeated else 'SERVER_DISABLED',
                    '该清单项已停用，本次仅返回现状。' if repeated else '已停用清单项，并以服务器停用管理关闭该台全部未结束登记。')
+
+
+@servers_api.post('/management/servers/<server_id>/enable')
+def enable(server_id):
+    result, repeated = servers.enable(server_id, request.get_json(), has_query=bool(request.args))
+    return success(result, 'ALREADY_ENABLED' if repeated else 'SERVER_ENABLED',
+                   '该原清单项当前已启用，本次仅返回现状。旧登记不恢复。' if repeated else
+                   '已启用原服务器清单项，符合资格的成员需要时可新登记；旧登记及实验不恢复。')

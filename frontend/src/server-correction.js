@@ -11,7 +11,7 @@ const valid = (row, id) => row && row.id === id && typeof row.name === 'string' 
   typeof row.enabled === 'boolean' && Number.isFinite(Date.parse(row.updated_at))
 
 // 每次操作独立拥有busy和收尾；旧请求仍可在服务端完成，切换不承诺取消。
-export function createServerCorrection(auth, send = request, { refreshList = async () => {}, onSaved = () => {} } = {}) {
+export function createServerCorrection(auth, send = request, { refreshList = async () => {}, onSaved = () => {}, latestServer = () => null } = {}) {
   const state = reactive({ targetId: null, saved: null, name: '', description: '', fields: {},
     status: 'idle', busy: false, verifying: false, feedback: 'idle', message: '', needsRefresh: true })
   let operation = 0, epoch = 0, disposed = false, verifying = 0
@@ -67,6 +67,7 @@ export function createServerCorrection(auth, send = request, { refreshList = asy
         const result = await send(`/api/management/servers/${id}`)
         if (!same(run, id, account) || generation !== epoch) return false
         if (!valid(result.server, id)) throw new Error('原服务器响应无效')
+        if ((latestServer(id)?.version || 0) > result.server.version) throw new Error('旧服务器版本响应已忽略')
         const wasUnknown = uncertain.has(id)
         uncertain.delete(id)
         state.saved = result.server; state.name = result.server.name; state.description = result.server.description
@@ -111,6 +112,7 @@ export function createServerCorrection(auth, send = request, { refreshList = asy
         if (!same(run, id, account) || generation !== epoch) return false
         if (!valid(result.server, id) || result.server.version !== base.version + 1 || result.server.name !== name ||
           result.server.description !== description || result.server.enabled !== base.enabled) throw new Error('修正响应无效')
+        if ((latestServer(id)?.version || 0) > result.server.version) throw new Error('旧服务器版本响应已忽略')
         uncertain.delete(id); state.saved = result.server; state.name = result.server.name; state.description = result.server.description
         state.feedback = 'saved'; state.message = '已保存原服务器资料，原ID、清单状态和全部登记保持。成员重新读取后可看到修正值。'
         onSaved(result.server)
@@ -127,10 +129,17 @@ export function createServerCorrection(auth, send = request, { refreshList = asy
       }
     } finally { if (run === operation) { state.busy = false; state.verifying = false } }
   }
+  function observeServer(row) {
+    if (!allowed() || row.id !== state.targetId || row.version <= (state.saved?.version ?? latestServer(row.id)?.version ?? 0)) return
+    ++operation; state.busy = false; state.verifying = false; state.saved = row
+    state.status = 'ready'; state.needsRefresh = true; state.fields = {}
+    state.feedback = uncertain.has(row.id) ? 'unknown' : 'checked'
+    state.message = '已核实到其他操作的新管理版本，请重新读取后手动修改；旧请求不自动重放。'
+  }
   function dispose() { disposed = true; stop(); clear() }
   function captureOperation() {
     const run = operation, id = state.targetId, account = owner
     return () => same(run, id, account)
   }
-  return { state, select, load, save, dispose, captureOperation }
+  return { state, select, load, save, dispose, captureOperation, observeServer }
 }

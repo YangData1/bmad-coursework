@@ -1,0 +1,82 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 49 items
+
+backend/tests/test_server_enabling.py::test_original_only_old_fields_repeat_new_plan_and_old_requests ENABLE AC02/03/04 完整前后快照、只改原行、旧终态保持、新ID/唯一/多人共享、旧R不伤N。
+PASSED
+backend/tests/test_server_enabling.py::test_cross_cycles_and_correction_version_chain ENABLE AC07/08 真实修正/停用/启用多周期及旧相反请求409、刷新当前版本后再操作。
+PASSED
+backend/tests/test_server_enabling.py::test_invalid_payload_no_write[body0] PASSED
+backend/tests/test_server_enabling.py::test_invalid_payload_no_write[body1] PASSED
+backend/tests/test_server_enabling.py::test_invalid_payload_no_write[True] PASSED
+backend/tests/test_server_enabling.py::test_invalid_payload_no_write[body3] PASSED
+backend/tests/test_server_enabling.py::test_invalid_payload_no_write[body4] PASSED
+backend/tests/test_server_enabling.py::test_invalid_payload_no_write[body5] PASSED
+backend/tests/test_server_enabling.py::test_invalid_payload_no_write[body6] PASSED
+backend/tests/test_server_enabling.py::test_invalid_payload_no_write[body7] PASSED
+backend/tests/test_server_enabling.py::test_invalid_payload_no_write[body8] PASSED
+backend/tests/test_server_enabling.py::test_invalid_payload_no_write[body9] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[id] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[server_id] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[enabled] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[account_id] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[role] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[registrations] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[ended_at] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[end_kind] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[end_reason] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[ended_by] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[membership_status] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[management_role] PASSED
+backend/tests/test_server_enabling.py::test_forbidden_restoration_fields[restore] PASSED
+backend/tests/test_server_enabling.py::test_target_query_csrf PASSED
+backend/tests/test_server_enabling.py::test_current_auth_and_enabled_member_boundaries[anonymous] ENABLE NFR1 anonymous 真实共享正向、管理拒绝零对象/邮箱/登记，启用不恢复资格。
+PASSED
+backend/tests/test_server_enabling.py::test_current_auth_and_enabled_member_boundaries[none] ENABLE NFR1 none 真实共享正向、管理拒绝零对象/邮箱/登记，启用不恢复资格。
+PASSED
+backend/tests/test_server_enabling.py::test_current_auth_and_enabled_member_boundaries[pending] ENABLE NFR1 pending 真实共享正向、管理拒绝零对象/邮箱/登记，启用不恢复资格。
+PASSED
+backend/tests/test_server_enabling.py::test_current_auth_and_enabled_member_boundaries[rejected] ENABLE NFR1 rejected 真实共享正向、管理拒绝零对象/邮箱/登记，启用不恢复资格。
+PASSED
+backend/tests/test_server_enabling.py::test_current_auth_and_enabled_member_boundaries[revoked] ENABLE NFR1 revoked 真实共享正向、管理拒绝零对象/邮箱/登记，启用不恢复资格。
+PASSED
+backend/tests/test_server_enabling.py::test_current_auth_and_enabled_member_boundaries[member] ENABLE NFR1 member 真实共享正向、管理拒绝零对象/邮箱/登记，启用不恢复资格。
+PASSED
+backend/tests/test_server_enabling.py::test_current_auth_and_enabled_member_boundaries[reset] ENABLE NFR1 reset 真实共享正向、管理拒绝零对象/邮箱/登记，启用不恢复资格。
+PASSED
+backend/tests/test_server_enabling.py::test_ordinary_admin_positive PASSED
+backend/tests/test_server_enabling.py::test_fault_rollback_connection_closed[after-server] ENABLE_ROLLBACK after-server 全业务快照恢复及请求连接关闭
+PASSED
+backend/tests/test_server_enabling.py::test_fault_rollback_connection_closed[before-commit] ENABLE_ROLLBACK before-commit 全业务快照恢复及请求连接关闭
+PASSED
+backend/tests/test_server_enabling.py::test_busy_503_no_write PASSED
+backend/tests/test_server_enabling_concurrency.py::test_two_actual_connections_both_orders[0-enable] ENABLE_CONCURRENCY {"kind": "enable", "first": 0, "trace": [{"index": 0, "connection": 3052034250912, "thread": 274264, "sql": "BEGIN IMMEDIATE", "ns": 715421853070900}, {"index": 1, "connection": 3052034251392, "thread": 266000, "sql": "BEGIN IMMEDIATE", "ns": 715421853182800}, {"index": 0, "connection": 3052034250912, "thread": 274264, "sql": "COMMIT", "ns": 715421854475500}, {"index": 1, "connection": 3052034251392, "thread": 266000, "sql": "COMMIT", "ns": 715421857575900}], "codes": ["SERVER_ENABLED", "ALREADY_ENABLED"], "third_checked": true}
+PASSED
+backend/tests/test_server_enabling_concurrency.py::test_two_actual_connections_both_orders[0-correct] ENABLE_CONCURRENCY {"kind": "correct", "first": 0, "trace": [{"index": 0, "connection": 3052034249472, "thread": 272088, "sql": "BEGIN IMMEDIATE", "ns": 715422833650700}, {"index": 1, "connection": 3052034252112, "thread": 255628, "sql": "BEGIN IMMEDIATE", "ns": 715422833724500}, {"index": 0, "connection": 3052034249472, "thread": 272088, "sql": "COMMIT", "ns": 715422834381400}, {"index": 1, "connection": 3052034252112, "thread": 255628, "sql": "ROLLBACK", "ns": 715422851015900}], "codes": ["SERVER_ENABLED", "VERSION_CONFLICT"], "third_checked": true}
+PASSED
+backend/tests/test_server_enabling_concurrency.py::test_two_actual_connections_both_orders[0-create] ENABLE_CONCURRENCY {"kind": "create", "first": 0, "trace": [{"index": 0, "connection": 3052015962768, "thread": 264452, "sql": "BEGIN IMMEDIATE", "ns": 715423900100700}, {"index": 1, "connection": 3052015975968, "thread": 274284, "sql": "BEGIN IMMEDIATE", "ns": 715423900220700}, {"index": 0, "connection": 3052015962768, "thread": 264452, "sql": "COMMIT", "ns": 715423901631800}, {"index": 1, "connection": 3052015975968, "thread": 274284, "sql": "COMMIT", "ns": 715423908355400}], "codes": ["SERVER_ENABLED", "REGISTRATION_CREATED"], "third_checked": true}
+PASSED
+backend/tests/test_server_enabling_concurrency.py::test_two_actual_connections_both_orders[1-enable] ENABLE_CONCURRENCY {"kind": "enable", "first": 1, "trace": [{"index": 1, "connection": 3052034256432, "thread": 266236, "sql": "BEGIN IMMEDIATE", "ns": 715424982569800}, {"index": 0, "connection": 3052034255232, "thread": 276204, "sql": "BEGIN IMMEDIATE", "ns": 715424982721700}, {"index": 1, "connection": 3052034256432, "thread": 266236, "sql": "COMMIT", "ns": 715424984103400}, {"index": 0, "connection": 3052034255232, "thread": 276204, "sql": "COMMIT", "ns": 715424995399700}], "codes": ["ALREADY_ENABLED", "SERVER_ENABLED"], "third_checked": true}
+PASSED
+backend/tests/test_server_enabling_concurrency.py::test_two_actual_connections_both_orders[1-correct] ENABLE_CONCURRENCY {"kind": "correct", "first": 1, "trace": [{"index": 1, "connection": 3052034256192, "thread": 276116, "sql": "BEGIN IMMEDIATE", "ns": 715425938793100}, {"index": 0, "connection": 3052034256672, "thread": 272444, "sql": "BEGIN IMMEDIATE", "ns": 715425939157700}, {"index": 1, "connection": 3052034256192, "thread": 276116, "sql": "COMMIT", "ns": 715425940505600}, {"index": 0, "connection": 3052034256672, "thread": 272444, "sql": "ROLLBACK", "ns": 715425943433800}], "codes": ["VERSION_CONFLICT", "SERVER_CORRECTED"], "third_checked": true}
+PASSED
+backend/tests/test_server_enabling_concurrency.py::test_two_actual_connections_both_orders[1-create] ENABLE_CONCURRENCY {"kind": "create", "first": 1, "trace": [{"index": 1, "connection": 3052013794736, "thread": 264628, "sql": "BEGIN IMMEDIATE", "ns": 715426940705200}, {"index": 0, "connection": 3052013787536, "thread": 273596, "sql": "BEGIN IMMEDIATE", "ns": 715426940821400}, {"index": 1, "connection": 3052013794736, "thread": 264628, "sql": "ROLLBACK", "ns": 715426941380200}, {"index": 0, "connection": 3052013787536, "thread": 273596, "sql": "COMMIT", "ns": 715426954362100}], "codes": ["SERVER_ENABLED", "SERVER_DISABLED"], "third_checked": true}
+PASSED
+backend/tests/test_server_enabling_concurrency.py::test_real_sqlite_lock_wait_rechecks[demote] ENABLE_REAL_LOCK_WAIT demote [{"sql": "BEGIN IMMEDIATE", "ns": 715427872976300, "connection": 3052013928992}, {"sql": "ROLLBACK", "ns": 715427883902500, "connection": 3052013928992}] 完整快照/第三连接/请求关闭；角色仅隔离fixture。
+PASSED
+backend/tests/test_server_enabling_concurrency.py::test_real_sqlite_lock_wait_rechecks[version] ENABLE_REAL_LOCK_WAIT version [{"sql": "BEGIN IMMEDIATE", "ns": 715428867887500, "connection": 3052015961328}, {"sql": "ROLLBACK", "ns": 715428878361100, "connection": 3052015961328}] 完整快照/第三连接/请求关闭；角色仅隔离fixture。
+PASSED
+backend/tests/test_server_enabling_concurrency.py::test_actual_password_reset_and_enable_both_lock_orders[True] ENABLE_REAL_RESET_WAIT True [{"index": 1, "connection": 3052015961808, "thread": 263716, "sql": "BEGIN IMMEDIATE", "ns": 715429942963900}, {"index": 0, "connection": 3052015967568, "thread": 266016, "sql": "BEGIN IMMEDIATE", "ns": 715429943237600}, {"index": 1, "connection": 3052015961808, "thread": 263716, "sql": "COMMIT", "ns": 715429944640300}, {"index": 0, "connection": 3052015967568, "thread": 266016, "sql": "ROLLBACK", "ns": 715429948731700}] 真实1.9改密与启用独立请求/连接，BEGIN重叠，第三连接核对。
+PASSED
+backend/tests/test_server_enabling_concurrency.py::test_actual_password_reset_and_enable_both_lock_orders[False] ENABLE_REAL_RESET_WAIT False [{"index": 0, "connection": 3052015967328, "thread": 267904, "sql": "BEGIN IMMEDIATE", "ns": 715430996668300}, {"index": 1, "connection": 3052015966368, "thread": 263256, "sql": "BEGIN IMMEDIATE", "ns": 715430996885900}, {"index": 0, "connection": 3052015967328, "thread": 267904, "sql": "COMMIT", "ns": 715430998325200}, {"index": 1, "connection": 3052015966368, "thread": 263256, "sql": "COMMIT", "ns": 715431004629200}] 真实1.9改密与启用独立请求/连接，BEGIN重叠，第三连接核对。
+PASSED
+backend/tests/test_server_enabling_continuity.py::test_real_reapplication_profile_email_password_and_restart ENABLE AC12 真实撤销/重申/拒绝/补正/获批/关联/Mock换邮箱找回；三类登记完整保持、重启持久。
+PASSED
+backend/tests/test_server_enabling_continuity.py::test_full_database_backup_restore_other_path ENABLE AC15 SQLite backup/另路径恢复、全表/结构校验/外键/索引/head/副本启动及真实约束，原库逐字段保持。
+PASSED
+
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+============================= 49 passed in 46.80s =============================

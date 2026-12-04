@@ -1,0 +1,105 @@
+{
+  "source": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-enabling-my2vcw2k\\review-isolated-app\\instance\\app.sqlite3",
+  "backup": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-enabling-my2vcw2k\\review-isolated-app\\instance\\enabling-current-backup.sqlite3",
+  "restored": "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.analysis\\review-isolated-enabling-my2vcw2k\\review-isolated-app\\instance\\enabling-restored.sqlite3",
+  "method": "SQLite Connection.backup",
+  "original_connections_closed_before_backup": true,
+  "full_before": {
+    "schema_sha256": "92213a70d37efe653db88b0f2d8fce3f15fac52e5927dd0b056aa162f85c4c6e",
+    "tables": {
+      "accounts": {
+        "rows": 5,
+        "sha256": "17cada9b34e985e06d6ce333c8b3d100a3a69177c3edd84383b6380224ea2422"
+      },
+      "administration_head": {
+        "rows": 1,
+        "sha256": "693897180985b98b9374f47e754bf66e4bfb65ce547668a046fcdfefbca1f748"
+      },
+      "email_challenges": {
+        "rows": 6,
+        "sha256": "ff9f2036aef79fcbe68d6794a3f6901efa974416713460b02bcba1b7985c76b2"
+      },
+      "email_flows": {
+        "rows": 6,
+        "sha256": "fd50f56b9db64c34f2e379e142d1902a9a566cddb2001173174b2dfcbfb061c0"
+      },
+      "membership_applications": {
+        "rows": 5,
+        "sha256": "e80451ff0ec2aa7de1a546eaa50278bc69eb6773dca25b00c19b8b043603f19f"
+      },
+      "registrations": {
+        "rows": 9,
+        "sha256": "ddb30488782744552ec2e030e6eecd987d59bdebc576230d3fa76822d88248b1"
+      },
+      "reset_grants": {
+        "rows": 1,
+        "sha256": "5fedca48e05954a4866b700d86e8b78377f1a0794a5d9faea425ef0d8b1cef44"
+      },
+      "schema_migrations": {
+        "rows": 8,
+        "sha256": "f4a4e99cd58b3f44d7f43e3657d1651396e5d7ddd874263ee785dd8828f6ac6a"
+      },
+      "servers": {
+        "rows": 21,
+        "sha256": "fa61a5b2d4bd6168479bc133c8f9f34d077d18729cecf56c3cb96f4b40ae04b1"
+      },
+      "verified_profiles": {
+        "rows": 5,
+        "sha256": "5f334e5835ea5806574dbe8b440a90ed621defe8459a147ae2e625beabafc1cf"
+      }
+    },
+    "foreign_keys": true,
+    "integrity": "ok",
+    "partial_index": "CREATE UNIQUE INDEX uq_registration_open_account_server\nON registrations(account_id, server_id)\nWHERE ended_at IS NULL"
+  },
+  "full_restored": {
+    "schema_sha256": "92213a70d37efe653db88b0f2d8fce3f15fac52e5927dd0b056aa162f85c4c6e",
+    "tables": {
+      "accounts": {
+        "rows": 5,
+        "sha256": "17cada9b34e985e06d6ce333c8b3d100a3a69177c3edd84383b6380224ea2422"
+      },
+      "administration_head": {
+        "rows": 1,
+        "sha256": "693897180985b98b9374f47e754bf66e4bfb65ce547668a046fcdfefbca1f748"
+      },
+      "email_challenges": {
+        "rows": 6,
+        "sha256": "ff9f2036aef79fcbe68d6794a3f6901efa974416713460b02bcba1b7985c76b2"
+      },
+      "email_flows": {
+        "rows": 6,
+        "sha256": "fd50f56b9db64c34f2e379e142d1902a9a566cddb2001173174b2dfcbfb061c0"
+      },
+      "membership_applications": {
+        "rows": 5,
+        "sha256": "e80451ff0ec2aa7de1a546eaa50278bc69eb6773dca25b00c19b8b043603f19f"
+      },
+      "registrations": {
+        "rows": 9,
+        "sha256": "ddb30488782744552ec2e030e6eecd987d59bdebc576230d3fa76822d88248b1"
+      },
+      "reset_grants": {
+        "rows": 1,
+        "sha256": "5fedca48e05954a4866b700d86e8b78377f1a0794a5d9faea425ef0d8b1cef44"
+      },
+      "schema_migrations": {
+        "rows": 8,
+        "sha256": "f4a4e99cd58b3f44d7f43e3657d1651396e5d7ddd874263ee785dd8828f6ac6a"
+      },
+      "servers": {
+        "rows": 21,
+        "sha256": "fa61a5b2d4bd6168479bc133c8f9f34d077d18729cecf56c3cb96f4b40ae04b1"
+      },
+      "verified_profiles": {
+        "rows": 5,
+        "sha256": "5f334e5835ea5806574dbe8b440a90ed621defe8459a147ae2e625beabafc1cf"
+      }
+    },
+    "foreign_keys": true,
+    "integrity": "ok",
+    "partial_index": "CREATE UNIQUE INDEX uq_registration_open_account_server\nON registrations(account_id, server_id)\nWHERE ended_at IS NULL"
+  },
+  "original_unchanged": true,
+  "restore_overwrites_original": false
+}

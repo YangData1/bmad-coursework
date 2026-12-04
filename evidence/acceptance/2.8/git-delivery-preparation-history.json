@@ -1,0 +1,32 @@
+{
+  "story": "2.8",
+  "scope": "本轮Git交付准备工具过程，非产品缺陷/非done后产品返工",
+  "events": [
+    {
+      "id": "G28-T01",
+      "result": "failed",
+      "cause": "首次结构探查假定存在review-manifest.json，读取时报FileNotFoundError。",
+      "resolution": "改用实际存在的closeout-01/preflight.json中105项评审历史摘要及accepted-manifest；后续结构核对通过。"
+    },
+    {
+      "id": "G28-T02",
+      "result": "failed",
+      "cause": "度量表探查使用utf-8未处理既有BOM，表头story_id查询KeyError。",
+      "resolution": "读取改为utf-8-sig；只按原字节追加2.8，原16行及BOM不改。"
+    },
+    {
+      "id": "G28-T03",
+      "result": "failed",
+      "cause": "空白诊断解析将历史失败日志中的+backend\\tests\\...:29:源文本误认为未知Git诊断。",
+      "resolution": "解析器区分以+/-/空格开头的diff源行与Git诊断，只对真正诊断严格比较；保留日志原字节，随后重测。"
+    },
+    {
+      "id": "G28-C01",
+      "result": "expected-rejection",
+      "cause": "度量补记前先运行accepted_version，按设计拒绝度量故事行数不符。",
+      "resolution": "按已接受证据补记一行；完整只读worktree核对另存git-delivery-checks.json。"
+    }
+  ],
+  "original_product_development_review_manual_history_rewritten": false,
+  "git_stage_commit_push_executed": false
+}
