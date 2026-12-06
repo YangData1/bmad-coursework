@@ -1,0 +1,29 @@
+{
+  "observed_at_utc": "2026-12-04T19:15:49.958350+00:00",
+  "pty_session_id": 50812,
+  "port": 8001,
+  "command": [
+    ".venv/Scripts/python.exe",
+    "-B",
+    "scripts/course_demo.py",
+    "serve",
+    "--directory",
+    "../演示 data",
+    "--port",
+    "8001"
+  ],
+  "checks": [
+    {
+      "route": "/login",
+      "status": 200,
+      "body_sha256": "a1e8d82d7538c0c749e1abcbb799f7b267c7adf9d119ce14e4810d100ed6529b"
+    },
+    {
+      "route": "/api/system/status",
+      "status": 200,
+      "body_sha256": "8a9c16746643a6ff8a7f94e30993f313bfe08df4bc4fc6c470856479a45d7d81"
+    }
+  ],
+  "mail_unconfigured_observed": true,
+  "human_acceptance": null
+}

@@ -1,0 +1,36 @@
+{
+  "original_review": "首轮需修改；RCD-01/RCD-02均P2/open，开发不关闭",
+  "pre_fix": [
+    {
+      "issue": "RCD-01",
+      "reproduced": true,
+      "evidence": [
+        "RCD-01-before-command.json",
+        "RCD-01-before.log",
+        "RCD-01-before-result.json"
+      ],
+      "result": "只改虚构源码可见标题，旧validated返回ready/0，真实遗漏已复现。"
+    },
+    {
+      "issue": "RCD-02",
+      "reproduced": true,
+      "evidence": [
+        "RCD-02-before-invalid-config.log",
+        "RCD-02-before-damaged-db.log",
+        "RCD-02-before-bad-metadata.log"
+      ],
+      "result": "短密钥/坏库/[]元数据均返回1并有未捕获堆栈；对应result JSON证明文件保持。"
+    }
+  ],
+  "after_fix": {
+    "main_targeted": "20/20",
+    "cold_targeted": "20/20",
+    "extra_development_failures_observed": [],
+    "counts_not_added": true,
+    "stale_refusal": "RCD-01-after-stale-serve/prepare预期1，不能算开发失败；重建/新prepare/真实Edge新标题成功。",
+    "error_regressions": "7参数预期非零，无Traceback，未监听/所有原文件保持；故障注入仅新虚构目录。"
+  },
+  "original_development_and_review_history_unchanged": true,
+  "pty_note": "3次真实Ctrl+C宿主退出1，独占重绑另证服务停止，不假写0。",
+  "frontend_mutation_sample": "仅本轮隔离检出；重建新版样本保留本机，随后恢复该隔离源码并重新build/新prepare验证最终同版。"
+}

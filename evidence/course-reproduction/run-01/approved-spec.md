@@ -1,0 +1,73 @@
+---
+title: 可携带课程演示与评审机器复现
+type: chore
+created: '2026-12-05'
+status: draft
+route: dispatch
+review_loop_iteration: 0
+context:
+  - '{project-root}/_bmad-output/project-context.md'
+---
+
+<frozen-after-approval reason="用户确认后锁定意图">
+
+## Intent
+
+现有冷复现成功，但准备工具绑定本机路径。交付可从新检出目录运行的虚构演示入口，不重做全系统验收。
+
+## Boundaries & Constraints
+
+始终：Windows/锁定依赖；路径由参数或脚本位置解析；新演示目录位于仓库之外，数据明确虚构；账号随机口令仅保存在该目录；准备走原API/CSRF/CLI；启动仅127.0.0.1。
+
+禁止：读取个人配置/数据库、继承SMTP/应用秘密、真实邮件/AutoDL、覆盖旧目录或杀其他进程；不改业务/迁移/锁/规则/故事状态，不暂存提交推送。O26和实验A原边界保留。
+
+## I/O & Edge-Case Matrix
+
+| Given前置 | When动作 | Then结果 |
+| --- | --- | --- |
+| 新检出、锁安装及构建完成 | prepare --directory ../course-demo-01 | 复制必要应用、初始化、模拟验证/申请、CLI唯一head、审批/任命、两台虚构服务器及共享登记 |
+| 目录已存在或解析进仓库/链接/网络路径 | prepare | 写入前拒绝，不覆盖、不删除 |
+| 环境含个人数据库/SMTP变量 | 任意运行子命令 | 清除相关继承值，仅用新副本本机配置；真实SMTP硬拒绝 |
+| 已准备目录且构建/来源匹配 | serve --directory ../course-demo-01 --port 8000 | 普通demo模式，页面及登录可用，邮件未配置；重启持久化 |
+| 端口占用、目录不完整或版本不匹配 | serve | 明确失败；保留现场，换端口或另建目录，不绕过保护 |
+| 前台服务运行 | Ctrl+C | 本服务退出、端口释放，不终止其他进程 |
+
+</frozen-after-approval>
+
+## Code Map
+
+- `backend/manage.py`、`backend/app/cli.py`：复用配置/迁移/初始head契约，不改。
+- `backend/app/config.py`：工厂会读所导入副本的instance；必须先隔离源、环境及导入，不改配置入口。
+- `evidence/system-verification/2026-12-05-02/system_worker.py`：复用原API注册/MockSMTP、审批/任命/登记做法，不依赖该脚本路径。
+- `backend/app/infrastructure/mail.py`：准备时显式MockSMTP；正常运行MailDependency，不改。
+- `README.md`：当前入口与历史命令分开。
+
+## Tasks & Acceptance
+
+**Execution:**
+- [ ] `scripts/course_demo.py`：新增prepare/credentials/serve；仅标准库和已锁应用依赖；必要文件白名单复制，新配置/迁移/角色数据和来源指纹。
+- [ ] `backend/tests/test_course_demo.py`：专项验证目录拒绝、污染环境、无真实邮件、角色/共享数据、秘密不入公开报告。
+- [ ] `docs/course-demo.md`及`README.md`：写全新目录检出/长路径、锁安装、构建、准备、账号、网址、前台停止、端口冲突；顶部唯一当前入口。
+- [ ] `evidence/course-reproduction/run-01/`：保留实际命令/返回码、来源指纹、失败修正、专项/新目录冷安装及浏览器结果，另准备独立评审请求。
+
+**Acceptance Criteria:**
+- Given全新隔离检出，When按指南实际执行，Then依赖从锁安装、虚构成员/管理员/主管账号及共享计划可用，重启保持。
+- Given准备/正常运行，When检查实际通道，Then真实发信0，模拟验证与历史真实收信分列；不把fixture当业务验收。
+- Given开发自检完成，When送新未参与聊天，Then独立评审与本人必要操作分别留待确认，不标done或推进录屏。
+
+## Implementation Notes
+
+## Spec Change Log
+
+## Review Triage Log
+
+## Design Notes
+
+本项为交付工具，不增故事点。已知未提交收尾文档按用户继续工作的明确委托保留，main基线`5f9d499403d66078275ed6ca05dff640e671a13b`。单一目标；无待用户补充的意图缺口；仅新虚构文件，可逆，无外部写入。目录防护及新CLI使其不按小改动走oneshot。按用户要求顺序执行，无子agent；独立评审另开未参与聊天。
+
+## Verification
+
+- 新隔离检出实际执行`uv --no-config sync --frozen --group dev`、`npm.cmd --prefix frontend ci`及`npm.cmd --prefix frontend run build`。
+- `.venv/Scripts/python.exe -m pytest backend/tests/test_course_demo.py -q`。
+- 新目录实际prepare、credentials（不录秘密）、serve；实际Edge核对页面/三角色/共享数据、重启/Ctrl+C/端口占用拒绝及换端口。仅验证本工具，不重跑1099/619或20故事验收。
+- 核对业务/迁移/规则/锁/旧证据及Git索引指纹；保留原失败，未执行项不写通过。

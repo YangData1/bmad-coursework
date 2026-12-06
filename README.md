@@ -1,3 +1,59 @@
+# 跨课题组服务器资源使用登记与协调系统
+
+## 2026-12-06当前接续：实验A已结算，视频后移
+
+A本次明确要求先结算、视频以后再交。D-224以 **2026-12-06 17:05:02北京时间**为X/Y共同实际截止，[最终报告](evidence/experiment-a/run-01/settlement-2026-12-06/report.md)及机器结果已形成。原7天方案保留，本次是开始观察后提前截断，未完成7天；返工计数因完整覆盖不足保持缺测/null，会话及投入缺测，不计算规划净收益。原首评X1/1、Y0/1和失败/修复历史不改。
+
+[文稿内容](evidence/recording-preparation/2026-12-06-content-final/storyboard-content-final.md)已据真实结算定稿，正式视频/音频、字幕成片校时和Git上传未完成；视频不再是实验结算前置。下方旧“继续观察/待确认截止”等是本次决定前的记录，以本段和最终报告接续，不回改旧审计。O26仍open/root-cause-unknown。
+
+
+**当前运行入口：[评审机器虚构演示指南](docs/course-demo.md)。** 原评审第二轮已确认RCD-01/RCD-02均closed/verified、新增待修0；[独立复验结论](evidence/reviews/course-demo/round-02/report.md)仅限复现工具。当前进入[录屏准备](evidence/recording-preparation/2026-12-05/storyboard.md)，尚未正式录制，不表示本人接受、教师机器或课程验收通过。首轮需修改及失败原件保留，请不用下方历史阶段初始化命令。
+
+## 2026-12-06交付准备接续
+
+本批先整理本机已补齐材料，未暂存、提交或推送；[交付准备台账](evidence/delivery/course-closeout-2026-12-06/README.md)区分已核对、待定稿和继续保留的缺口。当前GitHub基线仍为5f9d499，本机新声明、关键消息摘录、收尾和复现工具不冒称已上传。
+
+教师原课件第32—33页要求10分钟演示/录屏，没有要求逐项录完所有功能。视频以规划、架构取舍、人工修改、迭代、验证及实验复盘为主，配一段核心业务闭环是项目建议；完整点击指南仅作备用素材，不新增必交项。实验A继续观察，共同实际截止仍待A明确确认，不因本批盘点或日期变化自动结算。
+
+## 当前交付状态（2026-12-05）
+
+代码基线为 `5f9d499403d66078275ed6ca05dff640e671a13b`，main，标题 `test: validate system delivery and document O26 risk`。20条故事162点全部正式接受；D-223已确认第二轮结束、三史诗及回顾done，三个回顾结论均为accepted-with-open-items；R1—R3效果已复核并done。本轮新增收尾与课程材料仍在未提交工作区。
+
+O26保持 **open/root-cause-unknown**；D-222仅接受当前课程版本剩余风险，不等于修复、生产适用或全系统无保留通过。D22已独立closed/verified。实验A继续观察：待复现评审/必要修复、最终材料和录屏准备就绪后，先展示收尾清单，再由A明确确认X/Y共同实际截止及结算；不立即结算，也不固定因12月7日等待。原7天方案/12月7日19:56:03保留历史，若提前截断须披露局限，见[最新澄清](evidence/experiment-a/run-01/observation-cutoff-clarification-2026-12-05.md)。10分钟视频尚未录制，不宣布课程交付全部完成。
+
+| 当前入口 | 用途 |
+| --- | --- |
+| [当前虚构演示运行指南](docs/course-demo.md) | 无原作者路径/个人库/SMTP依赖；[开发自检及待评审范围](evidence/course-reproduction/run-01/report.md) |
+| [课程要求核对](evidence/course-delivery-audit/2026-12-05/requirements-checklist.md) | 教师原页、用户例外、证据与缺口 |
+| [课程总回顾](retrospective.md) | 两轮结果、个人反馈、度量及实验A阶段结论 |
+| [第二轮正式收口](evidence/sprints/sprint-2/closeout.md) | D-223及三史诗accepted-with-open-items依据 |
+| [系统验证矩阵](evidence/system-verification/2026-12-05-02/system-verification-matrix.md) | FR/NFR/跨故事与同版本证据复用 |
+| [实际冷复现记录](evidence/system-verification/2026-12-05-02/README.md) | 完整检出、锁安装、空库引导、两模式/重启及恢复的真实执行 |
+| [已知限制](KNOWN-LIMITATIONS.md) | O26影响、不确定范围及有证恢复办法 |
+| [五项人工修改导航](evidence/course-delivery-audit/2026-12-05/human-change-navigation.md) | 五字段核对、具体缺口、关键摘录与本机原件位置；详证另链审计 |
+| [10分钟录屏提纲](evidence/course-delivery-audit/2026-12-05/recording-guide.md) | 待本人录制的内容顺序，不是已录视频 |
+
+## 单人职责与AI使用声明
+
+本项目由A单人承担真实需求提供、范围与取舍决定、人工操作验收、课程材料核实和最终交付责任；不编造多人分工。AI协助需求/架构/UX/故事拟稿、代码与测试、证据整理和操作指导。技术评审使用新的未参与开发/修复聊天按实际参与关系记录；仍由AI完成，不称为另一位真人。AI自检不替代A操作、教师验收或现实用户效果。
+
+A本次对除已证实验A工具/模型外是否使用其他工具回答“只使用了这一个”，按本人声明记录为 **Codex / 6.1sol**。四段已核实的规划原会话turn_context模型均为`gpt-6.1-sol`；实验A界面6.1sol、High、Full access由A当时核实，不外推所有会话设置。工具版本字段可核实为Codex Desktop会话CLI `0.169.1`与`0.171.0-alpha.13`；这是运行时字段，不冒充桌面UI版本；未核实的宿主/UI精确版本不猜测。BMAD版本记录为6.12.1，见本README历史环境部分。AI参与范围不因只用一个工具而缩小。[关键会话原文摘录及指纹](evidence/course-delivery-audit/2026-12-05/conversation-evidence/index.json)保留原AI建议、本人回复与消歧，非完整会话导出。
+
+## 当前运行与复现说明
+
+已验证环境种子为Windows、Python3.14.5、uv0.13.9、Node24.16.0/npm11.13.0和Edge；依赖以`uv.lock`与`frontend/package-lock.json`为准。实际冷复现用全新`.venv`/`node_modules`，执行`uv --no-config sync --frozen --group dev`、`npm.cmd --prefix frontend ci`、`npm.cmd --prefix frontend run build`，逐字节核对构建；完整命令和退出码在上述冷复现目录的`*-command.json`。历史复现当时是bb6ef6a加已评审D22补丁，当前5f9d499已收录对应代码，不能将旧证据改称本次新跑。
+
+**当前迁移为0001—0008**（最后为`0008_usage_registrations.sql`）；不沿用下文历史“0001—0005、0006_probe为下一版本”的说明。D22真实检出测试已独立修正/关闭，原失败保留。Windows长路径曾真实失败，重试仅对单次Git命令使用`core.longpaths=true`，不更改全局配置。
+
+本次新增`scripts/course_demo.py`提供prepare/credentials/serve。准备仅接受仓库之外全新普通本机目录，复制必要应用后执行原配置/0001—0008迁移、MockSMTP注册验证、申请、CLI唯一head及原API审批/任命/共享登记；运行为普通demo模式，邮件仍未配置。没有个人配置/数据库复制或真实发信。明确虚构的4账号/2服务器及启动、网址、Ctrl+C停止/端口占用处理均见顶部指南，不用旧本机路径脚本替代。
+
+首轮[开发自检及失败历史](evidence/course-reproduction/run-01/report.md)、[独立需修改](evidence/reviews/course-demo/round-01/report.md)及[修复](evidence/course-reproduction/fix-01/report.md)均保留。原评审[第二轮](evidence/reviews/course-demo/round-02/report.md)独立关闭两项；录屏准备前再次核对104文件、44输入、4产物与复验版本完全相同，见[版本核对](evidence/recording-preparation/2026-12-05/version-preflight.json)。随后只接续当前说明/状态，不改运行源码或构建。规格仍in-review，不自动标done或推定本人/教师验收。旧业务/NFR与20条本人接受复用，不重验收；不操作个人库、真实凭据或真实发信。
+
+## 历史记录（以下保留原文及原时点）
+
+下方旧“当前”、旧基线、旧待验收/未关闭及旧运行步骤属于各阶段历史；现状以上方入口及接受记录为准。旧失败/修复/复验不覆盖，不能把本段前的当前状态倒写回旧证据。
+
+
 # 当前：本次课程候选有保留接受，O26继续未决（D-222）
 
 A已明确选择B：接受当前已验证候选及本次课程交付中的O26已知剩余风险。可能发生身份核实失败、操作中断，未保存的服务器名称或识别说明草稿被清理并需手动重填；根因、频率、完整触发条件及其他页面/环境的影响范围尚不确定。O26仍为open/root-cause-unknown，保留后续排查责任，不宣称根因解决、全系统无保留通过、所有环境可靠或生产适用。

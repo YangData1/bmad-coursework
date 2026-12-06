@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "D:\UserData\Documents\ChatGPT\_codex-course-reproduction-20261205-fix01\before-source\scripts\course_demo.py", line 265, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "D:\UserData\Documents\ChatGPT\_codex-course-reproduction-20261205-fix01\before-source\scripts\course_demo.py", line 250, in main
+    app = application(path, 'demo')
+  File "D:\UserData\Documents\ChatGPT\_codex-course-reproduction-20261205-fix01\before-source\scripts\course_demo.py", line 131, in application
+    app = create_app({'APP_MODE': mode})
+  File "D:\UserData\Documents\ChatGPT\_codex-course-reproduction-20261205-fix01\before-invalid-config\backend\app\__init__.py", line 31, in create_app
+    config = load_config(overrides)
+  File "D:\UserData\Documents\ChatGPT\_codex-course-reproduction-20261205-fix01\before-invalid-config\backend\app\config.py", line 56, in load_config
+    raise ConfigurationError(f"缺少或无效的 {key}；请在本机配置随机秘密。")
+app.config.ConfigurationError: 缺少或无效的 SECRET_KEY；请在本机配置随机秘密。

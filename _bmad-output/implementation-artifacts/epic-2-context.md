@@ -74,3 +74,8 @@ A于12月3日批准实施规格并继续，基线f0019481dfc9ce5ebce3a5e92013898
 A在最终验收汇总后明确“接受故事2.8”（D-212）。独立首轮技术评审通过、有保留项，新增待修产品缺陷0项；M01—M15及M11/M12分步补查、追加M16—M20人工备份/另路径恢复检查反馈齐备。原生/规格done，本故事8点，累计17条128点；第二轮已接受7条60点，剩3条34点。Git六项未执行、D22-01 medium/defer/open、O26-01 root-cause-unknown、R1—R3 in-progress及未来史诗3/E1-R4/全系统义务保持。实验A继续观察至2026-12-07T19:56:03+08:00，不提前结算。首次已停用/version6且未新建的差异、澄清及分步补查历史保留，不推定首次具体操作经过或产品故障。原8028与恢复8038均停止，原库/备份/恢复副本保持；仅同步文档状态，源码/构建/规则/迁移/锁/Git索引保持，不操作个人库/凭据/真实邮件/AutoDL，不暂存提交推送、不关闭史诗2、不开始3.1。
 
 [接受决定](../../evidence/acceptance/2.8/acceptance-decision.json)、[收口](../../evidence/acceptance/2.8/closeout.md)、[逐AC原最终汇总](../../evidence/acceptance/2.8/manual-session-01/final-acceptance-summary.md)。本次只同步状态，不重跑同字节产品测试；不据故事全部done关闭史诗2/回顾或第二轮冲刺。
+
+
+## 史诗2正式收口接续（D-223，2026-12-05）
+
+A在完整提案展示后明确“确认收口，保留O26及其他边界”；本史诗及史诗回顾均done，结论accepted-with-open-items。二十条故事162点全部正式接受；第二轮正式结束，R1—R3均done，原历史快照由本段接续。O26继续open/root-cause-unknown、D-222仅课程风险接受、D22已有独立closed/verified；实验A至2026-12-07 19:56:03北京时间继续观察，不提前结算。现实核对、SM-2及课程门禁继续待证，项目不关闭。见[本史诗回顾](epic-2-retro-2026-12-05.md)及[第二轮收尾](../../evidence/sprints/sprint-2/closeout.md)。

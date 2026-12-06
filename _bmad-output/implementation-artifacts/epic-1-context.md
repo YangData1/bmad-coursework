@@ -41,3 +41,8 @@ QQ加密SMTP在事务外一次有界调用。prepared/accepted/failed/unknown和
 ## Cross-Story Dependencies
 
 1.1只依赖已接受T-01；1.2/1.3随后。T-02在1.1—1.3后、1.4前建立指定head。1.7/2.1继续冻结。真实登记保留、角色变化及完整NFR按epics的E1-R1—R4在后续实体出现时执行，不提前建表或计通过。
+
+
+## 史诗1正式收口接续（D-223，2026-12-05）
+
+A在完整提案展示后明确“确认收口，保留O26及其他边界”；本史诗及史诗回顾均done，结论accepted-with-open-items。二十条故事162点全部正式接受；第二轮正式结束，R1—R3均done，原历史快照由本段接续。O26继续open/root-cause-unknown、D-222仅课程风险接受、D22已有独立closed/verified；实验A至2026-12-07 19:56:03北京时间继续观察，不提前结算。现实核对、SM-2及课程门禁继续待证，项目不关闭。见[本史诗回顾](epic-1-retro-2026-12-05.md)及[第二轮收尾](../../evidence/sprints/sprint-2/closeout.md)。

@@ -1,0 +1,47 @@
+{
+  "checks": [
+    {
+      "account": "Demo_Head",
+      "role": "head",
+      "shared_status": 200,
+      "plans": 2,
+      "head_only_status": 200
+    },
+    {
+      "account": "Demo_Admin",
+      "role": "admin",
+      "shared_status": 200,
+      "plans": 2,
+      "head_only_status": 403
+    },
+    {
+      "account": "Demo_Member",
+      "role": "member",
+      "shared_status": 200,
+      "plans": 2,
+      "head_only_status": 403
+    },
+    {
+      "account": "Demo_Pending",
+      "role": "member",
+      "shared_status": 403,
+      "plans": 0,
+      "head_only_status": 403
+    }
+  ],
+  "missing_csrf_status": 422,
+  "normal_demo_mail_unconfigured": true,
+  "login_html_sha256": "a1e8d82d7538c0c749e1abcbb799f7b267c7adf9d119ce14e4810d100ed6529b",
+  "database_sha256": "f46137d098ee67631f744dd01fdaa6634092c4b69213b867ec7ee8035b2ca928",
+  "credentials_command": [
+    "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\source copy\\.venv\\Scripts\\python.exe",
+    "-B",
+    "scripts/course_demo.py",
+    "credentials",
+    "--directory",
+    "..\\canonical demo"
+  ],
+  "credentials_returncode": 0,
+  "secret_output_persisted": false,
+  "browser_evidence": "same-version developer Edge evidence reused; these are independent real HTTP checks"
+}

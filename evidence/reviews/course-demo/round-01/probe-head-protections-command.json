@@ -1,0 +1,15 @@
+{
+  "command": [
+    "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\source copy\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-c",
+    "import importlib.util,sys,json,hashlib\nfrom pathlib import Path\ns=importlib.util.spec_from_file_location('d',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\np=Path(sys.argv[2]);m.validated(p);m.protect(p)\ncredentials=json.loads((p/'instance/fictional-credentials.json').read_text(encoding='utf-8'))\nbefore=hashlib.sha256((p/'instance/app.sqlite3').read_bytes()).hexdigest()\napp=m.application(p,'bootstrap')\nr=app.test_cli_runner().invoke(args=['bootstrap-head','--login','Demo_Head','--application-version','1','--platform-account','FictionalDemo0','--research-group','fictional','--verification-source','fictional','--confirm'])\nassert r.exit_code!=0 and 'HEAD_EXISTS' in r.output\napp=m.application(p,'demo');head=m.Session(app);head.login('Demo_Head',credentials['password'])\nsnap=head.request('GET','management/administrators/1');target=snap['target']\npayload={'expected_head_version':snap['head']['version'],'expected_revocation_seq':target['revocation_seq'],'expected_demotion_seq':target['demotion_seq'],'expected_membership_status':'active','expected_management_role':'admin'}\nhead.post('management/administrators/1/demote',payload,409)\nhead.post('management/members/1/revoke',{},403)\nassert hashlib.sha256((p/'instance/app.sqlite3').read_bytes()).hexdigest()==before\nprint('repeat bootstrap HEAD_EXISTS; self-demote 409; head-revoke 403; full database bytes unchanged')\n",
+    "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\source copy\\scripts\\course_demo.py",
+    "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\演示 data"
+  ],
+  "cwd": "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\source copy",
+  "started_at_utc": "2026-12-05T01:33:25.695990+00:00",
+  "ended_at_utc": "2026-12-05T01:33:26.710579+00:00",
+  "returncode": 1,
+  "expected": 0
+}

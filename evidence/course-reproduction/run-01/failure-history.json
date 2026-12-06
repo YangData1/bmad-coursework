@@ -1,0 +1,71 @@
+{
+  "scope": "本工具开发自检，原失败不覆盖；不计人工否决",
+  "failures": [
+    {
+      "id": "F01",
+      "evidence": [
+        "targeted-01.xml",
+        "targeted-01.log"
+      ],
+      "actual": "7通过、5个共用前置错误；数据库目标保护误拒绝应用正常file URI。",
+      "fix": "只接受本虚构库精确路径及其mode=rw/rwc URI，不接受其他目标。",
+      "first_shell_note": "首次PowerShell执行后Get-Content返回0，不将其当作pytest返回码；XML证明前置错误。原日志显示编码损坏，XML及原日志保留，后续显式UTF-8。",
+      "retested": [
+        "targeted-02-command.json",
+        "targeted-03-command.json",
+        "cold-targeted-01-command.json"
+      ]
+    },
+    {
+      "id": "F02",
+      "evidence": [
+        "targeted-02.xml",
+        "targeted-02.log",
+        "targeted-02-command.json"
+      ],
+      "actual": "11通过、1失败：新测试写错usage_registrations表名；原0008表为registrations。",
+      "fix": "只修测试表名，并静态回查待审应查membership_applications.status而非accounts.membership_status；未改业务或降低断言。",
+      "retested": [
+        "targeted-03.xml",
+        "cold-targeted-01.xml"
+      ]
+    },
+    {
+      "id": "F03",
+      "evidence": [
+        "edge-first-01.log",
+        "edge-first-01-command.json",
+        "runtime_edge-before-01.txt"
+      ],
+      "actual": "首个账号共享页等待登录名超时；实际共享契约显示已核对平台关联资料，不显示登录名。",
+      "fix": "只修取证脚本检查服务器名、2个实际DOM登记行及API plans数量；未改页面。",
+      "retested": [
+        "edge-first-02/results.json",
+        "edge-restart-01/results.json"
+      ]
+    }
+  ],
+  "runtime_observations": [
+    {
+      "topic": "Ctrl+C退出口径",
+      "actual": "3次真实PTY Ctrl+C，宿主返回1，均另核服务停止与端口释放。",
+      "interpretation": "不伪写Python正常退出0；不把宿主码单独当产品未停止。",
+      "evidence": [
+        "runtime-stop-01.json",
+        "runtime-stop-02.json",
+        "final-stop.json"
+      ]
+    }
+  ],
+  "all_failed_logs_preserved": true,
+  "product_business_changed": false,
+  "independent_review": null,
+  "checker_observations": [
+    {
+      "topic": "收尾链接检查首轮",
+      "actual": "错误把移位保存的before-README.md当当前位置正式文档解析相对链接，断言失败。",
+      "fix": "原字节副本保留，链接检查只覆盖正式文档；不是产品或正式指南链接失败。",
+      "scope": "证据审计器修正，不重跑业务。"
+    }
+  ]
+}

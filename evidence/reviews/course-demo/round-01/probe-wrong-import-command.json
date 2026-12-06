@@ -1,0 +1,15 @@
+{
+  "command": [
+    "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\source copy\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-c",
+    "import importlib.util,sys,types\nfrom pathlib import Path\ns=importlib.util.spec_from_file_location('d',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\na=types.ModuleType('app');c=types.ModuleType('app.config');c.PROJECT_ROOT=Path(sys.argv[2]).parent/'wrong-fake-root'\ndef forbidden(*x):raise AssertionError('factory must not run')\na.create_app=forbidden;sys.modules['app']=a;sys.modules['app.config']=c\ntry:m.application(Path(sys.argv[2]),'demo')\nexcept m.DemoError:print('wrong import refused before factory')\nelse:raise AssertionError('wrong import accepted')\n",
+    "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\source copy\\scripts\\course_demo.py",
+    "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\演示 data"
+  ],
+  "cwd": "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\source copy",
+  "started_at_utc": "2026-12-05T01:30:53.245829+00:00",
+  "ended_at_utc": "2026-12-05T01:30:53.392260+00:00",
+  "returncode": 0,
+  "expected": 0
+}

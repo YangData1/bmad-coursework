@@ -1,0 +1,39 @@
+{
+  "review_date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "verdict": "changes-required",
+  "scope": "portable fictional course-demo tooling and documentation only",
+  "head": "5f9d499403d66078275ed6ca05dff640e671a13b",
+  "sequential_single_reviewer": true,
+  "findings": [
+    {
+      "id": "RCD-01",
+      "priority": "P2",
+      "severity": "medium",
+      "bucket": "patch",
+      "status": "open",
+      "source": ["edge-case-hunter", "verification-gap", "acceptance-auditor"],
+      "title": "Source fingerprint omits frontend source and accepts stale build after a frontend edit",
+      "file": "scripts/course_demo.py",
+      "line": 61,
+      "evidence": ["frontend-source-change.json", "probe-frontend-source-change-command.json", "probe-frontend-source-change.log"]
+    },
+    {
+      "id": "RCD-02",
+      "priority": "P2",
+      "severity": "medium",
+      "bucket": "patch",
+      "status": "open",
+      "source": ["blind-hunter", "edge-case-hunter", "verification-gap", "acceptance-auditor"],
+      "title": "Expected config/database/metadata startup errors escape as tracebacks without recovery guidance",
+      "file": "scripts/course_demo.py",
+      "line": 257,
+      "evidence": ["probe-invalid-secret.log", "probe-damaged-db.log", "probe-bad-metadata.log"]
+    }
+  ],
+  "implementation_fixes": 0,
+  "human_acceptance": null,
+  "teacher_reproduction_accepted": null,
+  "O26": "open/root-cause-unknown",
+  "experiment_A_observe_until": "2026-12-07T19:56:03+08:00"
+}

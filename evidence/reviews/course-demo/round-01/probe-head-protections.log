@@ -1,0 +1,13 @@
+[2026-12-05 09:33:26,502] WARNING in mail: 邮件依赖未配置（未发信）。
+[2026-12-05 09:33:26,566] WARNING in mail: 邮件依赖未配置（未发信）。
+Traceback (most recent call last):
+  File "<string>", line 13, in <module>
+    head.post('management/administrators/1/demote',payload,409)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\course-demo-independent-delp5s0n\source copy\scripts\course_demo.py", line 151, in post
+    return self.request('POST', route, body, expected)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\course-demo-independent-delp5s0n\source copy\scripts\course_demo.py", line 148, in request
+    return response.json['data']
+           ~~~~~~~~~~~~~^^^^^^^^
+KeyError: 'data'

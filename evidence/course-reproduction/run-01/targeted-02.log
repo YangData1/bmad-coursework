@@ -1,0 +1,52 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\软件工程项目\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\软件工程项目
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+backend/tests/test_course_demo.py::test_prepare_real_api_cli_roles_and_shared_data FAILED [  8%]
+backend/tests/test_course_demo.py::test_existing_directory_refused_without_writes PASSED [ 16%]
+backend/tests/test_course_demo.py::test_repository_and_ancestor_refused[target0] PASSED [ 25%]
+backend/tests/test_course_demo.py::test_repository_and_ancestor_refused[target1] PASSED [ 33%]
+backend/tests/test_course_demo.py::test_repository_and_ancestor_refused[target2] PASSED [ 41%]
+backend/tests/test_course_demo.py::test_network_path_refused PASSED      [ 50%]
+backend/tests/test_course_demo.py::test_junction_refused_before_read PASSED [ 58%]
+backend/tests/test_course_demo.py::test_busy_port_refused_and_owner_preserved PASSED [ 66%]
+backend/tests/test_course_demo.py::test_incomplete_directory_refused PASSED [ 75%]
+backend/tests/test_course_demo.py::test_changed_source_copy_refused PASSED [ 83%]
+backend/tests/test_course_demo.py::test_smtp_configuration_refused PASSED [ 91%]
+backend/tests/test_course_demo.py::test_smtp_and_other_sqlite_hard_refused PASSED [100%]
+
+================================== FAILURES ===================================
+_______________ test_prepare_real_api_cli_roles_and_shared_data _______________
+
+prepared = (WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-245/portable-course0/演示 data'), CompletedProcess(args=[...[2026-12-05 03:06:43,192] WARNING in mail: 邮件依赖未配置（未发信）。\n[2026-12-05 03:06:43,865] WARNING in mail: 邮件依赖未配置（未发信）。\n'))
+
+    def test_prepare_real_api_cli_roles_and_shared_data(prepared):
+        path, result = prepared
+        summary = json.loads((path / 'preparation-summary.json').read_text(encoding='utf-8'))
+        assert summary['mock_verifications'] == 4 and summary['real_mail_attempts'] == 0
+        assert [a['role'] for a in summary['accounts'][:3]] == ['head', 'admin', 'member']
+        assert len(summary['servers']) == 2
+        assert summary['normal_runtime_mail'] == 'unconfigured'
+        secrets = json.loads((path / 'instance/fictional-credentials.json').read_text(encoding='utf-8'))
+        public = result.stdout + result.stderr + (path / 'preparation-summary.json').read_text(encoding='utf-8')
+        assert secrets['password'] not in public
+        config = (path / 'instance/config.toml').read_text(encoding='utf-8')
+        assert 'PERSONAL_SENTINEL' not in config and 'SMTP_SENTINEL' not in config
+        # 仅此新虚构库检查；共享真实API写入结果，不以fixture冒充。
+        import sqlite3
+        with sqlite3.connect(path / 'instance/app.sqlite3') as db:
+            assert db.execute('PRAGMA user_version').fetchone()[0] == 8
+            assert db.execute('SELECT count(*) FROM administration_head').fetchone()[0] == 1
+>           assert db.execute('SELECT count(*) FROM usage_registrations WHERE ended_at IS NULL').fetchone()[0] == 2
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: usage_registrations
+
+backend\tests\test_course_demo.py:56: OperationalError
+- generated xml file: D:\UserData\Documents\ChatGPT\软件工程项目\evidence\course-reproduction\run-01\targeted-02.xml -
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "测试收集期临时根及每用例空临时根", "caller_wrapper_required": false}
+=========================== short test summary info ===========================
+FAILED backend/tests/test_course_demo.py::test_prepare_real_api_cli_roles_and_shared_data - sqlite3.OperationalError: no such table: usage_registrations
+======================== 1 failed, 11 passed in 3.96s =========================

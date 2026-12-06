@@ -73,3 +73,8 @@ A在18项本人检查及逐AC最终验收汇总展示后明确“接受故事3.3
 本故事当期真实唯一交接、归属往返、资格/角色周期、完整F7及E1-R4适用接续已有独立技术与本人证据并接受；最终全系统FR/NFR及运行交付仍另验，不再把3.3真实交接当尚未开发，也不把单故事通过扩成全系统通过。
 
 [接受决定](../../evidence/acceptance/3.3/acceptance-decision.json)、[收口](../../evidence/acceptance/3.3/closeout.md)、[原逐AC汇总](../../evidence/acceptance/3.3/manual-session-01/final-acceptance-summary.md)。
+
+
+## 史诗3正式收口接续（D-223，2026-12-05）
+
+A在完整提案展示后明确“确认收口，保留O26及其他边界”；本史诗及史诗回顾均done，结论accepted-with-open-items。二十条故事162点全部正式接受；第二轮正式结束，R1—R3均done，原历史快照由本段接续。O26继续open/root-cause-unknown、D-222仅课程风险接受、D22已有独立closed/verified；实验A至2026-12-07 19:56:03北京时间继续观察，不提前结算。现实核对、SM-2及课程门禁继续待证，项目不关闭。见[本史诗回顾](epic-3-retro-2026-12-05.md)及[第二轮收尾](../../evidence/sprints/sprint-2/closeout.md)。

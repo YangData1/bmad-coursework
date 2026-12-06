@@ -1,0 +1,400 @@
+--- a/scripts/course_demo.py
++++ b/scripts/course_demo.py
+@@ -56,7 +56,60 @@
+     return hashlib.sha256(path.read_bytes()).hexdigest()
+ 
+ 
++REBUILD = '请先运行 npm.cmd --prefix frontend run build；保留原演示目录，再用全新目录prepare。'
++RECOVER = '请保留现场，不删除或覆盖原数据；回到源码目录，用全新目录重新prepare。'
++
++
++def build_inputs():
++    files = [ROOT / p for p in ['frontend/index.html', 'frontend/package.json',
++        'frontend/package-lock.json', 'frontend/vite.config.js', 'scripts/build_frontend.mjs']]
++    for folder in ['frontend/src', 'frontend/public']:
++        base = ROOT / folder
++        if folder == 'frontend/src' and not base.is_dir():
++            raise DemoError('缺少前端源码。' + REBUILD)
++        if base.exists():
++            no_links(base)
++            for p in base.rglob('*'):
++                no_links(p)
++                if p.is_file():
++                    files.append(p)
++    for p in files:
++        no_links(p)
++    return {p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(files)}
++
++
++def hash_map(value):
++    return isinstance(value, dict) and bool(value) and all(
++        isinstance(k, str) and isinstance(v, str) and re.fullmatch('[0-9a-f]{64}', v)
++        for k, v in value.items())
++
++
++def verified_frontend_build():
++    try:
++        marker = ROOT / 'frontend/dist/course-build.json'
++        no_links(marker)
++        record = json.loads(marker.read_text(encoding='utf-8'))
++        if not isinstance(record, dict) or record.get('kind') != 'course-frontend-build' or record.get('version') != 1:
++            raise DemoError('前端构建来源记录无效。' + REBUILD)
++        if not hash_map(record.get('inputs')) or not hash_map(record.get('outputs')):
++            raise DemoError('前端构建来源记录字段无效。' + REBUILD)
++        current = build_inputs()
++        if record['inputs'] != current:
++            raise DemoError('前端源码或构建输入已变化，不能使用旧构建。' + REBUILD)
++        outputs = {}
++        for p in (ROOT / 'frontend/dist').rglob('*'):
++            no_links(p)
++            if p.is_file() and p != marker:
++                outputs[p.relative_to(ROOT).as_posix()] = digest(p)
++        if outputs != record['outputs'] or 'frontend/dist/index.html' not in outputs:
++            raise DemoError('前端产物与构建来源记录不符。' + REBUILD)
++        return current
++    except (OSError, ValueError):
++        raise DemoError('前端构建来源记录缺失或损坏。' + REBUILD) from None
++
++
+ def source_files():
++    verified_frontend_build()
+     files = [ROOT / 'backend/manage.py']
+     for folder in ['backend/app', 'backend/migrations', 'frontend/dist']:
+         base = ROOT / folder
+@@ -83,10 +136,12 @@
+         no_links(p)
+     try:
+         data = json.loads((path / MARKER).read_text(encoding='utf-8'))
+-        if data['kind'] != 'fictional-course-demo' or data['state'] != 'ready':
++        if not isinstance(data, dict) or not hash_map(data.get('files')) or not hash_map(data.get('frontend_inputs')) or not isinstance(data.get('tool_sha256'), str):
++            raise DemoError('演示元数据类型或字段无效。' + RECOVER)
++        if data.get('kind') != 'fictional-course-demo' or data.get('state') != 'ready':
+             raise DemoError('演示目录未完成准备；保留现场，使用全新目录。')
+         files = source_files()
+-        if data['files'] != files or data['tool_sha256'] != digest(Path(__file__)):
++        if data['files'] != files or data['frontend_inputs'] != build_inputs() or data['tool_sha256'] != digest(Path(__file__)):
+             raise DemoError('源码/构建版本已变化，请保留原目录并另行prepare。')
+         if any(digest(path / p) != h for p, h in files.items()):
+             raise DemoError('演示应用文件发生变化，拒绝运行。')
+@@ -96,8 +151,8 @@
+         if not (path / 'instance/app.sqlite3').is_file():
+             raise DemoError('演示数据库缺失。')
+         return data
+-    except (OSError, ValueError, KeyError) as error:
+-        raise DemoError('演示目录不完整或元数据无效；保留现场，使用全新目录。') from error
++    except (OSError, ValueError, KeyError):
++        raise DemoError('演示目录不完整、配置格式或元数据无效。' + RECOVER) from None
+ 
+ 
+ def protect(path):
+@@ -128,7 +183,15 @@
+     from app.config import PROJECT_ROOT
+     if PROJECT_ROOT.resolve() != path:
+         raise DemoError('应用导入根错误。')
+-    app = create_app({'APP_MODE': mode})
++    from app.config import ConfigurationError
++    from app.data.migrations import MigrationError
++    import sqlite3
++    try:
++        app = create_app({'APP_MODE': mode})
++    except ConfigurationError:
++        raise DemoError('演示配置无效，不能启动。' + RECOVER) from None
++    except (MigrationError, sqlite3.DatabaseError):
++        raise DemoError('演示数据库损坏或结构校验失败，不能启动。' + RECOVER) from None
+     if app.config['SMTP_CONFIGURED'] or app.config['DATABASE_PATH'] != path / 'instance/app.sqlite3':
+         raise DemoError('演示隔离配置错误。')
+     return app
+@@ -214,7 +277,7 @@
+                'normal_runtime_mail': 'unconfigured'}
+     write_json(path / 'preparation-summary.json', summary)
+     write_json(path / MARKER, {'kind': 'fictional-course-demo', 'state': 'ready', 'files': files,
+-                             'tool_sha256': digest(Path(__file__)), 'fictional_only': True})
++                             'frontend_inputs': build_inputs(), 'tool_sha256': digest(Path(__file__)), 'fictional_only': True})
+     print('虚构演示准备完成：4账号、2服务器、甲上2条共享计划；模拟验证4，真实发信0。')
+     print('虚构口令仅在该目录保存；使用credentials命令本机查看，不上传此目录。')
+ 
+@@ -232,6 +295,8 @@
+         elif args.action == 'credentials':
+             validated(path)
+             value = json.loads((path / 'instance/fictional-credentials.json').read_text(encoding='utf-8'))
++            if not isinstance(value, dict) or value.get('fictional_only') is not True or not isinstance(value.get('password'), str) or not isinstance(value.get('accounts'), list):
++                raise DemoError('虚构账号元数据无效。' + RECOVER)
+             print('仅本机虚构账号；请勿录入公开日志、录屏或交付包。')
+             print(json.dumps(value, ensure_ascii=False, indent=2))
+         else:
+--- /dev/null
++++ b/scripts/build_frontend.mjs
+@@ -0,0 +1,50 @@
++// 构建前后核对输入，只有成功且输入未变化才生成来源/产物关联记录。
++import { createHash } from 'node:crypto'
++import { lstat, readdir, readFile, writeFile } from 'node:fs/promises'
++import path from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { spawnSync } from 'node:child_process'
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
++const marker = 'frontend/dist/course-build.json'
++async function files(folder, optional = false) {
++  let entries
++  try { entries = await readdir(path.join(root, folder), { withFileTypes: true }) }
++  catch (e) { if (optional && e.code === 'ENOENT') return []; throw e }
++  const result = []
++  for (const entry of entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
++    const name = folder + '/' + entry.name
++    if (entry.isSymbolicLink()) throw new Error('构建输入/产物不能为符号链接或联接')
++    if (entry.isDirectory()) result.push(...await files(name))
++    else if (entry.isFile() && name !== marker) result.push(name)
++  }
++  return result
++}
++async function hashes(names) {
++  const result = {}
++  for (const name of names.sort()) {
++    if ((await lstat(path.join(root, name))).isSymbolicLink()) throw new Error('拒绝链接构建输入')
++    result[name] = createHash('sha256').update(await readFile(path.join(root, name))).digest('hex')
++  }
++  return result
++}
++async function inputs() {
++  return hashes(['frontend/index.html', 'frontend/package.json', 'frontend/package-lock.json',
++    'frontend/vite.config.js', 'scripts/build_frontend.mjs', ...await files('frontend/src'), ...await files('frontend/public', true)])
++}
++try {
++  const before = await inputs()
++  const result = spawnSync(process.execPath, [path.join(root, 'frontend/node_modules/vite/bin/vite.js'), 'build'],
++    { cwd: path.join(root, 'frontend'), stdio: 'inherit', windowsHide: true })
++  if (result.error || result.status !== 0) throw new Error('Vite构建未成功；请检查上方错误后重新构建')
++  const after = await inputs()
++  if (JSON.stringify(before) !== JSON.stringify(after)) throw new Error('构建期间源码发生变化；请停止修改后重新构建')
++  const outputs = await hashes(await files('frontend/dist'))
++  if (!outputs['frontend/dist/index.html']) throw new Error('缺少构建入口')
++  await writeFile(path.join(root, marker), JSON.stringify({ kind: 'course-frontend-build', version: 1,
++    inputs: after, outputs }, null, 2) + '\n', 'utf8')
++  process.stdout.write('前端构建输入与产物指纹已关联。\n')
++} catch (error) {
++  process.stderr.write('前端构建失败：' + error.message + '\n请修正后执行 npm.cmd --prefix frontend run build。\n')
++  process.exitCode = 1
++}
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -3,7 +3,7 @@
+   "version": "0.1.0",
+   "private": true,
+   "type": "module",
+-  "scripts": {"dev": "vite", "build": "vite build", "test": "node --test tests/*.test.js"},
++  "scripts": {"dev": "vite", "build": "node ../scripts/build_frontend.mjs", "test": "node --test tests/*.test.js"},
+   "dependencies": {"vue": "3.5.46", "vue-router": "4.6.4"},
+   "devDependencies": {"@vitejs/plugin-vue": "6.0.7", "vite": "8.3.8"},
+   "engines": {"node": "24.16.0", "npm": "11.13.0"}
+--- a/backend/tests/test_course_demo.py
++++ b/backend/tests/test_course_demo.py
+@@ -149,3 +149,67 @@
+                             capture_output=True, text=True, encoding='utf-8', env=demo.clean_env())
+     assert result.returncode == 0, result.stderr
+     assert not (tmp_path / 'wrong.sqlite3').exists()
++
++
++@pytest.mark.parametrize('fault', ['short-secret', 'damaged-db', 'array-metadata', 'bad-fields', 'bad-toml', 'wrong-schema', 'bad-credentials'])
++def test_expected_failure_friendly_preserves_data(prepared, tmp_path, fault):
++    import shutil
++    import sqlite3
++    original, _ = prepared
++    target = tmp_path / fault
++    shutil.copytree(original, target)
++    if fault == 'short-secret':
++        import re
++        p = target / 'instance/config.toml'
++        p.write_text(re.sub(r'SECRET_KEY = "[^"]+"', 'SECRET_KEY = "short"', p.read_text(encoding='utf-8')), encoding='utf-8')
++    elif fault == 'damaged-db':
++        (target / 'instance/app.sqlite3').write_bytes(b'fictional damaged database')
++    elif fault == 'bad-toml':
++        (target / 'instance/config.toml').write_text('invalid = [', encoding='utf-8')
++    elif fault == 'wrong-schema':
++        with sqlite3.connect(target / 'instance/app.sqlite3') as db:
++            db.execute('PRAGMA user_version=999')
++    elif fault == 'bad-credentials':
++        (target / 'instance/fictional-credentials.json').write_text('[]', encoding='utf-8')
++    else:
++        (target / 'course-demo.json').write_text('[]' if fault == 'array-metadata' else '{"files":[]}', encoding='utf-8')
++    before = {p.relative_to(target).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++              for p in target.rglob('*') if p.is_file()}
++    with socket.socket() as probe:
++        probe.bind(('127.0.0.1', 0)); port = probe.getsockname()[1]
++    action = 'credentials' if fault == 'bad-credentials' else 'serve'
++    result = execute(action, '--directory', target, '--port', port)
++    assert result.returncode == 1 and 'Traceback' not in result.stderr
++    assert '课程演示拒绝' in result.stderr and '保留现场' in result.stderr and '全新目录' in result.stderr
++    after = {p.relative_to(target).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++             for p in target.rglob('*') if p.is_file()}
++    assert before == after
++    with socket.socket() as probe:
++        if os.name == 'nt':
++            probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
++        probe.bind(('127.0.0.1', port))
++
++
++def test_frontend_changed_without_build_refused_before_writes(prepared, tmp_path):
++    import shutil
++    source = tmp_path / 'source'
++    for folder in ['backend/app', 'backend/migrations', 'frontend/src', 'frontend/dist']:
++        shutil.copytree(ROOT / folder, source / folder, ignore=shutil.ignore_patterns('__pycache__'))
++    for name in ['backend/manage.py', 'scripts/course_demo.py', 'scripts/build_frontend.mjs',
++                 'frontend/index.html', 'frontend/package.json', 'frontend/package-lock.json', 'frontend/vite.config.js']:
++        p = source / name; p.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(ROOT / name, p)
++    runtime = tmp_path / 'runtime'
++    r = subprocess.run([sys.executable, '-B', str(source/'scripts/course_demo.py'), 'prepare', '--directory', str(runtime)],
++                       env=demo.clean_env(), capture_output=True, text=True, encoding='utf-8')
++    assert r.returncode == 0, r.stderr
++    dbhash = hashlib.sha256((runtime/'instance/app.sqlite3').read_bytes()).hexdigest()
++    page = source/'frontend/src/views/LoginView.vue'
++    raw = page.read_bytes(); changed = raw.replace('>登录</h1>'.encode(), '>RCD01新版登录</h1>'.encode())
++    assert raw != changed; page.write_bytes(changed)
++    for action, target in [('serve', runtime), ('prepare', tmp_path/'must-not-create')]:
++        r = subprocess.run([sys.executable, '-B', str(source/'scripts/course_demo.py'), action, '--directory', str(target)],
++                           env=demo.clean_env(), capture_output=True, text=True, encoding='utf-8', timeout=90)
++        assert r.returncode == 1 and 'npm.cmd --prefix frontend run build' in r.stderr and '旧构建' in r.stderr
++        assert 'Traceback' not in r.stderr
++    assert not (tmp_path/'must-not-create').exists()
++    assert hashlib.sha256((runtime/'instance/app.sqlite3').read_bytes()).hexdigest() == dbhash
+--- a/README.md
++++ b/README.md
+@@ -1,12 +1,12 @@
+ # 跨课题组服务器资源使用登记与协调系统
+ 
+-**当前运行入口：[评审机器虚构演示指南](docs/course-demo.md)。** 请从全新源码目录按该指南安装、构建、准备虚构账号及启动停止。新工具目前仅完成开发自检，待新空白聊天独立评审；不要使用下方历史阶段的初始化命令。
++**当前运行入口：[评审机器虚构演示指南](docs/course-demo.md)。** 课程复现首轮独立评审为“需修改”，RCD-01/RCD-02两项P2；本次修复后仍待原评审复验，不作已通过或已接受结论。请使用顶部指南，不用下方历史阶段初始化命令。
+ 
+ ## 当前交付状态（2026-12-05）
+ 
+ 代码基线为 `5f9d499403d66078275ed6ca05dff640e671a13b`，main，标题 `test: validate system delivery and document O26 risk`。20条故事162点全部正式接受；D-223已确认第二轮结束、三史诗及回顾done，三个回顾结论均为accepted-with-open-items；R1—R3效果已复核并done。本轮新增收尾与课程材料仍在未提交工作区。
+ 
+-O26保持 **open/root-cause-unknown**；D-222仅接受当前课程版本剩余风险，不等于修复、生产适用或全系统无保留通过。D22已独立closed/verified。实验A至 **2026-12-07 19:56:03北京时间**继续观察，不提前结算；10分钟演示视频尚未录制。当前不宣布课程交付全部完成。
++O26保持 **open/root-cause-unknown**；D-222仅接受当前课程版本剩余风险，不等于修复、生产适用或全系统无保留通过。D22已独立closed/verified。实验A继续观察：待复现评审/必要修复、最终材料和录屏准备就绪后，先展示收尾清单，再由A明确确认X/Y共同实际截止及结算；不立即结算，也不固定因12月7日等待。原7天方案/12月7日19:56:03保留历史，若提前截断须披露局限，见[最新澄清](evidence/experiment-a/run-01/observation-cutoff-clarification-2026-12-05.md)。10分钟视频尚未录制，不宣布课程交付全部完成。
+ 
+ | 当前入口 | 用途 |
+ | --- | --- |
+@@ -34,7 +34,7 @@
+ 
+ 本次新增`scripts/course_demo.py`提供prepare/credentials/serve。准备仅接受仓库之外全新普通本机目录，复制必要应用后执行原配置/0001—0008迁移、MockSMTP注册验证、申请、CLI唯一head及原API审批/任命/共享登记；运行为普通demo模式，邮件仍未配置。没有个人配置/数据库复制或真实发信。明确虚构的4账号/2服务器及启动、网址、Ctrl+C停止/端口占用处理均见顶部指南，不用旧本机路径脚本替代。
+ 
+-新完整检出叠本次未提交工具后，已用全新依赖实际锁安装/构建、12项冷专项、Unicode/空格路径prepare、真实Edge四账号、同库新PID重启、8000占用拒绝/8001启动及真实Ctrl+C停止完成开发自检；见[报告与失败历史](evidence/course-reproduction/run-01/report.md)。当前仅review/in-review，独立评审及本人必要检查尚未完成，不称教师机器已通过。旧同版本业务/NFR与20条本人接受复用，不重新验收。任何个人库、真实凭据或真实发信仍不在本轮范围。
++首轮[开发自检及失败历史](evidence/course-reproduction/run-01/report.md)原件保留；后续[独立评审需修改](evidence/reviews/course-demo/round-01/report.md)确认RCD-01前端来源遗漏、RCD-02预期故障堆栈。当前修复候选增加构建前后输入/产物关联和面向使用者的错误恢复提示，见[修复报告](evidence/course-reproduction/fix-01/report.md)。仍review/in-review，待原评审复验；不称教师机器已通过。旧同版本业务/NFR与20条本人接受复用，不重验收；任何个人库、真实凭据或真实发信不在本轮范围。
+ 
+ ## 历史记录（以下保留原文及原时点）
+ 
+--- a/docs/course-demo.md
++++ b/docs/course-demo.md
+@@ -1,6 +1,6 @@
+ # 评审机器上的虚构课程演示
+ 
+-本入口面向Windows PowerShell，路径由当前源码目录与参数解析，不依赖原作者盘符、旧.analysis、个人数据库或SMTP授权码。状态：当前候选已完成开发自检，处于review/in-review，**独立评审及本人操作尚未完成**；正式交付以评审后的版本为准。本工具不改变业务、数据库迁移和依赖版本。
++本入口面向Windows PowerShell，路径由当前源码目录与参数解析，不依赖原作者盘符、旧.analysis、个人数据库或SMTP授权码。首轮独立评审为需修改（RCD-01/RCD-02）；当前修复候选仍review/in-review，**待原评审复验及必要本人操作**。本工具不改变业务、数据库迁移和依赖版本。
+ 
+ ## 1. 取得全新源码并安装依赖
+ 
+@@ -15,6 +15,8 @@
+ ```
+ 
+ 分别检查退出码：失败就停在该步，保留非秘密错误，不删除旧环境、改锁或改业务来绕过。不要从个人旧工作目录执行初始化。前端构建不入Git，必须在这份源码内重新生成。
++
++`npm.cmd --prefix frontend run build`现在经`scripts/build_frontend.mjs`调用已锁定Vite，比较构建前后输入，成功且输入保持才写入`frontend/dist/course-build.json`。输入包括frontend/src、存在时的public、index.html、vite.config.js、package.json/package-lock.json及构建脚本；记录同时绑定实际输出。源码/配置/入口或产物变化、缺少有效记录时，prepare与serve都会在准备写入或监听前拒绝，不能沿用旧页面。请重新执行上述build，再另选**全新演示目录**prepare；旧目录保留。直接调用Vite不能替代本入口来源校验。
+ 
+ ## 2. 初始化和准备虚构数据
+ 
+@@ -61,8 +63,10 @@
+ 
+ 此时网址为 **http://127.0.0.1:8001/login**。若仍占用，按同样方式选择其他1024—65535端口；不要随意杀进程。启动失败、准备中断、链接/联接/网络路径、配置/源码/构建指纹变化均应保留现场；需要重建时另选全新目录。移动源码或演示目录后按同一目录关系传参，路径不是写死的原机器位置；源码内容变化须另建新副本。
+ 
++无效密钥或配置格式、损坏数据库/结构校验失败、错误JSON元数据会给出“课程演示拒绝”的非秘密提示。停止操作，保留该目录全部文件；不要删库、修改旧库版本或覆盖旧配置。根据提示回到源码目录，必要时重新build，再用另一个全新目录prepare；本工具不自动修复或重置旧数据。需要保留的演示操作结果仍留在原目录，重新prepare不会迁移这些结果。
++
+ ## 4. 演示范围与证据
+ 
+-本工具仅提供课程演示和复现前置，不重做20条故事验收。开发自检记录另见[报告](../evidence/course-reproduction/run-01/report.md)，原业务/NFR独立证据见README系统验证入口。独立评审通过后才安排必要本人操作及10分钟录屏。
++本工具仅提供课程演示和复现前置，不重做20条故事验收。原[开发自检](../evidence/course-reproduction/run-01/report.md)与[首轮需修改](../evidence/reviews/course-demo/round-01/report.md)均保留；当前见[两项修复自检](../evidence/course-reproduction/fix-01/report.md)。原业务/NFR独立证据见README系统验证入口。原评审复验后才安排必要本人操作和录屏准备，本轮不正式录屏。
+ 
+-O26仍open/root-cause-unknown；D-222仅接受当前版本的课程剩余风险。身份核实异常可能中断操作并清理未保存草稿，恢复先核对身份与原ID已保存结果，再手动重填，不自动重放。详见[已知限制](../KNOWN-LIMITATIONS.md)。不声称生产适用或全系统无保留通过。实验A仍等待2026-12-07 19:56:03北京时间截止；本流程不重做X/Y、不结算实验。
++O26仍open/root-cause-unknown；D-222仅接受当前版本的课程剩余风险。身份核实异常可能中断操作并清理未保存草稿，恢复先核对身份与原ID已保存结果，再手动重填，不自动重放。详见[已知限制](../KNOWN-LIMITATIONS.md)。不声称生产适用或全系统无保留通过。实验A继续观察，按[最新截止澄清](../evidence/experiment-a/run-01/observation-cutoff-clarification-2026-12-05.md)在剩余工作/录屏准备就绪后由A明确确认共同实际截止及结算；不因原日期等待，也不提前自动结算。本流程不重做X/Y。
+--- a/_bmad-output/implementation-artifacts/spec-portable-course-demo.md
++++ b/_bmad-output/implementation-artifacts/spec-portable-course-demo.md
+@@ -66,6 +66,15 @@
+ 
+ ## Review Triage Log
+ 
++| 来源 | 开发判断/证据 | 本轮处置 |
++| --- | --- | --- |
++| 首轮RCD-01，P2/medium | 已在新隔离源码修改LoginView可见标题，旧validated仍ready；来源范围确有遗漏 | 按评审patch修复：分开复制清单与前端输入；build前后输入/输出关联、prepare/serve前校验。待原评审复验，保持open |
++| 首轮RCD-02，P2/medium | 短密钥/损坏库/数组元数据真实子进程均未捕获堆栈；不等于权限绕过 | 针对应用配置/迁移/SQLite异常及元数据类型给出恢复提示，不覆盖库。待原评审复验，保持open |
++
++2026-12-05用户已明确授权修两项并交回原“课程复现-代码评审”聊天，不再请求同范围批准；不执行默认子agent、Git暂存或自动done。首轮及原失败不改写。新增回归和新目录结果、修复增量/完整差异见[fix-01](../../evidence/course-reproduction/fix-01/report.md)。前端构建脚本和package build入口属于RCD-01的交付一致性修复，不改前端业务或依赖锁。
++
++实验A按A最新澄清继续观察，待剩余工作及录屏准备就绪再展示清单，请A确认X/Y共同实际截止与结算；不立即结算、不固定等待原日期。原7天方案/截止与原首交付/首评/修复历史原件保留，提前截断须披露局限，详见[澄清记录](../../evidence/experiment-a/run-01/observation-cutoff-clarification-2026-12-05.md)。本段为执行安排接续，不修改冻结业务意图或造新否决。
++
+ ## Design Notes
+ 
+ 本项为交付工具，不增故事点。已知未提交收尾文档按用户继续工作的明确委托保留，main基线`5f9d499403d66078275ed6ca05dff640e671a13b`。单一目标；无待用户补充的意图缺口；仅新虚构文件，可逆，无外部写入。目录防护及新CLI使其不按小改动走oneshot。按用户要求顺序执行，无子agent；独立评审另开未参与聊天。
+--- a/retrospective.md
++++ b/retrospective.md
+@@ -42,7 +42,7 @@
+ 
+ ## 实验A：阶段观察，尚未终结
+ 
+-观察截止为 **2026-12-07 19:56:03 北京时间**。本文件更新时尚未到期，不重做X/Y，不提前结算。完整过程及限制见[阶段报告](evidence/experiment-a/run-01/experiment-status-after-acceptance.md)与[首轮观测](evidence/experiment-a/run-01/first-round-observations.md)。
++原7天方案的截止为 **2026-12-07 19:56:03 北京时间**，历史材料保留。A于12月5日[最新澄清](evidence/experiment-a/run-01/observation-cutoff-clarification-2026-12-05.md)：目前继续观察；待复现评审及修复、最终材料和录屏准备就绪后，展示清单，由A明确确认X/Y共同实际截止与结算，不立即结算，也不固定因日期等待。若提前截断，披露可能遗漏晚发返工，不声称完成7天。以下是原阶段观察，最终实际截止尚未确认，不重做X/Y，不改首交付/首评/修复历史。
+ 
+ | 教师指标 | X：1.7完整规划 | Y：2.1口述/净基线 | 解释 |
+ | --- | --- | --- | --- |
+@@ -50,7 +50,7 @@
+ | 原首轮评审 | 通过1/1 | 需修改0/1 | 每组仅一条不同故事，不外推稳定通过率 |
+ | 已查PC事件对 | 0 | 2 | 原实验event+PC去重；整合F01+PC08另列，不回填原首轮 |
+ | 已查ADR冲突 | 0 | 0 | 限原评审实际检查范围 |
+-| done后返工 | 观察中，空 | 观察中，空 | 截止后据真实记录结算，done前修复不混入 |
++| done后返工 | 观察中，空 | 观察中，空 | A确认共同实际截止后据真实记录结算，缺测不填0，done前修复不混入 |
+ 
+ 两组开发/首评/必要修复在11月29日完成，整合/本人接受/主线应用在11月30日后续完成，不能称完整实验全部同日。共同操作者、界面6.1sol/High/Full access按当时核实；任务不同、非随机、先Y后X、学习/疲劳/随机性、X复用较多及Y新实体迁移较多均为混杂。新聊天和Full access不证明平台或OS绝对隔离。
+ 
+@@ -64,6 +64,6 @@
+ 
+ O26保持 **open/root-cause-unknown**。D-222只接受当前版本用于本次课程交付的剩余风险，不表示修复、生产适用或全系统无保留通过；[限制与恢复办法](KNOWN-LIMITATIONS.md)继续有效。D22独立closed/verified保持。
+ 
+-[课程清单](evidence/course-delivery-audit/2026-12-05/requirements-checklist.md)保留所有缺口：实验A到期结算、README评审机器可复现入口完善、尚未录制的10分钟视频、当时未述人工理由及现实外部价值/管理员核对边界。本次A明确M1/M2不作要求，按用户告知安排记录，不冒称已通过课堂检查，也不扩为其他豁免。
++[课程清单](evidence/course-delivery-audit/2026-12-05/requirements-checklist.md)保留所有缺口：复现首轮两项P2修复后的原评审复验、必要本人操作/录屏准备、A确认共同实际截止后的实验结算、尚未录制的10分钟视频、当时未述人工理由及现实外部价值/管理员核对边界。M1/M2按用户说明不作要求，不冒称课堂已通过或扩为其他豁免。
+ 
+ 本次只整理文档证据，不新增功能、不改项目规则、不操作个人数据库或真实邮件/AutoDL、不暂存提交推送。原日志及三处npm缓存本机保留、排除交付。上述收口不表示整个项目完成。
+--- a/evidence/course-delivery-audit/2026-12-05/requirements-checklist.md
++++ b/evidence/course-delivery-audit/2026-12-05/requirements-checklist.md
+@@ -20,10 +20,10 @@
+ | decision-log≥15（33、36） | 根decision-log D-001—D-223，223个唯一连续ID | 数量满足，质量需分项看 | 不能把普通确认都当批判性取舍；不只按总数判满分 |
+ | 其中≥5真实否决/实质修改，含五要素（33、36） | D-027/029/056/082/103，见[逐项审计](human-change-audit.md)；四个项目原始会话19条可见消息摘录 | **五项修改事实已补证；理由质量有边界** | D-027/029同轮但为两个不同需求；D-066仅补充。两项未另述理由，D-056只说“这样子更好”，不标五项均完整满足评分；普通选择和AI修复不补数 |
+ | 可抽查2条FR→ADR→故事→测试（37） | FR-13→AD-4/7→1.9→相同密码拒绝/旧登录失效；FR-10→AD-5→2.7→两种提交先后/原子关闭读取快照；均在3.3独立1099实际日志 | 两条链可走通 | 本次只读核对原用例和日志，不新跑套件；细节见下表 |
+-| 实验A完整/口述对照及五指标（34） | X1.7/Y2.1原首交付/同202标准首评/修复/接受及阶段报告 | 已执行，**观察尚未结束** | 至2026-12-07 19:56:03北京时间不提前结算。准确会话/投入等缺测；任务不同/非随机/跨日整合混杂保留；不能算差值×12净收益 |
++| 实验A完整/口述对照及五指标（34） | X1.7/Y2.1原首交付/同202标准首评/修复/接受及阶段报告；[截止安排最新澄清](../../experiment-a/run-01/observation-cutoff-clarification-2026-12-05.md) | 已执行，**继续观察、实际截止待A确认** | 不立即结算、不因原日期等待；复现评审/修复、材料及录屏准备就绪后展示清单，由A确认X/Y共同实际截止。早于原12月7日19:56:03则披露提前截断/可能漏晚发返工，保留原7天方案；缺测不填0，不算净收益 |
+ | 度量表（33、38） | evidence/metrics.csv共20故事；work-sessions/worklog/issues及protocol | 有记录，完整性有缺口 | 会话数16条缺测、PC汇总11条缺、ADR汇总12条缺；有效工时/等待20条均缺，done后返工20条空。空不填0，原时点备注不倒写 |
+-| 根目录retrospective.md：度量/实验结论（33） | [根课程回顾](../../../retrospective.md)已汇总两轮、三史诗、度量及实验阶段材料 | **汇总已补，实验终结待截止** | 不用阶段观察冒充最终实验结论；实验A到期后按真实记录接续 |
+-| README可复现、在评审机器运行（32—33、37） | 原冷复现独立证据复用；新增[可携带指南](../../../docs/course-demo.md)/course_demo.py，真实全新检出+冷安装/构建/prepare/Edge/重启/停止开发自检见[报告](../../course-reproduction/run-01/report.md) | **可携带候选开发自检完成，待独立评审** | 当前未提交，review/in-review；新空白聊天评审和本人必要检查尚未完成，不称教师机器通过；原历史命令保留但顶部明确新入口 |
++| 根目录retrospective.md：度量/实验结论（33） | [根课程回顾](../../../retrospective.md)已汇总两轮、三史诗、度量及实验阶段材料 | **汇总已补，实验终结待A确认共同实际截止** | 不用阶段观察冒充最终结论；按最新安排就绪后展示清单，由A明确确认，若提前截断披露局限，原7天方案保留 |
++| README可复现、在评审机器运行（32—33、37） | [首轮独立需修改](../../reviews/course-demo/round-01/report.md)：RCD-01/RCD-02；[指南](../../../docs/course-demo.md)及[修复候选报告](../../course-reproduction/fix-01/report.md) | **修复后待原评审复验，仍review/in-review** | 首轮需修改和两项P2 open保留；不由开发自检销项，不称教师机器或课程验收通过。旧同版本业务/NFR复用，不重做20故事 |
+ | README分工及AI工具/模型版本声明（33、39） | [README](../../../README.md)已声明A单人职责与AI参与；A回复“只使用了这一个”；四段原会话模型gpt-6.1-sol | **声明已补，有版本证据边界** | CLI0.169.1/0.171.0-alpha.13是会话运行时字段，不冒充桌面UI版本；实验A设置不外推全部会话，未核实精确版本不猜测 |
+ | 关键会话导出/截图（39） | [原文摘录索引](conversation-evidence/index.json)：四会话19条可见消息、原行号/时间/线程ID及SHA256 | **关键原文摘录已补** | 是从本机JSONL提取的关键消息，不是完整会话导出/截图；未删原件，不含内部推理/工具输出/个人库或凭据；不冒充所有会话均已核对 |
+ | Git仓库含全部产物，10分钟演示录屏（32—33） | 已上传基线5f9d499；A本次明确“未录”；[录屏提纲](recording-guide.md)已准备 | **尚未录制/最终包未齐** | 成片、时长/内容回看及新产物上传待后续；本轮禁止暂存提交推送。提纲不等于录像，软件验收不免录屏 |
+@@ -49,6 +49,6 @@
+ 
+ ## 当前交付判断
+ 
+-代码与批准故事范围已接受，第二轮和三个史诗已按D-223收口；课程交付尚不能宣布全部满足。根课程复盘、README当前入口/单人职责/AI声明和五项人工修改关键原文已经补齐。可携带演示候选已开发自检，仍待新空白聊天独立评审和本人必要检查；随后才准备10分钟实际录屏。实验A未到观察截止，最终交付包未上传；人工当时理由不足、缺测度量、S2-D5过程记录及现实外部验证继续披露。M1/M2按用户说明不列待办。材料及自检齐不表示评分质量和最终验收自动通过。
++代码与批准故事范围已接受，第二轮和三个史诗已按D-223收口；课程交付尚不能宣布全部满足。根课程复盘、README当前入口/单人职责/AI声明和五项人工修改关键原文已经补齐。复现首轮需修改的两项P2已有开发修复候选，仍待原评审复验及必要本人检查；随后准备录屏。实验A继续观察，准备就绪后展示收尾清单，由A明确确认X/Y共同实际截止及结算，不立即结算或因原日期等待；最终包未上传。人工当时理由不足、缺测度量、S2-D5记录及现实外部验证继续披露。M1/M2按用户说明不列待办，不表示评分和最终验收自动通过。
+ 
+ O26始终open/root-cause-unknown；D-222仅本次课程版本剩余风险接受，不是修复、生产适用或全系统无保留通过。保留原日志及三处npm缓存本机排除，不重复询问。不操作个人库/真实邮件/AutoDL、不新增业务功能、不修改项目规则、不暂存/提交/推送。
+--- /dev/null
++++ b/evidence/experiment-a/run-01/observation-cutoff-clarification-2026-12-05.md
+@@ -0,0 +1,11 @@
++# 实验A观察截止安排澄清（尚未结算）
++
++2026-12-05，A在课程复现首轮需修改后明确安排：不要求今天立即结算，也不固定等待12月7日。剩余工作完成后收尾，预计这两天，但不承诺具体日期。
++
++当前继续观察，不设置新的实际截止、不立即结算。待课程复现独立评审及必要修复完成、最终材料和录屏准备就绪时，先展示收尾检查表，再由A明确确认**实际观察截止和最终结算**。不能用预计两天或准备完成时刻自动代替确认。
++
++原7天方案及原定截止 **2026-12-07 19:56:03 北京时间**保持历史原件。若A最终确认的实际截止早于该时刻，标为**观察窗口提前截断**，明确缩短观察可能遗漏晚发返工，不声称已完成7天观察。若尚无确认，持续记录真实证据，不因日期等待停止交付准备。
++
++X/Y使用相同实际截止；按真实记录统计done后返工。缺测保留空，不填0；done前修复、新需求、原首交付/首评及修复过程分别保留，不倒写历史，不重做X/Y，不把课程复现工具的修复自动记为X/Y业务故事返工。
++
++本记录仅记录A真实安排，不是新的人工否决案例，不增加课程“五项修改”计数。原方案/日志/接受记录无改写；O26继续open/root-cause-unknown，D-222限定风险接受保持。本记录不代表项目或课程交付完成。

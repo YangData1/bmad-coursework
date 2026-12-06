@@ -1,0 +1,160 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- D:\UserData\Documents\ChatGPT\����������Ŀ\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\UserData\Documents\ChatGPT\����������Ŀ
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+backend/tests/test_course_demo.py::test_prepare_real_api_cli_roles_and_shared_data ERROR [  8%]
+backend/tests/test_course_demo.py::test_existing_directory_refused_without_writes ERROR [ 16%]
+backend/tests/test_course_demo.py::test_repository_and_ancestor_refused[target0] PASSED [ 25%]
+backend/tests/test_course_demo.py::test_repository_and_ancestor_refused[target1] PASSED [ 33%]
+backend/tests/test_course_demo.py::test_repository_and_ancestor_refused[target2] PASSED [ 41%]
+backend/tests/test_course_demo.py::test_network_path_refused PASSED      [ 50%]
+backend/tests/test_course_demo.py::test_junction_refused_before_read PASSED [ 58%]
+backend/tests/test_course_demo.py::test_busy_port_refused_and_owner_preserved ERROR [ 66%]
+backend/tests/test_course_demo.py::test_incomplete_directory_refused PASSED [ 75%]
+backend/tests/test_course_demo.py::test_changed_source_copy_refused ERROR [ 83%]
+backend/tests/test_course_demo.py::test_smtp_configuration_refused ERROR [ 91%]
+backend/tests/test_course_demo.py::test_smtp_and_other_sqlite_hard_refused PASSED [100%]
+
+=================================== ERRORS ====================================
+______ ERROR at setup of test_prepare_real_api_cli_roles_and_shared_data ______
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x0000020A13B71F30>, _basetemp=WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-244'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope='module')
+    def prepared(tmp_path_factory):
+        path = tmp_path_factory.mktemp('portable-course') / '��ʾ data'
+        poison = demo.clean_env() | {'DATABASE_PATH': str(path.parent / 'must-not-create.sqlite3'),
+                                    'SECRET_KEY': 'PERSONAL_SENTINEL', 'OTP_HMAC_KEY': 'OTHER_SENTINEL',
+                                    'SMTP_HOST': 'must-not-connect.invalid', 'SMTP_APP_PASSWORD': 'SMTP_SENTINEL',
+                                    'COOKIE_SECURE': 'true', 'PYTHONPATH': str(path.parent / 'must-not-import')}
+        result = execute('prepare', '--directory', path, env=poison)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: �����ɱ��� bootstrap ���úͶ��������Կ���ʼ�����δ���á�
+E         �ṹ�汾=8������Ǩ��=8���������ṹ��������ҵ���˺Ż������ʸ�
+E         �γ���ʾ�ܾ������ݿ�Ŀ�겻���ڱ��鹹��ʾ��
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\.venv\\Scripts\\python.exe', '-B', 'D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\scripts\\course_demo.py', 'prepare', '--directory', 'C:\\Users\\A\\AppData\\Local\\Temp\\pytest-of-A\\pytest-244\\portable-course0\\\u6f14\u793a data'], returncode=1, stdout='\u5df2\u751f\u6210\u672c\u673a bootstrap \u914d\u7f6e\u548c\u72ec\u7acb\u968f\u673a\u5bc6\u94a5\uff1b\u90ae\u4ef6\u4f9d\u8d56\u672a\u914d\u7f6e\u3002\n\u7ed3\u6784\u7248\u672c=8\uff0c\u672c\u6b21\u8fc1\u79fb=8\uff1b\u4ec5\u5347\u7ea7\u7ed3\u6784\uff0c\u4e0d\u521b\u5efa\u4e1a\u52a1\u8d26\u53f7\u6216\u6388\u4e88\u8d44\u683c\u3002\n', stderr='\u8bfe\u7a0b\u6f14\u793a\u62d2\u7edd\uff1a\u6570\u636e\u5e93\u76ee\u6807\u4e0d\u5c5e\u4e8e\u672c\u865a\u6784\u6f14\u793a\u3002\n').returncode
+
+backend\tests\test_course_demo.py:34: AssertionError
+______ ERROR at setup of test_existing_directory_refused_without_writes _______
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x0000020A13B71F30>, _basetemp=WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-244'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope='module')
+    def prepared(tmp_path_factory):
+        path = tmp_path_factory.mktemp('portable-course') / '��ʾ data'
+        poison = demo.clean_env() | {'DATABASE_PATH': str(path.parent / 'must-not-create.sqlite3'),
+                                    'SECRET_KEY': 'PERSONAL_SENTINEL', 'OTP_HMAC_KEY': 'OTHER_SENTINEL',
+                                    'SMTP_HOST': 'must-not-connect.invalid', 'SMTP_APP_PASSWORD': 'SMTP_SENTINEL',
+                                    'COOKIE_SECURE': 'true', 'PYTHONPATH': str(path.parent / 'must-not-import')}
+        result = execute('prepare', '--directory', path, env=poison)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: �����ɱ��� bootstrap ���úͶ��������Կ���ʼ�����δ���á�
+E         �ṹ�汾=8������Ǩ��=8���������ṹ��������ҵ���˺Ż������ʸ�
+E         �γ���ʾ�ܾ������ݿ�Ŀ�겻���ڱ��鹹��ʾ��
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\.venv\\Scripts\\python.exe', '-B', 'D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\scripts\\course_demo.py', 'prepare', '--directory', 'C:\\Users\\A\\AppData\\Local\\Temp\\pytest-of-A\\pytest-244\\portable-course0\\\u6f14\u793a data'], returncode=1, stdout='\u5df2\u751f\u6210\u672c\u673a bootstrap \u914d\u7f6e\u548c\u72ec\u7acb\u968f\u673a\u5bc6\u94a5\uff1b\u90ae\u4ef6\u4f9d\u8d56\u672a\u914d\u7f6e\u3002\n\u7ed3\u6784\u7248\u672c=8\uff0c\u672c\u6b21\u8fc1\u79fb=8\uff1b\u4ec5\u5347\u7ea7\u7ed3\u6784\uff0c\u4e0d\u521b\u5efa\u4e1a\u52a1\u8d26\u53f7\u6216\u6388\u4e88\u8d44\u683c\u3002\n', stderr='\u8bfe\u7a0b\u6f14\u793a\u62d2\u7edd\uff1a\u6570\u636e\u5e93\u76ee\u6807\u4e0d\u5c5e\u4e8e\u672c\u865a\u6784\u6f14\u793a\u3002\n').returncode
+
+backend\tests\test_course_demo.py:34: AssertionError
+________ ERROR at setup of test_busy_port_refused_and_owner_preserved _________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x0000020A13B71F30>, _basetemp=WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-244'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope='module')
+    def prepared(tmp_path_factory):
+        path = tmp_path_factory.mktemp('portable-course') / '��ʾ data'
+        poison = demo.clean_env() | {'DATABASE_PATH': str(path.parent / 'must-not-create.sqlite3'),
+                                    'SECRET_KEY': 'PERSONAL_SENTINEL', 'OTP_HMAC_KEY': 'OTHER_SENTINEL',
+                                    'SMTP_HOST': 'must-not-connect.invalid', 'SMTP_APP_PASSWORD': 'SMTP_SENTINEL',
+                                    'COOKIE_SECURE': 'true', 'PYTHONPATH': str(path.parent / 'must-not-import')}
+        result = execute('prepare', '--directory', path, env=poison)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: �����ɱ��� bootstrap ���úͶ��������Կ���ʼ�����δ���á�
+E         �ṹ�汾=8������Ǩ��=8���������ṹ��������ҵ���˺Ż������ʸ�
+E         �γ���ʾ�ܾ������ݿ�Ŀ�겻���ڱ��鹹��ʾ��
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\.venv\\Scripts\\python.exe', '-B', 'D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\scripts\\course_demo.py', 'prepare', '--directory', 'C:\\Users\\A\\AppData\\Local\\Temp\\pytest-of-A\\pytest-244\\portable-course0\\\u6f14\u793a data'], returncode=1, stdout='\u5df2\u751f\u6210\u672c\u673a bootstrap \u914d\u7f6e\u548c\u72ec\u7acb\u968f\u673a\u5bc6\u94a5\uff1b\u90ae\u4ef6\u4f9d\u8d56\u672a\u914d\u7f6e\u3002\n\u7ed3\u6784\u7248\u672c=8\uff0c\u672c\u6b21\u8fc1\u79fb=8\uff1b\u4ec5\u5347\u7ea7\u7ed3\u6784\uff0c\u4e0d\u521b\u5efa\u4e1a\u52a1\u8d26\u53f7\u6216\u6388\u4e88\u8d44\u683c\u3002\n', stderr='\u8bfe\u7a0b\u6f14\u793a\u62d2\u7edd\uff1a\u6570\u636e\u5e93\u76ee\u6807\u4e0d\u5c5e\u4e8e\u672c\u865a\u6784\u6f14\u793a\u3002\n').returncode
+
+backend\tests\test_course_demo.py:34: AssertionError
+_____________ ERROR at setup of test_changed_source_copy_refused ______________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x0000020A13B71F30>, _basetemp=WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-244'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope='module')
+    def prepared(tmp_path_factory):
+        path = tmp_path_factory.mktemp('portable-course') / '��ʾ data'
+        poison = demo.clean_env() | {'DATABASE_PATH': str(path.parent / 'must-not-create.sqlite3'),
+                                    'SECRET_KEY': 'PERSONAL_SENTINEL', 'OTP_HMAC_KEY': 'OTHER_SENTINEL',
+                                    'SMTP_HOST': 'must-not-connect.invalid', 'SMTP_APP_PASSWORD': 'SMTP_SENTINEL',
+                                    'COOKIE_SECURE': 'true', 'PYTHONPATH': str(path.parent / 'must-not-import')}
+        result = execute('prepare', '--directory', path, env=poison)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: �����ɱ��� bootstrap ���úͶ��������Կ���ʼ�����δ���á�
+E         �ṹ�汾=8������Ǩ��=8���������ṹ��������ҵ���˺Ż������ʸ�
+E         �γ���ʾ�ܾ������ݿ�Ŀ�겻���ڱ��鹹��ʾ��
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\.venv\\Scripts\\python.exe', '-B', 'D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\scripts\\course_demo.py', 'prepare', '--directory', 'C:\\Users\\A\\AppData\\Local\\Temp\\pytest-of-A\\pytest-244\\portable-course0\\\u6f14\u793a data'], returncode=1, stdout='\u5df2\u751f\u6210\u672c\u673a bootstrap \u914d\u7f6e\u548c\u72ec\u7acb\u968f\u673a\u5bc6\u94a5\uff1b\u90ae\u4ef6\u4f9d\u8d56\u672a\u914d\u7f6e\u3002\n\u7ed3\u6784\u7248\u672c=8\uff0c\u672c\u6b21\u8fc1\u79fb=8\uff1b\u4ec5\u5347\u7ea7\u7ed3\u6784\uff0c\u4e0d\u521b\u5efa\u4e1a\u52a1\u8d26\u53f7\u6216\u6388\u4e88\u8d44\u683c\u3002\n', stderr='\u8bfe\u7a0b\u6f14\u793a\u62d2\u7edd\uff1a\u6570\u636e\u5e93\u76ee\u6807\u4e0d\u5c5e\u4e8e\u672c\u865a\u6784\u6f14\u793a\u3002\n').returncode
+
+backend\tests\test_course_demo.py:34: AssertionError
+______________ ERROR at setup of test_smtp_configuration_refused ______________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x0000020A13B71F30>, _basetemp=WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-244'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope='module')
+    def prepared(tmp_path_factory):
+        path = tmp_path_factory.mktemp('portable-course') / '��ʾ data'
+        poison = demo.clean_env() | {'DATABASE_PATH': str(path.parent / 'must-not-create.sqlite3'),
+                                    'SECRET_KEY': 'PERSONAL_SENTINEL', 'OTP_HMAC_KEY': 'OTHER_SENTINEL',
+                                    'SMTP_HOST': 'must-not-connect.invalid', 'SMTP_APP_PASSWORD': 'SMTP_SENTINEL',
+                                    'COOKIE_SECURE': 'true', 'PYTHONPATH': str(path.parent / 'must-not-import')}
+        result = execute('prepare', '--directory', path, env=poison)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: �����ɱ��� bootstrap ���úͶ��������Կ���ʼ�����δ���á�
+E         �ṹ�汾=8������Ǩ��=8���������ṹ��������ҵ���˺Ż������ʸ�
+E         �γ���ʾ�ܾ������ݿ�Ŀ�겻���ڱ��鹹��ʾ��
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\.venv\\Scripts\\python.exe', '-B', 'D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\scripts\\course_demo.py', 'prepare', '--directory', 'C:\\Users\\A\\AppData\\Local\\Temp\\pytest-of-A\\pytest-244\\portable-course0\\\u6f14\u793a data'], returncode=1, stdout='\u5df2\u751f\u6210\u672c\u673a bootstrap \u914d\u7f6e\u548c\u72ec\u7acb\u968f\u673a\u5bc6\u94a5\uff1b\u90ae\u4ef6\u4f9d\u8d56\u672a\u914d\u7f6e\u3002\n\u7ed3\u6784\u7248\u672c=8\uff0c\u672c\u6b21\u8fc1\u79fb=8\uff1b\u4ec5\u5347\u7ea7\u7ed3\u6784\uff0c\u4e0d\u521b\u5efa\u4e1a\u52a1\u8d26\u53f7\u6216\u6388\u4e88\u8d44\u683c\u3002\n', stderr='\u8bfe\u7a0b\u6f14\u793a\u62d2\u7edd\uff1a\u6570\u636e\u5e93\u76ee\u6807\u4e0d\u5c5e\u4e8e\u672c\u865a\u6784\u6f14\u793a\u3002\n').returncode
+
+backend\tests\test_course_demo.py:34: AssertionError
+- generated xml file: D:\UserData\Documents\ChatGPT\����������Ŀ\evidence\course-reproduction\run-01\targeted-01.xml -
+TEST_ISOLATION {"personal_file_or_database_or_network_attempts_blocked": [], "configuration_root": "�����ռ�����ʱ����ÿ��������ʱ��", "caller_wrapper_required": false}
+=========================== short test summary info ===========================
+ERROR backend/tests/test_course_demo.py::test_prepare_real_api_cli_roles_and_shared_data - AssertionError: �����ɱ��� bootstrap ���úͶ��������Կ���ʼ�����δ���á�
+  �ṹ�汾=8������Ǩ��=8���������ṹ��������ҵ���˺Ż������ʸ�
+  �γ���ʾ�ܾ������ݿ�Ŀ�겻���ڱ��鹹��ʾ��
+  
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\.venv\\Scripts\\python.exe', '-B', 'D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\scripts\\course_demo.py', 'prepare', '--directory', 'C:\\Users\\A\\AppData\\Local\\Temp\\pytest-of-A\\pytest-244\\portable-course0\\\u6f14\u793a data'], returncode=1, stdout='\u5df2\u751f\u6210\u672c\u673a bootstrap \u914d\u7f6e\u548c\u72ec\u7acb\u968f\u673a\u5bc6\u94a5\uff1b\u90ae\u4ef6\u4f9d\u8d56\u672a\u914d\u7f6e\u3002\n\u7ed3\u6784\u7248\u672c=8\uff0c\u672c\u6b21\u8fc1\u79fb=8\uff1b\u4ec5\u5347\u7ea7\u7ed3\u6784\uff0c\u4e0d\u521b\u5efa\u4e1a\u52a1\u8d26\u53f7\u6216\u6388\u4e88\u8d44\u683c\u3002\n', stderr='\u8bfe\u7a0b\u6f14\u793a\u62d2\u7edd\uff1a\u6570\u636e\u5e93\u76ee\u6807\u4e0d\u5c5e\u4e8e\u672c\u865a\u6784\u6f14\u793a\u3002\n').returncode
+ERROR backend/tests/test_course_demo.py::test_existing_directory_refused_without_writes - AssertionError: �����ɱ��� bootstrap ���úͶ��������Կ���ʼ�����δ���á�
+  �ṹ�汾=8������Ǩ��=8���������ṹ��������ҵ���˺Ż������ʸ�
+  �γ���ʾ�ܾ������ݿ�Ŀ�겻���ڱ��鹹��ʾ��
+  
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\.venv\\Scripts\\python.exe', '-B', 'D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\scripts\\course_demo.py', 'prepare', '--directory', 'C:\\Users\\A\\AppData\\Local\\Temp\\pytest-of-A\\pytest-244\\portable-course0\\\u6f14\u793a data'], returncode=1, stdout='\u5df2\u751f\u6210\u672c\u673a bootstrap \u914d\u7f6e\u548c\u72ec\u7acb\u968f\u673a\u5bc6\u94a5\uff1b\u90ae\u4ef6\u4f9d\u8d56\u672a\u914d\u7f6e\u3002\n\u7ed3\u6784\u7248\u672c=8\uff0c\u672c\u6b21\u8fc1\u79fb=8\uff1b\u4ec5\u5347\u7ea7\u7ed3\u6784\uff0c\u4e0d\u521b\u5efa\u4e1a\u52a1\u8d26\u53f7\u6216\u6388\u4e88\u8d44\u683c\u3002\n', stderr='\u8bfe\u7a0b\u6f14\u793a\u62d2\u7edd\uff1a\u6570\u636e\u5e93\u76ee\u6807\u4e0d\u5c5e\u4e8e\u672c\u865a\u6784\u6f14\u793a\u3002\n').returncode
+ERROR backend/tests/test_course_demo.py::test_busy_port_refused_and_owner_preserved - AssertionError: �����ɱ��� bootstrap ���úͶ��������Կ���ʼ�����δ���á�
+  �ṹ�汾=8������Ǩ��=8���������ṹ��������ҵ���˺Ż������ʸ�
+  �γ���ʾ�ܾ������ݿ�Ŀ�겻���ڱ��鹹��ʾ��
+  
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\.venv\\Scripts\\python.exe', '-B', 'D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\scripts\\course_demo.py', 'prepare', '--directory', 'C:\\Users\\A\\AppData\\Local\\Temp\\pytest-of-A\\pytest-244\\portable-course0\\\u6f14\u793a data'], returncode=1, stdout='\u5df2\u751f\u6210\u672c\u673a bootstrap \u914d\u7f6e\u548c\u72ec\u7acb\u968f\u673a\u5bc6\u94a5\uff1b\u90ae\u4ef6\u4f9d\u8d56\u672a\u914d\u7f6e\u3002\n\u7ed3\u6784\u7248\u672c=8\uff0c\u672c\u6b21\u8fc1\u79fb=8\uff1b\u4ec5\u5347\u7ea7\u7ed3\u6784\uff0c\u4e0d\u521b\u5efa\u4e1a\u52a1\u8d26\u53f7\u6216\u6388\u4e88\u8d44\u683c\u3002\n', stderr='\u8bfe\u7a0b\u6f14\u793a\u62d2\u7edd\uff1a\u6570\u636e\u5e93\u76ee\u6807\u4e0d\u5c5e\u4e8e\u672c\u865a\u6784\u6f14\u793a\u3002\n').returncode
+ERROR backend/tests/test_course_demo.py::test_changed_source_copy_refused - AssertionError: �����ɱ��� bootstrap ���úͶ��������Կ���ʼ�����δ���á�
+  �ṹ�汾=8������Ǩ��=8���������ṹ��������ҵ���˺Ż������ʸ�
+  �γ���ʾ�ܾ������ݿ�Ŀ�겻���ڱ��鹹��ʾ��
+  
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\.venv\\Scripts\\python.exe', '-B', 'D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\scripts\\course_demo.py', 'prepare', '--directory', 'C:\\Users\\A\\AppData\\Local\\Temp\\pytest-of-A\\pytest-244\\portable-course0\\\u6f14\u793a data'], returncode=1, stdout='\u5df2\u751f\u6210\u672c\u673a bootstrap \u914d\u7f6e\u548c\u72ec\u7acb\u968f\u673a\u5bc6\u94a5\uff1b\u90ae\u4ef6\u4f9d\u8d56\u672a\u914d\u7f6e\u3002\n\u7ed3\u6784\u7248\u672c=8\uff0c\u672c\u6b21\u8fc1\u79fb=8\uff1b\u4ec5\u5347\u7ea7\u7ed3\u6784\uff0c\u4e0d\u521b\u5efa\u4e1a\u52a1\u8d26\u53f7\u6216\u6388\u4e88\u8d44\u683c\u3002\n', stderr='\u8bfe\u7a0b\u6f14\u793a\u62d2\u7edd\uff1a\u6570\u636e\u5e93\u76ee\u6807\u4e0d\u5c5e\u4e8e\u672c\u865a\u6784\u6f14\u793a\u3002\n').returncode
+ERROR backend/tests/test_course_demo.py::test_smtp_configuration_refused - AssertionError: �����ɱ��� bootstrap ���úͶ��������Կ���ʼ�����δ���á�
+  �ṹ�汾=8������Ǩ��=8���������ṹ��������ҵ���˺Ż������ʸ�
+  �γ���ʾ�ܾ������ݿ�Ŀ�겻���ڱ��鹹��ʾ��
+  
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\.venv\\Scripts\\python.exe', '-B', 'D:\\UserData\\Documents\\ChatGPT\\\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee\\scripts\\course_demo.py', 'prepare', '--directory', 'C:\\Users\\A\\AppData\\Local\\Temp\\pytest-of-A\\pytest-244\\portable-course0\\\u6f14\u793a data'], returncode=1, stdout='\u5df2\u751f\u6210\u672c\u673a bootstrap \u914d\u7f6e\u548c\u72ec\u7acb\u968f\u673a\u5bc6\u94a5\uff1b\u90ae\u4ef6\u4f9d\u8d56\u672a\u914d\u7f6e\u3002\n\u7ed3\u6784\u7248\u672c=8\uff0c\u672c\u6b21\u8fc1\u79fb=8\uff1b\u4ec5\u5347\u7ea7\u7ed3\u6784\uff0c\u4e0d\u521b\u5efa\u4e1a\u52a1\u8d26\u53f7\u6216\u6388\u4e88\u8d44\u683c\u3002\n', stderr='\u8bfe\u7a0b\u6f14\u793a\u62d2\u7edd\uff1a\u6570\u636e\u5e93\u76ee\u6807\u4e0d\u5c5e\u4e8e\u672c\u865a\u6784\u6f14\u793a\u3002\n').returncode
+========================= 7 passed, 5 errors in 2.18s =========================

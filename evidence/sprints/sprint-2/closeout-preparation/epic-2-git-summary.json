@@ -1,0 +1,313 @@
+{
+  "command": [
+    "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\UserData\\Documents\\ChatGPT\\软件工程项目\\.agents\\skills\\bmad-retrospective\\scripts\\git_evidence.py",
+    "--repo",
+    "D:\\UserData\\Documents\\ChatGPT\\软件工程项目",
+    "--range",
+    "7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5..158e915b3b7ca58f1384b9f9aef3e52a13867cf2",
+    "--stories",
+    "2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8"
+  ],
+  "range": "7bbc17622ad7e2f6d78e9192cd8e6c7ec79f04f5..158e915b3b7ca58f1384b9f9aef3e52a13867cf2",
+  "commit_count": 9,
+  "merge_count": 0,
+  "merges_measured": 0,
+  "commits": [
+    {
+      "sha": "158e915b3b7ca58f1384b9f9aef3e52a13867cf2",
+      "subject": "feat: re-enable original server without restoring old registrations",
+      "stories": [],
+      "is_merge": false
+    },
+    {
+      "sha": "f0019481dfc9ce5ebce3a5e920138982357058c4",
+      "subject": "feat: disable server and atomically close open registrations",
+      "stories": [],
+      "is_merge": false
+    },
+    {
+      "sha": "80c13074600b38b2690c4da6ff2bd328489bafb0",
+      "subject": "feat: correct original server details and preserve registrations",
+      "stories": [],
+      "is_merge": false
+    },
+    {
+      "sha": "4770e726599a96be39b43f61b5913d10b08fc8db",
+      "subject": "feat: update own plan with required delay explanation",
+      "stories": [],
+      "is_merge": false
+    },
+    {
+      "sha": "a0b9dfd65b29c27b0bc6f30f90e53d8ab1331c0a",
+      "subject": "feat: end own registration and preserve original record",
+      "stories": [],
+      "is_merge": false
+    },
+    {
+      "sha": "4c299d5c5f1a3f4710e2971e3ed19a4945df6ece",
+      "subject": "feat: view shared server plans and current contacts",
+      "stories": [],
+      "is_merge": false
+    },
+    {
+      "sha": "dbc6d5b4e0498a600113b1c04c5bdac232155707",
+      "subject": "feat: create and verify own server usage registrations",
+      "stories": [],
+      "is_merge": false
+    },
+    {
+      "sha": "cd620e756c4252d56ad210e646dbf7bedfcd3fec",
+      "subject": "docs: close sprint 1 and approve sprint 2 plan",
+      "stories": [],
+      "is_merge": false
+    },
+    {
+      "sha": "c455536f72ce1e6cb14743f8222cb48a042aef7a",
+      "subject": "feat: integrate accepted stories 1.7 and 2.1 with Experiment A evidence",
+      "stories": [
+        "2.1"
+      ],
+      "is_merge": false
+    }
+  ],
+  "files_in_full_output": 9560,
+  "full_output_sha256": "ffb288ee8a5470ec14582cb0542d287a1fb0448d487cdc6277e6071bdb7a93f3",
+  "files": [
+    {
+      "path": "backend/app/api/servers.py",
+      "added": 59,
+      "deleted": 0,
+      "net": 59,
+      "commit_count": 4,
+      "binary_revisions": 0
+    },
+    {
+      "path": "backend/app/data/servers.py",
+      "added": 51,
+      "deleted": 0,
+      "net": 51,
+      "commit_count": 5,
+      "binary_revisions": 0
+    },
+    {
+      "path": "backend/app/services/servers.py",
+      "added": 168,
+      "deleted": 2,
+      "net": 166,
+      "commit_count": 4,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/server-correction.js",
+      "added": 281,
+      "deleted": 136,
+      "net": 145,
+      "commit_count": 2,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/server-disabling.js",
+      "added": 286,
+      "deleted": 136,
+      "net": 150,
+      "commit_count": 2,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/server-enabling.js",
+      "added": 149,
+      "deleted": 0,
+      "net": 149,
+      "commit_count": 1,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/servers.js",
+      "added": 148,
+      "deleted": 7,
+      "net": 141,
+      "commit_count": 3,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/views/ServersView.vue",
+      "added": 290,
+      "deleted": 15,
+      "net": 275,
+      "commit_count": 5,
+      "binary_revisions": 0
+    },
+    {
+      "path": "backend/app/data/usage_registrations.py",
+      "added": 59,
+      "deleted": 0,
+      "net": 59,
+      "commit_count": 5,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/usage-registrations.js",
+      "added": 467,
+      "deleted": 20,
+      "net": 447,
+      "commit_count": 5,
+      "binary_revisions": 0
+    },
+    {
+      "path": "backend/app/api/usage_registrations.py",
+      "added": 49,
+      "deleted": 0,
+      "net": 49,
+      "commit_count": 3,
+      "binary_revisions": 0
+    },
+    {
+      "path": "backend/app/services/usage_registrations.py",
+      "added": 193,
+      "deleted": 1,
+      "net": 192,
+      "commit_count": 4,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/views/ServerDetailView.vue",
+      "added": 187,
+      "deleted": 14,
+      "net": 173,
+      "commit_count": 4,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/styles.css",
+      "added": 26,
+      "deleted": 0,
+      "net": 26,
+      "commit_count": 3,
+      "binary_revisions": 0
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "added": 10,
+      "deleted": 2,
+      "net": 8,
+      "commit_count": 2,
+      "binary_revisions": 0
+    },
+    {
+      "path": "backend/migrations/0008_usage_registrations.sql",
+      "added": 23,
+      "deleted": 0,
+      "net": 23,
+      "commit_count": 1,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/App.vue",
+      "added": 2,
+      "deleted": 1,
+      "net": 1,
+      "commit_count": 2,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/router.js",
+      "added": 5,
+      "deleted": 0,
+      "net": 5,
+      "commit_count": 2,
+      "binary_revisions": 0
+    },
+    {
+      "path": "backend/app/api/member_profile.py",
+      "added": 29,
+      "deleted": 0,
+      "net": 29,
+      "commit_count": 1,
+      "binary_revisions": 0
+    },
+    {
+      "path": "backend/app/data/member_profile.py",
+      "added": 15,
+      "deleted": 0,
+      "net": 15,
+      "commit_count": 1,
+      "binary_revisions": 0
+    },
+    {
+      "path": "backend/app/services/member_profile.py",
+      "added": 82,
+      "deleted": 0,
+      "net": 82,
+      "commit_count": 1,
+      "binary_revisions": 0
+    },
+    {
+      "path": "backend/migrations/0006_servers.sql",
+      "added": 7,
+      "deleted": 0,
+      "net": 7,
+      "commit_count": 1,
+      "binary_revisions": 0
+    },
+    {
+      "path": "backend/migrations/0007_server_initial_state.sql",
+      "added": 6,
+      "deleted": 0,
+      "net": 6,
+      "commit_count": 1,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/components/MemberProfilePanel.vue",
+      "added": 70,
+      "deleted": 0,
+      "net": 70,
+      "commit_count": 1,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/member-profile.js",
+      "added": 162,
+      "deleted": 0,
+      "net": 162,
+      "commit_count": 1,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/platform-lookup.js",
+      "added": 1,
+      "deleted": 1,
+      "net": 0,
+      "commit_count": 1,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/views/AccountView.vue",
+      "added": 2,
+      "deleted": 2,
+      "net": 0,
+      "commit_count": 1,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/views/ManagementHomeView.vue",
+      "added": 2,
+      "deleted": 2,
+      "net": 0,
+      "commit_count": 1,
+      "binary_revisions": 0
+    },
+    {
+      "path": "frontend/src/views/ManagementMembersView.vue",
+      "added": 2,
+      "deleted": 0,
+      "net": 2,
+      "commit_count": 1,
+      "binary_revisions": 0
+    }
+  ],
+  "merge_files": [],
+  "limitation": "Ranges are history envelopes, not exclusive epic ownership. Epic 1 includes T-02 and the 1.7/2.1 shared integration; epic 2 includes earlier identity work. Subjects without numeric story IDs remain unattributed. Full output includes historical evidence; only product path churn is retained here."
+}

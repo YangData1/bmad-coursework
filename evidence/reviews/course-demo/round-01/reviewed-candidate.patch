@@ -1,0 +1,661 @@
+--- /dev/null
++++ b/scripts/course_demo.py
+@@ -0,0 +1,265 @@
++"""课程虚构演示：新目录准备、查看虚构账号及前台运行；不连接真实邮件。"""
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import secrets
++import shutil
++import smtplib
++import socket
++import subprocess
++import sys
++import tomllib
++
++ROOT = Path(__file__).resolve().parents[1]
++MARKER = 'course-demo.json'
++NAMES = ['Demo_Head', 'Demo_Admin', 'Demo_Member', 'Demo_Pending']
++CONFIG_KEYS = {'APP_MODE', 'SECRET_KEY', 'OTP_HMAC_KEY', 'DATABASE_PATH'}
++
++
++class DemoError(RuntimeError):
++    pass
++
++
++def clean_env():
++    return {k: v for k, v in os.environ.items()
++            if not k.upper().startswith(('SMTP_', 'PYTHON')) and k.upper() not in {
++                'APP_MODE', 'DATABASE_PATH', 'SECRET_KEY', 'OTP_HMAC_KEY',
++                'COOKIE_SECURE', 'DB_BUSY_TIMEOUT_MS', 'VIRTUAL_ENV', 'UV_PROJECT_ENVIRONMENT'}} | {
++                    'PYTHONIOENCODING': 'utf-8', 'PYTHONNOUSERSITE': '1'}
++
++
++def no_links(path):
++    for item in (path, *path.parents):
++        if item.is_symlink() or item.is_junction():
++            raise DemoError('拒绝符号链接或目录联接，请使用普通本机目录。')
++
++
++def directory(value, *, new=False):
++    path = Path(os.path.abspath(value))
++    if str(path).startswith(('\\\\', '//')):
++        raise DemoError('拒绝网络路径。')
++    no_links(path)
++    path = path.resolve()
++    if path.is_relative_to(ROOT) or ROOT.is_relative_to(path):
++        raise DemoError('演示目录须在源码仓库之外，且不能是仓库祖先。')
++    if new and path.exists():
++        raise DemoError('演示目录已存在；保留原件，请换全新目录。')
++    if new and not path.parent.is_dir():
++        raise DemoError('演示目录的父目录须已存在。')
++    return path
++
++
++def digest(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def source_files():
++    files = [ROOT / 'backend/manage.py']
++    for folder in ['backend/app', 'backend/migrations', 'frontend/dist']:
++        base = ROOT / folder
++        if not base.is_dir():
++            raise DemoError('缺少应用文件或构建；先按锁安装并构建前端。')
++        files.extend(p for p in base.rglob('*') if p.is_file()
++                     and '__pycache__' not in p.parts and p.suffix not in {'.pyc', '.pyo'})
++    if not (ROOT / 'frontend/dist/index.html').is_file():
++        raise DemoError('缺少前端构建，请先 npm.cmd --prefix frontend run build。')
++    for p in files:
++        no_links(p)
++    return {p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(files)}
++
++
++def write_json(path, value):
++    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
++
++
++def validated(path):
++    if not path.is_dir():
++        raise DemoError('演示目录不存在，请先prepare。')
++    no_links(path)
++    for p in path.rglob('*'):
++        no_links(p)
++    try:
++        data = json.loads((path / MARKER).read_text(encoding='utf-8'))
++        if data['kind'] != 'fictional-course-demo' or data['state'] != 'ready':
++            raise DemoError('演示目录未完成准备；保留现场，使用全新目录。')
++        files = source_files()
++        if data['files'] != files or data['tool_sha256'] != digest(Path(__file__)):
++            raise DemoError('源码/构建版本已变化，请保留原目录并另行prepare。')
++        if any(digest(path / p) != h for p, h in files.items()):
++            raise DemoError('演示应用文件发生变化，拒绝运行。')
++        config = tomllib.loads((path / 'instance/config.toml').read_text(encoding='utf-8'))
++        if set(config) != CONFIG_KEYS or config['DATABASE_PATH'] != 'instance/app.sqlite3' or config['APP_MODE'] != 'bootstrap':
++            raise DemoError('演示配置不符，拒绝读取其他数据库或邮件配置。')
++        if not (path / 'instance/app.sqlite3').is_file():
++            raise DemoError('演示数据库缺失。')
++        return data
++    except (OSError, ValueError, KeyError) as error:
++        raise DemoError('演示目录不完整或元数据无效；保留现场，使用全新目录。') from error
++
++
++def protect(path):
++    # 工具进程自身也不读主仓库的个人instance或.env；sqlite仅此虚构库。
++    def guard(event, args):
++        if event == 'open' and isinstance(args[0], (str, bytes, os.PathLike)):
++            p = Path(os.fsdecode(args[0])).resolve()
++            if p.is_relative_to(ROOT / 'instance') or p.is_relative_to(ROOT / 'backend/instance') or (p.parent == ROOT and p.name.startswith('.env')):
++                raise DemoError('拒绝访问源码仓库的个人材料。')
++        if event == 'sqlite3.connect':
++            db = path / 'instance/app.sqlite3'
++            if str(args[0]) not in {str(db), db.as_uri() + '?mode=rw', db.as_uri() + '?mode=rwc'}:
++                raise DemoError('数据库目标不属于本虚构演示。')
++        if event == 'smtplib.connect':
++            raise DemoError('课程虚构演示禁止真实SMTP。')
++    sys.addaudithook(guard)
++    def forbidden(*_args, **_kwargs):
++        raise DemoError('课程虚构演示禁止真实SMTP。')
++    smtplib.SMTP = smtplib.SMTP_SSL = forbidden
++    for key in list(os.environ):
++        if key.upper().startswith('SMTP_') or key.upper() in {'APP_MODE', 'DATABASE_PATH', 'SECRET_KEY', 'OTP_HMAC_KEY', 'COOKIE_SECURE', 'DB_BUSY_TIMEOUT_MS', 'PYTHONPATH'}:
++            del os.environ[key]
++
++
++def application(path, mode):
++    sys.path.insert(0, str(path / 'backend'))
++    from app import create_app
++    from app.config import PROJECT_ROOT
++    if PROJECT_ROOT.resolve() != path:
++        raise DemoError('应用导入根错误。')
++    app = create_app({'APP_MODE': mode})
++    if app.config['SMTP_CONFIGURED'] or app.config['DATABASE_PATH'] != path / 'instance/app.sqlite3':
++        raise DemoError('演示隔离配置错误。')
++    return app
++
++
++class Session:
++    def __init__(self, app):
++        self.client = app.test_client()
++
++    def request(self, method, route, body=None, expected=200):
++        headers = {}
++        if method != 'GET':
++            headers['X-CSRFToken'] = self.client.get('/api/auth/csrf').json['data']['csrf_token']
++        response = self.client.open('/api/' + route, method=method, json=body, headers=headers)
++        if response.status_code != expected:
++            raise DemoError(f'虚构数据准备失败：{route}，HTTP {response.status_code}。')
++        return response.json['data']
++
++    def post(self, route, body, expected=200):
++        return self.request('POST', route, body, expected)
++
++    def login(self, name, password):
++        return self.post('auth/login', {'identifier': name, 'password': password})['account']
++
++
++def prepare(path):
++    files = source_files()  # 写入前检查源及构建；不复制配置/数据库/历史副本。
++    path.mkdir(exist_ok=False)
++    write_json(path / MARKER, {'kind': 'fictional-course-demo', 'state': 'preparing'})
++    for relative in files:
++        target = path / relative
++        target.parent.mkdir(parents=True, exist_ok=True)
++        shutil.copyfile(ROOT / relative, target)
++    for command in ['configure-local', 'init-db']:
++        result = subprocess.run([sys.executable, '-B', str(path / 'backend/manage.py'), command],
++                                cwd=path, env=clean_env(), capture_output=True, text=True, encoding='utf-8')
++        if result.returncode:
++            raise DemoError(f'{command}失败，已保留未完成目录；未覆盖旧数据。')
++        print(result.stdout.strip(), flush=True)
++    protect(path)
++    app = application(path, 'bootstrap')
++    from app.infrastructure.mail import MockSMTP
++    app.extensions['mail'] = MockSMTP()
++    password = secrets.token_urlsafe(24)
++    accounts = []
++    for i, name in enumerate(NAMES):
++        session = Session(app)
++        flow = session.post('auth/register/start', {'login_name': name, 'email': f'fictional-demo-{i}@example.org', 'password': password})
++        code = re.search(r'验证码：([0-9]{6})', app.extensions['mail'].deliveries[-1]['body']).group(1)
++        session.post('auth/register/complete', {k: flow[k] for k in ['flow_id', 'flow_token', 'generation', 'submission_version', 'email']} | {'code': code})
++        account = session.login(name, password)
++        session.post('me/membership-application', {'platform_account': f'FictionalDemo{i}', 'research_group': '明确虚构演示组', 'expected_version': None})
++        accounts.append(account)
++    result = app.test_cli_runner().invoke(args=['bootstrap-head', '--login', NAMES[0],
++        '--application-version', '1', '--platform-account', 'FictionalDemo0', '--research-group', '明确虚构演示组',
++        '--verification-source', '本工具新建虚构申请；无现实人员核对', '--confirm'])
++    if result.exit_code:
++        raise DemoError('虚构初始head的原CLI引导失败，保留目录。')
++    mock_verifications = len(app.extensions['mail'].deliveries)
++    app = application(path, 'demo')
++    head = Session(app)
++    head.login(NAMES[0], password)
++    for i in [1, 2]:
++        head.post(f'management/members/applications/{accounts[i]["account_id"]}/review', {'decision': 'approved', 'expected_version': 1, 'reason': ''})
++    snap = head.request('GET', f'management/administrators/{accounts[1]["account_id"]}')
++    target = snap['target']
++    head.post(f'management/administrators/{accounts[1]["account_id"]}/appoint', {
++        'expected_head_version': snap['head']['version'], 'expected_revocation_seq': target['revocation_seq'],
++        'expected_demotion_seq': target['demotion_seq'], 'expected_membership_status': 'active', 'expected_management_role': 'member'})
++    servers = [head.post('management/servers', {'name': name, 'description': '明确虚构；不连接AutoDL、不代表真实资源'}, 201)['server']
++               for name in ['虚构演示服务器甲', '虚构演示服务器乙']]
++    for name in [NAMES[0], NAMES[2]]:
++        session = Session(app)
++        session.login(name, password)
++        session.post(f'servers/{servers[0]["id"]}/registrations', {'estimate_kind': 'unknown', 'expected_end_at': None}, 201)
++    roles = []
++    for name in NAMES:
++        roles.append({'login_name': name, 'role': Session(app).login(name, password)['role']})
++    write_json(path / 'instance/fictional-credentials.json', {'fictional_only': True, 'password': password, 'accounts': roles})
++    summary = {'fictional_only': True, 'accounts': roles, 'servers': servers,
++               'mock_verifications': mock_verifications, 'real_mail_attempts': 0,
++               'head_initialization': '原CLI bootstrap-head', 'writes': '原API/CSRF；无直接业务SQL fixture',
++               'normal_runtime_mail': 'unconfigured'}
++    write_json(path / 'preparation-summary.json', summary)
++    write_json(path / MARKER, {'kind': 'fictional-course-demo', 'state': 'ready', 'files': files,
++                             'tool_sha256': digest(Path(__file__)), 'fictional_only': True})
++    print('虚构演示准备完成：4账号、2服务器、甲上2条共享计划；模拟验证4，真实发信0。')
++    print('虚构口令仅在该目录保存；使用credentials命令本机查看，不上传此目录。')
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('action', choices=['prepare', 'credentials', 'serve'])
++    parser.add_argument('--directory', required=True, type=Path)
++    parser.add_argument('--port', type=int, default=8000)
++    args = parser.parse_args()
++    try:
++        path = directory(args.directory, new=args.action == 'prepare')
++        if args.action == 'prepare':
++            prepare(path)
++        elif args.action == 'credentials':
++            validated(path)
++            value = json.loads((path / 'instance/fictional-credentials.json').read_text(encoding='utf-8'))
++            print('仅本机虚构账号；请勿录入公开日志、录屏或交付包。')
++            print(json.dumps(value, ensure_ascii=False, indent=2))
++        else:
++            if not 1024 <= args.port <= 65535:
++                raise DemoError('端口须为1024—65535。')
++            validated(path)
++            protect(path)
++            # 提前拒绝占用，不结束其他进程；Waitress仍执行最终独占绑定。
++            with socket.socket() as probe:
++                if os.name == 'nt':
++                    probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
++                try:
++                    probe.bind(('127.0.0.1', args.port))
++                except OSError:
++                    raise DemoError('端口已占用；保留现有进程，使用--port指定另一空闲端口。') from None
++            app = application(path, 'demo')
++            from waitress import serve
++            print(f'明确虚构课程演示：http://127.0.0.1:{args.port}/login；邮件未配置。Ctrl+C停止本服务。', flush=True)
++            serve(app, host='127.0.0.1', port=args.port)
++    except KeyboardInterrupt:
++        print('课程演示已停止。', flush=True)
++        return 0
++    except (DemoError, OSError, ValueError) as error:
++        print(f'课程演示拒绝：{error}', file=sys.stderr)
++        return 1
++    return 0
++
++
++if __name__ == '__main__':
++    sys.stdout.reconfigure(encoding='utf-8')
++    raise SystemExit(main())
+--- /dev/null
++++ b/backend/tests/test_course_demo.py
+@@ -0,0 +1,151 @@
++"""可携带入口专项；新虚构目录与子进程，不读取主项目instance。"""
++import hashlib
++import importlib.util
++import json
++import os
++from pathlib import Path
++import socket
++import subprocess
++import sys
++
++import pytest
++
++ROOT = Path(__file__).resolve().parents[2]
++SCRIPT = ROOT / 'scripts/course_demo.py'
++spec = importlib.util.spec_from_file_location('portable_course_demo', SCRIPT)
++demo = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(demo)
++
++
++def execute(*args, env=None):
++    return subprocess.run([sys.executable, '-B', str(SCRIPT), *map(str, args)], cwd=ROOT,
++                          env=env or demo.clean_env(), capture_output=True, text=True,
++                          encoding='utf-8', timeout=90)
++
++
++@pytest.fixture(scope='module')
++def prepared(tmp_path_factory):
++    path = tmp_path_factory.mktemp('portable-course') / '演示 data'
++    poison = demo.clean_env() | {'DATABASE_PATH': str(path.parent / 'must-not-create.sqlite3'),
++                                'SECRET_KEY': 'PERSONAL_SENTINEL', 'OTP_HMAC_KEY': 'OTHER_SENTINEL',
++                                'SMTP_HOST': 'must-not-connect.invalid', 'SMTP_APP_PASSWORD': 'SMTP_SENTINEL',
++                                'COOKIE_SECURE': 'true', 'PYTHONPATH': str(path.parent / 'must-not-import')}
++    result = execute('prepare', '--directory', path, env=poison)
++    assert result.returncode == 0, result.stdout + result.stderr
++    assert not (path.parent / 'must-not-create.sqlite3').exists()
++    return path, result
++
++
++def test_prepare_real_api_cli_roles_and_shared_data(prepared):
++    path, result = prepared
++    summary = json.loads((path / 'preparation-summary.json').read_text(encoding='utf-8'))
++    assert summary['mock_verifications'] == 4 and summary['real_mail_attempts'] == 0
++    assert [a['role'] for a in summary['accounts'][:3]] == ['head', 'admin', 'member']
++    assert len(summary['servers']) == 2
++    assert summary['normal_runtime_mail'] == 'unconfigured'
++    secrets = json.loads((path / 'instance/fictional-credentials.json').read_text(encoding='utf-8'))
++    public = result.stdout + result.stderr + (path / 'preparation-summary.json').read_text(encoding='utf-8')
++    assert secrets['password'] not in public
++    config = (path / 'instance/config.toml').read_text(encoding='utf-8')
++    assert 'PERSONAL_SENTINEL' not in config and 'SMTP_SENTINEL' not in config
++    # 仅此新虚构库检查；共享真实API写入结果，不以fixture冒充。
++    import sqlite3
++    with sqlite3.connect(path / 'instance/app.sqlite3') as db:
++        assert db.execute('PRAGMA user_version').fetchone()[0] == 8
++        assert db.execute('SELECT count(*) FROM administration_head').fetchone()[0] == 1
++        assert db.execute('SELECT count(*) FROM registrations WHERE ended_at IS NULL').fetchone()[0] == 2
++        assert db.execute("SELECT count(*) FROM membership_applications WHERE status='pending'").fetchone()[0] == 1
++        assert not db.execute('PRAGMA foreign_key_check').fetchall()
++
++
++def test_existing_directory_refused_without_writes(prepared):
++    path, _ = prepared
++    before = {p.relative_to(path).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++              for p in path.rglob('*') if p.is_file()}
++    result = execute('prepare', '--directory', path)
++    assert result.returncode == 1 and '已存在' in result.stderr
++    after = {p.relative_to(path).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++             for p in path.rglob('*') if p.is_file()}
++    assert before == after
++
++
++@pytest.mark.parametrize('target', [ROOT / 'instance' / 'must-not-create', ROOT, ROOT.parent])
++def test_repository_and_ancestor_refused(target):
++    with pytest.raises(demo.DemoError):
++        demo.directory(target, new=True)
++
++
++def test_network_path_refused():
++    with pytest.raises(demo.DemoError):
++        demo.directory(Path(r'\\server\share\fictional'), new=True)
++
++
++def test_junction_refused_before_read(tmp_path):
++    actual = tmp_path / 'actual'
++    actual.mkdir()
++    link = tmp_path / 'junction'
++    if os.name == 'nt':
++        # 本测试使用mklink /J创建目录联接，不删除或移动任何目标。
++        result = subprocess.run(['cmd', '/c', 'mklink', '/J', str(link), str(actual)], capture_output=True)
++        assert result.returncode == 0
++    else:
++        link.symlink_to(actual, target_is_directory=True)
++    with pytest.raises(demo.DemoError):
++        demo.directory(link / 'new', new=True)
++
++
++def test_busy_port_refused_and_owner_preserved(prepared):
++    path, _ = prepared
++    with socket.socket() as listener:
++        if os.name == 'nt':
++            listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
++        listener.bind(('127.0.0.1', 0))
++        listener.listen()
++        port = listener.getsockname()[1]
++        result = execute('serve', '--directory', path, '--port', port)
++        assert result.returncode == 1 and '端口已占用' in result.stderr
++        assert listener.getsockname()[1] == port
++
++
++def test_incomplete_directory_refused(tmp_path):
++    result = execute('serve', '--directory', tmp_path)
++    assert result.returncode == 1 and '不完整' in result.stderr
++
++
++def test_changed_source_copy_refused(prepared, tmp_path):
++    import shutil
++    original, _ = prepared
++    target = tmp_path / 'changed'
++    shutil.copytree(original, target)
++    (target / 'backend/manage.py').write_text('# altered', encoding='utf-8')
++    result = execute('serve', '--directory', target)
++    assert result.returncode == 1 and '发生变化' in result.stderr
++
++
++def test_smtp_configuration_refused(prepared, tmp_path):
++    import shutil
++    original, _ = prepared
++    target = tmp_path / 'smtp-config'
++    shutil.copytree(original, target)
++    with (target / 'instance/config.toml').open('a', encoding='utf-8') as f:
++        f.write('\nSMTP_HOST="must-not-connect.invalid"\n')
++    result = execute('serve', '--directory', target)
++    assert result.returncode == 1 and '演示配置不符' in result.stderr
++
++
++def test_smtp_and_other_sqlite_hard_refused(tmp_path):
++    probe = """
++import importlib.util,sys,smtplib,sqlite3
++from pathlib import Path
++s=importlib.util.spec_from_file_location('demo',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
++m.protect(Path(sys.argv[2]))
++for action in [lambda:smtplib.SMTP('must-not-connect.invalid'),lambda:sqlite3.connect(str(Path(sys.argv[2])/'wrong.sqlite3'))]:
++ try:action()
++ except m.DemoError:pass
++ else:raise AssertionError('未拒绝')
++print('SMTP及错误数据库目标均已拒绝')
++"""
++    result = subprocess.run([sys.executable, '-B', '-c', probe, str(SCRIPT), str(tmp_path)],
++                            capture_output=True, text=True, encoding='utf-8', env=demo.clean_env())
++    assert result.returncode == 0, result.stderr
++    assert not (tmp_path / 'wrong.sqlite3').exists()
+--- /dev/null
++++ b/docs/course-demo.md
+@@ -0,0 +1,68 @@
++# 评审机器上的虚构课程演示
++
++本入口面向Windows PowerShell，路径由当前源码目录与参数解析，不依赖原作者盘符、旧.analysis、个人数据库或SMTP授权码。状态：当前候选已完成开发自检，处于review/in-review，**独立评审及本人操作尚未完成**；正式交付以评审后的版本为准。本工具不改变业务、数据库迁移和依赖版本。
++
++## 1. 取得全新源码并安装依赖
++
++将包含本工具的课程源码检出/解压到一个**全新普通本机目录**，在该目录打开PowerShell。若通过Git获取，Windows长路径使用单次选项`-c core.longpaths=true`，字节策略使用`-c core.autocrlf=false`，不修改全局配置。未提交候选尚未上传，单独检出旧基线5f9d499并不会自动取得本工具；本轮验证采用真实完整检出加明确列出的候选文件覆盖，详见开发报告。
++
++环境种子：Python3.14.5、uv0.13.9、Node24.16.0/npm11.13.0、稳定Edge。Python要求由pyproject锁定，不需要BMAD。首次安装需能访问依赖源；当前不承诺离线安装。所有命令从新源码根目录运行：
++
++```powershell
++uv --no-config sync --frozen --group dev
++npm.cmd --prefix frontend ci
++npm.cmd --prefix frontend run build
++```
++
++分别检查退出码：失败就停在该步，保留非秘密错误，不删除旧环境、改锁或改业务来绕过。不要从个人旧工作目录执行初始化。前端构建不入Git，必须在这份源码内重新生成。
++
++## 2. 初始化和准备虚构数据
++
++演示目录须在源码仓库之外，父目录已存在，目标目录尚不存在。以下创建与源码并列的`course-demo-01`；已有同名目录时换新名字，保留旧目录。
++
++```powershell
++.\.venv\Scripts\python.exe -B scripts\course_demo.py prepare --directory ..\course-demo-01
++```
++
++该命令只复制backend应用/迁移/manage及构建文件，生成新配置和两个独立随机密钥，调用原configure-local/init-db完成0001—0008迁移；经原注册API、MockSMTP模拟验证、本人申请、原bootstrap-head CLI建立唯一主管理员，再走原审批/任命/清单/登记API。CSRF正常启用，没有直接业务SQL fixture，也没有默认万能生产管理员。
++
++| 虚构登录名 | 初始身份 | 用途 |
++| --- | --- | --- |
++| Demo_Head | 唯一主管理员、有效成员 | 成员审批、角色及清单演示 |
++| Demo_Admin | 普通管理员、有效成员 | 普通管理与本人能力 |
++| Demo_Member | 有效普通成员 | 共享计划及本人登记 |
++| Demo_Pending | 已验证账号，成员申请待审 | 审核示例；未取得共享权限 |
++
++全部邮箱均为保留的`example.org`虚构地址；平台账号/课题组及服务器文字均明确虚构。两台服务器为“虚构演示服务器甲/乙”，甲上有Head与Member各一条无法预计的未结束计划，乙初始无登记。它们不对应现实资源，不连接AutoDL。
++
++本次4次验证通过**只发生在准备进程的MockSMTP内存中，真实邮件0**。正常demo启动仍显示邮件未配置，网页注册/找回等需要发信的操作不能因此宣称已能真实收信。历史故事真实QQ邮件接受证据另见原验收记录，不由本工具替代。
++
++查看随机生成的**虚构**口令：
++
++```powershell
++.\.venv\Scripts\python.exe -B scripts\course_demo.py credentials --directory ..\course-demo-01
++```
++
++四个虚构账号本次共用随机演示口令，每次全新prepare重新生成。仅在本机查看，不把该命令输出收入公开日志/录屏。整个演示目录含虚构库和配置秘密，**不作为提交附件**；可交付的是脚本、指南和脱敏开发报告。课程聊天证据只交关键摘录，不交完整本机JSONL。
++
++## 3. 启动、访问、停止
++
++```powershell
++.\.venv\Scripts\python.exe -B scripts\course_demo.py serve --directory ..\course-demo-01 --port 8000
++```
++
++等终端显示就绪地址后打开 **http://127.0.0.1:8000/login**，用上述虚构账号及本机查看的随机口令登录。Vue构建由Waitress同源提供，不需要另开Vite，也没有实时资源监控。该终端保持运行；在**启动它的终端按Ctrl+C**停止当前服务，等提示/进程退出后再关闭终端。重新运行同一serve命令可读回原虚构数据，**不要重新prepare原目录**。
++
++端口占用时命令明确拒绝，不会结束现有进程。换一个空闲端口即可，例如：
++
++```powershell
++.\.venv\Scripts\python.exe -B scripts\course_demo.py serve --directory ..\course-demo-01 --port 8001
++```
++
++此时网址为 **http://127.0.0.1:8001/login**。若仍占用，按同样方式选择其他1024—65535端口；不要随意杀进程。启动失败、准备中断、链接/联接/网络路径、配置/源码/构建指纹变化均应保留现场；需要重建时另选全新目录。移动源码或演示目录后按同一目录关系传参，路径不是写死的原机器位置；源码内容变化须另建新副本。
++
++## 4. 演示范围与证据
++
++本工具仅提供课程演示和复现前置，不重做20条故事验收。开发自检记录另见[报告](../evidence/course-reproduction/run-01/report.md)，原业务/NFR独立证据见README系统验证入口。独立评审通过后才安排必要本人操作及10分钟录屏。
++
++O26仍open/root-cause-unknown；D-222仅接受当前版本的课程剩余风险。身份核实异常可能中断操作并清理未保存草稿，恢复先核对身份与原ID已保存结果，再手动重填，不自动重放。详见[已知限制](../KNOWN-LIMITATIONS.md)。不声称生产适用或全系统无保留通过。实验A仍等待2026-12-07 19:56:03北京时间截止；本流程不重做X/Y、不结算实验。
+--- /dev/null
++++ b/_bmad-output/implementation-artifacts/spec-portable-course-demo.md
+@@ -0,0 +1,78 @@
++---
++title: 可携带课程演示与评审机器复现
++type: chore
++created: '2026-12-05'
++status: in-review
++baseline_commit: 5f9d499403d66078275ed6ca05dff640e671a13b
++route: dispatch
++review_loop_iteration: 0
++context:
++  - '{project-root}/_bmad-output/project-context.md'
++---
++
++<frozen-after-approval reason="用户确认后锁定意图">
++
++## Intent
++
++现有冷复现成功，但准备工具绑定本机路径。交付可从新检出目录运行的虚构演示入口，不重做全系统验收。
++
++## Boundaries & Constraints
++
++始终：Windows/锁定依赖；路径由参数或脚本位置解析；新演示目录位于仓库之外，数据明确虚构；账号随机口令仅保存在该目录；准备走原API/CSRF/CLI；启动仅127.0.0.1。
++
++禁止：读取个人配置/数据库、继承SMTP/应用秘密、真实邮件/AutoDL、覆盖旧目录或杀其他进程；不改业务/迁移/锁/规则/故事状态，不暂存提交推送。O26和实验A原边界保留。
++
++## I/O & Edge-Case Matrix
++
++| Given前置 | When动作 | Then结果 |
++| --- | --- | --- |
++| 新检出、锁安装及构建完成 | prepare --directory ../course-demo-01 | 复制必要应用、初始化、模拟验证/申请、CLI唯一head、审批/任命、两台虚构服务器及共享登记 |
++| 目录已存在或解析进仓库/链接/网络路径 | prepare | 写入前拒绝，不覆盖、不删除 |
++| 环境含个人数据库/SMTP变量 | 任意运行子命令 | 清除相关继承值，仅用新副本本机配置；真实SMTP硬拒绝 |
++| 已准备目录且构建/来源匹配 | serve --directory ../course-demo-01 --port 8000 | 普通demo模式，页面及登录可用，邮件未配置；重启持久化 |
++| 端口占用、目录不完整或版本不匹配 | serve | 明确失败；保留现场，换端口或另建目录，不绕过保护 |
++| 前台服务运行 | Ctrl+C | 本服务退出、端口释放，不终止其他进程 |
++
++</frozen-after-approval>
++
++## Code Map
++
++- `backend/manage.py`、`backend/app/cli.py`：复用配置/迁移/初始head契约，不改。
++- `backend/app/config.py`：工厂会读所导入副本的instance；必须先隔离源、环境及导入，不改配置入口。
++- `evidence/system-verification/2026-12-05-02/system_worker.py`：复用原API注册/MockSMTP、审批/任命/登记做法，不依赖该脚本路径。
++- `backend/app/infrastructure/mail.py`：准备时显式MockSMTP；正常运行MailDependency，不改。
++- `README.md`：当前入口与历史命令分开。
++
++## Tasks & Acceptance
++
++**Execution:**
++- [x] `scripts/course_demo.py`：新增prepare/credentials/serve；仅标准库和已锁应用依赖；必要文件白名单复制，新配置/迁移/角色数据和来源指纹。
++- [x] `backend/tests/test_course_demo.py`：专项验证目录拒绝、污染环境、无真实邮件、角色/共享数据、秘密不入公开报告。
++- [x] `docs/course-demo.md`及`README.md`：写全新目录检出/长路径、锁安装、构建、准备、账号、网址、前台停止、端口冲突；顶部唯一当前入口。
++- [x] `evidence/course-reproduction/run-01/`：保留实际命令/返回码、来源指纹、失败修正、专项/新目录冷安装及浏览器结果，另准备独立评审请求。
++
++**Acceptance Criteria:**
++- Given全新隔离检出，When按指南实际执行，Then依赖从锁安装、虚构成员/管理员/主管账号及共享计划可用，重启保持。
++- Given准备/正常运行，When检查实际通道，Then真实发信0，模拟验证与历史真实收信分列；不把fixture当业务验收。
++- Given开发自检完成，When送新未参与聊天，Then独立评审与本人必要操作分别留待确认，不标done或推进录屏。
++
++## Implementation Notes
++
++2026-12-05：A明确批准规格并继续实施；无外部修改，冻结块原字节保持。直接顺序实施，无子agent/暂存/提交/推送。新增course_demo.py及12项专项，保留两轮专项失败和一轮浏览器脚本失败；最终主项目12、全新检出冷候选12分别通过。实际新环境锁安装/构建/prepare、Edge四账号、同库新PID重启、占用拒绝/8001启动、真实Ctrl+C停止均已留证。当前in-review，不声称独立通过或本人接受；见[开发报告](../../evidence/course-reproduction/run-01/report.md)和[新空白聊天请求](../../evidence/course-reproduction/run-01/independent-review-request.md)。
++
++按用户明确要求在review暂停，不执行技能默认的子agent实施/评审及Git暂存，也不自动推进done/录屏。已读取step-04并准备完整差异/指纹，独立评审待新未参与聊天。
++
++## Spec Change Log
++
++## Review Triage Log
++
++## Design Notes
++
++本项为交付工具，不增故事点。已知未提交收尾文档按用户继续工作的明确委托保留，main基线`5f9d499403d66078275ed6ca05dff640e671a13b`。单一目标；无待用户补充的意图缺口；仅新虚构文件，可逆，无外部写入。目录防护及新CLI使其不按小改动走oneshot。按用户要求顺序执行，无子agent；独立评审另开未参与聊天。
++
++## Verification
++
++- 新隔离检出实际执行`uv --no-config sync --frozen --group dev`、`npm.cmd --prefix frontend ci`及`npm.cmd --prefix frontend run build`。
++- `.venv/Scripts/python.exe -m pytest backend/tests/test_course_demo.py -q`。
++- 新目录实际prepare、credentials（不录秘密）、serve；实际Edge核对页面/三角色/共享数据、重启/Ctrl+C/端口占用拒绝及换端口。仅验证本工具，不重跑1099/619或20故事验收。
++- 核对业务/迁移/规则/锁/旧证据及Git索引指纹；保留原失败，未执行项不写通过。
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,6 @@
+ # 跨课题组服务器资源使用登记与协调系统
++
++**当前运行入口：[评审机器虚构演示指南](docs/course-demo.md)。** 请从全新源码目录按该指南安装、构建、准备虚构账号及启动停止。新工具目前仅完成开发自检，待新空白聊天独立评审；不要使用下方历史阶段的初始化命令。
+ 
+ ## 当前交付状态（2026-12-05）
+ 
+@@ -8,6 +10,7 @@
+ 
+ | 当前入口 | 用途 |
+ | --- | --- |
++| [当前虚构演示运行指南](docs/course-demo.md) | 无原作者路径/个人库/SMTP依赖；[开发自检及待评审范围](evidence/course-reproduction/run-01/report.md) |
+ | [课程要求核对](evidence/course-delivery-audit/2026-12-05/requirements-checklist.md) | 教师原页、用户例外、证据与缺口 |
+ | [课程总回顾](retrospective.md) | 两轮结果、个人反馈、度量及实验A阶段结论 |
+ | [第二轮正式收口](evidence/sprints/sprint-2/closeout.md) | D-223及三史诗accepted-with-open-items依据 |
+@@ -29,9 +32,9 @@
+ 
+ **当前迁移为0001—0008**（最后为`0008_usage_registrations.sql`）；不沿用下文历史“0001—0005、0006_probe为下一版本”的说明。D22真实检出测试已独立修正/关闭，原失败保留。Windows长路径曾真实失败，重试仅对单次Git命令使用`core.longpaths=true`，不更改全局配置。
+ 
+-评审用新隔离副本与虚构数据：先装锁、构建，再`configure-local`/`init-db`，完成虚构注册/申请与指定初始head的CLI引导后，方可用`backend/manage.py serve --mode demo`；开发模式需配合Vite代理。没有默认管理员，空库无head时正常启动预期拒绝。未配SMTP不能假装网页已收码；现有冷复现通过隔离MockSMTP和真实业务API准备虚构账号，未发送真实邮件。对应工具有本轮专用目录保护，**不能把本机历史路径脚本直接当成任意评审机器一键入口**。
+-
+-目前README补齐当前入口、单人分工及AI声明；评审机器的可携带虚构演示准备步骤仍需整理/核实，故不标“教师机器复现已通过”。现有本人虚构环境操作指南是版本特定历史证据，不要求重做20条验收。任何个人库迁移、真实凭据或真实发信继续需要单独明确任务，本轮未执行。
++本次新增`scripts/course_demo.py`提供prepare/credentials/serve。准备仅接受仓库之外全新普通本机目录，复制必要应用后执行原配置/0001—0008迁移、MockSMTP注册验证、申请、CLI唯一head及原API审批/任命/共享登记；运行为普通demo模式，邮件仍未配置。没有个人配置/数据库复制或真实发信。明确虚构的4账号/2服务器及启动、网址、Ctrl+C停止/端口占用处理均见顶部指南，不用旧本机路径脚本替代。
++
++新完整检出叠本次未提交工具后，已用全新依赖实际锁安装/构建、12项冷专项、Unicode/空格路径prepare、真实Edge四账号、同库新PID重启、8000占用拒绝/8001启动及真实Ctrl+C停止完成开发自检；见[报告与失败历史](evidence/course-reproduction/run-01/report.md)。当前仅review/in-review，独立评审及本人必要检查尚未完成，不称教师机器已通过。旧同版本业务/NFR与20条本人接受复用，不重新验收。任何个人库、真实凭据或真实发信仍不在本轮范围。
+ 
+ ## 历史记录（以下保留原文及原时点）
+ 
+--- /dev/null
++++ b/evidence/course-delivery-audit/2026-12-05/requirements-checklist.md
+@@ -0,0 +1,54 @@
++# 课程要求—证据—状态—缺口
++
++核对日期：2026-12-05，北京时间；代码基线main / `5f9d499403d66078275ed6ca05dff640e671a13b`，本次收尾/审计文档尚未提交。直接查看教师`BMAD讲义+作业.pptx`原页32—39，页号与关键文字见[原页核对记录](teacher-requirements-source.md)。本表是交付检查，不是教师验收通过或项目完成声明。
++
++## 教师要求
++
++| 要求（教师原页） | 现存证据 | 状态 | 缺口/界限 |
++| --- | --- | --- | --- |
++| 真实小系统、明确真实使用者，有一致性风险（32） | 已批准brief/PRD及本人真实经历；成员资格、计划/清单与角色交接；本人评价达预期 | 技术/本人范围已证，现实价值部分待证 | 现实管理员参与/账号核对及SM-2他人试用未验证；虚构数据不能替代 |
++| 至少3史诗、12故事（32—33） | 正式epics及20份规格/接受决定；3史诗、20故事、162点 | 数量满足 | T-01/T-02不计；不按点数表示项目完成率 |
++| 至少2条可测NFR（32—33） | PRD NFR-1零未授权共享内容、NFR-2同人同台未结束唯一/多人共享 | 满足 | NFR-2是业务正确性，不冒称吞吐或任意并发保证 |
++| 每项NFR有实际测试（33、37） | 系统nfr-evidence、3.3独立1099：8身份×12检查/角色增量/浏览器，NFR-2三类各10轮真实重叠独立连接及第三连接 | 已有实际证据 | 同版本复用，未本次新跑；O26仍开放，不作全系统无保留结论 |
++| product brief：问题、用户、成功标准和范围外（33） | planning-artifacts/briefs下brief.md及addendum | 已有对应产物 | 名称按安装版BMAD输出映射，不重命名已批准源文件 |
++| PRD：FR编号、两项NFR、范围外（33） | 已批准PRD、15 FR、2 NFR及M1/M2/M3定向修订 | 已有对应产物 | “规划时未实现”保留历史，实际结果查接受/矩阵 |
++| ADR≥5，各有备选与未采用理由（33） | ARCHITECTURE-SPINE AD-1—AD-7，7条，含问题/备选/选择/理由/影响/验证 | 文档结构满足 | 区分AI权衡与本人未述理由；选型不是7条人工否决；原待验证由后续证据接续 |
++| 实现规则≥8，含技术栈/版本（33） | project-context PC-01—PC-16及锁/版本种子 | 数量/内容满足 | 早期状态快照按原文约定接续当前接受；不为收口修改规则 |
++| 故事AC可转测试断言（33） | 20故事264正式AC、ac-index及系统独立复核 | 已有逐项追溯 | 264行索引不是本次重新运行264次验收 |
++| sprint-status进Git且有多次提交（33、39） | 当前文件已跟踪，历史21次涉及该路径的提交；逐故事真实流转/接受 | 历史满足 | D-223本次状态及新回顾文件仍未提交；最终交付须另由A按后续范围上传，本次不操作Git写入 |
++| 两轮冲刺，评审和回顾（31、38） | 首轮D-196正式结束；第二轮D-223正式结束，各有review/retrospective/closeout；三史诗回顾done | 已记录完成 | S2-D5独立综合复核未定位，保留过程缺口；故事接受、史诗回顾、冲刺结束与项目交付分别判断 |
++| decision-log≥15（33、36） | 根decision-log D-001—D-223，223个唯一连续ID | 数量满足，质量需分项看 | 不能把普通确认都当批判性取舍；不只按总数判满分 |
++| 其中≥5真实否决/实质修改，含五要素（33、36） | D-027/029/056/082/103，见[逐项审计](human-change-audit.md)；四个项目原始会话19条可见消息摘录 | **五项修改事实已补证；理由质量有边界** | D-027/029同轮但为两个不同需求；D-066仅补充。两项未另述理由，D-056只说“这样子更好”，不标五项均完整满足评分；普通选择和AI修复不补数 |
++| 可抽查2条FR→ADR→故事→测试（37） | FR-13→AD-4/7→1.9→相同密码拒绝/旧登录失效；FR-10→AD-5→2.7→两种提交先后/原子关闭读取快照；均在3.3独立1099实际日志 | 两条链可走通 | 本次只读核对原用例和日志，不新跑套件；细节见下表 |
++| 实验A完整/口述对照及五指标（34） | X1.7/Y2.1原首交付/同202标准首评/修复/接受及阶段报告 | 已执行，**观察尚未结束** | 至2026-12-07 19:56:03北京时间不提前结算。准确会话/投入等缺测；任务不同/非随机/跨日整合混杂保留；不能算差值×12净收益 |
++| 度量表（33、38） | evidence/metrics.csv共20故事；work-sessions/worklog/issues及protocol | 有记录，完整性有缺口 | 会话数16条缺测、PC汇总11条缺、ADR汇总12条缺；有效工时/等待20条均缺，done后返工20条空。空不填0，原时点备注不倒写 |
++| 根目录retrospective.md：度量/实验结论（33） | [根课程回顾](../../../retrospective.md)已汇总两轮、三史诗、度量及实验阶段材料 | **汇总已补，实验终结待截止** | 不用阶段观察冒充最终实验结论；实验A到期后按真实记录接续 |
++| README可复现、在评审机器运行（32—33、37） | 原冷复现独立证据复用；新增[可携带指南](../../../docs/course-demo.md)/course_demo.py，真实全新检出+冷安装/构建/prepare/Edge/重启/停止开发自检见[报告](../../course-reproduction/run-01/report.md) | **可携带候选开发自检完成，待独立评审** | 当前未提交，review/in-review；新空白聊天评审和本人必要检查尚未完成，不称教师机器通过；原历史命令保留但顶部明确新入口 |
++| README分工及AI工具/模型版本声明（33、39） | [README](../../../README.md)已声明A单人职责与AI参与；A回复“只使用了这一个”；四段原会话模型gpt-6.1-sol | **声明已补，有版本证据边界** | CLI0.169.1/0.171.0-alpha.13是会话运行时字段，不冒充桌面UI版本；实验A设置不外推全部会话，未核实精确版本不猜测 |
++| 关键会话导出/截图（39） | [原文摘录索引](conversation-evidence/index.json)：四会话19条可见消息、原行号/时间/线程ID及SHA256 | **关键原文摘录已补** | 是从本机JSONL提取的关键消息，不是完整会话导出/截图；未删原件，不含内部推理/工具输出/个人库或凭据；不冒充所有会话均已核对 |
++| Git仓库含全部产物，10分钟演示录屏（32—33） | 已上传基线5f9d499；A本次明确“未录”；[录屏提纲](recording-guide.md)已准备 | **尚未录制/最终包未齐** | 成片、时长/内容回看及新产物上传待后续；本轮禁止暂存提交推送。提纲不等于录像，软件验收不免录屏 |
++| 四课堂里程碑，M1/M2强制通过（38） | 原课件要求保留；A本次明确“这项可以不用考虑，这个不做要求了” | **M1/M2按用户本次说明不列待办** | 是用户告知的本项目安排，不冒称原课件取消或教师书面批复、不标已通过；不扩为其他豁免 |
++
++## 已告知教师例外与项目建议分别记录
++
++| 类别 | 本项目处置 | 边界 |
++| --- | --- | --- |
++| 用户转述的教师例外：单人团队 | 采用A单人团队；历史手册、D-067、brief有记录 | 不是课件原本允许单人；不编造多人贡献或其他豁免 |
++| 用户转述的教师例外：实验B可选 | 按可选、当前未执行记录，见手册/brief及本次明确委托 | 原页35是必做；不伪造已下发变更或影响分析，不扩大免除实验A |
++| 用户本次告知：M1/M2不作要求 | 在解释原页含义后，A明确“这项可以不用考虑，这个不做要求了”；不再追问或安排补做 | 独立记录本次安排，不从单人/B可选推导；原课件内容保留，不声称课堂已通过 |
++| 项目建议：保留SM-2待验证/后续邀请试用 | 争取外部反馈，有证据再更新 | 非教师已允许完全省略真实用户门槛；本人反馈不替代他人 |
++| 项目建议：课程总复盘、README当前入口、录屏提纲 | 本次已整理可核对文档；未开始录制 | 仅文档证据整理，没有改变产品、规则或重做20故事；可携带演示流程另待整理 |
++| 可选加分：bmb自定义工作流/智能体（教师37） | 不作为本次必须补做项 | 不因加分新增工作范围或虚构实际效果 |
++
++## 两条实际追溯样例
++
++| FR | ADR | 故事/AC | 实际测试及独立执行 |
++| --- | --- | --- | --- |
++| FR-13找回设新密码、全部旧登录失效 | AD-4当前授权/auth_version、AD-7一次消费与改密共同提交 | 1.9正式规格/接受，D-027/033/082 | backend/tests/test_password_reset.py::test_same_current_refused_and_historical_password_allowed及test_public_reset_all_old_sessions_dual_login_and_other_account；3.3/round-01/backend-full-independent.xml/log有PASSED |
++| FR-10服务器停用共同管理关闭 | AD-5短写事务/终态及回滚 | 2.7正式规格16AC、D-210接受 | backend/tests/test_server_disabling_concurrency.py::test_actual_two_connections_both_commit_orders及test_successful_read_snapshot_never_half_closed；3.3独立1099含实际执行，最新系统恢复核对终态保持 |
++
++## 当前交付判断
++
++代码与批准故事范围已接受，第二轮和三个史诗已按D-223收口；课程交付尚不能宣布全部满足。根课程复盘、README当前入口/单人职责/AI声明和五项人工修改关键原文已经补齐。可携带演示候选已开发自检，仍待新空白聊天独立评审和本人必要检查；随后才准备10分钟实际录屏。实验A未到观察截止，最终交付包未上传；人工当时理由不足、缺测度量、S2-D5过程记录及现实外部验证继续披露。M1/M2按用户说明不列待办。材料及自检齐不表示评分质量和最终验收自动通过。
++
++O26始终open/root-cause-unknown；D-222仅本次课程版本剩余风险接受，不是修复、生产适用或全系统无保留通过。保留原日志及三处npm缓存本机排除，不重复询问。不操作个人库/真实邮件/AutoDL、不新增业务功能、不修改项目规则、不暂存/提交/推送。

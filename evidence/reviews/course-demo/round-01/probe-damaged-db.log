@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "D:\UserData\Documents\ChatGPT\course-demo-independent-delp5s0n\source copy\scripts\course_demo.py", line 265, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "D:\UserData\Documents\ChatGPT\course-demo-independent-delp5s0n\source copy\scripts\course_demo.py", line 250, in main
+    app = application(path, 'demo')
+  File "D:\UserData\Documents\ChatGPT\course-demo-independent-delp5s0n\source copy\scripts\course_demo.py", line 131, in application
+    app = create_app({'APP_MODE': mode})
+  File "D:\UserData\Documents\ChatGPT\course-demo-independent-delp5s0n\damaged-db\backend\app\__init__.py", line 40, in create_app
+    app.extensions["schema_version"] = validate(connection)
+                                       ~~~~~~~~^^^^^^^^^^^^
+  File "D:\UserData\Documents\ChatGPT\course-demo-independent-delp5s0n\damaged-db\backend\app\data\migrations.py", line 52, in validate
+    rows = history(connection, chain)
+  File "D:\UserData\Documents\ChatGPT\course-demo-independent-delp5s0n\damaged-db\backend\app\data\migrations.py", line 33, in history
+    tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                                ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.DatabaseError: file is not a database

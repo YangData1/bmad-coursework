@@ -1,0 +1,16 @@
+{
+  "command": [
+    "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\source copy\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-c",
+    "import sys,runpy,os\nfrom pathlib import Path\nscript,root,target=sys.argv[1:];root=Path(root)\nforbidden={root/'instance/config.toml',root/'instance/app.sqlite3',root/'.env'}\ndef audit(event,args):\n if event=='open' and isinstance(args[0],(str,bytes,os.PathLike)) and Path(os.fsdecode(args[0])).resolve() in forbidden:raise AssertionError('source fake personal file read attempted')\n if event=='socket.connect':raise AssertionError('network connection attempted')\nsys.addaudithook(audit)\nsys.argv=[script,'prepare','--directory',target];runpy.run_path(script,run_name='__main__')\n",
+    "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\source copy\\scripts\\course_demo.py",
+    "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\source copy",
+    "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\sentinel-demo"
+  ],
+  "cwd": "D:\\UserData\\Documents\\ChatGPT\\course-demo-independent-delp5s0n\\source copy",
+  "started_at_utc": "2026-12-05T01:33:22.097759+00:00",
+  "ended_at_utc": "2026-12-05T01:33:25.695422+00:00",
+  "returncode": 0,
+  "expected": 0
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="12" time="3.725" timestamp="2026-12-05T03:06:42.005597+08:00" hostname="DESKTOP-DCHUEDR"><testcase classname="backend.tests.test_course_demo" name="test_prepare_real_api_cli_roles_and_shared_data" time="2.403"><failure message="sqlite3.OperationalError: no such table: usage_registrations">prepared = (WindowsPath('C:/Users/A/AppData/Local/Temp/pytest-of-A/pytest-245/portable-course0/演示 data'), CompletedProcess(args=[...[2026-12-05 03:06:43,192] WARNING in mail: 邮件依赖未配置（未发信）。\n[2026-12-05 03:06:43,865] WARNING in mail: 邮件依赖未配置（未发信）。\n'))
+
+    def test_prepare_real_api_cli_roles_and_shared_data(prepared):
+        path, result = prepared
+        summary = json.loads((path / 'preparation-summary.json').read_text(encoding='utf-8'))
+        assert summary['mock_verifications'] == 4 and summary['real_mail_attempts'] == 0
+        assert [a['role'] for a in summary['accounts'][:3]] == ['head', 'admin', 'member']
+        assert len(summary['servers']) == 2
+        assert summary['normal_runtime_mail'] == 'unconfigured'
+        secrets = json.loads((path / 'instance/fictional-credentials.json').read_text(encoding='utf-8'))
+        public = result.stdout + result.stderr + (path / 'preparation-summary.json').read_text(encoding='utf-8')
+        assert secrets['password'] not in public
+        config = (path / 'instance/config.toml').read_text(encoding='utf-8')
+        assert 'PERSONAL_SENTINEL' not in config and 'SMTP_SENTINEL' not in config
+        # 仅此新虚构库检查；共享真实API写入结果，不以fixture冒充。
+        import sqlite3
+        with sqlite3.connect(path / 'instance/app.sqlite3') as db:
+            assert db.execute('PRAGMA user_version').fetchone()[0] == 8
+            assert db.execute('SELECT count(*) FROM administration_head').fetchone()[0] == 1
+&gt;           assert db.execute('SELECT count(*) FROM usage_registrations WHERE ended_at IS NULL').fetchone()[0] == 2
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: usage_registrations
+
+backend\tests\test_course_demo.py:56: OperationalError</failure></testcase><testcase classname="backend.tests.test_course_demo" name="test_existing_directory_refused_without_writes" time="0.205" /><testcase classname="backend.tests.test_course_demo" name="test_repository_and_ancestor_refused[target0]" time="0.002" /><testcase classname="backend.tests.test_course_demo" name="test_repository_and_ancestor_refused[target1]" time="0.002" /><testcase classname="backend.tests.test_course_demo" name="test_repository_and_ancestor_refused[target2]" time="0.002" /><testcase classname="backend.tests.test_course_demo" name="test_network_path_refused" time="0.002" /><testcase classname="backend.tests.test_course_demo" name="test_junction_refused_before_read" time="0.072" /><testcase classname="backend.tests.test_course_demo" name="test_busy_port_refused_and_owner_preserved" time="0.187" /><testcase classname="backend.tests.test_course_demo" name="test_incomplete_directory_refused" time="0.137" /><testcase classname="backend.tests.test_course_demo" name="test_changed_source_copy_refused" time="0.197" /><testcase classname="backend.tests.test_course_demo" name="test_smtp_configuration_refused" time="0.228" /><testcase classname="backend.tests.test_course_demo" name="test_smtp_and_other_sqlite_hard_refused" time="0.188" /></testsuite></testsuites>
